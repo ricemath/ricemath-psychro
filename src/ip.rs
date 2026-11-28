@@ -28,13 +28,13 @@ use crate::system::{IP as SYSTEM, MoistAir};
 ///
 /// # Returns
 ///
-/// A [`MoistAir`](crate::MoistAir) state with the fields `hum_ratio` (lb/lb), `t_wet_bulb` (degF),
+/// A [`MoistAir`] state with the fields `hum_ratio` (lb/lb), `t_wet_bulb` (degF),
 /// `t_dew_point` (degF), `vap_pres` (psi), `moist_air_enthalpy` (Btu/lb), `moist_air_volume`
 /// (ft3/lb), `degree_of_saturation` (1). The field `rel_hum` holds the input value.
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -89,13 +89,13 @@ pub fn calc_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> Result
 ///
 /// # Returns
 ///
-/// A [`MoistAir`](crate::MoistAir) state with the fields `hum_ratio` (lb/lb), `t_wet_bulb` (degF),
+/// A [`MoistAir`] state with the fields `hum_ratio` (lb/lb), `t_wet_bulb` (degF),
 /// `rel_hum` (1), `vap_pres` (psi), `moist_air_enthalpy` (Btu/lb), `moist_air_volume` (ft3/lb),
 /// `degree_of_saturation` (1). The field `t_dew_point` holds the input value.
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -155,13 +155,13 @@ pub fn calc_from_t_dew_point(
 ///
 /// # Returns
 ///
-/// A [`MoistAir`](crate::MoistAir) state with the fields `hum_ratio` (lb/lb), `t_dew_point` (degF),
+/// A [`MoistAir`] state with the fields `hum_ratio` (lb/lb), `t_dew_point` (degF),
 /// `rel_hum` (1), `vap_pres` (psi), `moist_air_enthalpy` (Btu/lb), `moist_air_volume` (ft3/lb),
 /// `degree_of_saturation` (1). The field `t_wet_bulb` holds the input value.
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -222,7 +222,7 @@ pub fn calc_from_t_wet_bulb(
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -270,7 +270,7 @@ pub fn degree_of_saturation(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> R
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -312,7 +312,7 @@ pub fn dry_air_density(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -357,7 +357,7 @@ pub fn dry_air_enthalpy(t_dry_bulb: f64) -> Result<f64, Error> {
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -403,7 +403,7 @@ pub fn dry_air_volume(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -454,7 +454,7 @@ pub fn hum_ratio_from_enthalpy_and_t_dry_bulb(
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -501,7 +501,7 @@ pub fn hum_ratio_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> R
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -548,7 +548,7 @@ pub fn hum_ratio_from_specific_hum(specific_hum: f64) -> Result<f64, Error> {
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -599,7 +599,7 @@ pub fn hum_ratio_from_t_dew_point(t_dew_point: f64, pressure: f64) -> Result<f64
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -652,7 +652,7 @@ pub fn hum_ratio_from_t_wet_bulb(
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -704,7 +704,7 @@ pub fn hum_ratio_from_vap_pres(vap_pres: f64, pressure: f64) -> Result<f64, Erro
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -750,7 +750,7 @@ pub fn moist_air_density(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Resu
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -799,7 +799,7 @@ pub fn moist_air_enthalpy(t_dry_bulb: f64, hum_ratio: f64) -> Result<f64, Error>
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -847,7 +847,7 @@ pub fn moist_air_volume(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Resul
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -893,7 +893,7 @@ pub fn rel_hum_from_hum_ratio(
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -943,7 +943,7 @@ pub fn rel_hum_from_t_dew_point(t_dry_bulb: f64, t_dew_point: f64) -> Result<f64
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -992,7 +992,7 @@ pub fn rel_hum_from_t_wet_bulb(
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -1038,7 +1038,7 @@ pub fn rel_hum_from_vap_pres(t_dry_bulb: f64, vap_pres: f64) -> Result<f64, Erro
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -1087,7 +1087,7 @@ pub fn sat_air_enthalpy(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -1134,7 +1134,7 @@ pub fn sat_hum_ratio(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -1180,7 +1180,7 @@ pub fn sat_vap_pres(t_dry_bulb: f64) -> Result<f64, Error> {
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -1230,7 +1230,7 @@ pub fn sea_level_pressure(
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -1272,7 +1272,7 @@ pub fn specific_hum_from_hum_ratio(hum_ratio: f64) -> Result<f64, Error> {
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -1314,7 +1314,7 @@ pub fn standard_atm_pressure(altitude: f64) -> Result<f64, Error> {
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -1360,7 +1360,7 @@ pub fn standard_atm_temperature(altitude: f64) -> Result<f64, Error> {
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -1418,7 +1418,7 @@ pub fn station_pressure(
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -1469,7 +1469,7 @@ pub fn t_dew_point_from_hum_ratio(
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -1522,7 +1522,7 @@ pub fn t_dew_point_from_rel_hum(t_dry_bulb: f64, rel_hum: f64) -> Result<f64, Er
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -1578,7 +1578,7 @@ pub fn t_dew_point_from_t_wet_bulb(
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -1626,7 +1626,7 @@ pub fn t_dew_point_from_vap_pres(t_dry_bulb: f64, vap_pres: f64) -> Result<f64, 
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -1676,7 +1676,7 @@ pub fn t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy: f64, hum_ratio: f64) -> 
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -1723,7 +1723,7 @@ pub fn t_dry_bulb_from_moist_air_volume_and_hum_ratio(
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -1765,7 +1765,7 @@ pub fn t_fahrenheit_from_t_rankine(t_rankine: f64) -> Result<f64, Error> {
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -1817,7 +1817,7 @@ pub fn t_rankine_from_t_fahrenheit(t_fahrenheit: f64) -> Result<f64, Error> {
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -1873,7 +1873,7 @@ pub fn t_wet_bulb_from_hum_ratio(
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -1926,7 +1926,7 @@ pub fn t_wet_bulb_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> 
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -1982,7 +1982,7 @@ pub fn t_wet_bulb_from_t_dew_point(
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -2024,7 +2024,7 @@ pub fn vap_pres_from_hum_ratio(hum_ratio: f64, pressure: f64) -> Result<f64, Err
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -2065,7 +2065,7 @@ pub fn vap_pres_from_rel_hum(t_dry_bulb: f64, rel_hum: f64) -> Result<f64, Error
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
@@ -2113,7 +2113,7 @@ pub fn vap_pres_from_t_dew_point(t_dew_point: f64) -> Result<f64, Error> {
 ///
 /// # Errors
 ///
-/// Returns an [`Error`](crate::Error) of kind:
+/// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if an input is outside the range given above;
