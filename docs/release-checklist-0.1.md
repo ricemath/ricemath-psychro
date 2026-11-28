@@ -55,9 +55,11 @@ Do each step once. `[ ]` is for you to tick.
 
 - [ ] On the machine with the repository, run `nice -n 10 tools/gate.sh`. The last line must be
   `GATE GREEN`.
-- [ ] Run `cargo publish --dry-run` in the repository folder. It must end with
-  `warning: aborting upload due to dry run`. (The row ran this; result in `docs/pilot-cost-record.md`
-  section "Dry run".)
+- [ ] Run `cargo package` in the repository folder. It builds the crate file and compiles it again
+  from that file; it must end with a line that starts with `Packaged`. It sends nothing. (The row
+  also ran `cargo publish --dry-run`; result in `docs/pilot-cost-record.md`, section "Dry run".)
+- [ ] `Cargo.toml` holds the guard line `publish = false`. Leave it in until step 5. With the guard
+  on, `cargo publish` and `cargo publish --dry-run` stop with "cannot be published".
 
 ### 2. Reserve the names (D8: you approve each first post)
 
@@ -95,8 +97,10 @@ version of each name is yours, from your own machine, with your own login (this 
 
 - [ ] https://crates.io/settings/tokens: make a token with scope "publish-new" for this one
   action, copy it. Do not write it in any file.
-- [ ] `cargo login` and paste the token. Then, in the repository, on the commit that will carry
-  the tag: `cargo publish`.
+- [ ] Remove the guard line `publish = false` (and its three comment lines) from `Cargo.toml`, run
+  `nice -n 10 tools/gate.sh` again, and commit. This commit will carry the tag. The release
+  workflow runs `cargo publish --dry-run`, which needs the guard off.
+- [ ] `cargo login` and paste the token. Then, in the repository, on that commit: `cargo publish`.
 - [ ] Delete the token on the same page afterwards.
 - [ ] Check https://crates.io/crates/ricemath-psychro and https://docs.rs/ricemath-psychro
   (docs.rs builds by itself, in a few minutes).
