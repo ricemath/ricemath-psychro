@@ -219,30 +219,30 @@ The ASHRAE Handbook was NOT read while writing these specs (see PROVENANCE.md).<
 </section>
 <section class="box" id="validation" aria-labelledby="validation-h">
 <h2 id="validation-h">How we know it is right</h2>
-<p>Measured by a test run on commit <code>b0dd62b4a8ae</code> on 2026-11-28, with <code>cargo run --offline --release --example validation_report -- validation-report.json wasm/replay-config.json</code>. The whole run: 10300 fixture rows, 10300 passed, 0 failed.</p>
+<p>Measured by a test run on commit <code>dc0cb5431ea8</code> (with uncommitted changes) on 2026-11-28, with <code>cargo run --offline --release --example validation_report -- validation-report.json wasm/replay-config.json</code>. The whole run: 10354 fixture rows, 10354 passed, 0 failed.</p>
 <h3>Checks replayed</h3>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">System</th><th scope="col">Check</th><th scope="col">Rows replayed</th><th scope="col">Rows passed</th><th scope="col">Tolerance in the spec</th></tr></thead>
 <tbody>
 <tr><td>SI</td><td>Inverse function, round trip (I)</td><td class="n">20</td><td class="n ok">20</td><td>1e-8</td></tr>
 <tr><td>SI</td><td>Limit with a known answer (L)</td><td class="n">3</td><td class="n ok">3</td><td>1e-9</td></tr>
-<tr><td>SI</td><td>High-precision oracle (mpmath, 50 digits) (O)</td><td class="n">72</td><td class="n ok">72</td><td>1e-11</td></tr>
+<tr><td>SI</td><td>High-precision oracle (mpmath, 50 digits) (O)</td><td class="n">78</td><td class="n ok">78</td><td>1e-11</td></tr>
 <tr><td>SI</td><td>Same state in SI and in IP units (U)</td><td class="n">13</td><td class="n ok">13</td><td>0.02</td></tr>
-<tr><td>SI</td><td>Another implementation (PsychroLib 2.5.0) (X)</td><td class="n">79</td><td class="n ok">79</td><td>0.002</td></tr>
+<tr><td>SI</td><td>Another implementation (PsychroLib 2.5.0) (X)</td><td class="n">85</td><td class="n ok">85</td><td>0.002</td></tr>
 <tr><td>IP</td><td>Inverse function, round trip (I)</td><td class="n">17</td><td class="n ok">17</td><td>1e-8</td></tr>
 <tr><td>IP</td><td>Limit with a known answer (L)</td><td class="n">3</td><td class="n ok">3</td><td>1e-9</td></tr>
-<tr><td>IP</td><td>High-precision oracle (mpmath, 50 digits) (O)</td><td class="n">72</td><td class="n ok">72</td><td>1e-11</td></tr>
-<tr><td>IP</td><td>Another implementation (PsychroLib 2.5.0) (X)</td><td class="n">76</td><td class="n ok">76</td><td>0.002</td></tr>
+<tr><td>IP</td><td>High-precision oracle (mpmath, 50 digits) (O)</td><td class="n">78</td><td class="n ok">78</td><td>1e-11</td></tr>
+<tr><td>IP</td><td>Another implementation (PsychroLib 2.5.0) (X)</td><td class="n">82</td><td class="n ok">82</td><td>0.002</td></tr>
 </tbody></table></div>
 <p class="muted">Rows with an expected error are counted too: the error kind and the input name must match.</p>
 <h3>Numerical accuracy</h3>
 <p><strong>Largest relative error against the oracle: 5.29e-15</strong> (output <code>t_wet_bulb</code>, SI).</p>
-<p>This says how closely the code computes the formula it implements: the answer is compared with a 50-digit calculation of the same formulas, on 112 oracle rows. It does not say that the formula matches real air.</p>
+<p>This says how closely the code computes the formula it implements: the answer is compared with a 50-digit calculation of the same formulas, on 124 oracle rows. It does not say that the formula matches real air.</p>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">System</th><th scope="col">Output</th><th scope="col">Unit</th><th scope="col">Rows</th><th scope="col">Largest absolute error</th><th scope="col">Largest relative error</th><th scope="col">Bound in the spec (abs + rel)</th><th scope="col">Inside the bound</th></tr></thead>
 <tbody>
-<tr><td>SI</td><td><code>t_wet_bulb</code></td><td>degC</td><td class="n">56</td><td class="n">1.56e-13</td><td class="n">5.29e-15</td><td>1.00e-9 + 1.00e-11 x |value|</td><td class="ok">yes</td></tr>
-<tr><td>IP</td><td><code>t_wet_bulb</code></td><td>degF</td><td class="n">56</td><td class="n">3.98e-13</td><td class="n">3.09e-15</td><td>2.00e-9 + 1.00e-11 x |value|</td><td class="ok">yes</td></tr>
+<tr><td>SI</td><td><code>t_wet_bulb</code></td><td>degC</td><td class="n">62</td><td class="n">1.56e-13</td><td class="n">5.29e-15</td><td>1.00e-9 + 1.00e-11 x |value|</td><td class="ok">yes</td></tr>
+<tr><td>IP</td><td><code>t_wet_bulb</code></td><td>degF</td><td class="n">62</td><td class="n">3.98e-13</td><td class="n">3.09e-15</td><td>2.00e-9 + 1.00e-11 x |value|</td><td class="ok">yes</td></tr>
 </tbody></table></div>
 <h3>Model accuracy</h3>
 <p><strong>Not measured.</strong> No table value or CoolProp row exists for this function, so there is no number for how closely the model matches the references.</p>

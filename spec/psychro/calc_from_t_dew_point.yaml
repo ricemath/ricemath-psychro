@@ -233,6 +233,15 @@ behaviour:
   solver_tolerance: 1.0e-09
   solver_tolerance_unit: K (or degF multiplied by 5/9 in the IP variant)
   no_convergence: Return the error no_convergence if the solver ends without meeting the tolerance.
+  hot_humid_states: The wet-bulb bisection may probe a wet bulb whose saturation pressure is not below
+    the total pressure (hot, humid states). The saturated humidity ratio is not defined there. As PsychroLib
+    does (it divides by the negative difference and floors the result), the probe counts as not above
+    the target, and the result moves toward the dry bulb. Finding H9 of docs/psy-6-review.md, decision
+    in docs/psy-7-decisions.md. The public humidity-ratio functions keep their pressure check. A probe
+    outside the temperature range names t_dry_bulb.
+  error_input: An error always names one of the inputs of this function. An error about the humidity ratio
+    between two inner steps names t_dew_point, the input that carried the moisture. An error of the temperature
+    bracket of the wet-bulb solver names t_dry_bulb. Finding H1, decision in docs/psy-7-decisions.md.
 accuracy:
   numerical:
     basis: Bounds the Rust f64 implementation must meet against route O (the 50-digit mpmath oracle) on

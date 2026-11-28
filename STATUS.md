@@ -44,9 +44,9 @@ Status values: `specified` (spec and fixtures exist, no implementation), `implem
 | t_fahrenheit_from_t_rankine | exact | ip | IOX | 13/10/-/- | implemented |
 | t_kelvin_from_t_celsius | exact | si | IOX | 12/9/-/- | implemented |
 | t_rankine_from_t_fahrenheit | exact | ip | IOX | 14/11/-/- | implemented |
-| t_wet_bulb_from_hum_ratio | iterative | si/ip | ILMOUX | 201/160/-/17 | implemented |
-| t_wet_bulb_from_rel_hum | composite | si/ip | CILOUX | 200/155/-/- | implemented |
-| t_wet_bulb_from_t_dew_point | composite | si/ip | CIOUX | 218/166/-/- | implemented |
+| t_wet_bulb_from_hum_ratio | iterative | si/ip | ILMOUX | 209/170/-/17 | implemented |
+| t_wet_bulb_from_rel_hum | composite | si/ip | CILOUX | 212/167/-/- | implemented |
+| t_wet_bulb_from_t_dew_point | composite | si/ip | CIOUX | 224/172/-/- | implemented |
 | vap_pres_from_hum_ratio | closed | si/ip | IOUX | 94/70/-/- | implemented |
 | vap_pres_from_rel_hum | closed | si/ip | ILOUX | 179/146/-/- | implemented |
 | vap_pres_from_t_dew_point | closed | si/ip | CIOUX | 46/34/-/- | implemented |

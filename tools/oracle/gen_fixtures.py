@@ -45,6 +45,23 @@ SOLVER_TARGETS = {
     "si": [-99.5, -50.0, -0.0001, 0.0099999, 0.01, 0.0100001, 0.5, 60.0, 99.9],
     "ip": [-147.0, -58.0, 31.9999, 32.0179, 32.018, 32.0181, 33.0, 140.0, 211.9],
 }
+# Hot, humid states (finding H9 of docs/psy-6-review.md): the wet-bulb bisection probes wet bulbs
+# whose saturation pressure is not below the total pressure. Inputs only; every expected value
+# comes from the oracle. Tuples follow the input order of the function.
+HOT_HUMID = {
+    "t_wet_bulb_from_hum_ratio": {
+        "si": [(200.0, 0.2, 101325.0), (85.0, 0.004, 1000.0), (150.0, 0.2, 101325.0), (100.0, 0.05, 101325.0)],
+        "ip": [(392.0, 0.2, 14.696), (185.0, 0.004, 0.145), (302.0, 0.2, 14.696), (212.0, 0.05, 14.696)],
+    },
+    "t_wet_bulb_from_rel_hum": {
+        "si": [(200.0, 0.01, 101325.0), (150.0, 0.05, 101325.0)],
+        "ip": [(392.0, 0.01, 14.696), (302.0, 0.05, 14.696)],
+    },
+    "t_wet_bulb_from_t_dew_point": {
+        "si": [(200.0, 60.0, 101325.0), (150.0, 80.0, 101325.0)],
+        "ip": [(392.0, 140.0, 14.696), (302.0, 176.0, 14.696)],
+    },
+}
 ALIAS_OUT = {  # (f, g) -> {g input: ("out", f output) or ("copy", f input)}
     ("sat_vap_pres", "t_dew_point_from_vap_pres"): {"vap_pres": ("out", "sat_vap_pres")},
     ("vap_pres_from_t_dew_point", "t_dew_point_from_vap_pres"): {"t_dry_bulb": ("copy", "t_dew_point")},
@@ -333,6 +350,12 @@ def build(f, unit):
                 if rt:
                     c.add("I", ["S08"], b, round_trip=rt, tag=partner_name)
             k += 1
+    # Last, so that the ids of the other rows do not move.
+    # S07 (H9): hot, humid states, where the probes of the wet-bulb bisection are above boiling
+    for vals in HOT_HUMID.get(name, {}).get(unit, []):
+        row = {n: float(v) for (n, _), v in zip(f["inputs"], vals)}
+        if run(unit, f, row)[0] == "ok":
+            c.add("O", ["S07"], row)
     return c
 
 

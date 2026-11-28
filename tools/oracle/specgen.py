@@ -108,6 +108,21 @@ def range_entry(f, name, kind, unit, vp):
         if kind == "PR":
             d["note"] = ("PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure "
                          "that is zero or below, because the equations divide by it.")
+    fname = f["name"]
+    if (fname, name) in (("t_dew_point_from_rel_hum", "rel_hum"), ("t_dew_point_from_hum_ratio", "hum_ratio")):
+        d["note"] = ("The dew point is not defined for a vapour pressure below the saturation pressure at the lowest "
+                     "temperature of the range (sat_vap_pres at %s). For relative humidity this is a value near 0, "
+                     "including 0 itself, which is inside the stated range; for the humidity ratio it is a value that "
+                     "gives a vapour pressure that low at the given pressure. PsychroLib raises its range error for "
+                     "the vapour pressure in that case; ricemath returns out_of_range naming this input, the one the "
+                     "caller gave. Decision H2 of docs/psy-7-decisions.md."
+                     % ("-148 degF" if unit == "ip" else "-100 degC"))
+    if fname == "t_dew_point_from_vap_pres" and kind == "VP":
+        d["note"] = ("The two ends shown are rounded to 7 digits. The exact ends are the saturation pressures at "
+                     "the two ends of the temperature range, sat_vap_pres(%s) and sat_vap_pres(%s), and "
+                     "both are accepted, as PsychroLib compares with its own saturation pressure at those "
+                     "temperatures. Decision H3 of docs/psy-7-decisions.md."
+                     % (("-148 degF", "392 degF") if unit == "ip" else ("-100 degC", "200 degC")))
     return d
 
 
@@ -182,6 +197,32 @@ def citations(f):
     return cites
 
 
+WET_BULB_SOLVER_USERS = {"t_wet_bulb_from_hum_ratio", "t_wet_bulb_from_rel_hum", "t_wet_bulb_from_t_dew_point",
+                         "calc_from_t_dew_point", "calc_from_rel_hum"}
+MOISTURE_NAMED = {
+    "calc_from_rel_hum": "rel_hum", "calc_from_t_dew_point": "t_dew_point", "calc_from_t_wet_bulb": "t_wet_bulb",
+    "t_dew_point_from_t_wet_bulb": "t_wet_bulb", "rel_hum_from_t_wet_bulb": "t_wet_bulb",
+    "t_wet_bulb_from_rel_hum": "rel_hum", "t_wet_bulb_from_t_dew_point": "t_dew_point",
+}
+
+
+_ABS_T = ("Return out_of_range naming %s for an absolute temperature at or below zero (dry bulb at or below "
+          "-273.15 degC or -459.67 degF), where the equation divides by it. PsychroLib has no such check. Finding H8, "
+          "decision in docs/psy-7-decisions.md.")
+EXTRA_GUARDS = {
+    "dry_air_volume": _ABS_T % "t_dry_bulb",
+    "dry_air_density": _ABS_T % "t_dry_bulb",
+    "moist_air_volume": _ABS_T % "t_dry_bulb",
+    "moist_air_density": _ABS_T % "t_dry_bulb",
+    "sea_level_pressure": _ABS_T.replace("dry bulb at or below", "the mean temperature of the air column at or below") % "t_dry_bulb",
+    "station_pressure": _ABS_T.replace("dry bulb at or below", "the mean temperature of the air column at or below") % "t_dry_bulb",
+    "hum_ratio_from_enthalpy_and_t_dry_bulb": (
+        "Return out_of_range naming t_dry_bulb where the denominator 2501 + 1.86 t (SI) or 1061 + 0.444 t (IP) is at or "
+        "below zero (dry bulb at or below about -1345 degC or -2390 degF), as the equation would divide by zero or give a "
+        "negative ratio. PsychroLib has no such check. Finding H8, decision in docs/psy-7-decisions.md."),
+}
+
+
 def behaviour(f, edges, step):
     name, g = f["name"], groups(f["name"])
     has_stated = any(k in ("T", "RH", "NN", "Q", "VP") for _, k in f["inputs"])
@@ -218,6 +259,26 @@ def behaviour(f, edges, step):
         b["solver_tolerance"] = 1e-9
         b["solver_tolerance_unit"] = "K (or degF multiplied by 5/9 in the IP variant)"
         b["no_convergence"] = "Return the error no_convergence if the solver ends without meeting the tolerance."
+    if name in WET_BULB_SOLVER_USERS:
+        b["hot_humid_states"] = (
+            "The wet-bulb bisection may probe a wet bulb whose saturation pressure is not below the total "
+            "pressure (hot, humid states). The saturated humidity ratio is not defined there. As PsychroLib does "
+            "(it divides by the negative difference and floors the result), the probe counts as not above the "
+            "target, and the result moves toward the dry bulb. Finding H9 of docs/psy-6-review.md, decision in "
+            "docs/psy-7-decisions.md. The public humidity-ratio functions keep their pressure check. A probe "
+            "outside the temperature range names t_dry_bulb.")
+    if name in MOISTURE_NAMED:
+        b["error_input"] = (
+            "An error always names one of the inputs of this function. An error about the humidity ratio between "
+            "two inner steps names %s, the input that carried the moisture. An error of the temperature bracket "
+            "of the wet-bulb solver names t_dry_bulb. Finding H1, decision in docs/psy-7-decisions.md."
+            % MOISTURE_NAMED[name])
+    if name in EXTRA_GUARDS:
+        b["additional_guard"] = EXTRA_GUARDS[name]
+    if name == "standard_atm_pressure":
+        b["out_of_range"] = ("No range is stated by the source. The result is 0.0 where 1 - k * altitude is exactly "
+                             "0 (as PsychroLib); where it is below 0 the function returns out_of_range for the "
+                             "altitude (PsychroLib fails). Finding H7, decision in docs/psy-7-decisions.md.")
     return b
 
 

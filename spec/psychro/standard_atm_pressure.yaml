@@ -93,7 +93,9 @@ citations:
   read_on: '2026-11-28'
   note: read as paper/paper.md of the PsychroLib repository at the commit above
 behaviour:
-  out_of_range: No range is stated by the source and none is checked.
+  out_of_range: No range is stated by the source. The result is 0.0 where 1 - k * altitude is exactly
+    0 (as PsychroLib); where it is below 0 the function returns out_of_range for the altitude (PsychroLib
+    fails). Finding H7, decision in docs/psy-7-decisions.md.
   lower_bound: none
   branch_points: none
   non_finite: Return the error non_finite, naming the input, for NaN, +Inf or -Inf. Never panic (edge

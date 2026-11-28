@@ -16,7 +16,7 @@ The checker only reads YAML and JSON lines; it never runs code under test.
 | `variants` | `si` and `ip`, or one of them with a `single_variant` reason. Each has `inputs`, `outputs`, `constants`. |
 | inputs | `name`, `unit`, `description`, and either `range: {min, max}` with `range_source`, or `range: "range not stated by the source"` with a `tested_range: {min, max}`. |
 | `citations` | Each has `source`, `locator`, `read`. `read: direct` needs `read_by` and `read_on`. `read: via` needs `via`, the carrier that was read. An ASHRAE Handbook citation cannot be `direct` unless `checked_by` names a person. A `doi` must look like a DOI. |
-| `behaviour` | `out_of_range`, `lower_bound`, `branch_points`, `non_finite`; for `iterative` also `solver` and a numeric `solver_tolerance`. |
+| `behaviour` | `out_of_range`, `lower_bound`, `branch_points`, `non_finite`; for `iterative` also `solver` and a numeric `solver_tolerance`. Optional text keys: `hot_humid_states`, `error_input`, `additional_guard` (PSY-7). An input may carry a `note`. |
 | `accuracy` | `numerical` (a `basis` and numeric `rel` and `abs` per variant) and `model` (a `statement` with a `citation`, or `not stated`). These are the two accuracies of design point P8. |
 | `validation` | At least two routes of different kinds, at least one that shares no code, at least one of O, X, T, M. Each route has `kind`, `shares_code`, `tolerance`. A function with a solver needs route O. |
 | `edge_cases`, `edge_cases_excluded` | Every code S01 to S14 is listed, or excluded with a reason, never both. |

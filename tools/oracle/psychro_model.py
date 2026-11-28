@@ -299,21 +299,44 @@ class Model:
         w = ((a - b * wb) * ws - c * (db - wb)) / (a + d * db - e * wb)
         return {"hum_ratio": self._hum_ratio_floor(w)}
 
+    def _wet_bulb_equation(self, db, wb, ws):
+        """Eqn 33 and 35: humidity ratio from the two temperatures and saturated ratio at the wet bulb."""
+        a, b, c, d, e = (mpf(x) for x in self.k["wb_above" if wb >= self.k["t_freeze"] else "wb_below"])
+        return self._hum_ratio_floor(((a - b * wb) * ws - c * (db - wb)) / (a + d * db - e * wb))
+
+    def _wet_bulb_probe_above(self, db, wb, p, target):
+        """One step of the wet-bulb bisection: is the humidity ratio at `wb` above `target`?
+
+        The probe lies between the dew point and the dry bulb. Where its saturation pressure is not
+        below the total pressure (hot, humid states) the saturated humidity ratio is not defined.
+        PsychroLib divides by the negative difference and floors the result, so the equation gives
+        the floor ("not above"); this does the same. At equal pressures the ratio is infinite
+        ("above"). A probe out of the temperature range names t_dry_bulb: the probe is out of range
+        only when the dry bulb is.
+        """
+        pws = self.pws(wb, "t_dry_bulb")
+        if pws > p:
+            ws = MIN_HUM_RATIO
+        elif pws == p:
+            return True
+        else:
+            ws = self._w_from_pw(pws, p)
+        return self._wet_bulb_equation(db, wb, ws) > target
+
     def t_wet_bulb_from_hum_ratio(self, t_dry_bulb, hum_ratio, pressure, _name="hum_ratio"):
         self._check_finite(t_dry_bulb=t_dry_bulb, hum_ratio=hum_ratio, pressure=pressure)
         w = _m(hum_ratio)
         self._check_nonneg(w, "hum_ratio")
         self._check_pressure(_m(pressure))
         wbound = self._hum_ratio_floor(w)
-        db = _m(t_dry_bulb)
+        db, p = _m(t_dry_bulb), _m(pressure)
         dew = self.t_dew_point_from_hum_ratio(t_dry_bulb, wbound, pressure)["t_dew_point"]
         lo, hi = dew, db
         for _ in range(200):
             if hi - lo < mpf("1e-36"):
                 break
             mid = (lo + hi) / 2
-            w_mid = self.hum_ratio_from_t_wet_bulb(t_dry_bulb, mid, pressure)["hum_ratio"]
-            if w_mid > wbound:
+            if self._wet_bulb_probe_above(db, mid, p, wbound):
                 hi = mid
             else:
                 lo = mid
@@ -473,7 +496,7 @@ class Model:
     def standard_atm_pressure(self, altitude):
         self._check_finite(altitude=altitude)
         base = 1 - mpf(self.k["std_p_k"]) * _m(altitude)
-        if base <= 0:
+        if base < 0:  # PsychroLib gives 0.0 where the base is 0 and fails below it
             raise OracleError("out_of_range", "altitude")
         return {"standard_atm_pressure": mpf(self.k["std_p0"]) * base ** mpf(self.k["std_p_exp"])}
 
@@ -549,7 +572,26 @@ def evaluate(unit, function, inputs):
     try:
         return "ok", getattr(model, function)(**inputs)
     except OracleError as err:
-        return "error", err.kind, err.name
+        name = err.name
+        if name not in inputs:
+            # A function names one of its own inputs (finding H1 of docs/psy-6-review.md). An error
+            # about the humidity ratio between two steps names the input that carried the moisture.
+            name = MOISTURE_INPUT.get(function)
+            if err.name != "hum_ratio" or name is None:
+                raise RuntimeError(f"{function}: error names {err.name!r}, which is no input") from err
+        return "error", err.kind, name
+
+
+# The input that carried the moisture, for the functions that pass a humidity ratio between steps.
+MOISTURE_INPUT = {
+    "calc_from_rel_hum": "rel_hum",
+    "calc_from_t_dew_point": "t_dew_point",
+    "calc_from_t_wet_bulb": "t_wet_bulb",
+    "t_dew_point_from_t_wet_bulb": "t_wet_bulb",
+    "rel_hum_from_t_wet_bulb": "t_wet_bulb",
+    "t_wet_bulb_from_rel_hum": "rel_hum",
+    "t_wet_bulb_from_t_dew_point": "t_dew_point",
+}
 
 
 def fmt(x, digits=PRINTED_DIGITS):

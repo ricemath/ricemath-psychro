@@ -23,6 +23,12 @@ variants:
         min: 0.0
         max: 1.0
       range_source: definition of relative humidity; checked by PsychroLib
+      note: The dew point is not defined for a vapour pressure below the saturation pressure at the lowest
+        temperature of the range (sat_vap_pres at -100 degC). For relative humidity this is a value near
+        0, including 0 itself, which is inside the stated range; for the humidity ratio it is a value
+        that gives a vapour pressure that low at the given pressure. PsychroLib raises its range error
+        for the vapour pressure in that case; ricemath returns out_of_range naming this input, the one
+        the caller gave. Decision H2 of docs/psy-7-decisions.md.
     outputs:
     - name: t_dew_point
       unit: degC
@@ -68,6 +74,12 @@ variants:
         min: 0.0
         max: 1.0
       range_source: definition of relative humidity; checked by PsychroLib
+      note: The dew point is not defined for a vapour pressure below the saturation pressure at the lowest
+        temperature of the range (sat_vap_pres at -148 degF). For relative humidity this is a value near
+        0, including 0 itself, which is inside the stated range; for the humidity ratio it is a value
+        that gives a vapour pressure that low at the given pressure. PsychroLib raises its range error
+        for the vapour pressure in that case; ricemath returns out_of_range naming this input, the one
+        the caller gave. Decision H2 of docs/psy-7-decisions.md.
     outputs:
     - name: t_dew_point
       unit: degF

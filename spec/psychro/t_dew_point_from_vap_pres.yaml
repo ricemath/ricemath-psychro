@@ -21,6 +21,10 @@ variants:
         max: 1555074.0
       range_source: saturation pressure at the two ends of the temperature range (eqn 5 and 6), as checked
         by PsychroLib; the limits depend on the numeric values shown, in the unit of the variant
+      note: The two ends shown are rounded to 7 digits. The exact ends are the saturation pressures at
+        the two ends of the temperature range, sat_vap_pres(-100 degC) and sat_vap_pres(200 degC), and
+        both are accepted, as PsychroLib compares with its own saturation pressure at those temperatures.
+        Decision H3 of docs/psy-7-decisions.md.
     outputs:
     - name: t_dew_point
       unit: degC
@@ -67,6 +71,10 @@ variants:
         max: 225.5442
       range_source: saturation pressure at the two ends of the temperature range (eqn 5 and 6), as checked
         by PsychroLib; the limits depend on the numeric values shown, in the unit of the variant
+      note: The two ends shown are rounded to 7 digits. The exact ends are the saturation pressures at
+        the two ends of the temperature range, sat_vap_pres(-148 degF) and sat_vap_pres(392 degF), and
+        both are accepted, as PsychroLib compares with its own saturation pressure at those temperatures.
+        Decision H3 of docs/psy-7-decisions.md.
     outputs:
     - name: t_dew_point
       unit: degF

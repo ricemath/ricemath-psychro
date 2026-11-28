@@ -134,11 +134,11 @@ fn extreme_finite_inputs_give_finite_results_or_a_named_error() {
     extreme_inputs(false);
 }
 
-/// Open finding H1 (`docs/psy-6-review.md`): a composite or a bundle names an intermediate value
-/// (`hum_ratio`, `t_wet_bulb`) that is not one of its inputs. Run with `--ignored` to see it.
+/// Finding H1 (`docs/psy-6-review.md`, fixed in PSY-7): an error of a composite or a bundle names
+/// one of its own inputs, never a value between two inner steps. This is the same extreme-input
+/// run as above, with the check of the names switched on.
 #[test]
-#[ignore = "open finding H1: errors of composites and bundles may name an intermediate, not an input"]
-fn open_finding_h1_every_error_names_an_input_of_the_function() {
+fn h1_every_error_names_an_input_of_the_function() {
     extreme_inputs(true);
 }
 
