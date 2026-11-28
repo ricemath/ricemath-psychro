@@ -1,16 +1,34 @@
 [package]
 name = "ricemath-psychro"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "Verified psychrometric functions (moist air properties) in Rust. Status: implemented (PSY-2), not released."
+description = "Psychrometric functions (properties of moist air) in Rust: 45 functions in SI and IP units, no dependencies, each checked against a 50-digit calculation and against PsychroLib."
 license = "MIT OR Apache-2.0"
 readme = "README.md"
 keywords = ["psychrometrics", "hvac", "humidity", "thermodynamics", "ashrae"]
 categories = ["science", "mathematics"]
-# Nothing is published until the owner does the first publish (row PSY-5).
-publish = false
-exclude = ["/tools", "/.github", "/target"]
+# Repository URL: the name the plan gives (decisions D2 and D25, GitHub org `ricemath`). The owner
+# confirms it when the repository is created (docs/release-checklist-0.1.md, step 3).
+repository = "https://github.com/ricemath/ricemath-psychro-rust"
+# What goes into the crate file. The tests of the crate replay the fixtures and read the specs, so
+# those two folders go in; the site, the tools, the Python package, the wasm build, the reports and
+# the workflows stay out. `cargo package --list` shows the result.
+include = [
+    "/src/**",
+    "/tests/**",
+    "/examples/**",
+    "/spec/psychro/**",
+    "/README.md",
+    "/LICENSE-MIT",
+    "/LICENSE-APACHE",
+    "/NOTICE",
+    "/PROVENANCE.md",
+    "/CHANGELOG.md",
+    "/Cargo.toml",
+]
+# The release is made by .github/workflows/release.yml, which needs an owner approval. Nothing
+# here stops a hand `cargo publish`; the owner does the first publish of the name.
 
 # The library has no dependencies, and none are planned for 0.1.
 [dependencies]

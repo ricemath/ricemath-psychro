@@ -36,7 +36,7 @@ of `errors.py`):
 | Errors | `ricemath.thermo.errors.PsychroError(ValueError)` with attributes `kind` and `input`, and one subclass for each kind: `OutOfRangeError`, `InconsistentInputsError`, `NoConvergenceError`, `NonFiniteError` |
 | State of the three `calc_from_*` | `ricemath.thermo.psychro.MoistAir`, a frozen class with the eight fields, `as_dict()`, equality and pickling. The shim returns the tuple of PsychroLib instead |
 | Python floor | 3.9 (`abi3-py39`, the floor of file 02) |
-| Version | `0.1.0.dev0` |
+| Version | `0.1.0` |
 
 ## Use
 

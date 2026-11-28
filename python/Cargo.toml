@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-thermo-binding"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "PyO3 binding of ricemath-psychro for the Python package ricemath-thermo."
@@ -16,7 +16,9 @@ name = "_core"
 crate-type = ["cdylib"]
 
 [dependencies]
-ricemath-psychro = { path = ".." }
+# Development: the core by path. Release: tools/py_release_mode.py --release replaces this line
+# with the same version from crates.io, so that `maturin sdist` packs python/ only.
+ricemath-psychro = { path = "..", version = "=0.1.0" }
 pyo3 = { version = "0.30", features = ["abi3-py39"] }
 
 [lints.rust]
