@@ -19,8 +19,8 @@ class MoistAir:
     moist_air_enthalpy: float
     moist_air_volume: float
     degree_of_saturation: float
-    def __init__(
-        self,
+    def __new__(
+        cls,
         hum_ratio: float,
         t_wet_bulb: float,
         t_dew_point: float,
@@ -29,10 +29,10 @@ class MoistAir:
         moist_air_enthalpy: float,
         moist_air_volume: float,
         degree_of_saturation: float,
-    ) -> None: ...
+    ) -> MoistAir: ...
     def as_dict(self) -> dict[str, float]: ...
-    def __eq__(self, other: object) -> bool: ...
-    def __ne__(self, other: object) -> bool: ...
+    def __eq__(self, other: object, /) -> bool: ...
+    def __ne__(self, other: object, /) -> bool: ...
     __hash__: None  # type: ignore[assignment]
 
 def si_calc_from_rel_hum(t_dry_bulb: float, rel_hum: float, pressure: float) -> MoistAir:

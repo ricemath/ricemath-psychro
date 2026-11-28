@@ -270,8 +270,8 @@ def gen_pyi(funcs):
         "    moist_air_enthalpy: float",
         "    moist_air_volume: float",
         "    degree_of_saturation: float",
-        "    def __init__(",
-        "        self,",
+        "    def __new__(",
+        "        cls,",
         "        hum_ratio: float,",
         "        t_wet_bulb: float,",
         "        t_dew_point: float,",
@@ -280,10 +280,10 @@ def gen_pyi(funcs):
         "        moist_air_enthalpy: float,",
         "        moist_air_volume: float,",
         "        degree_of_saturation: float,",
-        "    ) -> None: ...",
+        "    ) -> MoistAir: ...",
         "    def as_dict(self) -> dict[str, float]: ...",
-        "    def __eq__(self, other: object) -> bool: ...",
-        "    def __ne__(self, other: object) -> bool: ...",
+        "    def __eq__(self, other: object, /) -> bool: ...",
+        "    def __ne__(self, other: object, /) -> bool: ...",
         "    __hash__: None  # type: ignore[assignment]",
         "",
     ]
@@ -433,8 +433,17 @@ def gen_shim(funcs, specs):
         if len(variants) == 1:
             call = f"_{variants[0]}.{name}({argl})"
         else:
-            call = f"(_si if GetUnitSystem() is SI else _ip).{name}({argl})"
-        if bundle:
+            call = None
+        if call is None:
+            out.append("    if GetUnitSystem() is SI:")
+            pre, post = ("s = ", "") if bundle else ("return ", "")
+            out.append(f"        {pre}_si.{name}({argl})")
+            out.append("    else:")
+            out.append(f"        {pre}_ip.{name}({argl})")
+            if bundle:
+                outs = [o["name"] for o in spec["variants"]["si"]["outputs"]]
+                out.append("    return (" + ", ".join(f"s.{o}" for o in outs) + ")")
+        elif bundle:
             outs = [o["name"] for o in spec["variants"]["si"]["outputs"]]
             out.append(f"    s = {call}")
             out.append("    return (" + ", ".join(f"s.{o}" for o in outs) + ")")
