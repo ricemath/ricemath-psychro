@@ -1,0 +1,19 @@
+[package]
+name = "speccheck"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Checker for the ricemath-psychro function specs (spec format v0) and their fixture files."
+license = "MIT OR Apache-2.0"
+publish = false
+
+[dependencies]
+serde_json = "1"
+serde_yaml_ng = "0.10"
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
