@@ -1,0 +1,27 @@
+[package]
+name = "ricemath-thermo-binding"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.85"
+description = "PyO3 binding of ricemath-psychro for the Python package ricemath-thermo."
+license = "MIT OR Apache-2.0"
+publish = false
+
+# The binding is its own workspace: the core crate and the gate never see PyO3, and the offline
+# gate of the core needs none of the binding's dependencies.
+[workspace]
+
+[lib]
+name = "_core"
+crate-type = ["cdylib"]
+
+[dependencies]
+ricemath-psychro = { path = ".." }
+pyo3 = { version = "0.30", features = ["abi3-py39"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
