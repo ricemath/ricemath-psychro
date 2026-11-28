@@ -1,0 +1,49 @@
+# Spec format v0
+
+One YAML file per function in `spec/psychro/<function>.yaml`. The checker (`tools/speccheck`, run by
+`tools/gate.sh`) enforces every rule below. The rules follow section 3 of the ricemath plan (file 24).
+The checker only reads YAML and JSON lines; it never runs code under test.
+
+## Fields
+
+| Field | Rule |
+|---|---|
+| `id` | `thermo.psychro.<file stem>` |
+| `summary` | One sentence. |
+| `class` | `exact`, `closed`, `iterative`, `composite` or `bundle`. |
+| `formula_tex` | Required for `exact` and `closed`. |
+| `depends_on` | Required for `composite` and `bundle`: names of other specs. |
+| `variants` | `si` and `ip`, or one of them with a `single_variant` reason. Each has `inputs`, `outputs`, `constants`. |
+| inputs | `name`, `unit`, `description`, and either `range: {min, max}` with `range_source`, or `range: "range not stated by the source"` with a `tested_range: {min, max}`. |
+| `citations` | Each has `source`, `locator`, `read`. `read: direct` needs `read_by` and `read_on`. `read: via` needs `via`, the carrier that was read. An ASHRAE Handbook citation cannot be `direct` unless `checked_by` names a person. A `doi` must look like a DOI. |
+| `behaviour` | `out_of_range`, `lower_bound`, `branch_points`, `non_finite`; for `iterative` also `solver` and a numeric `solver_tolerance`. |
+| `accuracy` | `numerical` (a `basis` and numeric `rel` and `abs` per variant) and `model` (a `statement` with a `citation`, or `not stated`). These are the two accuracies of design point P8. |
+| `validation` | At least two routes of different kinds, at least one that shares no code, at least one of O, X, T, M. Each route has `kind`, `shares_code`, `tolerance`. A function with a solver needs route O. |
+| `edge_cases`, `edge_cases_excluded` | Every code S01 to S14 is listed, or excluded with a reason, never both. |
+| `examples` | Each has `variant`, `inputs` and `outputs` with exactly the names of the variant. |
+| `upstream` | `name`, `file`, and the 40 character `commit` of the code the spec was read from. |
+| `tags` | At least one. |
+
+## Validation routes
+
+| Kind | Meaning | Shares code with the implementation |
+|---|---|---|
+| O | High-precision oracle (mpmath, 50 digits), written from the cited equations | no |
+| X | Another implementation (PsychroLib 2.5.0) | no |
+| T | Published table values (as carried by the PsychroLib tests) | no |
+| M | Another model (CoolProp), loose tolerance | no |
+| I | Inverse function: round trip | yes |
+| C | Composition of other specs | yes |
+| L | Limit: a state with a known answer | yes |
+| U | Same state in SI and IP | yes |
+| P | Property test | yes |
+
+## Fixtures
+
+`tests/fixtures/<oracle|psychrolib|table|coolprop>/<function>.jsonl`. Line 1 is `{"header": {...}}` with
+`generator`, `generator_version`, `precision` and `date`. Every other line is one row: `id`, `variant`,
+`route`, `edge` (codes S01 to S11), `inputs` (text of the exact binary64 value), and either `expected`
+(30 digit text from the oracle, or the value as the source printed it) or `error` (`kind` and `input`).
+Error kinds: `out_of_range`, `inconsistent_inputs`, `no_convergence`, `non_finite`.
+Oracle files also hold the rows of routes I, L and U. No number is typed by hand: all come from
+`tools/oracle/gen_fixtures.py`.

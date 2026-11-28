@@ -1,0 +1,15 @@
+name: gate
+# Mirrors tools/gate.sh. This repository is local for now; the file takes effect only if it is ever hosted.
+on: [push, pull_request]
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - name: Fetch crates once, then run the gate offline
+        run: cargo fetch --locked
+      - name: Gate
+        run: tools/gate.sh
