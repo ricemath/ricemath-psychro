@@ -1,0 +1,395 @@
+#!/usr/bin/env python3
+"""Write spec/psychro/*.yaml (spec format v0) from the function table and the fixture run.
+
+Run after gen_fixtures.py, with the project virtual environment:
+
+    .venv/bin/python -I tools/oracle/specgen.py --fixtures tests/fixtures --out spec/psychro
+
+Facts that come from the code under test (tolerances, the measured step at the triple point, the
+edge codes that have rows, which routes have fixture files) are read from tests/fixtures. Words
+are written here and are reviewed by the owner (see docs/spec-format.md).
+"""
+
+import argparse
+import json
+import math
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import yaml  # noqa: E402
+
+import functions as fx  # noqa: E402
+import psychro_model as pm  # noqa: E402
+
+PSY = f"PsychroLib 2.5.0 (MIT) at commit {fx.UPSTREAM_COMMIT}"
+ASHRAE_BOOK = "ASHRAE Handbook - Fundamentals (2017), ch. 1"
+SOURCES = {
+    "ASHRAE": (ASHRAE_BOOK, None),
+    "ASHRAE2009": ("ASHRAE Handbook - Fundamentals (2009), ch. 1", None),
+    "OKE": ("Oke (1987), as named in the PsychroLib docstring of GetVaporPressureDeficit (title not given there)", None),
+    "HESS": ("Hess SL, Introduction to theoretical meteorology, Holt Rinehart and Winston, NY 1959, and Stull RB, Meteorology for scientists and engineers, 2nd edition, as named in the PsychroLib docstring", None),
+}
+EDGE_REASON = {
+    "S01": "no input has a range stated by the source; S09 covers the tested range",
+    "S02": "no input has a range stated by the source and the function checks none",
+    "S04": "the function has no branch point",
+    "S05": "no pair of inputs can be inconsistent",
+    "S06": "the function has no physical limit apart from its range",
+    "S07": "the function has no solver",
+    "S08": "no inverse function with fixture rows for this function",
+    "S09": "every input has a stated range; S01 covers its limits",
+    "S10": "see the note in `notes`",
+    "S11": "no input where negative zero can differ from zero",
+    "S13": "an f32 path is not offered (plan file 24, open question 5, proposal: no)",
+}
+LATER = {"S12", "S14"}  # listed: tests of the implementation, not fixture rows
+
+
+def sig_up(x, digits=1):
+    """Round up to a number with `digits` significant digits (for tolerances)."""
+    if x <= 0:
+        return 0.0
+    e = math.floor(math.log10(x))
+    f = 10 ** (e - digits + 1)
+    return math.ceil(x / f) * f
+
+
+def load_rows(path):
+    if not path.exists():
+        return None, []
+    lines = path.read_text(encoding="utf-8").splitlines()
+    return json.loads(lines[0])["header"], [json.loads(x) for x in lines[1:]]
+
+
+def temp_like(name):
+    return fx.QTY[name][3] == "t"
+
+
+def out_abs(unit_sym, cls):
+    """Absolute bound near zero, by output unit (a target for the implementation)."""
+    scale = {"K": 1e-9, "degC": 1e-9, "degF": 2e-9, "degR": 2e-9, "Pa": 1e-6, "psi": 1e-10, "J/kg": 1e-6,
+             "Btu/lb": 1e-9, "m3/kg": 1e-12, "ft3/lb": 1e-11, "kg/m3": 1e-12, "lb/ft3": 1e-13, "m": 1e-9, "ft": 1e-8}
+    return scale.get(unit_sym, 1e-12)
+
+
+def class_rel(cls):
+    return {"exact": 2.3e-16, "closed": 1e-12, "composite": 1e-11, "iterative": 1e-9, "bundle": 1e-9}[cls]
+
+
+def range_entry(f, name, kind, unit, vp):
+    q = fx.QTY[name]
+    u = q[1] if unit == "ip" else q[0]
+    d = {"name": name, "unit": u, "description": q[2]}
+    k = pm.CONSTANTS[unit]
+    if kind == "T":
+        d["range"] = {"min": float(k["t_min"]), "max": float(k["t_max"])}
+        d["range_source"] = "ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (CheckTRange)"
+    elif kind == "RH":
+        d["range"] = {"min": 0.0, "max": 1.0}
+        d["range_source"] = "definition of relative humidity; checked by PsychroLib"
+    elif kind == "NN":
+        d["range"] = {"min": 0.0}
+        d["range_source"] = "a mass ratio or pressure cannot be negative; checked by PsychroLib"
+    elif kind == "Q":
+        d["range"] = {"min": 0.0, "max": 1.0, "max_exclusive": True}
+        d["range_source"] = "definition of specific humidity; checked by PsychroLib (0 <= q < 1)"
+    elif kind == "VP":
+        lo, hi = vp[unit]
+        d["range"] = {"min": float(f"{lo:.6e}"), "max": float(f"{hi:.6e}")}
+        d["range_source"] = ("saturation pressure at the two ends of the temperature range (eqn 5 and 6), "
+                             "as checked by PsychroLib; the limits depend on the numeric values shown, in the unit of the variant")
+    else:
+        t = fx.TESTED[name]
+        lo, hi = (t[0], t[1]) if unit == "si" else (t[2], t[3])
+        d["range"] = pm_not_stated()
+        d["tested_range"] = {"min": lo, "max": hi}
+        if kind == "PR":
+            d["note"] = ("PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure "
+                         "that is zero or below, because the equations divide by it.")
+    return d
+
+
+def pm_not_stated():
+    return "range not stated by the source"
+
+
+def groups(name):
+    return dict(pws=name in fx.USES_PWS, wb=name in fx.USES_WB_BRANCH, floor=name in fx.FLOOR)
+
+
+def constants_for(f, unit):
+    name = f["name"]
+    k = pm.CONSTANTS[unit]
+    out = []
+    g = groups(name)
+    asrc = "ASHRAE Handbook (2017) ch. 1, as cited by PsychroLib; the number is the one in the PsychroLib source"
+    if g["pws"]:
+        out.append({"name": "t_triple", "value": float(k["t_triple"]), "source": "PsychroLib TRIPLE_POINT_WATER; switch between eqn 5 and 6"})
+        out.append({"name": "ln_pws_coefficients_ice", "value": {str(a): b for a, b in k["ice"].items()}, "source": "eqn 5; " + asrc})
+        out.append({"name": "ln_pws_coefficients_water", "value": {str(a): b for a, b in k["water"].items()}, "source": "eqn 6; " + asrc})
+    if g["wb"]:
+        keys = ["latent_heat_term", "ratio_term", "cp_air", "cp_vapour_term", "cp_liquid"]
+        out.append({"name": "wet_bulb_constants_above_freezing", "value": dict(zip(keys, k["wb_above"])), "source": "eqn 33; " + asrc})
+        out.append({"name": "wet_bulb_constants_below_freezing", "value": dict(zip(keys, k["wb_below"])), "source": "eqn 35; " + asrc})
+        out.append({"name": "t_freeze", "value": float(k["t_freeze"]), "source": "switch between eqn 33 and eqn 35"})
+    if g["floor"]:
+        out.append({"name": "min_hum_ratio", "value": 1e-7, "source": "PsychroLib MIN_HUM_RATIO; design point P4 of the ricemath plan"})
+    if name in ("hum_ratio_from_vap_pres", "vap_pres_from_hum_ratio", "sat_hum_ratio", "hum_ratio_from_rel_hum",
+                "hum_ratio_from_t_dew_point", "t_dew_point_from_hum_ratio"):
+        out.append({"name": "mass_ratio_water_dry_air", "value": 0.621945, "source": "eqn 20; " + asrc})
+    if name in ("dry_air_density", "dry_air_volume", "moist_air_volume", "moist_air_density",
+                "t_dry_bulb_from_moist_air_volume_and_hum_ratio"):
+        out.append({"name": "r_dry_air", "value": float(k["r_da"]), "source": "PsychroLib R_DA_" + unit.upper() + "; " + asrc})
+    if name in ("moist_air_volume", "moist_air_density", "t_dry_bulb_from_moist_air_volume_and_hum_ratio"):
+        out.append({"name": "volume_factor", "value": 1.607858, "source": "eqn 26; " + asrc})
+    if name in ("dry_air_enthalpy", "moist_air_enthalpy", "t_dry_bulb_from_enthalpy_and_hum_ratio",
+                "hum_ratio_from_enthalpy_and_t_dry_bulb"):
+        out.append({"name": "cp_dry_air", "value": k["h_dry"], "source": "eqn 28 and 30; " + asrc})
+    if name.startswith("standard_atm"):
+        for key in ("std_p0", "std_p_k", "std_p_exp", "std_t0", "std_t_k"):
+            if name.endswith("pressure") or key.startswith("std_t"):
+                out.append({"name": key, "value": k[key], "source": "eqn 3 and 4; " + asrc})
+    if name in ("sea_level_pressure", "station_pressure"):
+        for key in ("lapse_half", "h_r", "h_g"):
+            if k[key] is not None:
+                out.append({"name": key, "value": k[key], "source": "PsychroLib source (Hess; Stull), as named in its docstring"})
+    for cname, val, src in f.get("consts_" + unit, []):
+        out.append({"name": cname, "value": float(val), "source": src})
+    return out
+
+
+def citations(f):
+    name = f["name"]
+    cites = [{
+        "source": "PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit " + fx.UPSTREAM_COMMIT,
+        "locator": f"function {f['upstream']} and its docstring",
+        "read": "direct", "read_by": fx.READ_BY, "read_on": fx.READ_ON,
+    }]
+    key, loc = f["loc"]
+    if key != "NONE":
+        book, _ = SOURCES[key]
+        cites.append({
+            "source": book, "locator": loc, "read": "via",
+            "via": f"as cited by PsychroLib in the docstring of {f['upstream']}; the book was not read",
+        })
+    cites.append({
+        "source": "Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137",
+        "locator": "Summary", "doi": "10.21105/joss.01137", "read": "direct", "read_by": fx.READ_BY,
+        "read_on": fx.READ_ON, "note": "read as paper/paper.md of the PsychroLib repository at the commit above",
+    })
+    return cites
+
+
+def behaviour(f, edges, step):
+    name, g = f["name"], groups(f["name"])
+    has_stated = any(k in ("T", "RH", "NN", "Q", "VP") for _, k in f["inputs"])
+    b = {}
+    if has_stated:
+        b["out_of_range"] = ("Return the error out_of_range, naming the first input outside the stated range "
+                             "(PsychroLib raises ValueError for the same cases).")
+    elif any(k == "PR" for _, k in f["inputs"]):
+        b["out_of_range"] = "Return out_of_range for a pressure that is zero or below. No other range is stated or checked."
+    else:
+        b["out_of_range"] = "No range is stated by the source and none is checked."
+    b["lower_bound"] = ("The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib does. "
+                        "Inputs below it are raised to it, not rejected." if g["floor"] else "none")
+    br = []
+    if g["pws"]:
+        br.append("Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the triple point "
+                  "(0.01 degC, 32.018 degF); the two equations do not agree there.")
+        if step:
+            s = step
+            br.append(f"Measured step in SI at the triple point: ice {s['si']['ice'][:12]} Pa, water {s['si']['water'][:12]} Pa "
+                      f"(relative {s['si']['relative']:.3e}); IP: {s['ip']['relative']:.3e}. The inverse takes the smallest "
+                      "temperature whose saturation pressure is at least the given pressure.")
+    if g["wb"]:
+        br.append("The wet-bulb equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0 degC, 32 degF).")
+    b["branch_points"] = " ".join(br) if br else "none"
+    b["non_finite"] = "Return the error non_finite, naming the input, for NaN, +Inf or -Inf. Never panic (edge case S03)."
+    if f.get("solver"):
+        if f["solver"] == "dew":
+            b["solver"] = ("Dew point by root finding on eqn 5 and 6 (PsychroLib: Newton-Raphson, 0.001 K tolerance). "
+                           "ricemath may use any method that meets solver_tolerance and always ends.")
+        else:
+            b["solver"] = ("Wet bulb by root finding on eqn 33 and 35 (PsychroLib: bisection, 0.001 K tolerance). "
+                           "ricemath may use any method that meets solver_tolerance and always ends.")
+        b["solver_tolerance"] = 1e-9
+        b["solver_tolerance_unit"] = "K (or degF multiplied by 5/9 in the IP variant)"
+        b["no_convergence"] = "Return the error no_convergence if the solver ends without meeting the tolerance."
+    return b
+
+
+def example_row(rows, unit):
+    for r in rows:
+        if r["variant"] == unit and r["route"] == "O" and not r["edge"] and "expected_f64" in r:
+            return r
+    return None
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--fixtures", default="tests/fixtures")
+    ap.add_argument("--out", default="spec/psychro")
+    a = ap.parse_args()
+    fdir, out = Path(a.fixtures), Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    meas = json.loads((fdir / "measurements.json").read_text(encoding="utf-8"))
+    vp = {u: pm.Model(u).vap_pres_range() for u in ("si", "ip")}
+    vp = {u: (float(v[0]), float(v[1])) for u, v in vp.items()}
+    for f in fx.FUNCTIONS:
+        name, m = f["name"], meas["functions"][f["name"]]
+        variants = [f["single"]] if f.get("single") else ["si", "ip"]
+        _, orows = load_rows(fdir / "oracle" / f"{name}.jsonl")
+        routes_present = {r["route"] for r in orows}
+        has = {k: (fdir / d / f"{name}.jsonl").exists() for k, d in (("X", "psychrolib"), ("T", "table"), ("M", "coolprop"))}
+        edges = set(m["edge_codes"])
+        spec = {
+            "id": f"thermo.psychro.{name}",
+            "summary": f["summary"],
+            "class": f["cls"],
+        }
+        if f.get("formula"):
+            spec["formula_tex"] = f["formula"]
+        elif f["cls"] in ("closed", "exact"):
+            spec["formula_tex"] = r"\text{see the citations}"
+        if f.get("depends"):
+            spec["depends_on"] = f["depends"]
+        if f.get("single"):
+            spec["single_variant"] = ("this quantity exists only in the %s unit system" %
+                                     ("IP (Fahrenheit and Rankine)" if f["single"] == "ip" else "SI (Celsius and kelvin)"))
+        spec["variants"] = {}
+        for u in variants:
+            v = {"inputs": [range_entry(f, n, k, u, vp) for n, k in f["inputs"]],
+                 "outputs": [{"name": o, "unit": fx.QTY[o][1] if u == "ip" else fx.QTY[o][0], "description": fx.QTY[o][2]}
+                             for o in f["outputs"]]}
+            v["constants"] = constants_for(f, u)
+            spec["variants"][u] = v
+        spec["citations"] = citations(f)
+        spec["behaviour"] = behaviour(f, edges, m["step"] if "si" in m["step"] and "ip" in m["step"] else None)
+        # accuracy
+        num = {"basis": ("Bounds the Rust f64 implementation must meet against route O (the 50-digit mpmath oracle) "
+                         "on every fixture row. Set by class; not yet measured against an implementation (row PSY-2).")}
+        for u in variants:
+            rel = class_rel(f["cls"])
+            ab = max(out_abs(spec["variants"][u]["outputs"][0]["unit"], f["cls"]), 0.0)
+            num[u] = {"rel": rel, "abs": ab}
+        model = {"statement": "not stated"}
+        tb = m["table"]
+        if tb:
+            _, trows = load_rows(fdir / "table" / f"{name}.jsonl")
+            parts = []
+            for u in variants:
+                rs = [r for r in trows if r["variant"] == u]
+                if not rs:
+                    continue
+                devs = []
+                for r in rs:
+                    e, o = float(list(r["expected"].values())[0]), float(r["oracle_value"])
+                    devs.append(abs(e - o) / abs(e) if e else abs(e - o))
+                rels = sorted(r["tolerance"]["rel"] for r in rs if "rel" in r["tolerance"])
+                abss = sorted(r["tolerance"]["abs"] for r in rs if "abs" in r["tolerance"])
+                tol = []
+                if rels:
+                    tol.append(f"relative {rels[0]:g} to {rels[-1]:g} on {len(rels)} rows")
+                if abss:
+                    tol.append(f"absolute {abss[0]:g} to {abss[-1]:g} on {len(abss)} rows")
+                parts.append(f"{u}: {len(rs)} table values; largest deviation of the oracle from the table value {max(devs):.3e} "
+                             f"(relative; absolute where the value is 0); tolerances in the PsychroLib tests: {', '.join(tol)}")
+            model = {"statement": "Model versus the table values carried by the PsychroLib tests, measured by the fixture generator. " + "; ".join(parts),
+                     "citation": {"source": "PsychroLib tests at the commit above", "locator": ", ".join(fx.UPSTREAM_TESTS), "read": "direct",
+                                  "read_by": fx.READ_BY, "read_on": fx.READ_ON}}
+        spec["accuracy"] = {"numerical": num, "model": model}
+        # validation routes
+        val = [{"kind": "O", "oracle": "mpmath at 50 digits, tools/oracle/psychro_model.py (written from the cited equations; not PsychroLib code)",
+                "tolerance": num[variants[0]]["rel"], "shares_code": False}]
+        if has["X"]:
+            xs = m["x"]
+            tol = 0.0
+            for key, d in xs.items():
+                tol = max(tol, d["max"] * 2 if d["kind"] == "rel" else d["max"] * 2)
+            solver_x = any(d["kind"] == "abs_K" for d in xs.values())
+            entry = {"kind": "X", "partner": "PsychroLib 2.5.0 (Python), called through tools/oracle/gen_fixtures.py",
+                     "tolerance": max(sig_up(tol), 2e-3 if solver_x else 1e-12), "shares_code": False}
+            entry["measured_max"] = {k: d["max"] for k, d in sorted(xs.items())}
+            entry["measured_unit"] = {k: ("K" if d["kind"] == "abs_K" else "relative to |value| plus a floor") for k, d in sorted(xs.items())}
+            if solver_x:
+                entry["note"] = "PsychroLib stops at 0.001 K, so this route cannot check a solver output more tightly; route O does."
+            val.append(entry)
+        if has["T"]:
+            val.append({"kind": "T", "partner": "table values parsed from the PsychroLib tests (ASHRAE tables, as carried by PsychroLib)",
+                        "tolerance": "the tolerance written on each row (the one the PsychroLib test uses: relative or absolute)", "shares_code": False})
+        if has["M"]:
+            c = m["coolprop"]
+            tol = max((d["max"] for d in c.values()), default=1e-6)
+            val.append({"kind": "M", "partner": f"CoolProp {meas['coolprop']} (HAPropsSI / PropsSI), a real-gas model, so only a loose check",
+                        "tolerance": sig_up(tol * 2, 1) if tol else 1e-6, "shares_code": False,
+                        "measured_max": {k: d["max"] for k, d in c.items()}})
+        ipart = sorted({r["round_trip"]["via"] for r in orows if r.get("round_trip")})
+        if ipart:
+            val.append({"kind": "I", "partners": ipart, "tolerance": 1e-8 if f.get("solver") else 1e-10, "shares_code": True})
+        cparts = [p for r in f["routes"] if r.startswith("C:") for p in r[2:].split(",")]
+        if cparts:
+            val.append({"kind": "C", "partners": cparts, "tolerance": class_rel(f["cls"]), "shares_code": True})
+        if "L" in routes_present:
+            val.append({"kind": "L", "tolerance": 1e-9, "shares_code": True,
+                        "note": "limit rows: a state that has a known answer (for example relative humidity 1 gives the saturation pressure)"})
+        if "U" in routes_present:
+            u = m["u"]
+            diffs = {}
+            for r in orows:
+                if r["route"] == "U":
+                    for k, v in r["diff"].items():
+                        diffs.setdefault(k, []).append(v)
+            med = {k: sorted(v)[len(v) // 2] for k, v in diffs.items()}
+            p95 = {k: sorted(v)[min(len(v) - 1, int(len(v) * 0.95))] for k, v in diffs.items()}
+            tol = max((d["max"] for d in u.values()), default=1e-3)
+            val.append({"kind": "U", "tolerance": sig_up(tol * 2, 1), "shares_code": True,
+                        "measured_max": {k: d["max"] for k, d in u.items()},
+                        "measured_median": med, "measured_p95": p95,
+                        "note": ("the loose tolerance of design point P7: SI and IP use slightly different constants. The tolerance is "
+                                 "twice the largest measured difference. The maximum comes from ill-conditioned states (a small humidity "
+                                 "ratio found from a wet bulb far below the dry bulb), where the two constant sets differ most; "
+                                 "the median and the 95th percentile show the usual size. Units: K for temperatures, relative (with a "
+                                 "floor, see functions.py) for the rest.")})
+        spec["validation"] = val
+        # edge cases
+        listed = sorted(edges | LATER)
+        spec["edge_cases"] = listed
+        excl = {}
+        for code in ("S01", "S02", "S03", "S04", "S05", "S06", "S07", "S08", "S09", "S10", "S11", "S13"):
+            if code in listed:
+                continue
+            r = EDGE_REASON.get(code, "not applicable")
+            if code == "S10":
+                if f.get("single"):
+                    r = "the quantity exists in one unit system only"
+                else:
+                    r = ("the SI and IP numbers are not related by one factor (enthalpy has different zero points), "
+                         "so the generator does not make route U rows; the two variants have their own oracle rows")
+            excl[code] = r
+        spec["edge_cases_excluded"] = excl
+        spec["notes"] = ("S12 (batch input) and S14 (same bits on x86-64 and ARM, debug and release) are tests of the "
+                         "implementation, not fixture rows. Fixture row counts: " +
+                         ", ".join(f"{u} {m['rows'].get(u, 0)} oracle rows" for u in variants) + ".")
+        # examples
+        ex = []
+        for u in variants:
+            r = example_row(orows, u)
+            if r:
+                ex.append({"variant": u, "inputs": {k: float(v) for k, v in r["inputs"].items()},
+                           "outputs": {k: v for k, v in r["expected_f64"].items()}, "fixture_row": r["id"]})
+        spec["examples"] = ex
+        spec["upstream"] = {"name": f["upstream"], "file": fx.UPSTREAM_FILE, "commit": fx.UPSTREAM_COMMIT}
+        spec["tags"] = f["tags"]
+        spec["status"] = "specified"
+        text = ("# Generated by tools/oracle/specgen.py from tools/oracle/functions.py and tests/fixtures. Do not edit by hand;\n"
+                "# change the generator and run it again.\n")
+        text += yaml.safe_dump(spec, sort_keys=False, width=100, allow_unicode=True)
+        (out / f"{name}.yaml").write_text(text, encoding="utf-8")
+    print("wrote", len(fx.FUNCTIONS), "specs")
+
+
+if __name__ == "__main__":
+    main()
