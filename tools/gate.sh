@@ -64,4 +64,10 @@ else
   node tools/wasm-replay/replay.js target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm
 fi
 
+step "release: versions agree, CITATION.cff, .zenodo.json, workflows and cost record are consistent, crate package list is small"
+python3 -I tools/py_release_mode.py --check
+mkdir -p target/gate
+cargo package --offline --allow-dirty --list > target/gate/package-list.txt 2>/dev/null
+python3 -I tools/check_release_files.py target/gate/package-list.txt
+
 printf '\nGATE GREEN\n'

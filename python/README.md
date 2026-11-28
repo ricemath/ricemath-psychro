@@ -2,7 +2,7 @@
 
 Verified psychrometric functions (properties of moist air) for Python, on a Rust core
 (`ricemath-psychro`). 45 functions in two unit systems. No runtime dependency. Status: row PSY-3
-of the ricemath pilot, not released and not published (the owner does the first publish, row PSY-5).
+of the ricemath pilot, not published (release 0.1.0 is prepared by row PSY-5; the owner does the first publish).
 
 ## Open owner decision: Python names (default used)
 
@@ -99,7 +99,7 @@ bounds, read from `../tests/common/findings.rs` itself so that the two suites ca
 
 abi3 wheels (`abi3-py39`: one wheel for each OS and architecture serves CPython 3.9 and later).
 The target list of file 16 (B3) is in `../.github/workflows/wheels.yml`: manylinux x86_64 and
-aarch64, macOS arm64 and x86_64, Windows x86_64, and the sdist. That workflow has not been run
+aarch64, macOS arm64 and x86_64, Windows x86_64. The sdist is built only by the release workflow. That workflow has not been run
 (there is no remote), and only the Linux x86_64 wheel was built, on wonko. Free-threaded wheels
 (3.13t) are not offered: they cannot be abi3 (file 02).
 
@@ -110,12 +110,16 @@ The core crate needed no change for the binding. Observations for PSY-2, PSY-4, 
 1. **Core: no change needed.** `MoistAir` is `#[non_exhaustive]`; the binding reads its fields and
    builds its own frozen class. `ErrorKind` is `#[non_exhaustive]`: a kind added later reaches
    Python as a plain `PsychroError` (its `kind` text is kept) until `errors.py` gets a subclass.
-2. **sdist (PSY-5).** `maturin sdist` of a binding that depends on the core by path (`..`, outside
-   `python/`) packs the whole repository root next to `py/` and the sdist cannot be built from. The
-   plan's backup "the sdist covers Python" needs either the core crate released on crates.io (the
-   binding then depends on it by version) or a layout in which the binding and the core share one
-   workspace root. `.github/workflows/wheels.yml` therefore has no sdist job yet. The wheels are
-   not affected.
+2. **sdist (PSY-5): solved by a switch at release time.** `maturin sdist` of a binding that depends
+   on the core by path (`..`, outside `python/`) cannot pack: in PSY-3 it packed the whole repository
+   root, and with the `include` list that PSY-5 gave the core crate it stops with "File ... was
+   already added". The core dependency is now `{ path = "..", version = "=0.1.0" }` for development
+   and wheels built in the repository. For a release, `tools/py_release_mode.py --release` (run by
+   `.github/workflows/release.yml`) rewrites it to `ricemath-psychro = "=0.1.0"` from crates.io, after
+   the crate is published, and the sdist then holds `python/` only (24 files, about 50 KB, tested with
+   a stand-in registry crate). The release-form sdist with the real crate is untested until the
+   first publish. `tools/gate.sh` runs `tools/py_release_mode.py --check` (all versions agree, the
+   file is in development form).
 3. **Wheel tag.** The Linux wheel built on wonko is tagged `manylinux_2_34` (the glibc of that
    host). The release wheels must come from the manylinux container (`manylinux: auto` in the
    workflow, maturin-action), so that they carry `manylinux_2_17` or similar.
