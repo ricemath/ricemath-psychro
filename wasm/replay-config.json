@@ -1,0 +1,871 @@
+{
+  "exceptions": {
+    "hum_ratio_from_t_wet_bulb/ip/O/0030": 1.3e-12,
+    "hum_ratio_from_t_wet_bulb/si/O/0030": 2.5e-12,
+    "t_celsius_from_t_kelvin/si/O/0001": 1e-15,
+    "t_celsius_from_t_kelvin/si/O/0002": 2.3e-14,
+    "t_celsius_from_t_kelvin/si/O/0003": 1.1e-15,
+    "t_celsius_from_t_kelvin/si/O/0004": 3e-16,
+    "t_celsius_from_t_kelvin/si/O/0005": 3e-16,
+    "t_dew_point_from_t_wet_bulb/ip/O/0030": 1.2e-11,
+    "t_dew_point_from_t_wet_bulb/ip/O/0084": 9e-11,
+    "t_dew_point_from_t_wet_bulb/si/O/0030": 2.1e-11,
+    "t_dew_point_from_t_wet_bulb/si/O/0084": 1.1e-9,
+    "t_fahrenheit_from_t_rankine/ip/O/0001": 4e-16,
+    "t_fahrenheit_from_t_rankine/ip/O/0002": 1.7e-14,
+    "t_fahrenheit_from_t_rankine/ip/O/0003": 4.4e-16,
+    "vapor_pressure_deficit/si/L/0069": 2.2e-6,
+    "vapor_pressure_deficit/si/L/0070": 2.4e-6,
+    "vapor_pressure_deficit/si/L/0071": 2.5e-6
+  },
+  "functions": {
+    "calc_from_rel_hum": {
+      "numerical": {
+        "ip": [
+          1e-9,
+          1e-12
+        ],
+        "si": [
+          1e-9,
+          1e-12
+        ]
+      },
+      "solver": true,
+      "tol": {
+        "C": 1e-9,
+        "O": 1e-9,
+        "X": 0.002
+      }
+    },
+    "calc_from_t_dew_point": {
+      "numerical": {
+        "ip": [
+          1e-9,
+          1e-12
+        ],
+        "si": [
+          1e-9,
+          1e-12
+        ]
+      },
+      "solver": true,
+      "tol": {
+        "C": 1e-9,
+        "O": 1e-9,
+        "X": 0.002
+      }
+    },
+    "calc_from_t_wet_bulb": {
+      "numerical": {
+        "ip": [
+          1e-9,
+          1e-12
+        ],
+        "si": [
+          1e-9,
+          1e-12
+        ]
+      },
+      "solver": true,
+      "tol": {
+        "C": 1e-9,
+        "O": 1e-9,
+        "X": 0.002
+      }
+    },
+    "degree_of_saturation": {
+      "numerical": {
+        "ip": [
+          1e-12,
+          1e-12
+        ],
+        "si": [
+          1e-12,
+          1e-12
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "C": 1e-12,
+        "L": 1e-9,
+        "O": 1e-12,
+        "U": 2e-6,
+        "X": 6e-7
+      }
+    },
+    "dry_air_density": {
+      "numerical": {
+        "ip": [
+          1e-12,
+          1e-13
+        ],
+        "si": [
+          1e-12,
+          1e-12
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "I": 1e-10,
+        "O": 1e-12,
+        "U": 0.00002,
+        "X": 1e-12
+      }
+    },
+    "dry_air_enthalpy": {
+      "numerical": {
+        "ip": [
+          1e-12,
+          1e-9
+        ],
+        "si": [
+          1e-12,
+          1e-6
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "O": 1e-12,
+        "X": 1e-12
+      }
+    },
+    "dry_air_volume": {
+      "numerical": {
+        "ip": [
+          1e-12,
+          1e-11
+        ],
+        "si": [
+          1e-12,
+          1e-12
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "I": 1e-10,
+        "O": 1e-12,
+        "U": 0.00002,
+        "X": 1e-12
+      }
+    },
+    "hum_ratio_from_enthalpy_and_t_dry_bulb": {
+      "numerical": {
+        "ip": [
+          1e-12,
+          1e-12
+        ],
+        "si": [
+          1e-12,
+          1e-12
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "I": 1e-10,
+        "O": 1e-12,
+        "X": 1e-12
+      }
+    },
+    "hum_ratio_from_rel_hum": {
+      "numerical": {
+        "ip": [
+          1e-11,
+          1e-12
+        ],
+        "si": [
+          1e-11,
+          1e-12
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "C": 1e-11,
+        "I": 1e-10,
+        "M": 0.03,
+        "O": 1e-11,
+        "U": 2e-6,
+        "X": 8e-7
+      }
+    },
+    "hum_ratio_from_specific_hum": {
+      "numerical": {
+        "ip": [
+          1e-12,
+          1e-12
+        ],
+        "si": [
+          1e-12,
+          1e-12
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "I": 1e-10,
+        "O": 1e-12,
+        "U": 0.0,
+        "X": 1e-12
+      }
+    },
+    "hum_ratio_from_t_dew_point": {
+      "numerical": {
+        "ip": [
+          1e-11,
+          1e-12
+        ],
+        "si": [
+          1e-11,
+          1e-12
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "C": 1e-11,
+        "I": 1e-10,
+        "O": 1e-11,
+        "U": 3e-6,
+        "X": 8e-7
+      }
+    },
+    "hum_ratio_from_t_wet_bulb": {
+      "numerical": {
+        "ip": [
+          1e-12,
+          1e-12
+        ],
+        "si": [
+          1e-12,
+          1e-12
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "I": 1e-10,
+        "L": 1e-9,
+        "O": 1e-12,
+        "U": 1.0,
+        "X": 5e-12
+      }
+    },
+    "hum_ratio_from_vap_pres": {
+      "numerical": {
+        "ip": [
+          1e-12,
+          1e-12
+        ],
+        "si": [
+          1e-12,
+          1e-12
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "I": 1e-10,
+        "O": 1e-12,
+        "U": 3e-16,
+        "X": 1e-12
+      }
+    },
+    "moist_air_density": {
+      "numerical": {
+        "ip": [
+          1e-12,
+          1e-13
+        ],
+        "si": [
+          1e-12,
+          1e-12
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "C": 1e-12,
+        "O": 1e-12,
+        "U": 0.00002,
+        "X": 1e-12
+      }
+    },
+    "moist_air_enthalpy": {
+      "numerical": {
+        "ip": [
+          1e-12,
+          1e-9
+        ],
+        "si": [
+          1e-12,
+          1e-6
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "I": 1e-10,
+        "M": 0.003,
+        "O": 1e-12,
+        "X": 1e-12
+      }
+    },
+    "moist_air_volume": {
+      "numerical": {
+        "ip": [
+          1e-12,
+          1e-11
+        ],
+        "si": [
+          1e-12,
+          1e-12
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "I": 1e-10,
+        "M": 0.002,
+        "O": 1e-12,
+        "U": 0.00002,
+        "X": 1e-12
+      }
+    },
+    "rel_hum_from_hum_ratio": {
+      "numerical": {
+        "ip": [
+          1e-11,
+          1e-12
+        ],
+        "si": [
+          1e-11,
+          1e-12
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "C": 1e-11,
+        "I": 1e-10,
+        "O": 1e-11,
+        "U": 2e-6,
+        "X": 6e-7
+      }
+    },
+    "rel_hum_from_t_dew_point": {
+      "numerical": {
+        "ip": [
+          1e-12,
+          1e-12
+        ],
+        "si": [
+          1e-12,
+          1e-12
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "I": 1e-10,
+        "L": 1e-9,
+        "O": 1e-12,
+        "U": 2e-6,
+        "X": 2e-7
+      }
+    },
+    "rel_hum_from_t_wet_bulb": {
+      "numerical": {
+        "ip": [
+          1e-11,
+          1e-12
+        ],
+        "si": [
+          1e-11,
+          1e-12
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "C": 1e-11,
+        "I": 1e-10,
+        "O": 1e-11,
+        "U": 1.0,
+        "X": 2e-11
+      }
+    },
+    "rel_hum_from_vap_pres": {
+      "numerical": {
+        "ip": [
+          1e-12,
+          1e-12
+        ],
+        "si": [
+          1e-12,
+          1e-12
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "I": 1e-10,
+        "O": 1e-12,
+        "U": 2e-6,
+        "X": 6e-7
+      }
+    },
+    "sat_air_enthalpy": {
+      "numerical": {
+        "ip": [
+          1e-11,
+          1e-9
+        ],
+        "si": [
+          1e-11,
+          1e-6
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "C": 1e-11,
+        "O": 1e-11,
+        "X": 3e-7
+      }
+    },
+    "sat_hum_ratio": {
+      "numerical": {
+        "ip": [
+          1e-12,
+          1e-12
+        ],
+        "si": [
+          1e-12,
+          1e-12
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "C": 1e-12,
+        "O": 1e-12,
+        "U": 3e-6,
+        "X": 8e-7
+      }
+    },
+    "sat_vap_pres": {
+      "numerical": {
+        "ip": [
+          1e-12,
+          1e-10
+        ],
+        "si": [
+          1e-12,
+          1e-6
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "I": 1e-10,
+        "M": 0.0005,
+        "O": 1e-12,
+        "U": 2e-6,
+        "X": 8e-7
+      }
+    },
+    "sea_level_pressure": {
+      "numerical": {
+        "ip": [
+          1e-12,
+          1e-10
+        ],
+        "si": [
+          1e-12,
+          1e-6
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "I": 1e-10,
+        "O": 1e-12,
+        "U": 0.004,
+        "X": 1e-12
+      }
+    },
+    "specific_hum_from_hum_ratio": {
+      "numerical": {
+        "ip": [
+          1e-12,
+          1e-12
+        ],
+        "si": [
+          1e-12,
+          1e-12
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "I": 1e-10,
+        "O": 1e-12,
+        "U": 0.0,
+        "X": 1e-12
+      }
+    },
+    "standard_atm_pressure": {
+      "numerical": {
+        "ip": [
+          1e-12,
+          1e-10
+        ],
+        "si": [
+          1e-12,
+          1e-6
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "O": 1e-12,
+        "U": 0.0001,
+        "X": 1e-12
+      }
+    },
+    "standard_atm_temperature": {
+      "numerical": {
+        "ip": [
+          1e-12,
+          2e-9
+        ],
+        "si": [
+          1e-12,
+          1e-9
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "O": 1e-12,
+        "U": 0.002,
+        "X": 1e-12
+      }
+    },
+    "station_pressure": {
+      "numerical": {
+        "ip": [
+          1e-12,
+          1e-10
+        ],
+        "si": [
+          1e-12,
+          1e-6
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "I": 1e-10,
+        "O": 1e-12,
+        "U": 0.004,
+        "X": 1e-12
+      }
+    },
+    "t_celsius_from_t_kelvin": {
+      "numerical": {
+        "si": [
+          2.3e-16,
+          1e-9
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "I": 1e-10,
+        "O": 2.3e-16,
+        "X": 1e-12
+      }
+    },
+    "t_dew_point_from_hum_ratio": {
+      "numerical": {
+        "ip": [
+          1e-11,
+          2e-9
+        ],
+        "si": [
+          1e-11,
+          1e-9
+        ]
+      },
+      "solver": true,
+      "tol": {
+        "C": 1e-11,
+        "I": 1e-8,
+        "O": 1e-11,
+        "U": 0.00002,
+        "X": 0.002
+      }
+    },
+    "t_dew_point_from_rel_hum": {
+      "numerical": {
+        "ip": [
+          1e-11,
+          2e-9
+        ],
+        "si": [
+          1e-11,
+          1e-9
+        ]
+      },
+      "solver": true,
+      "tol": {
+        "C": 1e-11,
+        "I": 1e-8,
+        "O": 1e-11,
+        "U": 9.999999999999999e-6,
+        "X": 0.002
+      }
+    },
+    "t_dew_point_from_t_wet_bulb": {
+      "numerical": {
+        "ip": [
+          1e-11,
+          2e-9
+        ],
+        "si": [
+          1e-11,
+          1e-9
+        ]
+      },
+      "solver": true,
+      "tol": {
+        "C": 1e-11,
+        "I": 1e-8,
+        "O": 1e-11,
+        "U": 7.0,
+        "X": 0.002
+      }
+    },
+    "t_dew_point_from_vap_pres": {
+      "numerical": {
+        "ip": [
+          1e-9,
+          2e-9
+        ],
+        "si": [
+          1e-9,
+          1e-9
+        ]
+      },
+      "solver": true,
+      "tol": {
+        "I": 1e-8,
+        "L": 1e-9,
+        "O": 1e-9,
+        "U": 0.00002,
+        "X": 0.002
+      }
+    },
+    "t_dry_bulb_from_enthalpy_and_hum_ratio": {
+      "numerical": {
+        "ip": [
+          1e-12,
+          2e-9
+        ],
+        "si": [
+          1e-12,
+          1e-9
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "I": 1e-10,
+        "O": 1e-12,
+        "X": 1e-12
+      }
+    },
+    "t_dry_bulb_from_moist_air_volume_and_hum_ratio": {
+      "numerical": {
+        "ip": [
+          1e-12,
+          2e-9
+        ],
+        "si": [
+          1e-12,
+          1e-9
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "I": 1e-10,
+        "O": 1e-12,
+        "U": 0.006,
+        "X": 1e-12
+      }
+    },
+    "t_fahrenheit_from_t_rankine": {
+      "numerical": {
+        "ip": [
+          2.3e-16,
+          2e-9
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "I": 1e-10,
+        "O": 2.3e-16,
+        "X": 1e-12
+      }
+    },
+    "t_kelvin_from_t_celsius": {
+      "numerical": {
+        "si": [
+          2.3e-16,
+          1e-9
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "I": 1e-10,
+        "O": 2.3e-16,
+        "X": 1e-12
+      }
+    },
+    "t_rankine_from_t_fahrenheit": {
+      "numerical": {
+        "ip": [
+          2.3e-16,
+          2e-9
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "I": 1e-10,
+        "O": 2.3e-16,
+        "X": 1e-12
+      }
+    },
+    "t_wet_bulb_from_hum_ratio": {
+      "numerical": {
+        "ip": [
+          1e-9,
+          2e-9
+        ],
+        "si": [
+          1e-9,
+          1e-9
+        ]
+      },
+      "solver": true,
+      "tol": {
+        "I": 1e-8,
+        "L": 1e-9,
+        "M": 0.2,
+        "O": 1e-9,
+        "U": 0.04,
+        "X": 0.002
+      }
+    },
+    "t_wet_bulb_from_rel_hum": {
+      "numerical": {
+        "ip": [
+          1e-11,
+          2e-9
+        ],
+        "si": [
+          1e-11,
+          1e-9
+        ]
+      },
+      "solver": true,
+      "tol": {
+        "C": 1e-11,
+        "I": 1e-8,
+        "L": 1e-9,
+        "O": 1e-11,
+        "U": 0.02,
+        "X": 0.002
+      }
+    },
+    "t_wet_bulb_from_t_dew_point": {
+      "numerical": {
+        "ip": [
+          1e-11,
+          2e-9
+        ],
+        "si": [
+          1e-11,
+          1e-9
+        ]
+      },
+      "solver": true,
+      "tol": {
+        "C": 1e-11,
+        "I": 1e-8,
+        "O": 1e-11,
+        "U": 0.04,
+        "X": 0.002
+      }
+    },
+    "vap_pres_from_hum_ratio": {
+      "numerical": {
+        "ip": [
+          1e-12,
+          1e-10
+        ],
+        "si": [
+          1e-12,
+          1e-6
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "I": 1e-10,
+        "O": 1e-12,
+        "U": 2e-16,
+        "X": 1e-12
+      }
+    },
+    "vap_pres_from_rel_hum": {
+      "numerical": {
+        "ip": [
+          1e-12,
+          1e-10
+        ],
+        "si": [
+          1e-12,
+          1e-6
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "I": 1e-10,
+        "L": 1e-9,
+        "O": 1e-12,
+        "U": 2e-6,
+        "X": 8e-7
+      }
+    },
+    "vap_pres_from_t_dew_point": {
+      "numerical": {
+        "ip": [
+          1e-12,
+          1e-10
+        ],
+        "si": [
+          1e-12,
+          1e-6
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "C": 1e-12,
+        "I": 1e-10,
+        "O": 1e-12,
+        "U": 2e-6,
+        "X": 8e-7
+      }
+    },
+    "vapor_pressure_deficit": {
+      "numerical": {
+        "ip": [
+          1e-12,
+          1e-10
+        ],
+        "si": [
+          1e-12,
+          1e-6
+        ]
+      },
+      "solver": false,
+      "tol": {
+        "C": 1e-12,
+        "L": 1e-9,
+        "O": 1e-12,
+        "U": 4.9999999999999996e-6,
+        "X": 4.9999999999999996e-6
+      }
+    }
+  },
+  "note": "Generated by examples/validation_report.rs from the specs and tests/common/findings.rs. Do not edit by hand."
+}
