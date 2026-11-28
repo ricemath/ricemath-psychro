@@ -1,0 +1,5 @@
+{"header": {"coolprop_version": "8.1.0", "date": "2026-11-28", "generator": "tools/oracle/gen_fixtures.py", "generator_version": "1.0; python 3.13.14; mpmath 1.4.1", "precision": "binary64", "source": "CoolProp 8.1.0 (HAPropsSI, PropsSI), real-gas model"}}
+{"edge": [], "expected": {"sat_vap_pres": "872.575113905957"}, "id": "thermo.psychro.sat_vap_pres/si/M/0001", "inputs": {"t_dry_bulb": "5.0"}, "oracle_value": "872.486654264033358489756883062", "route": "M", "variant": "si"}
+{"edge": [], "expected": {"sat_vap_pres": "3169.9293389430873"}, "id": "thermo.psychro.sat_vap_pres/si/M/0002", "inputs": {"t_dry_bulb": "25.0"}, "oracle_value": "3169.21647014361140703797686411", "route": "M", "variant": "si"}
+{"edge": [], "expected": {"sat_vap_pres": "12351.945837607573"}, "id": "thermo.psychro.sat_vap_pres/si/M/0003", "inputs": {"t_dry_bulb": "50.0"}, "oracle_value": "12349.8564667237892540661744847", "route": "M", "variant": "si"}
+{"edge": [], "expected": {"sat_vap_pres": "57866.97165209152"}, "id": "thermo.psychro.sat_vap_pres/si/M/0004", "inputs": {"t_dry_bulb": "85.0"}, "oracle_value": "57864.5193920749113170445367268", "route": "M", "variant": "si"}
