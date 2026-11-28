@@ -1,0 +1,55 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below. Please also cite PsychroLib, whose equations and test values this software is checked against."
+title: "ricemath-psychro"
+abstract: >-
+  Psychrometric functions (properties of moist air) in Rust, with a Python package
+  (ricemath-thermo): 45 functions in SI and IP units, no dependencies. Each function has a
+  specification, a measured numerical accuracy, and checks against a 50-digit calculation,
+  PsychroLib values, table values and CoolProp values.
+type: software
+version: "0.1.0"
+# date-released: the owner fills in when the tag is made (checklist step 9). Left out until then.
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+    # orcid, affiliation and email: the owner fills in (docs/release-checklist-0.1.md). Not invented here.
+license:
+  - MIT
+  - Apache-2.0
+# The URL is the name the plan gives (GitHub org ricemath, repository ricemath-psychro-rust).
+# The repository does not exist yet; the owner confirms the URL when it is created.
+repository-code: "https://github.com/ricemath/ricemath-psychro-rust"
+keywords:
+  - psychrometrics
+  - moist air
+  - thermodynamics
+  - HVAC
+  - humidity
+references:
+  - type: software
+    title: "PsychroLib"
+    authors:
+      - name: "The PsychroLib Contributors"
+    repository-code: "https://github.com/psychrometrics/psychrolib"
+    commit: "3066345dc8cf91bf59134147cf917f982c1fce13"
+    license: MIT
+    notes: "Source of the function list, the constants, the equation locators and the test values. MIT, commit as in PROVENANCE.md."
+  - type: article
+    title: "PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air"
+    authors:
+      - family-names: "Meyer"
+      - family-names: "Thevenard"
+    journal: "Journal of Open Source Software"
+    year: 2019
+    volume: 4
+    issue: 33
+    doi: "10.21105/joss.01137"
+    notes: "Read: the Summary section, as paper/paper.md in the PsychroLib repository at the commit above (PROVENANCE.md)."
+  - type: book
+    title: "ASHRAE Handbook - Fundamentals"
+    authors:
+      - name: "ASHRAE"
+    year: 2017
+    publisher:
+      name: "ASHRAE"
+    notes: "Chapter 1. NOT read by the authors of this software: its equation numbers are used as cited by PsychroLib (read: via, see AGENTS.md and the specs). ASHRAE does not endorse this software."
