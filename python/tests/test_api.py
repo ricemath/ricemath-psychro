@@ -51,7 +51,7 @@ def test_parameter_names_are_the_spec_names() -> None:
 
 
 def test_docstrings_carry_units_range_and_citations() -> None:
-    doc = si.sat_vap_pres.__doc__ or ""
+    doc = " ".join((si.sat_vap_pres.__doc__ or "").split())
     assert "degC" in doc and "Pa" in doc
     assert "Valid from -100 to 200" in doc
     assert "ASHRAE Handbook - Fundamentals (2017)" in doc

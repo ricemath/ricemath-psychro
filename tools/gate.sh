@@ -27,4 +27,23 @@ python3 -I tools/status.py --check
 step "cargo doc, warnings are errors"
 RUSTDOCFLAGS="-D warnings" cargo doc --offline $J --workspace --no-deps
 
+step "core crate has no pyo3 in its dependency tree (binding stays in python/)"
+if cargo tree --offline -p ricemath-psychro | grep -qi pyo3; then
+    echo "pyo3 found in the dependency tree of ricemath-psychro" >&2
+    exit 1
+fi
+
+step "Python binding sources are current (tools/gen_python.py --check)"
+python3 -I tools/gen_python.py --check
+
+step "Python binding: rustfmt (python/src/lib.rs; generated.rs is skipped by attribute)"
+rustfmt --edition 2024 --check python/src/lib.rs
+
+step "Python binding: clippy -D warnings (needs pyo3 in the offline cache; else skipped here, run by tools/py_gate.sh on wonko)"
+if (cd python && cargo fetch --offline --locked >/dev/null 2>&1); then
+    (cd python && cargo clippy --offline $J --all-targets -- -D warnings)
+else
+    echo "SKIPPED: the crates of python/Cargo.lock are not in the offline cache of this host"
+fi
+
 printf '\nGATE GREEN\n'

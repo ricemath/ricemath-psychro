@@ -123,7 +123,10 @@ def CalcPsychrometricsFromRelHum(t_dry_bulb: float, rel_hum: float, pressure: fl
     for the units, ranges and sources.
     Returns the tuple (hum_ratio, t_wet_bulb, t_dew_point, vap_pres, moist_air_enthalpy, moist_air_volume, degree_of_saturation).
     """
-    s = (_si if GetUnitSystem() is SI else _ip).calc_from_rel_hum(t_dry_bulb, rel_hum, pressure)
+    if GetUnitSystem() is SI:
+        s = _si.calc_from_rel_hum(t_dry_bulb, rel_hum, pressure)
+    else:
+        s = _ip.calc_from_rel_hum(t_dry_bulb, rel_hum, pressure)
     return (s.hum_ratio, s.t_wet_bulb, s.t_dew_point, s.vap_pres, s.moist_air_enthalpy, s.moist_air_volume, s.degree_of_saturation)
 
 
@@ -134,7 +137,10 @@ def CalcPsychrometricsFromTDewPoint(t_dry_bulb: float, t_dew_point: float, press
     for the units, ranges and sources.
     Returns the tuple (hum_ratio, t_wet_bulb, rel_hum, vap_pres, moist_air_enthalpy, moist_air_volume, degree_of_saturation).
     """
-    s = (_si if GetUnitSystem() is SI else _ip).calc_from_t_dew_point(t_dry_bulb, t_dew_point, pressure)
+    if GetUnitSystem() is SI:
+        s = _si.calc_from_t_dew_point(t_dry_bulb, t_dew_point, pressure)
+    else:
+        s = _ip.calc_from_t_dew_point(t_dry_bulb, t_dew_point, pressure)
     return (s.hum_ratio, s.t_wet_bulb, s.rel_hum, s.vap_pres, s.moist_air_enthalpy, s.moist_air_volume, s.degree_of_saturation)
 
 
@@ -145,7 +151,10 @@ def CalcPsychrometricsFromTWetBulb(t_dry_bulb: float, t_wet_bulb: float, pressur
     for the units, ranges and sources.
     Returns the tuple (hum_ratio, t_dew_point, rel_hum, vap_pres, moist_air_enthalpy, moist_air_volume, degree_of_saturation).
     """
-    s = (_si if GetUnitSystem() is SI else _ip).calc_from_t_wet_bulb(t_dry_bulb, t_wet_bulb, pressure)
+    if GetUnitSystem() is SI:
+        s = _si.calc_from_t_wet_bulb(t_dry_bulb, t_wet_bulb, pressure)
+    else:
+        s = _ip.calc_from_t_wet_bulb(t_dry_bulb, t_wet_bulb, pressure)
     return (s.hum_ratio, s.t_dew_point, s.rel_hum, s.vap_pres, s.moist_air_enthalpy, s.moist_air_volume, s.degree_of_saturation)
 
 
@@ -155,7 +164,10 @@ def GetDegreeOfSaturation(t_dry_bulb: float, hum_ratio: float, pressure: float, 
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.degree_of_saturation
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).degree_of_saturation(t_dry_bulb, hum_ratio, pressure)
+    if GetUnitSystem() is SI:
+        return _si.degree_of_saturation(t_dry_bulb, hum_ratio, pressure)
+    else:
+        return _ip.degree_of_saturation(t_dry_bulb, hum_ratio, pressure)
 
 
 def GetDryAirDensity(t_dry_bulb: float, pressure: float, /) -> float:
@@ -164,7 +176,10 @@ def GetDryAirDensity(t_dry_bulb: float, pressure: float, /) -> float:
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.dry_air_density
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).dry_air_density(t_dry_bulb, pressure)
+    if GetUnitSystem() is SI:
+        return _si.dry_air_density(t_dry_bulb, pressure)
+    else:
+        return _ip.dry_air_density(t_dry_bulb, pressure)
 
 
 def GetDryAirEnthalpy(t_dry_bulb: float, /) -> float:
@@ -173,7 +188,10 @@ def GetDryAirEnthalpy(t_dry_bulb: float, /) -> float:
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.dry_air_enthalpy
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).dry_air_enthalpy(t_dry_bulb)
+    if GetUnitSystem() is SI:
+        return _si.dry_air_enthalpy(t_dry_bulb)
+    else:
+        return _ip.dry_air_enthalpy(t_dry_bulb)
 
 
 def GetDryAirVolume(t_dry_bulb: float, pressure: float, /) -> float:
@@ -182,7 +200,10 @@ def GetDryAirVolume(t_dry_bulb: float, pressure: float, /) -> float:
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.dry_air_volume
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).dry_air_volume(t_dry_bulb, pressure)
+    if GetUnitSystem() is SI:
+        return _si.dry_air_volume(t_dry_bulb, pressure)
+    else:
+        return _ip.dry_air_volume(t_dry_bulb, pressure)
 
 
 def GetHumRatioFromEnthalpyAndTDryBulb(enthalpy: float, t_dry_bulb: float, /) -> float:
@@ -191,7 +212,10 @@ def GetHumRatioFromEnthalpyAndTDryBulb(enthalpy: float, t_dry_bulb: float, /) ->
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.hum_ratio_from_enthalpy_and_t_dry_bulb
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).hum_ratio_from_enthalpy_and_t_dry_bulb(enthalpy, t_dry_bulb)
+    if GetUnitSystem() is SI:
+        return _si.hum_ratio_from_enthalpy_and_t_dry_bulb(enthalpy, t_dry_bulb)
+    else:
+        return _ip.hum_ratio_from_enthalpy_and_t_dry_bulb(enthalpy, t_dry_bulb)
 
 
 def GetHumRatioFromRelHum(t_dry_bulb: float, rel_hum: float, pressure: float, /) -> float:
@@ -200,7 +224,10 @@ def GetHumRatioFromRelHum(t_dry_bulb: float, rel_hum: float, pressure: float, /)
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.hum_ratio_from_rel_hum
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).hum_ratio_from_rel_hum(t_dry_bulb, rel_hum, pressure)
+    if GetUnitSystem() is SI:
+        return _si.hum_ratio_from_rel_hum(t_dry_bulb, rel_hum, pressure)
+    else:
+        return _ip.hum_ratio_from_rel_hum(t_dry_bulb, rel_hum, pressure)
 
 
 def GetHumRatioFromSpecificHum(specific_hum: float, /) -> float:
@@ -209,7 +236,10 @@ def GetHumRatioFromSpecificHum(specific_hum: float, /) -> float:
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.hum_ratio_from_specific_hum
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).hum_ratio_from_specific_hum(specific_hum)
+    if GetUnitSystem() is SI:
+        return _si.hum_ratio_from_specific_hum(specific_hum)
+    else:
+        return _ip.hum_ratio_from_specific_hum(specific_hum)
 
 
 def GetHumRatioFromTDewPoint(t_dew_point: float, pressure: float, /) -> float:
@@ -218,7 +248,10 @@ def GetHumRatioFromTDewPoint(t_dew_point: float, pressure: float, /) -> float:
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.hum_ratio_from_t_dew_point
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).hum_ratio_from_t_dew_point(t_dew_point, pressure)
+    if GetUnitSystem() is SI:
+        return _si.hum_ratio_from_t_dew_point(t_dew_point, pressure)
+    else:
+        return _ip.hum_ratio_from_t_dew_point(t_dew_point, pressure)
 
 
 def GetHumRatioFromTWetBulb(t_dry_bulb: float, t_wet_bulb: float, pressure: float, /) -> float:
@@ -227,7 +260,10 @@ def GetHumRatioFromTWetBulb(t_dry_bulb: float, t_wet_bulb: float, pressure: floa
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.hum_ratio_from_t_wet_bulb
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).hum_ratio_from_t_wet_bulb(t_dry_bulb, t_wet_bulb, pressure)
+    if GetUnitSystem() is SI:
+        return _si.hum_ratio_from_t_wet_bulb(t_dry_bulb, t_wet_bulb, pressure)
+    else:
+        return _ip.hum_ratio_from_t_wet_bulb(t_dry_bulb, t_wet_bulb, pressure)
 
 
 def GetHumRatioFromVapPres(vap_pres: float, pressure: float, /) -> float:
@@ -236,7 +272,10 @@ def GetHumRatioFromVapPres(vap_pres: float, pressure: float, /) -> float:
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.hum_ratio_from_vap_pres
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).hum_ratio_from_vap_pres(vap_pres, pressure)
+    if GetUnitSystem() is SI:
+        return _si.hum_ratio_from_vap_pres(vap_pres, pressure)
+    else:
+        return _ip.hum_ratio_from_vap_pres(vap_pres, pressure)
 
 
 def GetMoistAirDensity(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float:
@@ -245,7 +284,10 @@ def GetMoistAirDensity(t_dry_bulb: float, hum_ratio: float, pressure: float, /) 
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.moist_air_density
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).moist_air_density(t_dry_bulb, hum_ratio, pressure)
+    if GetUnitSystem() is SI:
+        return _si.moist_air_density(t_dry_bulb, hum_ratio, pressure)
+    else:
+        return _ip.moist_air_density(t_dry_bulb, hum_ratio, pressure)
 
 
 def GetMoistAirEnthalpy(t_dry_bulb: float, hum_ratio: float, /) -> float:
@@ -254,7 +296,10 @@ def GetMoistAirEnthalpy(t_dry_bulb: float, hum_ratio: float, /) -> float:
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.moist_air_enthalpy
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).moist_air_enthalpy(t_dry_bulb, hum_ratio)
+    if GetUnitSystem() is SI:
+        return _si.moist_air_enthalpy(t_dry_bulb, hum_ratio)
+    else:
+        return _ip.moist_air_enthalpy(t_dry_bulb, hum_ratio)
 
 
 def GetMoistAirVolume(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float:
@@ -263,7 +308,10 @@ def GetMoistAirVolume(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.moist_air_volume
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).moist_air_volume(t_dry_bulb, hum_ratio, pressure)
+    if GetUnitSystem() is SI:
+        return _si.moist_air_volume(t_dry_bulb, hum_ratio, pressure)
+    else:
+        return _ip.moist_air_volume(t_dry_bulb, hum_ratio, pressure)
 
 
 def GetRelHumFromHumRatio(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float:
@@ -272,7 +320,10 @@ def GetRelHumFromHumRatio(t_dry_bulb: float, hum_ratio: float, pressure: float, 
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.rel_hum_from_hum_ratio
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).rel_hum_from_hum_ratio(t_dry_bulb, hum_ratio, pressure)
+    if GetUnitSystem() is SI:
+        return _si.rel_hum_from_hum_ratio(t_dry_bulb, hum_ratio, pressure)
+    else:
+        return _ip.rel_hum_from_hum_ratio(t_dry_bulb, hum_ratio, pressure)
 
 
 def GetRelHumFromTDewPoint(t_dry_bulb: float, t_dew_point: float, /) -> float:
@@ -281,7 +332,10 @@ def GetRelHumFromTDewPoint(t_dry_bulb: float, t_dew_point: float, /) -> float:
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.rel_hum_from_t_dew_point
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).rel_hum_from_t_dew_point(t_dry_bulb, t_dew_point)
+    if GetUnitSystem() is SI:
+        return _si.rel_hum_from_t_dew_point(t_dry_bulb, t_dew_point)
+    else:
+        return _ip.rel_hum_from_t_dew_point(t_dry_bulb, t_dew_point)
 
 
 def GetRelHumFromTWetBulb(t_dry_bulb: float, t_wet_bulb: float, pressure: float, /) -> float:
@@ -290,7 +344,10 @@ def GetRelHumFromTWetBulb(t_dry_bulb: float, t_wet_bulb: float, pressure: float,
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.rel_hum_from_t_wet_bulb
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).rel_hum_from_t_wet_bulb(t_dry_bulb, t_wet_bulb, pressure)
+    if GetUnitSystem() is SI:
+        return _si.rel_hum_from_t_wet_bulb(t_dry_bulb, t_wet_bulb, pressure)
+    else:
+        return _ip.rel_hum_from_t_wet_bulb(t_dry_bulb, t_wet_bulb, pressure)
 
 
 def GetRelHumFromVapPres(t_dry_bulb: float, vap_pres: float, /) -> float:
@@ -299,7 +356,10 @@ def GetRelHumFromVapPres(t_dry_bulb: float, vap_pres: float, /) -> float:
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.rel_hum_from_vap_pres
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).rel_hum_from_vap_pres(t_dry_bulb, vap_pres)
+    if GetUnitSystem() is SI:
+        return _si.rel_hum_from_vap_pres(t_dry_bulb, vap_pres)
+    else:
+        return _ip.rel_hum_from_vap_pres(t_dry_bulb, vap_pres)
 
 
 def GetSatAirEnthalpy(t_dry_bulb: float, pressure: float, /) -> float:
@@ -308,7 +368,10 @@ def GetSatAirEnthalpy(t_dry_bulb: float, pressure: float, /) -> float:
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.sat_air_enthalpy
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).sat_air_enthalpy(t_dry_bulb, pressure)
+    if GetUnitSystem() is SI:
+        return _si.sat_air_enthalpy(t_dry_bulb, pressure)
+    else:
+        return _ip.sat_air_enthalpy(t_dry_bulb, pressure)
 
 
 def GetSatHumRatio(t_dry_bulb: float, pressure: float, /) -> float:
@@ -317,7 +380,10 @@ def GetSatHumRatio(t_dry_bulb: float, pressure: float, /) -> float:
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.sat_hum_ratio
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).sat_hum_ratio(t_dry_bulb, pressure)
+    if GetUnitSystem() is SI:
+        return _si.sat_hum_ratio(t_dry_bulb, pressure)
+    else:
+        return _ip.sat_hum_ratio(t_dry_bulb, pressure)
 
 
 def GetSatVapPres(t_dry_bulb: float, /) -> float:
@@ -326,7 +392,10 @@ def GetSatVapPres(t_dry_bulb: float, /) -> float:
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.sat_vap_pres
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).sat_vap_pres(t_dry_bulb)
+    if GetUnitSystem() is SI:
+        return _si.sat_vap_pres(t_dry_bulb)
+    else:
+        return _ip.sat_vap_pres(t_dry_bulb)
 
 
 def GetSeaLevelPressure(station_pressure: float, altitude: float, t_dry_bulb: float, /) -> float:
@@ -335,7 +404,10 @@ def GetSeaLevelPressure(station_pressure: float, altitude: float, t_dry_bulb: fl
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.sea_level_pressure
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).sea_level_pressure(station_pressure, altitude, t_dry_bulb)
+    if GetUnitSystem() is SI:
+        return _si.sea_level_pressure(station_pressure, altitude, t_dry_bulb)
+    else:
+        return _ip.sea_level_pressure(station_pressure, altitude, t_dry_bulb)
 
 
 def GetSpecificHumFromHumRatio(hum_ratio: float, /) -> float:
@@ -344,7 +416,10 @@ def GetSpecificHumFromHumRatio(hum_ratio: float, /) -> float:
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.specific_hum_from_hum_ratio
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).specific_hum_from_hum_ratio(hum_ratio)
+    if GetUnitSystem() is SI:
+        return _si.specific_hum_from_hum_ratio(hum_ratio)
+    else:
+        return _ip.specific_hum_from_hum_ratio(hum_ratio)
 
 
 def GetStandardAtmPressure(altitude: float, /) -> float:
@@ -353,7 +428,10 @@ def GetStandardAtmPressure(altitude: float, /) -> float:
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.standard_atm_pressure
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).standard_atm_pressure(altitude)
+    if GetUnitSystem() is SI:
+        return _si.standard_atm_pressure(altitude)
+    else:
+        return _ip.standard_atm_pressure(altitude)
 
 
 def GetStandardAtmTemperature(altitude: float, /) -> float:
@@ -362,7 +440,10 @@ def GetStandardAtmTemperature(altitude: float, /) -> float:
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.standard_atm_temperature
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).standard_atm_temperature(altitude)
+    if GetUnitSystem() is SI:
+        return _si.standard_atm_temperature(altitude)
+    else:
+        return _ip.standard_atm_temperature(altitude)
 
 
 def GetStationPressure(sea_level_pressure: float, altitude: float, t_dry_bulb: float, /) -> float:
@@ -371,7 +452,10 @@ def GetStationPressure(sea_level_pressure: float, altitude: float, t_dry_bulb: f
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.station_pressure
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).station_pressure(sea_level_pressure, altitude, t_dry_bulb)
+    if GetUnitSystem() is SI:
+        return _si.station_pressure(sea_level_pressure, altitude, t_dry_bulb)
+    else:
+        return _ip.station_pressure(sea_level_pressure, altitude, t_dry_bulb)
 
 
 def GetTCelsiusFromTKelvin(t_kelvin: float, /) -> float:
@@ -389,7 +473,10 @@ def GetTDewPointFromHumRatio(t_dry_bulb: float, hum_ratio: float, pressure: floa
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.t_dew_point_from_hum_ratio
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).t_dew_point_from_hum_ratio(t_dry_bulb, hum_ratio, pressure)
+    if GetUnitSystem() is SI:
+        return _si.t_dew_point_from_hum_ratio(t_dry_bulb, hum_ratio, pressure)
+    else:
+        return _ip.t_dew_point_from_hum_ratio(t_dry_bulb, hum_ratio, pressure)
 
 
 def GetTDewPointFromRelHum(t_dry_bulb: float, rel_hum: float, /) -> float:
@@ -398,7 +485,10 @@ def GetTDewPointFromRelHum(t_dry_bulb: float, rel_hum: float, /) -> float:
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.t_dew_point_from_rel_hum
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).t_dew_point_from_rel_hum(t_dry_bulb, rel_hum)
+    if GetUnitSystem() is SI:
+        return _si.t_dew_point_from_rel_hum(t_dry_bulb, rel_hum)
+    else:
+        return _ip.t_dew_point_from_rel_hum(t_dry_bulb, rel_hum)
 
 
 def GetTDewPointFromTWetBulb(t_dry_bulb: float, t_wet_bulb: float, pressure: float, /) -> float:
@@ -407,7 +497,10 @@ def GetTDewPointFromTWetBulb(t_dry_bulb: float, t_wet_bulb: float, pressure: flo
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.t_dew_point_from_t_wet_bulb
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).t_dew_point_from_t_wet_bulb(t_dry_bulb, t_wet_bulb, pressure)
+    if GetUnitSystem() is SI:
+        return _si.t_dew_point_from_t_wet_bulb(t_dry_bulb, t_wet_bulb, pressure)
+    else:
+        return _ip.t_dew_point_from_t_wet_bulb(t_dry_bulb, t_wet_bulb, pressure)
 
 
 def GetTDewPointFromVapPres(t_dry_bulb: float, vap_pres: float, /) -> float:
@@ -416,7 +509,10 @@ def GetTDewPointFromVapPres(t_dry_bulb: float, vap_pres: float, /) -> float:
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.t_dew_point_from_vap_pres
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).t_dew_point_from_vap_pres(t_dry_bulb, vap_pres)
+    if GetUnitSystem() is SI:
+        return _si.t_dew_point_from_vap_pres(t_dry_bulb, vap_pres)
+    else:
+        return _ip.t_dew_point_from_vap_pres(t_dry_bulb, vap_pres)
 
 
 def GetTDryBulbFromEnthalpyAndHumRatio(enthalpy: float, hum_ratio: float, /) -> float:
@@ -425,7 +521,10 @@ def GetTDryBulbFromEnthalpyAndHumRatio(enthalpy: float, hum_ratio: float, /) -> 
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.t_dry_bulb_from_enthalpy_and_hum_ratio
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy, hum_ratio)
+    if GetUnitSystem() is SI:
+        return _si.t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy, hum_ratio)
+    else:
+        return _ip.t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy, hum_ratio)
 
 
 def GetTDryBulbFromMoistAirVolumeAndHumRatio(volume: float, hum_ratio: float, pressure: float, /) -> float:
@@ -434,7 +533,10 @@ def GetTDryBulbFromMoistAirVolumeAndHumRatio(volume: float, hum_ratio: float, pr
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.t_dry_bulb_from_moist_air_volume_and_hum_ratio
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).t_dry_bulb_from_moist_air_volume_and_hum_ratio(volume, hum_ratio, pressure)
+    if GetUnitSystem() is SI:
+        return _si.t_dry_bulb_from_moist_air_volume_and_hum_ratio(volume, hum_ratio, pressure)
+    else:
+        return _ip.t_dry_bulb_from_moist_air_volume_and_hum_ratio(volume, hum_ratio, pressure)
 
 
 def GetTFahrenheitFromTRankine(t_rankine: float, /) -> float:
@@ -470,7 +572,10 @@ def GetTWetBulbFromHumRatio(t_dry_bulb: float, hum_ratio: float, pressure: float
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.t_wet_bulb_from_hum_ratio
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).t_wet_bulb_from_hum_ratio(t_dry_bulb, hum_ratio, pressure)
+    if GetUnitSystem() is SI:
+        return _si.t_wet_bulb_from_hum_ratio(t_dry_bulb, hum_ratio, pressure)
+    else:
+        return _ip.t_wet_bulb_from_hum_ratio(t_dry_bulb, hum_ratio, pressure)
 
 
 def GetTWetBulbFromRelHum(t_dry_bulb: float, rel_hum: float, pressure: float, /) -> float:
@@ -479,7 +584,10 @@ def GetTWetBulbFromRelHum(t_dry_bulb: float, rel_hum: float, pressure: float, /)
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.t_wet_bulb_from_rel_hum
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).t_wet_bulb_from_rel_hum(t_dry_bulb, rel_hum, pressure)
+    if GetUnitSystem() is SI:
+        return _si.t_wet_bulb_from_rel_hum(t_dry_bulb, rel_hum, pressure)
+    else:
+        return _ip.t_wet_bulb_from_rel_hum(t_dry_bulb, rel_hum, pressure)
 
 
 def GetTWetBulbFromTDewPoint(t_dry_bulb: float, t_dew_point: float, pressure: float, /) -> float:
@@ -488,7 +596,10 @@ def GetTWetBulbFromTDewPoint(t_dry_bulb: float, t_dew_point: float, pressure: fl
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.t_wet_bulb_from_t_dew_point
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).t_wet_bulb_from_t_dew_point(t_dry_bulb, t_dew_point, pressure)
+    if GetUnitSystem() is SI:
+        return _si.t_wet_bulb_from_t_dew_point(t_dry_bulb, t_dew_point, pressure)
+    else:
+        return _ip.t_wet_bulb_from_t_dew_point(t_dry_bulb, t_dew_point, pressure)
 
 
 def GetVapPresFromHumRatio(hum_ratio: float, pressure: float, /) -> float:
@@ -497,7 +608,10 @@ def GetVapPresFromHumRatio(hum_ratio: float, pressure: float, /) -> float:
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.vap_pres_from_hum_ratio
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).vap_pres_from_hum_ratio(hum_ratio, pressure)
+    if GetUnitSystem() is SI:
+        return _si.vap_pres_from_hum_ratio(hum_ratio, pressure)
+    else:
+        return _ip.vap_pres_from_hum_ratio(hum_ratio, pressure)
 
 
 def GetVapPresFromRelHum(t_dry_bulb: float, rel_hum: float, /) -> float:
@@ -506,7 +620,10 @@ def GetVapPresFromRelHum(t_dry_bulb: float, rel_hum: float, /) -> float:
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.vap_pres_from_rel_hum
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).vap_pres_from_rel_hum(t_dry_bulb, rel_hum)
+    if GetUnitSystem() is SI:
+        return _si.vap_pres_from_rel_hum(t_dry_bulb, rel_hum)
+    else:
+        return _ip.vap_pres_from_rel_hum(t_dry_bulb, rel_hum)
 
 
 def GetVapPresFromTDewPoint(t_dew_point: float, /) -> float:
@@ -515,7 +632,10 @@ def GetVapPresFromTDewPoint(t_dew_point: float, /) -> float:
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.vap_pres_from_t_dew_point
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).vap_pres_from_t_dew_point(t_dew_point)
+    if GetUnitSystem() is SI:
+        return _si.vap_pres_from_t_dew_point(t_dew_point)
+    else:
+        return _ip.vap_pres_from_t_dew_point(t_dew_point)
 
 
 def GetVaporPressureDeficit(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float:
@@ -524,4 +644,7 @@ def GetVaporPressureDeficit(t_dry_bulb: float, hum_ratio: float, pressure: float
     SI or IP as set by SetUnitSystem; see ricemath.thermo.psychro.si.vapor_pressure_deficit
     for the units, ranges and sources.
     """
-    return (_si if GetUnitSystem() is SI else _ip).vapor_pressure_deficit(t_dry_bulb, hum_ratio, pressure)
+    if GetUnitSystem() is SI:
+        return _si.vapor_pressure_deficit(t_dry_bulb, hum_ratio, pressure)
+    else:
+        return _ip.vapor_pressure_deficit(t_dry_bulb, hum_ratio, pressure)

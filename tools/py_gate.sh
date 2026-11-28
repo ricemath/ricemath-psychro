@@ -24,7 +24,7 @@ export UV_CACHE_DIR="$ROOT/.uv-cache"
 step() { printf '\n== %s\n' "$*"; }
 
 step "venv with maturin, pytest, mypy, pyyaml (inside $ROOT)"
-uv venv --quiet "$ROOT/.venv-py"
+uv venv --quiet --clear "$ROOT/.venv-py"
 VENV="$ROOT/.venv-py"
 uv pip install --quiet --python "$VENV/bin/python" maturin pytest mypy pyyaml types-PyYAML
 export PATH="$VENV/bin:$PATH"
@@ -59,6 +59,6 @@ mypy --strict py
 step "mypy --strict on the installed package (uses the .pyi and py.typed)"
 mypy --strict -p ricemath.thermo
 step "stubtest (stubs against the compiled module)"
-python -m mypy.stubtest ricemath.thermo._core --ignore-missing-stub || true
+python -m mypy.stubtest ricemath.thermo._core --ignore-missing-stub
 
 printf '\nPY GATE GREEN\n'

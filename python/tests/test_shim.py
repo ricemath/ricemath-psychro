@@ -108,5 +108,5 @@ def test_errors_are_value_errors_as_in_psychrolib() -> None:
 
 
 def test_the_state_lives_only_in_the_shim() -> None:
-    assert "only place" in (psy.__doc__ or "")
+    assert "only place in the package that holds state" in " ".join((psy.__doc__ or "").split()).lower()
     assert not hasattr(si, "_system") and not hasattr(ip, "_system")

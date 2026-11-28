@@ -66,6 +66,9 @@ impl From<CoreState> for MoistAir {
     }
 }
 
+/// The eight fields of a [`MoistAir`], in field order (the arguments of its constructor).
+type Fields = (f64, f64, f64, f64, f64, f64, f64, f64);
+
 #[pymethods]
 impl MoistAir {
     #[new]
@@ -106,9 +109,7 @@ impl MoistAir {
         Ok(d)
     }
 
-    fn __reduce__<'py>(
-        slf: &Bound<'py, Self>,
-    ) -> PyResult<(Bound<'py, PyAny>, (f64, f64, f64, f64, f64, f64, f64, f64))> {
+    fn __reduce__<'py>(slf: &Bound<'py, Self>) -> PyResult<(Bound<'py, PyAny>, Fields)> {
         let s = slf.get();
         Ok((
             slf.get_type().into_any(),
