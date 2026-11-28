@@ -191,6 +191,9 @@ behaviour:
     (above) to eqn 35 (below) at the freezing point (0 degC, 32 degF).
   non_finite: Return the error non_finite, naming the input, for NaN, +Inf or -Inf. Never panic (edge
     case S03).
+  error_input: An error always names one of the inputs of this function. An error about the humidity ratio
+    between two inner steps names t_wet_bulb, the input that carried the moisture. An error of the temperature
+    bracket of the wet-bulb solver names t_dry_bulb. Finding H1, decision in docs/psy-7-decisions.md.
 accuracy:
   numerical:
     basis: Bounds the Rust f64 implementation must meet against route O (the 50-digit mpmath oracle) on

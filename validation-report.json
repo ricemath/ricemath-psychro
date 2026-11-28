@@ -1,8 +1,8 @@
 {
   "command": "cargo run --offline --release --example validation_report -- validation-report.json wasm/replay-config.json",
-  "commit": "b0dd62b4a8ae6fc744d0ff124bab0adc5408fc05",
+  "commit": "dc0cb5431ea8bd875c9f876673165ee26fbec7f8",
   "date": "2026-11-28",
-  "dirty": false,
+  "dirty": true,
   "functions": {
     "calc_from_rel_hum": {
       "exceptions": [],
@@ -3662,9 +3662,9 @@
         "ip": {
           "cross_implementation": {
             "t_wet_bulb": {
-              "max_abs": 0.0007674701063393741,
+              "max_abs": 0.0008996012741704362,
               "max_rel": 0.00003686609773975725,
-              "rows": 80
+              "rows": 85
             }
           },
           "model": {
@@ -3677,7 +3677,7 @@
               "bound_rel": 1e-9,
               "max_abs": 3.979039320256561e-13,
               "max_rel": 3.858470545771483e-15,
-              "rows": 61,
+              "rows": 66,
               "within_bound": true
             }
           },
@@ -3691,21 +3691,21 @@
               "rows": 3
             },
             "O": {
-              "passed": 74,
-              "rows": 74
+              "passed": 78,
+              "rows": 78
             },
             "X": {
-              "passed": 80,
-              "rows": 80
+              "passed": 85,
+              "rows": 85
             }
           }
         },
         "si": {
           "cross_implementation": {
             "t_wet_bulb": {
-              "max_abs": 0.0003933801152840033,
+              "max_abs": 0.0004997701875311122,
               "max_rel": 0.0000697905868821852,
-              "rows": 80
+              "rows": 85
             }
           },
           "model": {
@@ -3724,7 +3724,7 @@
               "bound_rel": 1e-9,
               "max_abs": 8.526512829121202e-14,
               "max_rel": 7.212302276859373e-15,
-              "rows": 61,
+              "rows": 66,
               "within_bound": true
             }
           },
@@ -3742,16 +3742,16 @@
               "rows": 17
             },
             "O": {
-              "passed": 74,
-              "rows": 74
+              "passed": 78,
+              "rows": 78
             },
             "U": {
               "passed": 15,
               "rows": 15
             },
             "X": {
-              "passed": 80,
-              "rows": 80
+              "passed": 85,
+              "rows": 85
             }
           }
         }
@@ -3765,7 +3765,7 @@
             "t_wet_bulb": {
               "max_abs": 0.0008085445010550529,
               "max_rel": 0.0003339183490739967,
-              "rows": 76
+              "rows": 82
             }
           },
           "model": {
@@ -3778,7 +3778,7 @@
               "bound_rel": 1e-11,
               "max_abs": 3.979039320256561e-13,
               "max_rel": 3.0908433817080406e-15,
-              "rows": 56,
+              "rows": 62,
               "within_bound": true
             }
           },
@@ -3792,12 +3792,12 @@
               "rows": 3
             },
             "O": {
-              "passed": 72,
-              "rows": 72
+              "passed": 78,
+              "rows": 78
             },
             "X": {
-              "passed": 76,
-              "rows": 76
+              "passed": 82,
+              "rows": 82
             }
           }
         },
@@ -3806,7 +3806,7 @@
             "t_wet_bulb": {
               "max_abs": 0.0004713048308762069,
               "max_rel": 0.0001584133238066012,
-              "rows": 79
+              "rows": 85
             }
           },
           "model": {
@@ -3819,7 +3819,7 @@
               "bound_rel": 1e-11,
               "max_abs": 1.5631940186722204e-13,
               "max_rel": 5.286381620382914e-15,
-              "rows": 56,
+              "rows": 62,
               "within_bound": true
             }
           },
@@ -3833,16 +3833,16 @@
               "rows": 3
             },
             "O": {
-              "passed": 72,
-              "rows": 72
+              "passed": 78,
+              "rows": 78
             },
             "U": {
               "passed": 13,
               "rows": 13
             },
             "X": {
-              "passed": 79,
-              "rows": 79
+              "passed": 85,
+              "rows": 85
             }
           }
         }
@@ -3856,7 +3856,7 @@
             "t_wet_bulb": {
               "max_abs": 0.0007264989388318099,
               "max_rel": 0.000032642427246495124,
-              "rows": 83
+              "rows": 86
             }
           },
           "model": {
@@ -3869,7 +3869,7 @@
               "bound_rel": 1e-11,
               "max_abs": 2.4158453015843406e-13,
               "max_rel": 2.7413766072050372e-15,
-              "rows": 62,
+              "rows": 65,
               "within_bound": true
             }
           },
@@ -3879,12 +3879,12 @@
               "rows": 21
             },
             "O": {
-              "passed": 81,
-              "rows": 81
+              "passed": 84,
+              "rows": 84
             },
             "X": {
-              "passed": 83,
-              "rows": 83
+              "passed": 86,
+              "rows": 86
             }
           }
         },
@@ -3893,7 +3893,7 @@
             "t_wet_bulb": {
               "max_abs": 0.0004855240926673332,
               "max_rel": 0.000051492518939530136,
-              "rows": 83
+              "rows": 86
             }
           },
           "model": {
@@ -3906,7 +3906,7 @@
               "bound_rel": 1e-11,
               "max_abs": 1.1368683772161603e-13,
               "max_rel": 5.582434912975974e-15,
-              "rows": 62,
+              "rows": 65,
               "within_bound": true
             }
           },
@@ -3916,16 +3916,16 @@
               "rows": 21
             },
             "O": {
-              "passed": 81,
-              "rows": 81
+              "passed": 84,
+              "rows": 84
             },
             "U": {
               "passed": 14,
               "rows": 14
             },
             "X": {
-              "passed": 83,
-              "rows": 83
+              "passed": 86,
+              "rows": 86
             }
           }
         }
@@ -4304,8 +4304,8 @@
         "rows": 76
       },
       "O": {
-        "passed": 4432,
-        "rows": 4432
+        "passed": 4458,
+        "rows": 4458
       },
       "T": {
         "passed": 74,
@@ -4316,14 +4316,14 @@
         "rows": 354
       },
       "X": {
-        "passed": 4442,
-        "rows": 4442
+        "passed": 4470,
+        "rows": 4470
       }
     },
     "failed": 0,
     "fixture_files": 103,
     "functions": 45,
-    "passed": 10300,
-    "rows": 10300
+    "passed": 10354,
+    "rows": 10354
   }
 }

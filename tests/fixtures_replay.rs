@@ -1,4 +1,4 @@
-//! Replays every fixture file (103 files, 10300 rows) against the implementation, with the
+//! Replays every fixture file (103 files, 10354 rows) against the implementation, with the
 //! tolerance that the spec of the function gives for the route of each row.
 
 mod common;
@@ -33,7 +33,7 @@ fn every_fixture_row_passes_at_the_spec_tolerance() {
         );
     }
     println!("rows replayed by route: {routes:?}");
-    assert_eq!(rows, 10300, "the fixture set has 10300 rows");
+    assert_eq!(rows, 10354, "the fixture set has 10354 rows");
     assert!(
         failures.is_empty(),
         "{} of {rows} rows failed:\n{}",

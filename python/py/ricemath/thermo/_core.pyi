@@ -3030,7 +3030,9 @@ def si_standard_atm_pressure(altitude: float) -> float:
 
     Notes
     -----
-    Out of range: No range is stated by the source and none is checked.
+    Out of range: No range is stated by the source. The result is 0.0 where 1 - k * altitude
+    is exactly 0 (as PsychroLib); where it is below 0 the function returns out_of_range for
+    the altitude (PsychroLib fails). Finding H7, decision in docs/psy-7-decisions.md.
 
     Accuracy
     --------
@@ -3086,7 +3088,9 @@ def ip_standard_atm_pressure(altitude: float) -> float:
 
     Notes
     -----
-    Out of range: No range is stated by the source and none is checked.
+    Out of range: No range is stated by the source. The result is 0.0 where 1 - k * altitude
+    is exactly 0 (as PsychroLib); where it is below 0 the function returns out_of_range for
+    the altitude (PsychroLib fails). Finding H7, decision in docs/psy-7-decisions.md.
 
     Accuracy
     --------

@@ -226,6 +226,25 @@ const fn err(kind: ErrorKind, input: &'static str) -> Error {
     Error::new(kind, input)
 }
 
+/// Names `to` instead of `from` in an error of an inner step.
+///
+/// A composite function must name one of its own inputs. The inner steps pass the humidity ratio
+/// from one to the next, and an error about it is an error about the input that carried the
+/// moisture (`rel_hum`, `t_dew_point` or `t_wet_bulb`).
+fn name_input<T>(
+    result: Result<T, Error>,
+    from: &'static str,
+    to: &'static str,
+) -> Result<T, Error> {
+    result.map_err(|e| {
+        if e.input() == from {
+            err(e.kind(), to)
+        } else {
+            e
+        }
+    })
+}
+
 /// Error `non_finite` for the first input that is NaN or infinite.
 fn check_finite(inputs: &[(&'static str, f64)]) -> Result<(), Error> {
     for &(name, value) in inputs {
@@ -536,6 +555,12 @@ impl System {
         // Humidity ratio of saturated air at the wet-bulb temperature.
         let pws = self.pws(t_wet_bulb, "t_wet_bulb")?;
         let w_sat = Self::hum_ratio_from_pw(pws, pressure)?;
+        self.wet_bulb_equation(t_dry_bulb, t_wet_bulb, w_sat)
+    }
+
+    /// Eqn 33 and 35: the humidity ratio from the two temperatures and the humidity ratio of
+    /// saturated air at the wet bulb.
+    fn wet_bulb_equation(&self, t_dry_bulb: f64, t_wet_bulb: f64, w_sat: f64) -> Value {
         let k = if t_wet_bulb >= self.t_freeze {
             &self.wet_bulb_above
         } else {
@@ -550,6 +575,33 @@ impl System {
             numerator / denominator,
             "t_dry_bulb",
         )?))
+    }
+
+    /// One step of the wet-bulb solver: is the humidity ratio of the wet-bulb equation at
+    /// `t_wet_bulb` above `target`?
+    ///
+    /// The probe lies between the dew point and the dry bulb, and it may be a temperature whose
+    /// saturation pressure is not below the total pressure (hot, humid states). The humidity
+    /// ratio of saturated air is then not defined. PsychroLib divides by the negative difference
+    /// and floors the result, so the equation gives the floor, which is "not above"; this does
+    /// the same. At equal pressures the ratio is infinite: "above". An error of the probe names
+    /// `t_dry_bulb`, because the probe is out of range only when the dry bulb is.
+    fn wet_bulb_probe_is_above(
+        &self,
+        t_dry_bulb: f64,
+        t_wet_bulb: f64,
+        pressure: f64,
+        target: f64,
+    ) -> Result<bool, Error> {
+        let pws = self.pws(t_wet_bulb, "t_dry_bulb")?;
+        let w_sat = if pws > pressure {
+            MIN_HUM_RATIO
+        } else if pws == pressure {
+            return Ok(true);
+        } else {
+            Self::hum_ratio_from_pw(pws, pressure)?
+        };
+        Ok(self.wet_bulb_equation(t_dry_bulb, t_wet_bulb, w_sat)? > target)
     }
 
     pub(crate) fn t_wet_bulb_from_hum_ratio(
@@ -570,7 +622,7 @@ impl System {
         // humidity ratio of the wet-bulb equation rises with the wet bulb.
         let dew = self.t_dew_point_from_hum_ratio(t_dry_bulb, target, pressure)?;
         bisect(dew, t_dry_bulb, MAX_ITERATIONS, "hum_ratio", |t_wet| {
-            Ok(self.hum_ratio_from_t_wet_bulb(t_dry_bulb, t_wet, pressure)? > target)
+            self.wet_bulb_probe_is_above(t_dry_bulb, t_wet, pressure, target)
         })
     }
 
@@ -589,7 +641,11 @@ impl System {
             return Err(err(ErrorKind::InconsistentInputs, "t_dew_point"));
         }
         let w = self.hum_ratio_from_t_dew_point(t_dew_point, pressure)?;
-        self.t_wet_bulb_from_hum_ratio(t_dry_bulb, w, pressure)
+        name_input(
+            self.t_wet_bulb_from_hum_ratio(t_dry_bulb, w, pressure),
+            "hum_ratio",
+            "t_dew_point",
+        )
     }
 
     pub(crate) fn t_wet_bulb_from_rel_hum(
@@ -605,7 +661,11 @@ impl System {
         ])?;
         check_rel_hum(rel_hum)?;
         let w = self.hum_ratio_from_rel_hum(t_dry_bulb, rel_hum, pressure)?;
-        self.t_wet_bulb_from_hum_ratio(t_dry_bulb, w, pressure)
+        name_input(
+            self.t_wet_bulb_from_hum_ratio(t_dry_bulb, w, pressure),
+            "hum_ratio",
+            "rel_hum",
+        )
     }
 
     pub(crate) fn rel_hum_from_t_wet_bulb(
@@ -623,7 +683,11 @@ impl System {
             return Err(err(ErrorKind::InconsistentInputs, "t_wet_bulb"));
         }
         let w = self.hum_ratio_from_t_wet_bulb(t_dry_bulb, t_wet_bulb, pressure)?;
-        self.rel_hum_from_hum_ratio(t_dry_bulb, w, pressure)
+        name_input(
+            self.rel_hum_from_hum_ratio(t_dry_bulb, w, pressure),
+            "hum_ratio",
+            "t_wet_bulb",
+        )
     }
 
     pub(crate) fn t_dew_point_from_t_wet_bulb(
@@ -641,7 +705,11 @@ impl System {
             return Err(err(ErrorKind::InconsistentInputs, "t_wet_bulb"));
         }
         let w = self.hum_ratio_from_t_wet_bulb(t_dry_bulb, t_wet_bulb, pressure)?;
-        self.t_dew_point_from_hum_ratio(t_dry_bulb, w, pressure)
+        name_input(
+            self.t_dew_point_from_hum_ratio(t_dry_bulb, w, pressure),
+            "hum_ratio",
+            "t_wet_bulb",
+        )
     }
 
     // ---- saturated air, degree of saturation, deficit ------------------------------------
@@ -823,7 +891,7 @@ impl System {
     pub(crate) fn standard_atm_pressure(&self, altitude: f64) -> Value {
         check_finite(&[("altitude", altitude)])?;
         let base = 1.0 - self.std_pressure_k * altitude;
-        if base <= 0.0 {
+        if base < 0.0 {
             return Err(err(ErrorKind::OutOfRange, "altitude"));
         }
         finite_result(self.std_pressure_0 * base.powf(5.2559), "altitude")
@@ -879,18 +947,25 @@ impl System {
     // ---- bundles -------------------------------------------------------------------------
 
     /// The four outputs that every bundle computes from the humidity ratio.
+    ///
+    /// `moisture` is the input of the bundle that carried the humidity; an error about the
+    /// humidity ratio names it.
     fn bundle_tail(
         &self,
         t_dry_bulb: f64,
         w: f64,
         pressure: f64,
+        moisture: &'static str,
     ) -> Result<(f64, f64, f64, f64), Error> {
-        Ok((
-            self.vap_pres_from_hum_ratio(w, pressure)?,
-            self.moist_air_enthalpy(t_dry_bulb, w)?,
-            self.moist_air_volume(t_dry_bulb, w, pressure)?,
-            self.degree_of_saturation(t_dry_bulb, w, pressure)?,
-        ))
+        let tail = || -> Result<(f64, f64, f64, f64), Error> {
+            Ok((
+                self.vap_pres_from_hum_ratio(w, pressure)?,
+                self.moist_air_enthalpy(t_dry_bulb, w)?,
+                self.moist_air_volume(t_dry_bulb, w, pressure)?,
+                self.degree_of_saturation(t_dry_bulb, w, pressure)?,
+            ))
+        };
+        name_input(tail(), "hum_ratio", moisture)
     }
 
     pub(crate) fn calc_from_t_wet_bulb(
@@ -905,10 +980,18 @@ impl System {
             ("pressure", pressure),
         ])?;
         let w = self.hum_ratio_from_t_wet_bulb(t_dry_bulb, t_wet_bulb, pressure)?;
-        let t_dew_point = self.t_dew_point_from_hum_ratio(t_dry_bulb, w, pressure)?;
-        let rel_hum = self.rel_hum_from_hum_ratio(t_dry_bulb, w, pressure)?;
+        let t_dew_point = name_input(
+            self.t_dew_point_from_hum_ratio(t_dry_bulb, w, pressure),
+            "hum_ratio",
+            "t_wet_bulb",
+        )?;
+        let rel_hum = name_input(
+            self.rel_hum_from_hum_ratio(t_dry_bulb, w, pressure),
+            "hum_ratio",
+            "t_wet_bulb",
+        )?;
         let (vap_pres, moist_air_enthalpy, moist_air_volume, degree_of_saturation) =
-            self.bundle_tail(t_dry_bulb, w, pressure)?;
+            self.bundle_tail(t_dry_bulb, w, pressure, "t_wet_bulb")?;
         Ok(MoistAir {
             hum_ratio: w,
             t_wet_bulb,
@@ -936,10 +1019,18 @@ impl System {
             return Err(err(ErrorKind::InconsistentInputs, "t_dew_point"));
         }
         let w = self.hum_ratio_from_t_dew_point(t_dew_point, pressure)?;
-        let t_wet_bulb = self.t_wet_bulb_from_hum_ratio(t_dry_bulb, w, pressure)?;
-        let rel_hum = self.rel_hum_from_hum_ratio(t_dry_bulb, w, pressure)?;
+        let t_wet_bulb = name_input(
+            self.t_wet_bulb_from_hum_ratio(t_dry_bulb, w, pressure),
+            "hum_ratio",
+            "t_dew_point",
+        )?;
+        let rel_hum = name_input(
+            self.rel_hum_from_hum_ratio(t_dry_bulb, w, pressure),
+            "hum_ratio",
+            "t_dew_point",
+        )?;
         let (vap_pres, moist_air_enthalpy, moist_air_volume, degree_of_saturation) =
-            self.bundle_tail(t_dry_bulb, w, pressure)?;
+            self.bundle_tail(t_dry_bulb, w, pressure, "t_dew_point")?;
         Ok(MoistAir {
             hum_ratio: w,
             t_wet_bulb,
@@ -964,10 +1055,18 @@ impl System {
             ("pressure", pressure),
         ])?;
         let w = self.hum_ratio_from_rel_hum(t_dry_bulb, rel_hum, pressure)?;
-        let t_wet_bulb = self.t_wet_bulb_from_hum_ratio(t_dry_bulb, w, pressure)?;
-        let t_dew_point = self.t_dew_point_from_hum_ratio(t_dry_bulb, w, pressure)?;
+        let t_wet_bulb = name_input(
+            self.t_wet_bulb_from_hum_ratio(t_dry_bulb, w, pressure),
+            "hum_ratio",
+            "rel_hum",
+        )?;
+        let t_dew_point = name_input(
+            self.t_dew_point_from_hum_ratio(t_dry_bulb, w, pressure),
+            "hum_ratio",
+            "rel_hum",
+        )?;
         let (vap_pres, moist_air_enthalpy, moist_air_volume, degree_of_saturation) =
-            self.bundle_tail(t_dry_bulb, w, pressure)?;
+            self.bundle_tail(t_dry_bulb, w, pressure, "rel_hum")?;
         Ok(MoistAir {
             hum_ratio: w,
             t_wet_bulb,

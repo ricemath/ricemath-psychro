@@ -210,6 +210,14 @@ macro_rules! variant_properties {
                         skipped += 1;
                         continue;
                     }
+                    // Hot, humid states (finding H9, `docs/psy-7-decisions.md`): where the wet bulb
+                    // is above the boiling point at this pressure, the solver follows PsychroLib
+                    // and gives a wet bulb near the dry bulb. The saturated humidity ratio there is
+                    // not defined, so the public function refuses it and no round trip exists.
+                    if $m::sat_vap_pres(wet).unwrap() >= p {
+                        skipped += 1;
+                        continue;
+                    }
                     let w_back = $m::hum_ratio_from_t_wet_bulb(t, wet, p).unwrap();
                     // dW/dT_wb is at least 1e-6 per kelvin of the humidity ratio in these states;
                     // the root is found to 1e-14, so the humidity ratio agrees to 1e-9 relative.

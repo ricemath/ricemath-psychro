@@ -196,6 +196,15 @@ behaviour:
   solver_tolerance: 1.0e-09
   solver_tolerance_unit: K (or degF multiplied by 5/9 in the IP variant)
   no_convergence: Return the error no_convergence if the solver ends without meeting the tolerance.
+  hot_humid_states: The wet-bulb bisection may probe a wet bulb whose saturation pressure is not below
+    the total pressure (hot, humid states). The saturated humidity ratio is not defined there. As PsychroLib
+    does (it divides by the negative difference and floors the result), the probe counts as not above
+    the target, and the result moves toward the dry bulb. Finding H9 of docs/psy-6-review.md, decision
+    in docs/psy-7-decisions.md. The public humidity-ratio functions keep their pressure check. A probe
+    outside the temperature range names t_dry_bulb.
+  error_input: An error always names one of the inputs of this function. An error about the humidity ratio
+    between two inner steps names rel_hum, the input that carried the moisture. An error of the temperature
+    bracket of the wet-bulb solver names t_dry_bulb. Finding H1, decision in docs/psy-7-decisions.md.
 accuracy:
   numerical:
     basis: Bounds the Rust f64 implementation must meet against route O (the 50-digit mpmath oracle) on
@@ -273,7 +282,7 @@ edge_cases:
 edge_cases_excluded:
   S13: 'an f32 path is not offered (plan file 24, open question 5, proposal: no)'
 notes: 'S12 (batch input) and S14 (same bits on x86-64 and ARM, debug and release) are tests of the implementation,
-  not fixture rows. Fixture row counts: si 95 oracle rows, ip 92 oracle rows.'
+  not fixture rows. Fixture row counts: si 101 oracle rows, ip 98 oracle rows.'
 examples:
 - variant: si
   inputs:

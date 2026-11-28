@@ -88,6 +88,10 @@ behaviour:
   branch_points: none
   non_finite: Return the error non_finite, naming the input, for NaN, +Inf or -Inf. Never panic (edge
     case S03).
+  additional_guard: Return out_of_range naming t_dry_bulb where the denominator 2501 + 1.86 t (SI) or
+    1061 + 0.444 t (IP) is at or below zero (dry bulb at or below about -1345 degC or -2390 degF), as
+    the equation would divide by zero or give a negative ratio. PsychroLib has no such check. Finding
+    H8, decision in docs/psy-7-decisions.md.
 accuracy:
   numerical:
     basis: Bounds the Rust f64 implementation must meet against route O (the 50-digit mpmath oracle) on
