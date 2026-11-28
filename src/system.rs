@@ -315,7 +315,10 @@ impl System {
 
     /// Saturation pressure without a range check.
     fn pws_unchecked(&self, t: f64) -> f64 {
-        let coefficients = if t <= self.t_triple {
+        // The decimal triple point is not a binary64 number: the float nearest to 0.01 (and to
+        // 32.018) lies just above it. A float at that value is therefore on the liquid side, and
+        // only the floats below it use the ice equation.
+        let coefficients = if t < self.t_triple {
             &self.ice
         } else {
             &self.water
