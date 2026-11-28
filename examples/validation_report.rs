@@ -87,7 +87,12 @@ fn main() {
         let spec = load_spec(&function);
         let report = replay(&spec, &read_rows(&path));
         files += 1;
-        failures.extend(report.failures.iter().map(|f| format!("{kind}/{function}: {f}")));
+        failures.extend(
+            report
+                .failures
+                .iter()
+                .map(|f| format!("{kind}/{function}: {f}")),
+        );
         merge(per.entry(function).or_default(), report);
     }
 

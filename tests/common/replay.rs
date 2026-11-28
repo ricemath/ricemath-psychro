@@ -270,7 +270,10 @@ pub fn replay(spec: &Spec, rows: &[Value]) -> Report {
                 other => Err(format!("unknown route {other}")),
             }
         };
-        let count = report.by_route.entry(format!("{variant}/{route}")).or_default();
+        let count = report
+            .by_route
+            .entry(format!("{variant}/{route}"))
+            .or_default();
         count.rows += 1;
         if let Err(msg) = result {
             count.failed += 1;
