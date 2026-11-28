@@ -1,6 +1,6 @@
 # PLAN: ricemath-psychro
 
-Status 2026-11-28: row PSY-1 (specs and fixtures) is done by hand. No implementation, no release. The plan
+Status 2026-11-28: rows PSY-1 to PSY-4 are done by hand; PSY-5 prepared release 0.1 as a dry run. Nothing is published. The plan
 files are in the owner's `ricemathplan` directory (files 08, 19, 23, 24 rule; where they disagree, 08 wins,
 then 24, then 19).
 
@@ -24,10 +24,10 @@ functions of ricemath (design point P1: no global state).
 | Row | Content | State |
 |---|---|---|
 | PSY-1 | Spec format v0 checker, 45 specs, fixtures, gate | Done (authored by hand) |
-| PSY-2 | Rust implementation from the specs; all fixtures pass at the spec tolerances | Not started |
-| PSY-3 | Python wheel (`ricemath-thermo`) | Not started |
-| PSY-4 | Docs, validation box, calculators | Not started |
-| PSY-5 | Release 0.1 (the owner does the first publish) | Not started |
+| PSY-2 | Rust implementation from the specs; all fixtures pass at the spec tolerances | Done (authored by hand, branch `psy-2`) |
+| PSY-3 | Python wheel (`ricemath-thermo`) | Done (authored by hand, branch `psy-3`) |
+| PSY-4 | Docs, validation box, calculators | Done (authored by hand, branch `psy-4`) |
+| PSY-5 | Release 0.1 (the owner does the first publish) | Dry run done (authored by hand, branch `psy-5`); not published. Steps: `docs/release-checklist-0.1.md`; cost record: `docs/pilot-cost-record.md` |
 
 Texts: `25-pilot-row-texts.md` in the ricemathplan directory.
 
