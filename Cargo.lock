@@ -57,6 +57,10 @@ dependencies = [
 [[package]]
 name = "ricemath-psychro"
 version = "0.0.0"
+dependencies = [
+ "serde_json",
+ "serde_yaml_ng",
+]
 
 [[package]]
 name = "ryu"
