@@ -27,8 +27,10 @@ include = [
     "/CHANGELOG.md",
     "/Cargo.toml",
 ]
-# The release is made by .github/workflows/release.yml, which needs an owner approval. Nothing
-# here stops a hand `cargo publish`; the owner does the first publish of the name.
+# Guard: this line refuses `cargo publish` (also a publish typed by mistake on a machine that
+# holds a crates.io login). The owner removes it for the first publish of the name:
+# docs/release-checklist-0.1.md, step 5 (decision D8). `cargo package` works with the guard on.
+publish = false
 
 # The library has no dependencies, and none are planned for 0.1.
 [dependencies]
