@@ -25,11 +25,11 @@ a coordinating session briefed one hand subtask for each row.
 | PSY-2 | Rust implementation | 19:48:03 to 20:08:23 | 20 min 20 s | 126 | 81 | 252 | 239,576 | 15,368,538 | 586,915 |
 | PSY-3 | Python package | 20:15:12 to 20:27:46 | 12 min 34 s | 76 | 45 | 152 | 130,599 | 9,759,287 | 343,300 |
 | PSY-4 | Docs pages, validation report, wasm calculator | 20:15:12 to 20:26:48 | 11 min 36 s | 61 | 38 | 124 | 127,155 | 6,767,331 | 282,935 |
-| PSY-5 | Release 0.1 dry run, checklist, this record | measured by the coordinator after the row ends | | | | | | | |
+| PSY-5 | Release 0.1 dry run, checklist, this record | 20:29:05 to 20:38:49 | 9 min 44 s | 70 | 40 | 140 | 83,433 | 6,619,043 | 225,487 |
 | **PSY-1 to PSY-4** | | | 87 min 2 s (sum of the rows) | 431 | 266 | 868 | 876,485 | 53,509,402 | 1,896,211 |
 
-For PSY-5 the numbers are empty (`null` in the JSON) on purpose: the row cannot measure its own
-transcript.
+The PSY-5 numbers were added by the coordinating session after the row ended (the row cannot
+measure its own transcript). They are not in the sum line, which covers PSY-1 to PSY-4.
 
 ## Other fields
 
@@ -39,7 +39,7 @@ transcript.
 | PSY-2 | 0 | none | 1 | none | 0 | F1 to F9 (`docs/psy-2-spec-findings.md`) |
 | PSY-3 | 0 | box wonko: wheel build, pytest, mypy; a few minutes at nice 10, not measured | 1 | none | 0 | 3 findings (`python/README.md`) |
 | PSY-4 | 0 | none | 1 | none | 0 | G1 to G5 as counted for the row; the file lists G1 to G7 (`docs/psy-4-findings.md`) |
-| PSY-5 | 0 | box wonko: one sdist check, a few minutes at nice 10, scratch folder removed | 1 | to be filled | to be filled | see `docs/release-checklist-0.1.md` |
+| PSY-5 | 0 | box wonko: one sdist check, a few minutes at nice 10, scratch folder removed | 1 | one change by the coordinator after the row ended: the publish guard `publish = false` was put back and checklist steps 1 and 5 were changed | 1 | see `docs/release-checklist-0.1.md` |
 
 Result of each row: authored by hand and committed on a local branch (PSY-1 on `main`, PSY-2 to PSY-5
 on `psy-2` to `psy-5`). Not merged by the factory. Not published: no release exists, so released
