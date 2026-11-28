@@ -296,7 +296,14 @@ where
     F: FnMut(f64) -> Result<bool, Error>,
 {
     for _ in 0..max_iterations {
-        let mid = 0.5 * (lo + hi);
+        // `lo + hi` overflows for ends near the largest float; halving each end first avoids
+        // that, but loses the last bit of a subnormal end, so it is the fallback only.
+        let sum = lo + hi;
+        let mid = if sum.is_finite() {
+            0.5 * sum
+        } else {
+            0.5 * lo + 0.5 * hi
+        };
         // Done when the bracket is narrow, or when no float lies between its ends.
         if hi - lo <= BRACKET_WIDTH || mid <= lo || mid >= hi {
             return Ok(mid);
@@ -350,7 +357,7 @@ impl System {
     pub(crate) fn rel_hum_from_vap_pres(&self, t_dry_bulb: f64, vap_pres: f64) -> Value {
         check_finite(&[("t_dry_bulb", t_dry_bulb), ("vap_pres", vap_pres)])?;
         check_not_negative("vap_pres", vap_pres)?;
-        Ok(vap_pres / self.pws(t_dry_bulb, "t_dry_bulb")?)
+        finite_result(vap_pres / self.pws(t_dry_bulb, "t_dry_bulb")?, "vap_pres")
     }
 
     pub(crate) fn vap_pres_from_t_dew_point(&self, t_dew_point: f64) -> Value {
@@ -412,7 +419,14 @@ impl System {
     /// Vapour pressure from a humidity ratio and a pressure that were checked.
     fn pw_from_hum_ratio(hum_ratio: f64, pressure: f64) -> f64 {
         let w = floor_hum_ratio(hum_ratio);
-        pressure * w / (MOLAR_MASS_RATIO + w)
+        let direct = pressure * w / (MOLAR_MASS_RATIO + w);
+        if direct.is_finite() {
+            direct
+        } else {
+            // The product overflowed; `w / (m + w)` is at most 1, so this order cannot. The
+            // direct form is kept when it fits, so that the usual results do not change a bit.
+            pressure * (w / (MOLAR_MASS_RATIO + w))
+        }
     }
 
     pub(crate) fn hum_ratio_from_vap_pres(&self, vap_pres: f64, pressure: f64) -> Value {
@@ -460,7 +474,7 @@ impl System {
         check_not_negative("hum_ratio", hum_ratio)?;
         check_pressure(pressure)?;
         let pw = Self::pw_from_hum_ratio(hum_ratio, pressure);
-        Ok(pw / self.pws(t_dry_bulb, "t_dry_bulb")?)
+        finite_result(pw / self.pws(t_dry_bulb, "t_dry_bulb")?, "pressure")
     }
 
     pub(crate) fn hum_ratio_from_t_dew_point(&self, t_dew_point: f64, pressure: f64) -> Value {
@@ -658,7 +672,7 @@ impl System {
         ])?;
         check_not_negative("hum_ratio", hum_ratio)?;
         let w_sat = self.sat_hum_ratio(t_dry_bulb, pressure)?;
-        Ok(floor_hum_ratio(hum_ratio) / w_sat)
+        finite_result(floor_hum_ratio(hum_ratio) / w_sat, "hum_ratio")
     }
 
     pub(crate) fn vapor_pressure_deficit(
@@ -674,7 +688,10 @@ impl System {
         ])?;
         check_not_negative("hum_ratio", hum_ratio)?;
         let rel_hum = self.rel_hum_from_hum_ratio(t_dry_bulb, hum_ratio, pressure)?;
-        Ok(self.pws(t_dry_bulb, "t_dry_bulb")? * (1.0 - rel_hum))
+        finite_result(
+            self.pws(t_dry_bulb, "t_dry_bulb")? * (1.0 - rel_hum),
+            "pressure",
+        )
     }
 
     // ---- dry and moist air ---------------------------------------------------------------
