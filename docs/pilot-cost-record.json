@@ -150,28 +150,28 @@
       "branch": "psy-5",
       "authored_by": "hand subtask of the coordinating session on jeltz, 2026-11-28",
       "model": "claude-sonnet-5-5",
-      "start_utc": null,
-      "end_utc": null,
-      "wall_time_seconds": null,
-      "model_turns": null,
-      "tool_calls": null,
+      "start_utc": "20:29:05",
+      "end_utc": "20:38:49",
+      "wall_time_seconds": 584,
+      "model_turns": 70,
+      "tool_calls": 40,
       "tokens": {
-        "input": null,
-        "output": null,
-        "cache_read": null,
-        "cache_write": null
+        "input": 140,
+        "output": 83433,
+        "cache_read": 6619043,
+        "cache_write": 225487
       },
       "price_per_million_tokens": null,
       "money": null,
       "factory_box_hours": 0,
       "hand_box_use": "wonko: sdist check, a few minutes at nice 10, scratch folder removed",
       "attempts": 1,
-      "rework": null,
-      "coordinator_interventions_after_brief": null,
+      "rework": "one change by the coordinator after the row ended: the publish guard (publish = false) was put back in Cargo.toml and the release checklist steps 1 and 5 were changed (commit b244771)",
+      "coordinator_interventions_after_brief": 1,
       "owner_minutes": null,
-      "findings": null,
-      "measured": "measured by the coordinator after the row ends",
-      "result": "to be filled by the coordinator"
+      "findings": "open owner decisions in docs/release-checklist-0.1.md",
+      "measured": "measured by the coordinator from the transcript of the row's hand subtask, after the row ended",
+      "result": "authored by hand and committed on the local branch psy-5; the coordinator added one commit (publish guard); not merged by the factory; not published"
     }
   ],
   "totals_psy1_to_psy4": {
