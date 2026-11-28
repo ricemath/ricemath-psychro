@@ -101,8 +101,9 @@ version of each name is yours, from your own machine, with your own login (this 
 - [ ] Check https://crates.io/crates/ricemath-psychro and https://docs.rs/ricemath-psychro
   (docs.rs builds by itself, in a few minutes).
 
-Alternative: skip this step and tag (step 8). The workflow then fails at "publish-crate" for the
-first version, because the trust is not there. Do step 5 by hand.
+The first version of the crate is therefore published by you (D8). The release workflow checks
+whether the version is already on crates.io and, if so, skips its own publish step and goes on
+with the Python package.
 
 ### 6. Set up trusted publishing
 
@@ -128,17 +129,9 @@ The version is `0.1.0` in `Cargo.toml`, `python/Cargo.toml` and `python/pyprojec
 (`python3 -I tools/py_release_mode.py --check` shows that all agree, with `CHANGELOG.md`,
 `CITATION.cff` and `.zenodo.json`).
 
-If you did step 5 by hand, the crate 0.1.0 already exists on crates.io. The workflow job
-`publish-crate` would then fail with "already exists". Choose one of two ways:
-
-- Way 1 (simple): publish the crate by hand (step 5) and publish the Python package by hand
-  too: `python3 tools/py_release_mode.py --release`, then in `python/` `maturin build --release`
-  and `maturin sdist`, then upload with a PyPI token. Only the tag and Zenodo come from the
-  workflow. **Not tested**; use way 2 if you can.
-- Way 2 (the plan): in step 5 publish a different first version by hand, for example `0.1.0-rc.1`
-  (change `version` in the three files and the changelog heading; the tool
-  `tools/py_release_mode.py --check` must be green), only to create the name. Then set the
-  version back to `0.1.0` and use this step.
+The crate 0.1.0 is already on crates.io from step 5. The job `publish-crate` sees that and skips
+its publish step (the log says "already on crates.io: nothing to publish"). From 0.1.1 on, that
+job publishes the crate by trusted publishing, with your approval.
 
 Then:
 
