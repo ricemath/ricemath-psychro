@@ -1,0 +1,68 @@
+/* One small stylesheet, plain CSS, light and dark by the reader's colour scheme. */
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1b1f24;
+  --muted: #55606c;
+  --line: #c9d1d9;
+  --box: #f4f6f8;
+  --link: #0b5cad;
+  --ok: #17692f;
+  --warn: #8a4b00;
+  --bad: #a1221c;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14181d;
+    --fg: #e4e8ec;
+    --muted: #a3adb8;
+    --line: #3a444f;
+    --box: #1d232a;
+    --link: #7fb7f0;
+    --ok: #6cd48a;
+    --warn: #f0b365;
+    --bad: #ff8a80;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+header, main, footer { max-width: 56rem; margin: 0 auto; padding: 0.5rem 1rem; }
+nav a { margin-right: 1rem; }
+a { color: var(--link); }
+a:focus-visible, input:focus-visible, button:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+h1 { font-size: 1.6rem; margin: 1rem 0 0.25rem; overflow-wrap: anywhere; }
+h2 { font-size: 1.25rem; margin: 1.75rem 0 0.5rem; }
+h3 { font-size: 1.05rem; margin: 1.25rem 0 0.4rem; }
+code, pre { font: 0.9em/1.4 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+pre { overflow-x: auto; background: var(--box); border: 1px solid var(--line); padding: 0.6rem; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; margin: 0.5rem 0; font-size: 0.92rem; }
+th, td { border: 1px solid var(--line); padding: 0.25rem 0.5rem; text-align: left; vertical-align: top; }
+th { background: var(--box); }
+td.n { text-align: right; font-variant-numeric: tabular-nums; }
+.box { background: var(--box); border: 1px solid var(--line); border-radius: 6px; padding: 0.25rem 1rem 0.75rem; margin: 1.5rem 0; }
+.muted, .help { color: var(--muted); }
+.help { display: block; font-size: 0.85rem; }
+.ok { color: var(--ok); font-weight: 600; }
+.warn { color: var(--warn); font-weight: 600; }
+.bad { color: var(--bad); font-weight: 600; }
+.tag { border: 1px solid var(--line); border-radius: 4px; padding: 0 0.35rem; font-size: 0.85rem; }
+form .row { margin: 0.6rem 0; }
+label { display: block; font-weight: 600; }
+input[type="number"] { width: 100%; max-width: 20rem; padding: 0.35rem; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; }
+fieldset { border: 1px solid var(--line); border-radius: 6px; margin: 0.75rem 0; }
+button { font: inherit; padding: 0.4rem 1rem; color: var(--bg); background: var(--link); border: 0; border-radius: 4px; cursor: pointer; }
+.switch label { display: inline; font-weight: 400; margin-right: 1rem; }
+.error { color: var(--bad); font-weight: 600; }
+dl dt { font-weight: 600; margin-top: 0.5rem; }
+dl dd { margin-left: 1rem; }
+ul.groups { padding-left: 1.2rem; }
+@media (max-width: 40rem) { h1 { font-size: 1.35rem; } }

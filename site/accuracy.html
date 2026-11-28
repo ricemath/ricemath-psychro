@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>About the accuracy numbers - ricemath psychro</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header>
+<nav aria-label="Site">
+<a href="index.html">All functions</a>
+<a href="accuracy.html">About the accuracy numbers</a>
+</nav>
+</header>
+<main>
+<h1>About the accuracy numbers</h1>
+<p>Each function page shows two accuracies, as two separate numbers. They answer two different questions.</p>
+<h2>Numerical accuracy</h2>
+<p>How closely does the code compute the formula it implements? We compare the answer of the code with a calculation of the same formulas in 50 digits (the oracle, route O). The number is the largest error seen on the fixture rows. It shows the code is a faithful copy of the formula. It does not show that the formula is right about the world.</p>
+<h2>Model accuracy</h2>
+<p>How closely does the formula itself agree with reference values? We compare with the table values that the PsychroLib tests carry (route T) and with CoolProp, a different physical model (route M). The number is the largest deviation seen. It covers only the states in those references. Where no reference row exists, the page says "Not measured" and shows no number.</p>
+<h2>What the pages do not claim</h2>
+<p>Nothing here is certified, approved or guaranteed. The pages say what was tested and what the result was. The ASHRAE Handbook was not read by the authors; its equation numbers are shown only as PsychroLib cites them. The fixture oracle uses the same published coefficients as PsychroLib, so route O proves the code, not the coefficients.</p>
+<h2>The checks</h2>
+<dl>
+<dt>O: High-precision oracle (mpmath, 50 digits)</dt>
+<dt>X: Another implementation (PsychroLib 2.5.0)</dt>
+<dt>T: Published table values, as carried by the PsychroLib tests</dt>
+<dt>M: Another model (CoolProp), loose tolerance</dt>
+<dt>I: Inverse function, round trip</dt>
+<dt>L: Limit with a known answer</dt>
+<dt>U: Same state in SI and in IP units</dt>
+</dl>
+<h2>Findings from the implementation row</h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Id</th><th scope="col">Functions</th><th scope="col">What the spec said</th><th scope="col">Measured</th><th scope="col">Proposed</th></tr></thead>
+<tbody>
+<tr><th scope="row">F1</th><td>all, S04 rows</td><td>oracle: binary64 0.01 (32.018) is above the triple point, liquid branch</td><td>PsychroLib <code>&lt;=</code> fails 36 rows</td><td>keep <code>t &lt; t_triple</code> for ice (done, no test exception)</td></tr>
+<tr><th scope="row">F2</th><td><code>t_celsius_from_t_kelvin</code> si O 0001-0005; <code>t_fahrenheit_from_t_rankine</code> ip O 0001-0003</td><td>the oracle subtracts the exact decimal 273.15 (459.67)</td><td>up to 2.84e-14 abs (spec numerical abs bound 1e-9, 2e-9: met)</td><td>O tolerance 3e-14 absolute for these two functions</td></tr>
+<tr><th scope="row">F3</th><td><code>hum_ratio_from_t_wet_bulb</code> O 0030 (si, ip)</td><td>the wet-bulb equation amplifies the rounding of exp(ln pws) about 400 times</td><td>si 2.4e-12, ip 1.3e-12 (relative, floor 1e-7)</td><td>O tolerance 3e-12 for this row, or 1e-11 for the function</td></tr>
+<tr><th scope="row">F4</th><td><code>t_dew_point_from_t_wet_bulb</code> O 0030, 0084 (si, ip)</td><td>tiny humidity ratio, ill-conditioned</td><td>si 2.06e-11 and 1.04e-9 K; ip 1.15e-11 and 8.8e-11 K</td><td>2e-9 K (spec numerical abs: 1e-9 SI, 2e-9 IP; 0084 si is 1.04e-9, just above)</td></tr>
+<tr><th scope="row">F5</th><td><code>vapor_pressure_deficit</code> si L 0069-0071</td><td>state saturated within rounding, so the deficit is zero</td><td>about 2e-6 (absolute value about 2e-15 vs the oracle 1e-17)</td><td>cancellation in <code>pws - pw</code>; give L an absolute tolerance of 1e-14 Pa</td></tr>
+</tbody></table></div>
+<h2>All functions</h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Function</th><th scope="col">Rows replayed</th><th scope="col">Rows passed</th><th scope="col">Numerical: largest relative error</th><th scope="col">Model: largest relative deviation</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="functions/calc_from_rel_hum.html"><code>calc_from_rel_hum</code></a></th><td class="n">236</td><td class="n">236</td><td class="n">9.56e-14</td><td class="n">not measured</td></tr>
+<tr><th scope="row"><a href="functions/calc_from_t_dew_point.html"><code>calc_from_t_dew_point</code></a></th><td class="n">228</td><td class="n">228</td><td class="n">9.61e-14</td><td class="n">not measured</td></tr>
+<tr><th scope="row"><a href="functions/calc_from_t_wet_bulb.html"><code>calc_from_t_wet_bulb</code></a></th><td class="n">238</td><td class="n">238</td><td class="n">2.37e-12</td><td class="n">not measured</td></tr>
+<tr><th scope="row"><a href="functions/degree_of_saturation.html"><code>degree_of_saturation</code></a></th><td class="n">238</td><td class="n">238</td><td class="n">9.58e-14</td><td class="n">not measured</td></tr>
+<tr><th scope="row"><a href="functions/dry_air_density.html"><code>dry_air_density</code></a></th><td class="n">240</td><td class="n">240</td><td class="n">3.18e-16</td><td class="n">3.84e-4</td></tr>
+<tr><th scope="row"><a href="functions/dry_air_enthalpy.html"><code>dry_air_enthalpy</code></a></th><td class="n">52</td><td class="n">52</td><td class="n">2.00e-16</td><td class="n">9.73e-4</td></tr>
+<tr><th scope="row"><a href="functions/dry_air_volume.html"><code>dry_air_volume</code></a></th><td class="n">240</td><td class="n">240</td><td class="n">3.99e-16</td><td class="n">3.84e-4</td></tr>
+<tr><th scope="row"><a href="functions/hum_ratio_from_enthalpy_and_t_dry_bulb.html"><code>hum_ratio_from_enthalpy_and_t_dry_bulb</code></a></th><td class="n">238</td><td class="n">238</td><td class="n">8.21e-15</td><td class="n">not measured</td></tr>
+<tr><th scope="row"><a href="functions/hum_ratio_from_rel_hum.html"><code>hum_ratio_from_rel_hum</code></a></th><td class="n">362</td><td class="n">362</td><td class="n">1.37e-13</td><td class="n">1.23e-2</td></tr>
+<tr><th scope="row"><a href="functions/hum_ratio_from_specific_hum.html"><code>hum_ratio_from_specific_hum</code></a></th><td class="n">47</td><td class="n">47</td><td class="n">0</td><td class="n">not measured</td></tr>
+<tr><th scope="row"><a href="functions/hum_ratio_from_t_dew_point.html"><code>hum_ratio_from_t_dew_point</code></a></th><td class="n">227</td><td class="n">227</td><td class="n">5.78e-15</td><td class="n">not measured</td></tr>
+<tr><th scope="row"><a href="functions/hum_ratio_from_t_wet_bulb.html"><code>hum_ratio_from_t_wet_bulb</code></a></th><td class="n">358</td><td class="n">358</td><td class="n">2.37e-12</td><td class="n">not measured</td></tr>
+<tr><th scope="row"><a href="functions/hum_ratio_from_vap_pres.html"><code>hum_ratio_from_vap_pres</code></a></th><td class="n">192</td><td class="n">192</td><td class="n">2.37e-16</td><td class="n">not measured</td></tr>
+<tr><th scope="row"><a href="functions/moist_air_density.html"><code>moist_air_density</code></a></th><td class="n">251</td><td class="n">251</td><td class="n">4.23e-16</td><td class="n">not measured</td></tr>
+<tr><th scope="row"><a href="functions/moist_air_enthalpy.html"><code>moist_air_enthalpy</code></a></th><td class="n">378</td><td class="n">378</td><td class="n">7.71e-16</td><td class="n">1.26e-3</td></tr>
+<tr><th scope="row"><a href="functions/moist_air_volume.html"><code>moist_air_volume</code></a></th><td class="n">361</td><td class="n">361</td><td class="n">4.22e-16</td><td class="n">5.11e-4</td></tr>
+<tr><th scope="row"><a href="functions/rel_hum_from_hum_ratio.html"><code>rel_hum_from_hum_ratio</code></a></th><td class="n">331</td><td class="n">331</td><td class="n">7.55e-15</td><td class="n">not measured</td></tr>
+<tr><th scope="row"><a href="functions/rel_hum_from_t_dew_point.html"><code>rel_hum_from_t_dew_point</code></a></th><td class="n">300</td><td class="n">300</td><td class="n">9.31e-15</td><td class="n">not measured</td></tr>
+<tr><th scope="row"><a href="functions/rel_hum_from_t_wet_bulb.html"><code>rel_hum_from_t_wet_bulb</code></a></th><td class="n">348</td><td class="n">348</td><td class="n">2.37e-12</td><td class="n">not measured</td></tr>
+<tr><th scope="row"><a href="functions/rel_hum_from_vap_pres.html"><code>rel_hum_from_vap_pres</code></a></th><td class="n">326</td><td class="n">326</td><td class="n">8.18e-15</td><td class="n">not measured</td></tr>
+<tr><th scope="row"><a href="functions/sat_air_enthalpy.html"><code>sat_air_enthalpy</code></a></th><td class="n">176</td><td class="n">176</td><td class="n">9.54e-14</td><td class="n">2.13e-2</td></tr>
+<tr><th scope="row"><a href="functions/sat_hum_ratio.html"><code>sat_hum_ratio</code></a></th><td class="n">185</td><td class="n">185</td><td class="n">9.56e-14</td><td class="n">1.20e-2</td></tr>
+<tr><th scope="row"><a href="functions/sat_vap_pres.html"><code>sat_vap_pres</code></a></th><td class="n">104</td><td class="n">104</td><td class="n">7.93e-15</td><td class="n">1.55e-3</td></tr>
+<tr><th scope="row"><a href="functions/sea_level_pressure.html"><code>sea_level_pressure</code></a></th><td class="n">303</td><td class="n">303</td><td class="n">2.59e-16</td><td class="n">not measured</td></tr>
+<tr><th scope="row"><a href="functions/specific_hum_from_hum_ratio.html"><code>specific_hum_from_hum_ratio</code></a></th><td class="n">53</td><td class="n">53</td><td class="n">1.32e-16</td><td class="n">not measured</td></tr>
+<tr><th scope="row"><a href="functions/standard_atm_pressure.html"><code>standard_atm_pressure</code></a></th><td class="n">56</td><td class="n">56</td><td class="n">4.07e-16</td><td class="n">1.54e-3</td></tr>
+<tr><th scope="row"><a href="functions/standard_atm_temperature.html"><code>standard_atm_temperature</code></a></th><td class="n">56</td><td class="n">56</td><td class="n">1.48e-16</td><td class="n">4.24e-3</td></tr>
+<tr><th scope="row"><a href="functions/station_pressure.html"><code>station_pressure</code></a></th><td class="n">303</td><td class="n">303</td><td class="n">3.41e-16</td><td class="n">not measured</td></tr>
+<tr><th scope="row"><a href="functions/t_celsius_from_t_kelvin.html"><code>t_celsius_from_t_kelvin</code></a></th><td class="n">19</td><td class="n">19</td><td class="n">1.00e0</td><td class="n">not measured</td></tr>
+<tr><th scope="row"><a href="functions/t_dew_point_from_hum_ratio.html"><code>t_dew_point_from_hum_ratio</code></a></th><td class="n">363</td><td class="n">363</td><td class="n">5.19e-10</td><td class="n">not measured</td></tr>
+<tr><th scope="row"><a href="functions/t_dew_point_from_rel_hum.html"><code>t_dew_point_from_rel_hum</code></a></th><td class="n">343</td><td class="n">343</td><td class="n">5.11e-10</td><td class="n">not measured</td></tr>
+<tr><th scope="row"><a href="functions/t_dew_point_from_t_wet_bulb.html"><code>t_dew_point_from_t_wet_bulb</code></a></th><td class="n">378</td><td class="n">378</td><td class="n">4.93e-10</td><td class="n">not measured</td></tr>
+<tr><th scope="row"><a href="functions/t_dew_point_from_vap_pres.html"><code>t_dew_point_from_vap_pres</code></a></th><td class="n">380</td><td class="n">380</td><td class="n">5.14e-10</td><td class="n">not measured</td></tr>
+<tr><th scope="row"><a href="functions/t_dry_bulb_from_enthalpy_and_hum_ratio.html"><code>t_dry_bulb_from_enthalpy_and_hum_ratio</code></a></th><td class="n">190</td><td class="n">190</td><td class="n">1.04e-13</td><td class="n">not measured</td></tr>
+<tr><th scope="row"><a href="functions/t_dry_bulb_from_moist_air_volume_and_hum_ratio.html"><code>t_dry_bulb_from_moist_air_volume_and_hum_ratio</code></a></th><td class="n">166</td><td class="n">166</td><td class="n">1.26e-13</td><td class="n">not measured</td></tr>
+<tr><th scope="row"><a href="functions/t_fahrenheit_from_t_rankine.html"><code>t_fahrenheit_from_t_rankine</code></a></th><td class="n">23</td><td class="n">23</td><td class="n">1.00e0</td><td class="n">not measured</td></tr>
+<tr><th scope="row"><a href="functions/t_kelvin_from_t_celsius.html"><code>t_kelvin_from_t_celsius</code></a></th><td class="n">21</td><td class="n">21</td><td class="n">1.64e-16</td><td class="n">not measured</td></tr>
+<tr><th scope="row"><a href="functions/t_rankine_from_t_fahrenheit.html"><code>t_rankine_from_t_fahrenheit</code></a></th><td class="n">25</td><td class="n">25</td><td class="n">2.15e-16</td><td class="n">not measured</td></tr>
+<tr><th scope="row"><a href="functions/t_wet_bulb_from_hum_ratio.html"><code>t_wet_bulb_from_hum_ratio</code></a></th><td class="n">378</td><td class="n">378</td><td class="n">7.21e-15</td><td class="n">6.86e-3</td></tr>
+<tr><th scope="row"><a href="functions/t_wet_bulb_from_rel_hum.html"><code>t_wet_bulb_from_rel_hum</code></a></th><td class="n">355</td><td class="n">355</td><td class="n">5.29e-15</td><td class="n">not measured</td></tr>
+<tr><th scope="row"><a href="functions/t_wet_bulb_from_t_dew_point.html"><code>t_wet_bulb_from_t_dew_point</code></a></th><td class="n">384</td><td class="n">384</td><td class="n">5.58e-15</td><td class="n">not measured</td></tr>
+<tr><th scope="row"><a href="functions/vap_pres_from_hum_ratio.html"><code>vap_pres_from_hum_ratio</code></a></th><td class="n">164</td><td class="n">164</td><td class="n">2.29e-16</td><td class="n">not measured</td></tr>
+<tr><th scope="row"><a href="functions/vap_pres_from_rel_hum.html"><code>vap_pres_from_rel_hum</code></a></th><td class="n">325</td><td class="n">325</td><td class="n">8.06e-15</td><td class="n">not measured</td></tr>
+<tr><th scope="row"><a href="functions/vap_pres_from_t_dew_point.html"><code>vap_pres_from_t_dew_point</code></a></th><td class="n">80</td><td class="n">80</td><td class="n">7.72e-15</td><td class="n">not measured</td></tr>
+<tr><th scope="row"><a href="functions/vapor_pressure_deficit.html"><code>vapor_pressure_deficit</code></a></th><td class="n">279</td><td class="n">279</td><td class="n">9.12e-13</td><td class="n">not measured</td></tr>
+</tbody></table></div>
+</main>
+<footer>
+<p class="muted">ricemath-psychro, a verified psychrometrics library. These pages are static, have no tracking and load nothing from the network. The math is free.</p>
+</footer>
+</body>
+</html>

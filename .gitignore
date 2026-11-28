@@ -8,3 +8,4 @@ __pycache__/
 # Editor and OS files
 .DS_Store
 *.swp
+/site/assets/psychro-wasm.js
