@@ -245,7 +245,10 @@ pub fn check_spec(file: &str, stem: &str, doc: &Yaml) -> (Vec<Problem>, SpecFact
             }
         }
         if facts.depends_on.is_empty() {
-            cx.bad("depends_on", "a composite or bundle names the functions it combines");
+            cx.bad(
+                "depends_on",
+                "a composite or bundle names the functions it combines",
+            );
         }
     }
 
@@ -297,15 +300,13 @@ fn check_variants(cx: &mut Ctx<'_>, doc: &Yaml, facts: &mut SpecFacts) {
             cx.text(input, "unit", &p);
             cx.text(input, "description", &p);
             match input.get("range") {
-                Some(Yaml::String(s)) if s == NOT_STATED => {
-                    match input.get("tested_range") {
-                        Some(t) if is_number(t.get("min")) && is_number(t.get("max")) => {}
-                        _ => cx.bad(
-                            format!("{p}.tested_range"),
-                            "an input with no stated range needs a tested_range with min and max",
-                        ),
-                    }
-                }
+                Some(Yaml::String(s)) if s == NOT_STATED => match input.get("tested_range") {
+                    Some(t) if is_number(t.get("min")) && is_number(t.get("max")) => {}
+                    _ => cx.bad(
+                        format!("{p}.tested_range"),
+                        "an input with no stated range needs a tested_range with min and max",
+                    ),
+                },
                 Some(r @ Yaml::Mapping(_)) => {
                     if !is_number(r.get("min")) && !is_number(r.get("max")) {
                         cx.bad(format!("{p}.range"), "needs a numeric min or max");
@@ -358,7 +359,10 @@ fn check_citations(cx: &mut Ctx<'_>, doc: &Yaml) {
         if let Some(d) = c.get("doi")
             && !str_of(Some(d)).is_some_and(is_doi)
         {
-            cx.bad(format!("{p}.doi"), "is not a DOI such as 10.21105/joss.01137");
+            cx.bad(
+                format!("{p}.doi"),
+                "is not a DOI such as 10.21105/joss.01137",
+            );
         }
         match str_of(c.get("read")) {
             Some("via") => {
@@ -396,7 +400,10 @@ fn check_behaviour(cx: &mut Ctx<'_>, doc: &Yaml, class: &str) {
     if class == "iterative" {
         cx.text(b, "solver", "behaviour");
         if !is_number(b.get("solver_tolerance")) {
-            cx.bad("behaviour.solver_tolerance", "an iterative spec states a numeric tolerance");
+            cx.bad(
+                "behaviour.solver_tolerance",
+                "an iterative spec states a numeric tolerance",
+            );
         }
     }
 }
@@ -487,7 +494,8 @@ fn check_validation(cx: &mut Ctx<'_>, doc: &Yaml, class: &str, facts: &mut SpecF
     if !["O", "X", "T", "M"].iter().any(|k| kinds.contains(k)) {
         cx.bad("validation", "at least one of the routes O, X, T, M");
     }
-    let has_solver = class == "iterative" || doc.get("behaviour").and_then(|b| b.get("solver")).is_some();
+    let has_solver =
+        class == "iterative" || doc.get("behaviour").and_then(|b| b.get("solver")).is_some();
     if has_solver && !kinds.contains("O") {
         cx.bad(
             "validation",
@@ -523,7 +531,10 @@ fn check_edge_cases(cx: &mut Ctx<'_>, doc: &Yaml, facts: &mut SpecFacts) {
         let in_list = facts.edge_cases.contains(code);
         let in_excl = excluded.get(code).is_some_and(|r| !r.trim().is_empty());
         if in_list && in_excl {
-            cx.bad("edge_cases_excluded", format!("{code} is both listed and excluded"));
+            cx.bad(
+                "edge_cases_excluded",
+                format!("{code} is both listed and excluded"),
+            );
         } else if !in_list && !in_excl {
             cx.bad(
                 "edge_cases_excluded",
@@ -544,7 +555,10 @@ fn check_examples(cx: &mut Ctx<'_>, doc: &Yaml, facts: &SpecFacts) {
             continue;
         };
         let Some(vf) = facts.variants.get(var) else {
-            cx.bad(format!("{p}.variant"), "names a variant the spec does not have");
+            cx.bad(
+                format!("{p}.variant"),
+                "names a variant the spec does not have",
+            );
             continue;
         };
         for (key, names) in [("inputs", &vf.inputs), ("outputs", &vf.outputs)] {
@@ -619,7 +633,10 @@ fn check_links(spec_dir: &Path, all: &BTreeMap<String, SpecFacts>, report: &mut 
         };
         for d in &f.depends_on {
             match all.get(d) {
-                None => push("depends_on", format!("`{d}` is not a spec in this directory")),
+                None => push(
+                    "depends_on",
+                    format!("`{d}` is not a spec in this directory"),
+                ),
                 Some(dep) => {
                     if (f.class == "composite" || f.class == "bundle")
                         && dep.class == "iterative"
@@ -744,7 +761,10 @@ fn check_fixture_file(
         if id.is_empty() || !ids.insert(id.to_string()) {
             bad(n, "id missing or not unique".into());
         }
-        let variant = row.get("variant").and_then(Json::as_str).unwrap_or_default();
+        let variant = row
+            .get("variant")
+            .and_then(Json::as_str)
+            .unwrap_or_default();
         let Some(vf) = f.variants.get(variant) else {
             bad(n, format!("variant `{variant}` is not in the spec"));
             continue;
@@ -905,7 +925,10 @@ tags: [demo]
 
     #[test]
     fn two_routes_of_different_kinds_and_one_independent() {
-        let bad = GOOD.replace("kind: O, oracle: mpmath, tolerance: 1.0e-12, shares_code: false", "kind: L, tolerance: 1.0e-12, shares_code: true");
+        let bad = GOOD.replace(
+            "kind: O, oracle: mpmath, tolerance: 1.0e-12, shares_code: false",
+            "kind: L, tolerance: 1.0e-12, shares_code: true",
+        );
         let m = messages(&bad);
         assert!(m.contains("two routes of different kinds"));
         assert!(m.contains("shares_code: false"));
@@ -913,7 +936,10 @@ tags: [demo]
 
     #[test]
     fn shares_code_must_match_the_kind() {
-        let bad = GOOD.replace("oracle: mpmath, tolerance: 1.0e-12, shares_code: false", "oracle: mpmath, tolerance: 1.0e-12, shares_code: true");
+        let bad = GOOD.replace(
+            "oracle: mpmath, tolerance: 1.0e-12, shares_code: false",
+            "oracle: mpmath, tolerance: 1.0e-12, shares_code: true",
+        );
         assert!(messages(&bad).contains("must have shares_code: false"));
     }
 
