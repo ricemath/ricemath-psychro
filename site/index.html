@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Functions - ricemath psychro</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header>
+<nav aria-label="Site">
+<a href="index.html">All functions</a>
+<a href="accuracy.html">About the accuracy numbers</a>
+</nav>
+</header>
+<main>
+<h1>ricemath-psychro: psychrometric functions</h1>
+<p>45 functions for the properties of moist air, in SI and IP units. Each page has a calculator, the formula, the sources, and the measured checks. The last test run replayed 10300 fixture rows on commit <code>b0dd62b4a8ae</code> on 2026-11-28; 10300 passed.</p>
+<p>Read <a href="accuracy.html">about the accuracy numbers</a> first if you wonder what the two accuracies mean.</p>
+<h2>Temperature conversions</h2>
+<ul class="groups">
+<li><a href="functions/t_celsius_from_t_kelvin.html"><code>t_celsius_from_t_kelvin</code></a>: Convert a temperature from kelvin to degrees Celsius.</li>
+<li><a href="functions/t_fahrenheit_from_t_rankine.html"><code>t_fahrenheit_from_t_rankine</code></a>: Convert a temperature from degrees Rankine to degrees Fahrenheit.</li>
+<li><a href="functions/t_kelvin_from_t_celsius.html"><code>t_kelvin_from_t_celsius</code></a>: Convert a temperature from degrees Celsius to kelvin.</li>
+<li><a href="functions/t_rankine_from_t_fahrenheit.html"><code>t_rankine_from_t_fahrenheit</code></a>: Convert a temperature from degrees Fahrenheit to degrees Rankine.</li>
+</ul>
+<h2>Standard atmosphere and station pressure</h2>
+<ul class="groups">
+<li><a href="functions/sea_level_pressure.html"><code>sea_level_pressure</code></a>: Sea-level pressure from station pressure, altitude and dry-bulb temperature.</li>
+<li><a href="functions/standard_atm_pressure.html"><code>standard_atm_pressure</code></a>: Pressure of the standard atmosphere at an altitude.</li>
+<li><a href="functions/standard_atm_temperature.html"><code>standard_atm_temperature</code></a>: Temperature of the standard atmosphere at an altitude.</li>
+<li><a href="functions/station_pressure.html"><code>station_pressure</code></a>: Station pressure from sea-level pressure, altitude and dry-bulb temperature (inverse of sea_level_pressure).</li>
+</ul>
+<h2>All properties at once</h2>
+<ul class="groups">
+<li><a href="functions/calc_from_rel_hum.html"><code>calc_from_rel_hum</code></a>: All main properties from dry-bulb temperature, relative humidity and pressure.</li>
+<li><a href="functions/calc_from_t_dew_point.html"><code>calc_from_t_dew_point</code></a>: All main properties from dry-bulb temperature, dew-point temperature and pressure.</li>
+<li><a href="functions/calc_from_t_wet_bulb.html"><code>calc_from_t_wet_bulb</code></a>: All main properties from dry-bulb temperature, wet-bulb temperature and pressure.</li>
+</ul>
+<h2>Dew-point temperature</h2>
+<ul class="groups">
+<li><a href="functions/hum_ratio_from_t_dew_point.html"><code>hum_ratio_from_t_dew_point</code></a>: Humidity ratio from dew-point temperature and pressure.</li>
+<li><a href="functions/rel_hum_from_t_dew_point.html"><code>rel_hum_from_t_dew_point</code></a>: Relative humidity from dry-bulb and dew-point temperatures.</li>
+<li><a href="functions/t_dew_point_from_hum_ratio.html"><code>t_dew_point_from_hum_ratio</code></a>: Dew-point temperature from dry-bulb temperature, humidity ratio and pressure.</li>
+<li><a href="functions/t_dew_point_from_rel_hum.html"><code>t_dew_point_from_rel_hum</code></a>: Dew-point temperature from dry-bulb temperature and relative humidity.</li>
+<li><a href="functions/t_dew_point_from_t_wet_bulb.html"><code>t_dew_point_from_t_wet_bulb</code></a>: Dew-point temperature from dry-bulb and wet-bulb temperatures and pressure.</li>
+<li><a href="functions/t_dew_point_from_vap_pres.html"><code>t_dew_point_from_vap_pres</code></a>: Dew-point temperature from vapour pressure, by inverting eqn 5 and 6.</li>
+<li><a href="functions/t_wet_bulb_from_t_dew_point.html"><code>t_wet_bulb_from_t_dew_point</code></a>: Wet-bulb temperature from dry-bulb and dew-point temperatures and pressure.</li>
+<li><a href="functions/vap_pres_from_t_dew_point.html"><code>vap_pres_from_t_dew_point</code></a>: Vapour pressure from dew-point temperature (the saturation pressure at the dew point).</li>
+</ul>
+<h2>Wet-bulb temperature</h2>
+<ul class="groups">
+<li><a href="functions/hum_ratio_from_t_wet_bulb.html"><code>hum_ratio_from_t_wet_bulb</code></a>: Humidity ratio from dry-bulb and wet-bulb temperatures and pressure.</li>
+<li><a href="functions/rel_hum_from_t_wet_bulb.html"><code>rel_hum_from_t_wet_bulb</code></a>: Relative humidity from dry-bulb and wet-bulb temperatures and pressure.</li>
+<li><a href="functions/t_wet_bulb_from_hum_ratio.html"><code>t_wet_bulb_from_hum_ratio</code></a>: Wet-bulb temperature from dry-bulb temperature, humidity ratio and pressure, by solving eqn 33 and 35.</li>
+<li><a href="functions/t_wet_bulb_from_rel_hum.html"><code>t_wet_bulb_from_rel_hum</code></a>: Wet-bulb temperature from dry-bulb temperature, relative humidity and pressure.</li>
+</ul>
+<h2>Relative humidity</h2>
+<ul class="groups">
+<li><a href="functions/hum_ratio_from_rel_hum.html"><code>hum_ratio_from_rel_hum</code></a>: Humidity ratio from dry-bulb temperature, relative humidity and pressure.</li>
+<li><a href="functions/rel_hum_from_hum_ratio.html"><code>rel_hum_from_hum_ratio</code></a>: Relative humidity from dry-bulb temperature, humidity ratio and pressure.</li>
+<li><a href="functions/rel_hum_from_vap_pres.html"><code>rel_hum_from_vap_pres</code></a>: Relative humidity from dry-bulb temperature and vapour pressure.</li>
+<li><a href="functions/vap_pres_from_rel_hum.html"><code>vap_pres_from_rel_hum</code></a>: Partial pressure of water vapour from dry-bulb temperature and relative humidity.</li>
+</ul>
+<h2>Humidity ratio</h2>
+<ul class="groups">
+<li><a href="functions/degree_of_saturation.html"><code>degree_of_saturation</code></a>: Degree of saturation: humidity ratio over the humidity ratio of saturated air at the same temperature and pressure.</li>
+<li><a href="functions/hum_ratio_from_enthalpy_and_t_dry_bulb.html"><code>hum_ratio_from_enthalpy_and_t_dry_bulb</code></a>: Humidity ratio from moist-air enthalpy and dry-bulb temperature.</li>
+<li><a href="functions/hum_ratio_from_specific_hum.html"><code>hum_ratio_from_specific_hum</code></a>: Humidity ratio from specific humidity.</li>
+<li><a href="functions/hum_ratio_from_vap_pres.html"><code>hum_ratio_from_vap_pres</code></a>: Humidity ratio from vapour pressure and total pressure.</li>
+<li><a href="functions/sat_hum_ratio.html"><code>sat_hum_ratio</code></a>: Humidity ratio of saturated air from dry-bulb temperature and pressure.</li>
+<li><a href="functions/specific_hum_from_hum_ratio.html"><code>specific_hum_from_hum_ratio</code></a>: Specific humidity (water per mass of moist air) from humidity ratio.</li>
+<li><a href="functions/vap_pres_from_hum_ratio.html"><code>vap_pres_from_hum_ratio</code></a>: Vapour pressure from humidity ratio and total pressure.</li>
+</ul>
+<h2>Vapour pressure</h2>
+<ul class="groups">
+<li><a href="functions/sat_vap_pres.html"><code>sat_vap_pres</code></a>: Saturation vapour pressure of water over ice or liquid water, from dry-bulb temperature.</li>
+<li><a href="functions/vapor_pressure_deficit.html"><code>vapor_pressure_deficit</code></a>: Vapour pressure deficit: saturation pressure minus actual vapour pressure.</li>
+</ul>
+<h2>Enthalpy</h2>
+<ul class="groups">
+<li><a href="functions/dry_air_enthalpy.html"><code>dry_air_enthalpy</code></a>: Enthalpy of dry air from dry-bulb temperature.</li>
+<li><a href="functions/moist_air_enthalpy.html"><code>moist_air_enthalpy</code></a>: Enthalpy of moist air per mass of dry air.</li>
+<li><a href="functions/sat_air_enthalpy.html"><code>sat_air_enthalpy</code></a>: Enthalpy of saturated air from dry-bulb temperature and pressure.</li>
+<li><a href="functions/t_dry_bulb_from_enthalpy_and_hum_ratio.html"><code>t_dry_bulb_from_enthalpy_and_hum_ratio</code></a>: Dry-bulb temperature from moist-air enthalpy and humidity ratio.</li>
+</ul>
+<h2>Volume</h2>
+<ul class="groups">
+<li><a href="functions/dry_air_volume.html"><code>dry_air_volume</code></a>: Specific volume of dry air from dry-bulb temperature and pressure.</li>
+<li><a href="functions/moist_air_volume.html"><code>moist_air_volume</code></a>: Specific volume of moist air per mass of dry air.</li>
+<li><a href="functions/t_dry_bulb_from_moist_air_volume_and_hum_ratio.html"><code>t_dry_bulb_from_moist_air_volume_and_hum_ratio</code></a>: Dry-bulb temperature from moist-air specific volume, humidity ratio and pressure.</li>
+</ul>
+<h2>Density</h2>
+<ul class="groups">
+<li><a href="functions/dry_air_density.html"><code>dry_air_density</code></a>: Density of dry air from dry-bulb temperature and pressure.</li>
+<li><a href="functions/moist_air_density.html"><code>moist_air_density</code></a>: Density of moist air: mass of dry air plus water per volume.</li>
+</ul>
+</main>
+<footer>
+<p class="muted">ricemath-psychro, a verified psychrometrics library. These pages are static, have no tracking and load nothing from the network. The math is free.</p>
+</footer>
+</body>
+</html>

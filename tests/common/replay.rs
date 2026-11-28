@@ -25,8 +25,28 @@ pub struct Stat {
     pub over_bound: Vec<(String, f64)>,
 }
 
+/// Rows of one variant and route: how many were replayed and how many failed.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Count {
+    pub rows: usize,
+    pub failed: usize,
+}
+
+/// The largest plain deviation of the result from the expected value of one output, over the
+/// rows of a route that carries values (relative, and absolute where the value is 0).
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Dev {
+    pub rows: usize,
+    pub max_abs: f64,
+    pub max_rel: f64,
+}
+
 #[derive(Default)]
 pub struct Report {
+    /// Rows replayed and failed, keyed `variant/route`.
+    pub by_route: BTreeMap<String, Count>,
+    /// Deviation from the expected value, keyed `variant/route/output`, for the routes X, M, T, L.
+    pub dev: BTreeMap<String, Dev>,
     pub rows: usize,
     /// Rows replayed, by route.
     pub routes: BTreeMap<String, usize>,
@@ -236,16 +256,27 @@ pub fn replay(spec: &Spec, rows: &[Value]) -> Report {
                     check_values(spec, variant, &expected, got, tol, &mut worst)?;
                     if route == "O" {
                         record(&mut report, spec, variant, &id, &expected, got);
+                    } else {
+                        record_dev(&mut report, variant, route, &expected, got);
                     }
                     Ok(())
                 })(),
-                "T" => called_ok(&got).and_then(|g| check_table(row, g)),
+                "T" => called_ok(&got).and_then(|g| {
+                    record_dev(&mut report, variant, "T", &outputs_of(&row["expected"]), g);
+                    check_table(row, g)
+                }),
                 "I" => check_round_trip(spec, variant, row, &inputs).map(|_| ()),
                 "U" => check_units(spec, row, &inputs).map(|_| ()),
                 other => Err(format!("unknown route {other}")),
             }
         };
+        let count = report
+            .by_route
+            .entry(format!("{variant}/{route}"))
+            .or_default();
+        count.rows += 1;
         if let Err(msg) = result {
+            count.failed += 1;
             report.failures.push(format!("{id} [{route}] {msg}"));
         }
     }
@@ -281,5 +312,21 @@ fn record(
                 stat.over_bound.push((id.to_string(), abs));
             }
         }
+    }
+}
+
+/// Adds the deviation of a result from the expected values of a row (routes X, M, T, L).
+fn record_dev(report: &mut Report, variant: &str, route: &str, expected: &Outputs, got: &Outputs) {
+    for (name, want) in expected {
+        let Some(have) = got.get(name) else { continue };
+        let abs = (have - want).abs();
+        let rel = if *want != 0.0 { abs / want.abs() } else { abs };
+        let dev = report
+            .dev
+            .entry(format!("{variant}/{route}/{name}"))
+            .or_default();
+        dev.rows += 1;
+        dev.max_abs = dev.max_abs.max(abs);
+        dev.max_rel = dev.max_rel.max(rel);
     }
 }

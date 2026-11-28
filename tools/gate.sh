@@ -46,4 +46,22 @@ else
     echo "SKIPPED: the crates of python/Cargo.lock are not in the offline cache of this host"
 fi
 
+step "validation-report.json and the replay config match a fresh run"
+mkdir -p target/gate
+cargo run --offline $J --quiet --example validation_report -- target/gate/validation-report.json target/gate/replay-config.json
+python3 -I tools/check_report.py target/gate/validation-report.json target/gate/replay-config.json
+
+step "docs pages are current and have no broken internal link (docsgen check)"
+cargo run --offline $J --quiet -p docsgen -- check
+
+step "wasm module builds and replays every fixture row under Node"
+if ! command -v node >/dev/null 2>&1; then
+  echo "SKIP: node is not installed"
+elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
+  echo "SKIP: the rust target wasm32-unknown-unknown is not installed (rustup target add wasm32-unknown-unknown)"
+else
+  cargo build --offline $J --release --target wasm32-unknown-unknown -p ricemath-psychro-wasm
+  node tools/wasm-replay/replay.js target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm
+fi
+
 printf '\nGATE GREEN\n'

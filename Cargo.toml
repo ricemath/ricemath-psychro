@@ -24,7 +24,7 @@ serde_yaml_ng = "0.10"
 # The spec checker is a workspace member so the gate needs no extra runtime.
 # Its dependencies (a YAML and a JSON parser) never reach the library.
 [workspace]
-members = ["tools/speccheck"]
+members = ["tools/speccheck", "wasm", "tools/docsgen"]
 resolver = "3"
 
 [lints.rust]

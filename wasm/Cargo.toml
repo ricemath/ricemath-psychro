@@ -1,0 +1,18 @@
+[package]
+name = "ricemath-psychro-wasm"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.85"
+description = "WebAssembly build of ricemath-psychro for the docs calculators. Not published."
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+# Only the core crate, by path. No wasm-bindgen: the module exports a plain C ABI.
+[dependencies]
+ricemath-psychro = { path = ".." }
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

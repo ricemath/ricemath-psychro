@@ -56,3 +56,7 @@ the commit in `PROVENANCE.md`; see `tools/oracle/README.md`. The gate does not r
 
 `MIT OR Apache-2.0`, at your option. Copyright (c) 2026 Kevin J. Rice. Third-party notices are in
 `NOTICE`.
+
+## Docs pages and calculators (row PSY-4)
+
+`tools/build-site.sh` builds the static site in `site/` (open `site/index.html` from a local folder; no server, no network). `cargo run --offline -p docsgen -- check` fails when the committed pages are stale or a link is broken. The numbers in the "How we know it is right" box come from `validation-report.json`, written by `cargo run --offline --release --example validation_report -- validation-report.json wasm/replay-config.json`. `node tools/wasm-replay/replay.js` replays all fixtures through the wasm module. Findings: `docs/psy-4-findings.md`.
