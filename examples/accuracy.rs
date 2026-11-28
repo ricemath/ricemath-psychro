@@ -16,8 +16,11 @@ use std::collections::BTreeMap;
 use common::replay::Stat;
 use common::{fixture_dir, load_spec, read_rows, replay::replay};
 
+/// One line of the table: statistics of the rows, and the spec bound (rel, abs) if there is one.
+type Line = (Stat, Option<(f64, f64)>);
+
 fn main() {
-    let mut table: BTreeMap<(String, String), (Stat, Option<(f64, f64)>)> = BTreeMap::new();
+    let mut table: BTreeMap<(String, String), Line> = BTreeMap::new();
     let mut files = 0;
     let mut rows = 0;
     for (kind, function, path) in common::fixture_files() {
@@ -73,10 +76,6 @@ fn main() {
     println!(
         "\n{} lines, {rows} oracle values, {over} lines outside the spec bound.",
         table.len()
-    );
-    println!(
-        "\nWorst relative error row of each line: see `max_rel_id` in the test output of \
-         `cargo test --test accuracy -- --nocapture`."
     );
 }
 

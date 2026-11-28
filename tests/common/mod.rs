@@ -5,6 +5,12 @@
 //! of AGENTS.md). The only numbers in this file are the unit conversion factors of route U and
 //! the floors (scales) that the fixture generator uses to form a relative difference.
 #![allow(dead_code)]
+// `!(e <= tol)` is deliberate: a NaN error must fail, which `e > tol` would not do.
+#![allow(
+    clippy::neg_cmp_op_on_partial_ord,
+    clippy::needless_lifetimes,
+    clippy::type_complexity
+)]
 
 use std::collections::BTreeMap;
 use std::fs;
