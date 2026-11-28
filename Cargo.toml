@@ -1,0 +1,29 @@
+[package]
+name = "ricemath-psychro"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Verified psychrometric functions (moist air properties) in Rust. Status: specifications and fixtures only; no implementation yet."
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+keywords = ["psychrometrics", "hvac", "humidity", "thermodynamics", "ashrae"]
+categories = ["science", "mathematics"]
+# Nothing is published until the owner does the first publish (row PSY-5).
+publish = false
+exclude = ["/tools", "/.github", "/target"]
+
+# The library has no dependencies, and none are planned for 0.1.
+[dependencies]
+
+# The spec checker is a workspace member so the gate needs no extra runtime.
+# Its dependencies (a YAML and a JSON parser) never reach the library.
+[workspace]
+members = ["tools/speccheck"]
+resolver = "3"
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

@@ -1,0 +1,10 @@
+# Cargo build output
+/target
+**/*.rs.bk
+# Python virtual environments and caches (fixture generator, local only)
+/.venv
+__pycache__/
+*.pyc
+# Editor and OS files
+.DS_Store
+*.swp

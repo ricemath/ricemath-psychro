@@ -1,0 +1,47 @@
+# Provenance
+
+Status: 2026-11-28, row PSY-1 (specs and fixtures). This file lists where every fact in the
+specs and fixtures came from. The plan that requires it is `04-licensing-and-provenance.md`
+in the ricemath plan set.
+
+## Statement
+
+The authors did not read, translate or run the source or tests of any LGPL or GPL library
+while writing this repository.
+
+## Code sources (read as source code)
+
+| Source | Repository | Commit | Licence | Files read | Use |
+|---|---|---|---|---|---|
+| PsychroLib | https://github.com/psychrometrics/psychrolib | `3066345dc8cf91bf59134147cf917f982c1fce13` (2023-01-06) | MIT (`LICENSE.txt`, checked at that commit) | `src/python/psychrolib/__init__.py`, `tests/test_psychrolib_si.py`, `tests/test_psychrolib_ip.py`, `tests/conftest.py`, `paper/paper.md` | Function list, constants, equation locators, test values, a reference implementation that fixtures call (route X) |
+
+PsychroLib's `LICENSE.txt` is the MIT licence, `Copyright (c) 2018-2020 The PsychroLib
+Contributors`. The Python file also says `Copyright (c) 2017 ASHRAE Handbook - Fundamentals for
+ASHRAE equations and coefficients`. Both lines are in `NOTICE`.
+
+## Programs that produced reference numbers (run, source not read)
+
+| Program | Version | Licence | Use |
+|---|---|---|---|
+| Python `mpmath` | recorded in each fixture header | BSD-3-Clause | High-precision oracle (route O) |
+| CoolProp | recorded in each fixture header, if present | MIT | Other-model route M |
+
+## Papers and books
+
+| Work | Read? | Use |
+|---|---|---|
+| Meyer, D. and Thevenard, D. (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, doi:10.21105/joss.01137 | Yes, the Summary section, as the copy `paper/paper.md` in the PsychroLib repository at the commit above, on 2026-11-28 | Names the library, the sources it is based on, and its test approach |
+| ASHRAE Handbook - Fundamentals (2017), chapter 1 | **No.** Nobody on this project has the book | Equation numbers are written "as cited by PsychroLib" (`read: via` in the specs). No locator was written that was not read in PsychroLib |
+| ASHRAE Handbook - Fundamentals (2009) | **No** | Same: cited by PsychroLib for the degree of saturation |
+| Oke, T. R. (1987), Boundary Layer Climates | **No** | Cited by PsychroLib for the vapour pressure deficit; the spec also gives the definition |
+| Hess (1959), Introduction to Theoretical Meteorology; Stull (2000), Meteorology for Scientists and Engineers | **No** | Cited by PsychroLib for sea level pressure |
+
+Open sources that the plan names (U.S. Standard Atmosphere 1976, IAPWS releases, Wexler's NBS
+papers, Stull's free online text) were not read in row PSY-1. They are listed in `PLAN.md` as
+work for the checkpoint, and no spec cites them.
+
+## Rules for later rows
+
+1. Do not read or cite a code source that is not in the table above without adding it here first.
+2. Do not read the source or tests of GPL, LGPL, AGPL or CeCILL code, or code with no licence.
+3. A citation changes from `via` to `direct` only when a named person has read the source.
