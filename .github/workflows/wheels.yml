@@ -1,12 +1,13 @@
 name: wheels
 # The wheel matrix of the plan (file 16, risk B3): abi3 wheels for manylinux x86_64 and aarch64,
-# macOS arm64 and x86_64, Windows x86_64. There is no sdist job yet (see python/README.md, Findings for PSY-2). This repository is local and has no
-# remote: the file takes effect only if the repository is ever hosted. It has not been run, and the
-# macOS and Windows wheels have not been built anywhere. It builds and tests; it does not publish
-# (publishing is row PSY-5, and the owner does the first publish).
+# macOS arm64 and x86_64, Windows x86_64. This workflow builds and tests with the core crate by
+# path (development form); it never publishes and has no sdist job. The release (sdist, wheels
+# with the core from crates.io, publish) is .github/workflows/release.yml, which runs on a version
+# tag. This repository is local and has no remote: the file takes effect only if the repository is
+# ever hosted. It has not been run, and the macOS and Windows wheels have not been built anywhere.
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 

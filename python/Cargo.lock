@@ -103,11 +103,11 @@ dependencies = [
 
 [[package]]
 name = "ricemath-psychro"
-version = "0.0.0"
+version = "0.1.0"
 
 [[package]]
 name = "ricemath-thermo-binding"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "pyo3",
  "ricemath-psychro",
