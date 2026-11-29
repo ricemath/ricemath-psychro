@@ -289,8 +289,11 @@ fn error_type_names_kind_and_input() {
     let e = si::sat_vap_pres(1.0e6).unwrap_err();
     assert_eq!((e.kind(), e.input()), (ErrorKind::OutOfRange, "t_dry_bulb"));
     assert!(e.to_string().contains("t_dry_bulb") && e.to_string().contains("out of range"));
-    let boxed: Box<dyn std::error::Error> = Box::new(e);
-    assert!(boxed.to_string().contains("t_dry_bulb"));
+    #[cfg(feature = "std")]
+    {
+        let boxed: Box<dyn std::error::Error> = Box::new(e);
+        assert!(boxed.to_string().contains("t_dry_bulb"));
+    }
     let e = si::t_dew_point_from_t_wet_bulb(25.0, 30.0, 101_325.0).unwrap_err();
     assert!(e.to_string().contains("inconsistent"));
 }
