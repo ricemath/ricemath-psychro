@@ -1,8 +1,8 @@
 {
   "command": "cargo run --offline --release --example validation_report -- validation-report.json wasm/replay-config.json",
-  "commit": "0a3be95927a1764ac85041a757ab2a0044f383ce",
+  "commit": "a653e45f44f70028792239f2d1805e35ce1bf23d",
   "date": "2026-11-29",
-  "dirty": true,
+  "dirty": false,
   "functions": {
     "calc_from_rel_hum": {
       "exceptions": [],
@@ -469,18 +469,18 @@
               "rows": 50
             },
             "hum_ratio": {
-              "max_abs": 0.0,
-              "max_rel": 0.0,
+              "max_abs": 2.7755575615628914e-17,
+              "max_rel": 7.675785064588086e-16,
               "rows": 50
             },
             "moist_air_enthalpy": {
-              "max_abs": 0.0,
-              "max_rel": 0.0,
+              "max_abs": 2.842170943040401e-14,
+              "max_rel": 3.3150321587218703e-16,
               "rows": 50
             },
             "moist_air_volume": {
-              "max_abs": 0.0,
-              "max_rel": 0.0,
+              "max_abs": 3.552713678800501e-15,
+              "max_rel": 2.0329719087238048e-16,
               "rows": 50
             },
             "rel_hum": {
@@ -494,8 +494,8 @@
               "rows": 50
             },
             "vap_pres": {
-              "max_abs": 0.0,
-              "max_rel": 0.0,
+              "max_abs": 8.881784197001252e-16,
+              "max_rel": 9.290063260968326e-16,
               "rows": 50
             }
           },
@@ -524,7 +524,7 @@
               "bound_abs": 1e-12,
               "bound_rel": 1e-9,
               "max_abs": 1.3073986337985843e-12,
-              "max_rel": 3.980648014656575e-15,
+              "max_rel": 4.161586560777329e-15,
               "rows": 50,
               "within_bound": true
             },
@@ -555,7 +555,7 @@
             "vap_pres": {
               "bound_abs": 1e-12,
               "bound_rel": 1e-9,
-              "max_abs": 5.551115123125783e-15,
+              "max_abs": 6.106226635438361e-15,
               "max_rel": 1.2793001023348896e-12,
               "rows": 50,
               "within_bound": true
@@ -1420,8 +1420,8 @@
         "ip": {
           "cross_implementation": {
             "hum_ratio": {
-              "max_abs": 0.0,
-              "max_rel": 0.0,
+              "max_abs": 2.7755575615628914e-17,
+              "max_rel": 1.2993010049222608e-15,
               "rows": 76
             }
           },
@@ -1433,7 +1433,7 @@
             "hum_ratio": {
               "bound_abs": 1e-12,
               "bound_rel": 1e-12,
-              "max_abs": 5.273559366969494e-16,
+              "max_abs": 5.551115123125783e-16,
               "max_rel": 1.2793154663865294e-12,
               "rows": 66,
               "within_bound": true
@@ -1865,7 +1865,7 @@
               "bound_abs": 1e-12,
               "bound_rel": 1e-11,
               "max_abs": 6.984919309616089e-10,
-              "max_rel": 5.590531780974595e-15,
+              "max_rel": 7.150411324590451e-15,
               "rows": 56,
               "within_bound": true
             }
@@ -2396,7 +2396,7 @@
             "sat_vap_pres": {
               "bound_abs": 1e-10,
               "bound_rel": 1e-12,
-              "max_abs": 7.815970093361102e-14,
+              "max_abs": 1.6200374375330284e-12,
               "max_rel": 7.933730996684758e-15,
               "rows": 14,
               "within_bound": true
@@ -2490,8 +2490,8 @@
         "ip": {
           "cross_implementation": {
             "sea_level_pressure": {
-              "max_abs": 0.0,
-              "max_rel": 0.0,
+              "max_abs": 3.552713678800501e-15,
+              "max_rel": 2.094653702035917e-16,
               "rows": 68
             }
           },
@@ -2656,8 +2656,8 @@
         "ip": {
           "cross_implementation": {
             "standard_atm_pressure": {
-              "max_abs": 0.0,
-              "max_rel": 0.0,
+              "max_abs": 1.7763568394002505e-15,
+              "max_rel": 1.75762160501141e-16,
               "rows": 9
             }
           },
@@ -2846,8 +2846,8 @@
         "ip": {
           "cross_implementation": {
             "station_pressure": {
-              "max_abs": 0.0,
-              "max_rel": 0.0,
+              "max_abs": 1.7763568394002505e-15,
+              "max_rel": 1.755640519531576e-16,
               "rows": 68
             }
           },
@@ -3817,7 +3817,7 @@
             "t_wet_bulb": {
               "bound_abs": 1e-9,
               "bound_rel": 1e-11,
-              "max_abs": 1.5631940186722204e-13,
+              "max_abs": 1.1368683772161603e-13,
               "max_rel": 5.286381620382914e-15,
               "rows": 62,
               "within_bound": true
@@ -4033,7 +4033,7 @@
             "vap_pres": {
               "bound_abs": 1e-10,
               "bound_rel": 1e-12,
-              "max_abs": 7.815970093361102e-14,
+              "max_abs": 8.100187187665142e-13,
               "max_rel": 8.057695543507955e-15,
               "rows": 51,
               "within_bound": true
@@ -4124,8 +4124,8 @@
             "vap_pres": {
               "bound_abs": 1e-10,
               "bound_rel": 1e-12,
-              "max_abs": 2.842170943040401e-14,
-              "max_rel": 5.475193423614963e-15,
+              "max_abs": 1.6200374375330284e-12,
+              "max_rel": 7.182792992053886e-15,
               "rows": 13,
               "within_bound": true
             }
@@ -4223,7 +4223,7 @@
             "vapor_pressure_deficit": {
               "bound_abs": 1e-10,
               "bound_rel": 1e-12,
-              "max_abs": 7.815970093361102e-14,
+              "max_abs": 1.6200374375330284e-12,
               "max_rel": 9.115177049834918e-13,
               "rows": 56,
               "within_bound": true
