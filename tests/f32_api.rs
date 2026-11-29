@@ -2,7 +2,7 @@
 mod common;
 
 use common::{Args, call};
-use ricemath_psychro::{Error, ip, ip32, si, si32};
+use ricemath_psychro::{Error, ip, ip32, si32};
 use std::collections::BTreeSet;
 
 fn call32(unit: &str, name: &str, args: &Args) -> Result<Vec<f32>, Error> {
@@ -480,7 +480,7 @@ fn round_once() {
     assert_eq!(successful.len(), 86);
 
     // The IP coefficient is inexact in f32: this case detects intermediate f32 arithmetic.
-    let t = 77.0_f32;
+    let t = 1.5_f32;
     let expected = ip::dry_air_enthalpy(f64::from(t)).unwrap() as f32;
     assert_ne!(expected.to_bits(), (0.240_f32 * t).to_bits());
     assert_eq!(
@@ -568,4 +568,18 @@ fn domain_errors() {
             assert_eq!(assert_same(unit, "dry_air_density", &args), pressure > 0.0);
         }
     }
+}
+
+#[test]
+fn documented_contract() {
+    let plan = include_str!("../PLAN.md");
+    let format = include_str!("../docs/spec-format.md");
+    assert!(plan.contains("f32 (S13): **yes**"));
+    assert!(plan.contains("`si32` and"));
+    assert!(plan.contains("`ip32`"));
+    assert!(plan.contains("without shadowing"));
+    assert!(format.contains("Unless a function's spec explicitly states a precision exception"));
+    assert!(format.contains("widen each f32 input exactly"));
+    assert!(format.contains("round each successful numeric result to f32 once at the end"));
+    assert!(format.contains("errors pass through unchanged"));
 }
