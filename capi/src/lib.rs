@@ -1,0 +1,49 @@
+//! Stateless native C interface to `ricemath-psychro`.
+//!
+//! Include `capi/generated/ricemath_psychro.h` from C or C++.
+//! Outputs are committed only after every pointer is checked and the core succeeds.
+//! Non-null output pointers must be aligned, writable and valid for one value.
+//! Aliased outputs are written in declaration order. Calls with independent outputs
+//! can run concurrently. Returned strings have static lifetime and must not be freed.
+
+use ricemath_psychro::{Error, ErrorKind};
+use std::ffi::c_char;
+
+include!("../generated/api.rs");
+
+fn error_code(error: Error, inputs: &[&str]) -> i32 {
+    let kind = match error.kind() {
+        ErrorKind::OutOfRange => 1,
+        ErrorKind::InconsistentInputs => 2,
+        ErrorKind::NoConvergence => 3,
+        _ => 4,
+    };
+    let position = inputs.iter().position(|name| *name == error.input());
+    kind + position.map_or(0, |k| 256 * (k as i32 + 1))
+}
+
+/// Returns the low byte of an encoded error (zero for success).
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_psychro_error_kind(code: i32) -> i32 {
+    code & 255
+}
+
+/// Returns static, NUL-terminated text for a kind, or `unknown` for an unknown code.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_psychro_error_kind_name(code: i32) -> *const c_char {
+    match rm_psychro_error_kind(code) {
+        0 => c"ok".as_ptr(),
+        1 => c"out_of_range".as_ptr(),
+        2 => c"inconsistent_inputs".as_ptr(),
+        3 => c"no_convergence".as_ptr(),
+        4 => c"non_finite".as_ptr(),
+        5 => c"null_pointer".as_ptr(),
+        _ => c"unknown".as_ptr(),
+    }
+}
+
+/// Returns the core crate version as static, NUL-terminated text.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_psychro_version() -> *const c_char {
+    CORE_VERSION.as_ptr()
+}
