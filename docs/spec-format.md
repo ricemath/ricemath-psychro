@@ -65,3 +65,24 @@ overflow can produce infinity and underflow can produce subnormals or signed zer
 finite f64 result that overflows f32 remains a successful result. The existing numerical accuracy
 bounds describe the f64 computation before this additional rounding; they are not f32 error bounds.
 The original generated S13 exclusions describe f64 fixture coverage, not availability of this API.
+
+## Reproducible output bits
+
+For the same input bits, successful results are bit-identical on every platform using
+IEEE 754 round-to-nearest arithmetic with gradual underflow. This covers the f64 and f32
+APIs in the standard Rust floating-point environment. All transcendental operations in
+`src/` go through the private `src/math.rs` module and pinned `libm` 0.2.16 with
+architecture-specific paths disabled and software floating-point routines selected.
+Hardware square root is permitted; fused multiply-add is not used by the core.
+
+`tests/determinism.rs` hashes every fixture row in sorted file order, preserving row order,
+with length-prefixed fields, named outputs in sorted order, and little-endian IEEE 754 bits.
+It includes both f64 and f32 results and error kind/input for failed calls. The FNV-1a
+checksum is committed in the test, independent of native endianness or Rust Hasher.
+This regression check shares implementation code and is not an independent validation route;
+the existing oracle replay and spec tolerances remain required. Intentional bit changes
+require review and a newly measured checksum.
+
+Acceptance: `tests/features/portable_math.feature` scenarios "All transcendental calls use
+the portable math boundary", "Existing fixture tolerances hold", and "Fixture outputs retain
+their exact bits", implemented by `tests/test_bdd_portable_math.py`.
