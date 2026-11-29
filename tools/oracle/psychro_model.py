@@ -220,6 +220,11 @@ class Model:
         lo_p, hi_p = self.vap_pres_range()
         if pw < lo_p or pw > hi_p:
             raise OracleError("out_of_range", _name)
+        # J1 (docs/psy-8-review.md): PsychroLib starts its Newton iteration at the dry bulb and
+        # calls GetSatVapPres there, which raises for a temperature outside the range.
+        db = _m(t_dry_bulb)
+        if db < self.k["t_min"] or db > self.k["t_max"]:
+            raise OracleError("out_of_range", "t_dry_bulb")
         t_dew = self._solve_t_from_pw(pw)
         return {"t_dew_point": min(t_dew, _m(t_dry_bulb))}
 

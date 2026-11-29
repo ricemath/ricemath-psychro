@@ -394,6 +394,12 @@ impl System {
         if vap_pres < lowest || vap_pres > highest {
             return Err(err(ErrorKind::OutOfRange, name));
         }
+        // PsychroLib starts its iteration at the dry bulb and evaluates the saturation pressure
+        // there, so a dry bulb outside the temperature range is an error (finding J1 of
+        // docs/psy-8-review.md). The vapour pressure is checked first, as PsychroLib does.
+        if t_dry_bulb < self.t_min || t_dry_bulb > self.t_max {
+            return Err(err(ErrorKind::OutOfRange, "t_dry_bulb"));
+        }
         // The saturation pressure rises with the temperature. Its smallest
         // temperature with a value of at least `vap_pres` is the dew point; in
         // the small gap at the triple point this is the triple point itself.

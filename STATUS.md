@@ -8,7 +8,7 @@ Status values: `specified` (spec and fixtures exist, no implementation), `implem
 |---|---|---|---|---|---|
 | calc_from_rel_hum | bundle | si/ip | COX | 134/102/-/- | implemented |
 | calc_from_t_dew_point | bundle | si/ip | COX | 134/94/-/- | implemented |
-| calc_from_t_wet_bulb | bundle | si/ip | COX | 138/100/-/- | implemented |
+| calc_from_t_wet_bulb | bundle | si/ip | COX | 140/100/-/- | implemented |
 | degree_of_saturation | closed | si/ip | CLOUX | 140/98/-/- | implemented |
 | dry_air_density | closed | si/ip | IOTUX | 132/106/2/- | implemented |
 | dry_air_enthalpy | closed | si/ip | OTX | 28/22/2/- | implemented |
@@ -35,18 +35,18 @@ Status values: `specified` (spec and fixtures exist, no implementation), `implem
 | standard_atm_temperature | closed | si/ip | OTUX | 26/18/12/- | implemented |
 | station_pressure | closed | si/ip | IOUX | 167/136/-/- | implemented |
 | t_celsius_from_t_kelvin | exact | si | IOX | 11/8/-/- | implemented |
-| t_dew_point_from_hum_ratio | composite | si/ip | CIOUX | 201/162/-/- | implemented |
+| t_dew_point_from_hum_ratio | composite | si/ip | CIOUX | 209/166/-/- | implemented |
 | t_dew_point_from_rel_hum | composite | si/ip | CIOUX | 189/154/-/- | implemented |
-| t_dew_point_from_t_wet_bulb | composite | si/ip | CIOUX | 216/162/-/- | implemented |
-| t_dew_point_from_vap_pres | iterative | si/ip | ILOUX | 206/174/-/- | implemented |
+| t_dew_point_from_t_wet_bulb | composite | si/ip | CIOUX | 220/164/-/- | implemented |
+| t_dew_point_from_vap_pres | iterative | si/ip | ILOUX | 214/178/-/- | implemented |
 | t_dry_bulb_from_enthalpy_and_hum_ratio | closed | si/ip | IOX | 102/88/-/- | implemented |
 | t_dry_bulb_from_moist_air_volume_and_hum_ratio | closed | si/ip | IOUX | 98/68/-/- | implemented |
 | t_fahrenheit_from_t_rankine | exact | ip | IOX | 13/10/-/- | implemented |
 | t_kelvin_from_t_celsius | exact | si | IOX | 12/9/-/- | implemented |
 | t_rankine_from_t_fahrenheit | exact | ip | IOX | 14/11/-/- | implemented |
-| t_wet_bulb_from_hum_ratio | iterative | si/ip | ILMOUX | 209/170/-/17 | implemented |
+| t_wet_bulb_from_hum_ratio | iterative | si/ip | ILMOUX | 217/174/-/17 | implemented |
 | t_wet_bulb_from_rel_hum | composite | si/ip | CILOUX | 212/167/-/- | implemented |
-| t_wet_bulb_from_t_dew_point | composite | si/ip | CIOUX | 224/172/-/- | implemented |
+| t_wet_bulb_from_t_dew_point | composite | si/ip | CIOUX | 228/174/-/- | implemented |
 | vap_pres_from_hum_ratio | closed | si/ip | IOUX | 94/70/-/- | implemented |
 | vap_pres_from_rel_hum | closed | si/ip | ILOUX | 179/146/-/- | implemented |
 | vap_pres_from_t_dew_point | closed | si/ip | CIOUX | 46/34/-/- | implemented |

@@ -83,9 +83,13 @@ def range_entry(f, name, kind, unit, vp):
     u = q[1] if unit == "ip" else q[0]
     d = {"name": name, "unit": u, "description": q[2]}
     k = pm.CONSTANTS[unit]
-    if kind == "T":
+    if kind in ("T", "TD"):
         d["range"] = {"min": float(k["t_min"]), "max": float(k["t_max"])}
-        d["range_source"] = "ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (CheckTRange)"
+        d["range_source"] = "ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)"
+        if kind == "TD":
+            d["note"] = ("PsychroLib checks this dry bulb only through the dew point: its Newton iteration starts "
+                         "at the dry bulb and calls GetSatVapPres there, which raises for a temperature outside "
+                         "the range. Finding J1 of docs/psy-8-review.md.")
     elif kind == "RH":
         d["range"] = {"min": 0.0, "max": 1.0}
         d["range_source"] = "definition of relative humidity; checked by PsychroLib"
@@ -223,9 +227,41 @@ EXTRA_GUARDS = {
 }
 
 
+_PROBE = {"t_dry_bulb": [-100, -20, 25, 100, 200], "t_dew_point": [-100, -20, 25, 100, 200],
+          "t_wet_bulb": [-100, -20, 25, 100, 200], "rel_hum": [0, .5, 1], "hum_ratio": [0, .01],
+          "vap_pres": [0, 100, 3000, 200000, 1e6], "pressure": [1000, 101325], "specific_hum": [0, .5],
+          "enthalpy": [0, 50000], "volume": [.9], "altitude": [0, 500], "station_pressure": [1000, 101325],
+          "sea_level_pressure": [1000, 101325], "t_celsius": [300], "t_kelvin": [300],
+          "t_fahrenheit": [300], "t_rankine": [300]}
+
+
+def inconsistent_names(f):
+    """The inputs that the oracle names in an inconsistent_inputs error, found by trying a small pool
+    of SI values (J2 of docs/psy-8-review.md: the specs did not say where this error occurs)."""
+    import itertools
+    names = [n for n, _ in f["inputs"]]
+    if f.get("single") == "ip":
+        return []
+    seen = set()
+    for combo in itertools.product(*[_PROBE[n] for n in names]):
+        r = pm.evaluate("si", f["name"], {n: float(v) for n, v in zip(names, combo)})
+        if r[0] == "error" and r[1] == "inconsistent_inputs":
+            seen.add(r[2])
+    return sorted(seen)
+
+
+_INCONSISTENT_TEXT = {
+    "pressure": ("the saturation pressure of the air at the stated temperature (the dry bulb, the dew point or the wet "
+                 "bulb, as the function uses it) is not below the total pressure, so the saturated humidity ratio is "
+                 "not defined (error names pressure; PsychroLib has no such check)"),
+    "t_dew_point": "the dew point is above the dry bulb (error names t_dew_point)",
+    "t_wet_bulb": "the wet bulb is above the dry bulb (error names t_wet_bulb)",
+}
+
+
 def behaviour(f, edges, step):
     name, g = f["name"], groups(f["name"])
-    has_stated = any(k in ("T", "RH", "NN", "Q", "VP") for _, k in f["inputs"])
+    has_stated = any(k in ("T", "TD", "RH", "NN", "Q", "VP") for _, k in f["inputs"])
     b = {}
     if has_stated:
         b["out_of_range"] = ("Return the error out_of_range, naming the first input outside the stated range "
@@ -239,7 +275,10 @@ def behaviour(f, edges, step):
     br = []
     if g["pws"]:
         br.append("Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the triple point "
-                  "(0.01 degC, 32.018 degF); the two equations do not agree there.")
+                  "(0.01 degC, 32.018 degF); the two equations do not agree there. The triple point is the decimal number: "
+                  "the binary64 value nearest to 0.01 (or 32.018) lies just above it and is on the liquid side, "
+                  "where PsychroLib, which compares the binary64 value with <=, takes the ice equation (owner "
+                  "point J5 of docs/psy-8-review.md).")
         if step:
             s = step
             br.append(f"Measured step in SI at the triple point: ice {s['si']['ice'][:12]} Pa, water {s['si']['water'][:12]} Pa "
@@ -273,6 +312,10 @@ def behaviour(f, edges, step):
             "two inner steps names %s, the input that carried the moisture. An error of the temperature bracket "
             "of the wet-bulb solver names t_dry_bulb. Finding H1, decision in docs/psy-7-decisions.md."
             % MOISTURE_NAMED[name])
+    inc = inconsistent_names(f)
+    if inc:
+        b["inconsistent_inputs"] = ("Return the error inconsistent_inputs where " + "; or where ".join(_INCONSISTENT_TEXT[n] for n in inc)
+                                    + ". Finding J2 of docs/psy-8-review.md (the pressure sentence is item A1 of PSY-8).")
     if name in EXTRA_GUARDS:
         b["additional_guard"] = EXTRA_GUARDS[name]
     if name == "standard_atm_pressure":

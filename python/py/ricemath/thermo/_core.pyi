@@ -44,7 +44,7 @@ def si_calc_from_rel_hum(t_dry_bulb: float, rel_hum: float, pressure: float) -> 
     ----------
     t_dry_bulb : float
         Dry-bulb temperature, in degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     rel_hum : float
         Relative humidity, fraction (dimensionless). Valid from 0 to 1 (definition of
         relative humidity; checked by PsychroLib).
@@ -75,9 +75,12 @@ def si_calc_from_rel_hum(t_dry_bulb: float, rel_hum: float, pressure: float) -> 
     Lower bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib
     does. Inputs below it are raised to it, not rejected.
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The
-    wet-bulb equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0
-    degC, 32 degF).
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md). The wet-bulb
+    equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0 degC, 32
+    degF).
     Solver: Wet bulb by root finding on eqn 33 and 35 (PsychroLib: bisection, 0.001 K
     tolerance). ricemath may use any method that meets solver_tolerance and always ends.
     Solver tolerance: 1e-09 K (or degF multiplied by 5/9 in the IP variant)
@@ -111,7 +114,7 @@ def ip_calc_from_rel_hum(t_dry_bulb: float, rel_hum: float, pressure: float) -> 
     ----------
     t_dry_bulb : float
         Dry-bulb temperature, in degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     rel_hum : float
         Relative humidity, fraction (dimensionless). Valid from 0 to 1 (definition of
         relative humidity; checked by PsychroLib).
@@ -141,9 +144,12 @@ def ip_calc_from_rel_hum(t_dry_bulb: float, rel_hum: float, pressure: float) -> 
     Lower bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib
     does. Inputs below it are raised to it, not rejected.
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The
-    wet-bulb equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0
-    degC, 32 degF).
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md). The wet-bulb
+    equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0 degC, 32
+    degF).
     Solver: Wet bulb by root finding on eqn 33 and 35 (PsychroLib: bisection, 0.001 K
     tolerance). ricemath may use any method that meets solver_tolerance and always ends.
     Solver tolerance: 1e-09 K (or degF multiplied by 5/9 in the IP variant)
@@ -177,10 +183,10 @@ def si_calc_from_t_dew_point(t_dry_bulb: float, t_dew_point: float, pressure: fl
     ----------
     t_dry_bulb : float
         Dry-bulb temperature, in degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     t_dew_point : float
         Dew-point temperature, in degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     pressure : float
         Total (atmospheric) pressure, in Pa. Range not stated by the source; tested from
         1000 to 1000000. PsychroLib does not check the pressure. ricemath returns
@@ -208,9 +214,12 @@ def si_calc_from_t_dew_point(t_dry_bulb: float, t_dew_point: float, pressure: fl
     Lower bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib
     does. Inputs below it are raised to it, not rejected.
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The
-    wet-bulb equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0
-    degC, 32 degF).
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md). The wet-bulb
+    equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0 degC, 32
+    degF).
     Solver: Wet bulb by root finding on eqn 33 and 35 (PsychroLib: bisection, 0.001 K
     tolerance). ricemath may use any method that meets solver_tolerance and always ends.
     Solver tolerance: 1e-09 K (or degF multiplied by 5/9 in the IP variant)
@@ -244,10 +253,10 @@ def ip_calc_from_t_dew_point(t_dry_bulb: float, t_dew_point: float, pressure: fl
     ----------
     t_dry_bulb : float
         Dry-bulb temperature, in degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     t_dew_point : float
         Dew-point temperature, in degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     pressure : float
         Total (atmospheric) pressure, in psi. Range not stated by the source; tested from
         0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range
@@ -274,9 +283,12 @@ def ip_calc_from_t_dew_point(t_dry_bulb: float, t_dew_point: float, pressure: fl
     Lower bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib
     does. Inputs below it are raised to it, not rejected.
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The
-    wet-bulb equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0
-    degC, 32 degF).
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md). The wet-bulb
+    equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0 degC, 32
+    degF).
     Solver: Wet bulb by root finding on eqn 33 and 35 (PsychroLib: bisection, 0.001 K
     tolerance). ricemath may use any method that meets solver_tolerance and always ends.
     Solver tolerance: 1e-09 K (or degF multiplied by 5/9 in the IP variant)
@@ -309,11 +321,11 @@ def si_calc_from_t_wet_bulb(t_dry_bulb: float, t_wet_bulb: float, pressure: floa
     Parameters
     ----------
     t_dry_bulb : float
-        Dry-bulb temperature, in degC. Range not stated by the source; tested from -100 to
-        200.
+        Dry-bulb temperature, in degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as
+        checked by PsychroLib (inside GetSatVapPres)).
     t_wet_bulb : float
         Wet-bulb temperature, in degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     pressure : float
         Total (atmospheric) pressure, in Pa. Range not stated by the source; tested from
         1000 to 1000000. PsychroLib does not check the pressure. ricemath returns
@@ -341,9 +353,12 @@ def si_calc_from_t_wet_bulb(t_dry_bulb: float, t_wet_bulb: float, pressure: floa
     Lower bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib
     does. Inputs below it are raised to it, not rejected.
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The
-    wet-bulb equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0
-    degC, 32 degF).
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md). The wet-bulb
+    equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0 degC, 32
+    degF).
     Solver: Dew point by root finding on eqn 5 and 6 (PsychroLib: Newton-Raphson, 0.001 K
     tolerance). ricemath may use any method that meets solver_tolerance and always ends.
     Solver tolerance: 1e-09 K (or degF multiplied by 5/9 in the IP variant)
@@ -376,11 +391,11 @@ def ip_calc_from_t_wet_bulb(t_dry_bulb: float, t_wet_bulb: float, pressure: floa
     Parameters
     ----------
     t_dry_bulb : float
-        Dry-bulb temperature, in degF. Range not stated by the source; tested from -148 to
-        392.
+        Dry-bulb temperature, in degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as
+        checked by PsychroLib (inside GetSatVapPres)).
     t_wet_bulb : float
         Wet-bulb temperature, in degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     pressure : float
         Total (atmospheric) pressure, in psi. Range not stated by the source; tested from
         0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range
@@ -407,9 +422,12 @@ def ip_calc_from_t_wet_bulb(t_dry_bulb: float, t_wet_bulb: float, pressure: floa
     Lower bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib
     does. Inputs below it are raised to it, not rejected.
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The
-    wet-bulb equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0
-    degC, 32 degF).
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md). The wet-bulb
+    equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0 degC, 32
+    degF).
     Solver: Dew point by root finding on eqn 5 and 6 (PsychroLib: Newton-Raphson, 0.001 K
     tolerance). ricemath may use any method that meets solver_tolerance and always ends.
     Solver tolerance: 1e-09 K (or degF multiplied by 5/9 in the IP variant)
@@ -443,7 +461,7 @@ def si_degree_of_saturation(t_dry_bulb: float, hum_ratio: float, pressure: float
     ----------
     t_dry_bulb : float
         Dry-bulb temperature, in degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     hum_ratio : float
         Humidity ratio, mass of water per mass of dry air, in kg/kg. Valid from 0 upward (a
         mass ratio or pressure cannot be negative; checked by PsychroLib).
@@ -472,7 +490,10 @@ def si_degree_of_saturation(t_dry_bulb: float, hum_ratio: float, pressure: float
     Lower bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib
     does. Inputs below it are raised to it, not rejected.
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there.
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md).
 
     Accuracy
     --------
@@ -504,7 +525,7 @@ def ip_degree_of_saturation(t_dry_bulb: float, hum_ratio: float, pressure: float
     ----------
     t_dry_bulb : float
         Dry-bulb temperature, in degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     hum_ratio : float
         Humidity ratio, mass of water per mass of dry air, in lb/lb. Valid from 0 upward (a
         mass ratio or pressure cannot be negative; checked by PsychroLib).
@@ -532,7 +553,10 @@ def ip_degree_of_saturation(t_dry_bulb: float, hum_ratio: float, pressure: float
     Lower bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib
     does. Inputs below it are raised to it, not rejected.
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there.
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md).
 
     Accuracy
     --------
@@ -1032,7 +1056,7 @@ def si_hum_ratio_from_rel_hum(t_dry_bulb: float, rel_hum: float, pressure: float
     ----------
     t_dry_bulb : float
         Dry-bulb temperature, in degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     rel_hum : float
         Relative humidity, fraction (dimensionless). Valid from 0 to 1 (definition of
         relative humidity; checked by PsychroLib).
@@ -1061,7 +1085,10 @@ def si_hum_ratio_from_rel_hum(t_dry_bulb: float, rel_hum: float, pressure: float
     Lower bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib
     does. Inputs below it are raised to it, not rejected.
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there.
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md).
 
     Accuracy
     --------
@@ -1093,7 +1120,7 @@ def ip_hum_ratio_from_rel_hum(t_dry_bulb: float, rel_hum: float, pressure: float
     ----------
     t_dry_bulb : float
         Dry-bulb temperature, in degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     rel_hum : float
         Relative humidity, fraction (dimensionless). Valid from 0 to 1 (definition of
         relative humidity; checked by PsychroLib).
@@ -1121,7 +1148,10 @@ def ip_hum_ratio_from_rel_hum(t_dry_bulb: float, rel_hum: float, pressure: float
     Lower bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib
     does. Inputs below it are raised to it, not rejected.
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there.
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md).
 
     Accuracy
     --------
@@ -1257,7 +1287,7 @@ def si_hum_ratio_from_t_dew_point(t_dew_point: float, pressure: float) -> float:
     ----------
     t_dew_point : float
         Dew-point temperature, in degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     pressure : float
         Total (atmospheric) pressure, in Pa. Range not stated by the source; tested from
         1000 to 1000000. PsychroLib does not check the pressure. ricemath returns
@@ -1283,7 +1313,10 @@ def si_hum_ratio_from_t_dew_point(t_dew_point: float, pressure: float) -> float:
     Lower bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib
     does. Inputs below it are raised to it, not rejected.
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there.
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md).
 
     Accuracy
     --------
@@ -1315,7 +1348,7 @@ def ip_hum_ratio_from_t_dew_point(t_dew_point: float, pressure: float) -> float:
     ----------
     t_dew_point : float
         Dew-point temperature, in degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     pressure : float
         Total (atmospheric) pressure, in psi. Range not stated by the source; tested from
         0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range
@@ -1340,7 +1373,10 @@ def ip_hum_ratio_from_t_dew_point(t_dew_point: float, pressure: float) -> float:
     Lower bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib
     does. Inputs below it are raised to it, not rejected.
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there.
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md).
 
     Accuracy
     --------
@@ -1375,7 +1411,7 @@ def si_hum_ratio_from_t_wet_bulb(t_dry_bulb: float, t_wet_bulb: float, pressure:
         200.
     t_wet_bulb : float
         Wet-bulb temperature, in degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     pressure : float
         Total (atmospheric) pressure, in Pa. Range not stated by the source; tested from
         1000 to 1000000. PsychroLib does not check the pressure. ricemath returns
@@ -1401,9 +1437,12 @@ def si_hum_ratio_from_t_wet_bulb(t_dry_bulb: float, t_wet_bulb: float, pressure:
     Lower bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib
     does. Inputs below it are raised to it, not rejected.
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The
-    wet-bulb equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0
-    degC, 32 degF).
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md). The wet-bulb
+    equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0 degC, 32
+    degF).
 
     Accuracy
     --------
@@ -1438,7 +1477,7 @@ def ip_hum_ratio_from_t_wet_bulb(t_dry_bulb: float, t_wet_bulb: float, pressure:
         392.
     t_wet_bulb : float
         Wet-bulb temperature, in degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     pressure : float
         Total (atmospheric) pressure, in psi. Range not stated by the source; tested from
         0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range
@@ -1463,9 +1502,12 @@ def ip_hum_ratio_from_t_wet_bulb(t_dry_bulb: float, t_wet_bulb: float, pressure:
     Lower bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib
     does. Inputs below it are raised to it, not rejected.
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The
-    wet-bulb equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0
-    degC, 32 degF).
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md). The wet-bulb
+    equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0 degC, 32
+    degF).
 
     Accuracy
     --------
@@ -1950,7 +1992,7 @@ def si_rel_hum_from_hum_ratio(t_dry_bulb: float, hum_ratio: float, pressure: flo
     ----------
     t_dry_bulb : float
         Dry-bulb temperature, in degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     hum_ratio : float
         Humidity ratio, mass of water per mass of dry air, in kg/kg. Valid from 0 upward (a
         mass ratio or pressure cannot be negative; checked by PsychroLib).
@@ -1979,7 +2021,10 @@ def si_rel_hum_from_hum_ratio(t_dry_bulb: float, hum_ratio: float, pressure: flo
     Lower bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib
     does. Inputs below it are raised to it, not rejected.
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there.
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md).
 
     Accuracy
     --------
@@ -2011,7 +2056,7 @@ def ip_rel_hum_from_hum_ratio(t_dry_bulb: float, hum_ratio: float, pressure: flo
     ----------
     t_dry_bulb : float
         Dry-bulb temperature, in degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     hum_ratio : float
         Humidity ratio, mass of water per mass of dry air, in lb/lb. Valid from 0 upward (a
         mass ratio or pressure cannot be negative; checked by PsychroLib).
@@ -2039,7 +2084,10 @@ def ip_rel_hum_from_hum_ratio(t_dry_bulb: float, hum_ratio: float, pressure: flo
     Lower bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib
     does. Inputs below it are raised to it, not rejected.
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there.
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md).
 
     Accuracy
     --------
@@ -2071,10 +2119,10 @@ def si_rel_hum_from_t_dew_point(t_dry_bulb: float, t_dew_point: float) -> float:
     ----------
     t_dry_bulb : float
         Dry-bulb temperature, in degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     t_dew_point : float
         Dew-point temperature, in degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
 
     Returns
     -------
@@ -2093,7 +2141,10 @@ def si_rel_hum_from_t_dew_point(t_dry_bulb: float, t_dew_point: float) -> float:
     Out of range: Return the error out_of_range, naming the first input outside the stated
     range (PsychroLib raises ValueError for the same cases).
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there.
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md).
 
     Accuracy
     --------
@@ -2125,10 +2176,10 @@ def ip_rel_hum_from_t_dew_point(t_dry_bulb: float, t_dew_point: float) -> float:
     ----------
     t_dry_bulb : float
         Dry-bulb temperature, in degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     t_dew_point : float
         Dew-point temperature, in degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
 
     Returns
     -------
@@ -2147,7 +2198,10 @@ def ip_rel_hum_from_t_dew_point(t_dry_bulb: float, t_dew_point: float) -> float:
     Out of range: Return the error out_of_range, naming the first input outside the stated
     range (PsychroLib raises ValueError for the same cases).
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there.
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md).
 
     Accuracy
     --------
@@ -2179,10 +2233,10 @@ def si_rel_hum_from_t_wet_bulb(t_dry_bulb: float, t_wet_bulb: float, pressure: f
     ----------
     t_dry_bulb : float
         Dry-bulb temperature, in degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     t_wet_bulb : float
         Wet-bulb temperature, in degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     pressure : float
         Total (atmospheric) pressure, in Pa. Range not stated by the source; tested from
         1000 to 1000000. PsychroLib does not check the pressure. ricemath returns
@@ -2208,9 +2262,12 @@ def si_rel_hum_from_t_wet_bulb(t_dry_bulb: float, t_wet_bulb: float, pressure: f
     Lower bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib
     does. Inputs below it are raised to it, not rejected.
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The
-    wet-bulb equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0
-    degC, 32 degF).
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md). The wet-bulb
+    equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0 degC, 32
+    degF).
 
     Accuracy
     --------
@@ -2242,10 +2299,10 @@ def ip_rel_hum_from_t_wet_bulb(t_dry_bulb: float, t_wet_bulb: float, pressure: f
     ----------
     t_dry_bulb : float
         Dry-bulb temperature, in degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     t_wet_bulb : float
         Wet-bulb temperature, in degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     pressure : float
         Total (atmospheric) pressure, in psi. Range not stated by the source; tested from
         0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range
@@ -2270,9 +2327,12 @@ def ip_rel_hum_from_t_wet_bulb(t_dry_bulb: float, t_wet_bulb: float, pressure: f
     Lower bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib
     does. Inputs below it are raised to it, not rejected.
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The
-    wet-bulb equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0
-    degC, 32 degF).
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md). The wet-bulb
+    equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0 degC, 32
+    degF).
 
     Accuracy
     --------
@@ -2304,7 +2364,7 @@ def si_rel_hum_from_vap_pres(t_dry_bulb: float, vap_pres: float) -> float:
     ----------
     t_dry_bulb : float
         Dry-bulb temperature, in degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     vap_pres : float
         Partial pressure of water vapour in moist air, in Pa. Valid from 0 upward (a mass
         ratio or pressure cannot be negative; checked by PsychroLib).
@@ -2326,7 +2386,10 @@ def si_rel_hum_from_vap_pres(t_dry_bulb: float, vap_pres: float) -> float:
     Out of range: Return the error out_of_range, naming the first input outside the stated
     range (PsychroLib raises ValueError for the same cases).
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there.
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md).
 
     Accuracy
     --------
@@ -2358,7 +2421,7 @@ def ip_rel_hum_from_vap_pres(t_dry_bulb: float, vap_pres: float) -> float:
     ----------
     t_dry_bulb : float
         Dry-bulb temperature, in degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     vap_pres : float
         Partial pressure of water vapour in moist air, in psi. Valid from 0 upward (a mass
         ratio or pressure cannot be negative; checked by PsychroLib).
@@ -2380,7 +2443,10 @@ def ip_rel_hum_from_vap_pres(t_dry_bulb: float, vap_pres: float) -> float:
     Out of range: Return the error out_of_range, naming the first input outside the stated
     range (PsychroLib raises ValueError for the same cases).
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there.
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md).
 
     Accuracy
     --------
@@ -2412,7 +2478,7 @@ def si_sat_air_enthalpy(t_dry_bulb: float, pressure: float) -> float:
     ----------
     t_dry_bulb : float
         Dry-bulb temperature, in degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     pressure : float
         Total (atmospheric) pressure, in Pa. Range not stated by the source; tested from
         1000 to 1000000. PsychroLib does not check the pressure. ricemath returns
@@ -2438,7 +2504,10 @@ def si_sat_air_enthalpy(t_dry_bulb: float, pressure: float) -> float:
     Lower bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib
     does. Inputs below it are raised to it, not rejected.
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there.
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md).
 
     Accuracy
     --------
@@ -2478,7 +2547,7 @@ def ip_sat_air_enthalpy(t_dry_bulb: float, pressure: float) -> float:
     ----------
     t_dry_bulb : float
         Dry-bulb temperature, in degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     pressure : float
         Total (atmospheric) pressure, in psi. Range not stated by the source; tested from
         0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range
@@ -2503,7 +2572,10 @@ def ip_sat_air_enthalpy(t_dry_bulb: float, pressure: float) -> float:
     Lower bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib
     does. Inputs below it are raised to it, not rejected.
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there.
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md).
 
     Accuracy
     --------
@@ -2543,7 +2615,7 @@ def si_sat_hum_ratio(t_dry_bulb: float, pressure: float) -> float:
     ----------
     t_dry_bulb : float
         Dry-bulb temperature, in degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     pressure : float
         Total (atmospheric) pressure, in Pa. Range not stated by the source; tested from
         1000 to 1000000. PsychroLib does not check the pressure. ricemath returns
@@ -2569,7 +2641,10 @@ def si_sat_hum_ratio(t_dry_bulb: float, pressure: float) -> float:
     Lower bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib
     does. Inputs below it are raised to it, not rejected.
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there.
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md).
 
     Accuracy
     --------
@@ -2609,7 +2684,7 @@ def ip_sat_hum_ratio(t_dry_bulb: float, pressure: float) -> float:
     ----------
     t_dry_bulb : float
         Dry-bulb temperature, in degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     pressure : float
         Total (atmospheric) pressure, in psi. Range not stated by the source; tested from
         0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range
@@ -2634,7 +2709,10 @@ def ip_sat_hum_ratio(t_dry_bulb: float, pressure: float) -> float:
     Lower bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib
     does. Inputs below it are raised to it, not rejected.
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there.
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md).
 
     Accuracy
     --------
@@ -2674,7 +2752,7 @@ def si_sat_vap_pres(t_dry_bulb: float) -> float:
     ----------
     t_dry_bulb : float
         Dry-bulb temperature, in degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
 
     Returns
     -------
@@ -2693,8 +2771,11 @@ def si_sat_vap_pres(t_dry_bulb: float) -> float:
     Out of range: Return the error out_of_range, naming the first input outside the stated
     range (PsychroLib raises ValueError for the same cases).
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. Measured
-    step in SI at the triple point: ice 611.65702439 Pa, water 611.65702793 Pa (relative
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md). Measured step
+    in SI at the triple point: ice 611.65702439 Pa, water 611.65702793 Pa (relative
     5.794e-09); IP: 3.877e-07. The inverse takes the smallest temperature whose saturation
     pressure is at least the given pressure.
 
@@ -2737,7 +2818,7 @@ def ip_sat_vap_pres(t_dry_bulb: float) -> float:
     ----------
     t_dry_bulb : float
         Dry-bulb temperature, in degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
 
     Returns
     -------
@@ -2756,8 +2837,11 @@ def ip_sat_vap_pres(t_dry_bulb: float) -> float:
     Out of range: Return the error out_of_range, naming the first input outside the stated
     range (PsychroLib raises ValueError for the same cases).
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. Measured
-    step in SI at the triple point: ice 611.65702439 Pa, water 611.65702793 Pa (relative
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md). Measured step
+    in SI at the triple point: ice 611.65702439 Pa, water 611.65702793 Pa (relative
     5.794e-09); IP: 3.877e-07. The inverse takes the smallest temperature whose saturation
     pressure is at least the given pressure.
 
@@ -3401,8 +3485,8 @@ def si_t_dew_point_from_hum_ratio(t_dry_bulb: float, hum_ratio: float, pressure:
     Parameters
     ----------
     t_dry_bulb : float
-        Dry-bulb temperature, in degC. Range not stated by the source; tested from -100 to
-        200.
+        Dry-bulb temperature, in degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as
+        checked by PsychroLib (inside GetSatVapPres)).
     hum_ratio : float
         Humidity ratio, mass of water per mass of dry air, in kg/kg. Valid from 0 upward (a
         mass ratio or pressure cannot be negative; checked by PsychroLib).
@@ -3431,7 +3515,10 @@ def si_t_dew_point_from_hum_ratio(t_dry_bulb: float, hum_ratio: float, pressure:
     Lower bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib
     does. Inputs below it are raised to it, not rejected.
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there.
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md).
     Solver: Dew point by root finding on eqn 5 and 6 (PsychroLib: Newton-Raphson, 0.001 K
     tolerance). ricemath may use any method that meets solver_tolerance and always ends.
     Solver tolerance: 1e-09 K (or degF multiplied by 5/9 in the IP variant)
@@ -3465,8 +3552,8 @@ def ip_t_dew_point_from_hum_ratio(t_dry_bulb: float, hum_ratio: float, pressure:
     Parameters
     ----------
     t_dry_bulb : float
-        Dry-bulb temperature, in degF. Range not stated by the source; tested from -148 to
-        392.
+        Dry-bulb temperature, in degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as
+        checked by PsychroLib (inside GetSatVapPres)).
     hum_ratio : float
         Humidity ratio, mass of water per mass of dry air, in lb/lb. Valid from 0 upward (a
         mass ratio or pressure cannot be negative; checked by PsychroLib).
@@ -3494,7 +3581,10 @@ def ip_t_dew_point_from_hum_ratio(t_dry_bulb: float, hum_ratio: float, pressure:
     Lower bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib
     does. Inputs below it are raised to it, not rejected.
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there.
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md).
     Solver: Dew point by root finding on eqn 5 and 6 (PsychroLib: Newton-Raphson, 0.001 K
     tolerance). ricemath may use any method that meets solver_tolerance and always ends.
     Solver tolerance: 1e-09 K (or degF multiplied by 5/9 in the IP variant)
@@ -3529,7 +3619,7 @@ def si_t_dew_point_from_rel_hum(t_dry_bulb: float, rel_hum: float) -> float:
     ----------
     t_dry_bulb : float
         Dry-bulb temperature, in degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     rel_hum : float
         Relative humidity, fraction (dimensionless). Valid from 0 to 1 (definition of
         relative humidity; checked by PsychroLib).
@@ -3551,7 +3641,10 @@ def si_t_dew_point_from_rel_hum(t_dry_bulb: float, rel_hum: float) -> float:
     Out of range: Return the error out_of_range, naming the first input outside the stated
     range (PsychroLib raises ValueError for the same cases).
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there.
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md).
     Solver: Dew point by root finding on eqn 5 and 6 (PsychroLib: Newton-Raphson, 0.001 K
     tolerance). ricemath may use any method that meets solver_tolerance and always ends.
     Solver tolerance: 1e-09 K (or degF multiplied by 5/9 in the IP variant)
@@ -3586,7 +3679,7 @@ def ip_t_dew_point_from_rel_hum(t_dry_bulb: float, rel_hum: float) -> float:
     ----------
     t_dry_bulb : float
         Dry-bulb temperature, in degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     rel_hum : float
         Relative humidity, fraction (dimensionless). Valid from 0 to 1 (definition of
         relative humidity; checked by PsychroLib).
@@ -3608,7 +3701,10 @@ def ip_t_dew_point_from_rel_hum(t_dry_bulb: float, rel_hum: float) -> float:
     Out of range: Return the error out_of_range, naming the first input outside the stated
     range (PsychroLib raises ValueError for the same cases).
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there.
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md).
     Solver: Dew point by root finding on eqn 5 and 6 (PsychroLib: Newton-Raphson, 0.001 K
     tolerance). ricemath may use any method that meets solver_tolerance and always ends.
     Solver tolerance: 1e-09 K (or degF multiplied by 5/9 in the IP variant)
@@ -3642,11 +3738,11 @@ def si_t_dew_point_from_t_wet_bulb(t_dry_bulb: float, t_wet_bulb: float, pressur
     Parameters
     ----------
     t_dry_bulb : float
-        Dry-bulb temperature, in degC. Range not stated by the source; tested from -100 to
-        200.
+        Dry-bulb temperature, in degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as
+        checked by PsychroLib (inside GetSatVapPres)).
     t_wet_bulb : float
         Wet-bulb temperature, in degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     pressure : float
         Total (atmospheric) pressure, in Pa. Range not stated by the source; tested from
         1000 to 1000000. PsychroLib does not check the pressure. ricemath returns
@@ -3672,9 +3768,12 @@ def si_t_dew_point_from_t_wet_bulb(t_dry_bulb: float, t_wet_bulb: float, pressur
     Lower bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib
     does. Inputs below it are raised to it, not rejected.
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The
-    wet-bulb equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0
-    degC, 32 degF).
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md). The wet-bulb
+    equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0 degC, 32
+    degF).
     Solver: Dew point by root finding on eqn 5 and 6 (PsychroLib: Newton-Raphson, 0.001 K
     tolerance). ricemath may use any method that meets solver_tolerance and always ends.
     Solver tolerance: 1e-09 K (or degF multiplied by 5/9 in the IP variant)
@@ -3708,11 +3807,11 @@ def ip_t_dew_point_from_t_wet_bulb(t_dry_bulb: float, t_wet_bulb: float, pressur
     Parameters
     ----------
     t_dry_bulb : float
-        Dry-bulb temperature, in degF. Range not stated by the source; tested from -148 to
-        392.
+        Dry-bulb temperature, in degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as
+        checked by PsychroLib (inside GetSatVapPres)).
     t_wet_bulb : float
         Wet-bulb temperature, in degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     pressure : float
         Total (atmospheric) pressure, in psi. Range not stated by the source; tested from
         0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range
@@ -3737,9 +3836,12 @@ def ip_t_dew_point_from_t_wet_bulb(t_dry_bulb: float, t_wet_bulb: float, pressur
     Lower bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib
     does. Inputs below it are raised to it, not rejected.
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The
-    wet-bulb equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0
-    degC, 32 degF).
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md). The wet-bulb
+    equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0 degC, 32
+    degF).
     Solver: Dew point by root finding on eqn 5 and 6 (PsychroLib: Newton-Raphson, 0.001 K
     tolerance). ricemath may use any method that meets solver_tolerance and always ends.
     Solver tolerance: 1e-09 K (or degF multiplied by 5/9 in the IP variant)
@@ -3773,8 +3875,8 @@ def si_t_dew_point_from_vap_pres(t_dry_bulb: float, vap_pres: float) -> float:
     Parameters
     ----------
     t_dry_bulb : float
-        Dry-bulb temperature, in degC. Range not stated by the source; tested from -100 to
-        200.
+        Dry-bulb temperature, in degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as
+        checked by PsychroLib (inside GetSatVapPres)).
     vap_pres : float
         Partial pressure of water vapour in moist air, in Pa. Valid from 0.001405102 to
         1555074 (saturation pressure at the two ends of the temperature range (eqn 5 and 6),
@@ -3798,7 +3900,10 @@ def si_t_dew_point_from_vap_pres(t_dry_bulb: float, vap_pres: float) -> float:
     Out of range: Return the error out_of_range, naming the first input outside the stated
     range (PsychroLib raises ValueError for the same cases).
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there.
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md).
     Solver: Dew point by root finding on eqn 5 and 6 (PsychroLib: Newton-Raphson, 0.001 K
     tolerance). ricemath may use any method that meets solver_tolerance and always ends.
     Solver tolerance: 1e-09 K (or degF multiplied by 5/9 in the IP variant)
@@ -3833,8 +3938,8 @@ def ip_t_dew_point_from_vap_pres(t_dry_bulb: float, vap_pres: float) -> float:
     Parameters
     ----------
     t_dry_bulb : float
-        Dry-bulb temperature, in degF. Range not stated by the source; tested from -148 to
-        392.
+        Dry-bulb temperature, in degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as
+        checked by PsychroLib (inside GetSatVapPres)).
     vap_pres : float
         Partial pressure of water vapour in moist air, in psi. Valid from 2.037926e-07 to
         225.5442 (saturation pressure at the two ends of the temperature range (eqn 5 and
@@ -3858,7 +3963,10 @@ def ip_t_dew_point_from_vap_pres(t_dry_bulb: float, vap_pres: float) -> float:
     Out of range: Return the error out_of_range, naming the first input outside the stated
     range (PsychroLib raises ValueError for the same cases).
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there.
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md).
     Solver: Dew point by root finding on eqn 5 and 6 (PsychroLib: Newton-Raphson, 0.001 K
     tolerance). ricemath may use any method that meets solver_tolerance and always ends.
     Solver tolerance: 1e-09 K (or degF multiplied by 5/9 in the IP variant)
@@ -4270,8 +4378,8 @@ def si_t_wet_bulb_from_hum_ratio(t_dry_bulb: float, hum_ratio: float, pressure: 
     Parameters
     ----------
     t_dry_bulb : float
-        Dry-bulb temperature, in degC. Range not stated by the source; tested from -100 to
-        200.
+        Dry-bulb temperature, in degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as
+        checked by PsychroLib (inside GetSatVapPres)).
     hum_ratio : float
         Humidity ratio, mass of water per mass of dry air, in kg/kg. Valid from 0 upward (a
         mass ratio or pressure cannot be negative; checked by PsychroLib).
@@ -4300,9 +4408,12 @@ def si_t_wet_bulb_from_hum_ratio(t_dry_bulb: float, hum_ratio: float, pressure: 
     Lower bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib
     does. Inputs below it are raised to it, not rejected.
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The
-    wet-bulb equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0
-    degC, 32 degF).
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md). The wet-bulb
+    equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0 degC, 32
+    degF).
     Solver: Wet bulb by root finding on eqn 33 and 35 (PsychroLib: bisection, 0.001 K
     tolerance). ricemath may use any method that meets solver_tolerance and always ends.
     Solver tolerance: 1e-09 K (or degF multiplied by 5/9 in the IP variant)
@@ -4337,8 +4448,8 @@ def ip_t_wet_bulb_from_hum_ratio(t_dry_bulb: float, hum_ratio: float, pressure: 
     Parameters
     ----------
     t_dry_bulb : float
-        Dry-bulb temperature, in degF. Range not stated by the source; tested from -148 to
-        392.
+        Dry-bulb temperature, in degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as
+        checked by PsychroLib (inside GetSatVapPres)).
     hum_ratio : float
         Humidity ratio, mass of water per mass of dry air, in lb/lb. Valid from 0 upward (a
         mass ratio or pressure cannot be negative; checked by PsychroLib).
@@ -4366,9 +4477,12 @@ def ip_t_wet_bulb_from_hum_ratio(t_dry_bulb: float, hum_ratio: float, pressure: 
     Lower bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib
     does. Inputs below it are raised to it, not rejected.
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The
-    wet-bulb equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0
-    degC, 32 degF).
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md). The wet-bulb
+    equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0 degC, 32
+    degF).
     Solver: Wet bulb by root finding on eqn 33 and 35 (PsychroLib: bisection, 0.001 K
     tolerance). ricemath may use any method that meets solver_tolerance and always ends.
     Solver tolerance: 1e-09 K (or degF multiplied by 5/9 in the IP variant)
@@ -4404,7 +4518,7 @@ def si_t_wet_bulb_from_rel_hum(t_dry_bulb: float, rel_hum: float, pressure: floa
     ----------
     t_dry_bulb : float
         Dry-bulb temperature, in degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     rel_hum : float
         Relative humidity, fraction (dimensionless). Valid from 0 to 1 (definition of
         relative humidity; checked by PsychroLib).
@@ -4433,9 +4547,12 @@ def si_t_wet_bulb_from_rel_hum(t_dry_bulb: float, rel_hum: float, pressure: floa
     Lower bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib
     does. Inputs below it are raised to it, not rejected.
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The
-    wet-bulb equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0
-    degC, 32 degF).
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md). The wet-bulb
+    equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0 degC, 32
+    degF).
     Solver: Wet bulb by root finding on eqn 33 and 35 (PsychroLib: bisection, 0.001 K
     tolerance). ricemath may use any method that meets solver_tolerance and always ends.
     Solver tolerance: 1e-09 K (or degF multiplied by 5/9 in the IP variant)
@@ -4470,7 +4587,7 @@ def ip_t_wet_bulb_from_rel_hum(t_dry_bulb: float, rel_hum: float, pressure: floa
     ----------
     t_dry_bulb : float
         Dry-bulb temperature, in degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     rel_hum : float
         Relative humidity, fraction (dimensionless). Valid from 0 to 1 (definition of
         relative humidity; checked by PsychroLib).
@@ -4498,9 +4615,12 @@ def ip_t_wet_bulb_from_rel_hum(t_dry_bulb: float, rel_hum: float, pressure: floa
     Lower bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib
     does. Inputs below it are raised to it, not rejected.
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The
-    wet-bulb equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0
-    degC, 32 degF).
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md). The wet-bulb
+    equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0 degC, 32
+    degF).
     Solver: Wet bulb by root finding on eqn 33 and 35 (PsychroLib: bisection, 0.001 K
     tolerance). ricemath may use any method that meets solver_tolerance and always ends.
     Solver tolerance: 1e-09 K (or degF multiplied by 5/9 in the IP variant)
@@ -4534,11 +4654,11 @@ def si_t_wet_bulb_from_t_dew_point(t_dry_bulb: float, t_dew_point: float, pressu
     Parameters
     ----------
     t_dry_bulb : float
-        Dry-bulb temperature, in degC. Range not stated by the source; tested from -100 to
-        200.
+        Dry-bulb temperature, in degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as
+        checked by PsychroLib (inside GetSatVapPres)).
     t_dew_point : float
         Dew-point temperature, in degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     pressure : float
         Total (atmospheric) pressure, in Pa. Range not stated by the source; tested from
         1000 to 1000000. PsychroLib does not check the pressure. ricemath returns
@@ -4564,9 +4684,12 @@ def si_t_wet_bulb_from_t_dew_point(t_dry_bulb: float, t_dew_point: float, pressu
     Lower bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib
     does. Inputs below it are raised to it, not rejected.
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The
-    wet-bulb equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0
-    degC, 32 degF).
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md). The wet-bulb
+    equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0 degC, 32
+    degF).
     Solver: Wet bulb by root finding on eqn 33 and 35 (PsychroLib: bisection, 0.001 K
     tolerance). ricemath may use any method that meets solver_tolerance and always ends.
     Solver tolerance: 1e-09 K (or degF multiplied by 5/9 in the IP variant)
@@ -4600,11 +4723,11 @@ def ip_t_wet_bulb_from_t_dew_point(t_dry_bulb: float, t_dew_point: float, pressu
     Parameters
     ----------
     t_dry_bulb : float
-        Dry-bulb temperature, in degF. Range not stated by the source; tested from -148 to
-        392.
+        Dry-bulb temperature, in degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as
+        checked by PsychroLib (inside GetSatVapPres)).
     t_dew_point : float
         Dew-point temperature, in degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     pressure : float
         Total (atmospheric) pressure, in psi. Range not stated by the source; tested from
         0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range
@@ -4629,9 +4752,12 @@ def ip_t_wet_bulb_from_t_dew_point(t_dry_bulb: float, t_dew_point: float, pressu
     Lower bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib
     does. Inputs below it are raised to it, not rejected.
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The
-    wet-bulb equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0
-    degC, 32 degF).
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md). The wet-bulb
+    equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0 degC, 32
+    degF).
     Solver: Wet bulb by root finding on eqn 33 and 35 (PsychroLib: bisection, 0.001 K
     tolerance). ricemath may use any method that meets solver_tolerance and always ends.
     Solver tolerance: 1e-09 K (or degF multiplied by 5/9 in the IP variant)
@@ -4777,7 +4903,7 @@ def si_vap_pres_from_rel_hum(t_dry_bulb: float, rel_hum: float) -> float:
     ----------
     t_dry_bulb : float
         Dry-bulb temperature, in degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     rel_hum : float
         Relative humidity, fraction (dimensionless). Valid from 0 to 1 (definition of
         relative humidity; checked by PsychroLib).
@@ -4799,7 +4925,10 @@ def si_vap_pres_from_rel_hum(t_dry_bulb: float, rel_hum: float) -> float:
     Out of range: Return the error out_of_range, naming the first input outside the stated
     range (PsychroLib raises ValueError for the same cases).
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there.
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md).
 
     Accuracy
     --------
@@ -4831,7 +4960,7 @@ def ip_vap_pres_from_rel_hum(t_dry_bulb: float, rel_hum: float) -> float:
     ----------
     t_dry_bulb : float
         Dry-bulb temperature, in degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     rel_hum : float
         Relative humidity, fraction (dimensionless). Valid from 0 to 1 (definition of
         relative humidity; checked by PsychroLib).
@@ -4853,7 +4982,10 @@ def ip_vap_pres_from_rel_hum(t_dry_bulb: float, rel_hum: float) -> float:
     Out of range: Return the error out_of_range, naming the first input outside the stated
     range (PsychroLib raises ValueError for the same cases).
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there.
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md).
 
     Accuracy
     --------
@@ -4885,7 +5017,7 @@ def si_vap_pres_from_t_dew_point(t_dew_point: float) -> float:
     ----------
     t_dew_point : float
         Dew-point temperature, in degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
 
     Returns
     -------
@@ -4904,7 +5036,10 @@ def si_vap_pres_from_t_dew_point(t_dew_point: float) -> float:
     Out of range: Return the error out_of_range, naming the first input outside the stated
     range (PsychroLib raises ValueError for the same cases).
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there.
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md).
 
     Accuracy
     --------
@@ -4936,7 +5071,7 @@ def ip_vap_pres_from_t_dew_point(t_dew_point: float) -> float:
     ----------
     t_dew_point : float
         Dew-point temperature, in degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
 
     Returns
     -------
@@ -4955,7 +5090,10 @@ def ip_vap_pres_from_t_dew_point(t_dew_point: float) -> float:
     Out of range: Return the error out_of_range, naming the first input outside the stated
     range (PsychroLib raises ValueError for the same cases).
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there.
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md).
 
     Accuracy
     --------
@@ -4987,7 +5125,7 @@ def si_vapor_pressure_deficit(t_dry_bulb: float, hum_ratio: float, pressure: flo
     ----------
     t_dry_bulb : float
         Dry-bulb temperature, in degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     hum_ratio : float
         Humidity ratio, mass of water per mass of dry air, in kg/kg. Valid from 0 upward (a
         mass ratio or pressure cannot be negative; checked by PsychroLib).
@@ -5016,7 +5154,10 @@ def si_vapor_pressure_deficit(t_dry_bulb: float, hum_ratio: float, pressure: flo
     Lower bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib
     does. Inputs below it are raised to it, not rejected.
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there.
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md).
 
     Accuracy
     --------
@@ -5049,7 +5190,7 @@ def ip_vapor_pressure_deficit(t_dry_bulb: float, hum_ratio: float, pressure: flo
     ----------
     t_dry_bulb : float
         Dry-bulb temperature, in degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as
-        checked by PsychroLib (CheckTRange)).
+        checked by PsychroLib (inside GetSatVapPres)).
     hum_ratio : float
         Humidity ratio, mass of water per mass of dry air, in lb/lb. Valid from 0 upward (a
         mass ratio or pressure cannot be negative; checked by PsychroLib).
@@ -5077,7 +5218,10 @@ def ip_vapor_pressure_deficit(t_dry_bulb: float, hum_ratio: float, pressure: flo
     Lower bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib
     does. Inputs below it are raised to it, not rejected.
     Branch points: Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the
-    triple point (0.01 degC, 32.018 degF); the two equations do not agree there.
+    triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple
+    point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just
+    above it and is on the liquid side, where PsychroLib, which compares the binary64 value
+    with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md).
 
     Accuracy
     --------
