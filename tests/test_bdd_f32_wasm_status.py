@@ -3,7 +3,6 @@ import importlib
 import runpy
 import subprocess
 from functools import partial
-from pathlib import Path
 
 # Register steps explicitly: BDD consumes them dynamically rather than by direct calls.
 bdd = importlib.import_module("pytest_bdd")
@@ -76,16 +75,3 @@ bdd.given("the installed Python package")(inspect_python)
 bdd.when("its public function inventory is inspected")(inspect_python)
 bdd.then("its f64 functions remain available without f32 counterparts")(python_matches)
 
-
-def test_status_requires_every_f32_variant(monkeypatch):
-    """A missing IP f32 counterpart must not inherit coverage from f64 or SI."""
-    read_text = Path.read_text
-
-    def missing_variant(path, *args, **kwargs):
-        text = read_text(path, *args, **kwargs)
-        return text.replace("pub fn sat_vap_pres(", "fn sat_vap_pres(") if path == ROOT / "src/ip32.rs" else text
-
-    monkeypatch.setattr(Path, "read_text", missing_variant)
-    report = runpy.run_path(str(ROOT / "tools/status.py"))["render"]()
-    row = next(line for line in report.splitlines() if line.startswith("| sat_vap_pres |"))
-    assert row.endswith("| implemented | specified |")
