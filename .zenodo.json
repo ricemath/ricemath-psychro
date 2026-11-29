@@ -2,7 +2,7 @@
   "title": "ricemath-psychro",
   "version": "0.1.0",
   "upload_type": "software",
-  "description": "Psychrometric functions (properties of moist air) in Rust, with a Python package (ricemath-thermo): 45 functions in SI and IP units, no dependencies. Each function has a specification, a measured numerical accuracy, and checks against a 50-digit calculation, PsychroLib values, table values and CoolProp values. Licence: MIT OR Apache-2.0, at your option. The equations are those of the ASHRAE Handbook - Fundamentals (2017), chapter 1, as implemented by PsychroLib; the handbook itself was not read by the authors.",
+  "description": "Psychrometric functions (properties of moist air) in Rust (the Python package is in the repository ricemath-thermo-python): 45 functions in SI and IP units, no dependencies. Each function has a specification, a measured numerical accuracy, and checks against a 50-digit calculation, PsychroLib values, table values and CoolProp values. Licence: MIT OR Apache-2.0, at your option. The equations are those of the ASHRAE Handbook - Fundamentals (2017), chapter 1, as implemented by PsychroLib; the handbook itself was not read by the authors.",
   "creators": [
     { "name": "Rice, Kevin J." }
   ],
