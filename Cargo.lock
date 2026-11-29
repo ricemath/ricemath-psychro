@@ -78,6 +78,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "ricemath-psychro-capi"
+version = "0.1.0"
+dependencies = [
+ "ricemath-psychro",
+]
+
+[[package]]
 name = "ricemath-psychro-wasm"
 version = "0.0.0"
 dependencies = [
