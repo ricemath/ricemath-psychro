@@ -20,14 +20,10 @@ def exercise_command(context, operation):
         output = run(["nice", "-n", "10", "tools/gate.sh"]).stdout
         expected = "GATE GREEN"
     else:
-        samples = run([
-            "nice", "-n", "10", "cargo", "run", "--offline", "-j", "4", "--quiet",
-            "-p", "ricemath-psychro-wasm", "--example", "f32_contract",
-        ]).stdout
-        output = run([
-            "node", "tools/wasm-replay/f32-contract.js",
-            "target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm",
-        ], input=samples).stdout
+        command = "nice -n 10 cargo run --offline -j 4 --quiet -p ricemath-psychro-wasm --example f32_contract"
+        samples = run(command.split()).stdout
+        wasm = "target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm"
+        output = run(["node", "tools/wasm-replay/f32-contract.js", wasm], input=samples).stdout
         expected = "45 named exports, 86 SI/IP calls match Rust; f64 and errors preserved"
 
     assert output.rstrip().endswith(expected), output
