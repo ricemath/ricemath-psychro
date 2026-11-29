@@ -32,23 +32,23 @@ fn one<T: Default + Copy>(r: Result<T, Error>) -> Result<([T; MAX_OUT], usize), 
 
 macro_rules! bundle_output {
     ($name:ident, $air:ty, $num:ty) => {
-fn $name(r: Result<$air, Error>) -> Result<([$num; MAX_OUT], usize), Error> {
-    r.map(|s| {
-        (
-            [
-                s.hum_ratio,
-                s.t_wet_bulb,
-                s.t_dew_point,
-                s.rel_hum,
-                s.vap_pres,
-                s.moist_air_enthalpy,
-                s.moist_air_volume,
-                s.degree_of_saturation,
-            ],
-            8,
-        )
-    })
-}
+        fn $name(r: Result<$air, Error>) -> Result<([$num; MAX_OUT], usize), Error> {
+            r.map(|s| {
+                (
+                    [
+                        s.hum_ratio,
+                        s.t_wet_bulb,
+                        s.t_dew_point,
+                        s.rel_hum,
+                        s.vap_pres,
+                        s.moist_air_enthalpy,
+                        s.moist_air_volume,
+                        s.degree_of_saturation,
+                    ],
+                    8,
+                )
+            })
+        }
     };
 }
 bundle_output!(bundle, MoistAir, f64);
