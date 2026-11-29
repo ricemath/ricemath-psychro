@@ -9,6 +9,7 @@
 //! then the ranges, then the relations between the inputs.
 
 use crate::error::{Error, ErrorKind};
+use crate::math;
 
 /// Floor of the humidity ratio (design point P4 of the plan).
 const MIN_HUM_RATIO: f64 = 1.0e-7;
@@ -39,7 +40,7 @@ impl LnPws {
     /// `ln p_ws` at the absolute temperature `t` (kelvin or degrees Rankine).
     fn ln_pws(&self, t: f64) -> f64 {
         let poly = t * (self.linear + t * (self.square + t * (self.cube + t * self.fourth)));
-        self.inverse / t + self.constant + poly + self.log * t.ln()
+        self.inverse / t + self.constant + poly + self.log * math::ln(t)
     }
 }
 
@@ -349,7 +350,7 @@ impl System {
         } else {
             &self.water
         };
-        coefficients.ln_pws(t + self.zero_offset).exp()
+        math::exp(coefficients.ln_pws(t + self.zero_offset))
     }
 
     /// Saturation pressure; `name` is the input reported when `t` is out of range.
@@ -900,7 +901,7 @@ impl System {
         if base < 0.0 {
             return Err(err(ErrorKind::OutOfRange, "altitude"));
         }
-        finite_result(self.std_pressure_0 * base.powf(5.2559), "altitude")
+        finite_result(self.std_pressure_0 * math::pow(base, 5.2559), "altitude")
     }
 
     pub(crate) fn standard_atm_temperature(&self, altitude: f64) -> Value {
@@ -932,7 +933,7 @@ impl System {
             ("t_dry_bulb", t_dry_bulb),
         ])?;
         let h = self.scale_height(altitude, t_dry_bulb)?;
-        finite_result(station_pressure * (altitude / h).exp(), "altitude")
+        finite_result(station_pressure * math::exp(altitude / h), "altitude")
     }
 
     pub(crate) fn station_pressure(
@@ -947,7 +948,7 @@ impl System {
             ("t_dry_bulb", t_dry_bulb),
         ])?;
         let h = self.scale_height(altitude, t_dry_bulb)?;
-        finite_result(sea_level_pressure / (altitude / h).exp(), "altitude")
+        finite_result(sea_level_pressure / math::exp(altitude / h), "altitude")
     }
 
     // ---- bundles -------------------------------------------------------------------------

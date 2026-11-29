@@ -49,6 +49,7 @@
 #![warn(missing_docs)]
 
 mod error;
+mod math;
 pub mod ip;
 pub mod ip32;
 pub mod si;

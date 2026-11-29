@@ -2,7 +2,7 @@
 
 Psychrometric functions (properties of moist air) in Rust: saturation vapour pressure,
 dew point, wet bulb, humidity ratio, enthalpy, volume, standard atmosphere, and the conversions
-between them, in SI and IP units. 45 functions, no dependencies, no unsafe code. A Python package
+between them, in SI and IP units. 45 functions, portable math through `libm`, no unsafe code. A Python package
 (`ricemath-thermo`) on the same core is in the `python/` folder of the repository.
 
 ## Status: release candidate 0.1.0, not published
@@ -31,6 +31,14 @@ What it does not show:
 Other files in the repository: `spec/psychro/*.yaml` (the specs), `tests/fixtures/`, `STATUS.md`
 (generated), `docs/psy-2-spec-findings.md` and `docs/psy-4-findings.md` (cases where a spec bound
 could not be met or a spec text was not good enough), `CHANGELOG.md`.
+
+For the same input bits, successful results are bit-identical on every platform using
+IEEE 754 round-to-nearest arithmetic with gradual underflow (the standard Rust floating-point
+environment). This applies to `si`, `ip`, `si32`, and `ip32`. The pinned `libm` dependency
+uses portable software math with architecture-specific paths disabled. The core does not
+use fused multiply-add. `tests/determinism.rs` checks a committed hash of both precisions
+over all fixture inputs; this regression check is separate from the independent oracle
+and the existing numerical tolerances.
 
 ## The two accuracies
 
