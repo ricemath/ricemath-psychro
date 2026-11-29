@@ -56,7 +56,13 @@ spec files, in `tools/oracle/`. The gate checks their output but does not run th
 2. Ranges (P5): an input has a stated range only when PsychroLib checks it (directly or through the saturation pressure): temperature -100 to 200 degC (-148 to 392 degF), relative humidity 0 to 1, humidity ratio and vapour pressure at least 0, specific humidity 0 to below 1, vapour pressure between the saturation pressures at the two ends. All other inputs carry the text "range not stated by the source" and a `tested_range`. The only addition is a physical one: a pressure at or below zero gives `out_of_range`.
 3. Step at the triple point (P3), measured by the oracle: SI 611.657024390879 Pa (ice) against 611.657027934652 Pa (water), relative 5.79e-9; IP relative 3.88e-7.
 4. Tolerances M and U: measured by `gen_fixtures.py` and written in the specs. M (CoolProp, a real-gas model): about 2e-4 for the saturation pressure, 5e-4 for volume, 1e-3 for enthalpy, 1.2e-2 for humidity ratio, 0.055 K for wet bulb. U (SI against IP): about 1e-6 relative for the saturation pressure and the humidity functions, 2e-5 for volumes and densities, and up to 0.45 relative (3.3 K for the dew point) for wet-bulb functions in ill-conditioned states.
-5. f32 (S13): not offered; S13 is excluded in every spec.
+5. f32 (S13): **yes**, by owner decision for the f32 API task. The modules are `si32` and
+   `ip32`: they mirror `si` and `ip` without shadowing the primitive `f32` type in nested
+   modules. They preserve the existing unit-specific function inventory and error type; bundle
+   functions return `MoistAir32`. Inputs widen to f64, the entire computation uses the existing
+   f64 API, and each successful output rounds once to f32 unless its spec states otherwise.
+   The generated specs still exclude S13 from their original f64 fixture coverage; the new
+   f32 contract is checked separately without changing specs or fixtures.
 
 ## Deviations from the plan, with reasons
 

@@ -2,9 +2,15 @@
 //!
 //! The crate has two modules with the same function names: [`si`] (degC, Pa, kg, m, J) and
 //! [`ip`] (degF, psi, lb, ft, Btu). There is no global unit state: you pick the module, not a
-//! setting. Every function takes `f64` values, returns `Result<f64, Error>` (or a
+//! setting. The f64 functions take `f64` values, return `Result<f64, Error>` (or a
 //! [`MoistAir`] state for the three `calc_from_*` functions), and never panics: NaN, infinity,
 //! a pressure of zero or below and values outside the valid range give an [`Error`].
+//!
+//! The corresponding [`si32`] and [`ip32`] modules accept and return `f32` values
+//! (or [`MoistAir32`] states), using the same [`Error`]. They widen inputs to f64,
+//! compute the entire result in f64, and round each successful output once to f32,
+//! unless the function specification states a precision exception. Final rounding
+//! can produce infinity, subnormals, or signed zero.
 //!
 //! # Example
 //!
@@ -44,8 +50,12 @@
 
 mod error;
 pub mod ip;
+pub mod ip32;
 pub mod si;
+pub mod si32;
+mod single_precision;
 mod system;
 
 pub use error::{Error, ErrorKind};
+pub use single_precision::MoistAir32;
 pub use system::MoistAir;
