@@ -126,12 +126,27 @@ accuracy:
       abs: 1.0e-11
   model:
     statement: not stated
+  f32:
+    basis: 'Tolerance of the single-precision API (modules si32 and ip32) on the fixture rows. The f32
+      functions widen their inputs, compute in f64 and round each result once to binary32, so a result
+      can never be closer than half a binary32 unit in the last place; for each reference value: the greater
+      of the f64 tolerance and f32_ulps units in the last place of the reference value rounded to binary32
+      (the spacing above its magnitude), in the unit of the f64 tolerance (K for a solver output, degF
+      times 5/9 in IP; otherwise relative to |value| plus the floor of the quantity).'
+    ulps: 2
 validation:
 - kind: O
   oracle: mpmath at 50 digits, tools/oracle/psychro_model.py (written from the cited equations; not PsychroLib
     code)
   tolerance: 1.0e-12
   shares_code: false
+  f32_tolerance:
+    f64_tolerance: 1.0e-12
+    f32_ulps: 2
+    rule: 'for each reference value: the greater of the f64 tolerance and f32_ulps units in the last place
+      of the reference value rounded to binary32 (the spacing above its magnitude), in the unit of the
+      f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
+      floor of the quantity)'
 - kind: X
   partner: PsychroLib 2.5.0 (Python), called through tools/oracle/gen_fixtures.py
   tolerance: 1.0e-12
@@ -142,17 +157,38 @@ validation:
   measured_unit:
     ip/moist_air_volume: relative to |value| plus a floor
     si/moist_air_volume: relative to |value| plus a floor
+  f32_tolerance:
+    f64_tolerance: 1.0e-12
+    f32_ulps: 2
+    rule: 'for each reference value: the greater of the f64 tolerance and f32_ulps units in the last place
+      of the reference value rounded to binary32 (the spacing above its magnitude), in the unit of the
+      f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
+      floor of the quantity)'
 - kind: M
   partner: CoolProp 8.1.0 (HAPropsSI / PropsSI), a real-gas model, so only a loose check
   tolerance: 0.002
   shares_code: false
   measured_max:
     si: 0.0005110104271268879
+  f32_tolerance:
+    f64_tolerance: 0.002
+    f32_ulps: 2
+    rule: 'for each reference value: the greater of the f64 tolerance and f32_ulps units in the last place
+      of the reference value rounded to binary32 (the spacing above its magnitude), in the unit of the
+      f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
+      floor of the quantity)'
 - kind: I
   partners:
   - t_dry_bulb_from_moist_air_volume_and_hum_ratio
   tolerance: 1.0e-10
   shares_code: true
+  f32_tolerance:
+    f64_tolerance: 1.0e-10
+    f32_ulps: 2
+    rule: 'for each reference value: the greater of the f64 tolerance and f32_ulps units in the last place
+      of the reference value rounded to binary32 (the spacing above its magnitude), in the unit of the
+      f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
+      floor of the quantity)'
 - kind: U
   tolerance: 2.0e-05
   shares_code: true
@@ -167,6 +203,13 @@ validation:
     ratio found from a wet bulb far below the dry bulb), where the two constant sets differ most; the
     median and the 95th percentile show the usual size. Units: K for temperatures, relative (with a floor,
     see functions.py) for the rest.'
+  f32_tolerance:
+    f64_tolerance: 2.0e-05
+    f32_ulps: 2
+    rule: 'for each reference value: the greater of the f64 tolerance and f32_ulps units in the last place
+      of the reference value rounded to binary32 (the spacing above its magnitude), in the unit of the
+      f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
+      floor of the quantity)'
 edge_cases:
 - S01
 - S02
@@ -194,6 +237,8 @@ examples:
   outputs:
     moist_air_volume: 1.0197331005966186
   fixture_row: thermo.psychro.moist_air_volume/si/O/0001
+  f32_tolerance:
+    moist_air_volume: 2.3380488380937145e-07
 - variant: ip
   inputs:
     hum_ratio: 1.0e-05
@@ -202,6 +247,8 @@ examples:
   outputs:
     moist_air_volume: 16.33870019887442
   fixture_row: thermo.psychro.moist_air_volume/ip/O/0001
+  f32_tolerance:
+    moist_air_volume: 2.334761773698373e-07
 upstream:
   name: GetMoistAirVolume
   file: src/python/psychrolib/__init__.py
