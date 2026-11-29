@@ -1,4 +1,4 @@
-Feature: f32 wasm exports and repository coverage
+Feature: Native C and f32 wasm exports and repository coverage
   Scenario: Export and call the f32 wasm functions
     Given the implemented f32 API
     When the built wasm exports are exercised against Rust f32 results
