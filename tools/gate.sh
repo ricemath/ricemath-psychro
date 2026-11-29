@@ -112,6 +112,17 @@ else
   echo "SKIPPED: c++ is not installed; native C API header check"
 fi
 
+step "native C API: fixture table, then every f64 and f32 fixture row replayed in C99"
+cargo run --offline $J --quiet -p ricemath-psychro-capi --example fixture_table -- \
+  target/gate/replay-config.json target/gate/capi-replay-table.txt
+if command -v cc >/dev/null 2>&1; then
+  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/generated capi/tests/replay.c \
+    target/release/libricemath_psychro_capi.a -ldl -lpthread -lm -o target/gate/capi-replay
+  target/gate/capi-replay target/gate/capi-replay-table.txt
+else
+  echo "SKIPPED: cc is not installed; native C API fixture replay"
+fi
+
 step "sources of the Python binding and the wasm table follow the specs (static text check)"
 cargo test --offline $J -p speccheck --test sources
 

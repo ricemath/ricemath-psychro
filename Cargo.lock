@@ -82,6 +82,8 @@ name = "ricemath-psychro-capi"
 version = "0.1.0"
 dependencies = [
  "ricemath-psychro",
+ "serde_json",
+ "serde_yaml_ng",
 ]
 
 [[package]]
