@@ -59,7 +59,7 @@
 
 | Path | Content |
 |---|---|
-| `PLAN.md` | Scope, the 45 functions, rows PSY-1 to PSY-5, the two accuracies, decisions and deviations |
+| `PLAN.md` | Scope, the 45 functions, rows PSY-1 to PSY-8, the two accuracies, decisions and deviations |
 | `STATUS.md` | One line for each function (generated) |
 | `docs/spec-format.md` | Spec format v0 and the checker rules |
 | `spec/psychro/` | The 45 specs |

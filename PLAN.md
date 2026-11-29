@@ -1,6 +1,6 @@
 # PLAN: ricemath-psychro
 
-Status 2026-11-28: rows PSY-1 to PSY-4 are done by hand; PSY-5 prepared release 0.1 as a dry run. Nothing is published. The plan
+Status 2026-11-28: rows PSY-1 to PSY-4 are done by hand; PSY-5 prepared release 0.1 as a dry run; PSY-6 (review), PSY-7 (its open findings) and PSY-8 (second review round) are done by hand. Nothing is published. The plan
 files are in the owner's `ricemathplan` directory (files 08, 19, 23, 24 rule; where they disagree, 08 wins,
 then 24, then 19).
 
@@ -28,6 +28,9 @@ functions of ricemath (design point P1: no global state).
 | PSY-3 | Python wheel (`ricemath-thermo`) | Done (authored by hand, branch `psy-3`) |
 | PSY-4 | Docs, validation box, calculators | Done (authored by hand, branch `psy-4`) |
 | PSY-5 | Release 0.1 (the owner does the first publish) | Dry run done (authored by hand, branch `psy-5`); not published. Steps: `docs/release-checklist-0.1.md`; cost record: `docs/pilot-cost-record.md` |
+| PSY-6 | Independent hardening review (`docs/psy-6-review.md`), property and mutation tests | Done (authored by hand, branch `psy-6`) |
+| PSY-7 | Closes the open findings of PSY-6 (`docs/psy-7-decisions.md`): wet bulb for hot humid states, own-input errors, zero standard pressure, spec notes | Done (authored by hand, branch `psy-7`); owner points open in the same file |
+| PSY-8 | Second, independent review round (`docs/psy-8-review.md`): dry-bulb range of the dew-point chain, spec text for `inconsistent_inputs`, gate and test guards | Done (authored by hand, branch `psy-8`); owner points open in the same file |
 
 Texts: `25-pilot-row-texts.md` in the ricemathplan directory.
 
