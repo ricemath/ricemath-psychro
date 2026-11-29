@@ -15,7 +15,7 @@ DIRS = ("oracle", "psychrolib", "table", "coolprop")
 
 
 def top(text, key):
-    m = re.search(rf"^{key}: (.*)$", text, re.M)
+    m = re.search(rf"^{key}: (.*)$", text, re.MULTILINE)
     return m.group(1).strip().strip("'\"") if m else ""
 
 
@@ -35,15 +35,15 @@ def render():
     for p in specs:
         t = p.read_text(encoding="utf-8")
         name = p.stem
-        variants = "/".join(v for v in ("si", "ip") if re.search(rf"^  {v}:$", t, re.M))
-        routes = "".join(sorted(set(re.findall(r"^- kind: (\w+)$", t, re.M))))
+        variants = "/".join(v for v in ("si", "ip") if re.search(rf"^  {v}:$", t, re.MULTILINE))
+        routes = "".join(sorted(set(re.findall(r"^- kind: (\w+)$", t, re.MULTILINE))))
         counts = []
         for d in DIRS:
             f = FIX / d / f"{name}.jsonl"
             counts.append(str(max(sum(1 for _ in f.open(encoding="utf-8")) - 1, 0)) if f.exists() else "-")
         # `implemented` when every listed variant has a public function of that name in src/<variant>.rs.
-        done = bool(variants) and all(re.search(rf"^pub fn {name}\(", sources[v], re.M) for v in variants.split("/"))
-        done32 = bool(variants) and all(re.search(rf"^pub fn {name}\(", sources[v + "32"], re.M) for v in variants.split("/"))
+        done = bool(variants) and all(re.search(rf"^pub fn {name}\(", sources[v], re.MULTILINE) for v in variants.split("/"))
+        done32 = bool(variants) and all(re.search(rf"^pub fn {name}\(", sources[v + "32"], re.MULTILINE) for v in variants.split("/"))
         f32 = "implemented" if done32 else "specified"
         status = "implemented" if done else top(t, "status")
         lines.append(f"| {name} | {top(t, 'class')} | {variants} | {routes} | {'/'.join(counts)} | {status} | {f32} |")

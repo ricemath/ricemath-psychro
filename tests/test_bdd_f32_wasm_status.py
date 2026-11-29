@@ -2,42 +2,49 @@
 
 Uses the existing gate invocation directly in memory, without reading a logfile.
 Run the gate once to warm the offline build before these bounded scenarios.
+Requires pytest-bdd in the test environment, as do the existing BDD modules.
 """
+
 import importlib
-from pathlib import Path
 import re
 import runpy
 import subprocess
+from functools import partial
+from pathlib import Path
 
-from pytest_bdd import given, scenarios, then, when
+from pytest_bdd import given, parsers, scenarios, then, when
 
 # Reuse the existing Rust API setup, registered BDD steps and scenario context.
 pytest_plugins = ("test_bdd_rust_f32_api",)
 
 ROOT = Path(__file__).resolve().parents[1]
 WASM = ROOT / "target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm"
+run = partial(subprocess.run, cwd=ROOT, text=True, capture_output=True, timeout=55, check=True)
 scenarios("features/f32_wasm_status.feature")
 
 
-def run(*args, input=None):
-    result = subprocess.run(args, cwd=ROOT, text=True, input=input,
-                            capture_output=True, timeout=55)
-    assert result.returncode == 0, result.stdout + result.stderr
-    return result.stdout
+# New step: share bounded command execution for wasm ABI checks and the repository gate.
+@when(parsers.re(r"the (?P<operation>built wasm exports are exercised against Rust f32 results|existing repository gate runs)"))
+def exercise_command(context, operation):
+    if operation == "existing repository gate runs":
+        context["output"] = run(["nice", "-n", "10", "tools/gate.sh"]).stdout
+        context["expected"] = "GATE GREEN"
+    else:
+        samples = run([
+            "nice", "-n", "10", "cargo", "run", "--offline", "-j", "4", "--quiet",
+            "-p", "ricemath-psychro-wasm", "--example", "f32_contract",
+        ]).stdout
+        context["output"] = run([
+            "node", "tools/wasm-replay/f32-contract.js", str(WASM),
+        ], input=samples).stdout
+        context["expected"] = "45 named exports, 86 SI/IP calls match Rust; f64 and errors preserved"
 
 
-# New step: existing steps exercise Rust only, so this checks the built wasm ABI under Node.
-@when("the built wasm exports are exercised against Rust f32 results")
-def exercise_wasm(context):
-    samples = run("nice", "-n", "10", "cargo", "run", "--offline", "-j", "4", "--quiet",
-                  "-p", "ricemath-psychro-wasm", "--example", "f32_contract")
-    context["wasm"] = run("node", "tools/wasm-replay/f32-contract.js", str(WASM), input=samples)
-
-
-# New step: assert the actual wasm export, numeric and error checks completed.
+# New step: both command checks require a successful exit and their final success marker.
 @then("all 45 f32 exports and supported SI and IP calls match Rust")
-def wasm_matches(context):
-    assert "45 named exports, 86 SI/IP calls match Rust; f64 and errors preserved" in context["wasm"]
+@then("it exits successfully and ends with GATE GREEN")
+def command_matches(context):
+    assert context["output"].rstrip().endswith(context["expected"]), context["output"]
 
 
 # New step: no existing step renders status coverage from implementation sources.
@@ -57,20 +64,14 @@ def status_matches(context):
     assert all(row[-1] == "implemented |" for row in rows)
 
 
-# New step: existing Rust steps do not import the installed Python distribution.
+# New step: import the installed package at setup and inspect its actual modules on demand.
 @given("the installed Python package")
-def python_package(context):
-    context["package"] = importlib.import_module("ricemath.thermo.psychro")
-
-
-# New step: inspect the real modules rather than treating generated stubs as installed code.
 @when("its public function inventory is inspected")
 def inspect_python(context):
+    package = importlib.import_module("ricemath.thermo.psychro")
+    context["package"] = package
     context["python_modules"] = [
-        importlib.import_module("ricemath.thermo._core"),
-        context["package"],
-        context["package"].si,
-        context["package"].ip,
+        importlib.import_module("ricemath.thermo._core"), package, package.si, package.ip,
     ]
 
 
@@ -81,22 +82,10 @@ def python_matches(context):
     for spec in (ROOT / "spec/psychro").glob("*.yaml"):
         text = spec.read_text(encoding="utf-8")
         for unit in ("si", "ip"):
-            if re.search(rf"^  {unit}:$", text, re.M):
+            if re.search(rf"^  {unit}:$", text, re.MULTILINE):
                 assert callable(getattr(getattr(package, unit), spec.stem))
     for module in context["python_modules"]:
         assert not any(n.endswith("_f32") or n in ("si32", "ip32", "MoistAir32") for n in dir(module))
-
-
-# New step: no existing step invokes and captures the repository gate without a logfile.
-@when("the existing repository gate runs")
-def run_gate(context):
-    context["gate"] = run("nice", "-n", "10", "tools/gate.sh")
-
-
-# New step: require the gate's final success marker after a successful process exit.
-@then("it exits successfully and ends with GATE GREEN")
-def gate_matches(context):
-    assert context["gate"].rstrip().endswith("GATE GREEN")
 
 
 def test_status_requires_every_f32_variant(monkeypatch):
