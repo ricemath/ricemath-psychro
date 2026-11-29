@@ -17,8 +17,12 @@ const wasmPath =
   process.argv[2] ||
   path.join(ROOT, "target", "wasm32-unknown-unknown", "release", "ricemath_psychro_wasm.wasm");
 const config = JSON.parse(fs.readFileSync(path.join(ROOT, "wasm", "replay-config.json"), "utf8"));
-const EXPECTED_ROWS = 10354; // the fixture set, as in tests/fixtures_replay.rs
-const EXPECTED_FILES = 103;
+// The counts that the generator wrote (not typed by hand: finding J8 of docs/psy-8-review.md).
+const TOTALS = JSON.parse(
+  fs.readFileSync(path.join(ROOT, "tests", "fixtures", "measurements.json"), "utf8")
+).totals;
+const EXPECTED_ROWS = TOTALS.rows;
+const EXPECTED_FILES = TOTALS.files;
 
 // --- the error measures of tests/common/mod.rs ---
 function scaleOf(q) {

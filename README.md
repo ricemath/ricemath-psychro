@@ -12,7 +12,7 @@ are in `docs/release-checklist-0.1.md` (repository only). This is an alpha relea
 
 What the repository measures (the gate, `tools/gate.sh`, and `validation-report.json`):
 
-- 10,354 fixture rows over the 45 functions were replayed, and all passed at the tolerances
+- 10,404 fixture rows over the 45 functions were replayed, and all passed at the tolerances
   written in the specs. The rows come from a 50-digit calculation of the same formulas (route O),
   from PsychroLib (X), from the table values in the PsychroLib tests (T), from CoolProp (M, five
   functions, SI), and from inverse, limit and SI-against-IP checks.

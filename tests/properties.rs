@@ -175,6 +175,7 @@ macro_rules! variant_properties {
             #[test]
             fn station_and_sea_level_pressure_are_inverse() {
                 let mut rng = Lcg(17);
+                let mut done = 0;
                 for _ in 0..3000 {
                     let alt = rng.range(-ALT / 10.0, ALT);
                     let t = rng.range(T_MIN / 2.0, T_MAX / 3.0);
@@ -187,7 +188,11 @@ macro_rules! variant_properties {
                         (back - p).abs() <= 1e-13 * p,
                         "alt {alt} t {t}: {back} vs {p}"
                     );
+                    done += 1;
                 }
+                // Finding J6 of docs/psy-8-review.md: without a count, the test passed when
+                // every state was skipped.
+                assert!(done > 2000, "{done}");
             }
 
             /// Wet bulb from the humidity ratio and back. The wet-bulb equation has a jump where it

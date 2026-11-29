@@ -249,7 +249,28 @@ pub fn replay(spec: &Spec, rows: &[Value]) -> Report {
                     let expected = outputs_of(&row["expected"]);
                     // A row with a recorded finding uses the measured bound (see findings.rs).
                     let tol = match super::findings::bound_for(&id) {
-                        Some(f) => f.bound,
+                        Some(f) => {
+                            // Finding J4 (docs/psy-8-review.md): ids count the rows of a file, so an
+                            // exception can end up on another row when rows are added before it. An
+                            // exception that its row does not need fails the row.
+                            let mut spec_worst = 0.0;
+                            if check_values(
+                                spec,
+                                variant,
+                                &outputs_of(&row["expected"]),
+                                got,
+                                tolerance_of(spec, route),
+                                &mut spec_worst,
+                            )
+                            .is_ok()
+                            {
+                                return Err(format!(
+                                    "the measured bound of finding {} is not needed: the row meets the tolerance of the spec",
+                                    f.finding
+                                ));
+                            }
+                            f.bound
+                        }
                         None => tolerance_of(spec, route),
                     };
                     let mut worst = 0.0;
