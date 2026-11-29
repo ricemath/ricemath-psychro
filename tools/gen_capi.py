@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Generate the native C wrappers and header; --check reports stale output files."""
 import json
-from pathlib import Path
 import sys
 import tomllib
+from pathlib import Path
 
 # -I omits the script directory; import only the repository's existing readers.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
