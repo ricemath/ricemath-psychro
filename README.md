@@ -127,3 +127,21 @@ the commit in `PROVENANCE.md`; see `tools/oracle/README.md`. The gate does not r
 ## Docs pages and calculators (row PSY-4)
 
 `tools/build-site.sh` builds the static site in `site/` (open `site/index.html` from a local folder; no server, no network). `cargo run --offline -p docsgen -- check` fails when the committed pages are stale or a link is broken. The numbers in the "How we know it is right" box come from `validation-report.json`, written by `cargo run --offline --release --example validation_report -- validation-report.json wasm/replay-config.json`. `node tools/wasm-replay/replay.js` replays all fixtures through the wasm module. Findings: `docs/psy-4-findings.md`.
+
+## Platforms and when the full test matrix runs
+
+The tests and the fixture replay run on nine targets (`docs/platforms.md` has the table): seven
+Linux targets with `cross test --release` (aarch64, armv7, i686, riscv64gc, powerpc64le, s390x
+big endian, and x86_64 musl) and native jobs for macOS arm64 and Windows x64. The workflow is
+`.github/workflows/cross.yml`.
+
+- The full matrix of nine targets runs on a pushed tag of a major release (`vX.0.0`; before 1.0,
+  `v0.Y.0`, because cargo treats a 0.Y change as breaking) and on a manual start
+  (`workflow_dispatch`).
+- A pull request or a push to a branch runs the short matrix only: Linux x86_64. Linux aarch64
+  native is not in it, because the free arm runner of GitHub is for public repositories and this
+  repository is private; no free runner is proven.
+- `tools/gate.sh` stays on the host target and only checks that `cross.yml` and
+  `docs/platforms.md` name the same targets (`tools/check_platforms.py`).
+- The ulp numbers of the table come from the JSON artifacts of a run of the full matrix, made by
+  `examples/accuracy.rs`; until then the table says `not measured yet`.

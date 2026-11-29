@@ -166,4 +166,7 @@ mkdir -p target/gate
 cargo package --offline --allow-dirty --list > target/gate/package-list.txt 2>/dev/null
 python3 -I tools/check_release_files.py target/gate/package-list.txt
 
+step "platform table: .github/workflows/cross.yml and docs/platforms.md name the same targets"
+python3 -I tools/check_platforms.py
+
 printf '\nGATE GREEN\n'
