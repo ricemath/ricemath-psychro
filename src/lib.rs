@@ -45,6 +45,7 @@
 //! is far inside the tolerance of 1e-9 K that the specifications state. The iteration is
 //! capped, so the functions always end.
 
+#![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
