@@ -21,7 +21,11 @@ fn check_sources(directory: &Path) {
             && path != Path::new(common::ROOT).join("src/math.rs")
         {
             let source = fs::read_to_string(&path).expect("Rust source");
-            assert!(!forbidden_math(&source), "math bypass in {}", path.display());
+            assert!(
+                !forbidden_math(&source),
+                "math bypass in {}",
+                path.display()
+            );
         }
     }
 }
@@ -63,7 +67,13 @@ fn fixture_output_bits_match_committed_hash() {
                 ("f64", common::call(variant, &function, &args)),
                 ("f32", common::replay32::call32(variant, &function, &args)),
             ] {
-                for field in [kind.as_str(), function.as_str(), variant, row["id"].as_str().expect("id"), precision] {
+                for field in [
+                    kind.as_str(),
+                    function.as_str(),
+                    variant,
+                    row["id"].as_str().expect("id"),
+                    precision,
+                ] {
                     digest.field(field.as_bytes());
                 }
                 match result.expect("fixture function") {
@@ -84,6 +94,12 @@ fn fixture_output_bits_match_committed_hash() {
             }
         }
     }
-    println!("fixture output checksum: {:016x} ({rows} rows, f64 and f32)", digest.0);
-    assert_eq!(digest.0, 0, "fixture output bits changed; investigate before updating the baseline");
+    println!(
+        "fixture output checksum: {:016x} ({rows} rows, f64 and f32)",
+        digest.0
+    );
+    assert_eq!(
+        digest.0, 0x57de0053dc660d14,
+        "fixture output bits changed; investigate before updating the baseline"
+    );
 }
