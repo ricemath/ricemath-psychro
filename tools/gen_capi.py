@@ -33,6 +33,7 @@ def build():
         "const char *rm_psychro_error_kind_name(int32_t code);",
         "const char *rm_psychro_version(void);", "",
     ]
+    replay, table = [], []
     for v, sigs in signatures.items():
         assert set(sigs) == {n for n, s in specs.items() if v in s["variants"]}
     for name, spec in specs.items():
@@ -76,9 +77,22 @@ def build():
                 cargs = [f"{ctyp} {p}" for p in params]
                 cargs += [f'{ctyp} *out_{o["name"]}' for o in outputs]
                 header += [f'int32_t {symbol}({", ".join(cargs)});', ""]
+                call = [f"in[{k}]" for k in range(len(params))] + [f"&out[{k}]" for k in range(len(outputs))]
+                replay += [f"static int32_t {symbol}_r(const {ctyp} *in, {ctyp} *out)",
+                           f'{{ return {symbol}({", ".join(call)}); }}']
+                ptrs = f"{symbol}_r, 0" if typ == "f64" else f"0, {symbol}_r"
+                table.append(f'    {{"{name}", "{variant}", "{typ}", {len(params)}, {len(outputs)}, {ptrs}}},')
     header += ["#ifdef __cplusplus", "}", "#endif", "", "#endif", ""]
+    replay = [f"/* {NOTE} */", "/* The table of capi/tests/replay.c: name, unit system, precision, counts of",
+              " * inputs and outputs, and a wrapper that takes the inputs and outputs as arrays. */",
+              "#ifndef RICEMATH_PSYCHRO_REPLAY_TABLE_H", "#define RICEMATH_PSYCHRO_REPLAY_TABLE_H", "",
+              '#include "ricemath_psychro.h"', ""] + replay + [
+              "", "struct rm_replay_entry {", "    const char *name, *unit, *precision;", "    int n_in, n_out;",
+              "    int32_t (*f64)(const double *in, double *out);", "    int32_t (*f32)(const float *in, float *out);",
+              "};", "", "static const struct rm_replay_entry rm_replay_table[] = {"] + table + ["};", "", "#endif", ""]
     return {"capi/generated/api.rs": "\n".join(rust),
-            "capi/generated/ricemath_psychro.h": "\n".join(header)}
+            "capi/generated/ricemath_psychro.h": "\n".join(header),
+            "capi/generated/replay_table.h": "\n".join(replay)}
 
 
 def main():
