@@ -51,6 +51,7 @@
 mod error;
 pub mod ip;
 pub mod ip32;
+mod math;
 pub mod si;
 pub mod si32;
 mod single_precision;
