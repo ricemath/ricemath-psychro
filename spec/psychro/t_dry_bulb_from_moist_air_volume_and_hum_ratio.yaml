@@ -125,12 +125,27 @@ accuracy:
       abs: 2.0e-09
   model:
     statement: not stated
+  f32:
+    basis: 'Tolerance of the single-precision API (modules si32 and ip32) on the fixture rows. The f32
+      functions widen their inputs, compute in f64 and round each result once to binary32, so a result
+      can never be closer than half a binary32 unit in the last place; for each reference value: the greater
+      of the f64 tolerance and f32_ulps units in the last place of the reference value rounded to binary32
+      (the spacing above its magnitude), in the unit of the f64 tolerance (K for a solver output, degF
+      times 5/9 in IP; otherwise relative to |value| plus the floor of the quantity).'
+    ulps: 2
 validation:
 - kind: O
   oracle: mpmath at 50 digits, tools/oracle/psychro_model.py (written from the cited equations; not PsychroLib
     code)
   tolerance: 1.0e-12
   shares_code: false
+  f32_tolerance:
+    f64_tolerance: 1.0e-12
+    f32_ulps: 2
+    rule: 'for each reference value: the greater of the f64 tolerance and f32_ulps units in the last place
+      of the reference value rounded to binary32 (the spacing above its magnitude), in the unit of the
+      f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
+      floor of the quantity)'
 - kind: X
   partner: PsychroLib 2.5.0 (Python), called through tools/oracle/gen_fixtures.py
   tolerance: 1.0e-12
@@ -141,11 +156,25 @@ validation:
   measured_unit:
     ip/t_dry_bulb: relative to |value| plus a floor
     si/t_dry_bulb: relative to |value| plus a floor
+  f32_tolerance:
+    f64_tolerance: 1.0e-12
+    f32_ulps: 2
+    rule: 'for each reference value: the greater of the f64 tolerance and f32_ulps units in the last place
+      of the reference value rounded to binary32 (the spacing above its magnitude), in the unit of the
+      f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
+      floor of the quantity)'
 - kind: I
   partners:
   - moist_air_volume
   tolerance: 1.0e-10
   shares_code: true
+  f32_tolerance:
+    f64_tolerance: 1.0e-10
+    f32_ulps: 2
+    rule: 'for each reference value: the greater of the f64 tolerance and f32_ulps units in the last place
+      of the reference value rounded to binary32 (the spacing above its magnitude), in the unit of the
+      f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
+      floor of the quantity)'
 - kind: U
   tolerance: 0.006
   shares_code: true
@@ -160,6 +189,13 @@ validation:
     ratio found from a wet bulb far below the dry bulb), where the two constant sets differ most; the
     median and the 95th percentile show the usual size. Units: K for temperatures, relative (with a floor,
     see functions.py) for the rest.'
+  f32_tolerance:
+    f64_tolerance: 0.006
+    f32_ulps: 2
+    rule: 'for each reference value: the greater of the f64 tolerance and f32_ulps units in the last place
+      of the reference value rounded to binary32 (the spacing above its magnitude), in the unit of the
+      f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
+      floor of the quantity)'
 edge_cases:
 - S01
 - S02
@@ -187,6 +223,8 @@ examples:
   outputs:
     t_dry_bulb: -105.92977355032086
   fixture_row: thermo.psychro.t_dry_bulb_from_moist_air_volume_and_hum_ratio/si/O/0001
+  f32_tolerance:
+    t_dry_bulb: 1.4269916185055097e-07
 - variant: ip
   inputs:
     hum_ratio: 1.0e-05
@@ -195,6 +233,8 @@ examples:
   outputs:
     t_dry_bulb: -154.40030661621384
   fixture_row: thermo.psychro.t_dry_bulb_from_moist_air_volume_and_hum_ratio/ip/O/0001
+  f32_tolerance:
+    t_dry_bulb: 1.9638042414142779e-07
 upstream:
   name: GetTDryBulbFromMoistAirVolumeAndHumRatio
   file: src/python/psychrolib/__init__.py
