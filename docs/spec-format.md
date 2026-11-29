@@ -47,3 +47,21 @@ The checker only reads YAML and JSON lines; it never runs code under test.
 Error kinds: `out_of_range`, `inconsistent_inputs`, `no_convergence`, `non_finite`.
 Oracle files also hold the rows of routes I, L and U. No number is typed by hand: all come from
 `tools/oracle/gen_fixtures.py`.
+
+## Single-precision API (S13)
+
+The `si32` and `ip32` modules expose the function inventory of `si` and `ip`, respectively,
+with f32 numeric inputs and outputs and the existing `Error` type. Bundles return `MoistAir32`,
+whose fields and units match `MoistAir`.
+
+Unless a function's spec explicitly states a precision exception, widen each f32 input exactly
+to f64, perform the complete computation (including composition and solvers) through the f64 API,
+and round each successful numeric result to f32 once at the end. For bundles, round every field
+only after the complete f64 bundle succeeds. Domain checks operate on the widened inputs and
+errors pass through unchanged. There are currently no spec precision exceptions.
+
+Final rounding uses Rust's f64-to-f32 cast: nearest representable f32 with ties to even;
+overflow can produce infinity and underflow can produce subnormals or signed zero. A successful
+finite f64 result that overflows f32 remains a successful result. The existing numerical accuracy
+bounds describe the f64 computation before this additional rounding; they are not f32 error bounds.
+The original generated S13 exclusions describe f64 fixture coverage, not availability of this API.
