@@ -13,6 +13,7 @@ are written here and are reviewed by the owner (see docs/spec-format.md).
 import argparse
 import json
 import math
+import struct
 import sys
 from pathlib import Path
 
@@ -54,6 +55,57 @@ def sig_up(x, digits=1):
     e = math.floor(math.log10(x))
     f = 10 ** (e - digits + 1)
     return math.ceil(x / f) * f
+
+
+# ---- f32 tolerance (row PSYCHRO-F32-API-FOR-THE-45-FUNCTIONS-2) -----------------------------------
+F32_ULPS = 2
+F32_RULE = ("for each reference value: the greater of the f64 tolerance and f32_ulps units in the last place "
+            "of the reference value rounded to binary32 (the spacing above its magnitude), in the unit of the "
+            "f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus "
+            "the floor of the quantity)")
+F32_BASIS = ("Tolerance of the single-precision API (modules si32 and ip32) on the fixture rows. The f32 functions "
+             "widen their inputs, compute in f64 and round each result once to binary32, so a result can never be "
+             "closer than half a binary32 unit in the last place; " + F32_RULE + ".")
+
+
+def to_f32(x):
+    """`x` rounded to the nearest binary32 value (ties to even), as a Python float."""
+    try:
+        return struct.unpack("<f", struct.pack("<f", x))[0]
+    except OverflowError:
+        return math.copysign(math.inf, x)
+
+
+def f32_ulp(x):
+    """The spacing of binary32 numbers above |x| rounded to binary32 (infinite beyond the f32 range)."""
+    a = abs(to_f32(x))
+    if not math.isfinite(a):
+        return math.inf
+    bits = struct.unpack("<I", struct.pack("<f", a))[0]
+    return struct.unpack("<f", struct.pack("<I", bits + 1))[0] - a
+
+
+def f32_ulp_term(value, quantity, unit, solver_output, ulps=F32_ULPS):
+    """`ulps` binary32 units in the last place of `value`, in the unit of the route tolerance."""
+    d = ulps * f32_ulp(value)
+    if solver_output:
+        return d * 5.0 / 9.0 if unit == "ip" else d
+    den = abs(value) + fx.QTY[quantity][4]
+    return d / den if den > 0 else d
+
+
+def f32_tolerance(f64_tol, value, quantity, unit, solver_output, ulps=F32_ULPS):
+    """The f32 tolerance of one reference value: the greater of `f64_tol` and `ulps` f32 ULPs."""
+    return max(float(f64_tol), f32_ulp_term(value, quantity, unit, solver_output, ulps))
+
+
+def f32_entry(f64_tol):
+    """The `f32_tolerance` block of a validation route."""
+    return {"f64_tolerance": f64_tol, "f32_ulps": F32_ULPS, "rule": F32_RULE}
+
+
+def solver_output(f, quantity):
+    return bool(f.get("solver")) and quantity in ("t_dew_point", "t_wet_bulb")
 
 
 def load_rows(path):
@@ -457,6 +509,9 @@ def main():
                                  "ratio found from a wet bulb far below the dry bulb), where the two constant sets differ most; "
                                  "the median and the 95th percentile show the usual size. Units: K for temperatures, relative (with a "
                                  "floor, see functions.py) for the rest.")})
+        for entry in val:
+            entry["f32_tolerance"] = f32_entry(entry["tolerance"])
+        spec["accuracy"]["f32"] = {"basis": F32_BASIS, "ulps": F32_ULPS}
         spec["validation"] = val
         # edge cases
         listed = sorted(edges | LATER)
@@ -483,7 +538,9 @@ def main():
             r = example_row(orows, u)
             if r:
                 ex.append({"variant": u, "inputs": {k: float(v) for k, v in r["inputs"].items()},
-                           "outputs": {k: v for k, v in r["expected_f64"].items()}, "fixture_row": r["id"]})
+                           "outputs": {k: v for k, v in r["expected_f64"].items()}, "fixture_row": r["id"],
+                           "f32_tolerance": {k: f32_tolerance(val[0]["tolerance"], v, k, u, solver_output(f, k))
+                                             for k, v in r["expected_f64"].items()}})
         spec["examples"] = ex
         spec["upstream"] = {"name": f["upstream"], "file": fx.UPSTREAM_FILE, "commit": fx.UPSTREAM_COMMIT}
         spec["tags"] = f["tags"]

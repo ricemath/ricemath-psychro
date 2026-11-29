@@ -323,6 +323,9 @@ pub fn call(variant: &str, name: &str, args: &Args) -> Option<Called> {
     })
 }
 
+// Declared after `dispatch!` so that the f32 replay calls the same function list.
+pub mod replay32;
+
 // ---- reading files -----------------------------------------------------------------------------
 
 pub fn spec_dir() -> PathBuf {
@@ -406,6 +409,9 @@ pub struct Spec {
     pub solver_tolerance: f64,
     /// Tolerance of each route that has a number (O, X, M, I, L, U, C).
     pub tol: BTreeMap<String, f64>,
+    /// `f32_tolerance.f32_ulps` of each route: the f32 tolerance of a reference value is the
+    /// greater of the route tolerance and this many binary32 ULPs of the value.
+    pub f32_ulps: BTreeMap<String, f64>,
     /// Numerical accuracy bounds per variant: (rel, abs).
     pub numerical: BTreeMap<String, (f64, f64)>,
     pub edge_cases: Vec<String>,
@@ -427,9 +433,14 @@ pub fn load_spec(name: &str) -> Spec {
     let raw: Value =
         serde_yaml_ng::from_str(&text).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
     let mut tol = BTreeMap::new();
+    let mut f32_ulps = BTreeMap::new();
     for r in raw["validation"].as_array().expect("validation list") {
         if let (Some(kind), Some(t)) = (r["kind"].as_str(), number(&r["tolerance"])) {
             tol.insert(kind.to_string(), t);
+        }
+        if let (Some(kind), Some(u)) = (r["kind"].as_str(), number(&r["f32_tolerance"]["f32_ulps"]))
+        {
+            f32_ulps.insert(kind.to_string(), u);
         }
     }
     let mut numerical = BTreeMap::new();
@@ -445,6 +456,7 @@ pub fn load_spec(name: &str) -> Spec {
         solver: solver_tolerance.is_some(),
         solver_tolerance: solver_tolerance.unwrap_or(0.0),
         tol,
+        f32_ulps,
         numerical,
         edge_cases: raw["edge_cases"]
             .as_array()

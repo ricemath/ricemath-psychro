@@ -66,7 +66,7 @@ fn strings(v: &Value) -> Vec<String> {
 }
 
 /// Compares a result with the error of a fixture row.
-fn check_error(row: &Value, got: &Called) -> Result<(), String> {
+pub fn check_error(row: &Value, got: &Called) -> Result<(), String> {
     let kind = row["error"]["kind"].as_str().unwrap_or("?");
     let input = row["error"]["input"].as_str().unwrap_or("?");
     match got {
