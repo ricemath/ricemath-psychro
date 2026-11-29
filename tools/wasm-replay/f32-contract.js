@@ -27,6 +27,7 @@ async function main() {
     assert.deepEqual(read(), out);
     const inputs = Object.fromEntries(f.inputs.map((n, i) => [n, args[i]]));
     assert.equal(f64.call(name, unit, inputs).ok, true, "f64 " + name);
+    assert.deepEqual(read(), out, "f64 calls preserve the f32 output buffer");
     seen.add(name + ":" + unit);
   }
   for (const name of names) {
