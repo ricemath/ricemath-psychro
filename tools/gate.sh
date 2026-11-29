@@ -5,7 +5,7 @@ set -euo pipefail
 export PATH="$HOME/.cargo/bin:$PATH"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
-J="-j 4"
+J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
 
@@ -28,7 +28,15 @@ step "cargo doc, warnings are errors"
 RUSTDOCFLAGS="-D warnings" cargo doc --offline $J --workspace --no-deps
 
 step "core crate has no pyo3 in its dependency tree (binding stays in python/)"
-if cargo tree --offline -p ricemath-psychro | grep -qi pyo3; then
+# The tree is read into a variable first (finding J7 of docs/psy-8-review.md): in a pipe with
+# `grep -q`, grep ends at the first match, cargo can die of SIGPIPE, and a failing `cargo tree`
+# gave no match either, so the check could pass without having looked.
+tree=$(cargo tree --offline -p ricemath-psychro)
+case "$tree" in
+    ricemath-psychro*) ;;
+    *) echo "cargo tree gave no tree for ricemath-psychro" >&2; exit 1 ;;
+esac
+if printf '%s\n' "$tree" | grep -qi pyo3; then
     echo "pyo3 found in the dependency tree of ricemath-psychro" >&2
     exit 1
 fi
@@ -63,6 +71,9 @@ else
   cargo build --offline $J --release --target wasm32-unknown-unknown -p ricemath-psychro-wasm
   node tools/wasm-replay/replay.js target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm
 fi
+
+step "sources of the Python binding and the wasm table follow the specs (static text check)"
+cargo test --offline $J -p speccheck --test sources
 
 step "release: versions agree, CITATION.cff, .zenodo.json, workflows and cost record are consistent, crate package list is small"
 python3 -I tools/py_release_mode.py --check
