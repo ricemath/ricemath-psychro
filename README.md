@@ -58,7 +58,6 @@ controllers with only single-precision hardware perform those operations in soft
 use ricemath_psychro::si32;
 
 let air = si32::calc_from_rel_hum(25.0, 0.5, 101_325.0)?;
-# Ok::<(), ricemath_psychro::Error>(())
 ```
 
 `Error` and `ErrorKind` always implement `core::fmt::Display`. The default `std`
