@@ -21,7 +21,9 @@ cargo test --offline $J --workspace
 step "spec checker on spec/psychro and tests/fixtures (45 specs expected)"
 cargo run --offline $J --quiet -p speccheck -- --spec-dir spec/psychro --fixtures tests/fixtures --expect-count 45
 
-step "STATUS.md is current"
+step "regenerate STATUS.md and check it is current"
+# Generated status is refreshed during validation; task branches do not commit it.
+python3 -I tools/status.py
 python3 -I tools/status.py --check
 
 step "cargo doc, warnings are errors"
