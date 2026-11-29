@@ -42,5 +42,11 @@ Nothing of 0.1.0 is published yet. The owner does the first publish of each name
   (F1 to F9) and `docs/psy-4-findings.md` (G1 to G7).
 - The Windows and macOS wheels, the wheel for aarch64 Linux, Python 3.9 to 3.11, and a build on
   ARM have not been run anywhere. Free-threaded wheels, f32 and array functions are not offered.
+- Wet bulb from humidity ratio in hot humid states (finding H9): for a state whose wet bulb would
+  lie above the boiling point of the pressure (for example dry bulb 200 degC, humidity ratio 0.2,
+  101325 Pa), `t_wet_bulb_from_hum_ratio` and the functions that use its solver give the same
+  result as PsychroLib 2.5.0 (199.99974 degC in that example). The result is not physical there: a
+  wet bulb cannot be above the boiling point of the pressure. There is no cap on purpose; the
+  match with PsychroLib is the rule for 0.1.
 - This is an alpha release. It is not certified, approved or endorsed by ASHRAE, and it is not a
   substitute for a check of the result by a qualified person.
