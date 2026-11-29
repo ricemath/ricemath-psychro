@@ -6,13 +6,13 @@
 //! 2. `psy_input_name(i, k)` and `psy_output_name(i, k)` name the inputs (in call order) and outputs.
 //! 3. Write the inputs as f64 to the buffer at `psy_args_ptr()`, call `psy_call(i, variant)`
 //!    (variant 0 is SI, 1 is IP), read the outputs as f64 from `psy_out_ptr()`.
+//! 4. A return value of 0 is success. Otherwise it is an error code (see [`Code`]), and
+//!    `psy_error_kind()` and `psy_error_input()` give the kind and the input name as text.
+//!
 //! Single precision: write `Float32Array` values at `psy_args_ptr_f32()`, call the named
 //! `<function>_f32(variant)` export or `psy_call_f32(i, variant)`, and read `Float32Array`
 //! values at `psy_out_ptr_f32()`. Indices, input/output order and supported variants are
 //! identical to f64; all 45 named exports delegate to the Rust `si32`/`ip32` API.
-//!
-//! 4. A return value of 0 is success. Otherwise it is an error code (see [`Code`]), and
-//!    `psy_error_kind()` and `psy_error_input()` give the kind and the input name as text.
 //!
 //! The module keeps its buffers in static memory and has no state besides them: call it from one
 //! thread, one call at a time (a WebAssembly instance is single threaded).
