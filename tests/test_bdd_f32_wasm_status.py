@@ -3,13 +3,13 @@ import ctypes
 import importlib
 import importlib.util
 import re
+import runpy
 import shutil
+import subprocess
 import tomllib
+from functools import partial
 
 import pytest
-import runpy
-import subprocess
-from functools import partial
 
 # Register steps explicitly: BDD consumes them dynamically rather than by direct calls.
 bdd = importlib.import_module("pytest_bdd")
@@ -18,6 +18,7 @@ context = shared.context
 ROOT = shared.ROOT
 run = partial(subprocess.run, cwd=ROOT, text=True, capture_output=True, timeout=55, check=True)
 bdd.given("the implemented f32 API")(shared.api_exists)
+bdd.given("the existing f64 SI and IP APIs")(shared.api_exists)
 bdd.scenarios("features/f32_wasm_status.feature")
 
 
