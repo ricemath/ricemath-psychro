@@ -64,3 +64,7 @@ Measured FNV-1a output checksum: 57de0053dc660d14, all 10,404 fixture rows at bo
 Focused Rust checks passed: source guard, committed hash, and every f64/f32 fixture replay at existing tolerances (all under a minute). BDD collection is blocked because pytest-bdd is not installed. The full gate is running.
 
 The full Rust workspace checks, clippy, docs, and spec checker passed. The gate detected changed validation-report measurements; refreshed the report and its derived site pages without changing fixture files or tolerances. Release-mode checksum verification is running.
+
+Release-mode source guard and checksum passed (0.08 s). Refreshed docs/accuracy-measured.md from the existing measurement example; updated the Python lockfile offline with only the new libm dependency. The final gate is progressing through Python binding clippy.
+
+Finished: tools/gate.sh is GREEN, including workspace tests, clippy, documentation, Python binding clippy, all 10,404 wasm fixture rows, f32 wasm/native contract, and release checks. Debug and release determinism checks pass. STATUS.md, specs, fixtures, and oracle generators are unchanged. Remaining environment-only checks: cargo deny --offline check licenses bans sources (cargo-deny missing) and python3 -m pytest -q tests/test_bdd_portable_math.py (pytest-bdd missing). No git writes, push, or publication performed; the launcher must include the per-function ULP table above in its commit message.

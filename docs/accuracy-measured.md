@@ -36,11 +36,11 @@ Each line is one output of one function in one unit system, over every oracle ro
 | calc_from_t_dew_point | si | vap_pres | 47 | 5.69e-15 | 3.73e-11 | 1e-9 | 1e-12 | yes |
 | calc_from_t_wet_bulb | ip | degree_of_saturation | 50 | 1.27e-12 | 2.00e-15 | 1e-9 | 1e-12 | yes |
 | calc_from_t_wet_bulb | ip | hum_ratio | 50 | 1.28e-12 | 1.17e-15 | 1e-9 | 1e-12 | yes |
-| calc_from_t_wet_bulb | ip | moist_air_enthalpy | 50 | 3.98e-15 | 1.31e-12 | 1e-9 | 1e-12 | yes |
+| calc_from_t_wet_bulb | ip | moist_air_enthalpy | 50 | 4.16e-15 | 1.31e-12 | 1e-9 | 1e-12 | yes |
 | calc_from_t_wet_bulb | ip | moist_air_volume | 50 | 1.29e-15 | 2.50e-12 | 1e-9 | 1e-12 | yes |
 | calc_from_t_wet_bulb | ip | rel_hum | 50 | 1.28e-12 | 1.67e-15 | 1e-9 | 1e-12 | yes |
 | calc_from_t_wet_bulb | ip | t_dew_point | 50 | 5.69e-13 | 2.07e-11 | 1e-9 | 1e-12 | yes |
-| calc_from_t_wet_bulb | ip | vap_pres | 50 | 1.28e-12 | 5.55e-15 | 1e-9 | 1e-12 | yes |
+| calc_from_t_wet_bulb | ip | vap_pres | 50 | 1.28e-12 | 6.11e-15 | 1e-9 | 1e-12 | yes |
 | calc_from_t_wet_bulb | si | degree_of_saturation | 50 | 2.37e-12 | 4.33e-15 | 1e-9 | 1e-12 | yes |
 | calc_from_t_wet_bulb | si | hum_ratio | 50 | 2.37e-12 | 1.89e-15 | 1e-9 | 1e-12 | yes |
 | calc_from_t_wet_bulb | si | moist_air_enthalpy | 50 | 7.31e-14 | 4.66e-9 | 1e-9 | 1e-12 | yes |
@@ -64,7 +64,7 @@ Each line is one output of one function in one unit system, over every oracle ro
 | hum_ratio_from_specific_hum | si | hum_ratio | 7 | 0.00e0 | 0.00e0 | 1e-12 | 1e-12 | yes |
 | hum_ratio_from_t_dew_point | ip | hum_ratio | 35 | 5.51e-15 | 4.02e-16 | 1e-11 | 1e-12 | yes |
 | hum_ratio_from_t_dew_point | si | hum_ratio | 35 | 5.78e-15 | 5.00e-16 | 1e-11 | 1e-12 | yes |
-| hum_ratio_from_t_wet_bulb | ip | hum_ratio | 66 | 1.28e-12 | 5.27e-16 | 1e-12 | 1e-12 | yes |
+| hum_ratio_from_t_wet_bulb | ip | hum_ratio | 66 | 1.28e-12 | 5.55e-16 | 1e-12 | 1e-12 | yes |
 | hum_ratio_from_t_wet_bulb | si | hum_ratio | 66 | 2.37e-12 | 4.16e-16 | 1e-12 | 1e-12 | yes |
 | hum_ratio_from_vap_pres | ip | hum_ratio | 29 | 2.37e-16 | 1.39e-17 | 1e-12 | 1e-12 | yes |
 | hum_ratio_from_vap_pres | si | hum_ratio | 29 | 2.20e-16 | 6.94e-18 | 1e-12 | 1e-12 | yes |
@@ -74,7 +74,7 @@ Each line is one output of one function in one unit system, over every oracle ro
 | moist_air_enthalpy | si | moist_air_enthalpy | 46 | 2.21e-16 | 2.91e-11 | 1e-12 | 1e-6 | yes |
 | moist_air_volume | ip | moist_air_volume | 53 | 3.26e-16 | 4.55e-13 | 1e-12 | 1e-11 | yes |
 | moist_air_volume | si | moist_air_volume | 53 | 4.22e-16 | 1.42e-14 | 1e-12 | 1e-12 | yes |
-| rel_hum_from_hum_ratio | ip | rel_hum | 56 | 5.59e-15 | 6.98e-10 | 1e-11 | 1e-12 | yes |
+| rel_hum_from_hum_ratio | ip | rel_hum | 56 | 7.15e-15 | 6.98e-10 | 1e-11 | 1e-12 | yes |
 | rel_hum_from_hum_ratio | si | rel_hum | 56 | 7.55e-15 | 8.61e-9 | 1e-11 | 1e-12 | yes |
 | rel_hum_from_t_dew_point | ip | rel_hum | 47 | 9.06e-15 | 2.33e-15 | 1e-12 | 1e-12 | yes |
 | rel_hum_from_t_dew_point | si | rel_hum | 47 | 9.31e-15 | 5.11e-15 | 1e-12 | 1e-12 | yes |
@@ -86,7 +86,7 @@ Each line is one output of one function in one unit system, over every oracle ro
 | sat_air_enthalpy | si | sat_air_enthalpy | 35 | 1.96e-14 | 8.79e-7 | 1e-11 | 1e-6 | yes |
 | sat_hum_ratio | ip | sat_hum_ratio | 35 | 9.56e-14 | 1.62e-12 | 1e-12 | 1e-12 | yes |
 | sat_hum_ratio | si | sat_hum_ratio | 35 | 1.96e-14 | 3.30e-13 | 1e-12 | 1e-12 | yes |
-| sat_vap_pres | ip | sat_vap_pres | 14 | 7.93e-15 | 7.82e-14 | 1e-12 | 1e-10 | yes |
+| sat_vap_pres | ip | sat_vap_pres | 14 | 7.93e-15 | 1.62e-12 | 1e-12 | 1e-10 | yes |
 | sat_vap_pres | si | sat_vap_pres | 14 | 7.72e-15 | 4.19e-9 | 1e-12 | 1e-6 | yes |
 | sea_level_pressure | ip | sea_level_pressure | 48 | 2.59e-16 | 7.11e-15 | 1e-12 | 1e-10 | yes |
 | sea_level_pressure | si | sea_level_pressure | 48 | 2.30e-16 | 5.82e-11 | 1e-12 | 1e-6 | yes |
@@ -99,14 +99,14 @@ Each line is one output of one function in one unit system, over every oracle ro
 | station_pressure | ip | station_pressure | 48 | 2.84e-16 | 1.78e-15 | 1e-12 | 1e-10 | yes |
 | station_pressure | si | station_pressure | 48 | 3.41e-16 | 1.46e-11 | 1e-12 | 1e-6 | yes |
 | t_celsius_from_t_kelvin | si | t_celsius | 6 | 1.00e0 | 2.84e-14 | 2e-16 | 1e-9 | yes |
-| t_dew_point_from_hum_ratio | ip | t_dew_point | 65 | 5.31e-15 | 3.06e-13 | 1e-11 | 2e-9 | yes |
-| t_dew_point_from_hum_ratio | si | t_dew_point | 65 | 5.19e-10 | 9.74e-14 | 1e-11 | 1e-9 | yes |
+| t_dew_point_from_hum_ratio | ip | t_dew_point | 67 | 5.31e-15 | 3.06e-13 | 1e-11 | 2e-9 | yes |
+| t_dew_point_from_hum_ratio | si | t_dew_point | 67 | 5.19e-10 | 9.74e-14 | 1e-11 | 1e-9 | yes |
 | t_dew_point_from_rel_hum | ip | t_dew_point | 57 | 1.72e-14 | 5.12e-13 | 1e-11 | 2e-9 | yes |
 | t_dew_point_from_rel_hum | si | t_dew_point | 57 | 5.11e-10 | 1.35e-13 | 1e-11 | 1e-9 | yes |
-| t_dew_point_from_t_wet_bulb | ip | t_dew_point | 74 | 1.27e-12 | 1.58e-10 | 1e-11 | 2e-9 | yes |
-| t_dew_point_from_t_wet_bulb | si | t_dew_point | 74 | 4.93e-10 | 1.04e-9 | 1e-11 | 1e-9 | yes |
-| t_dew_point_from_vap_pres | ip | t_dew_point | 70 | 3.62e-15 | 3.55e-13 | 1e-9 | 2e-9 | yes |
-| t_dew_point_from_vap_pres | si | t_dew_point | 70 | 5.14e-10 | 9.62e-14 | 1e-9 | 1e-9 | yes |
+| t_dew_point_from_t_wet_bulb | ip | t_dew_point | 75 | 1.27e-12 | 1.58e-10 | 1e-11 | 2e-9 | yes |
+| t_dew_point_from_t_wet_bulb | si | t_dew_point | 75 | 4.93e-10 | 1.04e-9 | 1e-11 | 1e-9 | yes |
+| t_dew_point_from_vap_pres | ip | t_dew_point | 72 | 3.62e-15 | 3.55e-13 | 1e-9 | 2e-9 | yes |
+| t_dew_point_from_vap_pres | si | t_dew_point | 72 | 5.14e-10 | 9.62e-14 | 1e-9 | 1e-9 | yes |
 | t_dry_bulb_from_enthalpy_and_hum_ratio | ip | t_dry_bulb | 31 | 1.27e-15 | 2.84e-14 | 1e-12 | 2e-9 | yes |
 | t_dry_bulb_from_enthalpy_and_hum_ratio | si | t_dry_bulb | 31 | 1.04e-13 | 1.42e-14 | 1e-12 | 1e-9 | yes |
 | t_dry_bulb_from_moist_air_volume_and_hum_ratio | ip | t_dry_bulb | 25 | 9.44e-16 | 9.09e-13 | 1e-12 | 2e-9 | yes |
@@ -114,19 +114,19 @@ Each line is one output of one function in one unit system, over every oracle ro
 | t_fahrenheit_from_t_rankine | ip | t_fahrenheit | 7 | 1.00e0 | 2.84e-14 | 2e-16 | 2e-9 | yes |
 | t_kelvin_from_t_celsius | si | t_kelvin | 7 | 1.64e-16 | 2.84e-14 | 2e-16 | 1e-9 | yes |
 | t_rankine_from_t_fahrenheit | ip | t_rankine | 8 | 2.15e-16 | 1.14e-13 | 2e-16 | 2e-9 | yes |
-| t_wet_bulb_from_hum_ratio | ip | t_wet_bulb | 61 | 3.86e-15 | 3.98e-13 | 1e-9 | 2e-9 | yes |
-| t_wet_bulb_from_hum_ratio | si | t_wet_bulb | 61 | 7.21e-15 | 8.53e-14 | 1e-9 | 1e-9 | yes |
-| t_wet_bulb_from_rel_hum | ip | t_wet_bulb | 56 | 3.09e-15 | 3.98e-13 | 1e-11 | 2e-9 | yes |
-| t_wet_bulb_from_rel_hum | si | t_wet_bulb | 56 | 5.29e-15 | 1.56e-13 | 1e-11 | 1e-9 | yes |
-| t_wet_bulb_from_t_dew_point | ip | t_wet_bulb | 62 | 2.74e-15 | 2.42e-13 | 1e-11 | 2e-9 | yes |
-| t_wet_bulb_from_t_dew_point | si | t_wet_bulb | 62 | 5.58e-15 | 1.14e-13 | 1e-11 | 1e-9 | yes |
+| t_wet_bulb_from_hum_ratio | ip | t_wet_bulb | 68 | 3.86e-15 | 3.98e-13 | 1e-9 | 2e-9 | yes |
+| t_wet_bulb_from_hum_ratio | si | t_wet_bulb | 68 | 7.21e-15 | 8.53e-14 | 1e-9 | 1e-9 | yes |
+| t_wet_bulb_from_rel_hum | ip | t_wet_bulb | 62 | 3.09e-15 | 3.98e-13 | 1e-11 | 2e-9 | yes |
+| t_wet_bulb_from_rel_hum | si | t_wet_bulb | 62 | 5.29e-15 | 1.14e-13 | 1e-11 | 1e-9 | yes |
+| t_wet_bulb_from_t_dew_point | ip | t_wet_bulb | 66 | 2.74e-15 | 2.42e-13 | 1e-11 | 2e-9 | yes |
+| t_wet_bulb_from_t_dew_point | si | t_wet_bulb | 66 | 5.58e-15 | 1.14e-13 | 1e-11 | 1e-9 | yes |
 | vap_pres_from_hum_ratio | ip | vap_pres | 25 | 2.29e-16 | 2.78e-17 | 1e-12 | 1e-10 | yes |
 | vap_pres_from_hum_ratio | si | vap_pres | 25 | 2.13e-16 | 2.27e-13 | 1e-12 | 1e-6 | yes |
-| vap_pres_from_rel_hum | ip | vap_pres | 51 | 8.06e-15 | 7.82e-14 | 1e-12 | 1e-10 | yes |
+| vap_pres_from_rel_hum | ip | vap_pres | 51 | 8.06e-15 | 8.10e-13 | 1e-12 | 1e-10 | yes |
 | vap_pres_from_rel_hum | si | vap_pres | 51 | 7.72e-15 | 2.10e-9 | 1e-12 | 1e-6 | yes |
-| vap_pres_from_t_dew_point | ip | vap_pres | 13 | 5.48e-15 | 2.84e-14 | 1e-12 | 1e-10 | yes |
+| vap_pres_from_t_dew_point | ip | vap_pres | 13 | 7.18e-15 | 1.62e-12 | 1e-12 | 1e-10 | yes |
 | vap_pres_from_t_dew_point | si | vap_pres | 13 | 7.72e-15 | 4.19e-9 | 1e-12 | 1e-6 | yes |
-| vapor_pressure_deficit | ip | vapor_pressure_deficit | 56 | 9.12e-13 | 7.82e-14 | 1e-12 | 1e-10 | yes |
+| vapor_pressure_deficit | ip | vapor_pressure_deficit | 56 | 9.12e-13 | 1.62e-12 | 1e-12 | 1e-10 | yes |
 | vapor_pressure_deficit | si | vapor_pressure_deficit | 56 | 3.91e-13 | 4.19e-9 | 1e-12 | 1e-6 | yes |
 
-122 lines, 5296 oracle values, 0 lines outside the spec bound.
+122 lines, 5340 oracle values, 0 lines outside the spec bound.
