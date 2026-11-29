@@ -7,8 +7,7 @@ use ricemath_psychro::{Error, MoistAir, MoistAir32, ip, ip32, si, si32};
 pub const MAX_OUT: usize = 8;
 
 pub type Out = ([f64; MAX_OUT], usize);
-pub type Out32 = ([f32; MAX_OUT], usize);
-pub type Run32 = fn(&[f32]) -> Result<Out32, Error>;
+pub type Run32 = fn(&[f32]) -> Result<([f32; MAX_OUT], usize), Error>;
 
 pub type Run = fn(&[f64]) -> Result<Out, Error>;
 

@@ -9,11 +9,8 @@ use std::{fs, path::Path};
 fn main() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
     for entry in table::TABLE {
-        let text = fs::read_to_string(
-            root.join("tests/fixtures/oracle")
-                .join(format!("{}.jsonl", entry.name)),
-        )
-        .expect("oracle inputs");
+        let file = root.join(format!("tests/fixtures/oracle/{}.jsonl", entry.name));
+        let text = fs::read_to_string(file).expect("oracle inputs");
         for (unit, run) in [("si", entry.si32), ("ip", entry.ip32)] {
             let Some(run) = run else { continue };
             let sample = text
