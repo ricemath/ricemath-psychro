@@ -1,4 +1,4 @@
-//! WebAssembly build of `ricemath-psychro`: a plain C ABI over f64 values, no wasm-bindgen.
+//! WebAssembly build of `ricemath-psychro`: a plain C ABI over f64 and f32 values, no wasm-bindgen.
 //!
 //! Use from JavaScript with `WebAssembly.instantiate` (see `tools/docsgen/assets/psychro.js`):
 //!
@@ -8,6 +8,11 @@
 //!    (variant 0 is SI, 1 is IP), read the outputs as f64 from `psy_out_ptr()`.
 //! 4. A return value of 0 is success. Otherwise it is an error code (see [`Code`]), and
 //!    `psy_error_kind()` and `psy_error_input()` give the kind and the input name as text.
+//!
+//! Single precision: write `Float32Array` values at `psy_args_ptr_f32()`, call the named
+//! `<function>_f32(variant)` export or `psy_call_f32(i, variant)`, and read `Float32Array`
+//! values at `psy_out_ptr_f32()`. Indices, input/output order and supported variants are
+//! identical to f64; all 45 named exports delegate to the Rust `si32`/`ip32` API.
 //!
 //! The module keeps its buffers in static memory and has no state besides them: call it from one
 //! thread, one call at a time (a WebAssembly instance is single threaded).
@@ -41,6 +46,8 @@ pub enum Code {
 struct Buffers {
     args: [f64; 8],
     out: [f64; MAX_OUT],
+    args32: [f32; 8],
+    out32: [f32; MAX_OUT],
     kind: &'static str,
     input: &'static str,
 }
@@ -52,6 +59,8 @@ unsafe impl Sync for Shared {}
 static BUF: Shared = Shared(UnsafeCell::new(Buffers {
     args: [0.0; 8],
     out: [0.0; MAX_OUT],
+    args32: [0.0; 8],
+    out32: [0.0; MAX_OUT],
     kind: "",
     input: "",
 }));
@@ -174,9 +183,17 @@ pub extern "C" fn psy_call(i: u32, variant: u32) -> i32 {
     };
     let b = buf();
     let args = b.args;
-    match run(&args[..e.inputs.len()]) {
+    finish(b, run(&args[..e.inputs.len()]), |b, v| b.out = v)
+}
+
+fn finish<T>(
+    b: &mut Buffers,
+    result: Result<([T; MAX_OUT], usize), ricemath_psychro::Error>,
+    write: fn(&mut Buffers, [T; MAX_OUT]),
+) -> i32 {
+    match result {
         Ok((values, n)) => {
-            b.out = values;
+            write(b, values);
             debug_assert!(n <= MAX_OUT);
             b.kind = "";
             b.input = "";
@@ -218,3 +235,37 @@ pub extern "C" fn psy_error_input() -> u32 {
 pub extern "C" fn psy_error_input_len() -> u32 {
     text(buf().input, true)
 }
+
+/// Address of the single-precision input buffer (8 f32 values).
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_args_ptr_f32() -> u32 {
+    buf().args32.as_ptr() as usize as u32
+}
+
+/// Address of the single-precision output buffer (8 f32 values).
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_out_ptr_f32() -> u32 {
+    buf().out32.as_ptr() as usize as u32
+}
+
+/// Calls function `i` in the unit system `variant` (0 SI, 1 IP) on the f32 input buffer.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_call_f32(i: u32, variant: u32) -> i32 {
+    let Some(e) = entry(i) else {
+        return Code::UnknownFunction as i32;
+    };
+    let run = match variant {
+        0 => e.si32,
+        1 => e.ip32,
+        _ => None,
+    };
+    let Some(run) = run else {
+        return Code::UnknownVariant as i32;
+    };
+    let b = buf();
+    let args = b.args32;
+    finish(b, run(&args[..e.inputs.len()]), |b, v| b.out32 = v)
+}
+
+// Named entry points follow the dispatcher table's names and indices.
+include!(concat!(env!("OUT_DIR"), "/exports.rs"));
