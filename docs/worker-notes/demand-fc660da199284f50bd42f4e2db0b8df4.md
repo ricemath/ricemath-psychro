@@ -60,3 +60,5 @@ Commit-message measurements: maximum binary64 ULP distance from the rounded 50-d
 | vapor_pressure_deficit | 8752490281395098323 | 8752490281395098323 |
 
 Measured FNV-1a output checksum: 57de0053dc660d14, all 10,404 fixture rows at both precisions. No cross-architecture workflow exists in this checkout. cargo-deny is unavailable; cached libm Cargo.toml and LICENSE.txt both declare MIT.
+
+Focused Rust checks passed: source guard, committed hash, and every f64/f32 fixture replay at existing tolerances (all under a minute). BDD collection is blocked because pytest-bdd is not installed. The full gate is running.
