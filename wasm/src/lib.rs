@@ -183,9 +183,17 @@ pub extern "C" fn psy_call(i: u32, variant: u32) -> i32 {
     };
     let b = buf();
     let args = b.args;
-    match run(&args[..e.inputs.len()]) {
+    finish(b, run(&args[..e.inputs.len()]), |b, v| b.out = v)
+}
+
+fn finish<T>(
+    b: &mut Buffers,
+    result: Result<([T; MAX_OUT], usize), ricemath_psychro::Error>,
+    write: fn(&mut Buffers, [T; MAX_OUT]),
+) -> i32 {
+    match result {
         Ok((values, n)) => {
-            b.out = values;
+            write(b, values);
             debug_assert!(n <= MAX_OUT);
             b.kind = "";
             b.input = "";
@@ -256,25 +264,7 @@ pub extern "C" fn psy_call_f32(i: u32, variant: u32) -> i32 {
     };
     let b = buf();
     let args = b.args32;
-    match run(&args[..e.inputs.len()]) {
-        Ok((values, n)) => {
-            b.out32 = values;
-            debug_assert!(n <= MAX_OUT);
-            b.kind = "";
-            b.input = "";
-            Code::Ok as i32
-        }
-        Err(err) => {
-            b.kind = err.kind().as_str();
-            b.input = err.input();
-            match err.kind().as_str() {
-                "out_of_range" => Code::OutOfRange as i32,
-                "inconsistent_inputs" => Code::InconsistentInputs as i32,
-                "no_convergence" => Code::NoConvergence as i32,
-                _ => Code::NonFinite as i32,
-            }
-        }
-    }
+    finish(b, run(&args[..e.inputs.len()]), |b, v| b.out32 = v)
 }
 
 // Named entry points share the metadata, variant selection and error reporting of psy_call.
