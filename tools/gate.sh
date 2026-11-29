@@ -18,6 +18,19 @@ cargo clippy --offline $J --workspace --all-targets -- -D warnings
 step "cargo test (library and spec checker)"
 cargo test --offline $J --workspace
 
+step "no_std: fixture replay and error contracts without default features"
+cargo test --offline $J -p ricemath-psychro --no-default-features
+cargo clippy --offline $J -p ricemath-psychro --no-default-features --lib --example no_std_check -- -D warnings
+
+step "no_std: Cortex-M4F/M7 build (library and f32 usage example)"
+# The gate is offline; target installation belongs to toolchain setup (as in CI).
+if rustup target list --installed | grep -qx thumbv7em-none-eabihf; then
+    cargo build --offline $J -p ricemath-psychro --no-default-features --target thumbv7em-none-eabihf
+    cargo build --offline $J -p ricemath-psychro --no-default-features --target thumbv7em-none-eabihf --example no_std_check
+else
+    echo "SKIPPED: thumbv7em-none-eabihf is not installed and cannot be installed by this offline gate; install it with rustup target add thumbv7em-none-eabihf"
+fi
+
 step "spec checker on spec/psychro and tests/fixtures (45 specs expected)"
 cargo run --offline $J --quiet -p speccheck -- --spec-dir spec/psychro --fixtures tests/fixtures --expect-count 45
 

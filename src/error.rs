@@ -1,6 +1,6 @@
 //! The error type of the crate.
 
-use std::fmt;
+use core::fmt;
 
 /// The reason a function did not return a value.
 ///
@@ -102,4 +102,5 @@ impl fmt::Display for Error {
     }
 }
 
+#[cfg(feature = "std")]
 impl std::error::Error for Error {}
