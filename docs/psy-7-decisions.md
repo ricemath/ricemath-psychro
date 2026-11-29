@@ -69,7 +69,8 @@ Tests: `h9_wet_bulb_from_hum_ratio_works_for_hot_humid_states`,
 wasm replay. The round-trip property test of the wet bulb now skips a state whose wet bulb is above the
 boiling point (no round trip exists there).
 
-Open for the owner. The PsychroLib result in this region is not physical: a wet bulb of 199.99974 at 200
+Decided by the owner on 2026-11-28: match PsychroLib for 0.1, no cap, and list the region in `CHANGELOG.md`
+(0.1.0, Known limits; done). Text of the open point as written before the decision. The PsychroLib result in this region is not physical: a wet bulb of 199.99974 at 200
 degC, humidity ratio 0.2, 101325 Pa cannot be right, because a wet bulb cannot be above the boiling point at
 that pressure (about 100 degC). PsychroLib gets there because of the floored value, not by design.
 Recommendation: keep the parity for 0.1 (the owner rule is that PsychroLib is the reference, and route X
