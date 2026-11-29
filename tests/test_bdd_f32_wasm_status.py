@@ -11,8 +11,8 @@ import subprocess
 
 from pytest_bdd import given, scenarios, then, when
 
-# Reuse the existing Rust API setup and scenario context.
-from test_bdd_rust_f32_api import api_exists, context  # noqa: F401
+# Reuse the existing Rust API setup, registered BDD steps and scenario context.
+pytest_plugins = ("test_bdd_rust_f32_api",)
 
 ROOT = Path(__file__).resolve().parents[1]
 WASM = ROOT / "target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm"
