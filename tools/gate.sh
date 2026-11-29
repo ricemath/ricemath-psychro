@@ -70,6 +70,8 @@ elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unkn
 else
   cargo build --offline $J --release --target wasm32-unknown-unknown -p ricemath-psychro-wasm
   node tools/wasm-replay/replay.js target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm
+  cargo run --offline $J --quiet -p ricemath-psychro-wasm --example f32_contract |
+    node tools/wasm-replay/f32-contract.js target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm
 fi
 
 step "sources of the Python binding and the wasm table follow the specs (static text check)"
