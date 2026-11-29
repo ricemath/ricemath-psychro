@@ -3,6 +3,7 @@ import ctypes
 import importlib
 import importlib.util
 import re
+import shutil
 import subprocess
 
 import pytest
@@ -64,7 +65,7 @@ def native_library(context):
 # New step: compile and link the shipped smoke source with the required strict flags.
 @when("the C99 smoke program is compiled and run")
 def smoke(context, tmp_path):
-    if not shared.subprocess.run(["which", "cc"], capture_output=True).returncode == 0:
+    if shutil.which("cc") is None:
         pytest.skip("cc unavailable")
     binary = tmp_path / "smoke"
     run(["cc", "-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I", "capi/generated",
@@ -160,6 +161,8 @@ def header_passed(context):
 # New step: C++ requires its own compiler and language linkage syntax check.
 @then("the header compiles with C++11 warnings as errors")
 def cpp_header(tmp_path):
+    if shutil.which("c++") is None:
+        pytest.skip("c++ unavailable")
     source = tmp_path / "header.cpp"
     source.write_text('#include "ricemath_psychro.h"\n')
     run(["c++", "-std=c++11", "-Wall", "-Wextra", "-Werror", "-fsyntax-only",
