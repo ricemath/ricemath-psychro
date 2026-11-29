@@ -89,6 +89,29 @@ else
     node tools/wasm-replay/f32-contract.js target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm
 fi
 
+step "native C API generated sources are current"
+python3 -I tools/gen_capi.py --check
+
+step "native C API release library"
+cargo build --offline $J --release -p ricemath-psychro-capi
+
+step "native C API C99 smoke test"
+if command -v cc >/dev/null 2>&1; then
+  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/generated capi/tests/smoke.c \
+    target/release/libricemath_psychro_capi.a -ldl -lpthread -lm -o target/gate/capi-smoke
+  target/gate/capi-smoke
+else
+  echo "SKIPPED: cc is not installed; native C API smoke test"
+fi
+
+step "native C API header is valid C++11"
+if command -v c++ >/dev/null 2>&1; then
+  printf '#include "ricemath_psychro.h"\n' | \
+    c++ -std=c++11 -Wall -Wextra -Werror -fsyntax-only -I capi/generated -x c++ -
+else
+  echo "SKIPPED: c++ is not installed; native C API header check"
+fi
+
 step "sources of the Python binding and the wasm table follow the specs (static text check)"
 cargo test --offline $J -p speccheck --test sources
 
