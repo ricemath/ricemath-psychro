@@ -4,7 +4,7 @@
   CITATION.cff, .zenodo.json, the workflows and the cost record parse; the cost record's totals
   are the sums of its rows; no workflow stores a token; the list of files of the crate package
   (a file with one path in each line, from `cargo package --list`) has no site/, target/,
-  python/, wasm/, tools/ or .github/ file and holds what the tests need.
+  wasm/, tools/ or .github/ file and holds what the tests need.
 
   check_release_files.py <package-list.txt>
 """
@@ -50,10 +50,23 @@ for wf in sorted((ROOT / ".github/workflows").glob("*.yml")):
     if re.search(r"secrets\.", text):
         problems.append(f"{wf.name}: uses secrets.*; release uses trusted publishing only")
 rel = (ROOT / ".github/workflows/release.yml").read_text()
-for must in ("id-token: write", "environment: crates-io", "environment: pypi", 'tags: ["v*"]'):
+for must in ("id-token: write", "environment: crates-io", 'tags: ["v*"]'):
     if must not in rel:
         problems.append(f"release.yml lacks: {must}")
 
+# The version of Cargo.toml is the version of CITATION.cff, .zenodo.json and the CHANGELOG entry
+# (this check was in tools/py_release_mode.py, which went with the Python package).
+m = re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.M)
+ver = m.group(1) if m else None
+if ver is None:
+    problems.append("Cargo.toml: no version")
+else:
+    if not re.search(rf"^## \[{re.escape(ver)}\]", (ROOT / "CHANGELOG.md").read_text(), re.M):
+        problems.append(f"CHANGELOG.md: no entry '## [{ver}]'")
+    if not re.search(rf'^version: "?{re.escape(ver)}"?\s*$', (ROOT / "CITATION.cff").read_text(), re.M):
+        problems.append(f"CITATION.cff: version is not {ver}")
+    if z.get("version") != ver:
+        problems.append(f".zenodo.json: version is not {ver}")
 c = json.loads((ROOT / "docs/pilot-cost-record.json").read_text())
 rows = c["rows"]
 if [r["row"] for r in rows] != ["PSY-1", "PSY-2", "PSY-3", "PSY-4", "PSY-5"]:
@@ -70,7 +83,7 @@ if any(r["money"] is not None or r["price_per_million_tokens"] is not None for r
 if len(sys.argv) == 2:
     files = [l.strip() for l in pathlib.Path(sys.argv[1]).read_text().splitlines() if l.strip()]
     for f in files:
-        if re.match(r"(site|target|python|wasm|tools|\.github|docs|\.venv)/", f) or f == "validation-report.json":
+        if re.match(r"(site|target|wasm|tools|\.github|docs|\.venv)/", f) or f == "validation-report.json":
             problems.append(f"crate package holds {f}")
     for need in ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "CHANGELOG.md",
                  "src/lib.rs", "tests/fixtures_replay.rs"):

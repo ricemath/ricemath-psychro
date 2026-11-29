@@ -66,3 +66,4 @@
 | `tests/fixtures/` | Generated reference values |
 | `tools/oracle/` | Fixture and spec generators (Python, mpmath) |
 | `tools/speccheck/` | The spec checker (Rust) |
+| (not here) | The Python package is in the repository ricemath-thermo-python; this repository keeps the crate, the specs, the fixtures, the oracle, the docs and the wasm build |

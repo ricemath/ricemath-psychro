@@ -6,8 +6,7 @@ then 24, then 19).
 
 ## Scope
 
-A verified psychrometrics library: a Rust core (SI and IP variants of each function, no global state), later a
-Python wheel, docs and a release. Source of the function list: PsychroLib 2.5.0 (MIT) at commit
+A verified psychrometrics library: a Rust core (SI and IP variants of each function, no global state), later docs and a release. The Python package is in the repository ricemath-thermo-python. Source of the function list: PsychroLib 2.5.0 (MIT) at commit
 `3066345dc8cf91bf59134147cf917f982c1fce13`. ricemath reads equations and checks against it; it copies no
 non-MIT file and no code.
 
@@ -25,7 +24,7 @@ functions of ricemath (design point P1: no global state).
 |---|---|---|
 | PSY-1 | Spec format v0 checker, 45 specs, fixtures, gate | Done (authored by hand) |
 | PSY-2 | Rust implementation from the specs; all fixtures pass at the spec tolerances | Done (authored by hand, branch `psy-2`) |
-| PSY-3 | Python wheel (`ricemath-thermo`) | Done (authored by hand, branch `psy-3`) |
+| PSY-3 | Python wheel (`ricemath-thermo`) | Done (authored by hand, branch `psy-3`); now in the repository ricemath-thermo-python, removed from this one |
 | PSY-4 | Docs, validation box, calculators | Done (authored by hand, branch `psy-4`) |
 | PSY-5 | Release 0.1 (the owner does the first publish) | Dry run done (authored by hand, branch `psy-5`); not published. Steps: `docs/release-checklist-0.1.md`; cost record: `docs/pilot-cost-record.md` |
 | PSY-6 | Independent hardening review (`docs/psy-6-review.md`), property and mutation tests | Done (authored by hand, branch `psy-6`) |
@@ -53,7 +52,7 @@ spec files, in `tools/oracle/`. The gate checks their output but does not run th
 
 ## Answers to the open points of file 24 section 9
 
-1. Python names: not decided in PSY-1. Proposal kept: snake_case in `ricemath.thermo.psychro`, PsychroLib names in a shim.
+1. Python names: not decided in PSY-1. Proposal kept: snake_case in `ricemath.thermo.psychro`, PsychroLib names in a shim (the Python package is in the repository ricemath-thermo-python).
 2. Ranges (P5): an input has a stated range only when PsychroLib checks it (directly or through the saturation pressure): temperature -100 to 200 degC (-148 to 392 degF), relative humidity 0 to 1, humidity ratio and vapour pressure at least 0, specific humidity 0 to below 1, vapour pressure between the saturation pressures at the two ends. All other inputs carry the text "range not stated by the source" and a `tested_range`. The only addition is a physical one: a pressure at or below zero gives `out_of_range`.
 3. Step at the triple point (P3), measured by the oracle: SI 611.657024390879 Pa (ice) against 611.657027934652 Pa (water), relative 5.79e-9; IP relative 3.88e-7.
 4. Tolerances M and U: measured by `gen_fixtures.py` and written in the specs. M (CoolProp, a real-gas model): about 2e-4 for the saturation pressure, 5e-4 for volume, 1e-3 for enthalpy, 1.2e-2 for humidity ratio, 0.055 K for wet bulb. U (SI against IP): about 1e-6 relative for the saturation pressure and the humidity functions, 2e-5 for volumes and densities, and up to 0.45 relative (3.3 K for the dew point) for wet-bulb functions in ill-conditioned states.
