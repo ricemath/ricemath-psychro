@@ -29,6 +29,7 @@ Nothing of 0.1.0 is published yet. The owner does the first publish of each name
   Measured numerical accuracy: `docs/accuracy-measured.md`.
 - Static documentation pages and a WebAssembly calculator for each function (`site/`, built by
   `tools/build-site.sh`; not part of the crates.io package or the wheels).
+- C library `ricemath-psychro-capi` (`capi/`, not published): every function in SI and IP, f64 and f32, with a generated header, a fixture replay in C, a thread test and `docs/c-api.md`.
 - Release workflow with trusted publishing (`.github/workflows/release.yml`).
 
 ### Known limits
