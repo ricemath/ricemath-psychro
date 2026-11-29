@@ -49,9 +49,9 @@
 #![warn(missing_docs)]
 
 mod error;
-mod math;
 pub mod ip;
 pub mod ip32;
+mod math;
 pub mod si;
 pub mod si32;
 mod single_precision;
