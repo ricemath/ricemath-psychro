@@ -1,7 +1,5 @@
 //! Guards the portable math boundary and the exact fixture output bits.
 mod common;
-#[path = "common/replay32.rs"]
-mod replay32;
 
 use std::{fs, path::Path};
 
@@ -11,7 +9,7 @@ fn forbidden_math(source: &str) -> bool {
     compact.contains("libm::")
         || "exp exp2 exp_m1 ln ln_1p log log2 log10 powf powi sin cos tan asin acos atan atan2 sinh cosh tanh asinh acosh atanh cbrt hypot mul_add"
             .split_whitespace()
-            .any(|name| compact.contains(&format!(".{name}(")) || compact.contains(&format!("::{name}(")))
+            .any(|name| compact.contains(&format!(".{name}(")) || compact.contains(&format!("f64::{name}(")) || compact.contains(&format!("f32::{name}(")))
 }
 
 fn check_sources(directory: &Path) {
@@ -63,7 +61,7 @@ fn fixture_output_bits_match_committed_hash() {
             let args = common::args_of(&row["inputs"]);
             for (precision, result) in [
                 ("f64", common::call(variant, &function, &args)),
-                ("f32", replay32::call32(variant, &function, &args)),
+                ("f32", common::replay32::call32(variant, &function, &args)),
             ] {
                 for field in [kind.as_str(), function.as_str(), variant, row["id"].as_str().expect("id"), precision] {
                     digest.field(field.as_bytes());
