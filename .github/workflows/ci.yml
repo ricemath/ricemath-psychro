@@ -9,6 +9,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy, rustfmt
+          targets: thumbv7em-none-eabihf
       - name: Fetch crates once, then run the gate offline
         run: cargo fetch --locked
       - name: Gate

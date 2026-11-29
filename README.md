@@ -40,6 +40,42 @@ use fused multiply-add. `tests/determinism.rs` checks a committed hash of both p
 over all fixture inputs; this regression check is separate from the independent oracle
 and the existing numerical tolerances.
 
+## Embedded use
+
+Disable default features to use the crate without an operating system or allocator:
+
+```toml
+[dependencies]
+ricemath-psychro = { version = "0.1", default-features = false }
+```
+
+This enables `#![no_std]`; the library uses only `core` and the pinned `libm`
+dependency and allocates nothing. Both f64 modules (`si`, `ip`) and f32 modules
+(`si32`, `ip32`) are available. The f32 API still computes internally in f64, so
+controllers with only single-precision hardware perform those operations in software.
+
+```rust
+use ricemath_psychro::si32;
+
+let air = si32::calc_from_rel_hum(25.0, 0.5, 101_325.0)?;
+```
+
+`Error` and `ErrorKind` always implement `core::fmt::Display`. The default `std`
+feature preserves `std::error::Error` for `Error`; that implementation is disabled
+without `std`. This keeps the existing Rust 1.85 minimum and the std error contract.
+Firmware supplies its own entry point and panic handler. The build-only library
+example demonstrates both f32 unit systems and formatting into a caller-supplied sink:
+
+```sh
+rustup target add thumbv7em-none-eabihf
+cargo build --offline --no-default-features --target thumbv7em-none-eabihf
+cargo build --offline --no-default-features --target thumbv7em-none-eabihf --example no_std_check
+```
+
+The gate runs host checks without default features and builds the library and example
+for Cortex-M4F/M7 when the target is installed. It prints `SKIPPED` with the reason
+when the target is unavailable offline; CI installs the target before running the gate.
+
 ## The two accuracies
 
 Each spec keeps two accuracy statements apart, because they are different things (the model

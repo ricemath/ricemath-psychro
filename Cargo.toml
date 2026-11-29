@@ -32,6 +32,15 @@ include = [
 # docs/release-checklist-0.1.md, step 5 (decision D8). `cargo package` works with the guard on.
 publish = false
 
+[features]
+default = ["std"]
+std = []
+
+# Compile this example as a library: firmware supplies its own entry point and panic handler.
+[[example]]
+name = "no_std_check"
+crate-type = ["lib"]
+
 # Owner decision 2026-11-28: pin the portable math backend for reproducible bits.
 [dependencies]
 libm = { version = "=0.2.16", default-features = false, features = ["force-soft-floats"] }
