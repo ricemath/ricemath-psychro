@@ -11,7 +11,7 @@ The workflow has two sets of jobs.
 - The full matrix of the nine targets in the table below runs on a pushed tag of a major release
   and on a manual start (`workflow_dispatch`). A major release is `vX.0.0`; before 1.0 it is
   `v0.Y.0`, because cargo treats a change of 0.Y as a breaking change.
-- A pull request or a push to a branch runs the short matrix only: Linux x86_64 (job `short`, one
+- A pull request, and a push to `main` or to a `dev-*` branch, run the short matrix only: Linux x86_64 (job `short`, one
   `cargo test --release`). Linux aarch64 native is not in the short matrix: the free arm runner of
   GitHub is for public repositories, this repository is private, and no free runner is proven, so
   it is left out. The aarch64 target is tested in the full matrix (cross, under emulation).

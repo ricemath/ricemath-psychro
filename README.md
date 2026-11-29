@@ -138,7 +138,7 @@ big endian, and x86_64 musl) and native jobs for macOS arm64 and Windows x64. Th
 - The full matrix of nine targets runs on a pushed tag of a major release (`vX.0.0`; before 1.0,
   `v0.Y.0`, because cargo treats a 0.Y change as breaking) and on a manual start
   (`workflow_dispatch`).
-- A pull request or a push to a branch runs the short matrix only: Linux x86_64. Linux aarch64
+- A pull request, and a push to `main` or to a `dev-*` branch, run the short matrix only: Linux x86_64. Linux aarch64
   native is not in it, because the free arm runner of GitHub is for public repositories and this
   repository is private; no free runner is proven.
 - `tools/gate.sh` stays on the host target and only checks that `cross.yml` and
