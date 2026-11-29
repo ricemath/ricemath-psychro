@@ -108,7 +108,7 @@ def mtext(x):
 # ---- ranges --------------------------------------------------------------------------------
 def stated_range(f, name, kind, unit):
     """(lo, hi, hi_exclusive) of an input with a stated range; None parts are unbounded."""
-    if kind == "T":
+    if kind in ("T", "TD"):
         k = pm.CONSTANTS[unit]
         return float(k["t_min"]), float(k["t_max"]), False
     if kind == "RH":
@@ -207,7 +207,7 @@ def build(f, unit):
             c.add("O", [], b)
     # S01: stated range limits; S09: tested range limits of inputs with no stated range
     for iname, kind in f["inputs"]:
-        sr = stated_range(f, iname, kind, unit)
+        sr = None if kind == "TD" else stated_range(f, iname, kind, unit)
         if sr:
             lo, hi, hi_excl = sr
             ends = []
@@ -229,7 +229,7 @@ def build(f, unit):
                     c.add("O", ["S09"], b)
     # S02: one step outside the stated range
     for iname, kind in f["inputs"]:
-        sr = stated_range(f, iname, kind, unit)
+        sr = None if kind == "TD" else stated_range(f, iname, kind, unit)
         outside = []
         if sr:
             lo, hi, hi_excl = sr
@@ -356,6 +356,20 @@ def build(f, unit):
         row = {n: float(v) for (n, _), v in zip(f["inputs"], vals)}
         if run(unit, f, row)[0] == "ok":
             c.add("O", ["S07"], row)
+    # J1: the range of a dry bulb that is checked through the dew point (kind TD): its limits (S01)
+    # and one step outside (S02). Made after all other rows, as above.
+    for iname, kind in f["inputs"]:
+        if kind != "TD":
+            continue
+        lo, hi, _ = stated_range(f, iname, kind, unit)
+        for v in (lo, hi):
+            b = c.valid_base(**{iname: v})
+            if b:
+                c.add("O", ["S01"], b)
+        for v in (NEXT(lo, -INF), NEXT(hi, INF)):
+            b = c.error_base("out_of_range", iname, **{iname: v})
+            if b:
+                c.add("O", ["S02"], b)
     return c
 
 

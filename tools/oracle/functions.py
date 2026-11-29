@@ -117,6 +117,9 @@ def F(name, upstream, cls, summary, inputs, outputs, loc, routes, tags, **kw):
 
 
 T, N, RH, NN, Q, PR, VP = "T", "N", "RH", "NN", "Q", "PR", "VP"
+# TD: a dry bulb that PsychroLib range-checks only through the dew point (its Newton start value).
+# Fixture rows for its range are made last, so that the ids of the other rows do not move (J1).
+TD = "TD"
 
 FUNCTIONS = [
     F("t_rankine_from_t_fahrenheit", "GetTRankineFromTFahrenheit", "exact",
@@ -161,7 +164,7 @@ FUNCTIONS = [
       formula=r"p_w = p_{ws}(t_{dp})"),
     F("t_dew_point_from_vap_pres", "GetTDewPointFromVapPres", "iterative",
       "Dew-point temperature from vapour pressure, by inverting eqn 5 and 6.",
-      [("t_dry_bulb", N), ("vap_pres", VP)], ["t_dew_point"], ("ASHRAE", "eqn 5 and 6 inverted"),
+      [("t_dry_bulb", TD), ("vap_pres", VP)], ["t_dew_point"], ("ASHRAE", "eqn 5 and 6 inverted"),
       ["O", "X", "I:vap_pres_from_t_dew_point", "L:saturated air gives t_dry_bulb"], ["dew-point", "solver"],
       solver="dew", formula=None),
     F("rel_hum_from_t_dew_point", "GetRelHumFromTDewPoint", "closed",
@@ -201,7 +204,7 @@ FUNCTIONS = [
       depends=["sat_vap_pres", "hum_ratio_from_vap_pres"]),
     F("t_dew_point_from_hum_ratio", "GetTDewPointFromHumRatio", "composite",
       "Dew-point temperature from dry-bulb temperature, humidity ratio and pressure.",
-      [("t_dry_bulb", N), ("hum_ratio", NN), ("pressure", PR)], ["t_dew_point"], ("ASHRAE", "ch. 1"),
+      [("t_dry_bulb", TD), ("hum_ratio", NN), ("pressure", PR)], ["t_dew_point"], ("ASHRAE", "ch. 1"),
       ["O", "X", "I:hum_ratio_from_t_dew_point", "C:vap_pres_from_hum_ratio,t_dew_point_from_vap_pres"], ["dew-point", "humidity-ratio", "solver"],
       solver="dew", depends=["vap_pres_from_hum_ratio", "t_dew_point_from_vap_pres"]),
     F("hum_ratio_from_t_wet_bulb", "GetHumRatioFromTWetBulb", "closed",
@@ -211,12 +214,12 @@ FUNCTIONS = [
       formula=r"W = \frac{(a - b\,t^*)\,W_s^* - c\,(t - t^*)}{a + d\,t - e\,t^*}\quad\text{(two coefficient sets, switched at the freezing point of } t^*)"),
     F("t_wet_bulb_from_hum_ratio", "GetTWetBulbFromHumRatio", "iterative",
       "Wet-bulb temperature from dry-bulb temperature, humidity ratio and pressure, by solving eqn 33 and 35.",
-      [("t_dry_bulb", N), ("hum_ratio", NN), ("pressure", PR)], ["t_wet_bulb"], ("ASHRAE", "eqn 33 and 35 solved for t*"),
+      [("t_dry_bulb", TD), ("hum_ratio", NN), ("pressure", PR)], ["t_wet_bulb"], ("ASHRAE", "eqn 33 and 35 solved for t*"),
       ["O", "X", "I:hum_ratio_from_t_wet_bulb", "L:saturated air gives t_dry_bulb", "M"], ["wet-bulb", "humidity-ratio", "solver"],
       solver="wet", depends=["hum_ratio_from_t_wet_bulb", "t_dew_point_from_hum_ratio"]),
     F("t_wet_bulb_from_t_dew_point", "GetTWetBulbFromTDewPoint", "composite",
       "Wet-bulb temperature from dry-bulb and dew-point temperatures and pressure.",
-      [("t_dry_bulb", N), ("t_dew_point", T), ("pressure", PR)], ["t_wet_bulb"], ("ASHRAE", "ch. 1"),
+      [("t_dry_bulb", TD), ("t_dew_point", T), ("pressure", PR)], ["t_wet_bulb"], ("ASHRAE", "ch. 1"),
       ["O", "X", "I:t_dew_point_from_t_wet_bulb", "C:hum_ratio_from_t_dew_point,t_wet_bulb_from_hum_ratio"], ["wet-bulb", "dew-point", "solver"],
       solver="wet", depends=["hum_ratio_from_t_dew_point", "t_wet_bulb_from_hum_ratio"]),
     F("t_wet_bulb_from_rel_hum", "GetTWetBulbFromRelHum", "composite",
@@ -231,7 +234,7 @@ FUNCTIONS = [
       depends=["hum_ratio_from_t_wet_bulb", "rel_hum_from_hum_ratio"]),
     F("t_dew_point_from_t_wet_bulb", "GetTDewPointFromTWetBulb", "composite",
       "Dew-point temperature from dry-bulb and wet-bulb temperatures and pressure.",
-      [("t_dry_bulb", N), ("t_wet_bulb", T), ("pressure", PR)], ["t_dew_point"], ("ASHRAE", "ch. 1"),
+      [("t_dry_bulb", TD), ("t_wet_bulb", T), ("pressure", PR)], ["t_dew_point"], ("ASHRAE", "ch. 1"),
       ["O", "X", "I:t_wet_bulb_from_t_dew_point", "C:hum_ratio_from_t_wet_bulb,t_dew_point_from_hum_ratio"], ["dew-point", "wet-bulb", "solver"],
       solver="dew", depends=["hum_ratio_from_t_wet_bulb", "t_dew_point_from_hum_ratio"]),
     F("specific_hum_from_hum_ratio", "GetSpecificHumFromHumRatio", "closed",
@@ -331,7 +334,7 @@ FUNCTIONS = [
       formula=r"p_s = p_0 \exp(-z / H)"),
     F("calc_from_t_wet_bulb", "CalcPsychrometricsFromTWetBulb", "bundle",
       "All main properties from dry-bulb temperature, wet-bulb temperature and pressure.",
-      [("t_dry_bulb", N), ("t_wet_bulb", T), ("pressure", PR)],
+      [("t_dry_bulb", TD), ("t_wet_bulb", T), ("pressure", PR)],
       ["hum_ratio", "t_dew_point", "rel_hum", "vap_pres", "moist_air_enthalpy", "moist_air_volume", "degree_of_saturation"],
       ("NONE", ""), ["O", "X", "C:hum_ratio_from_t_wet_bulb,t_dew_point_from_hum_ratio,rel_hum_from_hum_ratio,vap_pres_from_hum_ratio,moist_air_enthalpy,moist_air_volume,degree_of_saturation"],
       ["bundle"], solver="dew",

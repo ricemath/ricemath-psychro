@@ -1,7 +1,7 @@
 {
   "command": "cargo run --offline --release --example validation_report -- validation-report.json wasm/replay-config.json",
-  "commit": "dc0cb5431ea8bd875c9f876673165ee26fbec7f8",
-  "date": "2026-11-28",
+  "commit": "0a3be95927a1764ac85041a757ab2a0044f383ce",
+  "date": "2026-11-29",
   "dirty": true,
   "functions": {
     "calc_from_rel_hum": {
@@ -563,8 +563,8 @@
           },
           "routes": {
             "O": {
-              "passed": 69,
-              "rows": 69
+              "passed": 70,
+              "rows": 70
             },
             "X": {
               "passed": 50,
@@ -674,8 +674,8 @@
           },
           "routes": {
             "O": {
-              "passed": 69,
-              "rows": 69
+              "passed": 70,
+              "rows": 70
             },
             "X": {
               "passed": 50,
@@ -2999,7 +2999,7 @@
             "t_dew_point": {
               "max_abs": 3.3754190553736407e-9,
               "max_rel": 8.956456300084094e-11,
-              "rows": 81
+              "rows": 83
             }
           },
           "model": {
@@ -3012,7 +3012,7 @@
               "bound_rel": 1e-11,
               "max_abs": 3.055333763768431e-13,
               "max_rel": 5.313050130952243e-15,
-              "rows": 65,
+              "rows": 67,
               "within_bound": true
             }
           },
@@ -3022,12 +3022,12 @@
               "rows": 16
             },
             "O": {
-              "passed": 77,
-              "rows": 77
-            },
-            "X": {
               "passed": 81,
               "rows": 81
+            },
+            "X": {
+              "passed": 83,
+              "rows": 83
             }
           }
         },
@@ -3036,7 +3036,7 @@
             "t_dew_point": {
               "max_abs": 7.036283638205132e-8,
               "max_rel": 7.036234129250229e-6,
-              "rows": 81
+              "rows": 83
             }
           },
           "model": {
@@ -3049,7 +3049,7 @@
               "bound_rel": 1e-11,
               "max_abs": 9.743247875171335e-14,
               "max_rel": 5.186707996657707e-10,
-              "rows": 65,
+              "rows": 67,
               "within_bound": true
             }
           },
@@ -3059,16 +3059,16 @@
               "rows": 16
             },
             "O": {
-              "passed": 77,
-              "rows": 77
+              "passed": 81,
+              "rows": 81
             },
             "U": {
               "passed": 15,
               "rows": 15
             },
             "X": {
-              "passed": 81,
-              "rows": 81
+              "passed": 83,
+              "rows": 83
             }
           }
         }
@@ -3186,7 +3186,7 @@
             "t_dew_point": {
               "max_abs": 4.432365585671505e-10,
               "max_rel": 1.2602568747393593e-11,
-              "rows": 81
+              "rows": 82
             }
           },
           "model": {
@@ -3199,7 +3199,7 @@
               "bound_rel": 1e-11,
               "max_abs": 1.5799628272361588e-10,
               "max_rel": 1.2660658278561962e-12,
-              "rows": 74,
+              "rows": 75,
               "within_bound": true
             }
           },
@@ -3209,12 +3209,12 @@
               "rows": 7
             },
             "O": {
-              "passed": 93,
-              "rows": 93
+              "passed": 95,
+              "rows": 95
             },
             "X": {
-              "passed": 81,
-              "rows": 81
+              "passed": 82,
+              "rows": 82
             }
           }
         },
@@ -3223,7 +3223,7 @@
             "t_dew_point": {
               "max_abs": 7.036308034141792e-8,
               "max_rel": 7.036258524843578e-6,
-              "rows": 81
+              "rows": 82
             }
           },
           "model": {
@@ -3236,7 +3236,7 @@
               "bound_rel": 1e-11,
               "max_abs": 1.0366107972004102e-9,
               "max_rel": 4.932211865584568e-10,
-              "rows": 74,
+              "rows": 75,
               "within_bound": true
             }
           },
@@ -3246,16 +3246,16 @@
               "rows": 7
             },
             "O": {
-              "passed": 93,
-              "rows": 93
+              "passed": 95,
+              "rows": 95
             },
             "U": {
               "passed": 16,
               "rows": 16
             },
             "X": {
-              "passed": 81,
-              "rows": 81
+              "passed": 82,
+              "rows": 82
             }
           }
         }
@@ -3269,7 +3269,7 @@
             "t_dew_point": {
               "max_abs": 4.804136246150392e-6,
               "max_rel": 1.500448799733412e-7,
-              "rows": 87
+              "rows": 89
             }
           },
           "model": {
@@ -3282,7 +3282,7 @@
               "bound_rel": 1e-9,
               "max_abs": 3.552713678800501e-13,
               "max_rel": 3.61784052006683e-15,
-              "rows": 70,
+              "rows": 72,
               "within_bound": true
             }
           },
@@ -3296,12 +3296,12 @@
               "rows": 1
             },
             "O": {
-              "passed": 78,
-              "rows": 78
+              "passed": 82,
+              "rows": 82
             },
             "X": {
-              "passed": 87,
-              "rows": 87
+              "passed": 89,
+              "rows": 89
             }
           }
         },
@@ -3310,7 +3310,7 @@
             "t_dew_point": {
               "max_abs": 7.036283638205132e-8,
               "max_rel": 7.036234129250229e-6,
-              "rows": 87
+              "rows": 89
             }
           },
           "model": {
@@ -3323,7 +3323,7 @@
               "bound_rel": 1e-9,
               "max_abs": 9.618868201943798e-14,
               "max_rel": 5.14416796918967e-10,
-              "rows": 70,
+              "rows": 72,
               "within_bound": true
             }
           },
@@ -3337,16 +3337,16 @@
               "rows": 1
             },
             "O": {
-              "passed": 78,
-              "rows": 78
+              "passed": 82,
+              "rows": 82
             },
             "U": {
               "passed": 16,
               "rows": 16
             },
             "X": {
-              "passed": 87,
-              "rows": 87
+              "passed": 89,
+              "rows": 89
             }
           }
         }
@@ -3664,7 +3664,7 @@
             "t_wet_bulb": {
               "max_abs": 0.0008996012741704362,
               "max_rel": 0.00003686609773975725,
-              "rows": 85
+              "rows": 87
             }
           },
           "model": {
@@ -3677,7 +3677,7 @@
               "bound_rel": 1e-9,
               "max_abs": 3.979039320256561e-13,
               "max_rel": 3.858470545771483e-15,
-              "rows": 66,
+              "rows": 68,
               "within_bound": true
             }
           },
@@ -3691,12 +3691,12 @@
               "rows": 3
             },
             "O": {
-              "passed": 78,
-              "rows": 78
+              "passed": 82,
+              "rows": 82
             },
             "X": {
-              "passed": 85,
-              "rows": 85
+              "passed": 87,
+              "rows": 87
             }
           }
         },
@@ -3705,7 +3705,7 @@
             "t_wet_bulb": {
               "max_abs": 0.0004997701875311122,
               "max_rel": 0.0000697905868821852,
-              "rows": 85
+              "rows": 87
             }
           },
           "model": {
@@ -3724,7 +3724,7 @@
               "bound_rel": 1e-9,
               "max_abs": 8.526512829121202e-14,
               "max_rel": 7.212302276859373e-15,
-              "rows": 66,
+              "rows": 68,
               "within_bound": true
             }
           },
@@ -3742,16 +3742,16 @@
               "rows": 17
             },
             "O": {
-              "passed": 78,
-              "rows": 78
+              "passed": 82,
+              "rows": 82
             },
             "U": {
               "passed": 15,
               "rows": 15
             },
             "X": {
-              "passed": 85,
-              "rows": 85
+              "passed": 87,
+              "rows": 87
             }
           }
         }
@@ -3856,7 +3856,7 @@
             "t_wet_bulb": {
               "max_abs": 0.0007264989388318099,
               "max_rel": 0.000032642427246495124,
-              "rows": 86
+              "rows": 87
             }
           },
           "model": {
@@ -3869,7 +3869,7 @@
               "bound_rel": 1e-11,
               "max_abs": 2.4158453015843406e-13,
               "max_rel": 2.7413766072050372e-15,
-              "rows": 65,
+              "rows": 66,
               "within_bound": true
             }
           },
@@ -3879,12 +3879,12 @@
               "rows": 21
             },
             "O": {
-              "passed": 84,
-              "rows": 84
-            },
-            "X": {
               "passed": 86,
               "rows": 86
+            },
+            "X": {
+              "passed": 87,
+              "rows": 87
             }
           }
         },
@@ -3893,7 +3893,7 @@
             "t_wet_bulb": {
               "max_abs": 0.0004855240926673332,
               "max_rel": 0.000051492518939530136,
-              "rows": 86
+              "rows": 87
             }
           },
           "model": {
@@ -3906,7 +3906,7 @@
               "bound_rel": 1e-11,
               "max_abs": 1.1368683772161603e-13,
               "max_rel": 5.582434912975974e-15,
-              "rows": 65,
+              "rows": 66,
               "within_bound": true
             }
           },
@@ -3916,16 +3916,16 @@
               "rows": 21
             },
             "O": {
-              "passed": 84,
-              "rows": 84
+              "passed": 86,
+              "rows": 86
             },
             "U": {
               "passed": 14,
               "rows": 14
             },
             "X": {
-              "passed": 86,
-              "rows": 86
+              "passed": 87,
+              "rows": 87
             }
           }
         }
@@ -4304,8 +4304,8 @@
         "rows": 76
       },
       "O": {
-        "passed": 4458,
-        "rows": 4458
+        "passed": 4492,
+        "rows": 4492
       },
       "T": {
         "passed": 74,
@@ -4316,14 +4316,14 @@
         "rows": 354
       },
       "X": {
-        "passed": 4470,
-        "rows": 4470
+        "passed": 4486,
+        "rows": 4486
       }
     },
     "failed": 0,
     "fixture_files": 103,
     "functions": 45,
-    "passed": 10354,
-    "rows": 10354
+    "passed": 10404,
+    "rows": 10404
   }
 }

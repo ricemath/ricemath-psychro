@@ -388,8 +388,10 @@ fn dew_point_from_vap_pres_accepts_exactly_the_saturation_pressures_of_the_ends(
 // ---- defects found by the extreme-input test (findings H4 and H5) ------------------------------
 
 /// H4: with a dry bulb at the end of the float range the midpoint `0.5 * (lo + hi)` of the
-/// solver overflowed and the wet bulb came back as minus infinity. Wet bulb equals dry bulb when
-/// the dry bulb is below the dew-point range, as in PsychroLib.
+/// solver overflowed and the wet bulb came back as minus infinity. Finding J1 of
+/// `docs/psy-8-review.md` changed the answer: a dry bulb outside the temperature range is an
+/// `out_of_range` error naming `t_dry_bulb`, as PsychroLib raises (its Newton start value is the
+/// dry bulb). The test now keeps the point of H4: no panic, no infinity, a named error.
 #[test]
 fn h4_wet_bulb_at_the_end_of_the_float_range_is_finite() {
     for (variant, pressure) in [("si", 101_325.0), ("ip", 14.696)] {
@@ -401,10 +403,14 @@ fn h4_wet_bulb_at_the_end_of_the_float_range_is_finite() {
             ]
             .into_iter()
             .collect();
-            let wet = call(variant, "t_wet_bulb_from_hum_ratio", &a)
+            let e = call(variant, "t_wet_bulb_from_hum_ratio", &a)
                 .expect("function exists")
-                .expect("no error: the answer is the dry bulb")["t_wet_bulb"];
-            assert_eq!(wet, t_dry_bulb, "{variant} {t_dry_bulb}");
+                .expect_err("a dry bulb outside the range is an error");
+            assert_eq!(
+                (e.kind(), e.input()),
+                (ErrorKind::OutOfRange, "t_dry_bulb"),
+                "{variant} {t_dry_bulb}"
+            );
         }
     }
 }

@@ -89,6 +89,10 @@ behaviour:
   branch_points: none
   non_finite: Return the error non_finite, naming the input, for NaN, +Inf or -Inf. Never panic (edge
     case S03).
+  inconsistent_inputs: Return the error inconsistent_inputs where the saturation pressure of the air at
+    the stated temperature (the dry bulb, the dew point or the wet bulb, as the function uses it) is not
+    below the total pressure, so the saturated humidity ratio is not defined (error names pressure; PsychroLib
+    has no such check). Finding J2 of docs/psy-8-review.md (the pressure sentence is item A1 of PSY-8).
 accuracy:
   numerical:
     basis: Bounds the Rust f64 implementation must meet against route O (the 50-digit mpmath oracle) on
