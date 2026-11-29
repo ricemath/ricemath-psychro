@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Generate the native C wrappers and header; --check reports stale output files."""
+"""Generate the native C wrappers, the header and docs/generated/c-functions.md;
+--check reports stale output files."""
 import json
 import sys
 import tomllib
@@ -33,7 +34,7 @@ def build():
         "const char *rm_psychro_error_kind_name(int32_t code);",
         "const char *rm_psychro_version(void);", "",
     ]
-    replay, table = [], []
+    replay, table, funcs = [], [], []
     for v, sigs in signatures.items():
         assert set(sigs) == {n for n, s in specs.items() if v in s["variants"]}
     for name, spec in specs.items():
@@ -77,6 +78,9 @@ def build():
                 cargs = [f"{ctyp} {p}" for p in params]
                 cargs += [f'{ctyp} *out_{o["name"]}' for o in outputs]
                 header += [f'int32_t {symbol}({", ".join(cargs)});', ""]
+                ins_text = ", ".join(f'{p} ({ins[p]["unit"]})' for p in params)
+                outs_text = ", ".join(f'out_{o["name"]} ({o["unit"]})' for o in outputs)
+                funcs.append(f"| `{symbol}` | {variant.upper()} | {ctyp} | {ins_text} | {outs_text} |")
                 call = [f"in[{k}]" for k in range(len(params))] + [f"&out[{k}]" for k in range(len(outputs))]
                 replay += [f"static int32_t {symbol}_r(const {ctyp} *in, {ctyp} *out)",
                            f'{{ return {symbol}({", ".join(call)}); }}']
@@ -90,8 +94,21 @@ def build():
               "", "struct rm_replay_entry {", "    const char *name, *unit, *precision;", "    int n_in, n_out;",
               "    int32_t (*f64)(const double *in, double *out);", "    int32_t (*f32)(const float *in, float *out);",
               "};", "", "static const struct rm_replay_entry rm_replay_table[] = {"] + table + ["};", "", "#endif", ""]
+    helpers = [("error_kind", "code (int32_t)", "kind (int32_t)"),
+               ("error_kind_name", "code (int32_t)", "kind name (static text)"),
+               ("version", "none", "core crate version (static text)")]
+    funcs = [f"<!-- {NOTE} -->", "", "# C functions of ricemath-psychro", "",
+             "One line for each function that the C library exports ([the C API](../c-api.md)).",
+             "Inputs are in the order of the C signature. Outputs are the pointer arguments after",
+             "the inputs, in spec order. The helpers return their value; the other functions",
+             "return an `int32_t` code (0 for success).", "",
+             "| Function | Units | Precision | Inputs (unit) | Outputs (unit) |", "|---|---|---|---|---|"
+             ] + [f"| `rm_psychro_{n}` | - | - | {i} | {o}, returned |" for n, i, o in helpers] + funcs + [""]
+    assert sum(line.startswith("| `rm_psychro_") for line in funcs) == sum(
+        line.startswith(("int32_t rm_psychro_", "const char *rm_psychro_")) for line in header)
     return {"capi/generated/api.rs": "\n".join(rust),
             "capi/generated/ricemath_psychro.h": "\n".join(header),
+            "docs/generated/c-functions.md": "\n".join(funcs),
             "capi/generated/replay_table.h": "\n".join(replay)}
 
 

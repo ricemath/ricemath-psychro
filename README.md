@@ -76,6 +76,12 @@ The gate runs host checks without default features and builds the library and ex
 for Cortex-M4F/M7 when the target is installed. It prints `SKIPPED` with the reason
 when the target is unavailable offline; CI installs the target before running the gate.
 
+## C
+
+A C library on the same core is in `capi/` (static and shared library, generated header
+`capi/generated/ricemath_psychro.h`; not published). How to build it, link it and call it:
+[docs/c-api.md](docs/c-api.md).
+
 ## The two accuracies
 
 Each spec keeps two accuracy statements apart, because they are different things (the model
