@@ -16,9 +16,6 @@ fn main() {
              pub extern \"C\" fn {name}_f32(variant: u32) -> i32 {{ psy_call_f32({index}, variant) }}\n"
         ));
     }
-    fs::write(
-        PathBuf::from(env::var_os("OUT_DIR").expect("build output")).join("exports.rs"),
-        exports,
-    )
-    .expect("write named exports");
+    let path = PathBuf::from(env::var_os("OUT_DIR").expect("OUT_DIR")).join("exports.rs");
+    fs::write(path, exports).expect("write named exports");
 }
