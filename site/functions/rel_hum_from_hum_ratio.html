@@ -211,7 +211,7 @@ The ASHRAE Handbook was NOT read while writing these specs (see PROVENANCE.md).<
 </section>
 <section class="box" id="validation" aria-labelledby="validation-h">
 <h2 id="validation-h">How we know it is right</h2>
-<p>Measured by a test run on commit <code>0a3be95927a1</code> (with uncommitted changes) on 2026-11-29, with <code>cargo run --offline --release --example validation_report -- validation-report.json wasm/replay-config.json</code>. The whole run: 10404 fixture rows, 10404 passed, 0 failed.</p>
+<p>Measured by a test run on commit <code>a653e45f44f7</code> on 2026-11-29, with <code>cargo run --offline --release --example validation_report -- validation-report.json wasm/replay-config.json</code>. The whole run: 10404 fixture rows, 10404 passed, 0 failed.</p>
 <h3>Checks replayed</h3>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">System</th><th scope="col">Check</th><th scope="col">Rows replayed</th><th scope="col">Rows passed</th><th scope="col">Tolerance in the spec</th></tr></thead>
@@ -232,7 +232,7 @@ The ASHRAE Handbook was NOT read while writing these specs (see PROVENANCE.md).<
 <thead><tr><th scope="col">System</th><th scope="col">Output</th><th scope="col">Unit</th><th scope="col">Rows</th><th scope="col">Largest absolute error</th><th scope="col">Largest relative error</th><th scope="col">Bound in the spec (abs + rel)</th><th scope="col">Inside the bound</th></tr></thead>
 <tbody>
 <tr><td>SI</td><td><code>rel_hum</code></td><td>1</td><td class="n">56</td><td class="n">8.61e-9</td><td class="n">7.55e-15</td><td>1.00e-12 + 1.00e-11 x |value|</td><td class="ok">yes</td></tr>
-<tr><td>IP</td><td><code>rel_hum</code></td><td>1</td><td class="n">56</td><td class="n">6.98e-10</td><td class="n">5.59e-15</td><td>1.00e-12 + 1.00e-11 x |value|</td><td class="ok">yes</td></tr>
+<tr><td>IP</td><td><code>rel_hum</code></td><td>1</td><td class="n">56</td><td class="n">6.98e-10</td><td class="n">7.15e-15</td><td>1.00e-12 + 1.00e-11 x |value|</td><td class="ok">yes</td></tr>
 </tbody></table></div>
 <h3>Model accuracy</h3>
 <p><strong>Not measured.</strong> No table value or CoolProp row exists for this function, so there is no number for how closely the model matches the references.</p>

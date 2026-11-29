@@ -62,3 +62,5 @@ Commit-message measurements: maximum binary64 ULP distance from the rounded 50-d
 Measured FNV-1a output checksum: 57de0053dc660d14, all 10,404 fixture rows at both precisions. No cross-architecture workflow exists in this checkout. cargo-deny is unavailable; cached libm Cargo.toml and LICENSE.txt both declare MIT.
 
 Focused Rust checks passed: source guard, committed hash, and every f64/f32 fixture replay at existing tolerances (all under a minute). BDD collection is blocked because pytest-bdd is not installed. The full gate is running.
+
+The full Rust workspace checks, clippy, docs, and spec checker passed. The gate detected changed validation-report measurements; refreshed the report and its derived site pages without changing fixture files or tolerances. Release-mode checksum verification is running.
