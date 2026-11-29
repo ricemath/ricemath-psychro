@@ -15,9 +15,9 @@ import sys
 
 try:
     import yaml
-except ImportError:  # the system python of the build host has it; say so if not
-    print("SKIPPED: PyYAML is not installed for this python3", file=sys.stderr)
-    sys.exit(0)
+except ImportError:  # a check that cannot run must not pass (it holds the version checks)
+    print("FAILED: PyYAML is not installed for this python3; the release files are not checked", file=sys.stderr)
+    sys.exit(1)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 problems = []

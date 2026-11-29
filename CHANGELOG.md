@@ -1,8 +1,9 @@
 # Changelog
 
-All notable changes to `ricemath-psychro` (Rust crate) and `ricemath-thermo` (Python package) are
-written here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
-two packages follow [Semantic Versioning](https://semver.org/) and move together (same version).
+All notable changes to `ricemath-psychro` (Rust crate) are written here. The Python package is in
+the repository ricemath-thermo-python. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the crate follows
+[Semantic Versioning](https://semver.org/).
 Until 1.0, a change of the minor number may change the API.
 
 ## [0.1.0] - unreleased
@@ -16,9 +17,6 @@ Nothing of 0.1.0 is published yet. The owner does the first publish of each name
   where the quantity exists in both (modules `si` and `ip`). No runtime dependency, no unsafe
   code, no global state. Errors carry a kind (`out_of_range`, `inconsistent_inputs`,
   `no_convergence`, `non_finite`) and the name of the input; no function panics on any input.
-- Python package `ricemath-thermo` (import `ricemath.thermo`): the same 45 functions through a
-  PyO3 binding, abi3 wheels for CPython 3.9 and later, type stubs, and a compatibility module with
-  the PsychroLib names (`ricemath.thermo.psychro.psychrolib`).
 - Specifications of the 45 functions (`spec/psychro/`), with the two accuracies kept apart:
   numerical accuracy (code against the formula) and model accuracy (formula against reference
   data).
@@ -41,8 +39,6 @@ Nothing of 0.1.0 is published yet. The owner does the first publish of each name
   the model are the table values (T) and CoolProp (M, 5 functions).
 - Cases where a spec bound could not be met as written are in `docs/psy-2-spec-findings.md`
   (F1 to F9) and `docs/psy-4-findings.md` (G1 to G7).
-- The Windows and macOS wheels, the wheel for aarch64 Linux, Python 3.9 to 3.11, and a build on
-  ARM have not been run anywhere. Free-threaded wheels, f32 and array functions are not offered.
 - Wet bulb from humidity ratio in hot humid states (finding H9): for a state whose wet bulb would
   lie above the boiling point of the pressure (for example dry bulb 200 degC, humidity ratio 0.2,
   101325 Pa), `t_wet_bulb_from_hum_ratio` and the functions that use its solver give the same
