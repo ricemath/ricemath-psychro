@@ -1,68 +1,61 @@
-"""Acceptance checks for portable libm math; precompile Rust tests before running."""
-from pathlib import Path
+"""Portable libm acceptance checks; requires pytest-bdd and precompiled Rust tests."""
+
+import importlib
 import subprocess
+from functools import partial
 
-import pytest
-from pytest_bdd import given, when, then, scenarios
-
-# Reuse the existing fixture replay step and its timeout instead of introducing another runner.
-from test_bdd_f32_fixture_replay import replay
-
-ROOT = Path(__file__).resolve().parents[1]
-scenarios("features/portable_math.feature")
-
-
-@pytest.fixture
-def context():
-    return {}
+# Register steps explicitly: pytest-bdd consumes them dynamically rather than by direct calls.
+bdd = importlib.import_module("pytest_bdd")
+shared = importlib.import_module("test_bdd_f32_fixture_replay")
+context = shared.context
+ROOT = shared.ROOT
+run = partial(subprocess.run, cwd=ROOT, capture_output=True, text=True, timeout=55, check=True)
+bdd.scenarios("features/portable_math.feature")
 
 
-# New step: identify the private portable math boundary for all three acceptance scenarios.
-@given("the implemented psychrometric core")
-def core_exists():
+# New step: identify the private boundary and reuse the unchanged fixture inventory check.
+def core_exists(context):
     assert (ROOT / "src/math.rs").is_file()
+    shared.inventory(context)
 
 
-def run_check(context, name):
-    result = subprocess.run(
-        ["nice", "-n", "10", "cargo", "test", "--offline", "-j", "4",
-         "--test", "determinism", name, "--", "--exact"],
-        cwd=ROOT, capture_output=True, text=True, timeout=55,
-    )
-    assert result.returncode == 0, result.stdout + result.stderr
-    assert "1 passed" in result.stdout
+# New step: run the boundary or checksum Rust check with one bounded command runner.
+def exercise_check(context, operation):
+    name = {
+        "math boundary": "transcendental_calls_use_private_math_module",
+        "fixture output hash": "fixture_output_bits_match_committed_hash",
+    }[operation]
+    result = run([
+        "nice", "-n", "10", "cargo", "test", "--offline", "-j", "4",
+        "--test", "determinism", name, "--", "--exact",
+    ])
+    assert "1 passed" in result.stdout, result.stdout
     context["checked"] = True
 
 
-# New step: exercise the source guard, including its bypass detection examples.
-@when("the math boundary check runs")
-def boundary(context):
-    run_check(context, "transcendental_calls_use_private_math_module")
-
-
-# New step: exercise the canonical checksum over both public precisions.
-@when("the fixture output hash check runs")
-def output_hash(context):
-    run_check(context, "fixture_output_bits_match_committed_hash")
-
-
 # New step: expose successful Rust checks as observable BDD outcomes.
-@then("no core source bypasses the private math module")
-@then("both precisions match the committed output hash")
 def checked(context):
     assert context["checked"]
 
 
-# New step: the reused replay step runs both precisions with the committed spec tolerances.
-@then("all fixture rows pass the existing tolerances")
+# New step: reuse both precision checks and the unchanged fixture inventory assertion.
 def replay_passed(context):
-    assert "test result: ok" in context["out"]
+    shared.f32_replayed(context)
+    shared.f64_and_inventory(context)
 
 
 # New step: both documents must state the new portable math contract.
-@then("the portable bit contract is documented")
 def documented():
     for path in ("README.md", "docs/spec-format.md"):
         text = (ROOT / path).read_text()
         assert "bit-identical" in text
         assert "libm" in text
+
+
+bdd.given("the implemented psychrometric core")(core_exists)
+bdd.when(bdd.parsers.re(r"the (?P<operation>math boundary|fixture output hash) check runs"))(exercise_check)
+bdd.when("fixture replay runs")(shared.replay)
+bdd.then("no core source bypasses the private math module")(checked)
+bdd.then("both precisions match the committed output hash")(checked)
+bdd.then("all fixture rows pass the existing tolerances")(replay_passed)
+bdd.then("the portable bit contract is documented")(documented)
