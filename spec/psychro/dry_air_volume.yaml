@@ -110,12 +110,27 @@ accuracy:
       read: direct
       read_by: Claude agent session (row PSY-1 author)
       read_on: '2026-11-28'
+  f32:
+    basis: 'Tolerance of the single-precision API (modules si32 and ip32) on the fixture rows. The f32
+      functions widen their inputs, compute in f64 and round each result once to binary32, so a result
+      can never be closer than half a binary32 unit in the last place; for each reference value: the greater
+      of the f64 tolerance and f32_ulps units in the last place of the reference value rounded to binary32
+      (the spacing above its magnitude), in the unit of the f64 tolerance (K for a solver output, degF
+      times 5/9 in IP; otherwise relative to |value| plus the floor of the quantity).'
+    ulps: 2
 validation:
 - kind: O
   oracle: mpmath at 50 digits, tools/oracle/psychro_model.py (written from the cited equations; not PsychroLib
     code)
   tolerance: 1.0e-12
   shares_code: false
+  f32_tolerance:
+    f64_tolerance: 1.0e-12
+    f32_ulps: 2
+    rule: 'for each reference value: the greater of the f64 tolerance and f32_ulps units in the last place
+      of the reference value rounded to binary32 (the spacing above its magnitude), in the unit of the
+      f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
+      floor of the quantity)'
 - kind: X
   partner: PsychroLib 2.5.0 (Python), called through tools/oracle/gen_fixtures.py
   tolerance: 1.0e-12
@@ -126,15 +141,36 @@ validation:
   measured_unit:
     ip/dry_air_volume: relative to |value| plus a floor
     si/dry_air_volume: relative to |value| plus a floor
+  f32_tolerance:
+    f64_tolerance: 1.0e-12
+    f32_ulps: 2
+    rule: 'for each reference value: the greater of the f64 tolerance and f32_ulps units in the last place
+      of the reference value rounded to binary32 (the spacing above its magnitude), in the unit of the
+      f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
+      floor of the quantity)'
 - kind: T
   partner: table values parsed from the PsychroLib tests (ASHRAE tables, as carried by PsychroLib)
   tolerance: 'the tolerance written on each row (the one the PsychroLib test uses: relative or absolute)'
   shares_code: false
+  f32_tolerance:
+    f64_tolerance: 'the tolerance written on each row (the one the PsychroLib test uses: relative or absolute)'
+    f32_ulps: 2
+    rule: 'for each reference value: the greater of the f64 tolerance and f32_ulps units in the last place
+      of the reference value rounded to binary32 (the spacing above its magnitude), in the unit of the
+      f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
+      floor of the quantity)'
 - kind: I
   partners:
   - dry_air_density
   tolerance: 1.0e-10
   shares_code: true
+  f32_tolerance:
+    f64_tolerance: 1.0e-10
+    f32_ulps: 2
+    rule: 'for each reference value: the greater of the f64 tolerance and f32_ulps units in the last place
+      of the reference value rounded to binary32 (the spacing above its magnitude), in the unit of the
+      f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
+      floor of the quantity)'
 - kind: U
   tolerance: 2.0e-05
   shares_code: true
@@ -149,6 +185,13 @@ validation:
     ratio found from a wet bulb far below the dry bulb), where the two constant sets differ most; the
     median and the 95th percentile show the usual size. Units: K for temperatures, relative (with a floor,
     see functions.py) for the rest.'
+  f32_tolerance:
+    f64_tolerance: 2.0e-05
+    f32_ulps: 2
+    rule: 'for each reference value: the greater of the f64 tolerance and f32_ulps units in the last place
+      of the reference value rounded to binary32 (the spacing above its magnitude), in the unit of the
+      f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
+      floor of the quantity)'
 edge_cases:
 - S02
 - S03
@@ -175,6 +218,8 @@ examples:
   outputs:
     dry_air_volume: 1.019716705
   fixture_row: thermo.psychro.dry_air_volume/si/O/0001
+  f32_tolerance:
+    dry_air_volume: 2.3380864305990016e-07
 - variant: ip
   inputs:
     pressure: 8.7
@@ -182,6 +227,8 @@ examples:
   outputs:
     dry_air_volume: 16.3384375
   fixture_row: thermo.psychro.dry_air_volume/ip/O/0001
+  f32_tolerance:
+    dry_air_volume: 2.3347993133523323e-07
 upstream:
   name: GetDryAirVolume
   file: src/python/psychrolib/__init__.py

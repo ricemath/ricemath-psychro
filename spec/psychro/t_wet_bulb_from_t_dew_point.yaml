@@ -231,12 +231,27 @@ accuracy:
       abs: 2.0e-09
   model:
     statement: not stated
+  f32:
+    basis: 'Tolerance of the single-precision API (modules si32 and ip32) on the fixture rows. The f32
+      functions widen their inputs, compute in f64 and round each result once to binary32, so a result
+      can never be closer than half a binary32 unit in the last place; for each reference value: the greater
+      of the f64 tolerance and f32_ulps units in the last place of the reference value rounded to binary32
+      (the spacing above its magnitude), in the unit of the f64 tolerance (K for a solver output, degF
+      times 5/9 in IP; otherwise relative to |value| plus the floor of the quantity).'
+    ulps: 2
 validation:
 - kind: O
   oracle: mpmath at 50 digits, tools/oracle/psychro_model.py (written from the cited equations; not PsychroLib
     code)
   tolerance: 1.0e-11
   shares_code: false
+  f32_tolerance:
+    f64_tolerance: 1.0e-11
+    f32_ulps: 2
+    rule: 'for each reference value: the greater of the f64 tolerance and f32_ulps units in the last place
+      of the reference value rounded to binary32 (the spacing above its magnitude), in the unit of the
+      f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
+      floor of the quantity)'
 - kind: X
   partner: PsychroLib 2.5.0 (Python), called through tools/oracle/gen_fixtures.py
   tolerance: 0.002
@@ -249,17 +264,38 @@ validation:
     si/t_wet_bulb: K
   note: PsychroLib stops at 0.001 K, so this route cannot check a solver output more tightly; route O
     does.
+  f32_tolerance:
+    f64_tolerance: 0.002
+    f32_ulps: 2
+    rule: 'for each reference value: the greater of the f64 tolerance and f32_ulps units in the last place
+      of the reference value rounded to binary32 (the spacing above its magnitude), in the unit of the
+      f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
+      floor of the quantity)'
 - kind: I
   partners:
   - t_dew_point_from_t_wet_bulb
   tolerance: 1.0e-08
   shares_code: true
+  f32_tolerance:
+    f64_tolerance: 1.0e-08
+    f32_ulps: 2
+    rule: 'for each reference value: the greater of the f64 tolerance and f32_ulps units in the last place
+      of the reference value rounded to binary32 (the spacing above its magnitude), in the unit of the
+      f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
+      floor of the quantity)'
 - kind: C
   partners:
   - hum_ratio_from_t_dew_point
   - t_wet_bulb_from_hum_ratio
   tolerance: 1.0e-11
   shares_code: true
+  f32_tolerance:
+    f64_tolerance: 1.0e-11
+    f32_ulps: 2
+    rule: 'for each reference value: the greater of the f64 tolerance and f32_ulps units in the last place
+      of the reference value rounded to binary32 (the spacing above its magnitude), in the unit of the
+      f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
+      floor of the quantity)'
 - kind: U
   tolerance: 0.04
   shares_code: true
@@ -274,6 +310,13 @@ validation:
     ratio found from a wet bulb far below the dry bulb), where the two constant sets differ most; the
     median and the 95th percentile show the usual size. Units: K for temperatures, relative (with a floor,
     see functions.py) for the rest.'
+  f32_tolerance:
+    f64_tolerance: 0.04
+    f32_ulps: 2
+    rule: 'for each reference value: the greater of the f64 tolerance and f32_ulps units in the last place
+      of the reference value rounded to binary32 (the spacing above its magnitude), in the unit of the
+      f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
+      floor of the quantity)'
 edge_cases:
 - S01
 - S02
@@ -301,6 +344,8 @@ examples:
   outputs:
     t_wet_bulb: -60.023927400098515
   fixture_row: thermo.psychro.t_wet_bulb_from_t_dew_point/si/O/0001
+  f32_tolerance:
+    t_wet_bulb: 7.62939453125e-06
 - variant: ip
   inputs:
     pressure: 8.7
@@ -309,6 +354,8 @@ examples:
   outputs:
     t_wet_bulb: -76.04313960610942
   fixture_row: thermo.psychro.t_wet_bulb_from_t_dew_point/ip/O/0001
+  f32_tolerance:
+    t_wet_bulb: 8.477105034722223e-06
 upstream:
   name: GetTWetBulbFromTDewPoint
   file: src/python/psychrolib/__init__.py
