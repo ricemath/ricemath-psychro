@@ -1,7 +1,0 @@
-/target
-/dist
-/sdist-test
-__pycache__/
-*.pyc
-.pytest_cache/
-.mypy_cache/
