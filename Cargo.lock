@@ -75,6 +75,7 @@ name = "ricemath-psychro-wasm"
 version = "0.0.0"
 dependencies = [
  "ricemath-psychro",
+ "serde_json",
 ]
 
 [[package]]

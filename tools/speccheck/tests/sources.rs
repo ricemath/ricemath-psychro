@@ -180,6 +180,11 @@ fn rust_python_and_wasm_sources_follow_the_specs() {
                         Some(a) if plain_names(a) == want => {}
                         other => problems.push(format!("{name} {u}: wasm call {other:?}")),
                     }
+                    // Check the f32 delegate independently of the native/wasm table replay.
+                    match args_after(e, &format!("{u}32::{name}(")) {
+                        Some(a) if plain_names(a) == want => {}
+                        other => problems.push(format!("{name} {u}: wasm f32 call {other:?}")),
+                    }
                 }
             }
         }
