@@ -20,13 +20,14 @@ cargo test --offline $J --workspace
 
 step "no_std: fixture replay and error contracts without default features"
 cargo test --offline $J -p ricemath-psychro --no-default-features
-cargo clippy --offline $J -p ricemath-psychro --no-default-features --lib --example no_std_check -- -D warnings
+cargo clippy --offline $J -p ricemath-psychro --no-default-features --lib -- -D warnings
+cargo clippy --offline $J -p no-std-check -- -D warnings
 
-step "no_std: Cortex-M4F/M7 build (library and f32 usage example)"
+step "no_std: Cortex-M4F/M7 build (library and f32 usage crate)"
 # The gate is offline; target installation belongs to toolchain setup (as in CI).
 if rustup target list --installed | grep -qx thumbv7em-none-eabihf; then
     cargo build --offline $J -p ricemath-psychro --no-default-features --target thumbv7em-none-eabihf
-    cargo build --offline $J -p ricemath-psychro --no-default-features --target thumbv7em-none-eabihf --example no_std_check
+    cargo build --offline $J -p no-std-check --target thumbv7em-none-eabihf
 else
     echo "SKIPPED: thumbv7em-none-eabihf is not installed and cannot be installed by this offline gate; install it with rustup target add thumbv7em-none-eabihf"
 fi

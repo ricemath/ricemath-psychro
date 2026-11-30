@@ -1,6 +1,6 @@
 //! Build-only firmware usage: no entry point, allocator, or panic handler is needed.
 //!
-//! `cargo build --offline --no-default-features --target thumbv7em-none-eabihf --example no_std_check`
+//! `cargo build --offline -p no-std-check --target thumbv7em-none-eabihf`
 
 #![no_std]
 
