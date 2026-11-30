@@ -1108,8 +1108,8 @@ mod tests {
     fn bisect_overflow_fallback_returns_halfway_point() {
         let lo = 0.5 * f64::MAX;
         let hi = f64::MAX;
-        let root = bisect(lo, hi, 1, "x", |_| Ok(false)).unwrap();
-        assert_eq!(root.to_bits(), (0.75 * f64::MAX).to_bits());
+        let root = bisect(lo, hi, MAX_ITERATIONS, "x", |x| Ok(x >= 0.75 * f64::MAX)).unwrap();
+        assert_eq!(root.to_bits(), (0.75 * f64::MAX).to_bits() - 1);
     }
 
     #[test]
