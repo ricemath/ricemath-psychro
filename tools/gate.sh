@@ -123,6 +123,39 @@ else
   echo "SKIPPED: cc is not installed; native C API fixture replay"
 fi
 
+step "native C API: thread test (4 threads, 3 functions, results bit-equal to one thread)"
+if command -v cc >/dev/null 2>&1; then
+  cc -std=c99 -Wall -Wextra -Werror -pedantic -pthread -I capi/generated capi/tests/threads.c \
+    target/release/libricemath_psychro_capi.a -ldl -lm -o target/gate/capi-threads
+  target/gate/capi-threads
+else
+  echo "SKIPPED: cc is not installed; native C API thread test"
+fi
+
+step "native C API: example of docs/c-api.md, static and shared library, output as in the document"
+if command -v cc >/dev/null 2>&1; then
+  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/generated capi/examples/example.c \
+    target/release/libricemath_psychro_capi.a -ldl -lpthread -lm -o target/gate/capi-example
+  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/generated capi/examples/example.c \
+    -L target/release -lricemath_psychro_capi -o target/gate/capi-example-shared
+  # The block after the marker line of docs/c-api.md is the expected output.
+  awk '/^<!-- expected output of capi\/examples\/example.c/ {m = 1; next}
+       m == 1 && /^```text$/ {m = 2; next}
+       m == 2 && /^```$/ {exit}
+       m == 2' docs/c-api.md > target/gate/capi-example.expected
+  if [ ! -s target/gate/capi-example.expected ]; then
+    echo "docs/c-api.md has no expected output block for capi/examples/example.c" >&2
+    exit 1
+  fi
+  target/gate/capi-example > target/gate/capi-example.out
+  LD_LIBRARY_PATH=target/release target/gate/capi-example-shared > target/gate/capi-example-shared.out
+  diff -u target/gate/capi-example.expected target/gate/capi-example.out
+  diff -u target/gate/capi-example.expected target/gate/capi-example-shared.out
+  echo "example output equals docs/c-api.md (static and shared library)"
+else
+  echo "SKIPPED: cc is not installed; native C API example"
+fi
+
 step "sources of the Python binding and the wasm table follow the specs (static text check)"
 cargo test --offline $J -p speccheck --test sources
 
