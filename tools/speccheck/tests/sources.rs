@@ -251,3 +251,21 @@ fn the_readme_states_the_number_of_fixture_rows_that_the_generator_wrote() {
         "README.md does not say '{shown} fixture rows'"
     );
 }
+
+#[test]
+fn the_gate_builds_no_example_for_the_microcontroller_target() {
+    for line in read("tools/gate.sh").lines() {
+        if line.contains("--target thumbv7em-none-eabihf") {
+            for flag in ["--example", "--tests", "--all-targets"] {
+                assert!(
+                    !line.contains(flag),
+                    "embedded build includes {flag}: {line}"
+                );
+            }
+        }
+    }
+    assert!(
+        !read("tools/no-std-check/Cargo.toml").contains("[dev-dependencies]"),
+        "the embedded check crate must have no test dependencies"
+    );
+}
