@@ -1119,7 +1119,10 @@ mod tests {
         let pressure = SI.pws(wet, "t_dry_bulb").unwrap() * 0.5;
         let saturated = MIN_HUM_RATIO;
         let target = SI.wet_bulb_equation(dry, wet, saturated).unwrap();
-        assert!(!SI.wet_bulb_probe_is_above(dry, wet, pressure, target).unwrap());
+        assert!(
+            !SI.wet_bulb_probe_is_above(dry, wet, pressure, target)
+                .unwrap()
+        );
     }
 
     #[test]
