@@ -1105,6 +1105,27 @@ mod tests {
     }
 
     #[test]
+    fn bisect_overflow_fallback_returns_halfway_point() {
+        let lo = 0.5 * f64::MAX;
+        let hi = f64::MAX;
+        let root = bisect(lo, hi, MAX_ITERATIONS, "x", |x| Ok(x >= 0.75 * f64::MAX)).unwrap();
+        assert_eq!(root.to_bits(), (0.75 * f64::MAX).to_bits() - 1);
+    }
+
+    #[test]
+    fn wet_bulb_probe_equal_equation_value_is_not_above() {
+        let dry = 35.0;
+        let wet = 30.0;
+        let pressure = SI.pws(wet, "t_dry_bulb").unwrap() * 0.5;
+        let saturated = MIN_HUM_RATIO;
+        let target = SI.wet_bulb_equation(dry, wet, saturated).unwrap();
+        assert!(
+            !SI.wet_bulb_probe_is_above(dry, wet, pressure, target)
+                .unwrap()
+        );
+    }
+
+    #[test]
     fn bisect_passes_an_error_of_the_function_on() {
         let result = bisect(0.0, 100.0, MAX_ITERATIONS, "y", |_| {
             Err(err(ErrorKind::OutOfRange, "x"))
