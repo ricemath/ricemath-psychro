@@ -1377,22 +1377,38 @@ pub fn sea_level_pressure(
 ///
 /// Specific humidity, mass of water per mass of moist air, in kg/kg.
 ///
+/// # Usage
+///
+/// Use when a model wants water per kg of moist air; most functions here want the humidity
+/// ratio (per kg of dry air), see [`hum_ratio_from_specific_hum`].
+/// Input: kg/kg, 0 upward; values below 1e-7 are raised to 1e-7.
+/// f32: [`crate::si32::specific_hum_from_hum_ratio`] is within the greater of the f64 tolerance
+/// and 2 ulps.
+/// Common mistakes: input in g/kg, or treating the two quantities as equal.
+///
 /// # Errors
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
-/// * `out_of_range` if an input is outside the range given above;
+/// * `non_finite` if `hum_ratio` is NaN or infinite;
+/// * `out_of_range` if `hum_ratio` is negative.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_psychro::si;
+/// use ricemath_psychro::si::{hum_ratio_from_specific_hum, specific_hum_from_hum_ratio};
 ///
-/// let specific_hum = si::specific_hum_from_hum_ratio(1e-05)?;
-/// assert!((specific_hum - (9.99990000099999e-06_f64)).abs() <= 1e-9 * (9.99990000099999e-06_f64).abs());
+/// let specific_hum = specific_hum_from_hum_ratio(0.01)?;
+/// assert!(specific_hum < 0.01);
+/// assert!((hum_ratio_from_specific_hum(specific_hum)? - 0.01).abs() <= 1e-9 * 0.01);
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
+///
+/// # See also
+///
+/// * [`hum_ratio_from_specific_hum`]: the inverse.
+/// * [`hum_ratio_from_vap_pres`]: humidity ratio from vapour pressure.
+/// * [`crate::si32::specific_hum_from_hum_ratio`]: the f32 sibling.
 ///
 /// # Sources
 ///
@@ -1419,22 +1435,39 @@ pub fn specific_hum_from_hum_ratio(hum_ratio: f64) -> Result<f64, Error> {
 ///
 /// Pressure of the standard atmosphere at the altitude, in Pa.
 ///
+/// # Usage
+///
+/// Use to estimate total pressure when no barometer reading exists; with a measured sea-level
+/// pressure use [`station_pressure`].
+/// Input: altitude in m (tested -500 to 10000).
+/// f32: [`crate::si32::standard_atm_pressure`] is within the greater of the f64 tolerance and
+/// 2 ulps.
+/// Common mistakes: altitude in feet, or treating the result as today's weather.
+///
 /// # Errors
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
-/// * `out_of_range` if an input is outside the range given above;
+/// * `non_finite` if `altitude` is NaN or infinite;
+/// * `out_of_range` if `altitude` is so high that the base of the formula is negative, or the
+///   result would overflow.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_psychro::si;
+/// use ricemath_psychro::si::standard_atm_pressure;
 ///
-/// let standard_atm_pressure = si::standard_atm_pressure(-500.0)?;
-/// assert!((standard_atm_pressure - (107477.53671243959_f64)).abs() <= 1e-9 * (107477.53671243959_f64).abs());
+/// let at_sea_level = standard_atm_pressure(0.0)?;
+/// assert!((at_sea_level - 101_325.0).abs() <= 1e-9 * 101_325.0);
+/// assert!(standard_atm_pressure(1500.0)? < at_sea_level);
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
+///
+/// # See also
+///
+/// * [`standard_atm_temperature`]: temperature of the same atmosphere.
+/// * [`station_pressure`]: from an observed sea-level pressure.
+/// * [`crate::si32::standard_atm_pressure`]: the f32 sibling.
 ///
 /// # Sources
 ///
@@ -1461,22 +1494,36 @@ pub fn standard_atm_pressure(altitude: f64) -> Result<f64, Error> {
 ///
 /// Temperature of the standard atmosphere at the altitude, in degC.
 ///
+/// # Usage
+///
+/// Use for the design temperature of the standard atmosphere, not for a measured air
+/// temperature; for the pressure use [`standard_atm_pressure`].
+/// Input: altitude in m (tested -500 to 10000); the formula is linear and is not capped.
+/// f32: [`crate::si32::standard_atm_temperature`] is within the greater of the f64 tolerance
+/// and 2 ulps.
+/// Common mistakes: altitude in feet, or reading the result as kelvin.
+///
 /// # Errors
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
-/// * `out_of_range` if an input is outside the range given above;
+/// * `non_finite` if `altitude` is NaN or infinite.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_psychro::si;
+/// use ricemath_psychro::si::standard_atm_temperature;
 ///
-/// let standard_atm_temperature = si::standard_atm_temperature(-500.0)?;
-/// assert!((standard_atm_temperature - (18.25_f64)).abs() <= 1e-9 * (18.25_f64).abs());
+/// assert!((standard_atm_temperature(0.0)? - 15.0).abs() < 1e-9);
+/// assert!(standard_atm_temperature(1500.0)? < 15.0);
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
+///
+/// # See also
+///
+/// * [`standard_atm_pressure`]: pressure of the same atmosphere.
+/// * [`t_kelvin_from_t_celsius`]: the result in kelvin.
+/// * [`crate::si32::standard_atm_temperature`]: the f32 sibling.
 ///
 /// # Sources
 ///
@@ -1507,22 +1554,39 @@ pub fn standard_atm_temperature(altitude: f64) -> Result<f64, Error> {
 ///
 /// Observed pressure at the station altitude, in Pa.
 ///
+/// # Usage
+///
+/// Use to get the actual pressure at a site from a reported sea-level pressure; for the
+/// opposite use [`sea_level_pressure`].
+/// Inputs: Pa (tested 30000 to 110000), m (tested -500 to 10000), degC (tested -100 to 200).
+/// f32: [`crate::si32::station_pressure`] is within the greater of the f64 tolerance and 2 ulps.
+/// Common mistakes: passing a station reading as the sea-level pressure, or pressure in hPa.
+///
 /// # Errors
 ///
 /// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
-/// * `out_of_range` if an input is outside the range given above;
+/// * `out_of_range` if the mean temperature of the air column, found from `t_dry_bulb` and
+///   `altitude`, is at or below absolute zero, or the result would overflow.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_psychro::si;
+/// use ricemath_psychro::si::{sea_level_pressure, station_pressure};
 ///
-/// let station_pressure = si::station_pressure(90000.0, -500.0, -60.0)?;
-/// assert!((station_pressure - (97569.65355411831_f64)).abs() <= 1e-9 * (97569.65355411831_f64).abs());
+/// let at_site = station_pressure(101_325.0, 500.0, 15.0)?;
+/// assert!(at_site < 101_325.0);
+/// let back = sea_level_pressure(at_site, 500.0, 15.0)?;
+/// assert!((back - 101_325.0).abs() <= 1e-9 * 101_325.0);
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
+///
+/// # See also
+///
+/// * [`sea_level_pressure`]: the inverse.
+/// * [`standard_atm_pressure`]: pressure from altitude alone.
+/// * [`crate::si32::station_pressure`]: the f32 sibling.
 ///
 /// # Sources
 ///
@@ -1555,22 +1619,34 @@ pub fn station_pressure(
 ///
 /// Temperature in degrees Celsius, in degC.
 ///
+/// # Usage
+///
+/// Use before other functions of this module when your data is in kelvin; for the opposite use
+/// [`t_kelvin_from_t_celsius`].
+/// Input: K (tested 173.15 to 473.15). Negative kelvin values are not rejected.
+/// f32: [`crate::si32::t_celsius_from_t_kelvin`] is within the greater of the f64 tolerance and
+/// 2 ulps.
+/// Common mistakes: passing a Celsius value, or converting a temperature difference.
+///
 /// # Errors
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
-/// * `out_of_range` if an input is outside the range given above;
+/// * `non_finite` if `t_kelvin` is NaN or infinite.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_psychro::si;
+/// use ricemath_psychro::si::t_celsius_from_t_kelvin;
 ///
-/// let t_celsius = si::t_celsius_from_t_kelvin(233.15)?;
-/// assert!((t_celsius - (-39.99999999999999_f64)).abs() <= 1e-9 * (-39.99999999999999_f64).abs());
+/// assert!((t_celsius_from_t_kelvin(298.15)? - 25.0).abs() < 1e-9);
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
+///
+/// # See also
+///
+/// * [`t_kelvin_from_t_celsius`]: the inverse.
+/// * [`crate::si32::t_celsius_from_t_kelvin`]: the f32 sibling.
 ///
 /// # Sources
 ///
@@ -1607,24 +1683,43 @@ pub fn t_celsius_from_t_kelvin(t_kelvin: f64) -> Result<f64, Error> {
 ///
 /// Dew-point temperature, in degC.
 ///
+/// # Usage
+///
+/// Use for the condensation temperature when you hold a humidity ratio; with relative humidity
+/// use [`t_dew_point_from_rel_hum`]. The result is not above `t_dry_bulb`.
+/// Inputs: degC (tested -100 to 200), kg/kg (0 upward), Pa (tested 1000 to 1000000).
+/// f32: [`crate::si32::t_dew_point_from_hum_ratio`] is within the greater of the f64 tolerance
+/// and 2 ulps.
+/// Common mistakes: humidity ratio in g/kg, or pressure in kPa.
+///
 /// # Errors
 ///
 /// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
-/// * `out_of_range` if an input is outside the range given above;
+/// * `out_of_range` if `hum_ratio` is negative, `pressure` is zero or below, `t_dry_bulb` is
+///   outside -100 to 200, or the vapour pressure that follows from `hum_ratio` and `pressure`
+///   has no dew point in -100 to 200;
 /// * `no_convergence` if the solver ends without meeting its tolerance (it always ends: the
 ///   iteration is capped).
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_psychro::si;
+/// use ricemath_psychro::si::{hum_ratio_from_t_dew_point, t_dew_point_from_hum_ratio};
 ///
-/// let t_dew_point = si::t_dew_point_from_hum_ratio(-60.0, 1e-05, 60000.0)?;
-/// assert!((t_dew_point - (-60.842769201151484_f64)).abs() <= 1e-9 * (-60.842769201151484_f64).abs());
+/// let hum_ratio = hum_ratio_from_t_dew_point(10.0, 101_325.0)?;
+/// let t_dew_point = t_dew_point_from_hum_ratio(25.0, hum_ratio, 101_325.0)?;
+/// assert!((t_dew_point - 10.0).abs() < 1e-9);
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
+///
+/// # See also
+///
+/// * [`hum_ratio_from_t_dew_point`]: the inverse.
+/// * [`t_dew_point_from_rel_hum`]: from relative humidity.
+/// * [`t_dew_point_from_vap_pres`]: from vapour pressure.
+/// * [`crate::si32::t_dew_point_from_hum_ratio`]: the f32 sibling.
 ///
 /// # Sources
 ///
