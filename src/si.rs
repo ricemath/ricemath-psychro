@@ -1144,6 +1144,13 @@ pub fn moist_air_density(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Resu
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # See also
+///
+/// * [`t_dry_bulb_from_enthalpy_and_hum_ratio`]: the inverse in temperature.
+/// * [`hum_ratio_from_enthalpy_and_t_dry_bulb`]: the inverse in humidity ratio.
+/// * [`crate::batch::moist_air_enthalpy`]: the batch form.
+/// * [`crate::si32::moist_air_enthalpy`]: the `f32` sibling.
+///
 /// # Sources
 ///
 /// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
