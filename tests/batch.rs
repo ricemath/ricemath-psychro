@@ -138,6 +138,6 @@ fn length_mismatch() {
 }
 #[test]
 fn kernel_name() {
-    assert_eq!(batch::batch_kernel(), "scalar");
+    assert_eq!(batch::batch_kernel(), "x86-64-v3 avx2");
     assert_eq!(batch::BATCH_CHUNK, 64);
 }
