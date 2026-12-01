@@ -96,6 +96,16 @@ else
     node tools/wasm-replay/f32-contract.js target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm
 fi
 
+step "wasm: JavaScript module wasm/js/psychro.js, smoke test and types check under Node"
+if ! command -v node >/dev/null 2>&1; then
+  echo "SKIPPED: node is not installed; JavaScript module checks"
+elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
+  echo "SKIPPED: the rust target wasm32-unknown-unknown is not installed; JavaScript module checks"
+else
+  node tools/wasm-replay/check-types.mjs target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm
+  node tools/wasm-replay/smoke.mjs target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm
+fi
+
 step "native C API generated sources are current"
 python3 -I tools/gen_capi.py --check
 

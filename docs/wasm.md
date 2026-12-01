@@ -7,7 +7,7 @@ The WebAssembly module is a thin layer over the core crate. It has no formula of
 | Part | Content | Status |
 |---|---|---|
 | 1 | `wasm/js/psychro.js` with `.d.ts` | done |
-| 2 | gate step: smoke test and types check under Node | planned |
+| 2 | gate step: smoke test and types check under Node | done |
 | 3 | fixture replay with the bits of the native build | planned |
 | 4 | document, Node example, README | planned |
 
@@ -83,3 +83,17 @@ const air = psychro.call("calc_from_rel_hum", "si", {
 ```
 
 The `.wasm` file is not in this folder: the caller gives its bytes to `load`. The package `@ricemath/psychro` is private. The calculator pages keep the classic script `tools/docsgen/assets/psychro.js`, so that they work from a local folder.
+
+## Tests
+
+`tools/gate.sh` runs this step after `wasm module builds and replays every fixture row under Node` and before `native C API generated sources are current`:
+
+```
+step "wasm: JavaScript module wasm/js/psychro.js, smoke test and types check under Node"
+```
+
+When `node` is missing the step prints `SKIPPED: node is not installed; JavaScript module checks`. When the target `wasm32-unknown-unknown` is missing it prints `SKIPPED: the rust target wasm32-unknown-unknown is not installed; JavaScript module checks`. Otherwise it runs the two scripts on the release wasm file from the step before it.
+
+`node tools/wasm-replay/check-types.mjs <wasm>` reads `wasm/js/psychro.js` and `wasm/js/psychro.d.ts`. It checks the value exports against the module namespace, and that each value declaration is one of those exports. It loads the module and checks `FunctionName`, the `Psychro` and `FunctionInfo` members, and `CODE`, then checks that `wasm/js/package.json` is a private ES module named `@ricemath/psychro` with no `dependencies`. The last line is `types check: <n> exports, <m> declarations, <k> names match`.
+
+`node tools/wasm-replay/smoke.mjs <wasm>` checks that the wasm module imports nothing, and that names, inputs, outputs and variants match the calculator loader. For one good oracle row of each function and variant, `call` matches that loader bit for bit and `call32` matches the named `<name>_f32` export. It checks the stated `PsychroError` and `TypeError` cases, frozen results, and 10000 stable calls. The last line is `js smoke: <n> checks passed`.
