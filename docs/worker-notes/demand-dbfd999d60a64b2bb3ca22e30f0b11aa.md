@@ -6,3 +6,5 @@ CodeGraph has no C symbols indexed; inspected the named test directly. Replaced 
 Focused thread-test clang-tidy and strict GCC checks pass. The full gate exposes the same lint debt in replay.c, smoke.c, and example.c; repair those C callers without changing checks or tolerances.
 The thread runtime passes 1,200,000 comparisons. Applied C lint repairs across all four callers; replay now checks integer conversion errors with strtol. Formatting tool unavailable, so normalize the touched blocks before rerunning the gate.
 Split replay inverse and unit checks into helpers to satisfy cognitive-complexity lint without suppressions. All original validation formulas remain; the full gate is running again.
+clang-tidy now passes all C files. Fixed cppcheck scope/precedence findings and retained the pthread-required callback signature; rerunning the complete gate.
+A gate retry hit a transient self-test copy failure when the CodeGraph lock disappeared. No code failure at that step; retrying unchanged to complete validation.
