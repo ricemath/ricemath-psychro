@@ -41,6 +41,32 @@ static void compute(long i, struct result *r)
                                                     &b[0], &b[1], &b[2], &b[3], &b[4], &b[5], &b[6]);
 }
 
+/* Compare floating-point bytes so signed zeros and NaN payloads remain observable. */
+static int same_bits(double a, double b)
+{
+    unsigned char a_bits[sizeof a];
+    unsigned char b_bits[sizeof b];
+    memcpy(a_bits, &a, sizeof a);
+    memcpy(b_bits, &b, sizeof b);
+    return memcmp(a_bits, b_bits, sizeof a_bits) == 0;
+}
+
+static int same_result(const struct result *a, const struct result *b)
+{
+    if (memcmp(a->code, b->code, sizeof a->code) != 0 ||
+        !same_bits(a->enthalpy, b->enthalpy) || !same_bits(a->t_wet_bulb, b->t_wet_bulb)) {
+        return 0;
+    }
+    for (int k = 0; k < BUNDLE_OUT; k++) {
+        if (!same_bits(a->bundle[k], b->bundle[k])) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+/* pthread_create requires this callback signature, including its mutable void pointer. */
+// cppcheck-suppress constParameterCallback
 static void *worker(void *arg)
 {
     size_t thread = *(const size_t *)arg;
@@ -50,10 +76,7 @@ static void *worker(void *arg)
     for (k = 0; k < N; k++) {
         long i = (start + k) % N;
         compute(i, &r);
-        if (memcmp(r.code, expected[i].code, sizeof r.code) != 0 ||
-            memcmp(&r.enthalpy, &expected[i].enthalpy, sizeof r.enthalpy) != 0 ||
-            memcmp(&r.t_wet_bulb, &expected[i].t_wet_bulb, sizeof r.t_wet_bulb) != 0 ||
-            memcmp(r.bundle, expected[i].bundle, sizeof r.bundle) != 0) {
+        if (!same_result(&r, &expected[i])) {
             fprintf(stderr, "FAIL: thread %ld, call %ld differs from the single-thread result\n",
                     (long)thread, i);
             exit(1);
