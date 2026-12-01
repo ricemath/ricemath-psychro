@@ -1,0 +1,5 @@
+Document the public batch function with Usage, Errors, Examples, and See also sections.
+Use the implementation and repository specifications to verify units, ranges, and errors.
+Keep signatures, behavior, tests, and fixtures unchanged.
+Validate doctests, rustdoc links, and the required project gate.
+Verified batch_kernel is the single explicit public function; CodeGraph has no indexed Rust source, so inspected the local implementation.
