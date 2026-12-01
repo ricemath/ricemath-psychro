@@ -8,6 +8,7 @@ import re
 import shutil
 import sys
 import tempfile
+import tomllib
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -105,7 +106,13 @@ def ruff_pairs(root: Path, pys: list[str]) -> set[tuple[str, str]]:
 def check_config(root: Path) -> list[str]:
     """Check R1 and R2."""
     f: list[str] = []
-    if TABLES not in read(root / "Cargo.toml"):
+    try:
+        cargo = tomllib.loads(read(root / "Cargo.toml"))
+        expected = tomllib.loads(TABLES)["workspace"]["lints"]
+    except tomllib.TOMLDecodeError:
+        cargo = {}
+        expected = None
+    if cargo.get("workspace", {}).get("lints") != expected or expected is None:
         f.append("Cargo.toml: [workspace.lints.*] tables differ from lint standard v1")
     for p in files(root, {".toml"}):
         t = read(p)
@@ -160,6 +167,14 @@ def check_ruff(root: Path) -> list[str]:
     pys = [p.relative_to(root).as_posix() for p in files(root, {".py"})
            if p.relative_to(root).parts[0] in ("tools", "tests")]
     rb = read(root / "tools/lint/ruff-baseline.toml")
+    try:
+        parsed = tomllib.loads(rb)
+    except tomllib.TOMLDecodeError:
+        parsed = {}
+    if (set(parsed) != {"extend", "lint"}
+            or parsed.get("extend") != "ruff.toml"
+            or set(parsed.get("lint", {})) != {"extend-per-file-ignores"}):
+        f.append("tools/lint/ruff-baseline.toml: unexpected configuration keys")
     head, sep, tail = rb.partition("[lint.extend-per-file-ignores]")
     if not sep or "[lint" in tail or norm(head) != ['extend = "ruff.toml"']:
         f.append("tools/lint/ruff-baseline.toml: must hold only extend and "
