@@ -4,3 +4,4 @@ I will run the focused documentation checks and the declared project gate.
 I will leave generated STATUS.md changes out of the final work.
 
 The SI sections are present. The first gate run reaches the retained C lint failures; I am applying local readability fixes without changing the library API.
+C readability fixes are applied. Replay checks now use small route helpers and checked integer conversion; thread arguments use stable addresses. Focused SI doctests and C lint are running.
