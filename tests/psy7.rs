@@ -11,6 +11,10 @@
     clippy::unreadable_literal,
     reason = "lint standard v1 baseline: refactory clears it"
 )]
+#[expect(
+    dead_code,
+    reason = "lint standard v1 baseline: shared helpers are only partially used by each target"
+)]
 mod common;
 
 use ricemath_psychro::{Error, ErrorKind, ip, si};

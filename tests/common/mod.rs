@@ -4,13 +4,15 @@
 //! Tolerances are never written here: they come from `spec/psychro/<function>.yaml` (fixture rule 5
 //! of AGENTS.md). The only numbers in this file are the unit conversion factors of route U and
 //! the floors (scales) that the fixture generator uses to form a relative difference.
-#![expect(
-    clippy::expect_used,
-    clippy::indexing_slicing,
-    clippy::panic,
-    reason = "lint standard v1 baseline: refactory clears it"
+#![cfg_attr(
+    not(test),
+    expect(
+        clippy::expect_used,
+        clippy::indexing_slicing,
+        clippy::panic,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )
 )]
-#![expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 // `!(e <= tol)` is deliberate: a NaN error must fail, which `e > tol` would not do.
 
 use std::collections::BTreeMap;
