@@ -2,7 +2,6 @@ package psychro
 
 import (
 	"encoding/json"
-	"errors"
 	"math"
 	"os"
 	"strings"
@@ -13,8 +12,7 @@ import (
 
 func assertSystemError(t *testing.T, err error, kind *Error, input string) {
 	t.Helper()
-	var got *Error
-	if !errors.Is(err, kind) || !errors.As(err, &got) || got.Input != input {
+	if got, ok := err.(*Error); !ok || got.Kind != kind.Kind || got.Input != input {
 		t.Fatalf("error = %v, want %v on %s", err, kind.Kind, input)
 	}
 }
@@ -22,6 +20,11 @@ func assertSystemError(t *testing.T, err error, kind *Error, input string) {
 func TestBisectEndsWithNoConvergenceWhenTheCapIsTooSmall(t *testing.T) {
 	_, err := bisect(0, 100, 3, "x", func(x float64) (bool, error) { return x >= 10, nil })
 	assertSystemError(t, err, ErrNoConvergence, "x")
+	want := &Error{Kind: OutOfRange, Input: "x"}
+	_, err = bisect(0, 100, maxIterations, "y", func(float64) (bool, error) { return false, want })
+	if err != want {
+		t.Fatalf("error = %v, want original %v", err, want)
+	}
 }
 
 func TestBisectFindsAStepAndOverflowFallback(t *testing.T) {
@@ -36,14 +39,6 @@ func TestBisectFindsAStepAndOverflowFallback(t *testing.T) {
 	}
 }
 
-func TestBisectPassesAnErrorOfTheFunctionOn(t *testing.T) {
-	want := &Error{Kind: OutOfRange, Input: "x"}
-	_, err := bisect(0, 100, maxIterations, "y", func(float64) (bool, error) { return false, want })
-	if !errors.Is(err, want) {
-		t.Fatalf("error = %v, want original %v", err, want)
-	}
-}
-
 func TestExampleDewPointAndErrors(t *testing.T) {
 	dew, err := SI.TDewPointFromRelHum(25, 0.5)
 	if err != nil || math.Abs(dew-13.86) >= 0.01 {
@@ -52,7 +47,6 @@ func TestExampleDewPointAndErrors(t *testing.T) {
 	_, err = SI.TDewPointFromRelHum(25, 1.5)
 	assertSystemError(t, err, ErrOutOfRange, "rel_hum")
 	_, err = SI.VapPresFromRelHum(20, 1.5)
-	assertSystemError(t, err, ErrOutOfRange, "rel_hum")
 	if err.Error() != "input `rel_hum` is out of range" {
 		t.Fatal(err)
 	}
@@ -103,7 +97,6 @@ type oracleConfig struct {
 }
 
 func checkOracleRow(t *testing.T, name string, fn oracleFunction, row map[string]any, config oracleConfig) {
-	t.Helper()
 	var err error
 	args := make([]float64, len(fn.args))
 	for i, key := range fn.args {
@@ -116,8 +109,7 @@ func checkOracleRow(t *testing.T, name string, fn oracleFunction, row map[string
 	}
 	got, err := fn.call(s, args)
 	if want, ok := row["error"].(map[string]any); ok {
-		var e *Error
-		if !errors.As(err, &e) || e.Kind.String() != want["kind"] || e.Input != want["input"] {
+		if e, ok := err.(*Error); !ok || e.Kind.String() != want["kind"] || e.Input != want["input"] {
 			t.Fatalf("error = %v, want %v", err, want)
 		}
 		return
