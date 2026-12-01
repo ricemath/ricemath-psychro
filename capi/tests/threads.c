@@ -42,19 +42,13 @@ static void compute(long i, struct result *r)
 
 static void *worker(void *arg)
 {
-<<<<<<< HEAD
     size_t thread = *(size_t *)arg;
     long start = (long)thread * (N / THREADS);
-=======
-    long thread = *(long *)arg;
-    long start = thread * (N / THREADS);
->>>>>>> origin/dev-001
     long k;
     struct result r;
     for (k = 0; k < N; k++) {
         long i = (start + k) % N;
         compute(i, &r);
-<<<<<<< HEAD
         /* Compare bytes of each member to preserve signed-zero and NaN bits,
          * without comparing structure padding. */
         if (memcmp(r.code, expected[i].code, sizeof r.code) != 0 ||
