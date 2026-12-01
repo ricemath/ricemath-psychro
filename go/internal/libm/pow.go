@@ -37,14 +37,12 @@ func withHighWord(x float64, hi uint32) float64 {
 	return math.Float64frombits(math.Float64bits(x)&0xffffffff | uint64(hi)<<32)
 }
 
-//nolint:unparam // Preserve the source helper interface for word replacement.
-func withLowWord(x float64, lo uint32) float64 {
-	return math.Float64frombits(math.Float64bits(x)&0xffffffff00000000 | uint64(lo))
+func clearLowWord(x float64) float64 {
+	return math.Float64frombits(math.Float64bits(x) & 0xffffffff00000000)
 }
 
 // Pow returns x raised to y, with libm 0.2.16 result bits.
 //
-//nolint:funlen,gocyclo,gosec // line-by-line port of a libm routine with deliberate word reinterpretation
 func Pow(x, y float64) float64 {
 	hx, lx := int32(highWord(x)), uint32(math.Float64bits(x))
 	hy, ly := int32(highWord(y)), uint32(math.Float64bits(y))
@@ -166,13 +164,13 @@ func Pow(x, y float64) float64 {
 		w := (t * t) * (0.5 - float64(t*(0.3333333333333333333333-float64(t*0.25))))
 		u := float64(powIVLN2H * t)
 		v := float64(t*powIVLN2L) - float64(w*invln2)
-		t1 = withLowWord(u+v, 0)
+		t1 = clearLowWord(u+v)
 		t2 = v - (t1 - u)
 	} else {
 		t1, t2 = powLog(ax, ix)
 	}
 	// Multi-precision y*log2(x).
-	y1 := withLowWord(y, 0)
+	y1 := clearLowWord(y)
 	pl := float64((y-y1)*t1) + float64(y*t2)
 	ph := float64(y1 * t1)
 	z := pl + ph
@@ -192,7 +190,6 @@ func Pow(x, y float64) float64 {
 
 // powLog computes log2(ax) as a high and low pair.
 //
-//nolint:gocritic,gosec // Preserve source interval branches and deliberate word reinterpretation.
 func powLog(ax float64, ix int32) (float64, float64) {
 	bp := [2]float64{1, 1.5}
 	dph := [2]float64{0, 5.84962487220764160156e-01}
@@ -219,7 +216,7 @@ func powLog(ax float64, ix int32) (float64, float64) {
 	u := ax - bp[k]
 	v := 1 / (ax + bp[k])
 	ss := u * v
-	sh := withLowWord(ss, 0)
+	sh := clearLowWord(ss)
 	th := withHighWord(0, ((uint32(ix)>>1)|0x20000000)+0x00080000+(uint32(k)<<18))
 	tl := ax - (th - bp[k])
 	sl := v * ((u - float64(sh*th)) - float64(sh*tl))
@@ -227,23 +224,22 @@ func powLog(ax float64, ix int32) (float64, float64) {
 	r := float64(s2 * s2 * (powL1 + float64(s2*(powL2+float64(s2*(powL3+float64(s2*(powL4+float64(s2*(powL5+float64(s2*powL6)))))))))))
 	r += float64(sl * (sh + ss))
 	s2 = float64(sh * sh)
-	th = withLowWord(3+s2+r, 0)
+	th = clearLowWord(3+s2+r)
 	tl = r - ((th - 3) - s2)
 	u = float64(sh * th)
 	v = float64(sl*th) + float64(tl*ss)
-	ph := withLowWord(u+v, 0)
+	ph := clearLowWord(u+v)
 	pl := v - (ph - u)
 	zh := float64(powCPH * ph)
 	zl := float64(powCPL*ph) + float64(pl*powCP) + dpl[k]
 	t := float64(n)
-	t1 := withLowWord(((zh+zl)+dph[k])+t, 0)
+	t1 := clearLowWord(((zh+zl)+dph[k])+t)
 	t2 := zl - (((t1 - t) - dph[k]) - zh)
 	return t1, t2
 }
 
 // powExp computes 2**(ph+pl), scaling subnormal outputs with scalbn.
 //
-//nolint:gosec // Word casts deliberately reinterpret the binary64 exponent and sign.
 func powExp(ph, pl float64, j int32) float64 {
 	i := j & 0x7fffffff
 	k := (i >> 20) - 0x3ff
@@ -258,7 +254,7 @@ func powExp(ph, pl float64, j int32) float64 {
 		}
 		ph -= t
 	}
-	t := withLowWord(pl+ph, 0)
+	t := clearLowWord(pl+ph)
 	u := float64(t * powLG2H)
 	v := float64((pl-(t-ph))*powLG2) + float64(t*powLG2L)
 	z := u + v
