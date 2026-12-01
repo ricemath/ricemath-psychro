@@ -31,6 +31,7 @@ functions of ricemath (design point P1: no global state).
 | PSY-7 | Closes the open findings of PSY-6 (`docs/psy-7-decisions.md`): wet bulb for hot humid states, own-input errors, zero standard pressure, spec notes | Done (authored by hand, branch `psy-7`); owner points open in the same file |
 | PSY-8 | Second, independent review round (`docs/psy-8-review.md`): dry-bulb range of the dew-point chain, spec text for `inconsistent_inputs`, gate and test guards | Done (authored by hand, branch `psy-8`); owner points open in the same file |
 | C library (std hosts) | `capi/`: C functions, generated header, fixture replay in C, thread test, `docs/c-api.md` | Done (three rows); not published; a `no_std` static library for Cortex-M4F/M7 builds in the gate (rows PSYCHRO-NOSTD-1 and -2) |
+| JavaScript module | `wasm/js/`: ES module with `.d.ts`, smoke and types check, fixture replay with equal bits, `docs/wasm.md` | Done (rows PSYCHRO-JS-1 to -4); not published |
 
 Texts: `25-pilot-row-texts.md` in the ricemathplan directory.
 
