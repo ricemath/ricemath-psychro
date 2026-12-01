@@ -7,7 +7,7 @@
 //!
 //! * `validation-report.json`: for each function and unit system, the rows replayed and passed
 //!   per route, the numerical accuracy (largest error against the 50-digit oracle, route O), the
-//!   deviation from the table values (route T) and from CoolProp (route M), the findings of
+//!   deviation from the table values (route T) and from `CoolProp` (route M), the findings of
 //!   `docs/psy-2-spec-findings.md` that apply, and the commit and date of the run. The docs
 //!   pages show these values and nothing else: no number is typed by hand.
 //! * `wasm/replay-config.json`: the tolerances that the specs give (and the measured bounds of
@@ -15,7 +15,20 @@
 //!
 //! The process exits with 1 when a fixture row fails (the files are written first).
 
+#![expect(
+    clippy::expect_used,
+    clippy::indexing_slicing,
+    clippy::panic,
+    clippy::print_stderr,
+    clippy::print_stdout,
+    clippy::too_many_lines,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 #[path = "../tests/common/mod.rs"]
+#[expect(
+    dead_code,
+    reason = "lint standard v1 baseline: shared helpers are only partially used by each target"
+)]
 mod common;
 
 use std::collections::BTreeMap;

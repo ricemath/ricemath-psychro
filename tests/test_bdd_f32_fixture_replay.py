@@ -19,7 +19,7 @@ from pytest_bdd import given, scenarios, then, when
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 
-import functions as fx  # noqa: E402
+import functions as fx
 
 scenarios("features/f32_fixture_replay.feature")
 

@@ -1,16 +1,47 @@
 //! Print the native f64 and f32 results of every fixture input as bits, for `bits.mjs`.
-#[allow(dead_code)]
+#[expect(
+    dead_code,
+    reason = "The shared dispatch table also contains wasm ABI metadata"
+)]
 #[path = "../src/table.rs"]
 mod table;
 
+use core::error::Error;
 use serde_json::Value;
-use std::{fs, path::Path};
+use std::{
+    fs,
+    io::{self, Write},
+    path::Path,
+};
 
-fn number(v: &Value) -> f64 {
+type Result<T> = core::result::Result<T, Box<dyn Error>>;
+
+fn number(v: &Value) -> Result<f64> {
     match v {
-        Value::String(s) => s.parse::<f64>().expect("input number"),
-        other => other.as_f64().expect("input number"),
+        Value::String(s) => Ok(s.parse()?),
+        other => other.as_f64().ok_or_else(|| "expected input number".into()),
     }
+}
+
+fn inputs(entry: &table::Entry, obj: &Value) -> Result<Vec<f64>> {
+    entry
+        .inputs
+        .iter()
+        .map(|name| {
+            number(
+                obj.get(*name)
+                    .ok_or_else(|| format!("missing input {name}"))?,
+            )
+        })
+        .collect()
+}
+
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "Replay must round each fixture input to binary32 exactly as the wasm caller does"
+)]
+fn round_input(value: f64) -> f32 {
+    value as f32
 }
 
 fn code_of(kind: &str) -> u8 {
@@ -30,7 +61,7 @@ fn join(v: &[u64], width: usize) -> String {
 }
 
 /// One result line: `code outputs kind input`.
-fn tail(res: Result<Vec<u64>, (&'static str, &'static str)>, width: usize) -> String {
+fn tail(res: core::result::Result<Vec<u64>, (&'static str, &'static str)>, width: usize) -> String {
     match res {
         Ok(out) => format!("0 {} - -", join(&out, width)),
         Err((kind, input)) => {
@@ -40,7 +71,13 @@ fn tail(res: Result<Vec<u64>, (&'static str, &'static str)>, width: usize) -> St
     }
 }
 
-fn emit(count: &mut usize, entry: &table::Entry, variant: &str, inputs: &[f64]) {
+fn emit(
+    out: &mut impl Write,
+    count: &mut usize,
+    entry: &table::Entry,
+    variant: &str,
+    inputs: &[f64],
+) -> Result<()> {
     let ip = variant == "ip";
     let (run64, run32) = if ip {
         (entry.ip, entry.ip32)
@@ -48,62 +85,77 @@ fn emit(count: &mut usize, entry: &table::Entry, variant: &str, inputs: &[f64]) 
         (entry.si, entry.si32)
     };
     let (Some(run64), Some(run32)) = (run64, run32) else {
-        panic!("no {variant} entry for {}", entry.name)
+        return Err(format!("no {variant} entry for {}", entry.name).into());
     };
     let bits64: Vec<u64> = inputs.iter().map(|x| x.to_bits()).collect();
-    let args32: Vec<f32> = inputs.iter().map(|&x| x as f32).collect();
+    let args32: Vec<f32> = inputs.iter().copied().map(round_input).collect();
     let bits32: Vec<u64> = args32.iter().map(|x| u64::from(x.to_bits())).collect();
     let r64 = run64(inputs)
-        .map(|(o, n)| o[..n].iter().map(|x| x.to_bits()).collect())
+        .map(|(o, n)| o.iter().take(n).map(|x| x.to_bits()).collect())
         .map_err(|e| (e.kind().as_str(), e.input()));
-    println!(
+    writeln!(
+        out,
         "F64 {} {variant} {} {}",
         entry.name,
         join(&bits64, 16),
         tail(r64, 16)
-    );
+    )?;
     let r32 = run32(&args32)
-        .map(|(o, n)| o[..n].iter().map(|x| u64::from(x.to_bits())).collect())
+        .map(|(o, n)| o.iter().take(n).map(|x| u64::from(x.to_bits())).collect())
         .map_err(|e| (e.kind().as_str(), e.input()));
-    println!(
+    writeln!(
+        out,
         "F32 {} {variant} {} {}",
         entry.name,
         join(&bits32, 8),
         tail(r32, 8)
-    );
+    )?;
     *count += 2;
+    Ok(())
 }
 
-fn main() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+fn main() -> Result<()> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .ok_or("manifest directory has no parent")?;
+    let mut out = io::BufWriter::new(io::stdout().lock());
     let mut count = 0usize;
     for folder in ["oracle", "psychrolib", "table", "coolprop"] {
         let dir = root.join("tests/fixtures").join(folder);
-        let mut files: Vec<_> = fs::read_dir(&dir)
-            .expect("fixture folder")
-            .map(|e| e.unwrap().path())
-            .filter(|p| p.extension().is_some_and(|e| e == "jsonl"))
-            .collect();
+        let mut files = fs::read_dir(&dir)?
+            .map(|entry| entry.map(|e| e.path()))
+            .collect::<core::result::Result<Vec<_>, _>>()?;
+        files.retain(|p| p.extension().is_some_and(|e| e == "jsonl"));
         files.sort();
         for file in files {
-            let stem = file.file_stem().unwrap().to_str().unwrap();
+            let stem = file
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .ok_or("fixture filename is not UTF-8")?;
             let entry = table::TABLE
                 .iter()
                 .find(|e| e.name == stem)
-                .unwrap_or_else(|| panic!("no table entry for {stem}"));
-            let text = fs::read_to_string(&file).expect("fixture file");
+                .ok_or_else(|| format!("no table entry for {stem}"))?;
+            let text = fs::read_to_string(&file)?;
             for line in text.lines().skip(1).filter(|l| !l.trim().is_empty()) {
-                let row: Value = serde_json::from_str(line).expect("row");
-                let variant = row["variant"].as_str().expect("variant");
-                let get = |obj: &Value| -> Vec<f64> {
-                    entry.inputs.iter().map(|n| number(&obj[*n])).collect()
-                };
-                emit(&mut count, entry, variant, &get(&row["inputs"]));
-                if row["route"] == "U" {
-                    emit(&mut count, entry, "ip", &get(&row["ip"]["inputs"]));
+                let row: Value = serde_json::from_str(line)?;
+                let variant = row
+                    .get("variant")
+                    .and_then(Value::as_str)
+                    .ok_or("missing fixture variant")?;
+                let args = inputs(entry, row.get("inputs").ok_or("missing inputs")?)?;
+                emit(&mut out, &mut count, entry, variant, &args)?;
+                if row.get("route").and_then(Value::as_str) == Some("U") {
+                    let obj = row
+                        .get("ip")
+                        .and_then(|v| v.get("inputs"))
+                        .ok_or("missing IP inputs")?;
+                    emit(&mut out, &mut count, entry, "ip", &inputs(entry, obj)?)?;
                 }
             }
         }
     }
-    println!("END {count}");
+    writeln!(out, "END {count}")?;
+    out.flush()?;
+    Ok(())
 }

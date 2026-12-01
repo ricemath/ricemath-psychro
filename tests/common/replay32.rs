@@ -11,6 +11,23 @@
 //! then the f64 API at the rounded inputs (the same error, or values within the same f32
 //! tolerance), and the row counts as `rebased`.
 
+#![cfg_attr(
+    not(test),
+    expect(
+        clippy::indexing_slicing,
+        clippy::panic,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )
+)]
+#![expect(
+    clippy::neg_cmp_op_on_partial_ord,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
+#![expect(
+    clippy::cast_possible_truncation,
+    clippy::float_cmp,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 use std::collections::BTreeMap;
 
 use ricemath_psychro::{Error, MoistAir32, ip32, si32};
@@ -60,7 +77,7 @@ fn bundle(r: Result<MoistAir32, Error>) -> Called {
 
 /// Calls the f32 function `name` of the variant `"si"` or `"ip"`; each input is rounded to f32
 /// and each output is widened back to f64. Returns `None` when the variant has no such function.
-pub fn call32(variant: &str, name: &str, args: &Args) -> Option<Called> {
+pub(crate) fn call32(variant: &str, name: &str, args: &Args) -> Option<Called> {
     let a = args;
     Some(match variant {
         "si" => match name {
@@ -92,7 +109,7 @@ pub fn call32(variant: &str, name: &str, args: &Args) -> Option<Called> {
 // ---- the f32 tolerance -------------------------------------------------------------------------
 
 /// The spacing of binary32 numbers above |v| rounded to binary32 (infinite beyond the f32 range).
-pub fn ulp32(v: f64) -> f64 {
+pub(crate) fn ulp32(v: f64) -> f64 {
     let x = (v as f32).abs();
     if !x.is_finite() {
         return f64::INFINITY;
@@ -101,7 +118,7 @@ pub fn ulp32(v: f64) -> f64 {
 }
 
 /// `f32_ulps` of the route, from the spec.
-pub fn ulps_of(spec: &Spec, route: &str) -> f64 {
+pub(crate) fn ulps_of(spec: &Spec, route: &str) -> f64 {
     *spec
         .f32_ulps
         .get(route)
@@ -109,7 +126,7 @@ pub fn ulps_of(spec: &Spec, route: &str) -> f64 {
 }
 
 /// `ulps` binary32 ULPs of `want`, in the unit that [`measure`] uses for the quantity.
-pub fn ulp_term(spec: &Spec, variant: &str, quantity: &str, want: f64, ulps: f64) -> f64 {
+pub(crate) fn ulp_term(spec: &Spec, variant: &str, quantity: &str, want: f64, ulps: f64) -> f64 {
     let d = ulps * ulp32(want);
     if is_solver_output(spec, quantity) {
         return if variant == "ip" { d * 5.0 / 9.0 } else { d };
@@ -119,7 +136,7 @@ pub fn ulp_term(spec: &Spec, variant: &str, quantity: &str, want: f64, ulps: f64
 }
 
 /// The f32 tolerance of one reference value: the greater of `f64_tol` and `ulps` f32 ULPs.
-pub fn tol32(
+pub(crate) fn tol32(
     spec: &Spec,
     variant: &str,
     quantity: &str,
@@ -142,7 +159,7 @@ fn f64_tolerance(spec: &Spec, route: &str) -> f64 {
 
 /// Checks every expected value against the f32 result with the f32 tolerance (`f64_tol`
 /// raised to `ulps` f32 ULPs of each expected value). `spec` decides how an output is measured.
-pub fn check_values32(
+pub(crate) fn check_values32(
     spec: &Spec,
     variant: &str,
     expected: &Outputs,
@@ -280,13 +297,13 @@ fn narrow(args: &Args) -> Args {
 }
 
 /// Each input is a binary32 value (NaN counts as one).
-pub fn is_f32(args: &Args) -> bool {
+pub(crate) fn is_f32(args: &Args) -> bool {
     args.values()
         .all(|v| v.is_nan() || f64::from(*v as f32) == *v)
 }
 
 #[derive(Default)]
-pub struct Report32 {
+pub(crate) struct Report32 {
     pub rows: usize,
     /// Rows whose inputs are binary32 values: checked against the row's own expectation.
     pub exact: usize,
@@ -300,7 +317,7 @@ pub struct Report32 {
 }
 
 /// Replays one fixture file through the f32 API.
-pub fn replay32(spec: &Spec, rows: &[Value]) -> Report32 {
+pub(crate) fn replay32(spec: &Spec, rows: &[Value]) -> Report32 {
     let mut report = Report32::default();
     for row in rows {
         report.rows += 1;

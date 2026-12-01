@@ -4,13 +4,16 @@
 //! Tolerances are never written here: they come from `spec/psychro/<function>.yaml` (fixture rule 5
 //! of AGENTS.md). The only numbers in this file are the unit conversion factors of route U and
 //! the floors (scales) that the fixture generator uses to form a relative difference.
-#![allow(dead_code)]
-// `!(e <= tol)` is deliberate: a NaN error must fail, which `e > tol` would not do.
-#![allow(
-    clippy::neg_cmp_op_on_partial_ord,
-    clippy::needless_lifetimes,
-    clippy::type_complexity
+#![cfg_attr(
+    not(test),
+    expect(
+        clippy::expect_used,
+        clippy::indexing_slicing,
+        clippy::panic,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )
 )]
+// `!(e <= tol)` is deliberate: a NaN error must fail, which `e > tol` would not do.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -19,14 +22,14 @@ use std::path::{Path, PathBuf};
 use ricemath_psychro::{Error, MoistAir, ip, si};
 use serde_json::Value;
 
-pub mod findings;
-pub mod replay;
+pub(crate) mod findings;
+pub(crate) mod replay;
 
-pub type Args = BTreeMap<String, f64>;
-pub type Outputs = BTreeMap<String, f64>;
-pub type Called = Result<Outputs, Error>;
+pub(crate) type Args = BTreeMap<String, f64>;
+pub(crate) type Outputs = BTreeMap<String, f64>;
+pub(crate) type Called = Result<Outputs, Error>;
 
-pub const ROOT: &str = env!("CARGO_MANIFEST_DIR");
+pub(crate) const ROOT: &str = env!("CARGO_MANIFEST_DIR");
 
 // ---- calling a function by name ----------------------------------------------------------------
 
@@ -296,7 +299,7 @@ macro_rules! dispatch {
 
 /// Calls the function `name` of the variant `"si"` or `"ip"` with the named inputs.
 /// Returns `None` when the variant has no function of that name.
-pub fn call(variant: &str, name: &str, args: &Args) -> Option<Called> {
+pub(crate) fn call(variant: &str, name: &str, args: &Args) -> Option<Called> {
     let a = args;
     Some(match variant {
         "si" => match name {
@@ -324,23 +327,23 @@ pub fn call(variant: &str, name: &str, args: &Args) -> Option<Called> {
 }
 
 // Declared after `dispatch!` so that the f32 replay calls the same function list.
-pub mod replay32;
+pub(crate) mod replay32;
 
 // ---- reading files -----------------------------------------------------------------------------
 
-pub fn spec_dir() -> PathBuf {
+pub(crate) fn spec_dir() -> PathBuf {
     Path::new(ROOT).join("spec").join("psychro")
 }
 
-pub fn fixture_dir() -> PathBuf {
+pub(crate) fn fixture_dir() -> PathBuf {
     Path::new(ROOT).join("tests").join("fixtures")
 }
 
 /// The fixture directories, in the order of the routes they hold.
-pub const FIXTURE_KINDS: [&str; 4] = ["oracle", "psychrolib", "table", "coolprop"];
+pub(crate) const FIXTURE_KINDS: [&str; 4] = ["oracle", "psychrolib", "table", "coolprop"];
 
 /// Every `<kind>/<function>.jsonl` file of the fixtures, sorted.
-pub fn fixture_files() -> Vec<(String, String, PathBuf)> {
+pub(crate) fn fixture_files() -> Vec<(String, String, PathBuf)> {
     let mut out = Vec::new();
     for kind in FIXTURE_KINDS {
         let dir = fixture_dir().join(kind);
@@ -363,7 +366,7 @@ pub fn fixture_files() -> Vec<(String, String, PathBuf)> {
 }
 
 /// The rows of a fixture file (the header line is checked and left out).
-pub fn read_rows(path: &Path) -> Vec<Value> {
+pub(crate) fn read_rows(path: &Path) -> Vec<Value> {
     let text =
         fs::read_to_string(path).unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display()));
     let mut lines = text.lines();
@@ -380,7 +383,7 @@ pub fn read_rows(path: &Path) -> Vec<Value> {
         .collect()
 }
 
-pub fn parse_f64(v: &Value) -> f64 {
+pub(crate) fn parse_f64(v: &Value) -> f64 {
     match v {
         Value::String(s) => s.parse().unwrap_or_else(|_| panic!("not a number: {s}")),
         Value::Number(n) => n.as_f64().expect("number"),
@@ -388,7 +391,7 @@ pub fn parse_f64(v: &Value) -> f64 {
     }
 }
 
-pub fn args_of(v: &Value) -> Args {
+pub(crate) fn args_of(v: &Value) -> Args {
     v.as_object()
         .expect("inputs object")
         .iter()
@@ -396,13 +399,13 @@ pub fn args_of(v: &Value) -> Args {
         .collect()
 }
 
-pub fn outputs_of(v: &Value) -> Outputs {
+pub(crate) fn outputs_of(v: &Value) -> Outputs {
     args_of(v)
 }
 
 // ---- the spec ------------------------------------------------------------------------------------
 
-pub struct Spec {
+pub(crate) struct Spec {
     pub name: String,
     /// The function has a solver (it has `solver_tolerance`): its temperature outputs are in K.
     pub solver: bool,
@@ -426,7 +429,7 @@ fn number(v: &Value) -> Option<f64> {
     }
 }
 
-pub fn load_spec(name: &str) -> Spec {
+pub(crate) fn load_spec(name: &str) -> Spec {
     let path = spec_dir().join(format!("{name}.yaml"));
     let text =
         fs::read_to_string(&path).unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display()));
@@ -468,7 +471,7 @@ pub fn load_spec(name: &str) -> Spec {
     }
 }
 
-pub fn spec_names() -> Vec<String> {
+pub(crate) fn spec_names() -> Vec<String> {
     let mut v: Vec<String> = fs::read_dir(spec_dir())
         .expect("spec dir")
         .map(|e| e.expect("entry").path())
@@ -484,7 +487,7 @@ pub fn spec_names() -> Vec<String> {
 /// The floor that the fixture generator adds to |value| when it forms a relative difference
 /// (`QTY` in `tools/oracle/functions.py`): it keeps a value near zero from turning noise into a
 /// large ratio. Quantities not listed have no floor.
-pub fn scale_of(quantity: &str) -> f64 {
+pub(crate) fn scale_of(quantity: &str) -> f64 {
     match quantity {
         "hum_ratio" | "specific_hum" | "sat_hum_ratio" => 1e-7,
         "vapor_pressure_deficit" => 1e-9,
@@ -506,13 +509,13 @@ pub fn scale_of(quantity: &str) -> f64 {
     }
 }
 
-pub fn is_solver_output(spec: &Spec, quantity: &str) -> bool {
+pub(crate) fn is_solver_output(spec: &Spec, quantity: &str) -> bool {
     spec.solver && matches!(quantity, "t_dew_point" | "t_wet_bulb")
 }
 
 /// The difference of two values in the unit that the spec's tolerance for the quantity uses: K
 /// for the output of a solver (degF are multiplied by 5/9), otherwise relative with the floor.
-pub fn measure(spec: &Spec, variant: &str, quantity: &str, got: f64, want: f64) -> f64 {
+pub(crate) fn measure(spec: &Spec, variant: &str, quantity: &str, got: f64, want: f64) -> f64 {
     let d = (got - want).abs();
     if d.is_nan() {
         return f64::INFINITY;
@@ -532,7 +535,7 @@ const INCH: f64 = 0.0254; // m per inch, exact
 const G0: f64 = 9.806_65; // m s^-2, exact
 
 #[derive(Clone, Copy, PartialEq)]
-pub enum Dim {
+pub(crate) enum Dim {
     Temperature,
     Pressure,
     Volume,
@@ -540,7 +543,7 @@ pub enum Dim {
     Same,
 }
 
-pub fn dim_of(quantity: &str) -> Dim {
+pub(crate) fn dim_of(quantity: &str) -> Dim {
     match quantity {
         "t_dry_bulb" | "t_dew_point" | "t_wet_bulb" | "standard_atm_temperature" => {
             Dim::Temperature
@@ -559,7 +562,7 @@ pub fn dim_of(quantity: &str) -> Dim {
 }
 
 /// An SI value in IP units.
-pub fn si_to_ip(quantity: &str, v: f64) -> f64 {
+pub(crate) fn si_to_ip(quantity: &str, v: f64) -> f64 {
     let pa_per_psi = POUND * G0 / (INCH * INCH);
     match dim_of(quantity) {
         Dim::Temperature => v * 9.0 / 5.0 + 32.0,

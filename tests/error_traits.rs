@@ -16,7 +16,7 @@ fn display_and_error_kinds_work_without_std() {
 #[test]
 fn default_error_implements_std_error() {
     let error = si32::sat_vap_pres(f32::INFINITY).unwrap_err();
-    let erased: &dyn std::error::Error = &error;
+    let erased: &dyn core::error::Error = &error;
     assert!(erased.source().is_none());
     assert_eq!(erased.to_string(), error.to_string());
 }

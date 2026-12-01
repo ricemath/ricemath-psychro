@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Generate the native C wrappers, the header and docs/generated/c-functions.md;
---check reports stale output files."""
+--check reports stale output files.
+"""
 import json
+import re
 import sys
 import tomllib
 from pathlib import Path
@@ -21,7 +23,7 @@ def build():
     header = [
         f"/* {NOTE} */",
         "#ifndef RICEMATH_PSYCHRO_H", "#define RICEMATH_PSYCHRO_H", "",
-        "#include <stdint.h>", "", '#ifdef __cplusplus', 'extern "C" {', "#endif", "",
+        "#include <stdint.h>", "", "#ifdef __cplusplus", 'extern "C" {', "#endif", "",
         "/* Return codes: 0 success; 5 null output pointer; otherwise kind +",
         " * 256 * (input index + 1), or kind alone if no input is named.",
         " * Kinds: 1 out_of_range, 2 inconsistent_inputs, 3 no_convergence, 4 non_finite.",
@@ -49,11 +51,16 @@ def build():
                 symbol = f"rm_psychro_{name}_{variant}{suffix}"
                 args = [f"{p}: {typ}" for p in params]
                 args += [f'out_{o["name"]}: *mut {typ}' for o in outputs]
-                rust += [f'#[doc = {json.dumps(spec["summary"].strip())}]',
-                         '///', '/// # Safety',
-                         '/// Each non-null output must be aligned and writable for one value.',
-                         '#[unsafe(no_mangle)]', '#[allow(clippy::too_many_arguments)]',
+                rust += [f'#[doc = {json.dumps(re.sub(r"\b[a-z]+(?:_[a-z]+)+\b", lambda m: "`" + m[0] + "`", spec["summary"].strip()))}]',
+                         "///", "/// # Safety",
+                         "/// Each non-null output must be aligned and writable for one value.",
+                         "#[unsafe(no_mangle)]"]
+                rust += [
                          f'pub unsafe extern "C" fn {symbol}({", ".join(args)}) -> i32 {{']
+                # Clippy exempts C ABI functions; check the same signature on a Rust helper.
+                if len(args) > 8:
+                    rust += ['#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]',
+                             f'unsafe fn call({", ".join(args)}) -> i32 {{']
                 nulls = " || ".join(f'out_{o["name"]}.is_null()' for o in outputs)
                 rust += [f"    if {nulls} {{", "        return 5;", "    }",
                          f'    match ricemath_psychro::{module}::{name}({", ".join(params)}) {{',
@@ -64,7 +71,12 @@ def build():
                              f'            unsafe {{ out_{o["name"]}.write({value}); }}']
                 names = ", ".join(json.dumps(p) for p in params)
                 rust += ["            0", "        }", f"        Err(error) => error_code(error, &[{names}]),",
-                         "    }", "}", ""]
+                         "    }"]
+                if len(args) > 8:
+                    forward = list(params) + [f'out_{o["name"]}' for o in outputs]
+                    rust += ["}", "// SAFETY: the helper has the same pointer contract as this entry point.",
+                             f'unsafe {{ call({", ".join(forward)}) }}']
+                rust += ["}", ""]
                 comment = [spec["summary"].strip(), f"Units: {variant.upper()}; precision: {typ}."]
                 ins = {i["name"]: i for i in data["inputs"]}
                 for p in params:

@@ -16,15 +16,20 @@
 //!
 //! The module keeps its buffers in static memory and has no state besides them: call it from one
 //! thread, one call at a time (a WebAssembly instance is single threaded).
-#![allow(unsafe_code)]
+#![expect(
+    clippy::cast_possible_truncation,
+    clippy::indexing_slicing,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 
 mod table;
 
-use std::cell::UnsafeCell;
+use core::cell::UnsafeCell;
 
 use table::{Entry, MAX_OUT, TABLE};
 
 /// Result codes of `psy_call`.
+#[derive(Debug)]
 #[repr(i32)]
 pub enum Code {
     /// Success.

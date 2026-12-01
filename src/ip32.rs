@@ -7,6 +7,10 @@
 //! may round to a subnormal or signed zero. The f64 accuracy bounds apply
 //! before this final rounding, not to the returned f32 value.
 
+#![expect(
+    clippy::cast_possible_truncation,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 use crate::{Error, MoistAir32, ip};
 
 /// Single-precision version of [`ip::calc_from_rel_hum`].

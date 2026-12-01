@@ -7,3 +7,6 @@ rust-version = "1.85"
 
 [dependencies]
 ricemath-psychro = { path = "../..", default-features = false }
+
+[lints]
+workspace = true

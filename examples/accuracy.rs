@@ -17,7 +17,17 @@
 //! cargo run --release --example accuracy -- --json accuracy.json --target x86_64-unknown-linux-gnu
 //! ```
 
+#![expect(
+    clippy::expect_used,
+    clippy::panic,
+    clippy::print_stdout,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 #[path = "../tests/common/mod.rs"]
+#[expect(
+    dead_code,
+    reason = "lint standard v1 baseline: shared helpers are only partially used by each target"
+)]
 mod common;
 
 use std::collections::BTreeMap;

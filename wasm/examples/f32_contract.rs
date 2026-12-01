@@ -1,5 +1,12 @@
 //! Emit Rust f32 results for the wasm ABI acceptance test; consumes existing oracle inputs.
-#[allow(dead_code)]
+#![expect(
+    clippy::expect_used,
+    clippy::indexing_slicing,
+    clippy::print_stdout,
+    clippy::unwrap_used,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 #[path = "../src/table.rs"]
 mod table;
 

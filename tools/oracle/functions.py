@@ -261,7 +261,7 @@ FUNCTIONS = [
       "Degree of saturation: humidity ratio over the humidity ratio of saturated air at the same temperature and pressure.",
       [("t_dry_bulb", T), ("hum_ratio", NN), ("pressure", PR)], ["degree_of_saturation"], ("ASHRAE2009", "ch. 1 eqn 12"),
       ["O", "X", "L:saturated air gives 1", "C:sat_hum_ratio"], ["saturation", "humidity-ratio"],
-      formula=r"\mu = W' / W_s",),
+      formula=r"\mu = W' / W_s"),
     F("vapor_pressure_deficit", "GetVaporPressureDeficit", "closed",
       "Vapour pressure deficit: saturation pressure minus actual vapour pressure.",
       [("t_dry_bulb", T), ("hum_ratio", NN), ("pressure", PR)], ["vapor_pressure_deficit"], ("OKE", "eqn 2.13a"),
