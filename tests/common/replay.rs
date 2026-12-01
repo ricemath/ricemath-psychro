@@ -4,6 +4,7 @@
 //! L (limit), U (SI against IP). Route C (composition) and the edge cases are direct tests in
 //! `tests/routes.rs` and `tests/edge_cases.rs`.
 
+#![expect(clippy::neg_cmp_op_on_partial_ord, dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 use std::collections::BTreeMap;
 
 use serde_json::Value;
