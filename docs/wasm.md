@@ -9,7 +9,41 @@ The WebAssembly module is a thin layer over the core crate. It has no formula of
 | 1 | `wasm/js/psychro.js` with `.d.ts` | done |
 | 2 | gate step: smoke test and types check under Node | done |
 | 3 | fixture replay with the bits of the native build | done |
-| 4 | document, Node example, README | planned |
+| 4 | document, Node example, README | done |
+
+## Build
+
+The target is an owner or toolchain step. The gate does not install it:
+
+```sh
+rustup target add wasm32-unknown-unknown
+```
+
+Build the module:
+
+```sh
+cargo build --release --target wasm32-unknown-unknown -p ricemath-psychro-wasm
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm`. There is no wasm-bindgen, no wasm-pack and no npm in this build.
+
+## Use from Node
+
+```js
+import { load } from "./psychro.js";
+import { readFileSync } from "node:fs";
+
+const psy = await load(readFileSync("ricemath_psychro_wasm.wasm"));
+```
+
+In a browser, give `load` a compiled module:
+
+```js
+import { load } from "./psychro.js";
+
+const module = await WebAssembly.compileStreaming(fetch("ricemath_psychro_wasm.wasm"));
+const psy = await load(module);
+```
 
 ## Module ABI
 
@@ -83,6 +117,33 @@ const air = psychro.call("calc_from_rel_hum", "si", {
 ```
 
 The `.wasm` file is not in this folder: the caller gives its bytes to `load`. The package `@ricemath/psychro` is private. The calculator pages keep the classic script `tools/docsgen/assets/psychro.js`, so that they work from a local folder.
+
+## Rules
+
+- One instance is for one thread and one call at a time.
+- `call` copies the outputs out of the module memory.
+- f32 inputs are rounded as `Math.fround` rounds them. The result is computed in f64 and rounded once (README, `## Embedded use`).
+- `@ricemath/psychro` in `wasm/js/package.json` is private and not published.
+- The calculator pages keep the classic script `tools/docsgen/assets/psychro.js`.
+
+## Example
+
+The file is `wasm/js/example.mjs`. Run it with:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm
+```
+
+<!-- expected output of wasm/js/example.mjs; tools/gate.sh compares it -->
+```text
+inputs of calc_from_rel_hum: t_dry_bulb, rel_hum, pressure
+f64 si hum_ratio: 0.009881043690749587
+f64 si t_wet_bulb: 17.889342251605253
+f64 si t_dew_point: 13.86397326950961
+f32 si hum_ratio: 0.009881043806672096
+f64 ip t_wet_bulb: 64.19605503134997
+error: 1 out_of_range rel_hum
+```
 
 ## Tests
 
