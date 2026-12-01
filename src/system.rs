@@ -10,7 +10,6 @@
 
 #![expect(
     clippy::float_cmp,
-    clippy::unreadable_literal,
     clippy::unused_self,
     reason = "lint standard v1 baseline: refactory clears it"
 )]
@@ -20,9 +19,9 @@ use crate::math;
 /// Floor of the humidity ratio (design point P4 of the plan).
 const MIN_HUM_RATIO: f64 = 1.0e-7;
 /// Ratio of the molar masses of water and dry air.
-const MOLAR_MASS_RATIO: f64 = 0.621945;
+const MOLAR_MASS_RATIO: f64 = 0.621_945;
 /// Factor of the volume equation: `1 + 1.607858 W`.
-const VOLUME_FACTOR: f64 = 1.607858;
+const VOLUME_FACTOR: f64 = 1.607_858;
 /// Bisection stops when the bracket is this narrow (in degC or degF).
 const BRACKET_WIDTH: f64 = 1.0e-14;
 /// Cap on the iterations of the solvers. Bisection needs about 60.
@@ -102,22 +101,22 @@ pub(crate) const SI: System = System {
     t_triple: 0.01,
     t_freeze: 0.0,
     ice: LnPws {
-        inverse: -5.6745359E+03,
-        constant: 6.3925247,
-        linear: -9.677843E-03,
-        square: 6.2215701E-07,
-        cube: 2.0747825E-09,
-        fourth: -9.484024E-13,
-        log: 4.1635019,
+        inverse: -5.674_535_9E+03,
+        constant: 6.392_524_7,
+        linear: -9.677_843E-03,
+        square: 6.221_570_1E-07,
+        cube: 2.074_782_5E-09,
+        fourth: -9.484_024E-13,
+        log: 4.163_501_9,
     },
     water: LnPws {
-        inverse: -5.8002206E+03,
-        constant: 1.3914993,
-        linear: -4.8640239E-02,
-        square: 4.1764768E-05,
-        cube: -1.4452093E-08,
+        inverse: -5.800_220_6E+03,
+        constant: 1.391_499_3,
+        linear: -4.864_023_9E-02,
+        square: 4.176_476_8E-05,
+        cube: -1.445_209_3E-08,
         fourth: 0.0,
-        log: 6.5459673,
+        log: 6.545_967_3,
     },
     wet_bulb_above: WetBulbSet {
         a: 2501.0,
@@ -138,8 +137,8 @@ pub(crate) const SI: System = System {
     cp_air: 1.006,
     latent_heat: 2501.0,
     cp_vapour: 1.86,
-    std_pressure_0: 101325.0,
-    std_pressure_k: 2.25577e-05,
+    std_pressure_0: 101_325.0,
+    std_pressure_k: 2.255_77e-05,
     std_temperature_0: 15.0,
     std_temperature_k: 0.0065,
     lapse_half: 0.0065,
@@ -156,22 +155,22 @@ pub(crate) const IP: System = System {
     t_triple: 32.018,
     t_freeze: 32.0,
     ice: LnPws {
-        inverse: -1.0214165E+04,
-        constant: -4.8932428,
-        linear: -5.3765794E-03,
-        square: 1.9202377E-07,
-        cube: 3.5575832E-10,
-        fourth: -9.0344688E-14,
-        log: 4.1635019,
+        inverse: -1.021_416_5E+04,
+        constant: -4.893_242_8,
+        linear: -5.376_579_4E-03,
+        square: 1.920_237_7E-07,
+        cube: 3.557_583_2E-10,
+        fourth: -9.034_468_8E-14,
+        log: 4.163_501_9,
     },
     water: LnPws {
-        inverse: -1.0440397E+04,
-        constant: -1.1294650E+01,
-        linear: -2.7022355E-02,
-        square: 1.2890360E-05,
-        cube: -2.4780681E-09,
+        inverse: -1.044_039_7E+04,
+        constant: -1.129_465_0E+01,
+        linear: -2.702_235_5E-02,
+        square: 1.289_036_0E-05,
+        cube: -2.478_068_1E-09,
         fourth: 0.0,
-        log: 6.5459673,
+        log: 6.545_967_3,
     },
     wet_bulb_above: WetBulbSet {
         a: 1093.0,
@@ -195,7 +194,7 @@ pub(crate) const IP: System = System {
     std_pressure_0: 14.696,
     std_pressure_k: 6.8754e-06,
     std_temperature_0: 59.0,
-    std_temperature_k: 0.00356620,
+    std_temperature_k: 0.003_566_20,
     lapse_half: 0.0036,
     scale_height_r: 53.351,
     scale_height_g: 1.0,

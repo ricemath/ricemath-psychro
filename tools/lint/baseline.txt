@@ -8,7 +8,7 @@ examples/validation_report.rs 7
 src/ip32.rs 1
 src/si32.rs 1
 src/single_precision.rs 1
-src/system.rs 3
+src/system.rs 2
 tests/accuracy.rs 1
 tests/common/mod.rs 3
 tests/common/replay.rs 3
