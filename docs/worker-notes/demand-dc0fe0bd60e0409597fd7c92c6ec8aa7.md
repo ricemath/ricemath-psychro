@@ -9,3 +9,4 @@ The gate exposed the same missing-brace lint in capi/tests/smoke.c; fixed those 
 Clang-tidy now passes for all C files. Fixed cppcheck scope and precedence findings, with a documented callback-signature exception required by pthread_create; rerunning the gate.
 Removed the callback exception by using the mutable pointer type supplied by pthread_create; cppcheck passes without new suppressions. The gate has passed C, JavaScript, Python, and shell lint and is running workspace tests.
 All workspace tests and 96 doctests passed. Final thread code also passed clang-tidy and cppcheck; waiting for no_std and cross-language gate checks.
+Rust, no_std, wasm, C fixture replay (10404 f64 and 86 f32 rows), C threads (1200000 calls), and C examples passed. Go stopped on its read-only default cache; rerunning with a writable /tmp cache.
