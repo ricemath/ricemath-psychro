@@ -177,7 +177,12 @@ static int check_units(const Entry *e, const double *out, double tol)
     for (k = 0; k < e->n_out; k++) {
         double c = si_to_ip(t[k], out[k]);
         double d = fabs(c - other[k]);
-        double err = t[k] == 'T' ? d * 5.0 / 9.0 : c != 0.0 ? d / fabs(c) : d;
+        double err = d;
+        if (t[k] == 'T') {
+            err = d * 5.0 / 9.0;
+        } else if (c != 0.0) {
+            err = d / fabs(c);
+        }
         if (!(err <= tol)) {
             return 0;
         }
@@ -247,7 +252,7 @@ int main(int argc, char **argv)
         const Entry *e = &rm_replay_table[i];
         printf("rm_psychro_%s_%s%s: %ld passed, %ld failed%s\n", e->name, e->unit,
                e->f32 ? "_f32" : "", passed[i], failed[i],
-               passed[i] + failed[i] ? "" : " (FAIL: no row)");
+               (passed[i] + failed[i]) ? "" : " (FAIL: no row)");
         if (failed[i] || passed[i] + failed[i] == 0) {
             status = 1;
         }
