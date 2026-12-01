@@ -55,8 +55,7 @@ fn verify(c: &Case, u: Units, [a, b, p]: [&[f64]; 3]) {
 
 #[test]
 fn dispatch_matches_scalar_functions() {
-    let line = format!("batch kernel: {}\n", batch::batch_kernel());
-    std::io::stdout().write_all(line.as_bytes()).ok();
+    writeln!(std::io::stdout(), "batch kernel: {}", batch::batch_kernel()).ok();
     #[cfg(target_arch = "x86_64")]
     let avx2 = std::env::var_os("RICEMATH_PSYCHRO_BATCH_KERNEL").is_none_or(|v| v != "scalar")
         && std::is_x86_feature_detected!("avx2")
