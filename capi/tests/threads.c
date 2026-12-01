@@ -49,6 +49,7 @@ static void *worker(void *arg)
     for (k = 0; k < N; k++) {
         long i = (start + k) % N;
         compute(i, &r);
+        /* Compare object bytes: signed zeros and NaN payloads must also agree. */
         if (memcmp((const unsigned char *)&r, (const unsigned char *)&expected[i], sizeof r) != 0) {
             fprintf(stderr, "FAIL: thread %ld, call %ld differs from the single-thread result\n",
                     (long)thread, i);
