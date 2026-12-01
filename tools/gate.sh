@@ -52,7 +52,7 @@ python3 -I tools/status.py --check
 step "cargo doc, warnings are errors"
 RUSTDOCFLAGS="-D warnings" cargo doc --offline $J --workspace --no-deps
 
-step "core crate has no pyo3 in its dependency tree (binding stays in python/)"
+step "core crate has no pyo3 in its dependency tree (the Python package is in ricemath-thermo-python)"
 # The tree is read into a variable first (finding J7 of docs/psy-8-review.md): in a pipe with
 # `grep -q`, grep ends at the first match, cargo can die of SIGPIPE, and a failing `cargo tree`
 # gave no match either, so the check could pass without having looked.
@@ -66,18 +66,15 @@ if printf '%s\n' "$tree" | grep -qi pyo3; then
     exit 1
 fi
 
-step "Python binding sources are current (tools/gen_python.py --check)"
-python3 -I tools/gen_python.py --check
-
-step "Python binding: rustfmt (python/src/lib.rs; generated.rs is skipped by attribute)"
-rustfmt --edition 2024 --check python/src/lib.rs
-
-step "Python binding: clippy -D warnings (needs pyo3 in the offline cache; else skipped here, run by tools/py_gate.sh on wonko)"
-if (cd python && cargo fetch --offline --locked >/dev/null 2>&1); then
-    (cd python && cargo clippy --offline $J --all-targets -- -D warnings)
-else
-    echo "SKIPPED: the crates of python/Cargo.lock are not in the offline cache of this host"
-fi
+step "crate package list holds spec/psychro/sat_vap_pres.yaml and src/si.rs (the Python repository reads them from the crate source)"
+# The list is read into a variable first, as for the pyo3 check above: no pipe from cargo into grep -q.
+pkg=$(cargo package --offline --allow-dirty --list 2>/dev/null)
+for need in spec/psychro/sat_vap_pres.yaml src/si.rs; do
+    if ! printf '%s\n' "$pkg" | grep -qx "$need"; then
+        echo "cargo package --list does not hold $need (check the include list in Cargo.toml)" >&2
+        exit 1
+    fi
+done
 
 step "validation-report.json and the replay config match a fresh run"
 mkdir -p target/gate
@@ -166,11 +163,10 @@ else
   echo "SKIPPED: cc is not installed; native C API example"
 fi
 
-step "sources of the Python binding and the wasm table follow the specs (static text check)"
+step "sources of the wasm table follow the specs (static text check)"
 cargo test --offline $J -p speccheck --test sources
 
 step "release: versions agree, CITATION.cff, .zenodo.json, workflows and cost record are consistent, crate package list is small"
-python3 -I tools/py_release_mode.py --check
 mkdir -p target/gate
 cargo package --offline --allow-dirty --list > target/gate/package-list.txt 2>/dev/null
 python3 -I tools/check_release_files.py target/gate/package-list.txt

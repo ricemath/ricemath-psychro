@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below. Please also cite PsychroLib, whose equations and test values this software is checked against."
 title: "ricemath-psychro"
 abstract: >-
-  Psychrometric functions (properties of moist air) in Rust, with a Python package
-  (ricemath-thermo): 45 functions in SI and IP units, no dependencies. Each function has a
+  Psychrometric functions (properties of moist air) in Rust (the Python package is in the
+  repository ricemath-thermo-python): 45 functions in SI and IP units, no dependencies. Each function has a
   specification, a measured numerical accuracy, and checks against a 50-digit calculation,
   PsychroLib values, table values and CoolProp values.
 type: software

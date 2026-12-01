@@ -1,9 +1,9 @@
 //! The hand-typed and generated sources that carry the argument order of each function agree
-//! with the specs (finding J9 of `docs/psy-8-review.md`): the Rust functions, the Python
-//! binding (`generated.rs`, `_core.pyi`, the PsychroLib-name shim) and the wasm table.
+//! with the specs (finding J9 of `docs/psy-8-review.md`): the Rust functions and the wasm table.
+//! (The Python binding that this check also read is in the repository ricemath-thermo-python.)
 //!
 //! This is a static check by text. It lives here and not in the crate tests because the crate
-//! file holds neither `python/` nor `wasm/`.
+//! file does not hold `wasm/`.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -64,10 +64,7 @@ fn strings_in(block: &str) -> Vec<String> {
 }
 
 #[test]
-fn rust_python_and_wasm_sources_follow_the_specs() {
-    let generated = read("python/src/generated.rs");
-    let pyi = read("python/py/ricemath/thermo/_core.pyi");
-    let shim = read("python/py/ricemath/thermo/psychro/psychrolib.py");
+fn rust_and_wasm_sources_follow_the_specs() {
     let table = read("wasm/src/table.rs");
     let rust = [("si", read("src/si.rs")), ("ip", read("src/ip.rs"))];
     let mut problems: Vec<String> = Vec::new();
@@ -86,7 +83,6 @@ fn rust_python_and_wasm_sources_follow_the_specs() {
         let spec: serde_yaml_ng::Value = serde_yaml_ng::from_str(&text).expect("yaml");
         let name = path.file_stem().unwrap().to_string_lossy().to_string();
         specs += 1;
-        let single = spec.get("single_variant").is_some();
         let bundle = spec["class"].as_str() == Some("bundle");
 
         let names = |v: &serde_yaml_ng::Value, key: &str| -> Vec<String> {
@@ -117,38 +113,7 @@ fn rust_python_and_wasm_sources_follow_the_specs() {
                 )),
                 _ => {}
             }
-            // 2. generated.rs: the parameters, the call, the registration
-            let head = format!("fn {u}_{name}(py: Python<'_>, ");
-            match args_after(&generated, &head) {
-                None => problems.push(format!("{name} {u}: no generated.rs function")),
-                Some(a) => {
-                    if typed_names(a, "f64") != inputs {
-                        problems.push(format!("{name} {u}: generated.rs parameters {a}"));
-                    }
-                }
-            }
-            let at = generated.find(&format!("fn {u}_{name}(")).unwrap_or(0);
-            match args_after(&generated[at..], &format!("{u}::{name}(")) {
-                Some(a) if plain_names(a) == inputs => {}
-                other => problems.push(format!("{name} {u}: generated.rs call {other:?}")),
-            }
-            if !generated.contains(&format!("wrap_pyfunction!({u}_{name}, m)")) {
-                problems.push(format!("{name} {u}: not registered in generated.rs"));
-            }
-            // 3. the stub file
-            match args_after(&pyi, &format!("def {u}_{name}(")) {
-                Some(a) if typed_names(a, "float") == inputs => {}
-                other => problems.push(format!("{name} {u}: _core.pyi {other:?}")),
-            }
-            // 4. the shim of PsychroLib names
-            if !single {
-                let call = format!("_{u}.{name}(");
-                match args_after(&shim, &call) {
-                    Some(a) if plain_names(a) == inputs => {}
-                    other => problems.push(format!("{name} {u}: shim call {other:?}")),
-                }
-            }
-            // 5. the wasm table
+            // 2. the wasm table
             let entry = table_entries
                 .iter()
                 .find(|e| e.contains(&format!("name: \"{name}\",")));
@@ -188,13 +153,10 @@ fn rust_python_and_wasm_sources_follow_the_specs() {
                 }
             }
         }
-        // a variant that the spec lacks must not be in the wasm table or the binding
+        // a variant that the spec lacks must not be in the wasm table
         for u in ["si", "ip"] {
             if present.contains(&u) {
                 continue;
-            }
-            if generated.contains(&format!("fn {u}_{name}(")) {
-                problems.push(format!("{name} {u}: in generated.rs, not in the spec"));
             }
             if let Some(e) = table_entries
                 .iter()
