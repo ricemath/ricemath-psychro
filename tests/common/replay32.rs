@@ -30,12 +30,12 @@
 )]
 use std::collections::BTreeMap;
 
-use ricemath_psychro::{Error, MoistAir32, ip32, si32};
+use ricemath_psychro::{ip32, si32, Error, MoistAir32};
 use serde_json::Value;
 
 use super::{
-    Args, Called, Dim, Outputs, Spec, args_of, call, dim_of, is_solver_output, measure, outputs_of,
-    parse_f64, scale_of, si_to_ip,
+    args_of, call, dim_of, is_solver_output, measure, outputs_of, parse_f64, scale_of, si_to_ip,
+    Args, Called, Dim, Outputs, Spec,
 };
 
 // ---- calling an f32 function by name -------------------------------------------------------------
@@ -132,7 +132,11 @@ pub(crate) fn ulp_term(spec: &Spec, variant: &str, quantity: &str, want: f64, ul
         return if variant == "ip" { d * 5.0 / 9.0 } else { d };
     }
     let den = want.abs() + scale_of(quantity);
-    if den > 0.0 { d / den } else { d }
+    if den > 0.0 {
+        d / den
+    } else {
+        d
+    }
 }
 
 /// The f32 tolerance of one reference value: the greater of `f64_tol` and `ulps` f32 ULPs.

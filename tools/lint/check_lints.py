@@ -215,7 +215,7 @@ def self_test(root: Path) -> int:
             shutil.copytree(root, dst, ignore=shutil.ignore_patterns(*SKIP))
             if name == "simd_any":
                 c = dst / "src/lib.rs"
-                c.write_text(c.read_text().replace('target_arch = "x86_64", expect(unsafe_code', 'any(target_arch = "x86_64", target_arch = "aarch64"), expect(unsafe_code'))
+                c.write_text(c.read_text().replace('    target_arch = "x86_64",', '    any(target_arch = "x86_64", target_arch = "aarch64"),'))
             elif name == "allow":
                 with (dst / "src/lib.rs").open("a") as fh:
                     fh.write("\n#[allow(dead_code)]\nfn selftest_x() {}\n")
