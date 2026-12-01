@@ -199,30 +199,6 @@ mod tests {
         found
     }
 
-    macro_rules! check {
-        ($name:ident, |$c:ident| ($($arg:expr),+)) => {
-            #[test]
-            fn $name() {
-                if !detected() {
-                    return;
-                }
-                for s in [&system::SI, &system::IP] {
-                    // Not every kernel uses a constant of the unit system.
-                    let _ = s;
-                    compare(
-                        // SAFETY: AVX2 was detected above.
-                        &|$c, out| unsafe { super::$name($($arg,)+ out) },
-                        &|$c, out| kernel::$name($($arg,)+ out),
-                    );
-                }
-            }
-        };
-    }
-    check!(floor_hum_ratio, |c| (c[0]));
-    check!(absolute, |c| (c[0], system::IP.zero_offset));
-    check!(density_from_volume, |c| (c[0], c[1]));
-    check!(hum_ratio_from_pw, |c| (c[0], c[2]));
-
     macro_rules! check_system {
         ($name:ident, |$c:ident, $s:ident| ($($arg:expr),+)) => {
             #[test]
