@@ -21,6 +21,9 @@ pub struct Stat {
     pub max_rel_id: String,
     pub max_abs: f64,
     pub max_abs_id: String,
+    /// The largest error in units in the last place of the expected value (rows whose expected
+    /// value is 0 are left out: a unit in the last place of 0 is not defined).
+    pub max_ulp: f64,
     /// Rows where the error is above `abs + rel * |expected|` of the spec's numerical bound.
     pub over_bound: Vec<(String, f64)>,
 }
@@ -304,6 +307,11 @@ pub fn replay(spec: &Spec, rows: &[Value]) -> Report {
     report
 }
 
+/// One unit in the last place at `x`: the gap between |x| and the next larger f64 number.
+fn ulp_spacing(x: f64) -> f64 {
+    let a = x.abs();
+    f64::from_bits(a.to_bits() + 1) - a
+}
 /// Adds the error of an oracle row to the numerical-accuracy statistics.
 fn record(
     report: &mut Report,
@@ -327,6 +335,9 @@ fn record(
         if abs >= stat.max_abs {
             stat.max_abs = abs;
             stat.max_abs_id = id.to_string();
+        }
+        if *want != 0.0 && want.is_finite() {
+            stat.max_ulp = stat.max_ulp.max(abs / ulp_spacing(*want));
         }
         if let Some((b_rel, b_abs)) = bound {
             if !(abs <= b_abs + b_rel * want.abs()) {
