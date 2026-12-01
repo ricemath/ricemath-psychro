@@ -106,6 +106,17 @@ else
   node tools/wasm-replay/smoke.mjs target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm
 fi
 
+step "wasm: every fixture input through wasm/js/psychro.js, same bits as the native build (f64 and f32)"
+if ! command -v node >/dev/null 2>&1; then
+  echo "SKIPPED: node is not installed; wasm equal-bits replay"
+elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
+  echo "SKIPPED: the rust target wasm32-unknown-unknown is not installed; wasm equal-bits replay"
+else
+  mkdir -p target/gate
+  cargo run --offline $J --quiet -p ricemath-psychro-wasm --example fixture_bits > target/gate/wasm-fixture-bits.txt
+  node tools/wasm-replay/bits.mjs target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm < target/gate/wasm-fixture-bits.txt
+fi
+
 step "native C API generated sources are current"
 python3 -I tools/gen_capi.py --check
 
