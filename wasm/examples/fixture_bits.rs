@@ -6,15 +6,15 @@
 #[path = "../src/table.rs"]
 mod table;
 
+use core::error::Error;
 use serde_json::Value;
 use std::{
-    error::Error,
     fs,
     io::{self, Write},
     path::Path,
 };
 
-type Result<T> = std::result::Result<T, Box<dyn Error>>;
+type Result<T> = core::result::Result<T, Box<dyn Error>>;
 
 fn number(v: &Value) -> Result<f64> {
     match v {
@@ -61,7 +61,7 @@ fn join(v: &[u64], width: usize) -> String {
 }
 
 /// One result line: `code outputs kind input`.
-fn tail(res: std::result::Result<Vec<u64>, (&'static str, &'static str)>, width: usize) -> String {
+fn tail(res: core::result::Result<Vec<u64>, (&'static str, &'static str)>, width: usize) -> String {
     match res {
         Ok(out) => format!("0 {} - -", join(&out, width)),
         Err((kind, input)) => {
@@ -124,7 +124,7 @@ fn main() -> Result<()> {
         let dir = root.join("tests/fixtures").join(folder);
         let mut files = fs::read_dir(&dir)?
             .map(|entry| entry.map(|e| e.path()))
-            .collect::<std::result::Result<Vec<_>, _>>()?;
+            .collect::<core::result::Result<Vec<_>, _>>()?;
         files.retain(|p| p.extension().is_some_and(|e| e == "jsonl"));
         files.sort();
         for file in files {
