@@ -33,10 +33,9 @@ type System struct {
 // SI uses degrees Celsius, Pa, kg, m and J.
 var SI = &System{
 	zeroOffset: 273.15, rDa: 287.042, tMin: -100.0, tMax: 200.0, tTriple: 0.01, tFreeze: 0.0,
-	ice:            lnPws{-5.674_535_9e+03, 6.392_524_7, -9.677_843e-03, 6.221_570_1e-07, 2.074_782_5e-09, -9.484_024e-13, 4.163_501_9},
-	water:          lnPws{-5.800_220_6e+03, 1.391_499_3, -4.864_023_9e-02, 4.176_476_8e-05, -1.445_209_3e-08, 0.0, 6.545_967_3},
-	wetBulbAbove:   wetBulbSet{2501.0, 2.326, 1.006, 1.86, 4.186},
-	wetBulbBelow:   wetBulbSet{2830.0, 0.24, 1.006, 1.86, 2.1},
+	ice:          lnPws{-5.674_535_9e+03, 6.392_524_7, -9.677_843e-03, 6.221_570_1e-07, 2.074_782_5e-09, -9.484_024e-13, 4.163_501_9},
+	water:        lnPws{-5.800_220_6e+03, 1.391_499_3, -4.864_023_9e-02, 4.176_476_8e-05, -1.445_209_3e-08, 0.0, 6.545_967_3},
+	wetBulbAbove: wetBulbSet{2501.0, 2.326, 1.006, 1.86, 4.186}, wetBulbBelow: wetBulbSet{2830.0, 0.24, 1.006, 1.86, 2.1},
 	pressureFactor: 1.0, enthalpyScale: 1000.0, cpAir: 1.006, latentHeat: 2501.0, cpVapour: 1.86,
 	stdPressure0: 101_325.0, stdPressureK: 2.255_77e-05, stdTemperature0: 15.0, stdTemperatureK: 0.0065,
 	lapseHalf: 0.0065, scaleHeightR: 287.055, scaleHeightG: 9.807,
@@ -45,10 +44,9 @@ var SI = &System{
 // IP uses degrees Fahrenheit, psi, lb, ft and Btu.
 var IP = &System{
 	zeroOffset: 459.67, rDa: 53.350, tMin: -148.0, tMax: 392.0, tTriple: 32.018, tFreeze: 32.0,
-	ice:            lnPws{-1.021_416_5e+04, -4.893_242_8, -5.376_579_4e-03, 1.920_237_7e-07, 3.557_583_2e-10, -9.034_468_8e-14, 4.163_501_9},
-	water:          lnPws{-1.044_039_7e+04, -1.129_465_0e+01, -2.702_235_5e-02, 1.289_036_0e-05, -2.478_068_1e-09, 0.0, 6.545_967_3},
-	wetBulbAbove:   wetBulbSet{1093.0, 0.556, 0.240, 0.444, 1.0},
-	wetBulbBelow:   wetBulbSet{1220.0, 0.04, 0.240, 0.444, 0.48},
+	ice:          lnPws{-1.021_416_5e+04, -4.893_242_8, -5.376_579_4e-03, 1.920_237_7e-07, 3.557_583_2e-10, -9.034_468_8e-14, 4.163_501_9},
+	water:        lnPws{-1.044_039_7e+04, -1.129_465_0e+01, -2.702_235_5e-02, 1.289_036_0e-05, -2.478_068_1e-09, 0.0, 6.545_967_3},
+	wetBulbAbove: wetBulbSet{1093.0, 0.556, 0.240, 0.444, 1.0}, wetBulbBelow: wetBulbSet{1220.0, 0.04, 0.240, 0.444, 0.48},
 	pressureFactor: 144.0, enthalpyScale: 1.0, cpAir: 0.240, latentHeat: 1061.0, cpVapour: 0.444,
 	stdPressure0: 14.696, stdPressureK: 6.8754e-06, stdTemperature0: 59.0, stdTemperatureK: 0.003_566_20,
 	lapseHalf: 0.0036, scaleHeightR: 53.351, scaleHeightG: 1.0,
