@@ -149,7 +149,7 @@ Batch slice lengths must agree. `BatchError::LengthMismatch` reports a shape err
 
 ## Assess accuracy and validation
 
-The committed [validation report](validation-report.json), dated 2026-11-29, records 10,404 passing fixture rows, zero failures, 103 fixture files and 45 scalar functions.
+The committed [validation report](validation-report.json), dated 2026-11-29, records 10,404 fixture rows, all passing, zero failures, 103 fixture files and 45 scalar functions.
 Route O has 4,492 rows from an independent 50-digit oracle of the same formulas; X has 4,486 rows from PsychroLib, a separate implementation.
 Routes I (884 inverse), L (38 limit) and U (354 SI/IP) check relationships; these rows use oracle expected values.
 Routes T (74 table) and M (76 CoolProp) compare reference data or another model where available; these counts describe the report's replayed rows, not general model coverage.
