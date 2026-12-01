@@ -166,7 +166,7 @@ static int check_units(const Entry *e, const double *out, double tol)
         double d = fabs(c - other[k]);
         double err = d;
         if (dims[k] == 'T') {
-            err *= 5.0 / 9.0;
+            err = d * 5.0 / 9.0;
         } else if (c != 0.0) {
             err /= fabs(c);
         }
