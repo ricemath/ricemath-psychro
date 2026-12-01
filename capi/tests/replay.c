@@ -61,7 +61,7 @@ static const Entry *find(const char *name, const char *unit, const char *prec)
         const Entry *e = &rm_replay_table[i];
         if (!strcmp(e->name, name) && !strcmp(e->unit, unit) && !strcmp(e->precision, prec)) {
             return e;
-}
+        }
     }
     return NULL;
 }
@@ -184,7 +184,6 @@ static int check(char kind, const Entry *e)
     double out[8] = {0};
     double tol;
     int32_t code = run(e, out);
-    int n;
     if (kind == 'E') {
         return code == (int32_t)number(0);
     }
@@ -193,6 +192,7 @@ static int check(char kind, const Entry *e)
         return 0;
     }
     if (kind == 'V') {
+        int n;
         for (n = integer(next()); n > 0; n--) {
             if (!output_ok(e, out, next(), tol)) {
                 return 0;
@@ -250,7 +250,7 @@ int main(int argc, char **argv)
         const Entry *e = &rm_replay_table[i];
         printf("rm_psychro_%s_%s%s: %ld passed, %ld failed%s\n", e->name, e->unit,
                e->f32 ? "_f32" : "", passed[i], failed[i],
-               passed[i] + failed[i] ? "" : " (FAIL: no row)");
+               (passed[i] + failed[i]) ? "" : " (FAIL: no row)");
         if (failed[i] || passed[i] + failed[i] == 0) {
             status = 1;
         }
