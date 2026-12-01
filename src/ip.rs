@@ -1293,10 +1293,9 @@ pub fn sat_vap_pres(t_dry_bulb: f64) -> Result<f64, Error> {
 /// Use to reduce an observed station pressure to sea level; use [`station_pressure`]
 /// for the inverse, or [`standard_atm_pressure`] for a standard-atmosphere estimate.
 /// Pass `station_pressure` in psi, `altitude` in ft and `t_dry_bulb` in degF.
-/// No source ranges are stated; tested ranges are 4.4 to 16 psi, -1000 to 30000 ft,
-/// and -148 to 392 degF. The mean air-column temperature must exceed absolute zero.
-/// Use station pressure, not an already reduced sea-level reading.
-/// Use f64 here for tighter precision; [`crate::ip32::sea_level_pressure`] rounds to f32.
+/// No source ranges are stated; tested: 4.4 to 16 psi, -1000 to 30000 ft, -148 to 392 degF.
+/// The mean air-column temperature must exceed absolute zero.
+/// Supply station pressure, not a sea-level reading. Use f64 for tighter precision; [`crate::ip32::sea_level_pressure`] rounds to f32.
 ///
 /// # Arguments
 ///
@@ -1534,10 +1533,9 @@ pub fn standard_atm_temperature(altitude: f64) -> Result<f64, Error> {
 /// Use to recover pressure at an altitude from sea-level pressure; use
 /// [`sea_level_pressure`] for the inverse, or [`standard_atm_pressure`] for a model estimate.
 /// Pass `sea_level_pressure` in psi, `altitude` in ft and `t_dry_bulb` in degF.
-/// No source ranges are stated; tested ranges are 4.4 to 16 psi, -1000 to 30000 ft,
-/// and -148 to 392 degF. The mean air-column temperature must exceed absolute zero.
-/// Do not use a sea-level reading directly as local pressure in humidity calculations.
-/// Use f64 here for tighter precision; [`crate::ip32::station_pressure`] rounds to f32.
+/// No source ranges are stated; tested: 4.4 to 16 psi, -1000 to 30000 ft, -148 to 392 degF.
+/// The mean air-column temperature must exceed absolute zero.
+/// Use local pressure in humidity calculations. Use f64 for tighter precision; [`crate::ip32::station_pressure`] rounds to f32.
 ///
 /// # Arguments
 ///
@@ -1611,8 +1609,7 @@ pub fn station_pressure(
 /// Pass `t_dry_bulb` in degF (-148 to 392), nonnegative `hum_ratio` in lb water/lb dry air,
 /// and positive `pressure` in psi (tested 0.145 to 145; no source range stated).
 /// Ratios below 1e-7 are floored; very dry states can still be outside the solver range.
-/// The result is capped at dry bulb; a nonnegative ratio alone does not ensure success.
-/// Use f64 here for tighter precision; [`crate::ip32::t_dew_point_from_hum_ratio`] rounds to f32.
+/// The result is capped at dry bulb. Use f64 for tighter precision; [`crate::ip32::t_dew_point_from_hum_ratio`] rounds to f32.
 ///
 /// # Arguments
 ///
