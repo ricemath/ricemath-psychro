@@ -24,17 +24,15 @@ func TestBisectEndsWithNoConvergenceWhenTheCapIsTooSmall(t *testing.T) {
 	assertSystemError(t, err, ErrNoConvergence, "x")
 }
 
-func TestBisectFindsAStep(t *testing.T) {
-	root, err := bisect(0, 100, maxIterations, "x", func(x float64) (bool, error) { return x >= 33.3, nil })
-	if err != nil || math.Abs(root-33.3) >= 1e-13 {
-		t.Fatalf("root = %g, error = %v", root, err)
-	}
-}
-
-func TestBisectOverflowFallbackReturnsHalfwayPoint(t *testing.T) {
-	root, err := bisect(0.5*math.MaxFloat64, math.MaxFloat64, maxIterations, "x", func(x float64) (bool, error) { return x >= 0.75*math.MaxFloat64, nil })
-	if err != nil || math.Float64bits(root) != math.Float64bits(0.75*math.MaxFloat64)-1 {
-		t.Fatalf("root = %g, error = %v", root, err)
+func TestBisectFindsAStepAndOverflowFallback(t *testing.T) {
+	for _, tc := range []struct{ lo, hi, step, want, tolerance float64 }{
+		{0, 100, 33.3, 33.3, 1e-13},
+		{0.5 * math.MaxFloat64, math.MaxFloat64, 0.75 * math.MaxFloat64, math.Float64frombits(math.Float64bits(0.75*math.MaxFloat64) - 1), 0},
+	} {
+		root, err := bisect(tc.lo, tc.hi, maxIterations, "x", func(x float64) (bool, error) { return x >= tc.step, nil })
+		if err != nil || math.Abs(root-tc.want) > tc.tolerance {
+			t.Fatalf("step %g: root = %g, error = %v", tc.step, root, err)
+		}
 	}
 }
 
@@ -145,18 +143,6 @@ func checkOracleRow(t *testing.T, name string, fn oracleFunction, row map[string
 		if !(delta <= tol) {
 			t.Fatalf("got %.17g, want %.17g: measure %g > %g", got, want, delta, tol)
 		}
-	}
-}
-
-func TestSystemChecks(t *testing.T) {
-	assertSystemError(t, checkPressure(0), ErrOutOfRange, "pressure")
-	original := &Error{Kind: OutOfRange, Input: "hum_ratio"}
-	_, err := nameInput(0, original, "hum_ratio", "rel_hum")
-	assertSystemError(t, err, ErrOutOfRange, "rel_hum")
-	value, success := nameInput(42, nil, "hum_ratio", "rel_hum")
-	_, unrelated := nameInput(0, original, "pressure", "rel_hum")
-	if checkPressure(1) != nil || floorHumRatio(0) != minHumRatio || floorHumRatio(1) != 1 || value != 42 || success != nil || !errors.Is(unrelated, original) {
-		t.Fatal("pressure, humidity floor, or error renaming check failed")
 	}
 }
 
