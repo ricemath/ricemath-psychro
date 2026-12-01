@@ -3,6 +3,7 @@
 --check reports stale output files.
 """
 import json
+import re
 import sys
 import tomllib
 from pathlib import Path
@@ -50,7 +51,7 @@ def build():
                 symbol = f"rm_psychro_{name}_{variant}{suffix}"
                 args = [f"{p}: {typ}" for p in params]
                 args += [f'out_{o["name"]}: *mut {typ}' for o in outputs]
-                rust += [f'#[doc = {json.dumps(spec["summary"].strip())}]',
+                rust += [f'#[doc = {json.dumps(re.sub(r"\b[a-z]+(?:_[a-z]+)+\b", lambda m: "`" + m[0] + "`", spec["summary"].strip()))}]',
                          "///", "/// # Safety",
                          "/// Each non-null output must be aligned and writable for one value.",
                          "#[unsafe(no_mangle)]"]

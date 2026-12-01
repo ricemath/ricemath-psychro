@@ -64,8 +64,9 @@
         return;
       }
       status.textContent = "Result computed.";
+      var outputs = r.outputs;
       cells.forEach(function (c) {
-        c.textContent = format(r.outputs[/** @type {string} */ (c.getAttribute("data-output"))]);
+        c.textContent = format(outputs[/** @type {string} */ (c.getAttribute("data-output"))]);
       });
     }
 

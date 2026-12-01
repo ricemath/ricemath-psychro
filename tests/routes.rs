@@ -340,7 +340,7 @@ fn route_c_composites_equal_the_combination_of_their_parts() {
                 .expect("fixture row without error");
             let parts = composed(variant, &name, &args)
                 .unwrap_or_else(|| panic!("{}: no composition for {name}", row["id"]));
-            assert_ne!(parts, [] as [(std::string::String, f64); 0]);
+            assert_ne!(parts, [] as [(String, f64); 0]);
             for (output, want) in parts {
                 let have = got[&output];
                 let e = measure(&spec, variant, &output, have, want);
