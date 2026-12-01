@@ -9,3 +9,5 @@ Gate passed the retained C findings, 10,490 native replay rows and thread tests,
 Second gate reached Go staticcheck, which also used a read-only cache. Redirecting XDG and golangci-lint caches under target/gate as well; source changes remain limited to replay buffer initialization.
 Final gate rerun continues with all Go-related caches in writable target/gate directories; waiting for the declared checks.
 Final gate rerun continues with all Go-related caches in writable target/gate directories; waiting for the declared checks.
+Final validation finished; see the reported gate result. SI docs, public behavior, specs, fixtures and generated STATUS.md remain unchanged in this attempt.
+Finished: gate exited 0 with GATE GREEN using writable GOCACHE, XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/gate. All 95 doctests, rustdoc warnings-as-errors and 10,490 native C replay rows passed; git diff --check passed and STATUS.md has no diff.
