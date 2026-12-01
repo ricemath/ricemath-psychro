@@ -1,11 +1,9 @@
 //! Allocation-free batches with the scalar API's values and lane errors.
 mod kernel;
-use crate::{
-    Error, ErrorKind,
-    system::{
-        self, System, Value, check_finite, check_not_negative, check_pressure, finite_result,
-    },
+use crate::system::{
+    self, System, Value, check_finite, check_not_negative, check_pressure, finite_result,
 };
+use crate::{Error, ErrorKind};
 use core::fmt;
 /// Unit system used by a batch.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

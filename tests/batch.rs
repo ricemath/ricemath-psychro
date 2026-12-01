@@ -125,7 +125,6 @@ fn length_mismatch() {
                     cols[argument].resize(found, 1.0);
                 }
                 let mut out = vec![Ok(-99.0); if argument == c.args.len() { found } else { 2 }];
-                let before = out.clone();
                 let [a, b, p] = cols;
                 assert_eq!(
                     (c.batch)(u, &a, &b, &p, &mut out),
@@ -135,7 +134,9 @@ fn length_mismatch() {
                         found
                     })
                 );
-                assert_eq!(out, before);
+                for lane in out {
+                    same(lane, Ok(-99.0));
+                }
             }
         }
     }
