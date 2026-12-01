@@ -15,10 +15,6 @@ fn readme_quick_start_block_1() -> Result<(), ricemath_psychro::Error> {
 }
 
 #[test]
-#[expect(
-    clippy::panic,
-    reason = "an unexpectedly successful invalid input fails this example"
-)]
 fn readme_errors_block_2() {
     use ricemath_psychro::{ErrorKind, si};
 
