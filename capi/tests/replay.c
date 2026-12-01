@@ -86,7 +86,7 @@ static int32_t call(const Entry *e, const double *in, double *out)
 
 static int32_t run(const Entry *e, double *out)
 {
-    double in[8];
+    double in[8] = {0};
     int k;
     for (k = 0; k < e->n_in; k++) {
         in[k] = number(e->f32 != NULL);
@@ -127,7 +127,7 @@ static double si_to_ip(char dim, double v)
 static int check_inverse(const Entry *e, const double *out, double tol)
 {
     const Entry *via = find(next(), e->unit, e->precision);
-    double in[8];
+    double in[8] = {0};
     double other[8] = {0};
     const char *t;
     if (!via) {
