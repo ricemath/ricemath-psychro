@@ -7,3 +7,4 @@ Full gate passed standard Rust tests and lint stages; no_std checks are running.
 Gate reached Go checks after Rust, wasm, C, and release checks passed; default Go cache was read-only.
 Rerunning gate with GOCACHE in /tmp to avoid the environment restriction.
 Rerun continues with writable Go cache; source changes remain two comment condensations.
+Go build and formatting passed; staticcheck also needs a writable cache. Moving all lint caches to /tmp for the next gate run.
