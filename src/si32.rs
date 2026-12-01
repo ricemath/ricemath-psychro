@@ -258,20 +258,8 @@ pub fn moist_air_enthalpy(t_dry_bulb: f32, hum_ratio: f32) -> Result<f32, Error>
 ///
 /// ```
 /// use ricemath_psychro::{si, si32::moist_air_volume};
-///
-/// fn main() -> Result<(), ricemath_psychro::Error> {
-///     let t_dry_bulb = 25.0_f32;
-///     let hum_ratio = 0.01_f32;
-///     let pressure = 101_325.0_f32;
-///     let result = moist_air_volume(t_dry_bulb, hum_ratio, pressure)?;
-///     let wide = si::moist_air_volume(
-///         f64::from(t_dry_bulb),
-///         f64::from(hum_ratio),
-///         f64::from(pressure),
-///     )?;
-///     assert_eq!(result, wide as f32);
-///     Ok(())
-/// }
+/// let wide = si::moist_air_volume(25.0, f64::from(0.01_f32), 101_325.0).unwrap();
+/// assert_eq!(moist_air_volume(25.0, 0.01, 101_325.0).unwrap(), wide as f32);
 /// ```
 ///
 /// # See also
@@ -313,20 +301,8 @@ pub fn moist_air_volume(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> Resul
 ///
 /// ```
 /// use ricemath_psychro::{si, si32::rel_hum_from_hum_ratio};
-///
-/// fn main() -> Result<(), ricemath_psychro::Error> {
-///     let t_dry_bulb = 25.0_f32;
-///     let hum_ratio = 0.01_f32;
-///     let pressure = 101_325.0_f32;
-///     let result = rel_hum_from_hum_ratio(t_dry_bulb, hum_ratio, pressure)?;
-///     let wide = si::rel_hum_from_hum_ratio(
-///         f64::from(t_dry_bulb),
-///         f64::from(hum_ratio),
-///         f64::from(pressure),
-///     )?;
-///     assert_eq!(result, wide as f32);
-///     Ok(())
-/// }
+/// let wide = si::rel_hum_from_hum_ratio(25.0, f64::from(0.01_f32), 101_325.0).unwrap();
+/// assert_eq!(rel_hum_from_hum_ratio(25.0, 0.01, 101_325.0).unwrap(), wide as f32);
 /// ```
 ///
 /// # See also
@@ -372,18 +348,8 @@ pub fn rel_hum_from_hum_ratio(
 ///
 /// ```
 /// use ricemath_psychro::{si, si32::rel_hum_from_t_dew_point};
-///
-/// fn main() -> Result<(), ricemath_psychro::Error> {
-///     let t_dry_bulb = 25.0_f32;
-///     let t_dew_point = 14.0_f32;
-///     let result = rel_hum_from_t_dew_point(t_dry_bulb, t_dew_point)?;
-///     let wide = si::rel_hum_from_t_dew_point(
-///         f64::from(t_dry_bulb),
-///         f64::from(t_dew_point),
-///     )?;
-///     assert_eq!(result, wide as f32);
-///     Ok(())
-/// }
+/// let wide = si::rel_hum_from_t_dew_point(25.0, 14.0).unwrap();
+/// assert_eq!(rel_hum_from_t_dew_point(25.0, 14.0).unwrap(), wide as f32);
 /// ```
 ///
 /// # See also
@@ -422,20 +388,8 @@ pub fn rel_hum_from_t_dew_point(t_dry_bulb: f32, t_dew_point: f32) -> Result<f32
 ///
 /// ```
 /// use ricemath_psychro::{si, si32::rel_hum_from_t_wet_bulb};
-///
-/// fn main() -> Result<(), ricemath_psychro::Error> {
-///     let t_dry_bulb = 25.0_f32;
-///     let t_wet_bulb = 18.0_f32;
-///     let pressure = 101_325.0_f32;
-///     let result = rel_hum_from_t_wet_bulb(t_dry_bulb, t_wet_bulb, pressure)?;
-///     let wide = si::rel_hum_from_t_wet_bulb(
-///         f64::from(t_dry_bulb),
-///         f64::from(t_wet_bulb),
-///         f64::from(pressure),
-///     )?;
-///     assert_eq!(result, wide as f32);
-///     Ok(())
-/// }
+/// let wide = si::rel_hum_from_t_wet_bulb(25.0, 18.0, 101_325.0).unwrap();
+/// assert_eq!(rel_hum_from_t_wet_bulb(25.0, 18.0, 101_325.0).unwrap(), wide as f32);
 /// ```
 ///
 /// # See also
@@ -480,18 +434,8 @@ pub fn rel_hum_from_t_wet_bulb(
 ///
 /// ```
 /// use ricemath_psychro::{si, si32::rel_hum_from_vap_pres};
-///
-/// fn main() -> Result<(), ricemath_psychro::Error> {
-///     let t_dry_bulb = 25.0_f32;
-///     let vap_pres = 1500.0_f32;
-///     let result = rel_hum_from_vap_pres(t_dry_bulb, vap_pres)?;
-///     let wide = si::rel_hum_from_vap_pres(
-///         f64::from(t_dry_bulb),
-///         f64::from(vap_pres),
-///     )?;
-///     assert_eq!(result, wide as f32);
-///     Ok(())
-/// }
+/// let wide = si::rel_hum_from_vap_pres(25.0, 1500.0).unwrap();
+/// assert_eq!(rel_hum_from_vap_pres(25.0, 1500.0).unwrap(), wide as f32);
 /// ```
 ///
 /// # See also
@@ -528,18 +472,8 @@ pub fn rel_hum_from_vap_pres(t_dry_bulb: f32, vap_pres: f32) -> Result<f32, Erro
 ///
 /// ```
 /// use ricemath_psychro::{si, si32::sat_air_enthalpy};
-///
-/// fn main() -> Result<(), ricemath_psychro::Error> {
-///     let t_dry_bulb = 25.0_f32;
-///     let pressure = 101_325.0_f32;
-///     let result = sat_air_enthalpy(t_dry_bulb, pressure)?;
-///     let wide = si::sat_air_enthalpy(
-///         f64::from(t_dry_bulb),
-///         f64::from(pressure),
-///     )?;
-///     assert_eq!(result, wide as f32);
-///     Ok(())
-/// }
+/// let wide = si::sat_air_enthalpy(25.0, 101_325.0).unwrap();
+/// assert_eq!(sat_air_enthalpy(25.0, 101_325.0).unwrap(), wide as f32);
 /// ```
 ///
 /// # See also
@@ -576,18 +510,8 @@ pub fn sat_air_enthalpy(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
 ///
 /// ```
 /// use ricemath_psychro::{si, si32::sat_hum_ratio};
-///
-/// fn main() -> Result<(), ricemath_psychro::Error> {
-///     let t_dry_bulb = 25.0_f32;
-///     let pressure = 101_325.0_f32;
-///     let result = sat_hum_ratio(t_dry_bulb, pressure)?;
-///     let wide = si::sat_hum_ratio(
-///         f64::from(t_dry_bulb),
-///         f64::from(pressure),
-///     )?;
-///     assert_eq!(result, wide as f32);
-///     Ok(())
-/// }
+/// let wide = si::sat_hum_ratio(25.0, 101_325.0).unwrap();
+/// assert_eq!(sat_hum_ratio(25.0, 101_325.0).unwrap(), wide as f32);
 /// ```
 ///
 /// # See also
@@ -621,16 +545,8 @@ pub fn sat_hum_ratio(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
 ///
 /// ```
 /// use ricemath_psychro::{si, si32::sat_vap_pres};
-///
-/// fn main() -> Result<(), ricemath_psychro::Error> {
-///     let t_dry_bulb = 25.0_f32;
-///     let result = sat_vap_pres(t_dry_bulb)?;
-///     let wide = si::sat_vap_pres(
-///         f64::from(t_dry_bulb),
-///     )?;
-///     assert_eq!(result, wide as f32);
-///     Ok(())
-/// }
+/// let wide = si::sat_vap_pres(25.0).unwrap();
+/// assert_eq!(sat_vap_pres(25.0).unwrap(), wide as f32);
 /// ```
 ///
 /// # See also
@@ -667,20 +583,8 @@ pub fn sat_vap_pres(t_dry_bulb: f32) -> Result<f32, Error> {
 ///
 /// ```
 /// use ricemath_psychro::{si, si32::sea_level_pressure};
-///
-/// fn main() -> Result<(), ricemath_psychro::Error> {
-///     let station_pressure = 95_000.0_f32;
-///     let altitude = 500.0_f32;
-///     let t_dry_bulb = 15.0_f32;
-///     let result = sea_level_pressure(station_pressure, altitude, t_dry_bulb)?;
-///     let wide = si::sea_level_pressure(
-///         f64::from(station_pressure),
-///         f64::from(altitude),
-///         f64::from(t_dry_bulb),
-///     )?;
-///     assert_eq!(result, wide as f32);
-///     Ok(())
-/// }
+/// let wide = si::sea_level_pressure(95_000.0, 500.0, 15.0).unwrap();
+/// assert_eq!(sea_level_pressure(95_000.0, 500.0, 15.0).unwrap(), wide as f32);
 /// ```
 ///
 /// # See also
@@ -723,16 +627,8 @@ pub fn sea_level_pressure(
 ///
 /// ```
 /// use ricemath_psychro::{si, si32::specific_hum_from_hum_ratio};
-///
-/// fn main() -> Result<(), ricemath_psychro::Error> {
-///     let hum_ratio = 0.01_f32;
-///     let result = specific_hum_from_hum_ratio(hum_ratio)?;
-///     let wide = si::specific_hum_from_hum_ratio(
-///         f64::from(hum_ratio),
-///     )?;
-///     assert_eq!(result, wide as f32);
-///     Ok(())
-/// }
+/// let wide = si::specific_hum_from_hum_ratio(f64::from(0.01_f32)).unwrap();
+/// assert_eq!(specific_hum_from_hum_ratio(0.01).unwrap(), wide as f32);
 /// ```
 ///
 /// # See also
@@ -766,16 +662,8 @@ pub fn specific_hum_from_hum_ratio(hum_ratio: f32) -> Result<f32, Error> {
 ///
 /// ```
 /// use ricemath_psychro::{si, si32::standard_atm_pressure};
-///
-/// fn main() -> Result<(), ricemath_psychro::Error> {
-///     let altitude = 1500.0_f32;
-///     let result = standard_atm_pressure(altitude)?;
-///     let wide = si::standard_atm_pressure(
-///         f64::from(altitude),
-///     )?;
-///     assert_eq!(result, wide as f32);
-///     Ok(())
-/// }
+/// let wide = si::standard_atm_pressure(1500.0).unwrap();
+/// assert_eq!(standard_atm_pressure(1500.0).unwrap(), wide as f32);
 /// ```
 ///
 /// # See also
@@ -807,16 +695,8 @@ pub fn standard_atm_pressure(altitude: f32) -> Result<f32, Error> {
 ///
 /// ```
 /// use ricemath_psychro::{si, si32::standard_atm_temperature};
-///
-/// fn main() -> Result<(), ricemath_psychro::Error> {
-///     let altitude = 1500.0_f32;
-///     let result = standard_atm_temperature(altitude)?;
-///     let wide = si::standard_atm_temperature(
-///         f64::from(altitude),
-///     )?;
-///     assert_eq!(result, wide as f32);
-///     Ok(())
-/// }
+/// let wide = si::standard_atm_temperature(1500.0).unwrap();
+/// assert_eq!(standard_atm_temperature(1500.0).unwrap(), wide as f32);
 /// ```
 ///
 /// # See also
@@ -851,20 +731,8 @@ pub fn standard_atm_temperature(altitude: f32) -> Result<f32, Error> {
 ///
 /// ```
 /// use ricemath_psychro::{si, si32::station_pressure};
-///
-/// fn main() -> Result<(), ricemath_psychro::Error> {
-///     let sea_level_pressure = 101_325.0_f32;
-///     let altitude = 500.0_f32;
-///     let t_dry_bulb = 15.0_f32;
-///     let result = station_pressure(sea_level_pressure, altitude, t_dry_bulb)?;
-///     let wide = si::station_pressure(
-///         f64::from(sea_level_pressure),
-///         f64::from(altitude),
-///         f64::from(t_dry_bulb),
-///     )?;
-///     assert_eq!(result, wide as f32);
-///     Ok(())
-/// }
+/// let wide = si::station_pressure(101_325.0, 500.0, 15.0).unwrap();
+/// assert_eq!(station_pressure(101_325.0, 500.0, 15.0).unwrap(), wide as f32);
 /// ```
 ///
 /// # See also
@@ -905,16 +773,8 @@ pub fn station_pressure(
 ///
 /// ```
 /// use ricemath_psychro::{si, si32::t_celsius_from_t_kelvin};
-///
-/// fn main() -> Result<(), ricemath_psychro::Error> {
-///     let t_kelvin = 298.15_f32;
-///     let result = t_celsius_from_t_kelvin(t_kelvin)?;
-///     let wide = si::t_celsius_from_t_kelvin(
-///         f64::from(t_kelvin),
-///     )?;
-///     assert_eq!(result, wide as f32);
-///     Ok(())
-/// }
+/// let wide = si::t_celsius_from_t_kelvin(f64::from(298.15_f32)).unwrap();
+/// assert_eq!(t_celsius_from_t_kelvin(298.15).unwrap(), wide as f32);
 /// ```
 ///
 /// # See also
@@ -951,20 +811,8 @@ pub fn t_celsius_from_t_kelvin(t_kelvin: f32) -> Result<f32, Error> {
 ///
 /// ```
 /// use ricemath_psychro::{si, si32::t_dew_point_from_hum_ratio};
-///
-/// fn main() -> Result<(), ricemath_psychro::Error> {
-///     let t_dry_bulb = 25.0_f32;
-///     let hum_ratio = 0.01_f32;
-///     let pressure = 101_325.0_f32;
-///     let result = t_dew_point_from_hum_ratio(t_dry_bulb, hum_ratio, pressure)?;
-///     let wide = si::t_dew_point_from_hum_ratio(
-///         f64::from(t_dry_bulb),
-///         f64::from(hum_ratio),
-///         f64::from(pressure),
-///     )?;
-///     assert_eq!(result, wide as f32);
-///     Ok(())
-/// }
+/// let wide = si::t_dew_point_from_hum_ratio(25.0, f64::from(0.01_f32), 101_325.0).unwrap();
+/// assert_eq!(t_dew_point_from_hum_ratio(25.0, 0.01, 101_325.0).unwrap(), wide as f32);
 /// ```
 ///
 /// # See also
