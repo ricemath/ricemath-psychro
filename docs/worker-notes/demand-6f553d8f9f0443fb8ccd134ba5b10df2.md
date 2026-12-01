@@ -4,3 +4,4 @@ Keep signatures, behavior, tests, and fixtures unchanged.
 Validate doctests, rustdoc links, and the required project gate.
 Verified batch_kernel is the single explicit public function; CodeGraph has no indexed Rust source, so inspected the local implementation.
 Added concise rustdoc for batch_kernel with a portable assertion and two related function links; focused doctest is compiling.
+Focused doctest passed. Gate passed formatting and Rust clippy, then failed on existing C clang-tidy errors; validating Rust tests and rustdoc directly without changing unrelated files.
