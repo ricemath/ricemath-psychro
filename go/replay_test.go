@@ -63,7 +63,8 @@ var dims = map[string]byte{
 }
 
 func siToIP(q string, v float64) float64 {
-	const pound, foot, inch, g0 = 0.45359237, 0.3048, 0.0254, 9.80665
+	// Variables, not constants: each step must round to binary64 as in Rust and JavaScript.
+	pound, foot, inch, g0 := 0.45359237, 0.3048, 0.0254, 9.80665
 	switch dims[q] {
 	case 'T':
 		return v*9/5 + 32
@@ -199,7 +200,7 @@ func (r *replayer) checkRoundTrip(name string, row replayRow) error {
 	}
 	if rt.Relation == "reciprocal" {
 		a, b := first[r.table[name].outputs[0]], second[r.table[rt.Via].outputs[0]]
-		if e := math.Abs(a*b - 1); !(e <= tol) {
+		if e := math.Abs(float64(a*b) - 1); !(e <= tol) {
 			return fmt.Errorf("product %g * %g differs from 1 by %g, tolerance %g", a, b, e, tol)
 		}
 		return nil
