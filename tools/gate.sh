@@ -122,6 +122,19 @@ else
   echo "SKIPPED: c++ is not installed; native C API header check"
 fi
 
+step "native C API: header compiles freestanding; header names equal the exported symbols (host and Cortex-M libraries)"
+if command -v cc >/dev/null 2>&1; then
+  printf '#include "ricemath_psychro.h"\n' | cc -std=c99 -ffreestanding -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/generated -x c -
+else
+  echo "SKIPPED: cc is not installed; freestanding header check"
+fi
+python3 -I tools/check_capi_symbols.py capi/generated/ricemath_psychro.h target/release/libricemath_psychro_capi.a
+if rustup target list --installed | grep -qx thumbv7em-none-eabihf; then
+  python3 -I tools/check_capi_symbols.py capi/generated/ricemath_psychro.h target/thumbv7em-none-eabihf/release/libricemath_psychro_capi.a
+else
+  echo "SKIPPED: thumbv7em-none-eabihf is not installed; symbol check of the no_std C static library"
+fi
+
 step "native C API: fixture table, then every f64 and f32 fixture row replayed in C99"
 cargo run --offline $J --quiet -p ricemath-psychro-capi --example fixture_table -- \
   target/gate/replay-config.json target/gate/capi-replay-table.txt
