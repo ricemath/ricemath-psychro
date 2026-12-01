@@ -61,11 +61,12 @@ TSCONFIG = {
     "module": "nodenext", "moduleResolution": "nodenext", "types": [],
 }
 MARKERS = r"NOLINTNEXTLINE|NOLINT(?!NEXTLINE)|cppcheck-suppress|//nolint:"
-EXPECT_RE = r"#!?\[\s*(?:cfg_attr\([^,\]]*,\s*)?expect\s*\(((?:[^\]\"]|\"[^\"]*\")*)\)\s*\]"
+EXPECT_RE = (r"#!?\[\s*(?:cfg_attr\((?:[^,()\]]|\([^()\]]*\))*,\s*)?expect\s*"
+             r"\(((?:[^\]\"]|\"[^\"]*\")*)\)\s*\]")
 ALLOW_RE = r"#!?\[\s*(?:cfg_attr\([^\]]*?)?allow\s*\("
 MULTI = re.MULTILINE
 UNSAFE_RE = r"expect\s*\(\s*unsafe_code"
-SIMD_RE = (r"^#\[(?:cfg_attr\(\s*[^,\]]*,\s*)?expect\s*\(\s*unsafe_code,\s*"
+SIMD_RE = (r"^#\[(?:cfg_attr\(\s*(?:[^,()\]]|\([^()\]]*\))*,\s*)?expect\s*\(\s*unsafe_code,\s*"
            r'reason = "[^"]*"\s*\)(?:\s*\))?\]\s*mod simd;')
 
 
@@ -207,13 +208,18 @@ def check(root: Path) -> tuple[list[str], int]:
 
 def self_test(root: Path) -> int:
     """Copy the tree, expect pass, then expect a fail after each mutation."""
-    cases = ["clean", "allow", "pedantic", "expect", "second_unsafe", "no_simd"]
+    cases = ["clean", "simd_any", "allow", "pedantic", "expect", "second_unsafe", "no_simd"]
     ok = True
     with tempfile.TemporaryDirectory() as tmp:
         for name in cases:
             dst = Path(tmp) / name
             shutil.copytree(root, dst, ignore=shutil.ignore_patterns(*SKIP))
-            if name == "allow":
+            if name == "simd_any":
+                c = dst / "src/lib.rs"
+                c.write_text(c.read_text().replace(
+                    '    target_arch = "x86_64",',
+                    '    any(target_arch = "x86_64", target_arch = "aarch64"),'))
+            elif name == "allow":
                 with (dst / "src/lib.rs").open("a") as fh:
                     fh.write("\n#[allow(dead_code)]\nfn selftest_x() {}\n")
             elif name == "pedantic":
@@ -229,7 +235,8 @@ def self_test(root: Path) -> int:
                 c = dst / "src/lib.rs"
                 c.write_text(c.read_text().replace("mod simd;", ""))
             faults, _ = check(dst)
-            if bool(faults) != (name != "clean"):
+            expected_faults = name not in ("clean", "simd_any")
+            if bool(faults) != expected_faults:
                 print(f"check_lints: self-test: case {name} gave "
                       f"{'faults' if faults else 'no fault'}")
                 ok = False
