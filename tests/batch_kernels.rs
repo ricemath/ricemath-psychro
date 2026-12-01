@@ -62,9 +62,19 @@ fn dispatch_matches_scalar_functions() {
         && std::is_x86_feature_detected!("fma");
     #[cfg(not(target_arch = "x86_64"))]
     let avx2 = false;
+    #[cfg(all(target_arch = "aarch64", target_feature = "neon"))]
+    let neon = std::env::var_os("RICEMATH_PSYCHRO_BATCH_KERNEL").is_none_or(|v| v != "scalar");
+    #[cfg(not(all(target_arch = "aarch64", target_feature = "neon")))]
+    let neon = false;
     // Without `std` the build target decides, not the host.
     if cfg!(feature = "std") {
-        let want = if avx2 { "x86-64-v3 avx2" } else { "scalar" };
+        let want = if avx2 {
+            "x86-64-v3 avx2"
+        } else if neon {
+            "aarch64 neon"
+        } else {
+            "scalar"
+        };
         assert_eq!(batch::batch_kernel(), want);
     }
     each_case(|c, u| {
