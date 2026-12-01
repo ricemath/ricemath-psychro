@@ -41,18 +41,6 @@ static double parse(const char *t, int f32)
 
 static double number(int f32) { return parse(next(), f32); }
 
-static int integer(const char *text)
-{
-    char *end;
-    errno = 0;
-    long value = strtol(text, &end, 10);
-    if (end == text || *end || errno == ERANGE || value < INT_MIN || value > INT_MAX) {
-        bad = 1;
-        return 0;
-    }
-    return (int)value;
-}
-
 static const Entry *find(const char *name, const char *unit, const char *prec)
 {
     size_t i;
@@ -152,7 +140,7 @@ static int check_values(const Entry *e, const double *out, double tol)
 static int check_inverse(const Entry *e, const double *out, double tol)
 {
     const Entry *via = find(next(), e->unit, e->precision);
-    double in[8];
+    double in[8] = {0};
     double other[8] = {0};
     const char *t;
     int k;
