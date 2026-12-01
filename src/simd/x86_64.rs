@@ -210,7 +210,7 @@ mod tests {
         for v in SPECIAL {
             let mut out = [-99.0; WIDTH];
             // SAFETY: AVX2 was detected above.
-            unsafe { super::floor_hum_ratio(&[v; WIDTH], &mut out) };
+            unsafe { floor_hum_ratio(&[v; WIDTH], &mut out) };
             for out in out {
                 assert_eq!(out.to_bits(), v.max(MIN_HUM_RATIO).to_bits(), "{v:e}");
             }
