@@ -7,7 +7,7 @@ const CORE_VERSION: &core::ffi::CStr = c"0.1.0";
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
+#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
 pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_si(t_dry_bulb: f64, rel_hum: f64, pressure: f64, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_t_dew_point: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
     if out_hum_ratio.is_null() || out_t_wet_bulb.is_null() || out_t_dew_point.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
@@ -39,7 +39,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_si(t_dry_bulb: f64, rel_hu
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
+#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
 pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_si_f32(t_dry_bulb: f32, rel_hum: f32, pressure: f32, out_hum_ratio: *mut f32, out_t_wet_bulb: *mut f32, out_t_dew_point: *mut f32, out_vap_pres: *mut f32, out_moist_air_enthalpy: *mut f32, out_moist_air_volume: *mut f32, out_degree_of_saturation: *mut f32) -> i32 {
     if out_hum_ratio.is_null() || out_t_wet_bulb.is_null() || out_t_dew_point.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
@@ -71,7 +71,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_si_f32(t_dry_bulb: f32, re
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
+#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
 pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_ip(t_dry_bulb: f64, rel_hum: f64, pressure: f64, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_t_dew_point: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
     if out_hum_ratio.is_null() || out_t_wet_bulb.is_null() || out_t_dew_point.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
@@ -103,7 +103,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_ip(t_dry_bulb: f64, rel_hu
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
+#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
 pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_ip_f32(t_dry_bulb: f32, rel_hum: f32, pressure: f32, out_hum_ratio: *mut f32, out_t_wet_bulb: *mut f32, out_t_dew_point: *mut f32, out_vap_pres: *mut f32, out_moist_air_enthalpy: *mut f32, out_moist_air_volume: *mut f32, out_degree_of_saturation: *mut f32) -> i32 {
     if out_hum_ratio.is_null() || out_t_wet_bulb.is_null() || out_t_dew_point.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
@@ -135,7 +135,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_ip_f32(t_dry_bulb: f32, re
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
+#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
 pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_si(t_dry_bulb: f64, t_dew_point: f64, pressure: f64, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
     if out_hum_ratio.is_null() || out_t_wet_bulb.is_null() || out_rel_hum.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
@@ -167,7 +167,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_si(t_dry_bulb: f64, t_
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
+#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
 pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_si_f32(t_dry_bulb: f32, t_dew_point: f32, pressure: f32, out_hum_ratio: *mut f32, out_t_wet_bulb: *mut f32, out_rel_hum: *mut f32, out_vap_pres: *mut f32, out_moist_air_enthalpy: *mut f32, out_moist_air_volume: *mut f32, out_degree_of_saturation: *mut f32) -> i32 {
     if out_hum_ratio.is_null() || out_t_wet_bulb.is_null() || out_rel_hum.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
@@ -199,7 +199,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_si_f32(t_dry_bulb: f32
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
+#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
 pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_ip(t_dry_bulb: f64, t_dew_point: f64, pressure: f64, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
     if out_hum_ratio.is_null() || out_t_wet_bulb.is_null() || out_rel_hum.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
@@ -231,7 +231,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_ip(t_dry_bulb: f64, t_
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
+#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
 pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_ip_f32(t_dry_bulb: f32, t_dew_point: f32, pressure: f32, out_hum_ratio: *mut f32, out_t_wet_bulb: *mut f32, out_rel_hum: *mut f32, out_vap_pres: *mut f32, out_moist_air_enthalpy: *mut f32, out_moist_air_volume: *mut f32, out_degree_of_saturation: *mut f32) -> i32 {
     if out_hum_ratio.is_null() || out_t_wet_bulb.is_null() || out_rel_hum.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
@@ -263,7 +263,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_ip_f32(t_dry_bulb: f32
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
+#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
 pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_si(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64, out_hum_ratio: *mut f64, out_t_dew_point: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
     if out_hum_ratio.is_null() || out_t_dew_point.is_null() || out_rel_hum.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
@@ -295,7 +295,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_si(t_dry_bulb: f64, t_w
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
+#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
 pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_si_f32(t_dry_bulb: f32, t_wet_bulb: f32, pressure: f32, out_hum_ratio: *mut f32, out_t_dew_point: *mut f32, out_rel_hum: *mut f32, out_vap_pres: *mut f32, out_moist_air_enthalpy: *mut f32, out_moist_air_volume: *mut f32, out_degree_of_saturation: *mut f32) -> i32 {
     if out_hum_ratio.is_null() || out_t_dew_point.is_null() || out_rel_hum.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
@@ -327,7 +327,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_si_f32(t_dry_bulb: f32,
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
+#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
 pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_ip(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64, out_hum_ratio: *mut f64, out_t_dew_point: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
     if out_hum_ratio.is_null() || out_t_dew_point.is_null() || out_rel_hum.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
@@ -359,7 +359,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_ip(t_dry_bulb: f64, t_w
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
+#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
 pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_ip_f32(t_dry_bulb: f32, t_wet_bulb: f32, pressure: f32, out_hum_ratio: *mut f32, out_t_dew_point: *mut f32, out_rel_hum: *mut f32, out_vap_pres: *mut f32, out_moist_air_enthalpy: *mut f32, out_moist_air_volume: *mut f32, out_degree_of_saturation: *mut f32) -> i32 {
     if out_hum_ratio.is_null() || out_t_dew_point.is_null() || out_rel_hum.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
@@ -391,7 +391,6 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_ip_f32(t_dry_bulb: f32,
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_degree_of_saturation_si(t_dry_bulb: f64, hum_ratio: f64, pressure: f64, out_degree_of_saturation: *mut f64) -> i32 {
     if out_degree_of_saturation.is_null() {
         return 5;
@@ -411,7 +410,6 @@ pub unsafe extern "C" fn rm_psychro_degree_of_saturation_si(t_dry_bulb: f64, hum
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_degree_of_saturation_si_f32(t_dry_bulb: f32, hum_ratio: f32, pressure: f32, out_degree_of_saturation: *mut f32) -> i32 {
     if out_degree_of_saturation.is_null() {
         return 5;
@@ -431,7 +429,6 @@ pub unsafe extern "C" fn rm_psychro_degree_of_saturation_si_f32(t_dry_bulb: f32,
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_degree_of_saturation_ip(t_dry_bulb: f64, hum_ratio: f64, pressure: f64, out_degree_of_saturation: *mut f64) -> i32 {
     if out_degree_of_saturation.is_null() {
         return 5;
@@ -451,7 +448,6 @@ pub unsafe extern "C" fn rm_psychro_degree_of_saturation_ip(t_dry_bulb: f64, hum
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_degree_of_saturation_ip_f32(t_dry_bulb: f32, hum_ratio: f32, pressure: f32, out_degree_of_saturation: *mut f32) -> i32 {
     if out_degree_of_saturation.is_null() {
         return 5;
@@ -471,7 +467,6 @@ pub unsafe extern "C" fn rm_psychro_degree_of_saturation_ip_f32(t_dry_bulb: f32,
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_dry_air_density_si(t_dry_bulb: f64, pressure: f64, out_dry_air_density: *mut f64) -> i32 {
     if out_dry_air_density.is_null() {
         return 5;
@@ -491,7 +486,6 @@ pub unsafe extern "C" fn rm_psychro_dry_air_density_si(t_dry_bulb: f64, pressure
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_dry_air_density_si_f32(t_dry_bulb: f32, pressure: f32, out_dry_air_density: *mut f32) -> i32 {
     if out_dry_air_density.is_null() {
         return 5;
@@ -511,7 +505,6 @@ pub unsafe extern "C" fn rm_psychro_dry_air_density_si_f32(t_dry_bulb: f32, pres
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_dry_air_density_ip(t_dry_bulb: f64, pressure: f64, out_dry_air_density: *mut f64) -> i32 {
     if out_dry_air_density.is_null() {
         return 5;
@@ -531,7 +524,6 @@ pub unsafe extern "C" fn rm_psychro_dry_air_density_ip(t_dry_bulb: f64, pressure
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_dry_air_density_ip_f32(t_dry_bulb: f32, pressure: f32, out_dry_air_density: *mut f32) -> i32 {
     if out_dry_air_density.is_null() {
         return 5;
@@ -551,7 +543,6 @@ pub unsafe extern "C" fn rm_psychro_dry_air_density_ip_f32(t_dry_bulb: f32, pres
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_dry_air_enthalpy_si(t_dry_bulb: f64, out_dry_air_enthalpy: *mut f64) -> i32 {
     if out_dry_air_enthalpy.is_null() {
         return 5;
@@ -571,7 +562,6 @@ pub unsafe extern "C" fn rm_psychro_dry_air_enthalpy_si(t_dry_bulb: f64, out_dry
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_dry_air_enthalpy_si_f32(t_dry_bulb: f32, out_dry_air_enthalpy: *mut f32) -> i32 {
     if out_dry_air_enthalpy.is_null() {
         return 5;
@@ -591,7 +581,6 @@ pub unsafe extern "C" fn rm_psychro_dry_air_enthalpy_si_f32(t_dry_bulb: f32, out
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_dry_air_enthalpy_ip(t_dry_bulb: f64, out_dry_air_enthalpy: *mut f64) -> i32 {
     if out_dry_air_enthalpy.is_null() {
         return 5;
@@ -611,7 +600,6 @@ pub unsafe extern "C" fn rm_psychro_dry_air_enthalpy_ip(t_dry_bulb: f64, out_dry
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_dry_air_enthalpy_ip_f32(t_dry_bulb: f32, out_dry_air_enthalpy: *mut f32) -> i32 {
     if out_dry_air_enthalpy.is_null() {
         return 5;
@@ -631,7 +619,6 @@ pub unsafe extern "C" fn rm_psychro_dry_air_enthalpy_ip_f32(t_dry_bulb: f32, out
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_dry_air_volume_si(t_dry_bulb: f64, pressure: f64, out_dry_air_volume: *mut f64) -> i32 {
     if out_dry_air_volume.is_null() {
         return 5;
@@ -651,7 +638,6 @@ pub unsafe extern "C" fn rm_psychro_dry_air_volume_si(t_dry_bulb: f64, pressure:
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_dry_air_volume_si_f32(t_dry_bulb: f32, pressure: f32, out_dry_air_volume: *mut f32) -> i32 {
     if out_dry_air_volume.is_null() {
         return 5;
@@ -671,7 +657,6 @@ pub unsafe extern "C" fn rm_psychro_dry_air_volume_si_f32(t_dry_bulb: f32, press
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_dry_air_volume_ip(t_dry_bulb: f64, pressure: f64, out_dry_air_volume: *mut f64) -> i32 {
     if out_dry_air_volume.is_null() {
         return 5;
@@ -691,7 +676,6 @@ pub unsafe extern "C" fn rm_psychro_dry_air_volume_ip(t_dry_bulb: f64, pressure:
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_dry_air_volume_ip_f32(t_dry_bulb: f32, pressure: f32, out_dry_air_volume: *mut f32) -> i32 {
     if out_dry_air_volume.is_null() {
         return 5;
@@ -711,7 +695,6 @@ pub unsafe extern "C" fn rm_psychro_dry_air_volume_ip_f32(t_dry_bulb: f32, press
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si(enthalpy: f64, t_dry_bulb: f64, out_hum_ratio: *mut f64) -> i32 {
     if out_hum_ratio.is_null() {
         return 5;
@@ -731,7 +714,6 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si(en
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_f32(enthalpy: f32, t_dry_bulb: f32, out_hum_ratio: *mut f32) -> i32 {
     if out_hum_ratio.is_null() {
         return 5;
@@ -751,7 +733,6 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_f3
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip(enthalpy: f64, t_dry_bulb: f64, out_hum_ratio: *mut f64) -> i32 {
     if out_hum_ratio.is_null() {
         return 5;
@@ -771,7 +752,6 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip(en
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_f32(enthalpy: f32, t_dry_bulb: f32, out_hum_ratio: *mut f32) -> i32 {
     if out_hum_ratio.is_null() {
         return 5;
@@ -791,7 +771,6 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_f3
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_rel_hum_si(t_dry_bulb: f64, rel_hum: f64, pressure: f64, out_hum_ratio: *mut f64) -> i32 {
     if out_hum_ratio.is_null() {
         return 5;
@@ -811,7 +790,6 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_rel_hum_si(t_dry_bulb: f64, r
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_rel_hum_si_f32(t_dry_bulb: f32, rel_hum: f32, pressure: f32, out_hum_ratio: *mut f32) -> i32 {
     if out_hum_ratio.is_null() {
         return 5;
@@ -831,7 +809,6 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_rel_hum_si_f32(t_dry_bulb: f3
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_rel_hum_ip(t_dry_bulb: f64, rel_hum: f64, pressure: f64, out_hum_ratio: *mut f64) -> i32 {
     if out_hum_ratio.is_null() {
         return 5;
@@ -851,7 +828,6 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_rel_hum_ip(t_dry_bulb: f64, r
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_rel_hum_ip_f32(t_dry_bulb: f32, rel_hum: f32, pressure: f32, out_hum_ratio: *mut f32) -> i32 {
     if out_hum_ratio.is_null() {
         return 5;
@@ -871,7 +847,6 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_rel_hum_ip_f32(t_dry_bulb: f3
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_specific_hum_si(specific_hum: f64, out_hum_ratio: *mut f64) -> i32 {
     if out_hum_ratio.is_null() {
         return 5;
@@ -891,7 +866,6 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_specific_hum_si(specific_hum:
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_specific_hum_si_f32(specific_hum: f32, out_hum_ratio: *mut f32) -> i32 {
     if out_hum_ratio.is_null() {
         return 5;
@@ -911,7 +885,6 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_specific_hum_si_f32(specific_
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_specific_hum_ip(specific_hum: f64, out_hum_ratio: *mut f64) -> i32 {
     if out_hum_ratio.is_null() {
         return 5;
@@ -931,7 +904,6 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_specific_hum_ip(specific_hum:
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_specific_hum_ip_f32(specific_hum: f32, out_hum_ratio: *mut f32) -> i32 {
     if out_hum_ratio.is_null() {
         return 5;
@@ -951,7 +923,6 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_specific_hum_ip_f32(specific_
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_dew_point_si(t_dew_point: f64, pressure: f64, out_hum_ratio: *mut f64) -> i32 {
     if out_hum_ratio.is_null() {
         return 5;
@@ -971,7 +942,6 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_dew_point_si(t_dew_point: f
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_dew_point_si_f32(t_dew_point: f32, pressure: f32, out_hum_ratio: *mut f32) -> i32 {
     if out_hum_ratio.is_null() {
         return 5;
@@ -991,7 +961,6 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_dew_point_si_f32(t_dew_poin
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_dew_point_ip(t_dew_point: f64, pressure: f64, out_hum_ratio: *mut f64) -> i32 {
     if out_hum_ratio.is_null() {
         return 5;
@@ -1011,7 +980,6 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_dew_point_ip(t_dew_point: f
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_dew_point_ip_f32(t_dew_point: f32, pressure: f32, out_hum_ratio: *mut f32) -> i32 {
     if out_hum_ratio.is_null() {
         return 5;
@@ -1031,7 +999,6 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_dew_point_ip_f32(t_dew_poin
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_wet_bulb_si(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64, out_hum_ratio: *mut f64) -> i32 {
     if out_hum_ratio.is_null() {
         return 5;
@@ -1051,7 +1018,6 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_wet_bulb_si(t_dry_bulb: f64
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_wet_bulb_si_f32(t_dry_bulb: f32, t_wet_bulb: f32, pressure: f32, out_hum_ratio: *mut f32) -> i32 {
     if out_hum_ratio.is_null() {
         return 5;
@@ -1071,7 +1037,6 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_wet_bulb_si_f32(t_dry_bulb:
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_wet_bulb_ip(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64, out_hum_ratio: *mut f64) -> i32 {
     if out_hum_ratio.is_null() {
         return 5;
@@ -1091,7 +1056,6 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_wet_bulb_ip(t_dry_bulb: f64
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_wet_bulb_ip_f32(t_dry_bulb: f32, t_wet_bulb: f32, pressure: f32, out_hum_ratio: *mut f32) -> i32 {
     if out_hum_ratio.is_null() {
         return 5;
@@ -1111,7 +1075,6 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_wet_bulb_ip_f32(t_dry_bulb:
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_vap_pres_si(vap_pres: f64, pressure: f64, out_hum_ratio: *mut f64) -> i32 {
     if out_hum_ratio.is_null() {
         return 5;
@@ -1131,7 +1094,6 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_vap_pres_si(vap_pres: f64, pr
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_vap_pres_si_f32(vap_pres: f32, pressure: f32, out_hum_ratio: *mut f32) -> i32 {
     if out_hum_ratio.is_null() {
         return 5;
@@ -1151,7 +1113,6 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_vap_pres_si_f32(vap_pres: f32
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_vap_pres_ip(vap_pres: f64, pressure: f64, out_hum_ratio: *mut f64) -> i32 {
     if out_hum_ratio.is_null() {
         return 5;
@@ -1171,7 +1132,6 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_vap_pres_ip(vap_pres: f64, pr
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_vap_pres_ip_f32(vap_pres: f32, pressure: f32, out_hum_ratio: *mut f32) -> i32 {
     if out_hum_ratio.is_null() {
         return 5;
@@ -1191,7 +1151,6 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_vap_pres_ip_f32(vap_pres: f32
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_moist_air_density_si(t_dry_bulb: f64, hum_ratio: f64, pressure: f64, out_moist_air_density: *mut f64) -> i32 {
     if out_moist_air_density.is_null() {
         return 5;
@@ -1211,7 +1170,6 @@ pub unsafe extern "C" fn rm_psychro_moist_air_density_si(t_dry_bulb: f64, hum_ra
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_moist_air_density_si_f32(t_dry_bulb: f32, hum_ratio: f32, pressure: f32, out_moist_air_density: *mut f32) -> i32 {
     if out_moist_air_density.is_null() {
         return 5;
@@ -1231,7 +1189,6 @@ pub unsafe extern "C" fn rm_psychro_moist_air_density_si_f32(t_dry_bulb: f32, hu
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_moist_air_density_ip(t_dry_bulb: f64, hum_ratio: f64, pressure: f64, out_moist_air_density: *mut f64) -> i32 {
     if out_moist_air_density.is_null() {
         return 5;
@@ -1251,7 +1208,6 @@ pub unsafe extern "C" fn rm_psychro_moist_air_density_ip(t_dry_bulb: f64, hum_ra
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_moist_air_density_ip_f32(t_dry_bulb: f32, hum_ratio: f32, pressure: f32, out_moist_air_density: *mut f32) -> i32 {
     if out_moist_air_density.is_null() {
         return 5;
@@ -1271,7 +1227,6 @@ pub unsafe extern "C" fn rm_psychro_moist_air_density_ip_f32(t_dry_bulb: f32, hu
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_moist_air_enthalpy_si(t_dry_bulb: f64, hum_ratio: f64, out_moist_air_enthalpy: *mut f64) -> i32 {
     if out_moist_air_enthalpy.is_null() {
         return 5;
@@ -1291,7 +1246,6 @@ pub unsafe extern "C" fn rm_psychro_moist_air_enthalpy_si(t_dry_bulb: f64, hum_r
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_moist_air_enthalpy_si_f32(t_dry_bulb: f32, hum_ratio: f32, out_moist_air_enthalpy: *mut f32) -> i32 {
     if out_moist_air_enthalpy.is_null() {
         return 5;
@@ -1311,7 +1265,6 @@ pub unsafe extern "C" fn rm_psychro_moist_air_enthalpy_si_f32(t_dry_bulb: f32, h
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_moist_air_enthalpy_ip(t_dry_bulb: f64, hum_ratio: f64, out_moist_air_enthalpy: *mut f64) -> i32 {
     if out_moist_air_enthalpy.is_null() {
         return 5;
@@ -1331,7 +1284,6 @@ pub unsafe extern "C" fn rm_psychro_moist_air_enthalpy_ip(t_dry_bulb: f64, hum_r
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_moist_air_enthalpy_ip_f32(t_dry_bulb: f32, hum_ratio: f32, out_moist_air_enthalpy: *mut f32) -> i32 {
     if out_moist_air_enthalpy.is_null() {
         return 5;
@@ -1351,7 +1303,6 @@ pub unsafe extern "C" fn rm_psychro_moist_air_enthalpy_ip_f32(t_dry_bulb: f32, h
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_moist_air_volume_si(t_dry_bulb: f64, hum_ratio: f64, pressure: f64, out_moist_air_volume: *mut f64) -> i32 {
     if out_moist_air_volume.is_null() {
         return 5;
@@ -1371,7 +1322,6 @@ pub unsafe extern "C" fn rm_psychro_moist_air_volume_si(t_dry_bulb: f64, hum_rat
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_moist_air_volume_si_f32(t_dry_bulb: f32, hum_ratio: f32, pressure: f32, out_moist_air_volume: *mut f32) -> i32 {
     if out_moist_air_volume.is_null() {
         return 5;
@@ -1391,7 +1341,6 @@ pub unsafe extern "C" fn rm_psychro_moist_air_volume_si_f32(t_dry_bulb: f32, hum
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_moist_air_volume_ip(t_dry_bulb: f64, hum_ratio: f64, pressure: f64, out_moist_air_volume: *mut f64) -> i32 {
     if out_moist_air_volume.is_null() {
         return 5;
@@ -1411,7 +1360,6 @@ pub unsafe extern "C" fn rm_psychro_moist_air_volume_ip(t_dry_bulb: f64, hum_rat
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_moist_air_volume_ip_f32(t_dry_bulb: f32, hum_ratio: f32, pressure: f32, out_moist_air_volume: *mut f32) -> i32 {
     if out_moist_air_volume.is_null() {
         return 5;
@@ -1431,7 +1379,6 @@ pub unsafe extern "C" fn rm_psychro_moist_air_volume_ip_f32(t_dry_bulb: f32, hum
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_rel_hum_from_hum_ratio_si(t_dry_bulb: f64, hum_ratio: f64, pressure: f64, out_rel_hum: *mut f64) -> i32 {
     if out_rel_hum.is_null() {
         return 5;
@@ -1451,7 +1398,6 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_hum_ratio_si(t_dry_bulb: f64, h
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_rel_hum_from_hum_ratio_si_f32(t_dry_bulb: f32, hum_ratio: f32, pressure: f32, out_rel_hum: *mut f32) -> i32 {
     if out_rel_hum.is_null() {
         return 5;
@@ -1471,7 +1417,6 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_hum_ratio_si_f32(t_dry_bulb: f3
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_rel_hum_from_hum_ratio_ip(t_dry_bulb: f64, hum_ratio: f64, pressure: f64, out_rel_hum: *mut f64) -> i32 {
     if out_rel_hum.is_null() {
         return 5;
@@ -1491,7 +1436,6 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_hum_ratio_ip(t_dry_bulb: f64, h
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_rel_hum_from_hum_ratio_ip_f32(t_dry_bulb: f32, hum_ratio: f32, pressure: f32, out_rel_hum: *mut f32) -> i32 {
     if out_rel_hum.is_null() {
         return 5;
@@ -1511,7 +1455,6 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_hum_ratio_ip_f32(t_dry_bulb: f3
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_dew_point_si(t_dry_bulb: f64, t_dew_point: f64, out_rel_hum: *mut f64) -> i32 {
     if out_rel_hum.is_null() {
         return 5;
@@ -1531,7 +1474,6 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_dew_point_si(t_dry_bulb: f64,
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_dew_point_si_f32(t_dry_bulb: f32, t_dew_point: f32, out_rel_hum: *mut f32) -> i32 {
     if out_rel_hum.is_null() {
         return 5;
@@ -1551,7 +1493,6 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_dew_point_si_f32(t_dry_bulb: 
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_dew_point_ip(t_dry_bulb: f64, t_dew_point: f64, out_rel_hum: *mut f64) -> i32 {
     if out_rel_hum.is_null() {
         return 5;
@@ -1571,7 +1512,6 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_dew_point_ip(t_dry_bulb: f64,
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_dew_point_ip_f32(t_dry_bulb: f32, t_dew_point: f32, out_rel_hum: *mut f32) -> i32 {
     if out_rel_hum.is_null() {
         return 5;
@@ -1591,7 +1531,6 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_dew_point_ip_f32(t_dry_bulb: 
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_wet_bulb_si(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64, out_rel_hum: *mut f64) -> i32 {
     if out_rel_hum.is_null() {
         return 5;
@@ -1611,7 +1550,6 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_wet_bulb_si(t_dry_bulb: f64, 
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_wet_bulb_si_f32(t_dry_bulb: f32, t_wet_bulb: f32, pressure: f32, out_rel_hum: *mut f32) -> i32 {
     if out_rel_hum.is_null() {
         return 5;
@@ -1631,7 +1569,6 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_wet_bulb_si_f32(t_dry_bulb: f
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_wet_bulb_ip(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64, out_rel_hum: *mut f64) -> i32 {
     if out_rel_hum.is_null() {
         return 5;
@@ -1651,7 +1588,6 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_wet_bulb_ip(t_dry_bulb: f64, 
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_wet_bulb_ip_f32(t_dry_bulb: f32, t_wet_bulb: f32, pressure: f32, out_rel_hum: *mut f32) -> i32 {
     if out_rel_hum.is_null() {
         return 5;
@@ -1671,7 +1607,6 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_wet_bulb_ip_f32(t_dry_bulb: f
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_rel_hum_from_vap_pres_si(t_dry_bulb: f64, vap_pres: f64, out_rel_hum: *mut f64) -> i32 {
     if out_rel_hum.is_null() {
         return 5;
@@ -1691,7 +1626,6 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_vap_pres_si(t_dry_bulb: f64, va
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_rel_hum_from_vap_pres_si_f32(t_dry_bulb: f32, vap_pres: f32, out_rel_hum: *mut f32) -> i32 {
     if out_rel_hum.is_null() {
         return 5;
@@ -1711,7 +1645,6 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_vap_pres_si_f32(t_dry_bulb: f32
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_rel_hum_from_vap_pres_ip(t_dry_bulb: f64, vap_pres: f64, out_rel_hum: *mut f64) -> i32 {
     if out_rel_hum.is_null() {
         return 5;
@@ -1731,7 +1664,6 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_vap_pres_ip(t_dry_bulb: f64, va
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_rel_hum_from_vap_pres_ip_f32(t_dry_bulb: f32, vap_pres: f32, out_rel_hum: *mut f32) -> i32 {
     if out_rel_hum.is_null() {
         return 5;
@@ -1751,7 +1683,6 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_vap_pres_ip_f32(t_dry_bulb: f32
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_sat_air_enthalpy_si(t_dry_bulb: f64, pressure: f64, out_sat_air_enthalpy: *mut f64) -> i32 {
     if out_sat_air_enthalpy.is_null() {
         return 5;
@@ -1771,7 +1702,6 @@ pub unsafe extern "C" fn rm_psychro_sat_air_enthalpy_si(t_dry_bulb: f64, pressur
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_sat_air_enthalpy_si_f32(t_dry_bulb: f32, pressure: f32, out_sat_air_enthalpy: *mut f32) -> i32 {
     if out_sat_air_enthalpy.is_null() {
         return 5;
@@ -1791,7 +1721,6 @@ pub unsafe extern "C" fn rm_psychro_sat_air_enthalpy_si_f32(t_dry_bulb: f32, pre
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_sat_air_enthalpy_ip(t_dry_bulb: f64, pressure: f64, out_sat_air_enthalpy: *mut f64) -> i32 {
     if out_sat_air_enthalpy.is_null() {
         return 5;
@@ -1811,7 +1740,6 @@ pub unsafe extern "C" fn rm_psychro_sat_air_enthalpy_ip(t_dry_bulb: f64, pressur
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_sat_air_enthalpy_ip_f32(t_dry_bulb: f32, pressure: f32, out_sat_air_enthalpy: *mut f32) -> i32 {
     if out_sat_air_enthalpy.is_null() {
         return 5;
@@ -1831,7 +1759,6 @@ pub unsafe extern "C" fn rm_psychro_sat_air_enthalpy_ip_f32(t_dry_bulb: f32, pre
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_sat_hum_ratio_si(t_dry_bulb: f64, pressure: f64, out_sat_hum_ratio: *mut f64) -> i32 {
     if out_sat_hum_ratio.is_null() {
         return 5;
@@ -1851,7 +1778,6 @@ pub unsafe extern "C" fn rm_psychro_sat_hum_ratio_si(t_dry_bulb: f64, pressure: 
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_sat_hum_ratio_si_f32(t_dry_bulb: f32, pressure: f32, out_sat_hum_ratio: *mut f32) -> i32 {
     if out_sat_hum_ratio.is_null() {
         return 5;
@@ -1871,7 +1797,6 @@ pub unsafe extern "C" fn rm_psychro_sat_hum_ratio_si_f32(t_dry_bulb: f32, pressu
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_sat_hum_ratio_ip(t_dry_bulb: f64, pressure: f64, out_sat_hum_ratio: *mut f64) -> i32 {
     if out_sat_hum_ratio.is_null() {
         return 5;
@@ -1891,7 +1816,6 @@ pub unsafe extern "C" fn rm_psychro_sat_hum_ratio_ip(t_dry_bulb: f64, pressure: 
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_sat_hum_ratio_ip_f32(t_dry_bulb: f32, pressure: f32, out_sat_hum_ratio: *mut f32) -> i32 {
     if out_sat_hum_ratio.is_null() {
         return 5;
@@ -1911,7 +1835,6 @@ pub unsafe extern "C" fn rm_psychro_sat_hum_ratio_ip_f32(t_dry_bulb: f32, pressu
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_sat_vap_pres_si(t_dry_bulb: f64, out_sat_vap_pres: *mut f64) -> i32 {
     if out_sat_vap_pres.is_null() {
         return 5;
@@ -1931,7 +1854,6 @@ pub unsafe extern "C" fn rm_psychro_sat_vap_pres_si(t_dry_bulb: f64, out_sat_vap
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_sat_vap_pres_si_f32(t_dry_bulb: f32, out_sat_vap_pres: *mut f32) -> i32 {
     if out_sat_vap_pres.is_null() {
         return 5;
@@ -1951,7 +1873,6 @@ pub unsafe extern "C" fn rm_psychro_sat_vap_pres_si_f32(t_dry_bulb: f32, out_sat
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_sat_vap_pres_ip(t_dry_bulb: f64, out_sat_vap_pres: *mut f64) -> i32 {
     if out_sat_vap_pres.is_null() {
         return 5;
@@ -1971,7 +1892,6 @@ pub unsafe extern "C" fn rm_psychro_sat_vap_pres_ip(t_dry_bulb: f64, out_sat_vap
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_sat_vap_pres_ip_f32(t_dry_bulb: f32, out_sat_vap_pres: *mut f32) -> i32 {
     if out_sat_vap_pres.is_null() {
         return 5;
@@ -1991,7 +1911,6 @@ pub unsafe extern "C" fn rm_psychro_sat_vap_pres_ip_f32(t_dry_bulb: f32, out_sat
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_sea_level_pressure_si(station_pressure: f64, altitude: f64, t_dry_bulb: f64, out_sea_level_pressure: *mut f64) -> i32 {
     if out_sea_level_pressure.is_null() {
         return 5;
@@ -2011,7 +1930,6 @@ pub unsafe extern "C" fn rm_psychro_sea_level_pressure_si(station_pressure: f64,
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_sea_level_pressure_si_f32(station_pressure: f32, altitude: f32, t_dry_bulb: f32, out_sea_level_pressure: *mut f32) -> i32 {
     if out_sea_level_pressure.is_null() {
         return 5;
@@ -2031,7 +1949,6 @@ pub unsafe extern "C" fn rm_psychro_sea_level_pressure_si_f32(station_pressure: 
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_sea_level_pressure_ip(station_pressure: f64, altitude: f64, t_dry_bulb: f64, out_sea_level_pressure: *mut f64) -> i32 {
     if out_sea_level_pressure.is_null() {
         return 5;
@@ -2051,7 +1968,6 @@ pub unsafe extern "C" fn rm_psychro_sea_level_pressure_ip(station_pressure: f64,
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_sea_level_pressure_ip_f32(station_pressure: f32, altitude: f32, t_dry_bulb: f32, out_sea_level_pressure: *mut f32) -> i32 {
     if out_sea_level_pressure.is_null() {
         return 5;
@@ -2071,7 +1987,6 @@ pub unsafe extern "C" fn rm_psychro_sea_level_pressure_ip_f32(station_pressure: 
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_specific_hum_from_hum_ratio_si(hum_ratio: f64, out_specific_hum: *mut f64) -> i32 {
     if out_specific_hum.is_null() {
         return 5;
@@ -2091,7 +2006,6 @@ pub unsafe extern "C" fn rm_psychro_specific_hum_from_hum_ratio_si(hum_ratio: f6
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_specific_hum_from_hum_ratio_si_f32(hum_ratio: f32, out_specific_hum: *mut f32) -> i32 {
     if out_specific_hum.is_null() {
         return 5;
@@ -2111,7 +2025,6 @@ pub unsafe extern "C" fn rm_psychro_specific_hum_from_hum_ratio_si_f32(hum_ratio
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_specific_hum_from_hum_ratio_ip(hum_ratio: f64, out_specific_hum: *mut f64) -> i32 {
     if out_specific_hum.is_null() {
         return 5;
@@ -2131,7 +2044,6 @@ pub unsafe extern "C" fn rm_psychro_specific_hum_from_hum_ratio_ip(hum_ratio: f6
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_specific_hum_from_hum_ratio_ip_f32(hum_ratio: f32, out_specific_hum: *mut f32) -> i32 {
     if out_specific_hum.is_null() {
         return 5;
@@ -2151,7 +2063,6 @@ pub unsafe extern "C" fn rm_psychro_specific_hum_from_hum_ratio_ip_f32(hum_ratio
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_standard_atm_pressure_si(altitude: f64, out_standard_atm_pressure: *mut f64) -> i32 {
     if out_standard_atm_pressure.is_null() {
         return 5;
@@ -2171,7 +2082,6 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_pressure_si(altitude: f64, out_
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_standard_atm_pressure_si_f32(altitude: f32, out_standard_atm_pressure: *mut f32) -> i32 {
     if out_standard_atm_pressure.is_null() {
         return 5;
@@ -2191,7 +2101,6 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_pressure_si_f32(altitude: f32, 
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_standard_atm_pressure_ip(altitude: f64, out_standard_atm_pressure: *mut f64) -> i32 {
     if out_standard_atm_pressure.is_null() {
         return 5;
@@ -2211,7 +2120,6 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_pressure_ip(altitude: f64, out_
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_standard_atm_pressure_ip_f32(altitude: f32, out_standard_atm_pressure: *mut f32) -> i32 {
     if out_standard_atm_pressure.is_null() {
         return 5;
@@ -2231,7 +2139,6 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_pressure_ip_f32(altitude: f32, 
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_standard_atm_temperature_si(altitude: f64, out_standard_atm_temperature: *mut f64) -> i32 {
     if out_standard_atm_temperature.is_null() {
         return 5;
@@ -2251,7 +2158,6 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_temperature_si(altitude: f64, o
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_standard_atm_temperature_si_f32(altitude: f32, out_standard_atm_temperature: *mut f32) -> i32 {
     if out_standard_atm_temperature.is_null() {
         return 5;
@@ -2271,7 +2177,6 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_temperature_si_f32(altitude: f3
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_standard_atm_temperature_ip(altitude: f64, out_standard_atm_temperature: *mut f64) -> i32 {
     if out_standard_atm_temperature.is_null() {
         return 5;
@@ -2291,7 +2196,6 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_temperature_ip(altitude: f64, o
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_standard_atm_temperature_ip_f32(altitude: f32, out_standard_atm_temperature: *mut f32) -> i32 {
     if out_standard_atm_temperature.is_null() {
         return 5;
@@ -2311,7 +2215,6 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_temperature_ip_f32(altitude: f3
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_station_pressure_si(sea_level_pressure: f64, altitude: f64, t_dry_bulb: f64, out_station_pressure: *mut f64) -> i32 {
     if out_station_pressure.is_null() {
         return 5;
@@ -2331,7 +2234,6 @@ pub unsafe extern "C" fn rm_psychro_station_pressure_si(sea_level_pressure: f64,
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_station_pressure_si_f32(sea_level_pressure: f32, altitude: f32, t_dry_bulb: f32, out_station_pressure: *mut f32) -> i32 {
     if out_station_pressure.is_null() {
         return 5;
@@ -2351,7 +2253,6 @@ pub unsafe extern "C" fn rm_psychro_station_pressure_si_f32(sea_level_pressure: 
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_station_pressure_ip(sea_level_pressure: f64, altitude: f64, t_dry_bulb: f64, out_station_pressure: *mut f64) -> i32 {
     if out_station_pressure.is_null() {
         return 5;
@@ -2371,7 +2272,6 @@ pub unsafe extern "C" fn rm_psychro_station_pressure_ip(sea_level_pressure: f64,
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_station_pressure_ip_f32(sea_level_pressure: f32, altitude: f32, t_dry_bulb: f32, out_station_pressure: *mut f32) -> i32 {
     if out_station_pressure.is_null() {
         return 5;
@@ -2391,7 +2291,6 @@ pub unsafe extern "C" fn rm_psychro_station_pressure_ip_f32(sea_level_pressure: 
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_celsius_from_t_kelvin_si(t_kelvin: f64, out_t_celsius: *mut f64) -> i32 {
     if out_t_celsius.is_null() {
         return 5;
@@ -2411,7 +2310,6 @@ pub unsafe extern "C" fn rm_psychro_t_celsius_from_t_kelvin_si(t_kelvin: f64, ou
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_celsius_from_t_kelvin_si_f32(t_kelvin: f32, out_t_celsius: *mut f32) -> i32 {
     if out_t_celsius.is_null() {
         return 5;
@@ -2431,7 +2329,6 @@ pub unsafe extern "C" fn rm_psychro_t_celsius_from_t_kelvin_si_f32(t_kelvin: f32
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_dew_point_from_hum_ratio_si(t_dry_bulb: f64, hum_ratio: f64, pressure: f64, out_t_dew_point: *mut f64) -> i32 {
     if out_t_dew_point.is_null() {
         return 5;
@@ -2451,7 +2348,6 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_hum_ratio_si(t_dry_bulb: f6
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_dew_point_from_hum_ratio_si_f32(t_dry_bulb: f32, hum_ratio: f32, pressure: f32, out_t_dew_point: *mut f32) -> i32 {
     if out_t_dew_point.is_null() {
         return 5;
@@ -2471,7 +2367,6 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_hum_ratio_si_f32(t_dry_bulb
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_dew_point_from_hum_ratio_ip(t_dry_bulb: f64, hum_ratio: f64, pressure: f64, out_t_dew_point: *mut f64) -> i32 {
     if out_t_dew_point.is_null() {
         return 5;
@@ -2491,7 +2386,6 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_hum_ratio_ip(t_dry_bulb: f6
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_dew_point_from_hum_ratio_ip_f32(t_dry_bulb: f32, hum_ratio: f32, pressure: f32, out_t_dew_point: *mut f32) -> i32 {
     if out_t_dew_point.is_null() {
         return 5;
@@ -2511,7 +2405,6 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_hum_ratio_ip_f32(t_dry_bulb
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_dew_point_from_rel_hum_si(t_dry_bulb: f64, rel_hum: f64, out_t_dew_point: *mut f64) -> i32 {
     if out_t_dew_point.is_null() {
         return 5;
@@ -2531,7 +2424,6 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_rel_hum_si(t_dry_bulb: f64,
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_dew_point_from_rel_hum_si_f32(t_dry_bulb: f32, rel_hum: f32, out_t_dew_point: *mut f32) -> i32 {
     if out_t_dew_point.is_null() {
         return 5;
@@ -2551,7 +2443,6 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_rel_hum_si_f32(t_dry_bulb: 
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_dew_point_from_rel_hum_ip(t_dry_bulb: f64, rel_hum: f64, out_t_dew_point: *mut f64) -> i32 {
     if out_t_dew_point.is_null() {
         return 5;
@@ -2571,7 +2462,6 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_rel_hum_ip(t_dry_bulb: f64,
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_dew_point_from_rel_hum_ip_f32(t_dry_bulb: f32, rel_hum: f32, out_t_dew_point: *mut f32) -> i32 {
     if out_t_dew_point.is_null() {
         return 5;
@@ -2591,7 +2481,6 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_rel_hum_ip_f32(t_dry_bulb: 
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_dew_point_from_t_wet_bulb_si(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64, out_t_dew_point: *mut f64) -> i32 {
     if out_t_dew_point.is_null() {
         return 5;
@@ -2611,7 +2500,6 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_t_wet_bulb_si(t_dry_bulb: f
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_dew_point_from_t_wet_bulb_si_f32(t_dry_bulb: f32, t_wet_bulb: f32, pressure: f32, out_t_dew_point: *mut f32) -> i32 {
     if out_t_dew_point.is_null() {
         return 5;
@@ -2631,7 +2519,6 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_t_wet_bulb_si_f32(t_dry_bul
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_dew_point_from_t_wet_bulb_ip(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64, out_t_dew_point: *mut f64) -> i32 {
     if out_t_dew_point.is_null() {
         return 5;
@@ -2651,7 +2538,6 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_t_wet_bulb_ip(t_dry_bulb: f
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_dew_point_from_t_wet_bulb_ip_f32(t_dry_bulb: f32, t_wet_bulb: f32, pressure: f32, out_t_dew_point: *mut f32) -> i32 {
     if out_t_dew_point.is_null() {
         return 5;
@@ -2671,7 +2557,6 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_t_wet_bulb_ip_f32(t_dry_bul
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_dew_point_from_vap_pres_si(t_dry_bulb: f64, vap_pres: f64, out_t_dew_point: *mut f64) -> i32 {
     if out_t_dew_point.is_null() {
         return 5;
@@ -2691,7 +2576,6 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_vap_pres_si(t_dry_bulb: f64
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_dew_point_from_vap_pres_si_f32(t_dry_bulb: f32, vap_pres: f32, out_t_dew_point: *mut f32) -> i32 {
     if out_t_dew_point.is_null() {
         return 5;
@@ -2711,7 +2595,6 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_vap_pres_si_f32(t_dry_bulb:
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_dew_point_from_vap_pres_ip(t_dry_bulb: f64, vap_pres: f64, out_t_dew_point: *mut f64) -> i32 {
     if out_t_dew_point.is_null() {
         return 5;
@@ -2731,7 +2614,6 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_vap_pres_ip(t_dry_bulb: f64
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_dew_point_from_vap_pres_ip_f32(t_dry_bulb: f32, vap_pres: f32, out_t_dew_point: *mut f32) -> i32 {
     if out_t_dew_point.is_null() {
         return 5;
@@ -2751,7 +2633,6 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_vap_pres_ip_f32(t_dry_bulb:
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si(enthalpy: f64, hum_ratio: f64, out_t_dry_bulb: *mut f64) -> i32 {
     if out_t_dry_bulb.is_null() {
         return 5;
@@ -2771,7 +2652,6 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si(en
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32(enthalpy: f32, hum_ratio: f32, out_t_dry_bulb: *mut f32) -> i32 {
     if out_t_dry_bulb.is_null() {
         return 5;
@@ -2791,7 +2671,6 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f3
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip(enthalpy: f64, hum_ratio: f64, out_t_dry_bulb: *mut f64) -> i32 {
     if out_t_dry_bulb.is_null() {
         return 5;
@@ -2811,7 +2690,6 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip(en
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32(enthalpy: f32, hum_ratio: f32, out_t_dry_bulb: *mut f32) -> i32 {
     if out_t_dry_bulb.is_null() {
         return 5;
@@ -2831,7 +2709,6 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f3
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si(volume: f64, hum_ratio: f64, pressure: f64, out_t_dry_bulb: *mut f64) -> i32 {
     if out_t_dry_bulb.is_null() {
         return 5;
@@ -2851,7 +2728,6 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_rat
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_f32(volume: f32, hum_ratio: f32, pressure: f32, out_t_dry_bulb: *mut f32) -> i32 {
     if out_t_dry_bulb.is_null() {
         return 5;
@@ -2871,7 +2747,6 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_rat
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip(volume: f64, hum_ratio: f64, pressure: f64, out_t_dry_bulb: *mut f64) -> i32 {
     if out_t_dry_bulb.is_null() {
         return 5;
@@ -2891,7 +2766,6 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_rat
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_f32(volume: f32, hum_ratio: f32, pressure: f32, out_t_dry_bulb: *mut f32) -> i32 {
     if out_t_dry_bulb.is_null() {
         return 5;
@@ -2911,7 +2785,6 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_rat
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_fahrenheit_from_t_rankine_ip(t_rankine: f64, out_t_fahrenheit: *mut f64) -> i32 {
     if out_t_fahrenheit.is_null() {
         return 5;
@@ -2931,7 +2804,6 @@ pub unsafe extern "C" fn rm_psychro_t_fahrenheit_from_t_rankine_ip(t_rankine: f6
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_fahrenheit_from_t_rankine_ip_f32(t_rankine: f32, out_t_fahrenheit: *mut f32) -> i32 {
     if out_t_fahrenheit.is_null() {
         return 5;
@@ -2951,7 +2823,6 @@ pub unsafe extern "C" fn rm_psychro_t_fahrenheit_from_t_rankine_ip_f32(t_rankine
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_kelvin_from_t_celsius_si(t_celsius: f64, out_t_kelvin: *mut f64) -> i32 {
     if out_t_kelvin.is_null() {
         return 5;
@@ -2971,7 +2842,6 @@ pub unsafe extern "C" fn rm_psychro_t_kelvin_from_t_celsius_si(t_celsius: f64, o
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_kelvin_from_t_celsius_si_f32(t_celsius: f32, out_t_kelvin: *mut f32) -> i32 {
     if out_t_kelvin.is_null() {
         return 5;
@@ -2991,7 +2861,6 @@ pub unsafe extern "C" fn rm_psychro_t_kelvin_from_t_celsius_si_f32(t_celsius: f3
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_rankine_from_t_fahrenheit_ip(t_fahrenheit: f64, out_t_rankine: *mut f64) -> i32 {
     if out_t_rankine.is_null() {
         return 5;
@@ -3011,7 +2880,6 @@ pub unsafe extern "C" fn rm_psychro_t_rankine_from_t_fahrenheit_ip(t_fahrenheit:
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_rankine_from_t_fahrenheit_ip_f32(t_fahrenheit: f32, out_t_rankine: *mut f32) -> i32 {
     if out_t_rankine.is_null() {
         return 5;
@@ -3031,7 +2899,6 @@ pub unsafe extern "C" fn rm_psychro_t_rankine_from_t_fahrenheit_ip_f32(t_fahrenh
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_hum_ratio_si(t_dry_bulb: f64, hum_ratio: f64, pressure: f64, out_t_wet_bulb: *mut f64) -> i32 {
     if out_t_wet_bulb.is_null() {
         return 5;
@@ -3051,7 +2918,6 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_hum_ratio_si(t_dry_bulb: f64
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_hum_ratio_si_f32(t_dry_bulb: f32, hum_ratio: f32, pressure: f32, out_t_wet_bulb: *mut f32) -> i32 {
     if out_t_wet_bulb.is_null() {
         return 5;
@@ -3071,7 +2937,6 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_hum_ratio_si_f32(t_dry_bulb:
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_hum_ratio_ip(t_dry_bulb: f64, hum_ratio: f64, pressure: f64, out_t_wet_bulb: *mut f64) -> i32 {
     if out_t_wet_bulb.is_null() {
         return 5;
@@ -3091,7 +2956,6 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_hum_ratio_ip(t_dry_bulb: f64
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_hum_ratio_ip_f32(t_dry_bulb: f32, hum_ratio: f32, pressure: f32, out_t_wet_bulb: *mut f32) -> i32 {
     if out_t_wet_bulb.is_null() {
         return 5;
@@ -3111,7 +2975,6 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_hum_ratio_ip_f32(t_dry_bulb:
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_rel_hum_si(t_dry_bulb: f64, rel_hum: f64, pressure: f64, out_t_wet_bulb: *mut f64) -> i32 {
     if out_t_wet_bulb.is_null() {
         return 5;
@@ -3131,7 +2994,6 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_rel_hum_si(t_dry_bulb: f64, 
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_rel_hum_si_f32(t_dry_bulb: f32, rel_hum: f32, pressure: f32, out_t_wet_bulb: *mut f32) -> i32 {
     if out_t_wet_bulb.is_null() {
         return 5;
@@ -3151,7 +3013,6 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_rel_hum_si_f32(t_dry_bulb: f
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_rel_hum_ip(t_dry_bulb: f64, rel_hum: f64, pressure: f64, out_t_wet_bulb: *mut f64) -> i32 {
     if out_t_wet_bulb.is_null() {
         return 5;
@@ -3171,7 +3032,6 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_rel_hum_ip(t_dry_bulb: f64, 
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_rel_hum_ip_f32(t_dry_bulb: f32, rel_hum: f32, pressure: f32, out_t_wet_bulb: *mut f32) -> i32 {
     if out_t_wet_bulb.is_null() {
         return 5;
@@ -3191,7 +3051,6 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_rel_hum_ip_f32(t_dry_bulb: f
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_t_dew_point_si(t_dry_bulb: f64, t_dew_point: f64, pressure: f64, out_t_wet_bulb: *mut f64) -> i32 {
     if out_t_wet_bulb.is_null() {
         return 5;
@@ -3211,7 +3070,6 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_t_dew_point_si(t_dry_bulb: f
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_t_dew_point_si_f32(t_dry_bulb: f32, t_dew_point: f32, pressure: f32, out_t_wet_bulb: *mut f32) -> i32 {
     if out_t_wet_bulb.is_null() {
         return 5;
@@ -3231,7 +3089,6 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_t_dew_point_si_f32(t_dry_bul
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_t_dew_point_ip(t_dry_bulb: f64, t_dew_point: f64, pressure: f64, out_t_wet_bulb: *mut f64) -> i32 {
     if out_t_wet_bulb.is_null() {
         return 5;
@@ -3251,7 +3108,6 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_t_dew_point_ip(t_dry_bulb: f
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_t_dew_point_ip_f32(t_dry_bulb: f32, t_dew_point: f32, pressure: f32, out_t_wet_bulb: *mut f32) -> i32 {
     if out_t_wet_bulb.is_null() {
         return 5;
@@ -3271,7 +3127,6 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_t_dew_point_ip_f32(t_dry_bul
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_vap_pres_from_hum_ratio_si(hum_ratio: f64, pressure: f64, out_vap_pres: *mut f64) -> i32 {
     if out_vap_pres.is_null() {
         return 5;
@@ -3291,7 +3146,6 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_hum_ratio_si(hum_ratio: f64, p
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_vap_pres_from_hum_ratio_si_f32(hum_ratio: f32, pressure: f32, out_vap_pres: *mut f32) -> i32 {
     if out_vap_pres.is_null() {
         return 5;
@@ -3311,7 +3165,6 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_hum_ratio_si_f32(hum_ratio: f3
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_vap_pres_from_hum_ratio_ip(hum_ratio: f64, pressure: f64, out_vap_pres: *mut f64) -> i32 {
     if out_vap_pres.is_null() {
         return 5;
@@ -3331,7 +3184,6 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_hum_ratio_ip(hum_ratio: f64, p
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_vap_pres_from_hum_ratio_ip_f32(hum_ratio: f32, pressure: f32, out_vap_pres: *mut f32) -> i32 {
     if out_vap_pres.is_null() {
         return 5;
@@ -3351,7 +3203,6 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_hum_ratio_ip_f32(hum_ratio: f3
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_vap_pres_from_rel_hum_si(t_dry_bulb: f64, rel_hum: f64, out_vap_pres: *mut f64) -> i32 {
     if out_vap_pres.is_null() {
         return 5;
@@ -3371,7 +3222,6 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_rel_hum_si(t_dry_bulb: f64, re
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_vap_pres_from_rel_hum_si_f32(t_dry_bulb: f32, rel_hum: f32, out_vap_pres: *mut f32) -> i32 {
     if out_vap_pres.is_null() {
         return 5;
@@ -3391,7 +3241,6 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_rel_hum_si_f32(t_dry_bulb: f32
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_vap_pres_from_rel_hum_ip(t_dry_bulb: f64, rel_hum: f64, out_vap_pres: *mut f64) -> i32 {
     if out_vap_pres.is_null() {
         return 5;
@@ -3411,7 +3260,6 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_rel_hum_ip(t_dry_bulb: f64, re
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_vap_pres_from_rel_hum_ip_f32(t_dry_bulb: f32, rel_hum: f32, out_vap_pres: *mut f32) -> i32 {
     if out_vap_pres.is_null() {
         return 5;
@@ -3431,7 +3279,6 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_rel_hum_ip_f32(t_dry_bulb: f32
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_vap_pres_from_t_dew_point_si(t_dew_point: f64, out_vap_pres: *mut f64) -> i32 {
     if out_vap_pres.is_null() {
         return 5;
@@ -3451,7 +3298,6 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_t_dew_point_si(t_dew_point: f6
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_vap_pres_from_t_dew_point_si_f32(t_dew_point: f32, out_vap_pres: *mut f32) -> i32 {
     if out_vap_pres.is_null() {
         return 5;
@@ -3471,7 +3317,6 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_t_dew_point_si_f32(t_dew_point
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_vap_pres_from_t_dew_point_ip(t_dew_point: f64, out_vap_pres: *mut f64) -> i32 {
     if out_vap_pres.is_null() {
         return 5;
@@ -3491,7 +3336,6 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_t_dew_point_ip(t_dew_point: f6
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_vap_pres_from_t_dew_point_ip_f32(t_dew_point: f32, out_vap_pres: *mut f32) -> i32 {
     if out_vap_pres.is_null() {
         return 5;
@@ -3511,7 +3355,6 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_t_dew_point_ip_f32(t_dew_point
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_vapor_pressure_deficit_si(t_dry_bulb: f64, hum_ratio: f64, pressure: f64, out_vapor_pressure_deficit: *mut f64) -> i32 {
     if out_vapor_pressure_deficit.is_null() {
         return 5;
@@ -3531,7 +3374,6 @@ pub unsafe extern "C" fn rm_psychro_vapor_pressure_deficit_si(t_dry_bulb: f64, h
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_vapor_pressure_deficit_si_f32(t_dry_bulb: f32, hum_ratio: f32, pressure: f32, out_vapor_pressure_deficit: *mut f32) -> i32 {
     if out_vapor_pressure_deficit.is_null() {
         return 5;
@@ -3551,7 +3393,6 @@ pub unsafe extern "C" fn rm_psychro_vapor_pressure_deficit_si_f32(t_dry_bulb: f3
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_vapor_pressure_deficit_ip(t_dry_bulb: f64, hum_ratio: f64, pressure: f64, out_vapor_pressure_deficit: *mut f64) -> i32 {
     if out_vapor_pressure_deficit.is_null() {
         return 5;
@@ -3571,7 +3412,6 @@ pub unsafe extern "C" fn rm_psychro_vapor_pressure_deficit_ip(t_dry_bulb: f64, h
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn rm_psychro_vapor_pressure_deficit_ip_f32(t_dry_bulb: f32, hum_ratio: f32, pressure: f32, out_vapor_pressure_deficit: *mut f32) -> i32 {
     if out_vapor_pressure_deficit.is_null() {
         return 5;

@@ -20,7 +20,7 @@
 
 mod table;
 
-use std::cell::UnsafeCell;
+use core::cell::UnsafeCell;
 
 use table::{Entry, MAX_OUT, TABLE};
 

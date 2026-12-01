@@ -4,14 +4,14 @@
 use ricemath_psychro::{Error, MoistAir, MoistAir32, ip, ip32, si, si32};
 
 /// Largest number of outputs of one function (the bundles).
-pub const MAX_OUT: usize = 8;
+pub(crate) const MAX_OUT: usize = 8;
 
-pub type Out = ([f64; MAX_OUT], usize);
-pub type Run32 = fn(&[f32]) -> Result<([f32; MAX_OUT], usize), Error>;
+pub(crate) type Out = ([f64; MAX_OUT], usize);
+pub(crate) type Run32 = fn(&[f32]) -> Result<([f32; MAX_OUT], usize), Error>;
 
-pub type Run = fn(&[f64]) -> Result<Out, Error>;
+pub(crate) type Run = fn(&[f64]) -> Result<Out, Error>;
 
-pub struct Entry {
+pub(crate) struct Entry {
     pub name: &'static str,
     pub inputs: &'static [&'static str],
     pub outputs: &'static [&'static str],
@@ -53,7 +53,7 @@ macro_rules! bundle_output {
 bundle_output!(bundle, MoistAir, f64);
 bundle_output!(bundle32, MoistAir32, f32);
 
-pub static TABLE: &[Entry] = &[
+pub(crate) static TABLE: &[Entry] = &[
     Entry {
         name: "calc_from_rel_hum",
         inputs: &["t_dry_bulb", "rel_hum", "pressure"],

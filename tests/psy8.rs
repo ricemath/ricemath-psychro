@@ -1,7 +1,7 @@
 //! Tests of row PSY-8: the second review round (`docs/psy-8-review.md`). Each test says which
 //! finding it is for.
 //!
-//! The statements about PsychroLib in the comments come from a run of its Python source
+//! The statements about `PsychroLib` in the comments come from a run of its Python source
 //! (commit in `PROVENANCE.md`), without pytest, on the same inputs.
 
 mod common;
@@ -27,7 +27,7 @@ fn next_down(x: f64) -> f64 {
 
 // ---- J1: the dry bulb of the dew-point and wet-bulb functions has a range ----------------------
 
-/// The functions whose dry bulb is checked by PsychroLib through the dew point: its Newton start
+/// The functions whose dry bulb is checked by `PsychroLib` through the dew point: its Newton start
 /// value is the dry bulb, and `GetSatVapPres` raises `ValueError` for a temperature outside
 /// -100 to 200 degC (-148 to 392 degF). The six functions below took any dry bulb.
 #[test]
@@ -210,7 +210,7 @@ fn can_be_inconsistent(name: &str, variant: &str, inputs: &[String]) -> bool {
 }
 
 /// A function that can return `inconsistent_inputs` says when, in `behaviour.inconsistent_inputs`
-/// (finding J2: no spec said it; 14 functions have the pressure guard that PsychroLib lacks, and
+/// (finding J2: no spec said it; 14 functions have the pressure guard that `PsychroLib` lacks, and
 /// 3 more the wet-bulb or dew-point check). A function that cannot return it has no such text.
 #[test]
 fn j2_the_specs_state_exactly_where_inconsistent_inputs_can_occur() {

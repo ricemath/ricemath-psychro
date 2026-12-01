@@ -3,7 +3,7 @@
 
 use ricemath_psychro::{ErrorKind, ip, si};
 
-/// Mutants `> -> >=` at the end of the vapour-pressure range (dew_point_from_pw): the saturation
+/// Mutants `> -> >=` at the end of the vapour-pressure range (`dew_point_from_pw)`: the saturation
 /// pressure at the upper end of the temperature range is itself a valid vapour pressure.
 /// (`dew_point_from_vap_pres_accepts_exactly_the_saturation_pressures_of_the_ends` in `hardening.rs`
 /// is the same test for the dew point; this one goes through the composites that call it.)
@@ -48,7 +48,7 @@ fn dew_point_equal_to_dry_bulb_is_saturated_air() {
 
 /// Mutants `> -> >=` and `> -> ==` in `t_dew_point_from_t_wet_bulb`: a wet bulb equal to the dry
 /// bulb is valid (the dew point is then the dry bulb), and a wet bulb above the dry bulb is
-/// reported before a bad pressure is, as PsychroLib checks the order of the temperatures first.
+/// reported before a bad pressure is, as `PsychroLib` checks the order of the temperatures first.
 #[test]
 fn wet_bulb_equal_to_dry_bulb_is_valid_and_wet_above_dry_is_reported_first() {
     let dew = si::t_dew_point_from_t_wet_bulb(20.0, 20.0, 101_325.0).unwrap();

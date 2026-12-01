@@ -180,7 +180,7 @@ fn rust_and_wasm_sources_follow_the_specs() {
 /// was never read. The gate reads the tree into a variable and checks that it has the crate.
 #[test]
 fn j7_the_gate_does_not_pipe_cargo_into_grep_q() {
-    let gate = std::fs::read_to_string(root().join("tools/gate.sh")).expect("gate.sh");
+    let gate = fs::read_to_string(root().join("tools/gate.sh")).expect("gate.sh");
     for (n, line) in gate.lines().enumerate() {
         let l = line.trim_start();
         if l.starts_with('#') {

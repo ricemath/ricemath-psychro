@@ -19,10 +19,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import yaml  # noqa: E402
-
-import functions as fx  # noqa: E402
-import psychro_model as pm  # noqa: E402
+import functions as fx
+import psychro_model as pm
+import yaml
 
 PSY = f"PsychroLib 2.5.0 (MIT) at commit {fx.UPSTREAM_COMMIT}"
 ASHRAE_BOOK = "ASHRAE Handbook - Fundamentals (2017), ch. 1"
@@ -289,7 +288,8 @@ _PROBE = {"t_dry_bulb": [-100, -20, 25, 100, 200], "t_dew_point": [-100, -20, 25
 
 def inconsistent_names(f):
     """The inputs that the oracle names in an inconsistent_inputs error, found by trying a small pool
-    of SI values (J2 of docs/psy-8-review.md: the specs did not say where this error occurs)."""
+    of SI values (J2 of docs/psy-8-review.md: the specs did not say where this error occurs).
+    """
     import itertools
     names = [n for n, _ in f["inputs"]]
     if f.get("single") == "ip":

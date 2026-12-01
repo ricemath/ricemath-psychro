@@ -340,7 +340,7 @@ fn route_c_composites_equal_the_combination_of_their_parts() {
                 .expect("fixture row without error");
             let parts = composed(variant, &name, &args)
                 .unwrap_or_else(|| panic!("{}: no composition for {name}", row["id"]));
-            assert!(!parts.is_empty());
+            assert_ne!(parts, [] as [(std::string::String, f64); 0]);
             for (output, want) in parts {
                 let have = got[&output];
                 let e = measure(&spec, variant, &output, have, want);
@@ -578,7 +578,7 @@ fn route_p_outputs_are_bounded_and_physical() {
     }
 }
 
-#[allow(dead_code)]
+#[expect(dead_code)]
 fn unused(_: &Spec) {
     let _ = spec_dir();
 }

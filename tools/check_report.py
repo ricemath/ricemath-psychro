@@ -5,7 +5,8 @@
 
 The commit, the dirty flag and the date of a run always differ, so they are left out; every
 other number must be equal. The replay config has no such fields and must be equal as a whole.
-Exit 1 and say how to refresh the files if they differ."""
+Exit 1 and say how to refresh the files if they differ.
+"""
 import json
 import sys
 from pathlib import Path
