@@ -29,18 +29,6 @@ static const char *next(void)
     return t ? t : "";
 }
 
-static int integer(const char *t)
-{
-    char *end;
-    errno = 0;
-    long value = strtol(t, &end, 10);
-    if (errno || end == t || *end || value < 0 || value > INT_MAX) {
-        bad = 1;
-        return 0;
-    }
-    return (int)value;
-}
-
 static double parse(const char *t, int f32)
 {
     char *end;
