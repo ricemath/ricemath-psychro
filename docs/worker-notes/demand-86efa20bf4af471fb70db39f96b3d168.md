@@ -6,3 +6,5 @@ Resolved all conflict blocks; removed the duplicate checked integer parser intro
 Compared resolved files against the base: retained checked parsing and bitwise comparison semantics; removed only redundant definitions and formatting conflicts. C release build passed; focused runtime checks are running.
 Full gate passed formatting, Clippy, and standard lint so far; core validation report passed all 10,404 rows. Waiting for C fixture generation and the remaining gate checks.
 Focused C checks passed: 10,404 f64 and 86 f32 fixture rows, 172 entry points, zero failures; 1,200,000 threaded calls bit-equal; example output correct. Full gate continues after C lint.
+Confirmed no conflict markers and exactly one integer parser; STATUS.md is unchanged. Formatting, Clippy, C/JS/Python/shell lint passed; workspace tests are now running.
+Workspace tests and all 95 Rust documentation tests passed, including the merged README examples. The gate is building and testing no_std variants next; no additional source changes needed.
