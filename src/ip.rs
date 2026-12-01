@@ -1509,8 +1509,7 @@ pub fn t_dew_point_from_rel_hum(t_dry_bulb: f64, rel_hum: f64) -> Result<f64, Er
 ///
 /// # Arguments
 ///
-/// * `t_dry_bulb`: Dry-bulb temperature, in degF. The source states no range. Tested from -148 to
-///   392.
+/// * `t_dry_bulb`: Dry-bulb temperature, in degF. Valid from -148 to 392.
 /// * `t_wet_bulb`: Wet-bulb temperature, in degF. Valid from -148 to 392.
 /// * `pressure`: Total (atmospheric) pressure, in psi. The source states no range. Tested from
 ///   0.145 to 145. A pressure of zero or below is out of range (an addition of this crate: the
@@ -1520,27 +1519,46 @@ pub fn t_dew_point_from_rel_hum(t_dry_bulb: f64, rel_hum: f64) -> Result<f64, Er
 ///
 /// Dew-point temperature, in degF.
 ///
+/// # Usage
+///
+/// Use measured dry- and wet-bulb temperatures to find the dew point in degF;
+/// use [`t_dew_point_from_rel_hum`] when relative humidity is known instead.
+/// Both temperatures must be in -148..=392 degF, with wet bulb at most dry bulb.
+/// Supply positive total pressure in psi, not Pa; no upper pressure limit is stated.
+/// The intermediate humidity ratio is floored at 1e-7 lb/lb.
+/// Use f64 here for precision; [`crate::ip32::t_dew_point_from_t_wet_bulb`] accepts f32
+/// with the specification's 2-ULP rounding allowance.
+///
 /// # Errors
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
-/// * `out_of_range` if an input is outside the range given above;
-/// * `inconsistent_inputs` if the inputs cannot describe one state of moist air (for example a
-///   wet-bulb or dew-point temperature above the dry-bulb temperature, or a vapour pressure that
-///   is not below the total pressure);
-/// * `no_convergence` if the solver ends without meeting its tolerance (it always ends: the
-///   iteration is capped).
+/// * `non_finite` if any input is NaN or infinite;
+/// * `out_of_range` if either temperature is outside -148..=392 degF, pressure is
+///   nonpositive, an intermediate calculation overflows, or the derived vapour
+///   pressure lies outside the saturation-pressure range at those endpoints;
+/// * `inconsistent_inputs` if wet bulb exceeds dry bulb, or saturation pressure
+///   at the wet bulb is at least total pressure;
+/// * `no_convergence` if the capped dew-point solver cannot meet its tolerance.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_psychro::ip;
+/// use ricemath_psychro::ip::t_dew_point_from_t_wet_bulb;
 ///
-/// let t_dew_point = ip::t_dew_point_from_t_wet_bulb(-76.0, -85.0, 8.7)?;
-/// assert!((t_dew_point - (-130.03989117484102_f64)).abs() <= 1e-9 * (-130.03989117484102_f64).abs());
-/// # Ok::<(), ricemath_psychro::Error>(())
+/// fn main() -> Result<(), ricemath_psychro::Error> {
+///     let dew_point = t_dew_point_from_t_wet_bulb(32.0, 32.0, 8.7)?;
+///     // Saturated air has the same dry bulb, wet bulb, and dew point.
+///     assert!((dew_point - 32.0).abs() <= 2e-9);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// * [`t_dew_point_from_rel_hum`]: dew point from relative humidity.
+/// * [`t_wet_bulb_from_t_dew_point`]: reverse temperature relation.
+/// * [`crate::ip32::t_dew_point_from_t_wet_bulb`]: f32 inputs and output.
 ///
 /// # Sources
 ///
@@ -1567,8 +1585,7 @@ pub fn t_dew_point_from_t_wet_bulb(
 ///
 /// # Arguments
 ///
-/// * `t_dry_bulb`: Dry-bulb temperature, in degF. The source states no range. Tested from -148 to
-///   392.
+/// * `t_dry_bulb`: Dry-bulb temperature, in degF. Valid from -148 to 392.
 /// * `vap_pres`: Partial pressure of water vapour in moist air, in psi. Valid from 2.03793e-07 to
 ///   225.544.
 ///
@@ -1576,24 +1593,44 @@ pub fn t_dew_point_from_t_wet_bulb(
 ///
 /// Dew-point temperature, in degF.
 ///
+/// # Usage
+///
+/// Use a known vapour partial pressure to find dew point in degF; use
+/// [`t_dew_point_from_hum_ratio`] when moisture is given as a mass ratio.
+/// Dry bulb must be in -148..=392 degF. Vapour pressure is in psi, between
+/// `sat_vap_pres(-148.0)?` and `sat_vap_pres(392.0)?`, inclusive.
+/// Use those computed bounds: the specification's decimal bounds are rounded.
+/// Zero vapour pressure is invalid; the result is capped at dry bulb.
+/// Use f64 here for precision; [`crate::ip32::t_dew_point_from_vap_pres`] accepts f32
+/// with the specification's 2-ULP rounding allowance.
+///
 /// # Errors
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
-/// * `out_of_range` if an input is outside the range given above;
-/// * `no_convergence` if the solver ends without meeting its tolerance (it always ends: the
-///   iteration is capped).
+/// * `non_finite` if either input is NaN or infinite;
+/// * `out_of_range` if dry bulb is outside -148..=392 degF, or vapour pressure is
+///   outside the inclusive saturation-pressure bounds described under Usage;
+/// * `no_convergence` if the capped dew-point solver cannot meet its tolerance.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_psychro::ip;
+/// use ricemath_psychro::ip::t_dew_point_from_vap_pres;
 ///
-/// let t_dew_point = ip::t_dew_point_from_vap_pres(-76.0, 0.001)?;
-/// assert!((t_dew_point - (-76.0_f64)).abs() <= 1e-9 * (-76.0_f64).abs());
-/// # Ok::<(), ricemath_psychro::Error>(())
+/// fn main() -> Result<(), ricemath_psychro::Error> {
+///     let vap_pres = ricemath_psychro::ip::vap_pres_from_t_dew_point(32.0)?;
+///     let dew_point = t_dew_point_from_vap_pres(32.0, vap_pres)?;
+///     assert!((dew_point - 32.0).abs() <= 2e-9);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// * [`vap_pres_from_t_dew_point`]: reverse conversion.
+/// * [`t_dew_point_from_rel_hum`]: dew point from relative humidity.
+/// * [`crate::ip32::t_dew_point_from_vap_pres`]: f32 inputs and output.
 ///
 /// # Sources
 ///
@@ -1624,22 +1661,43 @@ pub fn t_dew_point_from_vap_pres(t_dry_bulb: f64, vap_pres: f64) -> Result<f64, 
 ///
 /// Dry-bulb temperature, in degF.
 ///
+/// # Usage
+///
+/// Recover dry-bulb temperature in degF from enthalpy in Btu/lb of dry air
+/// and nonnegative humidity ratio in lb water/lb dry air. Use
+/// [`t_dry_bulb_from_moist_air_volume_and_hum_ratio`] for a volume measurement.
+/// No enthalpy range is stated; -15..=1010 Btu/lb is the tested interval.
+/// Do not use SI enthalpy: its reference zero differs. Humidity ratios below
+/// 1e-7 are raised to that floor, so zero does not mean exactly dry air.
+/// Use f64 here for precision; [`crate::ip32::t_dry_bulb_from_enthalpy_and_hum_ratio`] accepts f32
+/// with the specification's 2-ULP rounding allowance.
+///
 /// # Errors
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
-/// * `out_of_range` if an input is outside the range given above;
+/// * `non_finite` if either input is NaN or infinite;
+/// * `out_of_range` if humidity ratio is negative, or the calculation produces
+///   a non-finite result (reported against `enthalpy`).
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_psychro::ip;
+/// use ricemath_psychro::ip::t_dry_bulb_from_enthalpy_and_hum_ratio;
 ///
-/// let t_dry_bulb = ip::t_dry_bulb_from_enthalpy_and_hum_ratio(-5.0, 1e-05)?;
-/// assert!((t_dry_bulb - (-20.87715543929104_f64)).abs() <= 1e-9 * (-20.87715543929104_f64).abs());
-/// # Ok::<(), ricemath_psychro::Error>(())
+/// fn main() -> Result<(), ricemath_psychro::Error> {
+///     let enthalpy = ricemath_psychro::ip::moist_air_enthalpy(32.0, 1e-5)?;
+///     let dry_bulb = t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy, 1e-5)?;
+///     assert!((dry_bulb - 32.0).abs() <= 2e-9);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// * [`moist_air_enthalpy`]: reverse relation.
+/// * [`hum_ratio_from_enthalpy_and_t_dry_bulb`]: solve for humidity ratio.
+/// * [`crate::ip32::t_dry_bulb_from_enthalpy_and_hum_ratio`]: f32 inputs and output.
 ///
 /// # Sources
 ///
@@ -1674,22 +1732,43 @@ pub fn t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy: f64, hum_ratio: f64) -> 
 ///
 /// Dry-bulb temperature, in degF.
 ///
+/// # Usage
+///
+/// Recover dry-bulb temperature in degF from volume in ft3/lb of dry air,
+/// nonnegative humidity ratio in lb/lb, and positive total pressure in psi.
+/// Use [`t_dry_bulb_from_enthalpy_and_hum_ratio`] when enthalpy is known instead.
+/// No volume range or upper pressure limit is stated; volume is tested over
+/// 8..=25 ft3/lb. Do not use density as volume or Pa as pressure.
+/// Humidity ratios below 1e-7 lb/lb are raised to that floor.
+/// Use f64 here for precision; [`crate::ip32::t_dry_bulb_from_moist_air_volume_and_hum_ratio`] accepts f32
+/// with the specification's 2-ULP rounding allowance.
+///
 /// # Errors
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
-/// * `out_of_range` if an input is outside the range given above;
+/// * `non_finite` if any input is NaN or infinite;
+/// * `out_of_range` if humidity ratio is negative, pressure is nonpositive, or
+///   the calculation produces a non-finite result (reported against `volume`).
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_psychro::ip;
+/// use ricemath_psychro::ip::t_dry_bulb_from_moist_air_volume_and_hum_ratio;
 ///
-/// let t_dry_bulb = ip::t_dry_bulb_from_moist_air_volume_and_hum_ratio(13.0, 1e-05, 8.7)?;
-/// assert!((t_dry_bulb - (-154.40030661621384_f64)).abs() <= 1e-9 * (-154.40030661621384_f64).abs());
-/// # Ok::<(), ricemath_psychro::Error>(())
+/// fn main() -> Result<(), ricemath_psychro::Error> {
+///     let volume = ricemath_psychro::ip::moist_air_volume(32.0, 1e-5, 8.7)?;
+///     let dry_bulb = t_dry_bulb_from_moist_air_volume_and_hum_ratio(volume, 1e-5, 8.7)?;
+///     assert!((dry_bulb - 32.0).abs() <= 2e-9);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// * [`moist_air_volume`]: reverse relation.
+/// * [`t_dry_bulb_from_enthalpy_and_hum_ratio`]: temperature from enthalpy.
+/// * [`crate::ip32::t_dry_bulb_from_moist_air_volume_and_hum_ratio`]: f32 inputs and output.
 ///
 /// # Sources
 ///
@@ -1721,22 +1800,40 @@ pub fn t_dry_bulb_from_moist_air_volume_and_hum_ratio(
 ///
 /// Temperature in degrees Fahrenheit, in degF.
 ///
+/// # Usage
+///
+/// Convert an absolute temperature in degR to degF; use
+/// [`t_rankine_from_t_fahrenheit`] for the reverse conversion.
+/// No input range is enforced beyond finiteness; the specification tests
+/// 311.67..=851.67 degR. This is a scale shift, not a physical-validity check:
+/// negative Rankine values are accepted. Do not pass Kelvin as Rankine.
+/// Use f64 here for precision; [`crate::ip32::t_fahrenheit_from_t_rankine`] accepts f32
+/// with the specification's 2-ULP rounding allowance.
+///
 /// # Errors
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
-/// * `out_of_range` if an input is outside the range given above;
+/// * `non_finite` if `t_rankine` is NaN or infinite;
+/// * `out_of_range` if the scale shift produces a non-finite result.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_psychro::ip;
+/// use ricemath_psychro::ip::t_fahrenheit_from_t_rankine;
 ///
-/// let t_fahrenheit = ip::t_fahrenheit_from_t_rankine(419.67)?;
-/// assert!((t_fahrenheit - (-39.999999999999986_f64)).abs() <= 1e-9 * (-39.999999999999986_f64).abs());
-/// # Ok::<(), ricemath_psychro::Error>(())
+/// fn main() -> Result<(), ricemath_psychro::Error> {
+///     let fahrenheit = t_fahrenheit_from_t_rankine(419.67)?;
+///     assert!((fahrenheit - (-40.0)).abs() <= 2e-9);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// * [`t_rankine_from_t_fahrenheit`]: reverse conversion.
+/// * [`crate::si::t_celsius_from_t_kelvin`]: SI absolute-to-relative conversion.
+/// * [`crate::ip32::t_fahrenheit_from_t_rankine`]: f32 inputs and output.
 ///
 /// # Sources
 ///
@@ -1763,22 +1860,40 @@ pub fn t_fahrenheit_from_t_rankine(t_rankine: f64) -> Result<f64, Error> {
 ///
 /// Temperature in degrees Rankine, in degR.
 ///
+/// # Usage
+///
+/// Convert a temperature in degF to absolute temperature in degR; use
+/// [`t_fahrenheit_from_t_rankine`] for the reverse conversion.
+/// No input range is enforced beyond finiteness; the specification tests
+/// -148..=392 degF. Values below absolute zero are accepted by this scale shift.
+/// The result is Rankine, not Kelvin.
+/// Use f64 here for precision; [`crate::ip32::t_rankine_from_t_fahrenheit`] accepts f32
+/// with the specification's 2-ULP rounding allowance.
+///
 /// # Errors
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
-/// * `out_of_range` if an input is outside the range given above;
+/// * `non_finite` if `t_fahrenheit` is NaN or infinite;
+/// * `out_of_range` if the scale shift produces a non-finite result.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_psychro::ip;
+/// use ricemath_psychro::ip::t_rankine_from_t_fahrenheit;
 ///
-/// let t_rankine = ip::t_rankine_from_t_fahrenheit(-40.0)?;
-/// assert!((t_rankine - (419.67_f64)).abs() <= 1e-9 * (419.67_f64).abs());
-/// # Ok::<(), ricemath_psychro::Error>(())
+/// fn main() -> Result<(), ricemath_psychro::Error> {
+///     let rankine = t_rankine_from_t_fahrenheit(-40.0)?;
+///     assert!((rankine - 419.67).abs() <= 2e-9);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// * [`t_fahrenheit_from_t_rankine`]: reverse conversion.
+/// * [`crate::si::t_kelvin_from_t_celsius`]: SI relative-to-absolute conversion.
+/// * [`crate::ip32::t_rankine_from_t_fahrenheit`]: f32 inputs and output.
 ///
 /// # Sources
 ///
@@ -1803,8 +1918,7 @@ pub fn t_rankine_from_t_fahrenheit(t_fahrenheit: f64) -> Result<f64, Error> {
 ///
 /// # Arguments
 ///
-/// * `t_dry_bulb`: Dry-bulb temperature, in degF. The source states no range. Tested from -148 to
-///   392.
+/// * `t_dry_bulb`: Dry-bulb temperature, in degF. Valid from -148 to 392.
 /// * `hum_ratio`: Humidity ratio, mass of water per mass of dry air, in lb/lb. Valid from 0
 ///   upward.
 /// * `pressure`: Total (atmospheric) pressure, in psi. The source states no range. Tested from
@@ -1815,24 +1929,46 @@ pub fn t_rankine_from_t_fahrenheit(t_fahrenheit: f64) -> Result<f64, Error> {
 ///
 /// Wet-bulb temperature, in degF.
 ///
+/// # Usage
+///
+/// Find wet-bulb temperature in degF from dry bulb in -148..=392 degF,
+/// nonnegative humidity ratio in lb water/lb dry air, and positive pressure in psi.
+/// Use [`t_wet_bulb_from_rel_hum`] for relative humidity instead of a mass ratio.
+/// No upper pressure limit is stated. Ratios below 1e-7 are floored;
+/// extremely dry or low-pressure states can lie outside the dew-point solver's
+/// vapour-pressure range. Do not supply specific humidity as humidity ratio.
+/// Use f64 here for precision; [`crate::ip32::t_wet_bulb_from_hum_ratio`] accepts f32
+/// with the specification's 2-ULP rounding allowance.
+///
 /// # Errors
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
-/// * `out_of_range` if an input is outside the range given above;
-/// * `no_convergence` if the solver ends without meeting its tolerance (it always ends: the
-///   iteration is capped).
+/// * `non_finite` if any input is NaN or infinite;
+/// * `out_of_range` if dry bulb is outside -148..=392 degF, humidity ratio is
+///   negative, pressure is nonpositive, or derived vapour pressure is outside
+///   the saturation-pressure range at those endpoints; also for a nonpositive
+///   wet-bulb equation denominator or a non-finite intermediate result;
+/// * `no_convergence` if either capped solver cannot meet its tolerance.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_psychro::ip;
+/// use ricemath_psychro::ip::t_wet_bulb_from_hum_ratio;
 ///
-/// let t_wet_bulb = ip::t_wet_bulb_from_hum_ratio(-76.0, 1e-05, 8.7)?;
-/// assert!((t_wet_bulb - (-76.00618001580878_f64)).abs() <= 1e-9 * (-76.00618001580878_f64).abs());
-/// # Ok::<(), ricemath_psychro::Error>(())
+/// fn main() -> Result<(), ricemath_psychro::Error> {
+///     let ratio = ricemath_psychro::ip::sat_hum_ratio(32.0, 8.7)?;
+///     let wet_bulb = t_wet_bulb_from_hum_ratio(32.0, ratio, 8.7)?;
+///     assert!((wet_bulb - 32.0).abs() <= 2e-9);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// * [`hum_ratio_from_t_wet_bulb`]: reverse relation.
+/// * [`t_wet_bulb_from_rel_hum`]: relative humidity input.
+/// * [`crate::ip32::t_wet_bulb_from_hum_ratio`]: f32 inputs and output.
 ///
 /// # Sources
 ///
@@ -1871,24 +2007,47 @@ pub fn t_wet_bulb_from_hum_ratio(
 ///
 /// Wet-bulb temperature, in degF.
 ///
+/// # Usage
+///
+/// Find wet-bulb temperature in degF from dry bulb in -148..=392 degF,
+/// relative humidity in 0..=1, and positive total pressure in psi.
+/// Use [`t_wet_bulb_from_hum_ratio`] when a humidity ratio is known instead.
+/// No upper pressure limit is stated. Supply humidity as a fraction, not percent.
+/// The intermediate humidity ratio is floored at 1e-7 lb/lb; sufficiently dry
+/// or low-pressure states can still fall outside the dew-point solver's range.
+/// Use f64 here for precision; [`crate::ip32::t_wet_bulb_from_rel_hum`] accepts f32
+/// with the specification's 2-ULP rounding allowance.
+///
 /// # Errors
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
-/// * `out_of_range` if an input is outside the range given above;
-/// * `no_convergence` if the solver ends without meeting its tolerance (it always ends: the
-///   iteration is capped).
+/// * `non_finite` if any input is NaN or infinite;
+/// * `out_of_range` if dry bulb is outside -148..=392 degF, relative humidity is
+///   outside 0..=1, pressure is nonpositive, or derived vapour pressure is outside
+///   the dew-point solver's range; also for a nonpositive wet-bulb equation
+///   denominator or a non-finite intermediate result;
+/// * `inconsistent_inputs` if actual vapour pressure is at least total pressure;
+/// * `no_convergence` if either capped solver cannot meet its tolerance.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_psychro::ip;
+/// use ricemath_psychro::ip::t_wet_bulb_from_rel_hum;
 ///
-/// let t_wet_bulb = ip::t_wet_bulb_from_rel_hum(-76.0, 0.05, 8.7)?;
-/// assert!((t_wet_bulb - (-76.0540653228429_f64)).abs() <= 1e-9 * (-76.0540653228429_f64).abs());
-/// # Ok::<(), ricemath_psychro::Error>(())
+/// fn main() -> Result<(), ricemath_psychro::Error> {
+///     let wet_bulb = t_wet_bulb_from_rel_hum(32.0, 1.0, 8.7)?;
+///     // At saturation the wet bulb equals the dry bulb.
+///     assert!((wet_bulb - 32.0).abs() <= 2e-9);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// * [`rel_hum_from_t_wet_bulb`]: reverse relation.
+/// * [`t_wet_bulb_from_t_dew_point`]: dew-point input.
+/// * [`crate::ip32::t_wet_bulb_from_rel_hum`]: f32 inputs and output.
 ///
 /// # Sources
 ///
@@ -1913,8 +2072,7 @@ pub fn t_wet_bulb_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> 
 ///
 /// # Arguments
 ///
-/// * `t_dry_bulb`: Dry-bulb temperature, in degF. The source states no range. Tested from -148 to
-///   392.
+/// * `t_dry_bulb`: Dry-bulb temperature, in degF. Valid from -148 to 392.
 /// * `t_dew_point`: Dew-point temperature, in degF. Valid from -148 to 392.
 /// * `pressure`: Total (atmospheric) pressure, in psi. The source states no range. Tested from
 ///   0.145 to 145. A pressure of zero or below is out of range (an addition of this crate: the
@@ -1924,27 +2082,47 @@ pub fn t_wet_bulb_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> 
 ///
 /// Wet-bulb temperature, in degF.
 ///
+/// # Usage
+///
+/// Find wet-bulb temperature in degF from dry bulb and dew point, both in
+/// -148..=392 degF, with dew point at most dry bulb, and positive pressure in psi.
+/// Use [`t_wet_bulb_from_rel_hum`] for relative humidity measurements instead.
+/// No upper pressure limit is stated. Do not exchange dew point and dry bulb;
+/// saturation pressure at the dew point must be below total pressure.
+/// The intermediate humidity ratio is floored at 1e-7 lb/lb.
+/// Use f64 here for precision; [`crate::ip32::t_wet_bulb_from_t_dew_point`] accepts f32
+/// with the specification's 2-ULP rounding allowance.
+///
 /// # Errors
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
-/// * `out_of_range` if an input is outside the range given above;
-/// * `inconsistent_inputs` if the inputs cannot describe one state of moist air (for example a
-///   wet-bulb or dew-point temperature above the dry-bulb temperature, or a vapour pressure that
-///   is not below the total pressure);
-/// * `no_convergence` if the solver ends without meeting its tolerance (it always ends: the
-///   iteration is capped).
+/// * `non_finite` if any input is NaN or infinite;
+/// * `out_of_range` if either temperature is outside -148..=392 degF, pressure
+///   is nonpositive, or derived vapour pressure is outside the dew-point solver's
+///   range; also for a nonpositive wet-bulb equation denominator or a non-finite
+///   intermediate result;
+/// * `inconsistent_inputs` if dew point exceeds dry bulb, or saturation pressure
+///   at the dew point is at least total pressure;
+/// * `no_convergence` if either capped solver cannot meet its tolerance.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_psychro::ip;
+/// use ricemath_psychro::ip::t_wet_bulb_from_t_dew_point;
 ///
-/// let t_wet_bulb = ip::t_wet_bulb_from_t_dew_point(-76.0, -94.0, 8.7)?;
-/// assert!((t_wet_bulb - (-76.04313960610942_f64)).abs() <= 1e-9 * (-76.04313960610942_f64).abs());
-/// # Ok::<(), ricemath_psychro::Error>(())
+/// fn main() -> Result<(), ricemath_psychro::Error> {
+///     let wet_bulb = t_wet_bulb_from_t_dew_point(32.0, 32.0, 8.7)?;
+///     assert!((wet_bulb - 32.0).abs() <= 2e-9);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// * [`t_dew_point_from_t_wet_bulb`]: reverse temperature relation.
+/// * [`t_wet_bulb_from_rel_hum`]: relative humidity input.
+/// * [`crate::ip32::t_wet_bulb_from_t_dew_point`]: f32 inputs and output.
 ///
 /// # Sources
 ///
@@ -1980,22 +2158,42 @@ pub fn t_wet_bulb_from_t_dew_point(
 ///
 /// Partial pressure of water vapour in moist air, in psi.
 ///
+/// # Usage
+///
+/// Find vapour partial pressure in psi from nonnegative humidity ratio in
+/// lb water/lb dry air and positive total pressure in psi.
+/// Use [`vap_pres_from_rel_hum`] when relative humidity is known instead.
+/// No upper pressure limit is stated. Do not supply specific humidity here:
+/// its denominator is total moist-air mass rather than dry-air mass.
+/// Ratios below 1e-7 are floored, so zero humidity ratio gives nonzero pressure.
+/// Use f64 here for precision; [`crate::ip32::vap_pres_from_hum_ratio`] accepts f32
+/// with the specification's 2-ULP rounding allowance.
+///
 /// # Errors
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
-/// * `out_of_range` if an input is outside the range given above;
+/// * `non_finite` if either input is NaN or infinite;
+/// * `out_of_range` if humidity ratio is negative or total pressure is nonpositive.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_psychro::ip;
+/// use ricemath_psychro::ip::vap_pres_from_hum_ratio;
 ///
-/// let vap_pres = ip::vap_pres_from_hum_ratio(1e-05, 8.7)?;
-/// assert!((vap_pres - (0.00013988150268106212_f64)).abs() <= 1e-9 * (0.00013988150268106212_f64).abs());
-/// # Ok::<(), ricemath_psychro::Error>(())
+/// fn main() -> Result<(), ricemath_psychro::Error> {
+///     let vap_pres = vap_pres_from_hum_ratio(1e-5, 8.7)?;
+///     let expected = 8.7 * 1e-5 / (0.621945 + 1e-5);
+///     assert!((vap_pres - expected).abs() <= 1e-10);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// * [`hum_ratio_from_vap_pres`]: reverse conversion.
+/// * [`vap_pres_from_rel_hum`]: relative humidity input.
+/// * [`crate::ip32::vap_pres_from_hum_ratio`]: f32 inputs and output.
 ///
 /// # Sources
 ///
@@ -2022,22 +2220,42 @@ pub fn vap_pres_from_hum_ratio(hum_ratio: f64, pressure: f64) -> Result<f64, Err
 ///
 /// Partial pressure of water vapour in moist air, in psi.
 ///
+/// # Usage
+///
+/// Find vapour partial pressure in psi from dry bulb in -148..=392 degF
+/// and relative humidity in 0..=1. Use [`vap_pres_from_t_dew_point`] if the
+/// dew point is known instead. Supply a fraction, not a percentage.
+/// Zero relative humidity gives zero vapour pressure; it cannot be passed
+/// to [`t_dew_point_from_vap_pres`], whose lower pressure bound is positive.
+/// Use f64 here for precision; [`crate::ip32::vap_pres_from_rel_hum`] accepts f32
+/// with the specification's 2-ULP rounding allowance.
+///
 /// # Errors
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
-/// * `out_of_range` if an input is outside the range given above;
+/// * `non_finite` if either input is NaN or infinite;
+/// * `out_of_range` if dry bulb is outside -148..=392 degF or relative humidity
+///   is outside 0..=1.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_psychro::ip;
+/// use ricemath_psychro::ip::vap_pres_from_rel_hum;
 ///
-/// let vap_pres = ip::vap_pres_from_rel_hum(-76.0, 0.05)?;
-/// assert!((vap_pres - (7.844163704227308e-06_f64)).abs() <= 1e-9 * (7.844163704227308e-06_f64).abs());
-/// # Ok::<(), ricemath_psychro::Error>(())
+/// fn main() -> Result<(), ricemath_psychro::Error> {
+///     let vap_pres = vap_pres_from_rel_hum(32.0, 0.5)?;
+///     let saturation = ricemath_psychro::ip::sat_vap_pres(32.0)?;
+///     assert!((vap_pres - 0.5 * saturation).abs() <= 1e-10);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// * [`rel_hum_from_vap_pres`]: reverse relation.
+/// * [`vap_pres_from_t_dew_point`]: dew-point input.
+/// * [`crate::ip32::vap_pres_from_rel_hum`]: f32 inputs and output.
 ///
 /// # Sources
 ///
@@ -2063,22 +2281,40 @@ pub fn vap_pres_from_rel_hum(t_dry_bulb: f64, rel_hum: f64) -> Result<f64, Error
 ///
 /// Partial pressure of water vapour in moist air, in psi.
 ///
+/// # Usage
+///
+/// Find vapour partial pressure in psi from dew point in -148..=392 degF.
+/// Use [`vap_pres_from_rel_hum`] when dry bulb and relative humidity are known.
+/// Do not substitute dry bulb for dew point: that gives saturation pressure
+/// at the dry bulb. Below the triple point (32.018 degF), the ice equation is used.
+/// Use f64 here for precision; [`crate::ip32::vap_pres_from_t_dew_point`] accepts f32
+/// with the specification's 2-ULP rounding allowance.
+///
 /// # Errors
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
-/// * `out_of_range` if an input is outside the range given above;
+/// * `non_finite` if dew point is NaN or infinite;
+/// * `out_of_range` if dew point is outside -148..=392 degF.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_psychro::ip;
+/// use ricemath_psychro::ip::vap_pres_from_t_dew_point;
 ///
-/// let vap_pres = ip::vap_pres_from_t_dew_point(-94.0)?;
-/// assert!((vap_pres - (3.7970118171534695e-05_f64)).abs() <= 1e-9 * (3.7970118171534695e-05_f64).abs());
-/// # Ok::<(), ricemath_psychro::Error>(())
+/// fn main() -> Result<(), ricemath_psychro::Error> {
+///     let vap_pres = vap_pres_from_t_dew_point(32.0)?;
+///     let saturation = ricemath_psychro::ip::sat_vap_pres(32.0)?;
+///     assert!((vap_pres - saturation).abs() <= 1e-10);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// * [`t_dew_point_from_vap_pres`]: inverse with a dry-bulb cap.
+/// * [`sat_vap_pres`]: saturation pressure at dry bulb.
+/// * [`crate::ip32::vap_pres_from_t_dew_point`]: f32 inputs and output.
 ///
 /// # Sources
 ///
@@ -2111,22 +2347,44 @@ pub fn vap_pres_from_t_dew_point(t_dew_point: f64) -> Result<f64, Error> {
 ///
 /// Vapour pressure deficit, in psi.
 ///
+/// # Usage
+///
+/// Find saturation minus actual vapour pressure in psi from dry bulb in
+/// -148..=392 degF, nonnegative humidity ratio in lb/lb, and positive pressure
+/// in psi. Use [`vap_pres_from_hum_ratio`] for actual vapour pressure alone.
+/// No upper pressure limit is stated. Humidity ratio is floored at 1e-7 lb/lb.
+/// Supersaturated inputs can give a negative deficit; do not interpret this
+/// as relative humidity or pass a percentage as the humidity ratio.
+/// Use f64 here for precision; [`crate::ip32::vapor_pressure_deficit`] accepts f32
+/// with the specification's 2-ULP rounding allowance.
+///
 /// # Errors
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
-/// * `out_of_range` if an input is outside the range given above;
+/// * `non_finite` if any input is NaN or infinite;
+/// * `out_of_range` if dry bulb is outside -148..=392 degF, humidity ratio is
+///   negative, pressure is nonpositive, or an intermediate calculation or result
+///   is non-finite (reported against `pressure`).
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_psychro::ip;
+/// use ricemath_psychro::ip::vapor_pressure_deficit;
 ///
-/// let vapor_pressure_deficit = ip::vapor_pressure_deficit(-76.0, 1e-05, 8.7)?;
-/// assert!((vapor_pressure_deficit - (1.7001771403484e-05_f64)).abs() <= 1e-9 * (1.7001771403484e-05_f64).abs());
-/// # Ok::<(), ricemath_psychro::Error>(())
+/// fn main() -> Result<(), ricemath_psychro::Error> {
+///     let ratio = ricemath_psychro::ip::sat_hum_ratio(32.0, 8.7)?;
+///     let deficit = vapor_pressure_deficit(32.0, ratio, 8.7)?;
+///     assert!(deficit.abs() <= 1e-10);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// * [`vap_pres_from_hum_ratio`]: actual vapour pressure.
+/// * [`degree_of_saturation`]: ratio of actual to saturated humidity ratio.
+/// * [`crate::ip32::vapor_pressure_deficit`]: f32 inputs and output.
 ///
 /// # Sources
 ///
