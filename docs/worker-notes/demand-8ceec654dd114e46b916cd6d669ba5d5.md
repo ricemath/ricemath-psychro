@@ -14,3 +14,4 @@ All C runtime checks passed: 10,404 f64 plus 86 f32 rows, 1.2 million thread cal
 Cache-adjusted gate rerun has again passed the full Rust and no_std suites, doctests, C lint and documentation build. Awaiting the remaining replay checks and Go steps using workspace-local caches.
 Go builds, vet and formatting passed with local GOCACHE. Staticcheck then failed on its separate read-only cache. Setting XDG_CACHE_HOME inside target/gate as well; this is an environment-only validation adjustment, not a source or gate change.
 The environment-adjusted gate is progressing through its cached Rust/no_std checks successfully. No source changed since the passing C lint and runtime validation; waiting for final Go lint/tests with all caches redirected.
+Go staticcheck and golangci-lint now pass (0 issues) with workspace-local caches. The gate is running the final Go race tests and benchmark pass; all Rust, wasm, C, docs and release consistency checks passed again.
