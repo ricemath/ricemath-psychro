@@ -11,6 +11,7 @@
 //! then the f64 API at the rounded inputs (the same error, or values within the same f32
 //! tolerance), and the row counts as `rebased`.
 
+#![expect(clippy::cast_possible_truncation, clippy::float_cmp, reason = "lint standard v1 baseline: refactory clears it")]
 use std::collections::BTreeMap;
 
 use ricemath_psychro::{Error, MoistAir32, ip32, si32};

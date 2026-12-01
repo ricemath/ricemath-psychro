@@ -4,6 +4,7 @@
 //! Tolerances are never written here: they come from `spec/psychro/<function>.yaml` (fixture rule 5
 //! of AGENTS.md). The only numbers in this file are the unit conversion factors of route U and
 //! the floors (scales) that the fixture generator uses to form a relative difference.
+#![expect(clippy::allow_attributes_without_reason, reason = "lint standard v1 baseline: refactory clears it")]
 #![allow(dead_code)]
 // `!(e <= tol)` is deliberate: a NaN error must fail, which `e > tol` would not do.
 #![allow(
