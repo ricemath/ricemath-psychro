@@ -24,7 +24,7 @@ def rust_params(variant):
     """Parameter names of every public function of src/<variant>.rs, in signature order."""
     text = (ROOT / "src" / f"{variant}.rs").read_text(encoding="utf-8")
     out = {}
-    for m in re.finditer(r"^pub fn (\w+)\(([^)]*)\)", text, re.M | re.S):
+    for m in re.finditer(r"^pub fn (\w+)\(([^)]*)\)", text, re.MULTILINE | re.DOTALL):
         names = re.findall(r"(\w+)\s*:\s*f64", m.group(2))
         out[m.group(1)] = names
     return out

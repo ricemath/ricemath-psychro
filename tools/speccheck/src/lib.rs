@@ -4,6 +4,14 @@
 //! file 24). The checker reads only YAML and JSON lines files; it never runs the code under test
 //! and it needs no Python.
 
+#![expect(
+    clippy::assigning_clones,
+    clippy::cognitive_complexity,
+    clippy::indexing_slicing,
+    clippy::missing_errors_doc,
+    clippy::too_many_lines,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::fs;
@@ -211,6 +219,7 @@ pub struct VariantFacts {
 }
 
 /// Check one spec document. `stem` is the file name without `.yaml`.
+#[must_use]
 pub fn check_spec(file: &str, stem: &str, doc: &Yaml) -> (Vec<Problem>, SpecFacts) {
     let mut cx = Ctx {
         file,

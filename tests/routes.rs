@@ -5,6 +5,17 @@
 //! define no property route, so the tolerances of the property tests below are the ones of the
 //! physical statement itself (an ordering has no tolerance).
 
+#![expect(
+    clippy::cast_precision_loss,
+    clippy::cognitive_complexity,
+    clippy::too_many_lines,
+    trivial_casts,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
+#[expect(
+    dead_code,
+    reason = "lint standard v1 baseline: shared helpers are only partially used by each target"
+)]
 mod common;
 
 use common::{Args, Spec, args_of, call, load_spec, measure, read_rows, spec_dir};
@@ -340,7 +351,7 @@ fn route_c_composites_equal_the_combination_of_their_parts() {
                 .expect("fixture row without error");
             let parts = composed(variant, &name, &args)
                 .unwrap_or_else(|| panic!("{}: no composition for {name}", row["id"]));
-            assert!(!parts.is_empty());
+            assert_ne!(parts, [] as [(String, f64); 0]);
             for (output, want) in parts {
                 let have = got[&output];
                 let e = measure(&spec, variant, &output, have, want);
@@ -578,7 +589,7 @@ fn route_p_outputs_are_bounded_and_physical() {
     }
 }
 
-#[allow(dead_code)]
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 fn unused(_: &Spec) {
     let _ = spec_dir();
 }

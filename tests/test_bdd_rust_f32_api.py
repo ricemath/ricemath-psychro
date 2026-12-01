@@ -3,11 +3,11 @@
 Run after `cargo test --offline -j 4 --test f32_api --no-run`.
 Requires pytest and pytest-bdd in the test environment; no Python binding is imported.
 """
-from pathlib import Path
 import subprocess
+from pathlib import Path
 
 import pytest
-from pytest_bdd import given, when, then, scenarios
+from pytest_bdd import given, scenarios, then, when
 
 ROOT = Path(__file__).resolve().parents[1]
 scenarios("features/rust_f32_api.feature")

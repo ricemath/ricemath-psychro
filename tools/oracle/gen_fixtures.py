@@ -27,11 +27,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import mpmath  # noqa: E402
-from mpmath import mpf  # noqa: E402
-
-import functions as fx  # noqa: E402
-import psychro_model as pm  # noqa: E402
+import functions as fx
+import mpmath
+import psychro_model as pm
+from mpmath import mpf
 
 GENERATOR = "tools/oracle/gen_fixtures.py"
 GENERATOR_VERSION = "1.0"
@@ -270,7 +269,7 @@ def build(f, unit):
         t = mpf(TRIPLE[unit])
         a, w = float(m.pws_branch(t, "ice")), float(m.pws_branch(t, "water"))
         for v in (NEXT(a, 0.0), a, (a + w) / 2, w, NEXT(w, INF)):
-            b = c.valid_base(**{"vap_pres": v})
+            b = c.valid_base(vap_pres=v)
             if b:
                 c.add("O", ["S04"], b)
     # S05: inconsistent inputs
@@ -451,9 +450,7 @@ def limit_rows(f, unit):
     for b in grid_product(f, unit):
         t = b.get("t_dry_bulb")
         row = None
-        if name == "vap_pres_from_rel_hum":
-            row = {**b, "rel_hum": 1.0}
-        elif name == "t_wet_bulb_from_rel_hum":
+        if name == "vap_pres_from_rel_hum" or name == "t_wet_bulb_from_rel_hum":
             row = {**b, "rel_hum": 1.0}
         elif name == "t_dew_point_from_vap_pres" and t is not None and -100 < t < 200:
             row = {**b, "vap_pres": float(m.pws(t))}
@@ -530,8 +527,7 @@ def write_jsonl(path, hdr, rows):
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8") as fh:
         fh.write(json.dumps(hdr, sort_keys=True) + "\n")
-        for r in rows:
-            fh.write(json.dumps(r, sort_keys=True) + "\n")
+        fh.writelines(json.dumps(r, sort_keys=True) + "\n" for r in rows)
 
 
 # ---- PsychroLib (route X) -----------------------------------------------------------------------
@@ -746,7 +742,7 @@ def main():
                     if name == "moist_air_enthalpy":
                         pass  # enthalpy does not depend on pressure in either model; CoolProp was called at 101325 Pa
                     den = abs(o) + mpf(fx.QTY[f["outputs"][0]][4])
-                    dev = float(abs(mpf(val) - o) / (den if den else 1))
+                    dev = float(abs(mpf(val) - o) / (den or 1))
                     kind = "abs_K" if name == "t_wet_bulb_from_hum_ratio" else "rel"
                     if kind == "abs_K":
                         dev = float(abs(mpf(val) - o))

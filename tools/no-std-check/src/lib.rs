@@ -2,6 +2,10 @@
 //!
 //! `cargo build --offline -p no-std-check --target thumbv7em-none-eabihf`
 
+#![expect(
+    clippy::missing_errors_doc,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 #![no_std]
 
 use core::fmt::{self, Write};

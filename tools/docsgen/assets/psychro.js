@@ -3,18 +3,29 @@
  * Node:    require("./psychro.js").fromBytes(fs.readFileSync("ricemath_psychro_wasm.wasm"))
  * Both return a promise of { functions, has(name, variant), call(name, variant, inputs) }.
  * variant is "si" or "ip". call returns { ok: true, outputs } or { ok: false, code, kind, input }. */
+/**
+ * @typedef {{index: number, name: string, inputs: string[], outputs: string[], variants: string[]}} DocsFunction
+ * @typedef {{ok: true, outputs: Record<string, number>} | {ok: false, code: number, kind: string, input: string}} DocsResult
+ * @typedef {{functions: Record<string, DocsFunction>, has: (name: string, variant: string) => boolean, call: (name: string, variant: string, inputs: Record<string, number>) => DocsResult}} DocsPsychro
+ * @typedef {{fromBytes: (bytes: BufferSource) => Promise<DocsPsychro>, fromBase64: (b64: string) => Promise<DocsPsychro>}} DocsAPI
+ * @typedef {Window & {RicemathPsychro?: DocsAPI, RICEMATH_PSYCHRO_WASM_B64?: string}} DocsWindow
+ */
 (function (root) {
   "use strict";
   var dec = new TextDecoder("utf-8");
 
+  /** @param {WebAssembly.Instance} instance @returns {DocsPsychro} */
   function wrap(instance) {
-    var ex = instance.exports;
+    var ex = /** @type {WebAssembly.Exports & Record<string, (...args: number[]) => number> & {memory: WebAssembly.Memory}} */ (instance.exports);
+    /** @param {number} ptr @param {number} len */
     function str(ptr, len) {
       return dec.decode(new Uint8Array(ex.memory.buffer, ptr, len));
     }
+    /** @type {Record<string, DocsFunction>} */
     var functions = {};
     var n = ex.psy_function_count();
     for (var i = 0; i < n; i++) {
+      /** @type {DocsFunction} */
       var f = {
         index: i,
         name: str(ex.psy_function_name(i), ex.psy_function_name_len(i)),
@@ -55,6 +66,7 @@
           };
         }
         var out = new Float64Array(ex.memory.buffer, ex.psy_out_ptr(), 8);
+        /** @type {Record<string, number>} */
         var outputs = {};
         f.outputs.forEach(function (o, k) {
           outputs[o] = out[k];
@@ -64,12 +76,14 @@
     };
   }
 
+  /** @param {BufferSource} bytes */
   function fromBytes(bytes) {
     return WebAssembly.instantiate(bytes, {}).then(function (r) {
       return wrap(r.instance);
     });
   }
 
+  /** @param {string} b64 */
   function fromBase64(b64) {
     var bin = atob(b64);
     var bytes = new Uint8Array(bin.length);
@@ -80,4 +94,4 @@
   var api = { fromBytes: fromBytes, fromBase64: fromBase64 };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.RicemathPsychro = api;
-})(typeof window !== "undefined" ? window : this);
+})(/** @type {{RicemathPsychro?: DocsAPI}} */ (typeof window !== "undefined" ? window : this));

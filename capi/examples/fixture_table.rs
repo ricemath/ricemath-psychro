@@ -6,9 +6,22 @@
 //! f32: the rows of the f32 check of the wasm build (`wasm/examples/f32_contract.rs`), expected
 //! bit for bit. Numbers have 17 (f64) or 9 (f32) digits: `strtod` reads back the same bits.
 
+#![expect(
+    clippy::expect_used,
+    clippy::format_push_string,
+    clippy::indexing_slicing,
+    clippy::panic,
+    clippy::print_stdout,
+    clippy::unwrap_used,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 #[path = "../../tests/common/mod.rs"]
+#[expect(
+    dead_code,
+    reason = "lint standard v1 baseline: shared helpers are only partially used by each target"
+)]
 mod common;
-#[allow(dead_code)]
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 #[path = "../../wasm/src/table.rs"]
 mod table;
 

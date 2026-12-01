@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Write STATUS.md (one line per function) from spec/psychro and tests/fixtures. Standard library only.
 
-    python3 -I tools/status.py            write STATUS.md
-    python3 -I tools/status.py --check    exit 1 if STATUS.md is not what the files give now
+python3 -I tools/status.py            write STATUS.md
+python3 -I tools/status.py --check    exit 1 if STATUS.md is not what the files give now
 """
 import re
 import sys

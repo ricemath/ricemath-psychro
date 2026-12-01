@@ -1,6 +1,16 @@
 //! Measure maximum binary64 ULP distance from rounded oracle values per function.
 //! Run before and after a math backend change with `cargo run --offline --example ulp_accuracy`.
+#![expect(
+    clippy::expect_used,
+    clippy::indexing_slicing,
+    clippy::print_stdout,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 #[path = "../tests/common/mod.rs"]
+#[expect(
+    dead_code,
+    reason = "lint standard v1 baseline: shared helpers are only partially used by each target"
+)]
 mod common;
 
 use std::collections::BTreeMap;

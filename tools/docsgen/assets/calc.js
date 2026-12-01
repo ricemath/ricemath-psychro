@@ -2,9 +2,12 @@
  * the wasm module comes from assets/psychro-wasm.js (a base64 text), so a local folder works. */
 (function () {
   "use strict";
-  var calc = document.getElementById("calc");
-  if (!calc || !window.RicemathPsychro || !window.RICEMATH_PSYCHRO_WASM_B64) return;
-  var name = calc.getAttribute("data-function");
+  const element = document.getElementById("calc");
+  const browser = /** @type {import("./psychro.js").DocsWindow} */ (window);
+  if (!element || !browser.RicemathPsychro || !browser.RICEMATH_PSYCHRO_WASM_B64) return;
+  const calc = element;
+  var name = /** @type {string} */ (calc.getAttribute("data-function"));
+  /** @type {Record<string, string>} */
   var messages = {
     out_of_range: "is outside the range the function accepts",
     inconsistent_inputs: "is not consistent with the other inputs",
@@ -12,40 +15,46 @@
     non_finite: "is not a finite number"
   };
 
+  /** @param {string} variant */
   function show(variant) {
-    var sets = calc.querySelectorAll("fieldset[data-variant]");
-    var tables = calc.querySelectorAll("[data-results]");
-    Array.prototype.forEach.call(sets, function (s) { s.hidden = s.getAttribute("data-variant") !== variant; });
-    Array.prototype.forEach.call(tables, function (t) { t.hidden = t.getAttribute("data-results") !== variant; });
+    var sets = /** @type {NodeListOf<HTMLFieldSetElement>} */ (calc.querySelectorAll("fieldset[data-variant]"));
+    var tables = /** @type {NodeListOf<HTMLElement>} */ (calc.querySelectorAll("[data-results]"));
+    sets.forEach(function (s) { s.hidden = s.getAttribute("data-variant") !== variant; });
+    tables.forEach(function (t) { t.hidden = t.getAttribute("data-results") !== variant; });
   }
 
   function currentVariant() {
-    var picked = calc.querySelector("input[name=system]:checked");
-    return picked ? picked.value : calc.querySelector("fieldset[data-variant]").getAttribute("data-variant");
+    var picked = /** @type {HTMLInputElement | null} */ (calc.querySelector("input[name=system]:checked"));
+    var first = /** @type {HTMLFieldSetElement} */ (calc.querySelector("fieldset[data-variant]"));
+    return picked ? picked.value : /** @type {string} */ (first.getAttribute("data-variant"));
   }
 
+  /** @param {number} v */
   function format(v) {
     if (!isFinite(v)) return String(v);
     return String(Number(v.toPrecision(12)));
   }
 
-  window.RicemathPsychro.fromBase64(window.RICEMATH_PSYCHRO_WASM_B64).then(function (psy) {
-    var form = calc.querySelector("form");
-    var status = document.getElementById("calc-status");
+  browser.RicemathPsychro.fromBase64(browser.RICEMATH_PSYCHRO_WASM_B64).then(function (psy) {
+    const form = /** @type {HTMLFormElement} */ (calc.querySelector("form"));
+    const status = /** @type {HTMLElement} */ (document.getElementById("calc-status"));
 
     function run() {
       var variant = currentVariant();
-      var set = calc.querySelector('fieldset[data-variant="' + variant + '"]');
+      var set = /** @type {HTMLFieldSetElement} */ (calc.querySelector('fieldset[data-variant="' + variant + '"]'));
+      /** @type {Record<string, number>} */
       var inputs = {};
+      /** @type {string | null} */
       var bad = null;
-      Array.prototype.forEach.call(set.querySelectorAll("input[data-name]"), function (el) {
+      var fields = /** @type {NodeListOf<HTMLInputElement>} */ (set.querySelectorAll("input[data-name]"));
+      fields.forEach(function (el) {
         var text = el.value.trim();
         var v = text === "" ? NaN : Number(text);
         if (text === "" && !bad) bad = el.getAttribute("data-name") + " is empty";
-        inputs[el.getAttribute("data-name")] = v;
+        inputs[/** @type {string} */ (el.getAttribute("data-name"))] = v;
       });
       var cells = calc.querySelectorAll('[data-results="' + variant + '"] [data-output]');
-      Array.prototype.forEach.call(cells, function (c) { c.textContent = ""; });
+      cells.forEach(function (c) { c.textContent = ""; });
       status.className = "";
       if (bad) { status.className = "error"; status.textContent = "Input " + bad + "."; return; }
       var r = psy.call(name, variant, inputs);
@@ -55,14 +64,15 @@
         return;
       }
       status.textContent = "Result computed.";
-      Array.prototype.forEach.call(cells, function (c) {
-        c.textContent = format(r.outputs[c.getAttribute("data-output")]);
+      var outputs = r.outputs;
+      cells.forEach(function (c) {
+        c.textContent = format(outputs[/** @type {string} */ (c.getAttribute("data-output"))]);
       });
     }
 
     form.addEventListener("submit", function (e) { e.preventDefault(); run(); });
     form.addEventListener("change", function (e) {
-      if (e.target && e.target.name === "system") show(e.target.value);
+      if (e.target instanceof HTMLInputElement && e.target.name === "system") show(e.target.value);
       run();
     });
     calc.hidden = false;

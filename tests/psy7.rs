@@ -1,26 +1,35 @@
 //! Tests of row PSY-7: the open findings of the hardening review (`docs/psy-6-review.md`).
 //! The decisions are in `docs/psy-7-decisions.md`. Each test says which finding it is for.
 //!
-//! The reference values in the H9 test are the results of PsychroLib 2.5.0 (commit in
+//! The reference values in the H9 test are the results of `PsychroLib` 2.5.0 (commit in
 //! `PROVENANCE.md`) for the same inputs, from a run of its Python source without pytest. They are
 //! only the check of a few states by hand; the fixture rows for the same region (made by the
 //! generator in `tools/oracle`) are checked by `fixtures_replay.rs`.
 
+#![expect(
+    clippy::too_many_lines,
+    clippy::unreadable_literal,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
+#[expect(
+    dead_code,
+    reason = "lint standard v1 baseline: shared helpers are only partially used by each target"
+)]
 mod common;
 
 use ricemath_psychro::{Error, ErrorKind, ip, si};
 
-fn err<T: std::fmt::Debug>(r: Result<T, Error>) -> Error {
+fn err<T: core::fmt::Debug>(r: Result<T, Error>) -> Error {
     r.expect_err("the call should fail")
 }
 
 // ---- H9: wet bulb for hot and humid states -----------------------------------------------------
 
 /// The bisection probes wet bulbs whose saturation pressure is not below the total pressure. The
-/// humidity ratio of saturated air there is not defined (PsychroLib divides by a negative number
+/// humidity ratio of saturated air there is not defined (`PsychroLib` divides by a negative number
 /// and floors the result), and the old code stopped with `inconsistent_inputs` for `pressure`.
-/// PsychroLib goes on, and the answer is the one it gives. (The tolerance is the route X
-/// tolerance of the spec, 0.002 K, which allows for the 0.001 K stop of PsychroLib.)
+/// `PsychroLib` goes on, and the answer is the one it gives. (The tolerance is the route X
+/// tolerance of the spec, 0.002 K, which allows for the 0.001 K stop of `PsychroLib`.)
 #[test]
 fn h9_wet_bulb_from_hum_ratio_works_for_hot_humid_states() {
     // (dry bulb, humidity ratio, pressure, PsychroLib result)
@@ -73,7 +82,7 @@ fn h9_the_functions_that_use_the_wet_bulb_solver_follow() {
 
 /// The guard stays where a pressure is an input of the function itself: the humidity ratio of a
 /// state whose vapour pressure is not below the total pressure is an error (an addition of
-/// ricemath; PsychroLib returns the floor or divides by zero).
+/// ricemath; `PsychroLib` returns the floor or divides by zero).
 #[test]
 fn h9_the_public_humidity_ratio_functions_keep_the_pressure_guard() {
     let e = err(si::hum_ratio_from_t_wet_bulb(150.0, 120.0, 101_325.0));
@@ -190,7 +199,7 @@ fn h1_each_composite_and_bundle_names_one_of_its_own_inputs() {
 
 // ---- H7: standard pressure where the base is exactly zero --------------------------------------
 
-/// PsychroLib: `101325 * (1 - 2.25577e-5 * altitude) ** 5.2559` is 0.0 where the base is 0.
+/// `PsychroLib`: `101325 * (1 - 2.25577e-5 * altitude) ** 5.2559` is 0.0 where the base is 0.
 /// The spec states no range for the altitude, so nothing excludes that altitude.
 #[test]
 fn h7_standard_atm_pressure_is_zero_where_the_base_is_zero() {
@@ -226,7 +235,7 @@ fn input_note(function: &str, variant: &str, input: &str) -> String {
 }
 
 /// H2: relative humidity 0 is inside the stated range 0 to 1, but the dew point of a vapour
-/// pressure below the saturation pressure at the lowest temperature is not defined. PsychroLib
+/// pressure below the saturation pressure at the lowest temperature is not defined. `PsychroLib`
 /// raises its range error for the vapour pressure; ricemath gives `out_of_range` for the input
 /// that the caller gave. The spec says so in the note of the input.
 #[test]
