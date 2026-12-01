@@ -55,10 +55,12 @@ def build():
                          "///", "/// # Safety",
                          "/// Each non-null output must be aligned and writable for one value.",
                          "#[unsafe(no_mangle)]"]
-                if len(args) > 8:
-                    rust += ['#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]']
                 rust += [
                          f'pub unsafe extern "C" fn {symbol}({", ".join(args)}) -> i32 {{']
+                # Clippy exempts C ABI functions; check the same signature on a Rust helper.
+                if len(args) > 8:
+                    rust += ['#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]',
+                             f'unsafe fn call({", ".join(args)}) -> i32 {{']
                 nulls = " || ".join(f'out_{o["name"]}.is_null()' for o in outputs)
                 rust += [f"    if {nulls} {{", "        return 5;", "    }",
                          f'    match ricemath_psychro::{module}::{name}({", ".join(params)}) {{',
@@ -69,7 +71,12 @@ def build():
                              f'            unsafe {{ out_{o["name"]}.write({value}); }}']
                 names = ", ".join(json.dumps(p) for p in params)
                 rust += ["            0", "        }", f"        Err(error) => error_code(error, &[{names}]),",
-                         "    }", "}", ""]
+                         "    }"]
+                if len(args) > 8:
+                    forward = list(params) + [f'out_{o["name"]}' for o in outputs]
+                    rust += ["}", "// SAFETY: the helper has the same pointer contract as this entry point.",
+                             f'unsafe {{ call({", ".join(forward)}) }}']
+                rust += ["}", ""]
                 comment = [spec["summary"].strip(), f"Units: {variant.upper()}; precision: {typ}."]
                 ins = {i["name"]: i for i in data["inputs"]}
                 for p in params:
