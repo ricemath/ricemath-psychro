@@ -2,3 +2,4 @@ Continue the existing SI function documentation without changing its scope or pl
 Reproduce the retained gate findings and inspect only the affected project code.
 Preserve public signatures, behavior, specs, fixtures, and generated STATUS.md.
 Run focused validation and the declared gate; record any remaining blocker.
+Existing docs cover all 15 functions; earlier C readability fixes are present. Initialized both replay input buffers to address the retained analyzer finding; gate is running.
