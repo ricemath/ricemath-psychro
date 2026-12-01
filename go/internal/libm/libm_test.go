@@ -51,6 +51,7 @@ var expBits = [][2]uint64{
 	{0x4019aa28ea895be4, 0x40831d419600fbea}, // ln_pws at 0.01 degC
 	{0x402c8399e6039b80, 0x4137ba81bee203d6}, // ln_pws at 200 degC
 }
+
 var logBits = [][2]uint64{
 	{0x0000000000000001, 0xc0874385446d71c3},
 	{0x0000000000000002, 0xc0873df9b3adb335},
@@ -109,8 +110,12 @@ func TestLogBits(t *testing.T) {
 
 func TestExpLogSpecial(t *testing.T) {
 	for _, row := range [][2]float64{
-		{math.Inf(1), math.Inf(1)}, {math.Inf(-1), 0}, {710, math.Inf(1)}, {-746, 0},
-		{0, 1}, {math.Copysign(0, -1), 1},
+		{math.Inf(1), math.Inf(1)},
+		{math.Inf(-1), 0},
+		{710, math.Inf(1)},
+		{-746, 0},
+		{0, 1},
+		{math.Copysign(0, -1), 1},
 	} {
 		if got := Exp(row[0]); math.Float64bits(got) != math.Float64bits(row[1]) {
 			t.Errorf("Exp(%g) = %g, want %g", row[0], got, row[1])
