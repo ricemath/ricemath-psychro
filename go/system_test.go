@@ -84,19 +84,13 @@ func TestOracleSystemAndVapour(t *testing.T) {
 		"t_rankine_from_t_fahrenheit": {[]string{"t_fahrenheit"}, func(_ *System, a []float64) (float64, error) { return TRankineFromTFahrenheit(a[0]) }},
 	}
 	data, err := os.ReadFile("../wasm/replay-config.json")
-	if err != nil {
-		t.Fatal(err)
-	}
+	requireSystemSuccess(t, err)
 	var config oracleConfig
-	if err := json.Unmarshal(data, &config); err != nil {
-		t.Fatal(err)
-	}
+	requireSystemSuccess(t, json.Unmarshal(data, &config))
 	for name, fn := range functions {
 		t.Run(name, func(t *testing.T) {
 			_, rows, err := fixture.ReadJSONL("../tests/fixtures/oracle/" + name + ".jsonl")
-			if err != nil {
-				t.Fatal(err)
-			}
+			requireSystemSuccess(t, err)
 			for _, row := range rows {
 				if row["route"] != "O" && row["error"] == nil {
 					continue
@@ -121,9 +115,7 @@ func checkOracleRow(t *testing.T, name string, fn oracleFunction, row map[string
 	args := make([]float64, len(fn.args))
 	for i, key := range fn.args {
 		args[i], err = fixture.Num(row["inputs"].(map[string]any)[key])
-		if err != nil {
-			t.Fatal(err)
-		}
+		requireSystemSuccess(t, err)
 	}
 	s := SI
 	if row["variant"] == "ip" {
@@ -137,16 +129,8 @@ func checkOracleRow(t *testing.T, name string, fn oracleFunction, row map[string
 		}
 		return
 	}
-	if err != nil {
-		t.Fatal(err)
-	}
-	if row["route"] != "O" {
-		t.Fatalf("unexpected route %v", row["route"])
-	}
-	spec, ok := config.Functions[name]
-	if !ok {
-		t.Fatal("missing replay specification")
-	}
+	requireSystemSuccess(t, err)
+	spec := config.Functions[name]
 	tol, ok := spec.Tol["O"]
 	if !ok {
 		t.Fatal("missing oracle tolerance")
@@ -156,9 +140,7 @@ func checkOracleRow(t *testing.T, name string, fn oracleFunction, row map[string
 	}
 	for output, value := range row["expected"].(map[string]any) {
 		want, err := fixture.Num(value)
-		if err != nil {
-			t.Fatal(err)
-		}
+		requireSystemSuccess(t, err)
 		delta := oracleMeasure(spec.Solver, s == IP, output, got, want)
 		if !(delta <= tol) {
 			t.Fatalf("got %.17g, want %.17g: measure %g > %g", got, want, delta, tol)
@@ -168,22 +150,13 @@ func checkOracleRow(t *testing.T, name string, fn oracleFunction, row map[string
 
 func TestSystemChecks(t *testing.T) {
 	assertSystemError(t, checkPressure(0), ErrOutOfRange, "pressure")
-	if checkPressure(1) != nil {
-		t.Fatal("positive pressure rejected")
-	}
-	if floorHumRatio(0) != minHumRatio || floorHumRatio(1) != 1 {
-		t.Fatal("humidity floor")
-	}
 	original := &Error{Kind: OutOfRange, Input: "hum_ratio"}
 	_, err := nameInput(0, original, "hum_ratio", "rel_hum")
 	assertSystemError(t, err, ErrOutOfRange, "rel_hum")
-	value, err := nameInput(42, nil, "hum_ratio", "rel_hum")
-	if value != 42 || err != nil {
-		t.Fatal("successful result changed")
-	}
-	_, err = nameInput(0, original, "pressure", "rel_hum")
-	if !errors.Is(err, original) {
-		t.Fatal("unrelated error changed")
+	value, success := nameInput(42, nil, "hum_ratio", "rel_hum")
+	_, unrelated := nameInput(0, original, "pressure", "rel_hum")
+	if checkPressure(1) != nil || floorHumRatio(0) != minHumRatio || floorHumRatio(1) != 1 || value != 42 || success != nil || !errors.Is(unrelated, original) {
+		t.Fatal("pressure, humidity floor, or error renaming check failed")
 	}
 }
 
@@ -204,4 +177,11 @@ func oracleMeasure(solver, ip bool, output string, got, want float64) float64 {
 		return delta / den
 	}
 	return delta
+}
+
+func requireSystemSuccess(t *testing.T, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
+	}
 }
