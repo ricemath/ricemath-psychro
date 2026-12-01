@@ -193,7 +193,7 @@ macro_rules! api {
         /// ```
         /// use ricemath_psychro::batch::{self, Units};
         /// let mut out = [Ok(0.0)];
-        #[doc = concat!("batch::", stringify!($name), "(Units::Si, &[20.0], &[0.01], ", $(api!(@example $p),)? "&mut out)?;")]
+        #[doc = concat!("batch::", stringify!($name), "(Units::Si, &[0.0], &[0.01], ", $(api!(@example $p),)? "&mut out)?;")]
         /// assert!(out[0].is_ok());
         /// # Ok::<(), batch::BatchError>(())
         /// ```
