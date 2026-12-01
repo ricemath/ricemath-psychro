@@ -93,21 +93,13 @@ func (s *System) TDewPointFromRelHum(tDryBulb, relHum float64) (float64, error) 
 }
 
 // TCelsiusFromTKelvin ports si::t_celsius_from_t_kelvin: kelvin to degC. Errors: NonFinite input or OutOfRange result.
-func TCelsiusFromTKelvin(tKelvin float64) (float64, error) {
-	return shift("t_kelvin", tKelvin, -273.15)
-}
+func TCelsiusFromTKelvin(t float64) (float64, error) { return shift("t_kelvin", t, -273.15) }
 
 // TKelvinFromTCelsius ports si::t_kelvin_from_t_celsius: degC to kelvin. Errors: NonFinite input or OutOfRange result.
-func TKelvinFromTCelsius(tCelsius float64) (float64, error) {
-	return shift("t_celsius", tCelsius, 273.15)
-}
+func TKelvinFromTCelsius(t float64) (float64, error) { return shift("t_celsius", t, 273.15) }
 
 // TFahrenheitFromTRankine ports ip::t_fahrenheit_from_t_rankine: degR to degF. Errors: NonFinite input or OutOfRange result.
-func TFahrenheitFromTRankine(tRankine float64) (float64, error) {
-	return shift("t_rankine", tRankine, -459.67)
-}
+func TFahrenheitFromTRankine(t float64) (float64, error) { return shift("t_rankine", t, -459.67) }
 
 // TRankineFromTFahrenheit ports ip::t_rankine_from_t_fahrenheit: degF to degR. Errors: NonFinite input or OutOfRange result.
-func TRankineFromTFahrenheit(tFahrenheit float64) (float64, error) {
-	return shift("t_fahrenheit", tFahrenheit, 459.67)
-}
+func TRankineFromTFahrenheit(t float64) (float64, error) { return shift("t_fahrenheit", t, 459.67) }
