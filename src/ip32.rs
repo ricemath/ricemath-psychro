@@ -984,10 +984,14 @@ pub fn vap_pres_from_t_dew_point(t_dew_point: f32) -> Result<f32, Error> {
 /// ```
 /// use ricemath_psychro::ip32::vapor_pressure_deficit;
 ///
-/// let value = vapor_pressure_deficit(-76.0, 1e-05, 8.7)?;
-/// let expected = 1.7001771403484e-05_f32;
-/// // The f32 specification allows two units in the last place.
-/// assert!(value.to_bits().abs_diff(expected.to_bits()) <= 2);
+/// let hum_ratio = 1e-05_f32;
+/// let pressure = 8.7_f32;
+/// let value = vapor_pressure_deficit(-76.0, hum_ratio, pressure)?;
+/// // Compare the exact rounding contract on the same representable inputs.
+/// let expected = ricemath_psychro::ip::vapor_pressure_deficit(
+///     -76.0, f64::from(hum_ratio), f64::from(pressure),
+/// )? as f32;
+/// assert_eq!(value, expected);
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
