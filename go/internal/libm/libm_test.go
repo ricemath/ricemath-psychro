@@ -193,7 +193,7 @@ func TestExpScalbn(t *testing.T) {
 		{1, 1024, math.Inf(1)},
 		{1, -1074, math.SmallestNonzeroFloat64},
 		{1, -1075, 0},
-		{math.MaxFloat64, -2097, math.SmallestNonzeroFloat64},
+		{math.MaxFloat64, -2098, math.SmallestNonzeroFloat64},
 		{math.SmallestNonzeroFloat64, 2097, math.Ldexp(1, 1023)},
 		{1, math.MaxInt32, math.Inf(1)},
 		{1, math.MinInt32, 0},
