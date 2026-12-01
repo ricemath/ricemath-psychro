@@ -59,7 +59,7 @@ func Exp(x float64) float64 {
 			k = 1 - sign - sign
 		}
 		hi = x - float64(float64(k)*ln2hi)
-		lo = float64(k) * ln2lo
+		lo = float64(float64(k) * ln2lo)
 		x = hi - lo
 	} else if hx > 0x3e300000 {
 		hi = x
