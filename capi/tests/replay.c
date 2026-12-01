@@ -41,6 +41,18 @@ static double parse(const char *t, int f32)
 
 static double number(int f32) { return parse(next(), f32); }
 
+static int integer(const char *text)
+{
+    char *end;
+    errno = 0;
+    long value = strtol(text, &end, 10);
+    if (end == text || *end || errno == ERANGE || value < INT_MIN || value > INT_MAX) {
+        bad = 1;
+        return 0;
+    }
+    return (int)value;
+}
+
 static const Entry *find(const char *name, const char *unit, const char *prec)
 {
     size_t i;
@@ -74,7 +86,7 @@ static int32_t call(const Entry *e, const double *in, double *out)
 
 static int32_t run(const Entry *e, double *out)
 {
-    double in[8];
+    double in[8] = {0};
     int k;
     for (k = 0; k < e->n_in; k++) {
         in[k] = number(e->f32 != NULL);
