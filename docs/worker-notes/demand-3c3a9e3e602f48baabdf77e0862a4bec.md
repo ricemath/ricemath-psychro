@@ -7,3 +7,4 @@ Confirmed the 13 target functions and checked shared implementation errors, prec
 Added all 13 documentation blocks and runnable f32 examples; verified executable source is unchanged. Focused doctests are compiling.
 Twelve doctests passed; deficit reference comparison exposed sensitivity to rounded f32 inputs. Updated that example to assert the documented exact rounding contract on identical widened inputs.
 All 13 focused doctests pass; cargo doc with warnings denied passes. Running the full project gate and reviewing documentation scope.
+Full gate stopped at pre-existing clang-tidy errors in unchanged capi examples/tests (braces, declarations, casts); no out-of-scope fixes made. Running workspace Rust tests separately.
