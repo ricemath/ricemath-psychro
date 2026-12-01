@@ -19,7 +19,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use ricemath_psychro::{ip, si, Error, MoistAir};
+use ricemath_psychro::{Error, MoistAir, ip, si};
 use serde_json::Value;
 
 pub(crate) mod findings;
@@ -320,4 +320,4 @@ pub(crate) fn call(variant: &str, name: &str, args: &Args) -> Option<Called> {
                 "t_fahrenheit",
                 ip::t_fahrenheit_from_t_rankine(arg(a, "t_rankine")),
           
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 8539 bytes)
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 8515 bytes)
