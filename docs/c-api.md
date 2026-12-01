@@ -37,8 +37,30 @@ cc -std=c99 -I capi/generated prog.c -L target/release -lricemath_psychro_capi -
 LD_LIBRARY_PATH=target/release ./prog
 ```
 
-A build of the C library for microcontrollers (a `no_std` static library) is not made yet. On a
-microcontroller, use the Rust crate without default features (README.md, "Embedded use").
+## Microcontrollers (no_std static library)
+
+Install the target as an owner or toolchain setup step; the offline gate does not install it:
+
+```sh
+rustup target add thumbv7em-none-eabihf
+```
+
+Build only the static library, without the default `std` feature:
+
+```sh
+cargo rustc --offline --release -p ricemath-psychro-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf
+```
+
+The output is `target/thumbv7em-none-eabihf/release/libricemath_psychro_capi.a`.
+Use the same header, `capi/generated/ricemath_psychro.h`. The C code must use the target's
+hard-float ABI, for example `-mthumb -mcpu=cortex-m4 -mfloat-abi=hard -mfpu=fpv4-sp-d16`.
+Link without `-ldl -lpthread -lm`. The library allocates nothing and has no global state.
+The f32 functions compute internally in f64; on controllers with only single-precision
+hardware, those operations run in software (README.md, "Embedded use").
+
+The core functions return errors and do not panic. For bare-metal builds without `std`,
+the static library supplies a panic handler that spins forever: it is the last Rust artifact
+of a firmware image and must hold the handler. A firmware links one Rust static library only.
 
 ## Names
 

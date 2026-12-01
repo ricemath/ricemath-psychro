@@ -5,9 +5,24 @@
 //! Non-null output pointers must be aligned, writable and valid for one value.
 //! Aliased outputs are written in declaration order. Calls with independent outputs
 //! can run concurrently. Returned strings have static lifetime and must not be freed.
+//! Without the default feature `std`, the crate is `no_std`.
+//! The gate builds the static library for `thumbv7em-none-eabihf`.
 
+#![cfg_attr(not(feature = "std"), no_std)]
+
+use core::ffi::c_char;
 use ricemath_psychro::{Error, ErrorKind};
-use std::ffi::c_char;
+
+// The core functions return errors and do not panic. A static library is the last Rust
+// artifact of a firmware image, so it must hold the handler. Firmware links one Rust
+// static library only.
+#[cfg(all(not(feature = "std"), target_os = "none"))]
+#[panic_handler]
+fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
+    loop {
+        core::hint::spin_loop();
+    }
+}
 
 include!("../generated/api.rs");
 
