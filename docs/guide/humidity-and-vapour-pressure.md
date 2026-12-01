@@ -1,7 +1,6 @@
 # Convert humidity and vapour pressure
 
-Convert relative humidity to humidity ratio (kg water/kg dry air), specific humidity (kg water/kg moist air) and vapour pressure (Pa) with the SI API.
-These are the ASHRAE Handbook, Fundamentals (2017), ideal-gas psychrometric equations, as cited by PsychroLib.
+Convert relative humidity to humidity ratio (kg water/kg dry air), specific humidity (kg water/kg moist air) and vapour pressure (Pa) with the SI API. These are the ASHRAE Handbook, Fundamentals (2017), ideal-gas psychrometric equations, as cited by PsychroLib.
 
 ## Compute humidity ratio, specific humidity and VPD
 
@@ -24,8 +23,6 @@ assert_eq!(error.kind(), ErrorKind::InconsistentInputs);
 Ok::<(), ricemath_psychro::Error>(())
 ```
 
-The block runs in `tests/doc_examples.rs`, test `humidity_and_vapour_pressure_block_1`.
-
 ## Supply moisture inputs in the correct units
 
 | Input | SI unit | Valid range | Outside it |
@@ -37,17 +34,11 @@ The block runs in `tests/doc_examples.rs`, test `humidity_and_vapour_pressure_bl
 | `vap_pres` | Pa | Nonnegative and below total pressure for conversion to humidity ratio | `OutOfRange` if negative; `InconsistentInputs` if at or above total pressure |
 | `specific_hum` | kg/kg moist air | 0 inclusive to 1 exclusive for inverse conversion | `OutOfRange` |
 
-Use `ip` for degF and psi, with saturation temperatures -148 to 392 degF and mass ratios in lb/lb.
-See [humidity-ratio spec](../../spec/psychro/hum_ratio_from_rel_hum.yaml), [pressure conversion](../../spec/psychro/hum_ratio_from_vap_pres.yaml) and [specific-humidity inverse](../../spec/psychro/hum_ratio_from_specific_hum.yaml).
+Use `ip` for degF and psi, with saturation temperatures -148 to 392 degF and mass ratios in lb/lb. See [humidity-ratio spec](../../spec/psychro/hum_ratio_from_rel_hum.yaml), [pressure conversion](../../spec/psychro/hum_ratio_from_vap_pres.yaml) and [specific-humidity inverse](../../spec/psychro/hum_ratio_from_specific_hum.yaml).
 
 ## Handle errors and near-zero moisture
 
-Propagate errors with `?`, or inspect `kind()` and `input()` to identify the measurement to correct.
-NaN and infinity return `NonFinite`. Check units and pressure for `InconsistentInputs`.
-Saturated humidity ratio requires saturation vapour pressure below total pressure.
-The 1e-7 humidity-ratio floor prevents exact round trips at zero moisture. Relative humidity and degree of saturation are different quantities.
-VPD is saturation pressure minus actual vapour pressure; the API spells it `vapor_pressure_deficit`.
-Ice and water saturation equations switch at 0.01 degC. `si32`/`ip32` round f64 computations once to f32; this limits precision near edges.
+Propagate errors with `?`, or inspect `kind()` and `input()` to identify the measurement to correct. NaN and infinity return `NonFinite`. Check units and pressure for `InconsistentInputs`. Saturated humidity ratio requires saturation vapour pressure below total pressure. The 1e-7 humidity-ratio floor prevents exact round trips at zero moisture. Relative humidity and degree of saturation are different quantities. VPD is saturation pressure minus actual vapour pressure; the API spells it `vapor_pressure_deficit`. Ice and water saturation equations switch at 0.01 degC. `si32`/`ip32` round f64 computations once to f32; this limits precision near edges.
 
 ## Assess numerical and model accuracy
 
@@ -61,9 +52,7 @@ The [validation report](../../validation-report.json) gives these SI maximum abs
 | `vapor_pressure_deficit` / `vapor_pressure_deficit` | 4.190951585769653e-09 Pa | 56 |
 | `sat_hum_ratio` / `sat_hum_ratio` | 3.304023721284466e-13 kg/kg dry air | 35 |
 
-For `hum_ratio_from_rel_hum`, the CoolProp model comparison has maximum relative difference 0.012296891864317804 over 17 values.
-The `sat_hum_ratio` table comparison has maximum relative difference 0.011967171316905856 over 7 values; other example functions have no model comparison.
-Numerical error describes formula evaluation; it does not describe measurement error or model accuracy.
+For `hum_ratio_from_rel_hum`, the CoolProp model comparison has maximum relative difference 0.012296891864317804 over 17 values. The `sat_hum_ratio` table comparison has maximum relative difference 0.011967171316905856 over 7 values; other example functions have no model comparison. Numerical error describes formula evaluation; it does not describe measurement error or model accuracy.
 ## Related
 
 - [Compute dew point](dew-point-from-relative-humidity.md) or [moist-air properties](moist-air-enthalpy-density-volume.md).
