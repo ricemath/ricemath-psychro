@@ -125,6 +125,7 @@ fn run(
         Units::Si => &system::SI,
         Units::Ip => &system::IP,
     };
+    let dummy = [1.0; BATCH_CHUNK];
     for (((a, b), p), out) in a
         .chunks(BATCH_CHUNK)
         .zip(b.chunks(BATCH_CHUNK))
@@ -132,20 +133,14 @@ fn run(
         .zip(out.chunks_mut(BATCH_CHUNK))
     {
         let (mut aa, mut bb, mut pp) = ([1.0; BATCH_CHUNK], [1.0; BATCH_CHUNK], [1.0; BATCH_CHUNK]);
-        for ((((((&a, &b), &p), aa), bb), pp), out) in a
-            .iter()
-            .zip(b)
-            .zip(p)
-            .zip(&mut aa)
-            .zip(&mut bb)
-            .zip(&mut pp)
-            .zip(out.iter_mut())
-        {
-            let p = if matches!(op, Op::Volume | Op::Density) {
-                p
-            } else {
-                1.0
-            };
+        let p = if matches!(op, Op::Volume | Op::Density) {
+            p
+        } else {
+            &dummy
+        };
+        let inputs = a.iter().zip(b).zip(p);
+        let buffers = aa.iter_mut().zip(&mut bb).zip(&mut pp);
+        for ((((&a, &b), &p), ((aa, bb), pp)), out) in inputs.zip(buffers).zip(out.iter_mut()) {
             *out = op.validate(s, a, b, p).map(|()| 1.0);
             if out.is_ok() {
                 *aa = a;
@@ -166,7 +161,7 @@ fn compute(op: Op, s: &System, a: &[f64], b: &[f64], p: &[f64], out: &mut [Value
         Op::Enthalpy => kernel::enthalpy(a, &w, ca, lh, cv, es, &mut result),
         Op::Temperature => kernel::t_from_enthalpy(a, &w, ca, lh, cv, es, &mut result),
         Op::Volume | Op::Density => {
-            kernel::volume(&t, &w, p, s.r_da, s.pressure_factor, &mut result)
+            kernel::volume(&t, &w, p, s.r_da, s.pressure_factor, &mut result);
         }
         Op::DryDensity => kernel::dry_density(&t, b, s.r_da, s.pressure_factor, &mut result),
         Op::Humidity => kernel::hum_ratio_from_pw(a, b, &mut result),
