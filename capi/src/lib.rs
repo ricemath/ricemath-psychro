@@ -8,7 +8,6 @@
 //! Without the default feature `std`, the crate is `no_std`.
 //! The gate builds the static library for `thumbv7em-none-eabihf`.
 
-#![expect(unfulfilled_lint_expectations, reason = "Clippy exempts extern C functions from argument limits; generated annotations document the baseline")]
 #![expect(clippy::cast_possible_truncation, clippy::cast_possible_wrap, reason = "lint standard v1 baseline: refactory clears it")]
 #![cfg_attr(not(feature = "std"), no_std)]
 

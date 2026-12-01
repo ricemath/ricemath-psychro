@@ -8,7 +8,7 @@
 
 #[path = "../../tests/common/mod.rs"]
 mod common;
-#[expect(dead_code)]
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 #[path = "../../wasm/src/table.rs"]
 mod table;
 

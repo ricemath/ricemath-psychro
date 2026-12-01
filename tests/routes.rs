@@ -578,7 +578,7 @@ fn route_p_outputs_are_bounded_and_physical() {
     }
 }
 
-#[expect(dead_code)]
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 fn unused(_: &Spec) {
     let _ = spec_dir();
 }
