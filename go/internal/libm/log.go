@@ -32,10 +32,11 @@ func Log(x float64) float64 {
 	var k int32
 	if hx < 0x00100000 || hx>>31 != 0 {
 		if ui<<1 == 0 {
-			return math.Inf(-1)
+			return -1 / (x * x)
 		}
 		if hx>>31 != 0 {
-			return math.NaN()
+			zero := 0.0
+			return (x - x) / zero
 		}
 		k -= 54
 		x *= x1p54
@@ -52,12 +53,12 @@ func Log(x float64) float64 {
 	ui = uint64(hx)<<32 | (ui & 0xffffffff)
 	x = math.Float64frombits(ui)
 	f := x - 1.0
-	hfsq := 0.5 * f * f
+	hfsq := float64(0.5 * f * f)
 	s := f / (2.0 + f)
 	z := s * s
 	w := z * z
-	t1 := w * (lg2 + float64(w*(lg4+float64(w*lg6))))
-	t2 := z * (lg1 + float64(w*(lg3+float64(w*(lg5+float64(w*lg7))))))
+	t1 := float64(w * (lg2 + float64(w*(lg4+float64(w*lg6)))))
+	t2 := float64(z * (lg1 + float64(w*(lg3+float64(w*(lg5+float64(w*lg7)))))))
 	r := t2 + t1
 	dk := float64(k)
 	return float64(s*(hfsq+r)) + float64(dk*ln2lo) - hfsq + f + float64(dk*ln2hi)
