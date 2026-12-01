@@ -6,3 +6,4 @@ Verified the 15 SI32 documentation blocks already exist; the index contains no R
 All 15 SI32 doctests pass. Applied mechanical C declaration/braces fixes; remaining lint findings need small replay helpers and explicit thread argument storage, with fixture replay preserving the existing numerical checks.
 C lint reduced to one nested conditional; replaced it with equivalent branches. Full gate is running again; library documentation and all 15 focused examples remain unchanged and passing.
 Clang-tidy now passes all four C files. Cppcheck exposed two additional clarity findings; parenthesized the replay row count and returned the callback argument through the pthread result, which the caller ignores. Rechecking the gate next.
+The full gate has passed C, JavaScript, Python, and shell lint and is compiling/running the Rust workspace tests. No library implementation, fixture, or numerical test expectation was changed.
