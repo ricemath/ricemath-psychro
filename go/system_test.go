@@ -86,16 +86,11 @@ func TestOracleSystemAndVapour(t *testing.T) {
 	var config oracleConfig
 	requireSystemSuccess(t, json.Unmarshal(data, &config))
 	for name, fn := range functions {
-		t.Run(name, func(t *testing.T) {
-			_, rows, err := fixture.ReadJSONL("../tests/fixtures/oracle/" + name + ".jsonl")
-			requireSystemSuccess(t, err)
-			for _, row := range rows {
-				if row["route"] != "O" && row["error"] == nil {
-					continue
-				}
-				t.Run(row["id"].(string), func(t *testing.T) { checkOracleRow(t, name, fn, row, config) })
-			}
-		})
+		_, rows, err := fixture.ReadJSONL("../tests/fixtures/oracle/" + name + ".jsonl")
+		requireSystemSuccess(t, err)
+		for _, row := range rows {
+			t.Run(row["id"].(string), func(t *testing.T) { checkOracleRow(t, name, fn, row, config) })
+		}
 	}
 }
 
@@ -129,40 +124,32 @@ func checkOracleRow(t *testing.T, name string, fn oracleFunction, row map[string
 	}
 	requireSystemSuccess(t, err)
 	spec := config.Functions[name]
-	tol, ok := spec.Tol["O"]
-	if !ok {
-		t.Fatal("missing oracle tolerance")
-	}
+	tol := spec.Tol["O"]
 	if exception, ok := config.Exceptions[strings.TrimPrefix(row["id"].(string), "thermo.psychro.")]; ok {
 		tol = exception
 	}
 	for output, value := range row["expected"].(map[string]any) {
 		want, err := fixture.Num(value)
 		requireSystemSuccess(t, err)
-		delta := oracleMeasure(spec.Solver, s == IP, output, got, want)
+		// Match tools/wasm-replay/replay.js: solver temperatures use absolute degC.
+		delta := math.Abs(got - want)
+		if spec.Solver && output == "t_dew_point" {
+			if s == IP {
+				delta = delta * 5 / 9
+			}
+		} else {
+			den := math.Abs(want)
+			if output != "vap_pres" && output != "sat_vap_pres" {
+				den++
+			}
+			if den > 0 {
+				delta /= den
+			}
+		}
 		if !(delta <= tol) {
 			t.Fatalf("got %.17g, want %.17g: measure %g > %g", got, want, delta, tol)
 		}
 	}
-}
-
-// oracleMeasure follows tools/wasm-replay/replay.js for these scalar outputs.
-func oracleMeasure(solver, ip bool, output string, got, want float64) float64 {
-	delta := math.Abs(got - want)
-	if solver && output == "t_dew_point" {
-		if ip {
-			return delta * 5 / 9
-		}
-		return delta
-	}
-	scale := 1.0
-	if output == "vap_pres" || output == "sat_vap_pres" {
-		scale = 0
-	}
-	if den := math.Abs(want) + scale; den > 0 {
-		return delta / den
-	}
-	return delta
 }
 
 func requireSystemSuccess(t *testing.T, err error) {
