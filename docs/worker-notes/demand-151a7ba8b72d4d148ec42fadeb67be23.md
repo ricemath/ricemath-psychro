@@ -9,3 +9,5 @@ Clang-tidy now passes all four C files. Cppcheck exposed two additional clarity 
 The full gate has passed C, JavaScript, Python, and shell lint and is compiling/running the Rust workspace tests. No library implementation, fixture, or numerical test expectation was changed.
 Workspace tests and all 110 doctests pass, including all 15 SI32 examples. The gate is validating no_std contracts before rustdoc and the C/wasm replays.
 C replay passed 10404 f64 and 86 f32 rows; the thread test passed 1.2 million calls, and rustdoc passed with warnings denied. The gate stopped only because the default Go cache is read-only; rerunning with GOCACHE under target/.
+The rerun again passed Rust, no_std, rustdoc, wasm replay, C replay, and thread checks; it has reached Go with a writable target cache. STATUS.md remains identical to the source head.
+Go build/vet passed with the relocated Go cache. Staticcheck uses another read-only cache; relocating XDG_CACHE_HOME, STATICCHECK_CACHE, and GOLANGCI_LINT_CACHE under target/ for the final gate run.
