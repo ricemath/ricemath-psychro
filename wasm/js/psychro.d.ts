@@ -87,5 +87,4 @@ export interface Psychro {
   readonly functions: Readonly<Record<FunctionName, FunctionInfo>>;
   has(name: string, variant: string): boolean;
   call(name: FunctionName, variant: Variant, inputs: Inputs): Outputs;
-  call32(name: FunctionName, variant: Variant, inputs: Inputs): Outputs;
 }
