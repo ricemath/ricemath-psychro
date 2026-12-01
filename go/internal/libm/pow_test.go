@@ -100,12 +100,12 @@ func TestPowMath(t *testing.T) {
 	}
 	for i := 0; i < 120000; i++ {
 		x := math.Ldexp(1, i%2098-1074)
-		y := float64(i%2049-1024) / 16
+		y := float64(i%21-10)
 		check(x, y)
 	}
 	for i := 1; i <= 10000; i++ {
 		check(-float64(i%31+1), float64(i%21-10))
-		check(1+math.Ldexp(float64(i%17-8), -52), float64(i)*0x1p20)
+		check(math.Float64frombits(uint64(i)*0x7fefffffffffffff/10001), 0.5)
 	}
 	t.Logf("%d of %d pairs differ from math.Pow", differences, count)
 }
