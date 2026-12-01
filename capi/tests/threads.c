@@ -49,11 +49,12 @@ static void *worker(void *arg)
     for (k = 0; k < N; k++) {
         long i = (start + k) % N;
         compute(i, &r);
-        /* Compare each field's bits, excluding any struct padding. */
-        if (memcmp(r.code, expected[i].code, sizeof r.code) != 0 ||
-            memcmp(&r.enthalpy, &expected[i].enthalpy, sizeof r.enthalpy) != 0 ||
-            memcmp(&r.t_wet_bulb, &expected[i].t_wet_bulb, sizeof r.t_wet_bulb) != 0 ||
-            memcmp(r.bundle, expected[i].bundle, sizeof r.bundle) != 0) {
+        /* Compare object bytes: signed zeros and NaN payloads must also agree. */
+        unsigned char actual[sizeof r];
+        unsigned char reference[sizeof r];
+        memcpy(actual, &r, sizeof r);
+        memcpy(reference, &expected[i], sizeof r);
+        if (memcmp(actual, reference, sizeof actual) != 0) {
             fprintf(stderr, "FAIL: thread %ld, call %ld differs from the single-thread result\n",
                     thread, i);
             exit(1);
@@ -82,12 +83,12 @@ int main(void)
         if (pthread_create(&threads[t], NULL, worker, &thread_ids[t]) != 0) {
             return 2;
         }
-}
+    }
     for (t = 0; t < THREADS; t++) {
         if (pthread_join(threads[t], NULL) != 0) {
             return 2;
         }
-}
+    }
     printf("threads: %d threads x 3 functions x %d calls = %ld calls, all bit-equal to one thread "
            "(%ld of the %d single-thread calls succeeded)\n",
            THREADS, N, (long)THREADS * 3 * N, ok, 3 * N);

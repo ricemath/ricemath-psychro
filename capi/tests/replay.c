@@ -53,7 +53,6 @@ static int integer(const char *text)
     return (int)value;
 }
 
-
 static const Entry *find(const char *name, const char *unit, const char *prec)
 {
     size_t i;
@@ -61,7 +60,7 @@ static const Entry *find(const char *name, const char *unit, const char *prec)
         const Entry *e = &rm_replay_table[i];
         if (!strcmp(e->name, name) && !strcmp(e->unit, unit) && !strcmp(e->precision, prec)) {
             return e;
-}
+        }
     }
     return NULL;
 }
@@ -125,16 +124,64 @@ static double si_to_ip(char dim, double v)
     }
 }
 
+static int check_inverse(const Entry *e, const double *out, double tol)
+{
+    const Entry *via = find(next(), e->unit, e->precision);
+    double in[8];
+    double other[8] = {0};
+    const char *t;
+    int k;
+    if (!via) {
+        return 0;
+    }
+    for (k = 0; k < via->n_in; k++) {
+        t = next();
+        in[k] = t[0] == '@' ? out[integer(t + 1) & 7] : parse(t, 0);
+    }
+    if (call(via, in, other) != 0) {
+        return 0;
+    }
+    t = next();
+    if (!strcmp(t, "R")) {
+        return fabs(out[0] * other[0] - 1.0) <= tol;
+    }
+    return output_ok(via, other, t, tol);
+}
+
+static int check_units(const Entry *e, const double *out, double tol)
+{
+    const Entry *via = find(e->name, "ip", e->precision);
+    double other[8] = {0};
+    const char *dims;
+    int k;
+    if (!via || run(via, other) != 0) {
+        return 0;
+    }
+    dims = next();
+    if ((int)strlen(dims) != e->n_out) {
+        return 0;
+    }
+    for (k = 0; k < e->n_out; k++) {
+        double c = si_to_ip(dims[k], out[k]);
+        double d = fabs(c - other[k]);
+        double err = d;
+        if (dims[k] == 'T') {
+            err *= 5.0 / 9.0;
+        } else if (c != 0.0) {
+            err /= fabs(c);
+        }
+        if (!(err <= tol)) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
 static int check(char kind, const Entry *e)
 {
     double out[8] = {0};
-    double other[8] = {0};
-    double in[8];
-    double tol;
     int32_t code = run(e, out);
-    const Entry *via;
-    const char *t;
-    int k;
+    double tol;
     int n;
     if (kind == 'E') {
         return code == (int32_t)number(0);
@@ -148,45 +195,13 @@ static int check(char kind, const Entry *e)
             if (!output_ok(e, out, next(), tol)) {
                 return 0;
             }
-}
+        }
         return 1;
     }
     if (kind == 'I') {
-        via = find(next(), e->unit, e->precision);
-        if (!via) {
-            return 0;
-        }
-        for (k = 0; k < via->n_in; k++) {
-            t = next();
-            in[k] = t[0] == '@' ? out[integer(t + 1) & 7] : parse(t, 0);
-        }
-        if (call(via, in, other) != 0) {
-            return 0;
-        }
-        t = next();
-        if (!strcmp(t, "R")) {
-            return fabs(out[0] * other[0] - 1.0) <= tol;
-        }
-        return output_ok(via, other, t, tol);
+        return check_inverse(e, out, tol);
     }
-    /* U: dims has one letter for each output (T P V D, S for no unit). */
-    via = find(e->name, "ip", e->precision);
-    if (!via || run(via, other) != 0) {
-        return 0;
-    }
-    t = next();
-    if ((int)strlen(t) != e->n_out) {
-        return 0;
-    }
-    for (k = 0; k < e->n_out; k++) {
-        double c = si_to_ip(t[k], out[k]);
-        double d = fabs(c - other[k]);
-        double err = t[k] == 'T' ? d * 5.0 / 9.0 : c != 0.0 ? d / fabs(c) : d;
-        if (!(err <= tol)) {
-            return 0;
-        }
-    }
-    return 1;
+    return check_units(e, out, tol);
 }
 
 int main(int argc, char **argv)
@@ -197,7 +212,10 @@ int main(int argc, char **argv)
     long status = 0;
     size_t i;
     FILE *f = argc == 2 ? fopen(argv[1], "r") : NULL;
-    if (!f) { fprintf(stderr, "usage: replay <table.txt>\n"); return 2; }
+    if (!f) {
+        fprintf(stderr, "usage: replay <table.txt>\n");
+        return 2;
+    }
     while (fgets(line, sizeof line, f)) {
         const char *kind = strtok(line, " \n");
         const char *id;
