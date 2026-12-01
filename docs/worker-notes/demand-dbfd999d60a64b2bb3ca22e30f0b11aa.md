@@ -9,3 +9,5 @@ Split replay inverse and unit checks into helpers to satisfy cognitive-complexit
 clang-tidy now passes all C files. Fixed cppcheck scope/precedence findings and retained the pthread-required callback signature; rerunning the complete gate.
 A gate retry hit a transient self-test copy failure when the CodeGraph lock disappeared. No code failure at that step; retrying unchanged to complete validation.
 The retry passed C lint (clang-tidy and cppcheck), JavaScript/Python/shell lint, and the first Rust suites. Full fixture, C runtime, and Go checks continue.
+Rust default/no_std tests, embedded builds, spec checking (10,404 rows), docs, and initial WebAssembly checks pass. Waiting for final C runtime and Go checks; STATUS.md has no diff.
+All C runtime checks pass: 10,404 f64 plus 86 f32 rows, 1,200,000 threaded calls, and documented examples. Gate reached Go but its default cache is read-only; rerun with writable temporary Go/linter caches.
