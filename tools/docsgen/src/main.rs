@@ -11,6 +11,7 @@
 //! file; the stylesheet and the two scripts are in `assets/`. The wasm module is a build product
 //! (`tools/build-site.sh`) and is not part of the checked output.
 
+#![expect(clippy::case_sensitive_file_extension_comparisons, clippy::expect_used, clippy::indexing_slicing, clippy::panic, clippy::print_stderr, clippy::print_stdout, clippy::too_many_lines, clippy::unused_self, reason = "lint standard v1 baseline: refactory clears it")]
 use std::collections::{BTreeMap, BTreeSet};
 use core::fmt::Write as _;
 use std::path::{Path, PathBuf};
