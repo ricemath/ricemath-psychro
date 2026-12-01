@@ -797,22 +797,39 @@ pub fn moist_air_enthalpy(t_dry_bulb: f64, hum_ratio: f64) -> Result<f64, Error>
 ///
 /// Specific volume of moist air per mass of dry air, in m3/kg.
 ///
+/// # Usage
+///
+/// Use for m3 per kg of dry air, for example to turn a volume flow into a dry-air mass flow.
+/// For kg of moist air per m3 use [`moist_air_density`]; it is not simply the reciprocal.
+/// Inputs: degC (tested -100 to 200), kg/kg (0 upward), Pa (tested 1000 to 1000000).
+/// f32: [`crate::si32::moist_air_volume`] is within the greater of the f64 tolerance and 2 ulps.
+/// Common mistakes: humidity ratio in g/kg, or pressure in kPa.
+///
 /// # Errors
 ///
 /// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
-/// * `out_of_range` if an input is outside the range given above;
+/// * `out_of_range` if `hum_ratio` is negative, `pressure` is zero or below, `t_dry_bulb` is at
+///   or below absolute zero, or the result would overflow.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_psychro::si;
+/// use ricemath_psychro::si::{moist_air_volume, t_dry_bulb_from_moist_air_volume_and_hum_ratio};
 ///
-/// let moist_air_volume = si::moist_air_volume(-60.0, 1e-05, 60000.0)?;
-/// assert!((moist_air_volume - (1.0197331005966186_f64)).abs() <= 1e-9 * (1.0197331005966186_f64).abs());
+/// let volume = moist_air_volume(25.0, 0.01, 101_325.0)?;
+/// let t = t_dry_bulb_from_moist_air_volume_and_hum_ratio(volume, 0.01, 101_325.0)?;
+/// assert!((t - 25.0).abs() < 1e-9);
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
+///
+/// # See also
+///
+/// * [`dry_air_volume`]: the same quantity for dry air.
+/// * [`moist_air_density`]: mass of moist air per volume.
+/// * [`t_dry_bulb_from_moist_air_volume_and_hum_ratio`]: the inverse.
+/// * [`crate::si32::moist_air_volume`]: the f32 sibling.
 ///
 /// # Sources
 ///
@@ -845,22 +862,40 @@ pub fn moist_air_volume(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Resul
 ///
 /// Relative humidity, fraction, in 1.
 ///
+/// # Usage
+///
+/// Use when you hold a humidity ratio; with a vapour pressure use [`rel_hum_from_vap_pres`].
+/// Inputs: degC (-100 to 200), kg/kg (0 upward), Pa (tested 1000 to 1000000).
+/// f32: [`crate::si32::rel_hum_from_hum_ratio`] is within the greater of the f64 tolerance and
+/// 2 ulps.
+/// Common mistakes: reading the result as percent (it is a fraction), or expecting a cap at 1:
+/// a supersaturated input gives a value above 1.
+///
 /// # Errors
 ///
 /// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
-/// * `out_of_range` if an input is outside the range given above;
+/// * `out_of_range` if `hum_ratio` is negative, `pressure` is zero or below, `t_dry_bulb` is
+///   outside -100 to 200, or the result would overflow.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_psychro::si;
+/// use ricemath_psychro::si::{hum_ratio_from_rel_hum, rel_hum_from_hum_ratio};
 ///
-/// let rel_hum = si::rel_hum_from_hum_ratio(-60.0, 1e-05, 60000.0)?;
-/// assert!((rel_hum - (0.8918590646416624_f64)).abs() <= 1e-9 * (0.8918590646416624_f64).abs());
+/// let hum_ratio = hum_ratio_from_rel_hum(25.0, 0.5, 101_325.0)?;
+/// let rel_hum = rel_hum_from_hum_ratio(25.0, hum_ratio, 101_325.0)?;
+/// assert!((rel_hum - 0.5).abs() < 1e-9);
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
+///
+/// # See also
+///
+/// * [`hum_ratio_from_rel_hum`]: the inverse.
+/// * [`rel_hum_from_vap_pres`]: from vapour pressure, no total pressure needed.
+/// * [`degree_of_saturation`]: ratio of humidity ratios, not of vapour pressures.
+/// * [`crate::si32::rel_hum_from_hum_ratio`]: the f32 sibling.
 ///
 /// # Sources
 ///
@@ -891,25 +926,40 @@ pub fn rel_hum_from_hum_ratio(
 ///
 /// Relative humidity, fraction, in 1.
 ///
+/// # Usage
+///
+/// Use with a dew-point reading (chilled-mirror sensor); for a wet-bulb reading use
+/// [`rel_hum_from_t_wet_bulb`]. No total pressure is needed.
+/// Inputs: both temperatures in degC, -100 to 200; the dew point not above the dry bulb.
+/// f32: [`crate::si32::rel_hum_from_t_dew_point`] is within the greater of the f64 tolerance and
+/// 2 ulps.
+/// Common mistakes: swapping the two temperatures, or reading the fraction as percent.
+///
 /// # Errors
 ///
 /// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
-/// * `out_of_range` if an input is outside the range given above;
-/// * `inconsistent_inputs` if the inputs cannot describe one state of moist air (for example a
-///   wet-bulb or dew-point temperature above the dry-bulb temperature, or a vapour pressure that
-///   is not below the total pressure);
+/// * `out_of_range` if a temperature is outside -100 to 200;
+/// * `inconsistent_inputs` if `t_dew_point` is above `t_dry_bulb`.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_psychro::si;
+/// use ricemath_psychro::si::{rel_hum_from_t_dew_point, t_dew_point_from_rel_hum};
 ///
-/// let rel_hum = si::rel_hum_from_t_dew_point(-60.0, -70.0)?;
-/// assert!((rel_hum - (0.24202784061313593_f64)).abs() <= 1e-9 * (0.24202784061313593_f64).abs());
+/// let t_dew_point = t_dew_point_from_rel_hum(25.0, 0.5)?;
+/// let rel_hum = rel_hum_from_t_dew_point(25.0, t_dew_point)?;
+/// assert!((rel_hum - 0.5).abs() < 1e-9);
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
+///
+/// # See also
+///
+/// * [`t_dew_point_from_rel_hum`]: the inverse.
+/// * [`rel_hum_from_t_wet_bulb`]: from a wet-bulb temperature.
+/// * [`vap_pres_from_t_dew_point`]: the vapour pressure behind the ratio.
+/// * [`crate::si32::rel_hum_from_t_dew_point`]: the f32 sibling.
 ///
 /// # Sources
 ///
