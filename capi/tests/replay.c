@@ -41,12 +41,21 @@ static double parse(const char *t, int f32)
 
 static double number(int f32) { return parse(next(), f32); }
 
+<<<<<<< HEAD
 static int integer(const char *t)
 {
     char *end;
     errno = 0;
     long value = strtol(t, &end, 10);
     if (errno != 0 || end == t || *end || value < INT_MIN || value > INT_MAX) {
+=======
+static int integer(const char *text)
+{
+    char *end;
+    errno = 0;
+    long value = strtol(text, &end, 10);
+    if (end == text || *end || errno == ERANGE || value < INT_MIN || value > INT_MAX) {
+>>>>>>> origin/dev-001
         bad = 1;
         return 0;
     }
@@ -126,9 +135,15 @@ static double si_to_ip(char dim, double v)
 
 static int check_inverse(const Entry *e, const double *out, double tol)
 {
+<<<<<<< HEAD
     double other[8] = {0};
     double in[8] = {0};
     const Entry *via = find(next(), e->unit, e->precision);
+=======
+    const Entry *via = find(next(), e->unit, e->precision);
+    double in[8] = {0};
+    double other[8] = {0};
+>>>>>>> origin/dev-001
     const char *t;
     int k;
     if (!via) {
@@ -148,16 +163,25 @@ static int check_inverse(const Entry *e, const double *out, double tol)
     return output_ok(via, other, t, tol);
 }
 
+<<<<<<< HEAD
 /* U: dims has one letter for each output (T P V D, S for no unit). */
 static int check_units(const Entry *e, const double *out, double tol)
 {
     double other[8] = {0};
     const Entry *via = find(e->name, "ip", e->precision);
     const char *t;
+=======
+static int check_units(const Entry *e, const double *out, double tol)
+{
+    const Entry *via = find(e->name, "ip", e->precision);
+    double other[8] = {0};
+    const char *dims;
+>>>>>>> origin/dev-001
     int k;
     if (!via || run(via, other) != 0) {
         return 0;
     }
+<<<<<<< HEAD
     t = next();
     if ((int)strlen(t) != e->n_out) {
         return 0;
@@ -168,6 +192,20 @@ static int check_units(const Entry *e, const double *out, double tol)
         double err = c != 0.0 ? d / fabs(c) : d;
         if (t[k] == 'T') {
             err = d * 5.0 / 9.0;
+=======
+    dims = next();
+    if ((int)strlen(dims) != e->n_out) {
+        return 0;
+    }
+    for (k = 0; k < e->n_out; k++) {
+        double c = si_to_ip(dims[k], out[k]);
+        double d = fabs(c - other[k]);
+        double err = d;
+        if (dims[k] == 'T') {
+            err = d * 5.0 / 9.0;
+        } else if (c != 0.0) {
+            err /= fabs(c);
+>>>>>>> origin/dev-001
         }
         if (!(err <= tol)) {
             return 0;
