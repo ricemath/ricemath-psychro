@@ -101,9 +101,8 @@ func shift(name string, value, delta float64) (float64, error) {
 
 func bisect(lo, hi float64, maxIterations uint32, input string, atOrAbove func(float64) (bool, error)) (float64, error) {
 	for range maxIterations {
-		sum := lo + hi
-		mid := 0.5 * sum
-		if math.IsInf(sum, 0) || math.IsNaN(sum) {
+		mid := 0.5 * (lo + hi)
+		if math.IsInf(mid, 0) || math.IsNaN(mid) {
 			mid = float64(0.5*lo) + float64(0.5*hi)
 		}
 		if hi-lo <= bracketWidth || mid <= lo || mid >= hi {

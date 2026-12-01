@@ -2,6 +2,7 @@ package psychro
 
 import (
 	"encoding/json"
+	"errors"
 	"math"
 	"os"
 	"strings"
@@ -12,7 +13,8 @@ import (
 
 func assertSystemError(t *testing.T, err error, kind *Error, input string) {
 	t.Helper()
-	if got, ok := err.(*Error); !ok || got.Kind != kind.Kind || got.Input != input {
+	var got *Error
+	if !errors.As(err, &got) || got.Kind != kind.Kind || got.Input != input {
 		t.Fatalf("error = %v, want %v on %s", err, kind.Kind, input)
 	}
 }
@@ -22,7 +24,7 @@ func TestBisectErrorsStepsOverflowAndExamples(t *testing.T) {
 	assertSystemError(t, err, ErrNoConvergence, "x")
 	want := &Error{Kind: OutOfRange, Input: "x"}
 	_, err = bisect(0, 100, maxIterations, "y", func(float64) (bool, error) { return false, want })
-	if err != want {
+	if !errors.Is(err, want) {
 		t.Fatalf("error = %v, want original %v", err, want)
 	}
 	for _, tc := range []struct{ lo, hi, step, want, tolerance float64 }{
@@ -108,7 +110,8 @@ func checkOracleRow(t *testing.T, name string, fn oracleFunction, row map[string
 	}
 	got, err := fn.call(s, args)
 	if want, ok := row["error"].(map[string]any); ok {
-		if e, ok := err.(*Error); !ok || e.Kind.String() != want["kind"] || e.Input != want["input"] {
+		var e *Error
+		if !errors.As(err, &e) || e.Kind.String() != want["kind"] || e.Input != want["input"] {
 			t.Fatalf("error = %v, want %v", err, want)
 		}
 		return
@@ -122,7 +125,6 @@ func checkOracleRow(t *testing.T, name string, fn oracleFunction, row map[string
 	for output, value := range row["expected"].(map[string]any) {
 		want, err := fixture.Num(value)
 		requireSystemSuccess(t, err)
-		// Match tools/wasm-replay/replay.js: solver temperatures use absolute degC.
 		delta := math.Abs(got - want)
 		if spec.Solver && output == "t_dew_point" {
 			if s == IP {
