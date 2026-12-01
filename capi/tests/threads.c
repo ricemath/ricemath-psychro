@@ -40,6 +40,21 @@ static void compute(long i, struct result *r)
                                                     &b[0], &b[1], &b[2], &b[3], &b[4], &b[5], &b[6]);
 }
 
+/* Compare object bytes to preserve the sign of zero and every result bit.
+ * compute() initializes padding before writing the members. */
+static int same_bits(const struct result *a, const struct result *b)
+{
+    const unsigned char *a_bytes = (const unsigned char *)a;
+    const unsigned char *b_bytes = (const unsigned char *)b;
+    size_t i;
+    for (i = 0; i < sizeof *a; i++) {
+        if (a_bytes[i] != b_bytes[i]) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
 static void *worker(void *arg)
 {
     size_t thread = *(const size_t *)arg;
@@ -49,10 +64,7 @@ static void *worker(void *arg)
     for (k = 0; k < N; k++) {
         long i = (start + k) % N;
         compute(i, &r);
-        /* Zeroed padding and floating-point representations are compared deliberately:
-         * numerical equality would miss differences such as the sign of zero. */
-        /* NOLINTNEXTLINE(bugprone-suspicious-memory-comparison,cert-exp42-c,cert-flp37-c) */
-        if (memcmp(&r, &expected[i], sizeof r) != 0) {
+        if (!same_bits(&r, &expected[i])) {
             fprintf(stderr, "FAIL: thread %ld, call %ld differs from the single-thread result\n",
                     (long)thread, i);
             exit(1);

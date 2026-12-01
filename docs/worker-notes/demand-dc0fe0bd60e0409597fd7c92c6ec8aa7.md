@@ -5,3 +5,4 @@ Run the batch doctest and project gate; preserve APIs, fixtures, and generated s
 Confirmed the retained batch documentation and reproduced C lint failures; applying declaration and brace fixes before addressing parsing and replay complexity.
 Applied C readability fixes, checked integer conversion, and split replay routes into helpers; the focused batch doctest and documentation build are running.
 The batch kernel doctest and cargo doc passed; all three reviewed C files now pass clang-tidy. Started the full project gate.
+The gate exposed the same missing-brace lint in capi/tests/smoke.c; fixed those branches and replaced the thread comparison lint exception with an explicit byte comparison. Restarted the gate.

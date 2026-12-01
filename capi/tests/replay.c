@@ -53,7 +53,6 @@ static int integer(const char *t)
     return (int)value;
 }
 
-
 static const Entry *find(const char *name, const char *unit, const char *prec)
 {
     size_t i;
@@ -212,7 +211,10 @@ int main(int argc, char **argv)
     long status = 0;
     size_t i;
     FILE *f = argc == 2 ? fopen(argv[1], "r") : NULL;
-    if (!f) { fprintf(stderr, "usage: replay <table.txt>\n"); return 2; }
+    if (!f) {
+        fprintf(stderr, "usage: replay <table.txt>\n");
+        return 2;
+    }
     while (fgets(line, sizeof line, f)) {
         const char *kind = strtok(line, " \n");
         const char *id;
