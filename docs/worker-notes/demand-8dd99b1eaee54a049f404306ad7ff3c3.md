@@ -9,3 +9,4 @@ Repairing gate blockers: C lint findings without suppressions, missing existing 
 C float bit comparisons now copy into byte arrays, preserving signed-zero and NaN payload checks while satisfying clang-tidy. Full gate rerun in progress.
 C lint, cppcheck, JavaScript, Python, shell and lint self-tests now pass. Full workspace tests running; one documented pthread callback exception added.
 - 2026-12-01T15:17:11Z launcher: no commit for 60 s; 330 s elapsed. Files changed so far: capi/examples/example.c, capi/tests/replay.c, capi/tests/smoke.c, capi/tests/threads.c, docs/worker-notes/demand-8dd99b1eaee54a049f404306ad7ff3c3.md, go/calltable_test.go, go/humratio.go, go/replay_test.go, go/system_test.go, tools/gate.sh, tools/lint/baseline.txt.
+All checks through C pass: 10,490 replay rows and 1.2 million threaded calls. Go blocked by sandbox read-only default cache; rerun with temporary writable caches.
