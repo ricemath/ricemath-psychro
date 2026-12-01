@@ -6,4 +6,7 @@ Plan: read AGENTS.md, PLAN.md, gate.sh, fixture_bits.rs, bits.mjs, and docs/wasm
 
 Next: locate the failing step and the bit-compare difference.
 Tried: cargo fmt --check failed only on wasm/examples/fixture_bits.rs (long println and if-else). Formatted that file; fmt --check is clean.
-Next: clippy the example, build the wasm module, run bits.mjs, then the full gate.- 2026-12-01T05:57:43Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/worker-notes/demand-8e10ed3dc3294cc8be785ef7f7b659c9.md, wasm/examples/fixture_bits.rs.
+Next: clippy the example, build the wasm module, run bits.mjs, then the full gate.
+Clippy -D warnings on ricemath-psychro-wasm is clean. fixture_bits prints END 21516. bits.mjs prints wasm bits: 10758 f64, 10758 f32, 10758 loader calls.
+Failure try: one f32 output ulp off (35167d64 vs 35167d65) makes bits.mjs exit 1 and name calc_from_rel_hum si F32 inputs c2700000,3d4ccccd,476a6000. Source of wasm/js was not edited. docs/wasm.md now records those counts.
+Next: run tools/gate.sh and record the new step's seconds.- 2026-12-01T05:57:43Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/worker-notes/demand-8e10ed3dc3294cc8be785ef7f7b659c9.md, wasm/examples/fixture_bits.rs.
