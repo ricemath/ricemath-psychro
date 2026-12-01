@@ -52,8 +52,8 @@ func clearLowWord(x float64) float64 {
 
 // Pow returns x raised to y, with libm 0.2.16 result bits.
 func Pow(x, y float64) float64 {
-	hx, lx := signedWord(highWord(x)), uint32(math.Float64bits(x))
-	hy, ly := signedWord(highWord(y)), uint32(math.Float64bits(y))
+	hx, lx := signedWord(highWord(x)), uint32(math.Float64bits(x)&0xffffffff)
+	hy, ly := signedWord(highWord(y)), uint32(math.Float64bits(y)&0xffffffff)
 	ix, iy := hx&0x7fffffff, hy&0x7fffffff
 	// x**0 and 1**y are 1, including NaNs.
 	if uint32(iy)|ly == 0 {
@@ -62,8 +62,7 @@ func Pow(x, y float64) float64 {
 	if hx == 0x3ff00000 && lx == 0 {
 		return 1
 	}
-	if ix > 0x7ff00000 || (ix == 0x7ff00000 && lx != 0) ||
-		iy > 0x7ff00000 || (iy == 0x7ff00000 && ly != 0) {
+	if math.IsNaN(x) || math.IsNaN(y) {
 		return x + y
 	}
 	yisint := powIntegerExponent(hx < 0, iy, ly)
@@ -104,7 +103,7 @@ func Pow(x, y float64) float64 {
 	ph := float64(y1 * t1)
 	z := pl + ph
 	j := signedWord(highWord(z))
-	i := signedWord(uint32(math.Float64bits(z)))
+	i := signedWord(uint32(math.Float64bits(z) & 0xffffffff))
 	if j >= 0x40900000 {
 		if (j-0x40900000)|i != 0 || pl+powOVT > z-ph {
 			return s * math.Inf(1)
@@ -122,26 +121,7 @@ func powLog(ax float64, ix int32) (float64, float64) {
 	bp := [2]float64{1, 1.5}
 	dph := [2]float64{0, 5.84962487220764160156e-01}
 	dpl := [2]float64{0, 1.35003920212974897128e-08}
-	var n int32
-	if ix < 0x00100000 {
-		ax *= 9007199254740992.0
-		n -= 53
-		ix = signedWord(highWord(ax))
-	}
-	n += (ix >> 20) - 0x3ff
-	j := ix & 0x000fffff
-	var k int32
-	ix = j | 0x3ff00000
-	switch {
-	case j <= 0x3988e:
-		k = 0
-	case j < 0xbb67a:
-		k = 1
-	default:
-		n++
-		ix -= 0x00100000
-	}
-	ax = withHighWord(ax, unsignedWord(ix))
+	ax, ix, n, k := powLogNormalize(ax, ix)
 	u := ax - bp[k]
 	v := 1 / (ax + bp[k])
 	ss := u * v
@@ -302,4 +282,29 @@ func powLargeExponent(s float64, hy, ix, iy int32) (float64, bool) {
 		return s * 0, true
 	}
 	return 0, false
+}
+
+// powLogNormalize selects the logarithm interval and removes the binary exponent.
+func powLogNormalize(ax float64, ix int32) (float64, int32, int32, int32) {
+	var n int32
+	if ix < 0x00100000 {
+		ax *= 9007199254740992.0
+		n -= 53
+		ix = signedWord(highWord(ax))
+	}
+	n += (ix >> 20) - 0x3ff
+	j := ix & 0x000fffff
+	var k int32
+	ix = j | 0x3ff00000
+	switch {
+	case j <= 0x3988e:
+		k = 0
+	case j < 0xbb67a:
+		k = 1
+	default:
+		n++
+		ix -= 0x00100000
+	}
+	ax = withHighWord(ax, unsignedWord(ix))
+	return ax, ix, n, k
 }
