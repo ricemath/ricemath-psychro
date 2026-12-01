@@ -13,8 +13,7 @@
 #define THREADS 4
 #define BUNDLE_OUT 7
 
-struct result {
-    /* Compare fields individually to avoid structure padding. */
+struct result { /* code[3] is unused: four codes leave no padding for memcmp */
     int32_t code[4];
     double enthalpy, t_wet_bulb, bundle[BUNDLE_OUT];
 };
@@ -41,44 +40,23 @@ static void compute(long i, struct result *r)
                                                     &b[0], &b[1], &b[2], &b[3], &b[4], &b[5], &b[6]);
 }
 
-/* Compare floating-point bytes so signed zeros and NaN payloads remain observable. */
-static int same_bits(double a, double b)
-{
-    unsigned char a_bits[sizeof a];
-    unsigned char b_bits[sizeof b];
-    memcpy(a_bits, &a, sizeof a);
-    memcpy(b_bits, &b, sizeof b);
-    return memcmp(a_bits, b_bits, sizeof a_bits) == 0;
-}
-
-static int same_result(const struct result *a, const struct result *b)
-{
-    if (memcmp(a->code, b->code, sizeof a->code) != 0 ||
-        !same_bits(a->enthalpy, b->enthalpy) || !same_bits(a->t_wet_bulb, b->t_wet_bulb)) {
-        return 0;
-    }
-    for (int k = 0; k < BUNDLE_OUT; k++) {
-        if (!same_bits(a->bundle[k], b->bundle[k])) {
-            return 0;
-        }
-    }
-    return 1;
-}
-
-/* pthread_create requires this callback signature, including its mutable void pointer. */
-// cppcheck-suppress constParameterCallback
 static void *worker(void *arg)
 {
-    size_t thread = *(const size_t *)arg;
-    long start = (long)thread * (N / THREADS);
+    long thread = *(long *)arg;
+    long start = thread * (N / THREADS);
     long k;
     struct result r;
     for (k = 0; k < N; k++) {
         long i = (start + k) % N;
         compute(i, &r);
-        if (!same_result(&r, &expected[i])) {
+        /* Compare object bytes: signed zeros and NaN payloads must also agree. */
+        unsigned char actual[sizeof r];
+        unsigned char reference[sizeof r];
+        memcpy(actual, &r, sizeof r);
+        memcpy(reference, &expected[i], sizeof r);
+        if (memcmp(actual, reference, sizeof actual) != 0) {
             fprintf(stderr, "FAIL: thread %ld, call %ld differs from the single-thread result\n",
-                    (long)thread, i);
+                    thread, i);
             exit(1);
         }
     }
@@ -88,7 +66,7 @@ static void *worker(void *arg)
 int main(void)
 {
     pthread_t threads[THREADS];
-    size_t ids[THREADS];
+    long thread_ids[THREADS];
     long i;
     long ok = 0;
     size_t t;
@@ -101,8 +79,8 @@ int main(void)
         ok += !expected[i].code[0] + !expected[i].code[1] + !expected[i].code[2];
     }
     for (t = 0; t < THREADS; t++) {
-        ids[t] = t;
-        if (pthread_create(&threads[t], NULL, worker, &ids[t]) != 0) {
+        thread_ids[t] = (long)t;
+        if (pthread_create(&threads[t], NULL, worker, &thread_ids[t]) != 0) {
             return 2;
         }
     }
