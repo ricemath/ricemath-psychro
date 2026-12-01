@@ -32,6 +32,15 @@ else
     echo "SKIPPED: thumbv7em-none-eabihf is not installed and cannot be installed by this offline gate; install it with rustup target add thumbv7em-none-eabihf"
 fi
 
+step "no_std: C library as a static library for Cortex-M4F/M7 (capi without std)"
+if rustup target list --installed | grep -qx thumbv7em-none-eabihf; then
+  cargo rustc --offline $J --release -p ricemath-psychro-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
+  test -s target/thumbv7em-none-eabihf/release/libricemath_psychro_capi.a
+  echo "built target/thumbv7em-none-eabihf/release/libricemath_psychro_capi.a"
+else
+  echo "SKIPPED: thumbv7em-none-eabihf is not installed and cannot be installed by this offline gate; no_std C static library"
+fi
+
 step "spec checker on spec/psychro and tests/fixtures (45 specs expected)"
 cargo run --offline $J --quiet -p speccheck -- --spec-dir spec/psychro --fixtures tests/fixtures --expect-count 45
 
