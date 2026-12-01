@@ -15,7 +15,7 @@ while writing this repository.
 |---|---|---|---|---|---|
 | PsychroLib | https://github.com/psychrometrics/psychrolib | `3066345dc8cf91bf59134147cf917f982c1fce13` (2023-01-06) | MIT (`LICENSE.txt`, checked at that commit) | `src/python/psychrolib/__init__.py`, `tests/test_psychrolib_si.py`, `tests/test_psychrolib_ip.py`, `tests/conftest.py`, `paper/paper.md` | Function list, constants, equation locators, test values, a reference implementation that fixtures call (route X) |
 
-| libm | https://github.com/rust-lang/compiler-builtins | crates.io `libm` 0.2.16 (pinned in Cargo.lock) | MIT (`LICENSE.txt` and Cargo.toml checked in cached 0.2.16 package) | Cargo.toml, LICENSE.txt; build.rs and src/math/exp.rs, log.rs, pow.rs, mod.rs for backend selection | Portable math dependency, approved by owner decision 2026-11-28; no source copied |
+| libm | https://github.com/rust-lang/compiler-builtins | crates.io `libm` 0.2.16 (pinned in Cargo.lock) | MIT (`LICENSE.txt` and Cargo.toml checked in cached 0.2.16 package) | Cargo.toml, LICENSE.txt; build.rs and src/math/exp.rs, src/math/log.rs, src/math/generic/scalbn.rs, pow.rs, mod.rs for backend selection | Portable math dependency, approved by owner decision 2026-11-28; no source copied; Go port in go/internal/libm |
 
 PsychroLib's `LICENSE.txt` is the MIT licence, `Copyright (c) 2018-2020 The PsychroLib
 Contributors`. The Python file also says `Copyright (c) 2017 ASHRAE Handbook - Fundamentals for
