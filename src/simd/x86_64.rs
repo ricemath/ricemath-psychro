@@ -166,7 +166,8 @@ mod tests {
                 state ^= state << 13;
                 state ^= state >> 7;
                 state ^= state << 17;
-                let unit = f64::from(u32::try_from(state >> 32).unwrap()) / f64::from(u32::MAX);
+                let [.., a, b, c, d] = state.to_le_bytes();
+                let unit = f64::from(u32::from_le_bytes([a, b, c, d])) / f64::from(u32::MAX);
                 col.push((unit - 0.25) * scale);
             }
         }
@@ -181,7 +182,9 @@ mod tests {
         let all = cols[0].len();
         let counts = (1..=17).flat_map(|n| (0..200).map(move |i| (i * n, n)));
         for (start, n) in core::iter::once((0, all)).chain(counts) {
-            let input = cols.each_ref().map(|c| &c[start..start + n]);
+            let input = cols
+                .each_ref()
+                .map(|c| c.get(start..start + n).unwrap_or_default());
             let (mut got, mut want) = (vec![-99.0; n], vec![-99.0; n]);
             simd(input, &mut got);
             scalar(input, &mut want);
@@ -194,7 +197,7 @@ mod tests {
     fn detected() -> bool {
         let found = std::is_x86_feature_detected!("avx2");
         if !found {
-            writeln!(std::io::stdout(), "SKIPPED: no avx2").unwrap();
+            std::io::stdout().write_all(b"SKIPPED: no avx2\n").ok();
         }
         found
     }
@@ -232,13 +235,7 @@ mod tests {
         s.cp_vapour,
         s.enthalpy_scale
     ));
-    check_system!(volume, |c, s| (
-        c[0],
-        c[1],
-        c[2],
-        s.r_da,
-        s.pressure_factor
-    ));
+    check_system!(volume, |c, s| (c[0], c[1], c[2], s.r_da, s.pressure_factor));
     check_system!(dry_density, |c, s| (c[0], c[2], s.r_da, s.pressure_factor));
     check_system!(floor_hum_ratio, |c, _s| (c[0]));
     check_system!(absolute, |c, s| (c[0], s.zero_offset));

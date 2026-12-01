@@ -68,7 +68,8 @@ fn expected_kernel() -> &'static str {
 
 #[test]
 fn dispatch_matches_scalar_functions() {
-    writeln!(std::io::stdout(), "batch kernel: {}", batch::batch_kernel()).unwrap();
+    let line = format!("batch kernel: {}\n", batch::batch_kernel());
+    std::io::stdout().write_all(line.as_bytes()).ok();
     assert_eq!(batch::batch_kernel(), expected_kernel());
     for (c, u) in cases() {
         let variant = if u == Units::Si { "si" } else { "ip" };

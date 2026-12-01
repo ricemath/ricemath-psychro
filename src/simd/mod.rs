@@ -33,7 +33,7 @@ pub(crate) fn kernel_name() -> &'static str {
 }
 
 macro_rules! dispatch {
-    ($name:ident($($arg:ident: $ty:ty),+)) => {
+    ($name:ident($($arg:ident: $ty:ty),+ $(,)?)) => {
         pub(crate) fn $name($($arg: $ty,)+ out: &mut [f64]) {
             #[cfg(target_arch = "x86_64")]
             if use_avx2() {
@@ -46,8 +46,26 @@ macro_rules! dispatch {
 }
 dispatch!(floor_hum_ratio(w: &[f64]));
 dispatch!(absolute(t: &[f64], zero_offset: f64));
-dispatch!(enthalpy(t: &[f64], w: &[f64], cp_air: f64, latent_heat: f64, cp_vapour: f64, enthalpy_scale: f64));
-dispatch!(t_from_enthalpy(h: &[f64], w: &[f64], cp_air: f64, latent_heat: f64, cp_vapour: f64, enthalpy_scale: f64));
+dispatch!(
+    enthalpy(
+        t: &[f64],
+        w: &[f64],
+        cp_air: f64,
+        latent_heat: f64,
+        cp_vapour: f64,
+        enthalpy_scale: f64,
+    )
+);
+dispatch!(
+    t_from_enthalpy(
+        h: &[f64],
+        w: &[f64],
+        cp_air: f64,
+        latent_heat: f64,
+        cp_vapour: f64,
+        enthalpy_scale: f64,
+    )
+);
 dispatch!(volume(t_abs: &[f64], w: &[f64], p: &[f64], r_da: f64, pressure_factor: f64));
 dispatch!(density_from_volume(w: &[f64], v: &[f64]));
 dispatch!(dry_density(t_abs: &[f64], p: &[f64], r_da: f64, pressure_factor: f64));
