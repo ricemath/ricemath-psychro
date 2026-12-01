@@ -62,6 +62,10 @@ The core functions return errors and do not panic. For bare-metal builds without
 the static library supplies a panic handler that spins forever: it is the last Rust artifact
 of a firmware image and must hold the handler. A firmware links one Rust static library only.
 
+The gate compiles the header freestanding and checks that the header names equal the
+exported symbols of both the host library and this Cortex-M static library. The machine
+field of the Cortex-M library is `arm`.
+
 ## Names
 
 Each function of the Rust crate has up to four C functions:

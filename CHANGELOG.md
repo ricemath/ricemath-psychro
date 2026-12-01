@@ -28,6 +28,7 @@ Nothing of 0.1.0 is published yet. The owner does the first publish of each name
 - Static documentation pages and a WebAssembly calculator for each function (`site/`, built by
   `tools/build-site.sh`; not part of the crates.io package or the wheels).
 - C library `ricemath-psychro-capi` (`capi/`, not published): every function in SI and IP, f64 and f32, with a generated header, a fixture replay in C, a thread test and `docs/c-api.md`.
+- C library without the standard library: `capi/` builds as a static library for Cortex-M4F/M7 (`thumbv7em-none-eabihf`); the gate checks the header freestanding and against the exported symbols.
 - Release workflow with trusted publishing (`.github/workflows/release.yml`).
 
 ### Known limits
