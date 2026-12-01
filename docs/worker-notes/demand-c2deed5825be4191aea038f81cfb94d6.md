@@ -6,3 +6,4 @@ Focused race tests passed: exact bits and 140000-pair comparison; running full g
 Full gate passed standard Rust tests and lint stages; no_std checks are running.
 Gate reached Go checks after Rust, wasm, C, and release checks passed; default Go cache was read-only.
 Rerunning gate with GOCACHE in /tmp to avoid the environment restriction.
+Rerun continues with writable Go cache; source changes remain two comment condensations.
