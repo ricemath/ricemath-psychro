@@ -39,11 +39,6 @@ unsafe fn vectors<const N: usize>(
     done
 }
 
-/// Lanes past the last full vector.
-fn tail(x: &[f64], done: usize) -> &[f64] {
-    x.get(done..).unwrap_or_default()
-}
-
 macro_rules! kernel {
     ($name:ident([$($x:ident),+] $(,$arg:ident)*), $body:expr) => {
         /// AVX2 version of the scalar kernel of the same name.
@@ -60,8 +55,9 @@ macro_rules! kernel {
                     $body
                 })
             };
+            // Lanes past the last full vector.
             let out = out.get_mut(done..).unwrap_or_default();
-            kernel::$name($(tail($x, done),)+ $($arg.1,)* out);
+            kernel::$name($($x.get(done..).unwrap_or_default(),)+ $($arg.1,)* out);
         }
     };
 }
@@ -110,7 +106,6 @@ mod tests {
     use crate::system;
     use std::io::Write;
 
-    const RANDOM: usize = 100_000;
     const SPECIAL: [f64; 14] = [
         -0.0,
         0.0,
@@ -134,7 +129,7 @@ mod tests {
         let mut state = 0x9E37_79B9_7F4A_7C15_u64;
         [(1, 200.0), (n, 2.0), (n * n, 200_000.0)].map(|(stride, scale)| {
             let special = (0..n * n * n).filter_map(|i| SPECIAL.get(i / stride % n).copied());
-            let random = (0..RANDOM).map(|_| {
+            let random = (0..100_000).map(|_| {
                 state ^= state << 13;
                 state ^= state >> 7;
                 state ^= state << 17;
@@ -188,6 +183,7 @@ mod tests {
                 )
             };
         }
+        // Proves `max_pd` equals `f64::max` here: column 0 holds -0.0, 0.0 and the other specials.
         check!(floor_hum_ratio[0]);
         check!(density_from_volume[0, 1]);
         check!(hum_ratio_from_pw[0, 2]);
@@ -199,21 +195,6 @@ mod tests {
             check!(t_from_enthalpy[0, 1] air, heat, vapour, scale);
             check!(volume[0, 1, 2] s.r_da, s.pressure_factor);
             check!(dry_density[0, 2] s.r_da, s.pressure_factor);
-        }
-    }
-
-    #[test]
-    fn max_pd_equals_f64_max_for_the_floor() {
-        if !detected() {
-            return;
-        }
-        for v in SPECIAL {
-            let mut out = [-99.0; WIDTH];
-            // SAFETY: AVX2 was detected above.
-            unsafe { floor_hum_ratio(&[v; WIDTH], &mut out) };
-            for out in out {
-                assert_eq!(out.to_bits(), v.max(MIN_HUM_RATIO).to_bits(), "{v:e}");
-            }
         }
     }
 }
