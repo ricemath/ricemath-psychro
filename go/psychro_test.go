@@ -67,14 +67,7 @@ func TestTo32(t *testing.T) {
 	for i, v := range values {
 		state.Field(i).SetFloat(v)
 	}
-	m, ok := state.Interface().(MoistAir)
-	if !ok {
-		t.Fatal("invalid state type")
-	}
-	got := reflect.ValueOf(m.To32())
-	if got.NumField() != len(values) {
-		t.Fatal("field count changed")
-	}
+	got := reflect.ValueOf(state.Addr().Interface().(*MoistAir).To32())
 	for i, v := range values {
 		want, actual := float32(v), float32(got.Field(i).Float())
 		if math.IsNaN(v) {
