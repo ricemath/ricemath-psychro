@@ -146,7 +146,7 @@ func TestExpLogRange(t *testing.T) {
 		port, reference func(float64) float64
 	}{{"Exp", Exp, math.Exp}, {"Log", Log, math.Log}} {
 		t.Run(fn.name, func(t *testing.T) {
-			differences := 0
+			differences, violations := 0, 0
 			for i := uint64(0); i <= 200000; i++ {
 				x := -746 + float64(1456*float64(i)/200000)
 				if fn.name == "Log" {
@@ -164,10 +164,16 @@ func TestExpLogRange(t *testing.T) {
 					distance = b - a
 				}
 				if distance > 1 {
-					t.Fatalf("%s(%g): got %016x, want %016x (%d ulp)", fn.name, x, a, b, distance)
+					violations++
+					if violations <= 3 {
+						t.Logf("%s(%g): got %016x, want %016x (%d ulp)", fn.name, x, a, b, distance)
+					}
 				}
 			}
 			t.Logf("%d of 200001 inputs differ from math.%s", differences, fn.name)
+			if violations != 0 {
+				t.Errorf("%d inputs differ by more than 1 ulp", violations)
+			}
 		})
 	}
 }
