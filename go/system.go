@@ -95,9 +95,7 @@ func finiteResult(value float64, input string) (float64, error) {
 	}
 	return value, nil
 }
-
 func floorHumRatio(humRatio float64) float64 { return math.Max(humRatio, minHumRatio) }
-
 func nameInput(value float64, err error, from, to string) (float64, error) {
 	var e *Error
 	if errors.As(err, &e) && e.Input == from {
