@@ -242,7 +242,8 @@ pub fn moist_air_enthalpy(t_dry_bulb: f32, hum_ratio: f32) -> Result<f32, Error>
 /// `t_dry_bulb` is in °F, above absolute zero; the spec tests -148 to 392 °F.
 /// `hum_ratio` is water per dry air in lb/lb, at least 0; `pressure` is positive psi.
 /// Values of `hum_ratio` below 1e-7 are raised to that floor. Do not pass Pa as psi.
-/// Use the f64 counterpart when you need more than the spec's 2-ULP f32 allowance.
+/// Inputs widen to f64 and results round once to f32. The spec allows the greater
+/// of its f64 tolerance and 2 f32 ULPs; use the f64 counterpart for finer precision.
 ///
 /// # Errors
 ///
@@ -286,7 +287,8 @@ pub fn moist_air_volume(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> Resul
 /// `t_dry_bulb` is -148 to 392 °F; `hum_ratio` is nonnegative lb/lb of dry air;
 /// `pressure` is positive psi. Humidity ratios below 1e-7 are floored.
 /// The result may exceed 1 for supersaturated inputs; it is not a percentage.
-/// Use the f64 counterpart when you need more than the spec's 2-ULP f32 allowance.
+/// Inputs widen to f64 and results round once to f32. The spec allows the greater
+/// of its f64 tolerance and 2 f32 ULPs; use the f64 counterpart for finer precision.
 ///
 /// # Errors
 ///
@@ -333,7 +335,8 @@ pub fn rel_hum_from_hum_ratio(
 /// Both temperatures are in °F, from -148 to 392, with dew point no higher than dry bulb.
 /// Use [`rel_hum_from_t_wet_bulb`] for a wet-bulb measurement instead.
 /// Do not interchange dew point and wet bulb, or read the result as a percentage.
-/// Use the f64 counterpart when you need more than the spec's 2-ULP f32 allowance.
+/// Inputs widen to f64 and results round once to f32. The spec allows the greater
+/// of its f64 tolerance and 2 f32 ULPs; use the f64 counterpart for finer precision.
 ///
 /// # Errors
 ///
@@ -372,7 +375,8 @@ pub fn rel_hum_from_t_dew_point(t_dry_bulb: f32, t_dew_point: f32) -> Result<f32
 /// `pressure` is positive psi and must exceed saturation pressure at the wet bulb.
 /// Use [`rel_hum_from_t_dew_point`] for dew point instead. Not all temperature pairs
 /// represent positive moisture: the intermediate humidity ratio is floored at 1e-7.
-/// Use the f64 counterpart when you need more than the spec's 2-ULP f32 allowance.
+/// Inputs widen to f64 and results round once to f32. The spec allows the greater
+/// of its f64 tolerance and 2 f32 ULPs; use the f64 counterpart for finer precision.
 ///
 /// # Errors
 ///
@@ -421,7 +425,8 @@ pub fn rel_hum_from_t_wet_bulb(
 /// `t_dry_bulb` is -148 to 392 °F; `vap_pres` is nonnegative psi, not total pressure.
 /// Use [`rel_hum_from_hum_ratio`] when moisture is given as a mass ratio.
 /// Zero vapour pressure gives zero humidity; supersaturation may give a result above 1.
-/// Use the f64 counterpart when you need more than the spec's 2-ULP f32 allowance.
+/// Inputs widen to f64 and results round once to f32. The spec allows the greater
+/// of its f64 tolerance and 2 f32 ULPs; use the f64 counterpart for finer precision.
 ///
 /// # Errors
 ///
@@ -459,7 +464,8 @@ pub fn rel_hum_from_vap_pres(t_dry_bulb: f32, vap_pres: f32) -> Result<f32, Erro
 /// `t_dry_bulb` is -148 to 392 °F; `pressure` is positive psi and must exceed
 /// [`sat_vap_pres`] at that temperature. The humidity ratio is floored at 1e-7.
 /// Do not substitute SI enthalpy: its reference zero differs from IP enthalpy.
-/// Use the f64 counterpart when you need more than the spec's 2-ULP f32 allowance.
+/// Inputs widen to f64 and results round once to f32. The spec allows the greater
+/// of its f64 tolerance and 2 f32 ULPs; use the f64 counterpart for finer precision.
 ///
 /// # Errors
 ///
@@ -499,7 +505,8 @@ pub fn sat_air_enthalpy(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
 /// `t_dry_bulb` is -148 to 392 °F; `pressure` is positive psi and must exceed
 /// [`sat_vap_pres`] at that temperature. Results below 1e-7 are floored.
 /// This is a dry-air mass ratio, not specific humidity per mass of moist air.
-/// Use the f64 counterpart when you need more than the spec's 2-ULP f32 allowance.
+/// Inputs widen to f64 and results round once to f32. The spec allows the greater
+/// of its f64 tolerance and 2 f32 ULPs; use the f64 counterpart for finer precision.
 ///
 /// # Errors
 ///
@@ -536,7 +543,8 @@ pub fn sat_hum_ratio(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
 /// Find saturation vapour pressure in psi at `t_dry_bulb`, from -148 to 392 °F.
 /// Use [`vap_pres_from_rel_hum`] for actual vapour pressure at a known humidity.
 /// The ice/water formula switches at 32.018 °F; do not pass Celsius or expect Pa.
-/// Use the f64 counterpart when you need more than the spec's 2-ULP f32 allowance.
+/// Inputs widen to f64 and results round once to f32. The spec allows the greater
+/// of its f64 tolerance and 2 f32 ULPs; use the f64 counterpart for finer precision.
 ///
 /// # Errors
 ///
@@ -574,7 +582,8 @@ pub fn sat_vap_pres(t_dry_bulb: f32) -> Result<f32, Error> {
 /// The mean air-column absolute temperature must be positive. Use [`station_pressure`]
 /// for the inverse, or [`standard_atm_pressure`] for a standard-atmosphere estimate.
 /// Do not pass metres as feet or confuse observed pressure with sea-level pressure.
-/// Use the f64 counterpart when you need more than the spec's 2-ULP f32 allowance.
+/// Inputs widen to f64 and results round once to f32. The spec allows the greater
+/// of its f64 tolerance and 2 f32 ULPs; use the f64 counterpart for finer precision.
 ///
 /// # Errors
 ///
@@ -620,7 +629,8 @@ pub fn sea_level_pressure(
 /// `hum_ratio` must be nonnegative; values below 1e-7 are raised to that floor.
 /// Use [`hum_ratio_from_specific_hum`] to convert in the other direction.
 /// Do not confuse either mass ratio with relative humidity; zero input is floored.
-/// Use the f64 counterpart when you need more than the spec's 2-ULP f32 allowance.
+/// Inputs widen to f64 and results round once to f32. The spec allows the greater
+/// of its f64 tolerance and 2 f32 ULPs; use the f64 counterpart for finer precision.
 ///
 /// # Errors
 ///
@@ -658,7 +668,8 @@ pub fn specific_hum_from_hum_ratio(hum_ratio: f32) -> Result<f32, Error> {
 /// The power-law base must be nonnegative; zero base returns zero pressure.
 /// Use [`station_pressure`] for a correction using actual sea-level pressure and temperature.
 /// Do not treat this standard profile as an observed weather pressure.
-/// Use the f64 counterpart when you need more than the spec's 2-ULP f32 allowance.
+/// Inputs widen to f64 and results round once to f32. The spec allows the greater
+/// of its f64 tolerance and 2 f32 ULPs; use the f64 counterpart for finer precision.
 ///
 /// # Errors
 ///
@@ -695,7 +706,8 @@ pub fn standard_atm_pressure(altitude: f32) -> Result<f32, Error> {
 /// No source altitude range is stated; the spec tests -1000 to 30000 ft.
 /// Use [`standard_atm_pressure`] for pressure on the same profile.
 /// This is a standard profile, not a measured temperature; do not pass metres as feet.
-/// Use the f64 counterpart when you need more than the spec's 2-ULP f32 allowance.
+/// Inputs widen to f64 and results round once to f32. The spec allows the greater
+/// of its f64 tolerance and 2 f32 ULPs; use the f64 counterpart for finer precision.
 ///
 /// # Errors
 ///
@@ -733,7 +745,8 @@ pub fn standard_atm_temperature(altitude: f32) -> Result<f32, Error> {
 /// The mean air-column absolute temperature must be positive. Use [`sea_level_pressure`]
 /// for the inverse, or [`standard_atm_pressure`] when only altitude is known.
 /// Do not pass sea-level pressure directly to functions requiring local total pressure.
-/// Use the f64 counterpart when you need more than the spec's 2-ULP f32 allowance.
+/// Inputs widen to f64 and results round once to f32. The spec allows the greater
+/// of its f64 tolerance and 2 f32 ULPs; use the f64 counterpart for finer precision.
 ///
 /// # Errors
 ///
@@ -781,7 +794,8 @@ pub fn station_pressure(
 /// Humidity ratios below 1e-7 are floored; the resulting vapour pressure must lie
 /// between [`sat_vap_pres`] at -148 and 392 °F. Very dry inputs can still fail.
 /// The result is capped at dry bulb; do not interpret that cap as a supersaturation check.
-/// Use the f64 counterpart when you need more than the spec's 2-ULP f32 allowance.
+/// Inputs widen to f64 and results round once to f32. The spec allows the greater
+/// of its f64 tolerance and 2 f32 ULPs; use the f64 counterpart for finer precision.
 ///
 /// # Errors
 ///
@@ -830,7 +844,8 @@ pub fn t_dew_point_from_hum_ratio(
 /// Use [`t_dew_point_from_hum_ratio`] when moisture is a mass ratio instead.
 /// Pass humidity as a fraction, not a percentage. Zero humidity, and values whose
 /// vapour pressure is below [`sat_vap_pres`] at -148 °F, have no dew point in range.
-/// Use the f64 counterpart when you need more than the spec's 2-ULP f32 allowance.
+/// Inputs widen to f64 and results round once to f32. The spec allows the greater
+/// of its f64 tolerance and 2 f32 ULPs; use the f64 counterpart for finer precision.
 ///
 /// # Errors
 ///
