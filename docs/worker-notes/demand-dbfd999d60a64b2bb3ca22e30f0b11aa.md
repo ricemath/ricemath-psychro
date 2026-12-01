@@ -14,3 +14,5 @@ Run focused Go checks and the project gate before handing off.
 - golangci-lint reports zero issues; race tests pass. Standalone staticcheck hit its read-only default cache, so rerunning with temporary tool caches. Full gate C lint remains outside the allowed Go scope.
 
 - Formatting and whitespace checks run; supplemental gate is exercising the remaining repository stages after the C lint blocker. No fixtures, specs, generators, or gate configuration changed.
+
+- Go lint, staticcheck, vet, fixture replay, benchmarks, and all five cross builds pass. Rust workspace tests also pass; supplemental no_std and interface checks are still running.
