@@ -2,7 +2,6 @@
  * Usage: node tools/wasm-replay/smoke.mjs <path of the .wasm file>
  */
 "use strict";
-
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -12,7 +11,6 @@ import { load, PsychroError } from "../../wasm/js/psychro.js";
 
 const require = createRequire(import.meta.url);
 const calcApi = require("../docsgen/assets/psychro.js");
-
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const rowCache = new Map();
 let passed = 0;
@@ -52,12 +50,10 @@ function inputsOf(info, row) {
 }
 
 function sameBits(label, got, expected) {
-  const gotKeys = Object.keys(got);
-  const expectedKeys = Object.keys(expected);
-  assert.deepEqual(gotKeys, expectedKeys, label + " output names");
-  for (let i = 0; i < gotKeys.length; i++) {
-    const key = gotKeys[i];
-    assert.ok(Object.is(got[key], expected[key]), label + " " + key);
+  const keys = Object.keys(got);
+  assert.deepEqual(keys, Object.keys(expected), label + " output names");
+  for (let i = 0; i < keys.length; i++) {
+    assert.ok(Object.is(got[keys[i]], expected[keys[i]]), label + " " + keys[i]);
   }
 }
 
@@ -85,15 +81,12 @@ async function main() {
   const wasmPath = process.argv[2];
   if (!wasmPath) throw new Error("usage: node tools/wasm-replay/smoke.mjs <path of the .wasm file>");
   const bytes = readFileSync(wasmPath);
-  const wasmModule = new WebAssembly.Module(bytes);
-  assert.deepEqual(WebAssembly.Module.imports(wasmModule), []);
+  assert.deepEqual(WebAssembly.Module.imports(new WebAssembly.Module(bytes)), []);
   mark();
-
   const psy = await load(bytes);
   const calc = await calcApi.fromBytes(bytes);
   assert.deepEqual([...psy.names], Object.keys(calc.functions));
   mark();
-
   for (const name of psy.names) {
     const info = psy.functions[name];
     const other = calc.functions[name];
@@ -102,18 +95,13 @@ async function main() {
     assert.deepEqual(info.outputs, other.outputs, name + " outputs");
     assert.deepEqual(info.variants, other.variants, name + " variants");
     mark();
-  }
-
-  for (const name of psy.names) {
-    const info = psy.functions[name];
     for (const variant of info.variants) {
       const inputs = inputsOf(info, firstGood(name, variant));
       const got = psy.call(name, variant, inputs);
-      const other = calc.call(name, variant, inputs);
-      assert.equal(other.ok, true, name + " " + variant + " calculator");
-      sameBits(name + " " + variant + " call", got, other.outputs);
+      const calcOut = calc.call(name, variant, inputs);
+      assert.equal(calcOut.ok, true, name + " " + variant + " calculator");
+      sameBits(name + " " + variant + " call", got, calcOut.outputs);
       mark();
-
       let thrown = null;
       let got32 = null;
       try {
@@ -123,84 +111,56 @@ async function main() {
         thrown = err;
       }
       const direct = directF32(psy.exports, name, variant, info, inputs);
-      if (thrown) {
-        assert.equal(direct.code, thrown.code, name + " " + variant + " call32 code");
-      } else {
+      if (thrown) assert.equal(direct.code, thrown.code, name + " " + variant + " call32 code");
+      else {
         assert.equal(direct.code, 0, name + " " + variant + " f32 export");
         sameBits(name + " " + variant + " call32", got32, direct.outputs);
       }
       mark();
     }
   }
-
   const hum = inputsOf(psy.functions.calc_from_rel_hum, firstGood("calc_from_rel_hum", "si"));
-  expectPsychro(
-    () => psy.call("calc_from_rel_hum", "si", { ...hum, rel_hum: -0.1 }),
-    1,
-    "out_of_range",
-    "rel_hum",
-  );
+  expectPsychro(() => psy.call("calc_from_rel_hum", "si", { ...hum, rel_hum: -0.1 }), 1, "out_of_range", "rel_hum");
   mark();
-
   const sat = inputsOf(psy.functions.sat_vap_pres, firstGood("sat_vap_pres", "si"));
   const nanInputs = { ...sat, t_dry_bulb: NaN };
   expectPsychro(() => psy.call("sat_vap_pres", "si", nanInputs), 4, "non_finite", "t_dry_bulb");
   mark();
   expectPsychro(() => psy.call32("sat_vap_pres", "si", nanInputs), 4, "non_finite", "t_dry_bulb");
   mark();
-
-  const kelvin = inputsOf(
-    psy.functions.t_kelvin_from_t_celsius,
-    firstGood("t_kelvin_from_t_celsius", "si"),
-  );
-  expectPsychro(
-    () => psy.call("t_kelvin_from_t_celsius", "ip", kelvin),
-    101,
-    "unknown_variant",
-    "",
-  );
+  const kelvin = inputsOf(psy.functions.t_kelvin_from_t_celsius, firstGood("t_kelvin_from_t_celsius", "si"));
+  expectPsychro(() => psy.call("t_kelvin_from_t_celsius", "ip", kelvin), 101, "unknown_variant", "");
   mark();
-
   const restored = psy.call("calc_from_rel_hum", "si", hum);
   const restoredCalc = calc.call("calc_from_rel_hum", "si", hum);
   assert.equal(restoredCalc.ok, true);
   sameBits("good call after errors", restored, restoredCalc.outputs);
-  for (const key of psy.functions.calc_from_rel_hum.outputs) {
-    assert.equal(typeof restored[key], "number", key);
-  }
+  for (const key of psy.functions.calc_from_rel_hum.outputs) assert.equal(typeof restored[key], "number", key);
   mark();
-
-  const typeErrors = [
-    () => psy.call("not_a_function", "si", sat),
-    () => psy.call("sat_vap_pres", "xx", sat),
-    () => psy.call("sat_vap_pres", "si", {}),
-    () => psy.call("sat_vap_pres", "si", { ...sat, foo: sat.t_dry_bulb }),
-    () => psy.call("sat_vap_pres", "si", { t_dry_bulb: "25" }),
-    () => psy.call32("not_a_function", "si", sat),
-    () => psy.call32("sat_vap_pres", "xx", sat),
-    () => psy.call32("sat_vap_pres", "si", {}),
-    () => psy.call32("sat_vap_pres", "si", { ...sat, foo: sat.t_dry_bulb }),
-    () => psy.call32("sat_vap_pres", "si", { t_dry_bulb: "25" }),
+  const typeCases = [
+    ["not_a_function", "si", sat],
+    ["sat_vap_pres", "xx", sat],
+    ["sat_vap_pres", "si", {}],
+    ["sat_vap_pres", "si", { ...sat, foo: sat.t_dry_bulb }],
+    ["sat_vap_pres", "si", { t_dry_bulb: "25" }],
   ];
-  for (const fn of typeErrors) {
-    assert.throws(fn, TypeError);
-    mark();
+  for (const method of ["call", "call32"]) {
+    for (const args of typeCases) {
+      assert.throws(() => psy[method](...args), TypeError);
+      mark();
+    }
   }
-
   assert.ok(Object.isFrozen(restored), "result object is frozen");
   assert.ok(Object.isFrozen(psy), "psy is frozen");
   mark();
-
-  const stableIn = sat;
-  const first = psy.call("sat_vap_pres", "si", stableIn);
-  const first32 = psy.call32("sat_vap_pres", "si", stableIn);
+  const first = psy.call("sat_vap_pres", "si", sat);
+  const first32 = psy.call32("sat_vap_pres", "si", sat);
   assert.ok(Object.isFrozen(first32), "call32 result is frozen");
   for (let i = 0; i < 10000; i++) {
-    sameBits("call " + i, psy.call("sat_vap_pres", "si", stableIn), first);
-    sameBits("call32 " + i, psy.call32("sat_vap_pres", "si", stableIn), first32);
+    sameBits("call " + i, psy.call("sat_vap_pres", "si", sat), first);
+    sameBits("call32 " + i, psy.call32("sat_vap_pres", "si", sat), first32);
   }
   mark();
-
   console.log("js smoke: " + passed + " checks passed");
 }
 
