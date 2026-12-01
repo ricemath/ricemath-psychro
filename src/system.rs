@@ -17,11 +17,11 @@ use crate::error::{Error, ErrorKind};
 use crate::math;
 
 /// Floor of the humidity ratio (design point P4 of the plan).
-const MIN_HUM_RATIO: f64 = 1.0e-7;
+pub(crate) const MIN_HUM_RATIO: f64 = 1.0e-7;
 /// Ratio of the molar masses of water and dry air.
-const MOLAR_MASS_RATIO: f64 = 0.621_945;
+pub(crate) const MOLAR_MASS_RATIO: f64 = 0.621_945;
 /// Factor of the volume equation: `1 + 1.607858 W`.
-const VOLUME_FACTOR: f64 = 1.607_858;
+pub(crate) const VOLUME_FACTOR: f64 = 1.607_858;
 /// Bisection stops when the bracket is this narrow (in degC or degF).
 const BRACKET_WIDTH: f64 = 1.0e-14;
 /// Cap on the iterations of the solvers. Bisection needs about 60.
@@ -62,9 +62,9 @@ struct WetBulbSet {
 /// The constants of one unit system.
 pub(crate) struct System {
     /// Offset from the temperature scale to the absolute scale.
-    zero_offset: f64,
+    pub(crate) zero_offset: f64,
     /// Gas constant of dry air.
-    r_da: f64,
+    pub(crate) r_da: f64,
     t_min: f64,
     t_max: f64,
     t_triple: f64,
@@ -74,15 +74,15 @@ pub(crate) struct System {
     wet_bulb_above: WetBulbSet,
     wet_bulb_below: WetBulbSet,
     /// Divisor of the pressure in the volume equations (144 for psi to lbf/ft2).
-    pressure_factor: f64,
+    pub(crate) pressure_factor: f64,
     /// Scale of the enthalpy (1000 for J/kg, 1 for Btu/lb).
-    enthalpy_scale: f64,
+    pub(crate) enthalpy_scale: f64,
     /// Specific heat of dry air in the enthalpy equation.
-    cp_air: f64,
+    pub(crate) cp_air: f64,
     /// Latent term of the enthalpy equation (2501 kJ/kg, 1061 Btu/lb).
-    latent_heat: f64,
+    pub(crate) latent_heat: f64,
     /// Specific heat of the vapour in the enthalpy equation.
-    cp_vapour: f64,
+    pub(crate) cp_vapour: f64,
     std_pressure_0: f64,
     std_pressure_k: f64,
     std_temperature_0: f64,
@@ -252,7 +252,7 @@ fn name_input<T>(
 }
 
 /// Error `non_finite` for the first input that is NaN or infinite.
-fn check_finite(inputs: &[(&'static str, f64)]) -> Result<(), Error> {
+pub(crate) fn check_finite(inputs: &[(&'static str, f64)]) -> Result<(), Error> {
     for &(name, value) in inputs {
         if !value.is_finite() {
             return Err(err(ErrorKind::NonFinite, name));
@@ -261,14 +261,14 @@ fn check_finite(inputs: &[(&'static str, f64)]) -> Result<(), Error> {
     Ok(())
 }
 
-fn check_pressure(pressure: f64) -> Result<(), Error> {
+pub(crate) fn check_pressure(pressure: f64) -> Result<(), Error> {
     if pressure <= 0.0 {
         return Err(err(ErrorKind::OutOfRange, "pressure"));
     }
     Ok(())
 }
 
-fn check_not_negative(name: &'static str, value: f64) -> Result<(), Error> {
+pub(crate) fn check_not_negative(name: &'static str, value: f64) -> Result<(), Error> {
     if value < 0.0 {
         return Err(err(ErrorKind::OutOfRange, name));
     }
@@ -283,7 +283,7 @@ fn check_rel_hum(rel_hum: f64) -> Result<(), Error> {
 }
 
 /// A result that overflowed is reported against the named input.
-fn finite_result(value: f64, input: &'static str) -> Value {
+pub(crate) fn finite_result(value: f64, input: &'static str) -> Value {
     if value.is_finite() {
         Ok(value)
     } else {
@@ -777,7 +777,7 @@ impl System {
     // ---- dry and moist air ---------------------------------------------------------------
 
     /// Absolute temperature of a dry-bulb temperature; zero or below is out of range.
-    fn absolute(&self, t_dry_bulb: f64) -> Value {
+    pub(crate) fn absolute(&self, t_dry_bulb: f64) -> Value {
         let t = t_dry_bulb + self.zero_offset;
         if t <= 0.0 {
             return Err(err(ErrorKind::OutOfRange, "t_dry_bulb"));

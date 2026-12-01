@@ -52,6 +52,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
 
+pub mod batch;
 mod error;
 pub mod ip;
 pub mod ip32;
