@@ -184,6 +184,14 @@ mod tests {
         }
     }
     #[test]
+    fn dispatch_honours_scalar_override() {
+        let forced = std::env::var_os("RICEMATH_PSYCHRO_BATCH_KERNEL")
+            .is_some_and(|value| value == "scalar");
+        let want = if forced { "scalar" } else { "aarch64 neon" };
+        assert_eq!(crate::simd::kernel_name(), want);
+    }
+
+    #[test]
     fn floor_special_values_equal_scalar() {
         let values = [
             f64::NAN,
