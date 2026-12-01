@@ -51,7 +51,7 @@ def report_status(context):
 # New step: inspect the installed modules using the existing spec loader's function inventory.
 def inspect_python(context):
     package = importlib.import_module("ricemath.thermo.psychro")
-    specs = runpy.run_path(str(ROOT / "tools/gen_python.py"))["load_specs"]()
+    specs = runpy.run_path(str(ROOT / "tools/spec_read.py"))["load_specs"]()
     for name, spec in specs.items():
         for unit in spec["variants"]:
             assert callable(getattr(getattr(package, unit), name))
