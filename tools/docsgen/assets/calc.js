@@ -2,9 +2,10 @@
  * the wasm module comes from assets/psychro-wasm.js (a base64 text), so a local folder works. */
 (function () {
   "use strict";
-  const calc = document.getElementById("calc");
-  const browser = /** @type {DocsWindow} */ (window);
-  if (!calc || !browser.RicemathPsychro || !browser.RICEMATH_PSYCHRO_WASM_B64) return;
+  const element = document.getElementById("calc");
+  const browser = /** @type {import("./psychro.js").DocsWindow} */ (window);
+  if (!element || !browser.RicemathPsychro || !browser.RICEMATH_PSYCHRO_WASM_B64) return;
+  const calc = element;
   var name = /** @type {string} */ (calc.getAttribute("data-function"));
   /** @type {Record<string, string>} */
   var messages = {

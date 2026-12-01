@@ -25,7 +25,12 @@ fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
     }
 }
 
-include!("../generated/api.rs");
+#[expect(unfulfilled_lint_expectations, reason = "Clippy exempts extern C functions from its argument limit; generated annotations document the baseline")]
+mod generated {
+    use super::error_code;
+    include!("../generated/api.rs");
+}
+pub use generated::*;
 
 fn error_code(error: Error, inputs: &[&str]) -> i32 {
     let kind = match error.kind() {

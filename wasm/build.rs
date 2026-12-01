@@ -12,7 +12,7 @@ fn main() {
         .enumerate()
     {
         exports.push_str(&format!(
-            "#[doc = \"Calls {name} using the f32 buffers (0 SI, 1 IP).\"]\n\
+            "#[doc = \"Calls `{name}` using the f32 buffers (0 SI, 1 IP).\"]\n\
              #[unsafe(no_mangle)]\n\
              pub extern \"C\" fn {name}_f32(variant: u32) -> i32 {{ psy_call_f32({index}, variant) }}\n"
         ));
