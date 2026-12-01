@@ -36,6 +36,7 @@ func highWord(x float64) uint32 { return uint32(math.Float64bits(x) >> 32) }
 func withHighWord(x float64, hi uint32) float64 {
 	return math.Float64frombits(math.Float64bits(x)&0xffffffff | uint64(hi)<<32)
 }
+
 func withLowWord(x float64, lo uint32) float64 {
 	return math.Float64frombits(math.Float64bits(x)&0xffffffff00000000 | uint64(lo))
 }
@@ -220,7 +221,7 @@ func powLog(ax float64, ix int32) (float64, float64) {
 	tl := ax - (th - bp[k])
 	sl := v * ((u - float64(sh*th)) - float64(sh*tl))
 	s2 := ss * ss
-	r := s2 * s2 * (powL1 + float64(s2*(powL2+float64(s2*(powL3+float64(s2*(powL4+float64(s2*(powL5+float64(s2*powL6))))))))))
+	r := float64(s2 * s2 * (powL1 + float64(s2*(powL2+float64(s2*(powL3+float64(s2*(powL4+float64(s2*(powL5+float64(s2*powL6)))))))))))
 	r += float64(sl * (sh + ss))
 	s2 = sh * sh
 	th = withLowWord(3+s2+r, 0)

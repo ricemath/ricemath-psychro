@@ -80,7 +80,7 @@ func TestPowBits(t *testing.T) {
 }
 
 // The range sweep includes exact powers of two across all binary64 exponents,
-// fractional exponents, negative integer powers, and near-one huge exponents.
+// square roots across the positive range, and negative integer powers.
 func TestPowMath(t *testing.T) {
 	differences, count := 0, 0
 	check := func(x, y float64) {
@@ -100,12 +100,12 @@ func TestPowMath(t *testing.T) {
 	}
 	for i := 0; i < 120000; i++ {
 		x := math.Ldexp(1, i%2098-1074)
-		y := float64(i%21-10)
+		y := float64(i%127 - 63)
 		check(x, y)
 	}
 	for i := 1; i <= 10000; i++ {
 		check(-float64(i%31+1), float64(i%21-10))
-		check(math.Float64frombits(uint64(i)*0x7fefffffffffffff/10001), 0.5)
+		check(math.Float64frombits(uint64(i)*(0x7fefffffffffffff/10001)), 0.5)
 	}
 	t.Logf("%d of %d pairs differ from math.Pow", differences, count)
 }
