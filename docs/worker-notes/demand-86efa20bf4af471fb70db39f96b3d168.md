@@ -15,3 +15,5 @@ Second gate passed all Rust/wasm/C checks again and reached Go with its writable
 Go build and vet passed; staticcheck found another read-only default cache. Rerunning the gate with XDG_CACHE_HOME, STATICCHECK_CACHE, and GOLANGCI_LINT_CACHE directed under target/gate as well.
 Gate rerun now uses local caches for Go and its linters; waiting for final completion. Merge resolution is finished and all focused C checks remain green.
 All Rust, documentation, wasm, and native C checks passed on the final rerun. Go lint/tests are the only remaining gate stages; cache permission problems have been addressed without repository configuration changes.
+Go linters reported zero issues; race tests and benchmarks passed. Gate is finishing cross-platform Go builds; the three C resolutions are complete.
+COMPLETE: full tools/gate.sh passed (GATE GREEN) with writable local caches, including Go cross builds. All three conflicts resolved, both sides retain their validation intent, no markers or duplicate parser remain; launcher handles commits.
