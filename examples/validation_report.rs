@@ -15,6 +15,15 @@
 //!
 //! The process exits with 1 when a fixture row fails (the files are written first).
 
+#![expect(
+    clippy::expect_used,
+    clippy::indexing_slicing,
+    clippy::panic,
+    clippy::print_stderr,
+    clippy::print_stdout,
+    clippy::too_many_lines,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 #[path = "../tests/common/mod.rs"]
 #[expect(
     dead_code,

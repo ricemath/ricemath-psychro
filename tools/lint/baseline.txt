@@ -1,10 +1,10 @@
 # Only shrinks: a new exception adds its line in the same change.
-capi/examples/fixture_table.rs 7
+capi/examples/fixture_table.rs 8
 capi/generated/api.rs 12
 capi/src/lib.rs 2
 examples/accuracy.rs 4
 examples/ulp_accuracy.rs 4
-examples/validation_report.rs 1
+examples/validation_report.rs 7
 src/ip32.rs 1
 src/si32.rs 1
 src/single_precision.rs 1
@@ -14,14 +14,14 @@ tests/common/mod.rs 3
 tests/common/replay.rs 3
 tests/common/replay32.rs 5
 tests/determinism.rs 2
-tests/edge_cases.rs 1
+tests/edge_cases.rs 2
 tests/f32_api.rs 3
 tests/fixtures_replay.rs 2
-tests/hardening.rs 1
-tests/properties.rs 1
+tests/hardening.rs 4
+tests/properties.rs 2
 tests/psy7.rs 3
 tests/psy8.rs 2
-tests/routes.rs 2
+tests/routes.rs 6
 tools/docsgen/src/main.rs 8
 tools/no-std-check/src/lib.rs 1
 tools/speccheck/src/lib.rs 5

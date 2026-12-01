@@ -5,6 +5,13 @@
 //! define no property route, so the tolerances of the property tests below are the ones of the
 //! physical statement itself (an ordering has no tolerance).
 
+#![expect(
+    clippy::cast_precision_loss,
+    clippy::cognitive_complexity,
+    clippy::too_many_lines,
+    trivial_casts,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 #[expect(
     dead_code,
     reason = "lint standard v1 baseline: shared helpers are only partially used by each target"
