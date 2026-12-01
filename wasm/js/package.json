@@ -1,0 +1,16 @@
+{
+  "name": "@ricemath/psychro",
+  "version": "0.1.0",
+  "private": true,
+  "description": "JavaScript module of the ricemath-psychro WebAssembly build. Not published.",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "main": "./psychro.js",
+  "types": "./psychro.d.ts",
+  "exports": {
+    ".": {
+      "types": "./psychro.d.ts",
+      "default": "./psychro.js"
+    }
+  }
+}
