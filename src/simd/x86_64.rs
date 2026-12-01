@@ -4,8 +4,7 @@ use crate::batch::kernel;
 use crate::system::{MIN_HUM_RATIO, MOLAR_MASS_RATIO, VOLUME_FACTOR};
 use core::arch::x86_64::{
     __m256d, _mm256_add_pd as add, _mm256_div_pd as div, _mm256_loadu_pd, _mm256_max_pd as max,
-    _mm256_mul_pd as mul, _mm256_set1_pd as splat, _mm256_storeu_pd,
-    _mm256_sub_pd as sub,
+    _mm256_mul_pd as mul, _mm256_set1_pd as splat, _mm256_storeu_pd, _mm256_sub_pd as sub,
 };
 
 const WIDTH: usize = 4;
