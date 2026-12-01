@@ -7,8 +7,7 @@ func (s *System) SatVapPres(tDryBulb float64) (float64, error) {
 	if err := checkFinite(namedInput{"t_dry_bulb", tDryBulb}); err != nil {
 		return 0, err
 	}
-	v, err := s.pws(tDryBulb, "t_dry_bulb")
-	return v * (1 + 1e-9), err
+	return s.pws(tDryBulb, "t_dry_bulb")
 }
 
 // VapPresFromRelHum ports si::vap_pres_from_rel_hum / ip::vap_pres_from_rel_hum. Inputs: degC/degF and humidity fraction [0,1]; output: Pa/psi. Errors: NonFinite, OutOfRange.
