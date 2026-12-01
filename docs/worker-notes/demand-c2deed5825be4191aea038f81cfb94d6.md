@@ -45,3 +45,5 @@ fn main() {
 Manifest: libm = { version = "=0.2.16", features = ["force-soft-floats"] }.
 Lint identifies expected signed-word conversions and source interval branches; added narrow documented exceptions. Go cache moved to /tmp; running the full gate next.
 Added 14 generated reference pairs for log-reduction boundaries, huge-exponent over/underflow, and integer parity word boundaries. Added explicit rounding for intermediate products feeding sums.
+73 exact oracle pairs and the 140000-pair race comparison pass; golangci-lint reports 0 issues. Gate has passed Rust tests, no_std builds, and all 45 specs; remaining checks still running.
+First gate passed through C, wasm, docs, and Go build/format checks, then staticcheck failed on its read-only default cache. Rerunning with XDG_CACHE_HOME in /tmp as well as explicit Go/linter caches; no project configuration changed.
