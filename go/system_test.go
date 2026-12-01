@@ -41,7 +41,7 @@ func TestBisectOverflowFallbackReturnsHalfwayPoint(t *testing.T) {
 func TestBisectPassesAnErrorOfTheFunctionOn(t *testing.T) {
 	want := &Error{Kind: OutOfRange, Input: "x"}
 	_, err := bisect(0, 100, maxIterations, "y", func(float64) (bool, error) { return false, want })
-	if err != want {
+	if !errors.Is(err, want) {
 		t.Fatalf("error = %v, want original %v", err, want)
 	}
 }
@@ -87,13 +87,7 @@ func TestOracleSystemAndVapour(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var config struct {
-		Exceptions map[string]float64
-		Functions  map[string]struct {
-			Solver bool
-			Tol    map[string]float64
-		}
-	}
+	var config oracleConfig
 	if err := json.Unmarshal(data, &config); err != nil {
 		t.Fatal(err)
 	}
@@ -104,67 +98,104 @@ func TestOracleSystemAndVapour(t *testing.T) {
 				t.Fatal(err)
 			}
 			for _, row := range rows {
-				if row["route"] != "O" && row["error"] == nil { continue }
-				t.Run(row["id"].(string), func(t *testing.T) {
-					args := make([]float64, len(fn.args))
-					for i, key := range fn.args {
-						args[i], err = fixture.Num(row["inputs"].(map[string]any)[key])
-						if err != nil {
-							t.Fatal(err)
-						}
-					}
-					s := SI
-					if row["variant"] == "ip" {
-						s = IP
-					}
-					got, err := fn.call(s, args)
-					if want, ok := row["error"].(map[string]any); ok {
-						var e *Error
-						if !errors.As(err, &e) || e.Kind.String() != want["kind"] || e.Input != want["input"] {
-							t.Fatalf("error = %v, want %v", err, want)
-						}
-						return
-					}
-					if err != nil {
-						t.Fatal(err)
-					}
-					if row["route"] != "O" {
-						t.Fatalf("unexpected route %v", row["route"])
-					}
-					spec, ok := config.Functions[name]
-					if !ok {
-						t.Fatal("missing replay specification")
-					}
-					tol, ok := spec.Tol["O"]
-					if !ok {
-						t.Fatal("missing oracle tolerance")
-					}
-					if exception, ok := config.Exceptions[strings.TrimPrefix(row["id"].(string), "thermo.psychro.")]; ok {
-						tol = exception
-					}
-					for output, value := range row["expected"].(map[string]any) {
-						want, err := fixture.Num(value)
-						if err != nil {
-							t.Fatal(err)
-						}
-						delta := math.Abs(got - want)
-						if spec.Solver && output == "t_dew_point" {
-							if s == IP {
-								delta = delta * 5 / 9
-							}
-						} else {
-							scale := 1.0
-							if output == "vap_pres" || output == "sat_vap_pres" {
-								scale = 0
-							}
-							if den := math.Abs(want) + scale; den > 0 { delta /= den }
-						}
-						if !(delta <= tol) {
-							t.Fatalf("got %.17g, want %.17g: measure %g > %g", got, want, delta, tol)
-						}
-					}
-				})
+				if row["route"] != "O" && row["error"] == nil {
+					continue
+				}
+				t.Run(row["id"].(string), func(t *testing.T) { checkOracleRow(t, name, fn, row, config) })
 			}
 		})
+	}
+}
+
+type oracleConfig struct {
+	Exceptions map[string]float64
+	Functions  map[string]struct {
+		Solver bool
+		Tol    map[string]float64
+	}
+}
+
+func checkOracleRow(t *testing.T, name string, fn oracleFunction, row map[string]any, config oracleConfig) {
+	t.Helper()
+	var err error
+	args := make([]float64, len(fn.args))
+	for i, key := range fn.args {
+		args[i], err = fixture.Num(row["inputs"].(map[string]any)[key])
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	s := SI
+	if row["variant"] == "ip" {
+		s = IP
+	}
+	got, err := fn.call(s, args)
+	if want, ok := row["error"].(map[string]any); ok {
+		var e *Error
+		if !errors.As(err, &e) || e.Kind.String() != want["kind"] || e.Input != want["input"] {
+			t.Fatalf("error = %v, want %v", err, want)
+		}
+		return
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	if row["route"] != "O" {
+		t.Fatalf("unexpected route %v", row["route"])
+	}
+	spec, ok := config.Functions[name]
+	if !ok {
+		t.Fatal("missing replay specification")
+	}
+	tol, ok := spec.Tol["O"]
+	if !ok {
+		t.Fatal("missing oracle tolerance")
+	}
+	if exception, ok := config.Exceptions[strings.TrimPrefix(row["id"].(string), "thermo.psychro.")]; ok {
+		tol = exception
+	}
+	for output, value := range row["expected"].(map[string]any) {
+		want, err := fixture.Num(value)
+		if err != nil {
+			t.Fatal(err)
+		}
+		delta := math.Abs(got - want)
+		if spec.Solver && output == "t_dew_point" {
+			if s == IP {
+				delta = delta * 5 / 9
+			}
+		} else {
+			scale := 1.0
+			if output == "vap_pres" || output == "sat_vap_pres" {
+				scale = 0
+			}
+			if den := math.Abs(want) + scale; den > 0 {
+				delta /= den
+			}
+		}
+		if !(delta <= tol) {
+			t.Fatalf("got %.17g, want %.17g: measure %g > %g", got, want, delta, tol)
+		}
+	}
+}
+
+func TestSystemChecks(t *testing.T) {
+	assertSystemError(t, checkPressure(0), ErrOutOfRange, "pressure")
+	if checkPressure(1) != nil {
+		t.Fatal("positive pressure rejected")
+	}
+	if floorHumRatio(0) != minHumRatio || floorHumRatio(1) != 1 {
+		t.Fatal("humidity floor")
+	}
+	original := &Error{Kind: OutOfRange, Input: "hum_ratio"}
+	_, err := nameInput(0, original, "hum_ratio", "rel_hum")
+	assertSystemError(t, err, ErrOutOfRange, "rel_hum")
+	value, err := nameInput(42, nil, "hum_ratio", "rel_hum")
+	if value != 42 || err != nil {
+		t.Fatal("successful result changed")
+	}
+	_, err = nameInput(0, original, "pressure", "rel_hum")
+	if !errors.Is(err, original) {
+		t.Fatal("unrelated error changed")
 	}
 }
