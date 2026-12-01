@@ -2210,7 +2210,7 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_temperature_ip_f32(altitude: f3
     }
 }
 
-#[doc = "Station pressure from sea-level pressure, altitude and dry-bulb temperature (inverse of sea_level_pressure)."]
+#[doc = "Station pressure from sea-level pressure, altitude and dry-bulb temperature (inverse of `sea_level_pressure`)."]
 ///
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
@@ -2229,7 +2229,7 @@ pub unsafe extern "C" fn rm_psychro_station_pressure_si(sea_level_pressure: f64,
     }
 }
 
-#[doc = "Station pressure from sea-level pressure, altitude and dry-bulb temperature (inverse of sea_level_pressure)."]
+#[doc = "Station pressure from sea-level pressure, altitude and dry-bulb temperature (inverse of `sea_level_pressure`)."]
 ///
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
@@ -2248,7 +2248,7 @@ pub unsafe extern "C" fn rm_psychro_station_pressure_si_f32(sea_level_pressure: 
     }
 }
 
-#[doc = "Station pressure from sea-level pressure, altitude and dry-bulb temperature (inverse of sea_level_pressure)."]
+#[doc = "Station pressure from sea-level pressure, altitude and dry-bulb temperature (inverse of `sea_level_pressure`)."]
 ///
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
@@ -2267,7 +2267,7 @@ pub unsafe extern "C" fn rm_psychro_station_pressure_ip(sea_level_pressure: f64,
     }
 }
 
-#[doc = "Station pressure from sea-level pressure, altitude and dry-bulb temperature (inverse of sea_level_pressure)."]
+#[doc = "Station pressure from sea-level pressure, altitude and dry-bulb temperature (inverse of `sea_level_pressure`)."]
 ///
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.

@@ -85,7 +85,7 @@ pub(crate) fn check_error(row: &Value, got: &Called) -> Result<(), String> {
     }
 }
 
-fn called_ok<'a>(got: &'a Called) -> Result<&'a Outputs, String> {
+fn called_ok(got: &Called) -> Result<&Outputs, String> {
     got.as_ref().map_err(|e| format!("unexpected error {e:?}"))
 }
 

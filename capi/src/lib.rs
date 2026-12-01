@@ -8,6 +8,7 @@
 //! Without the default feature `std`, the crate is `no_std`.
 //! The gate builds the static library for `thumbv7em-none-eabihf`.
 
+#![expect(unfulfilled_lint_expectations, reason = "Clippy exempts extern C functions from argument limits; generated annotations document the baseline")]
 #![expect(clippy::cast_possible_truncation, clippy::cast_possible_wrap, reason = "lint standard v1 baseline: refactory clears it")]
 #![cfg_attr(not(feature = "std"), no_std)]
 
@@ -25,12 +26,7 @@ fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
     }
 }
 
-#[expect(unfulfilled_lint_expectations, reason = "Clippy exempts extern C functions from its argument limit; generated annotations document the baseline")]
-mod generated {
-    use super::error_code;
-    include!("../generated/api.rs");
-}
-pub use generated::*;
+include!("../generated/api.rs");
 
 fn error_code(error: Error, inputs: &[&str]) -> i32 {
     let kind = match error.kind() {
