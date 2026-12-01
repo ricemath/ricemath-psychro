@@ -11,3 +11,5 @@ Rust workspace tests and all 95 crate doctests passed. The gate is checking no_s
 The no_std tests and Cortex-M builds passed. All 45 specs and 10404 fixture rows passed; cargo doc completed with warnings denied. Integration checks continue.
 C replay passed 10404 f64 rows and 86 f32 rows; 1200000 threaded calls matched bit for bit. The gate stopped because the default Go cache is read-only; I am rerunning with caches under target/gate.
 With writable build caches, the gate passed Go build, vet, formatting, staticcheck, and golangci-lint (0 issues). Race tests and cross builds remain.
+Go race tests and benchmark runs passed. The gate is completing the five cross builds; no source changes are needed.
+Completed: full tools/gate.sh exited 0 with GATE GREEN using GOCACHE and XDG_CACHE_HOME under target/gate. Existing Go exception-baseline diagnostic remains outside this task; Go staticcheck and golangci-lint reported 0 issues. SI documentation, public API behavior, specs, and fixtures are unchanged.
