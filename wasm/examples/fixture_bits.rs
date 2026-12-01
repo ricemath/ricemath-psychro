@@ -42,7 +42,11 @@ fn tail(res: Result<Vec<u64>, (&'static str, &'static str)>, width: usize) -> St
 
 fn emit(count: &mut usize, entry: &table::Entry, variant: &str, inputs: &[f64]) {
     let ip = variant == "ip";
-    let (run64, run32) = if ip { (entry.ip, entry.ip32) } else { (entry.si, entry.si32) };
+    let (run64, run32) = if ip {
+        (entry.ip, entry.ip32)
+    } else {
+        (entry.si, entry.si32)
+    };
     let (Some(run64), Some(run32)) = (run64, run32) else {
         panic!("no {variant} entry for {}", entry.name)
     };
@@ -52,11 +56,21 @@ fn emit(count: &mut usize, entry: &table::Entry, variant: &str, inputs: &[f64]) 
     let r64 = run64(inputs)
         .map(|(o, n)| o[..n].iter().map(|x| x.to_bits()).collect())
         .map_err(|e| (e.kind().as_str(), e.input()));
-    println!("F64 {} {variant} {} {}", entry.name, join(&bits64, 16), tail(r64, 16));
+    println!(
+        "F64 {} {variant} {} {}",
+        entry.name,
+        join(&bits64, 16),
+        tail(r64, 16)
+    );
     let r32 = run32(&args32)
         .map(|(o, n)| o[..n].iter().map(|x| u64::from(x.to_bits())).collect())
         .map_err(|e| (e.kind().as_str(), e.input()));
-    println!("F32 {} {variant} {} {}", entry.name, join(&bits32, 8), tail(r32, 8));
+    println!(
+        "F32 {} {variant} {} {}",
+        entry.name,
+        join(&bits32, 8),
+        tail(r32, 8)
+    );
     *count += 2;
 }
 
