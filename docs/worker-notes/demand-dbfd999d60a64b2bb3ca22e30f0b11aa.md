@@ -13,3 +13,4 @@ Rust default/no_std tests, embedded builds, spec checking (10,404 rows), docs, a
 All C runtime checks pass: 10,404 f64 plus 86 f32 rows, 1,200,000 threaded calls, and documented examples. Gate reached Go but its default cache is read-only; rerun with writable temporary Go/linter caches.
 The cache-adjusted gate again passes all Rust, WebAssembly, C replay, and C thread checks. Source changes are complete; final Go validation is next.
 Go build/vet and formatting pass. Staticcheck also needs a writable cache; set XDG_CACHE_HOME alongside the Go and golangci caches and rerun without repository configuration changes.
+With writable caches, focused staticcheck and golangci-lint pass (0 issues). The complete gate is at the final Go race tests, benchmarks, and cross builds.
