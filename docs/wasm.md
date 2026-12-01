@@ -8,7 +8,7 @@ The WebAssembly module is a thin layer over the core crate. It has no formula of
 |---|---|---|
 | 1 | `wasm/js/psychro.js` with `.d.ts` | done |
 | 2 | gate step: smoke test and types check under Node | done |
-| 3 | fixture replay with the bits of the native build | planned |
+| 3 | fixture replay with the bits of the native build | done |
 | 4 | document, Node example, README | planned |
 
 ## Module ABI
@@ -97,3 +97,13 @@ When `node` is missing the step prints `SKIPPED: node is not installed; JavaScri
 `node tools/wasm-replay/check-types.mjs <wasm>` reads `wasm/js/psychro.js` and `wasm/js/psychro.d.ts`. It checks the value exports against the module namespace, and that each value declaration is one of those exports. It loads the module and checks `FunctionName`, the `Psychro` and `FunctionInfo` members, and `CODE`, then checks that `wasm/js/package.json` is a private ES module named `@ricemath/psychro` with no `dependencies`. The last line is `types check: <n> exports, <m> declarations, <k> names match`.
 
 `node tools/wasm-replay/smoke.mjs <wasm>` checks that the wasm module imports nothing, and that names, inputs, outputs and variants match the calculator loader. For one good oracle row of each function and variant, `call` matches that loader bit for bit and `call32` matches the named `<name>_f32` export. It checks the stated `PsychroError` and `TypeError` cases, frozen results, and 10000 stable calls. The last line is `js smoke: <n> checks passed`.
+
+## Proof of equal bits
+
+The catalog rule is bit-identical results (pinned `libm`, software floats). The wasm build must give the same bits as the native build on every fixture input, in f64 and f32.
+
+`cargo run -p ricemath-psychro-wasm --example fixture_bits` prints the native result of every fixture input as bits (`F64` and `F32` lines, then `END <count>`). Route U rows add a second call in IP units. `node tools/wasm-replay/bits.mjs <wasm>` reads those lines and replays each call through `load` of `wasm/js/psychro.js` (`call`, `call32`). It also replays each F64 call through the loader of the calculators. It compares the code, the kind and input of an error, the count of outputs and the bits of each output.
+
+NaN rule: two NaN values count as equal, because WebAssembly does not fix the sign of a NaN. Every other value compares all 64 or 32 bits, so `-0` and `0` differ.
+
+The script exits 1 on a difference, on a missing or wrong `END` line, or when the count of F64 lines is below `totals.rows` of `tests/fixtures/measurements.json`. On success it prints one line `wasm bits: <n> f64 calls and <m> f32 calls equal the native build; <k> calls through the calculator loader`. The counts of the last run are not recorded here: run `tools/gate.sh` to print them.
