@@ -5,3 +5,4 @@ Record results and remaining constraints here; launcher handles commits.
 Inherited implementation has 365 lines across SIMD and kernel tests; added owner-authorized missing Go lint baseline entry. Checking Rust 1.85 intrinsics before focused tests.
 Rust 1.85 rejected two unguarded broadcast/zero intrinsics. Replaced them with explicitly guarded unaligned loads of four-value temporaries, preserving bits and the MSRV; focused tests and lint self-test are running.
 Automatic and forced-scalar focused suites pass (14 tests per run); detected kernel names match. Lint checker and mutation self-tests pass. Running the focused suite on Rust 1.85 and then the complete gate, including installed Cortex-M targets.
+Rust 1.85 focused tests pass, including direct AVX2 random/special comparisons. Full gate has passed formatting, clippy, lint self-tests, and early Rust suites; continuing cross-target and consumer checks.
