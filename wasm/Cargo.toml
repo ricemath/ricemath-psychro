@@ -17,5 +17,5 @@ ricemath-psychro = { path = ".." }
 [dev-dependencies]
 serde_json = "1"
 
-[lints.clippy]
-all = { level = "warn", priority = -1 }
+[lints]
+workspace = true
