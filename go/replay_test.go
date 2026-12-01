@@ -343,7 +343,7 @@ func decodeRow(raw map[string]any) (row replayRow, err error) {
 	if err != nil {
 		return row, err
 	}
-	// UseNumber is not needed: the any-typed maps are taken from raw to keep the decimals.
+	// The maps of values are taken from raw again, which keeps their decimal text.
 	err = json.Unmarshal(data, &row)
 	row.Inputs, _ = raw["inputs"].(map[string]any)
 	row.Expected, _ = raw["expected"].(map[string]any)

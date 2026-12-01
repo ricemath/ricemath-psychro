@@ -1,14 +1,9 @@
 package psychro
 
 import (
-	"encoding/json"
 	"errors"
 	"math"
-	"os"
-	"strings"
 	"testing"
-
-	"github.com/ricemath/ricemath-psychro-rust/go/internal/fixture"
 )
 
 func assertSystemError(t *testing.T, err error, kind *Error, input string) {
@@ -52,97 +47,6 @@ func TestBisectErrorsStepsOverflowAndExamples(t *testing.T) {
 	assertSystemError(t, err, ErrNonFinite, "t_dry_bulb")
 	_, err = IP.TDewPointFromRelHum(77, 1.5)
 	assertSystemError(t, err, ErrOutOfRange, "rel_hum")
-}
-
-type oracleFunction struct {
-	args []string
-	call func(*System, []float64) (float64, error)
-}
-
-func TestOracleSystemAndVapour(t *testing.T) {
-	functions := map[string]oracleFunction{
-		"sat_vap_pres":                {[]string{"t_dry_bulb"}, func(s *System, a []float64) (float64, error) { return s.SatVapPres(a[0]) }},
-		"vap_pres_from_rel_hum":       {[]string{"t_dry_bulb", "rel_hum"}, func(s *System, a []float64) (float64, error) { return s.VapPresFromRelHum(a[0], a[1]) }},
-		"rel_hum_from_vap_pres":       {[]string{"t_dry_bulb", "vap_pres"}, func(s *System, a []float64) (float64, error) { return s.RelHumFromVapPres(a[0], a[1]) }},
-		"vap_pres_from_t_dew_point":   {[]string{"t_dew_point"}, func(s *System, a []float64) (float64, error) { return s.VapPresFromTDewPoint(a[0]) }},
-		"t_dew_point_from_vap_pres":   {[]string{"t_dry_bulb", "vap_pres"}, func(s *System, a []float64) (float64, error) { return s.TDewPointFromVapPres(a[0], a[1]) }},
-		"rel_hum_from_t_dew_point":    {[]string{"t_dry_bulb", "t_dew_point"}, func(s *System, a []float64) (float64, error) { return s.RelHumFromTDewPoint(a[0], a[1]) }},
-		"t_dew_point_from_rel_hum":    {[]string{"t_dry_bulb", "rel_hum"}, func(s *System, a []float64) (float64, error) { return s.TDewPointFromRelHum(a[0], a[1]) }},
-		"t_celsius_from_t_kelvin":     {[]string{"t_kelvin"}, func(_ *System, a []float64) (float64, error) { return TCelsiusFromTKelvin(a[0]) }},
-		"t_kelvin_from_t_celsius":     {[]string{"t_celsius"}, func(_ *System, a []float64) (float64, error) { return TKelvinFromTCelsius(a[0]) }},
-		"t_fahrenheit_from_t_rankine": {[]string{"t_rankine"}, func(_ *System, a []float64) (float64, error) { return TFahrenheitFromTRankine(a[0]) }},
-		"t_rankine_from_t_fahrenheit": {[]string{"t_fahrenheit"}, func(_ *System, a []float64) (float64, error) { return TRankineFromTFahrenheit(a[0]) }},
-	}
-	data, err := os.ReadFile("../wasm/replay-config.json")
-	requireSystemSuccess(t, err)
-	var config oracleConfig
-	requireSystemSuccess(t, json.Unmarshal(data, &config))
-	for name, fn := range functions {
-		_, rows, err := fixture.ReadJSONL("../tests/fixtures/oracle/" + name + ".jsonl")
-		requireSystemSuccess(t, err)
-		for _, row := range rows {
-			if row["route"] != "O" && row["error"] == nil {
-				continue
-			}
-			t.Run(row["id"].(string), func(t *testing.T) { checkOracleRow(t, name, fn, row, config) })
-		}
-	}
-}
-
-type oracleConfig struct {
-	Exceptions map[string]float64
-	Functions  map[string]struct {
-		Solver bool
-		Tol    map[string]float64
-	}
-}
-
-func checkOracleRow(t *testing.T, name string, fn oracleFunction, row map[string]any, config oracleConfig) {
-	var err error
-	args := make([]float64, len(fn.args))
-	for i, key := range fn.args {
-		args[i], err = fixture.Num(row["inputs"].(map[string]any)[key])
-		requireSystemSuccess(t, err)
-	}
-	s := SI
-	if row["variant"] == "ip" {
-		s = IP
-	}
-	got, err := fn.call(s, args)
-	if want, ok := row["error"].(map[string]any); ok {
-		var e *Error
-		if !errors.As(err, &e) || e.Kind.String() != want["kind"] || e.Input != want["input"] {
-			t.Fatalf("error = %v, want %v", err, want)
-		}
-		return
-	}
-	requireSystemSuccess(t, err)
-	spec := config.Functions[name]
-	tol := spec.Tol["O"]
-	if exception, ok := config.Exceptions[strings.TrimPrefix(row["id"].(string), "thermo.psychro.")]; ok {
-		tol = exception
-	}
-	for output, value := range row["expected"].(map[string]any) {
-		want, err := fixture.Num(value)
-		requireSystemSuccess(t, err)
-		delta := math.Abs(got - want)
-		if spec.Solver && output == "t_dew_point" {
-			if s == IP {
-				delta = delta * 5 / 9
-			}
-		} else {
-			den := math.Abs(want)
-			if output != "vap_pres" && output != "sat_vap_pres" {
-				den++
-			}
-			if den > 0 {
-				delta /= den
-			}
-		}
-		if !(delta <= tol) {
-			t.Fatalf("got %.17g, want %.17g: measure %g > %g", got, want, delta, tol)
-		}
-	}
 }
 
 func requireSystemSuccess(t *testing.T, err error) {
