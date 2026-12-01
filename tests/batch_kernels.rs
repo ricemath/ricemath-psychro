@@ -5,7 +5,7 @@
 )]
 mod common;
 use ricemath_psychro::batch::{self, Units};
-use ricemath_psychro::{ip, si, Error};
+use ricemath_psychro::{Error, ip, si};
 use std::io::Write;
 
 type Value = Result<f64, Error>;
