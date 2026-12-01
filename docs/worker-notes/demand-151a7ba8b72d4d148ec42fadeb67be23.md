@@ -11,3 +11,4 @@ Workspace tests and all 110 doctests pass, including all 15 SI32 examples. The g
 C replay passed 10404 f64 and 86 f32 rows; the thread test passed 1.2 million calls, and rustdoc passed with warnings denied. The gate stopped only because the default Go cache is read-only; rerunning with GOCACHE under target/.
 The rerun again passed Rust, no_std, rustdoc, wasm replay, C replay, and thread checks; it has reached Go with a writable target cache. STATUS.md remains identical to the source head.
 Go build/vet passed with the relocated Go cache. Staticcheck uses another read-only cache; relocating XDG_CACHE_HOME, STATICCHECK_CACHE, and GOLANGCI_LINT_CACHE under target/ for the final gate run.
+- 2026-12-01T18:42:03Z launcher: no commit for 60 s; 360 s elapsed. Files changed so far: capi/examples/example.c, capi/tests/replay.c, capi/tests/smoke.c, capi/tests/threads.c, docs/worker-notes/demand-151a7ba8b72d4d148ec42fadeb67be23.md.
