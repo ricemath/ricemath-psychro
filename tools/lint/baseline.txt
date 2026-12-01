@@ -38,3 +38,4 @@ wasm/src/lib.rs 2
 wasm/src/table.rs 1
 go/internal/libm/exp.go 1
 go/internal/libm/log.go 1
+go/internal/libm/pow.go 4
