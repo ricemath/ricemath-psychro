@@ -19,6 +19,7 @@ archive matches.
 
 import re
 import sys
+from typing import NoReturn
 
 # 3 helpers (error kind, error kind name, version) and 172 generated functions.
 EXPECTED = 175
@@ -28,20 +29,25 @@ HEADER_LEN = 60
 MACHINES = {40: "arm", 62: "x86_64", 183: "aarch64"}
 
 
-def die(message):
+def die(message: str) -> NoReturn:
     print(message, file=sys.stderr)
     raise SystemExit(1)
 
 
-def header_names(path):
-    """Return the declared names and whether the header itself is acceptable."""
+def read_text(path: str) -> str:
+    """UTF-8 text of path, or exit naming the file."""
     try:
-        text = open(path, encoding="utf-8").read()
+        with open(path, encoding="utf-8") as handle:
+            return handle.read()
     except OSError as exc:
         die(f"{path}: {exc.strerror}")
-    names = HEADER_DECL.findall(text)
-    seen = set()
-    repeats = []
+
+
+def header_names(path: str) -> tuple[list[str], bool]:
+    """Return the declared names and whether the header itself is acceptable."""
+    names = HEADER_DECL.findall(read_text(path))
+    seen: set[str] = set()
+    repeats: list[str] = []
     for name in names:
         if name in seen and name not in repeats:
             repeats.append(name)
@@ -59,50 +65,71 @@ def header_names(path):
     return names, ok
 
 
-def archive_members(path):
-    """Read a GNU ar file. Member data is padded so the next header is even."""
+def read_archive(path: str) -> bytes:
+    """Bytes of a GNU ar file, or exit naming the file."""
     try:
-        data = open(path, "rb").read()
+        with open(path, "rb") as handle:
+            data = handle.read()
     except OSError as exc:
         die(f"{path}: {exc.strerror}")
     if not data.startswith(AR_MAGIC):
         die(f"{path}: not an ar archive")
-    members = []
+    return data
+
+
+def member_header(path: str, header: bytes) -> tuple[str, int]:
+    """Name and decimal size from one 60-byte ar member header."""
+    if header[58:60] != b"`\n":
+        die(f"{path}: bad ar member header")
+    try:
+        name = header[:16].decode("ascii").rstrip(" ")
+        size = int(header[48:58].decode("ascii").strip())
+    except (UnicodeDecodeError, ValueError):
+        die(f"{path}: bad ar member header")
+    if size < 0:
+        die(f"{path}: bad ar member header")
+    return name, size
+
+
+def next_member(path: str, data: bytes, pos: int) -> tuple[str, bytes, int]:
+    """One member and the offset of the following header (even-padded)."""
+    if pos + HEADER_LEN > len(data):
+        die(f"{path}: truncated ar archive")
+    name, size = member_header(path, data[pos : pos + HEADER_LEN])
+    start = pos + HEADER_LEN
+    if start + size > len(data):
+        die(f"{path}: truncated ar member")
+    end = start + size
+    if end % 2 == 1 and end < len(data):
+        end += 1
+    return name, data[start : start + size], end
+
+
+def archive_members(path: str) -> list[tuple[str, bytes]]:
+    """Read a GNU ar file. Member data is padded so the next header is even."""
+    data = read_archive(path)
+    members: list[tuple[str, bytes]] = []
     pos = len(AR_MAGIC)
     while pos < len(data):
-        if pos + HEADER_LEN > len(data):
-            die(f"{path}: truncated ar archive")
-        header = data[pos : pos + HEADER_LEN]
-        if header[58:60] != b"`\n":
-            die(f"{path}: bad ar member header")
-        try:
-            name = header[:16].decode("ascii").rstrip(" ")
-            size = int(header[48:58].decode("ascii").strip())
-        except (UnicodeDecodeError, ValueError):
-            die(f"{path}: bad ar member header")
-        if size < 0:
-            die(f"{path}: bad ar member header")
-        pos += HEADER_LEN
-        if pos + size > len(data):
-            die(f"{path}: truncated ar member")
-        blob = data[pos : pos + size]
-        pos += size
-        if pos % 2 == 1 and pos < len(data):
-            pos += 1
+        name, blob, pos = next_member(path, data, pos)
         members.append((name, blob))
     if not members:
         die(f"{path}: no symbol index")
     return members
 
 
-def index_names(path, name, blob):
-    """NUL-terminated names from a ``/`` or ``/SYM64/`` symbol index."""
+def symbol_width(path: str, name: str) -> int:
+    """Byte width of one symbol-index count or offset."""
     if name == "/":
-        width = 4
-    elif name == "/SYM64/":
-        width = 8
-    else:
-        die(f"{path}: no symbol index")
+        return 4
+    if name == "/SYM64/":
+        return 8
+    die(f"{path}: no symbol index")
+
+
+def index_names(path: str, name: str, blob: bytes) -> set[str]:
+    """NUL-terminated names from a ``/`` or ``/SYM64/`` symbol index."""
+    width = symbol_width(path, name)
     if len(blob) < width:
         die(f"{path}: truncated symbol index")
     count = int.from_bytes(blob[:width], "big")
@@ -110,7 +137,7 @@ def index_names(path, name, blob):
     if table > len(blob):
         die(f"{path}: truncated symbol index")
     names = blob[table:]
-    found = []
+    found: list[bytes] = []
     start = 0
     for _ in range(count):
         end = names.find(b"\x00", start)
@@ -118,7 +145,7 @@ def index_names(path, name, blob):
             die(f"{path}: truncated symbol index")
         found.append(names[start:end])
         start = end + 1
-    exported = set()
+    exported: set[str] = set()
     for raw in found:
         try:
             text = raw.decode("ascii")
@@ -129,7 +156,7 @@ def index_names(path, name, blob):
     return exported
 
 
-def machine_of(path, members):
+def machine_of(path: str, members: list[tuple[str, bytes]]) -> str:
     """ELF e_machine of the first member that starts with the ELF magic."""
     for _name, blob in members:
         if not blob.startswith(b"\x7fELF"):
@@ -141,7 +168,14 @@ def machine_of(path, members):
     die(f"{path}: no ELF member")
 
 
-def main(argv):
+def report_mismatch(archive: str, missing: list[str], extra: list[str]) -> None:
+    for name in missing:
+        print(f"{archive}: declared and not exported: {name}", file=sys.stderr)
+    for name in extra:
+        print(f"{archive}: exported and not declared: {name}", file=sys.stderr)
+
+
+def main(argv: list[str]) -> int:
     if len(argv) < 3:
         die("usage: check_capi_symbols.py <header> <archive.a> [<archive.a> ...]")
     declared, header_ok = header_names(argv[1])
@@ -153,12 +187,10 @@ def main(argv):
         missing = sorted(declared_set - exported)
         extra = sorted(exported - declared_set)
         if not header_ok or missing or extra:
-            for name in missing:
-                print(f"{archive}: declared and not exported: {name}", file=sys.stderr)
-            for name in extra:
-                print(f"{archive}: exported and not declared: {name}", file=sys.stderr)
+            report_mismatch(archive, missing, extra)
             return 1
-        print(f"{archive}: {len(exported)} rm_psychro_ symbols equal the header ({machine})")
+        count = len(exported)
+        print(f"{archive}: {count} rm_psychro_ symbols equal the header ({machine})")
     return 0
 
 
