@@ -83,6 +83,10 @@ A C library on the same core is in `capi/` (static and shared library, generated
 [docs/c-api.md](docs/c-api.md).
 The same C library also builds without the standard library as a static library for Cortex-M4F/M7 (`thumbv7em-none-eabihf`), see the section of `docs/c-api.md`.
 
+## JavaScript and WebAssembly
+
+An ES module `wasm/js/psychro.js` with types sits over the wasm build of the same core. It gives the same bits as the Rust crate and is not published. How to build the module and call it from Node or a browser: [docs/wasm.md](docs/wasm.md).
+
 ## The two accuracies
 
 Each spec keeps two accuracy statements apart, because they are different things (the model

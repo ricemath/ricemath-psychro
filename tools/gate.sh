@@ -117,6 +117,27 @@ else
   node tools/wasm-replay/bits.mjs target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm < target/gate/wasm-fixture-bits.txt
 fi
 
+step "wasm: example of docs/wasm.md, output as in the document"
+if ! command -v node >/dev/null 2>&1; then
+  echo "SKIPPED: node is not installed; wasm example"
+elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
+  echo "SKIPPED: the rust target wasm32-unknown-unknown is not installed; wasm example"
+else
+  mkdir -p target/gate
+  node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm > target/gate/wasm-example.out
+  # The block after the marker line of docs/wasm.md is the expected output.
+  awk '/^<!-- expected output of wasm\/js\/example.mjs/ {m = 1; next}
+       m == 1 && /^```text$/ {m = 2; next}
+       m == 2 && /^```$/ {exit}
+       m == 2' docs/wasm.md > target/gate/wasm-example.expected
+  if [ ! -s target/gate/wasm-example.expected ]; then
+    echo "docs/wasm.md has no expected output block for wasm/js/example.mjs" >&2
+    exit 1
+  fi
+  diff -u target/gate/wasm-example.expected target/gate/wasm-example.out
+  echo "example output equals docs/wasm.md"
+fi
+
 step "native C API generated sources are current"
 python3 -I tools/gen_capi.py --check
 
