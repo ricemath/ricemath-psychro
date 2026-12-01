@@ -176,7 +176,12 @@ static int check_units(const Entry *e, const double *out, double tol)
     for (k = 0; k < e->n_out; k++) {
         double c = si_to_ip(t[k], out[k]);
         double d = fabs(c - other[k]);
-        double err = t[k] == 'T' ? d * 5.0 / 9.0 : c != 0.0 ? d / fabs(c) : d;
+        double err = d;
+        if (t[k] == 'T') {
+            err = d * 5.0 / 9.0;
+        } else if (c != 0.0) {
+            err = d / fabs(c);
+        }
         if (!(err <= tol)) {
             return 0;
         }

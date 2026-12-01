@@ -40,6 +40,32 @@ static void compute(long i, struct result *r)
                                                     &b[0], &b[1], &b[2], &b[3], &b[4], &b[5], &b[6]);
 }
 
+/* Compare the bytes explicitly: signed zero and NaN payloads must remain bit-equal. */
+static int same_double(double left, double right)
+{
+    unsigned char left_bits[sizeof left];
+    unsigned char right_bits[sizeof right];
+    memcpy(left_bits, &left, sizeof left);
+    memcpy(right_bits, &right, sizeof right);
+    return memcmp(left_bits, right_bits, sizeof left_bits) == 0;
+}
+
+static int same_result(const struct result *left, const struct result *right)
+{
+    size_t k;
+    if (memcmp(left->code, right->code, sizeof left->code) != 0 ||
+        !same_double(left->enthalpy, right->enthalpy) ||
+        !same_double(left->t_wet_bulb, right->t_wet_bulb)) {
+        return 0;
+    }
+    for (k = 0; k < BUNDLE_OUT; k++) {
+        if (!same_double(left->bundle[k], right->bundle[k])) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
 static void *worker(void *arg)
 {
     size_t thread = *(const size_t *)arg;
@@ -49,10 +75,7 @@ static void *worker(void *arg)
     for (k = 0; k < N; k++) {
         long i = (start + k) % N;
         compute(i, &r);
-        if (memcmp(r.code, expected[i].code, sizeof r.code) != 0 ||
-            memcmp(&r.enthalpy, &expected[i].enthalpy, sizeof r.enthalpy) != 0 ||
-            memcmp(&r.t_wet_bulb, &expected[i].t_wet_bulb, sizeof r.t_wet_bulb) != 0 ||
-            memcmp(r.bundle, expected[i].bundle, sizeof r.bundle) != 0) {
+        if (!same_result(&r, &expected[i])) {
             fprintf(stderr, "FAIL: thread %ld, call %ld differs from the single-thread result\n",
                     (long)thread, i);
             exit(1);
