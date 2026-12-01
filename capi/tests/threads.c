@@ -3,7 +3,6 @@
  * bundle: calc_from_t_wet_bulb), then THREADS threads make the same N calls of each function
  * at the same time, each from a different start, and compare every result bit for bit.
  * Exits 1 at the first difference, 2 when a thread cannot be started. */
-#define _POSIX_C_SOURCE 200112L
 #include "ricemath_psychro.h"
 #include <pthread.h>
 #include <stdio.h>
@@ -14,7 +13,7 @@
 #define THREADS 4
 #define BUNDLE_OUT 7
 
-struct result { /* code[3] is unused: four codes leave no padding for memcmp */
+struct result { /* code[3] is unused. */
     int32_t code[4];
     double enthalpy, t_wet_bulb, bundle[BUNDLE_OUT];
 };
@@ -43,15 +42,24 @@ static void compute(long i, struct result *r)
 
 static void *worker(void *arg)
 {
-    long start = (long)(size_t)arg * (N / THREADS);
+    size_t thread = *(const size_t *)arg;
+    long start = (long)thread * (N / THREADS);
     long k;
     struct result r;
     for (k = 0; k < N; k++) {
         long i = (start + k) % N;
         compute(i, &r);
-        if (memcmp(&r, &expected[i], sizeof r) != 0) {
+        /* Compare bytes of each member to preserve signed-zero and NaN bits,
+         * without comparing structure padding. */
+        if (memcmp(r.code, expected[i].code, sizeof r.code) != 0 ||
+            memcmp((const unsigned char *)&r.enthalpy,
+                   (const unsigned char *)&expected[i].enthalpy, sizeof r.enthalpy) != 0 ||
+            memcmp((const unsigned char *)&r.t_wet_bulb,
+                   (const unsigned char *)&expected[i].t_wet_bulb, sizeof r.t_wet_bulb) != 0 ||
+            memcmp((const unsigned char *)r.bundle,
+                   (const unsigned char *)expected[i].bundle, sizeof r.bundle) != 0) {
             fprintf(stderr, "FAIL: thread %ld, call %ld differs from the single-thread result\n",
-                    (long)(size_t)arg, i);
+                    (long)thread, i);
             exit(1);
         }
     }
@@ -61,6 +69,7 @@ static void *worker(void *arg)
 int main(void)
 {
     pthread_t threads[THREADS];
+    size_t thread_ids[THREADS];
     long i;
     long ok = 0;
     size_t t;
@@ -72,7 +81,8 @@ int main(void)
         ok += !expected[i].code[0] + !expected[i].code[1] + !expected[i].code[2];
     }
     for (t = 0; t < THREADS; t++) {
-        if (pthread_create(&threads[t], NULL, worker, (void *)t) != 0) { return 2;
+        thread_ids[t] = t;
+        if (pthread_create(&threads[t], NULL, worker, &thread_ids[t]) != 0) { return 2;
 }
 }
     for (t = 0; t < THREADS; t++) {
