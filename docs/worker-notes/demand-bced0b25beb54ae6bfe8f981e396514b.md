@@ -6,3 +6,4 @@ I will leave generated STATUS.md changes out of the final work.
 The SI sections are present. The first gate run reaches the retained C lint failures; I am applying local readability fixes without changing the library API.
 C readability fixes are applied. Replay checks now use small route helpers and checked integer conversion; thread arguments use stable addresses. Focused SI doctests and C lint are running.
 All 43 SI doctests passed. Clang-tidy now passes; cppcheck found one precedence clarification and the required pthread callback signature. Both are addressed; the full gate is rerunning.
+C lint now passes without a new suppression. The full gate has advanced through JavaScript, Python, and shell lint into the Rust workspace tests.
