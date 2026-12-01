@@ -159,20 +159,7 @@ func checkOracleRow(t *testing.T, name string, fn oracleFunction, row map[string
 		if err != nil {
 			t.Fatal(err)
 		}
-		delta := math.Abs(got - want)
-		if spec.Solver && output == "t_dew_point" {
-			if s == IP {
-				delta = delta * 5 / 9
-			}
-		} else {
-			scale := 1.0
-			if output == "vap_pres" || output == "sat_vap_pres" {
-				scale = 0
-			}
-			if den := math.Abs(want) + scale; den > 0 {
-				delta /= den
-			}
-		}
+		delta := oracleMeasure(spec.Solver, s == IP, output, got, want)
 		if !(delta <= tol) {
 			t.Fatalf("got %.17g, want %.17g: measure %g > %g", got, want, delta, tol)
 		}
@@ -198,4 +185,23 @@ func TestSystemChecks(t *testing.T) {
 	if !errors.Is(err, original) {
 		t.Fatal("unrelated error changed")
 	}
+}
+
+// oracleMeasure follows tools/wasm-replay/replay.js for these scalar outputs.
+func oracleMeasure(solver, ip bool, output string, got, want float64) float64 {
+	delta := math.Abs(got - want)
+	if solver && output == "t_dew_point" {
+		if ip {
+			return delta * 5 / 9
+		}
+		return delta
+	}
+	scale := 1.0
+	if output == "vap_pres" || output == "sat_vap_pres" {
+		scale = 0
+	}
+	if den := math.Abs(want) + scale; den > 0 {
+		return delta / den
+	}
+	return delta
 }
