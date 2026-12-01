@@ -55,11 +55,9 @@ static int same_bits(const double *a, const double *b, size_t count)
     return 1;
 }
 
-// cppcheck-suppress constParameterCallback
-// pthread_create requires a callback taking void *, even when the argument is read-only.
 static void *worker(void *arg)
 {
-    size_t thread = *(const size_t *)arg;
+    size_t thread = *(size_t *)arg;
     long start = (long)thread * (N / THREADS);
     long k;
     struct result r;
