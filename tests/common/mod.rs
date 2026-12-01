@@ -4,13 +4,16 @@
 //! Tolerances are never written here: they come from `spec/psychro/<function>.yaml` (fixture rule 5
 //! of AGENTS.md). The only numbers in this file are the unit conversion factors of route U and
 //! the floors (scales) that the fixture generator uses to form a relative difference.
-#![allow(dead_code)]
-// `!(e <= tol)` is deliberate: a NaN error must fail, which `e > tol` would not do.
-#![allow(
-    clippy::neg_cmp_op_on_partial_ord,
-    clippy::needless_lifetimes,
-    clippy::type_complexity
+#![cfg_attr(
+    not(test),
+    expect(
+        clippy::expect_used,
+        clippy::indexing_slicing,
+        clippy::panic,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )
 )]
+// `!(e <= tol)` is deliberate: a NaN error must fail, which `e > tol` would not do.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -19,14 +22,14 @@ use std::path::{Path, PathBuf};
 use ricemath_psychro::{Error, MoistAir, ip, si};
 use serde_json::Value;
 
-pub mod findings;
-pub mod replay;
+pub(crate) mod findings;
+pub(crate) mod replay;
 
-pub type Args = BTreeMap<String, f64>;
-pub type Outputs = BTreeMap<String, f64>;
-pub type Called = Result<Outputs, Error>;
+pub(crate) type Args = BTreeMap<String, f64>;
+pub(crate) type Outputs = BTreeMap<String, f64>;
+pub(crate) type Called = Result<Outputs, Error>;
 
-pub const ROOT: &str = env!("CARGO_MANIFEST_DIR");
+pub(crate) const ROOT: &str = env!("CARGO_MANIFEST_DIR");
 
 // ---- calling a function by name ----------------------------------------------------------------
 
@@ -296,7 +299,7 @@ macro_rules! dispatch {
 
 /// Calls the function `name` of the variant `"si"` or `"ip"` with the named inputs.
 /// Returns `None` when the variant has no function of that name.
-pub fn call(variant: &str, name: &str, args: &Args) -> Option<Called> {
+pub(crate) fn call(variant: &str, name: &str, args: &Args) -> Option<Called> {
     let a = args;
     Some(match variant {
         "si" => match name {
@@ -323,5 +326,249 @@ pub fn call(variant: &str, name: &str, args: &Args) -> Option<Called> {
     })
 }
 
-// Declared after `dispa
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 8272 bytes)
+// Declared after `dispatch!` so that the f32 replay calls the same function list.
+pub(crate) mod replay32;
+
+// ---- reading files -----------------------------------------------------------------------------
+
+pub(crate) fn spec_dir() -> PathBuf {
+    Path::new(ROOT).join("spec").join("psychro")
+}
+
+pub(crate) fn fixture_dir() -> PathBuf {
+    Path::new(ROOT).join("tests").join("fixtures")
+}
+
+/// The fixture directories, in the order of the routes they hold.
+pub(crate) const FIXTURE_KINDS: [&str; 4] = ["oracle", "psychrolib", "table", "coolprop"];
+
+/// Every `<kind>/<function>.jsonl` file of the fixtures, sorted.
+pub(crate) fn fixture_files() -> Vec<(String, String, PathBuf)> {
+    let mut out = Vec::new();
+    for kind in FIXTURE_KINDS {
+        let dir = fixture_dir().join(kind);
+        let mut names: Vec<PathBuf> = fs::read_dir(&dir)
+            .unwrap_or_else(|e| panic!("cannot read {}: {e}", dir.display()))
+            .map(|e| e.expect("directory entry").path())
+            .filter(|p| p.extension().is_some_and(|x| x == "jsonl"))
+            .collect();
+        names.sort();
+        for p in names {
+            let function = p
+                .file_stem()
+                .expect("file name")
+                .to_string_lossy()
+                .to_string();
+            out.push((kind.to_string(), function, p));
+        }
+    }
+    out
+}
+
+/// The rows of a fixture file (the header line is checked and left out).
+pub(crate) fn read_rows(path: &Path) -> Vec<Value> {
+    let text =
+        fs::read_to_string(path).unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display()));
+    let mut lines = text.lines();
+    let header: Value =
+        serde_json::from_str(lines.next().expect("header line")).expect("header json");
+    assert!(
+        header.get("header").is_some(),
+        "{}: first line is not a header",
+        path.display()
+    );
+    lines
+        .filter(|l| !l.trim().is_empty())
+        .map(|l| serde_json::from_str(l).expect("row json"))
+        .collect()
+}
+
+pub(crate) fn parse_f64(v: &Value) -> f64 {
+    match v {
+        Value::String(s) => s.parse().unwrap_or_else(|_| panic!("not a number: {s}")),
+        Value::Number(n) => n.as_f64().expect("number"),
+        other => panic!("not a number: {other}"),
+    }
+}
+
+pub(crate) fn args_of(v: &Value) -> Args {
+    v.as_object()
+        .expect("inputs object")
+        .iter()
+        .map(|(k, x)| (k.clone(), parse_f64(x)))
+        .collect()
+}
+
+pub(crate) fn outputs_of(v: &Value) -> Outputs {
+    args_of(v)
+}
+
+// ---- the spec ------------------------------------------------------------------------------------
+
+pub(crate) struct Spec {
+    pub name: String,
+    /// The function has a solver (it has `solver_tolerance`): its temperature outputs are in K.
+    pub solver: bool,
+    pub solver_tolerance: f64,
+    /// Tolerance of each route that has a number (O, X, M, I, L, U, C).
+    pub tol: BTreeMap<String, f64>,
+    /// `f32_tolerance.f32_ulps` of each route: the f32 tolerance of a reference value is the
+    /// greater of the route tolerance and this many binary32 ULPs of the value.
+    pub f32_ulps: BTreeMap<String, f64>,
+    /// Numerical accuracy bounds per variant: (rel, abs).
+    pub numerical: BTreeMap<String, (f64, f64)>,
+    pub edge_cases: Vec<String>,
+    pub raw: Value,
+}
+
+fn number(v: &Value) -> Option<f64> {
+    match v {
+        Value::Number(n) => n.as_f64(),
+        Value::String(s) => s.parse().ok(),
+        _ => None,
+    }
+}
+
+pub(crate) fn load_spec(name: &str) -> Spec {
+    let path = spec_dir().join(format!("{name}.yaml"));
+    let text =
+        fs::read_to_string(&path).unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display()));
+    let raw: Value =
+        serde_yaml_ng::from_str(&text).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    let mut tol = BTreeMap::new();
+    let mut f32_ulps = BTreeMap::new();
+    for r in raw["validation"].as_array().expect("validation list") {
+        if let (Some(kind), Some(t)) = (r["kind"].as_str(), number(&r["tolerance"])) {
+            tol.insert(kind.to_string(), t);
+        }
+        if let (Some(kind), Some(u)) = (r["kind"].as_str(), number(&r["f32_tolerance"]["f32_ulps"]))
+        {
+            f32_ulps.insert(kind.to_string(), u);
+        }
+    }
+    let mut numerical = BTreeMap::new();
+    for variant in ["si", "ip"] {
+        let n = &raw["accuracy"]["numerical"][variant];
+        if let (Some(rel), Some(abs)) = (number(&n["rel"]), number(&n["abs"])) {
+            numerical.insert(variant.to_string(), (rel, abs));
+        }
+    }
+    let solver_tolerance = number(&raw["behaviour"]["solver_tolerance"]);
+    Spec {
+        name: name.to_string(),
+        solver: solver_tolerance.is_some(),
+        solver_tolerance: solver_tolerance.unwrap_or(0.0),
+        tol,
+        f32_ulps,
+        numerical,
+        edge_cases: raw["edge_cases"]
+            .as_array()
+            .expect("edge_cases")
+            .iter()
+            .filter_map(|c| c.as_str().map(str::to_string))
+            .collect(),
+        raw,
+    }
+}
+
+pub(crate) fn spec_names() -> Vec<String> {
+    let mut v: Vec<String> = fs::read_dir(spec_dir())
+        .expect("spec dir")
+        .map(|e| e.expect("entry").path())
+        .filter(|p| p.extension().is_some_and(|x| x == "yaml"))
+        .map(|p| p.file_stem().expect("stem").to_string_lossy().to_string())
+        .collect();
+    v.sort();
+    v
+}
+
+// ---- error measures ------------------------------------------------------------------------------
+
+/// The floor that the fixture generator adds to |value| when it forms a relative difference
+/// (`QTY` in `tools/oracle/functions.py`): it keeps a value near zero from turning noise into a
+/// large ratio. Quantities not listed have no floor.
+pub(crate) fn scale_of(quantity: &str) -> f64 {
+    match quantity {
+        "hum_ratio" | "specific_hum" | "sat_hum_ratio" => 1e-7,
+        "vapor_pressure_deficit" => 1e-9,
+        "t_dry_bulb"
+        | "t_dew_point"
+        | "t_wet_bulb"
+        | "t_celsius"
+        | "t_kelvin"
+        | "t_fahrenheit"
+        | "t_rankine"
+        | "rel_hum"
+        | "degree_of_saturation"
+        | "sat_air_enthalpy"
+        | "dry_air_enthalpy"
+        | "moist_air_enthalpy"
+        | "enthalpy"
+        | "standard_atm_temperature" => 1.0,
+        _ => 0.0,
+    }
+}
+
+pub(crate) fn is_solver_output(spec: &Spec, quantity: &str) -> bool {
+    spec.solver && matches!(quantity, "t_dew_point" | "t_wet_bulb")
+}
+
+/// The difference of two values in the unit that the spec's tolerance for the quantity uses: K
+/// for the output of a solver (degF are multiplied by 5/9), otherwise relative with the floor.
+pub(crate) fn measure(spec: &Spec, variant: &str, quantity: &str, got: f64, want: f64) -> f64 {
+    let d = (got - want).abs();
+    if d.is_nan() {
+        return f64::INFINITY;
+    }
+    if is_solver_output(spec, quantity) {
+        return if variant == "ip" { d * 5.0 / 9.0 } else { d };
+    }
+    let den = want.abs() + scale_of(quantity);
+    if den > 0.0 { d / den } else { d }
+}
+
+// ---- unit conversion of route U --------------------------------------------------------------------
+
+const POUND: f64 = 0.453_592_37; // kg per lb, exact
+const FOOT: f64 = 0.3048; // m per ft, exact
+const INCH: f64 = 0.0254; // m per inch, exact
+const G0: f64 = 9.806_65; // m s^-2, exact
+
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) enum Dim {
+    Temperature,
+    Pressure,
+    Volume,
+    Density,
+    Same,
+}
+
+pub(crate) fn dim_of(quantity: &str) -> Dim {
+    match quantity {
+        "t_dry_bulb" | "t_dew_point" | "t_wet_bulb" | "standard_atm_temperature" => {
+            Dim::Temperature
+        }
+        "vap_pres"
+        | "sat_vap_pres"
+        | "pressure"
+        | "vapor_pressure_deficit"
+        | "station_pressure"
+        | "sea_level_pressure"
+        | "standard_atm_pressure" => Dim::Pressure,
+        "dry_air_volume" | "moist_air_volume" | "volume" => Dim::Volume,
+        "dry_air_density" | "moist_air_density" => Dim::Density,
+        _ => Dim::Same,
+    }
+}
+
+/// An SI value in IP units.
+pub(crate) fn si_to_ip(quantity: &str, v: f64) -> f64 {
+    let pa_per_psi = POUND * G0 / (INCH * INCH);
+    match dim_of(quantity) {
+        Dim::Temperature => v * 9.0 / 5.0 + 32.0,
+        Dim::Pressure => v / pa_per_psi,
+        Dim::Volume => v * POUND / FOOT.powi(3),
+        Dim::Density => v * FOOT.powi(3) / POUND,
+        Dim::Same => v,
+    }
+}
