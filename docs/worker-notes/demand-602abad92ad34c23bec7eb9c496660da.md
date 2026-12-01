@@ -7,3 +7,4 @@ Focused GCC validation and git diff --check pass; gate passed C lint and is runn
 Gate passed C lint, all 95 doctests, default/no_std tests, spec checking, and rustdoc with warnings denied. Continuing through WASM and native C replay validation.
 Gate passed the retained C findings, 10,490 native replay rows and thread tests, then stopped because the default Go cache is read-only. Rerunning unchanged gate with GOCACHE under target/gate.
 Second gate reached Go staticcheck, which also used a read-only cache. Redirecting XDG and golangci-lint caches under target/gate as well; source changes remain limited to replay buffer initialization.
+Final gate rerun continues with all Go-related caches in writable target/gate directories; waiting for the declared checks.
