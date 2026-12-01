@@ -87,13 +87,7 @@ func Pow(x, y float64) float64 {
 		if value, ok := powLargeExponent(s, hy, ix, iy); ok {
 			return value
 		}
-		// |1-x| <= 2**-20: log(x) by x-x²/2+x³/3-x⁴/4.
-		t := ax - 1
-		w := (t * t) * (0.5 - float64(t*(0.3333333333333333333333-float64(t*0.25))))
-		u := float64(powIVLN2H * t)
-		v := float64(t*powIVLN2L) - float64(w*invln2)
-		t1 = clearLowWord(u + v)
-		t2 = v - (t1 - u)
+		t1, t2 = powNearOneLog(ax)
 	} else {
 		t1, t2 = powLog(ax, ix)
 	}
@@ -307,4 +301,15 @@ func powLogNormalize(ax float64, ix int32) (float64, int32, int32, int32) {
 	}
 	ax = withHighWord(ax, unsignedWord(ix))
 	return ax, ix, n, k
+}
+
+func powNearOneLog(ax float64) (float64, float64) {
+	// |1-x| <= 2**-20: log(x) by x-x²/2+x³/3-x⁴/4.
+	t := ax - 1
+	w := (t * t) * (0.5 - float64(t*(0.3333333333333333333333-float64(t*0.25))))
+	u := float64(powIVLN2H * t)
+	v := float64(t*powIVLN2L) - float64(w*invln2)
+	t1 := clearLowWord(u + v)
+	t2 := v - (t1 - u)
+	return t1, t2
 }
