@@ -57,8 +57,8 @@ static int same_bits(const struct result *a, const struct result *b)
 
 static void *worker(void *arg)
 {
-    size_t thread = *(size_t *)arg;
-    long start = (long)thread * (N / THREADS);
+    long thread = *(long *)arg;
+    long start = thread * (N / THREADS);
     long k;
     struct result r;
     for (k = 0; k < N; k++) {
@@ -66,7 +66,7 @@ static void *worker(void *arg)
         compute(i, &r);
         if (!same_bits(&r, &expected[i])) {
             fprintf(stderr, "FAIL: thread %ld, call %ld differs from the single-thread result\n",
-                    (long)thread, i);
+                    thread, i);
             exit(1);
         }
     }
@@ -76,7 +76,7 @@ static void *worker(void *arg)
 int main(void)
 {
     pthread_t threads[THREADS];
-    size_t ids[THREADS];
+    long thread_ids[THREADS];
     long i;
     long ok = 0;
     size_t t;
@@ -89,8 +89,8 @@ int main(void)
         ok += !expected[i].code[0] + !expected[i].code[1] + !expected[i].code[2];
     }
     for (t = 0; t < THREADS; t++) {
-        ids[t] = t;
-        if (pthread_create(&threads[t], NULL, worker, &ids[t]) != 0) {
+        thread_ids[t] = (long)t;
+        if (pthread_create(&threads[t], NULL, worker, &thread_ids[t]) != 0) {
             return 2;
         }
     }

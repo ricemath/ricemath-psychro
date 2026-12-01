@@ -3,11 +3,11 @@ name = "ricemath-psychro"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "Psychrometric functions (properties of moist air) in Rust: 45 functions in SI and IP units, portable math, each checked against a 50-digit calculation and against PsychroLib."
+description = "Psychrometrics for HVAC and atmospheric science: dew point, wet bulb, humidity, enthalpy and pressure in SI/IP units using ASHRAE equations via PsychroLib; f64, f32 and no_std."
 license = "MIT OR Apache-2.0"
 readme = "README.md"
 keywords = ["psychrometrics", "hvac", "humidity", "thermodynamics", "ashrae"]
-categories = ["science", "mathematics"]
+categories = ["science", "mathematics", "no-std"]
 # Repository URL: the name the plan gives (decisions D2 and D25, GitHub org `ricemath`). The owner
 # confirms it when the repository is created (docs/release-checklist-0.1.md, step 3).
 repository = "https://github.com/ricemath/ricemath-psychro-rust"
