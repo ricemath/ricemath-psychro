@@ -86,7 +86,7 @@ static int32_t call(const Entry *e, const double *in, double *out)
 
 static int32_t run(const Entry *e, double *out)
 {
-    double in[8];
+    double in[8] = {0};
     int k;
     for (k = 0; k < e->n_in; k++) {
         in[k] = number(e->f32 != NULL);
@@ -127,7 +127,7 @@ static double si_to_ip(char dim, double v)
 static int check_inverse(const Entry *e, const double *out, double tol)
 {
     const Entry *via = find(next(), e->unit, e->precision);
-    double in[8];
+    double in[8] = {0};
     double other[8] = {0};
     const char *t;
     int k;
@@ -182,7 +182,6 @@ static int check(char kind, const Entry *e)
     double out[8] = {0};
     int32_t code = run(e, out);
     double tol;
-    int n;
     if (kind == 'E') {
         return code == (int32_t)number(0);
     }
@@ -191,7 +190,7 @@ static int check(char kind, const Entry *e)
         return 0;
     }
     if (kind == 'V') {
-        for (n = integer(next()); n > 0; n--) {
+        for (int n = integer(next()); n > 0; n--) {
             if (!output_ok(e, out, next(), tol)) {
                 return 0;
             }
@@ -245,7 +244,7 @@ int main(int argc, char **argv)
         const Entry *e = &rm_replay_table[i];
         printf("rm_psychro_%s_%s%s: %ld passed, %ld failed%s\n", e->name, e->unit,
                e->f32 ? "_f32" : "", passed[i], failed[i],
-               passed[i] + failed[i] ? "" : " (FAIL: no row)");
+               (passed[i] + failed[i]) ? "" : " (FAIL: no row)");
         if (failed[i] || passed[i] + failed[i] == 0) {
             status = 1;
         }
