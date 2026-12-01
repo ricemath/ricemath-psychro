@@ -782,25 +782,37 @@ pub fn hum_ratio_from_t_wet_bulb(
 ///
 /// Humidity ratio, mass of water per mass of dry air, in lb/lb.
 ///
+/// # Usage
+///
+/// Use when the partial pressure of water vapour is known; with relative humidity use
+/// [`hum_ratio_from_rel_hum`].
+/// Inputs: `vap_pres` in psi (0 or more, below `pressure`), `pressure` in psi (above 0).
+/// Common mistakes: swapping the two pressures, or one of them in inHg or Pa.
+/// Use [`crate::ip32`] only for `f32` data: it rounds the f64 result once, so it is less precise.
+///
 /// # Errors
 ///
-/// Returns an [`Error`] of kind:
-///
 /// * `non_finite` if an input is NaN or infinite;
-/// * `out_of_range` if an input is outside the range given above;
-/// * `inconsistent_inputs` if the inputs cannot describe one state of moist air (for example a
-///   wet-bulb or dew-point temperature above the dry-bulb temperature, or a vapour pressure that
-///   is not below the total pressure);
+/// * `out_of_range` if `vap_pres` is negative, `pressure` is zero or below, or the result
+///   overflows;
+/// * `inconsistent_inputs` if `vap_pres` is not below `pressure`.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_psychro::ip;
+/// use ricemath_psychro::ip::{hum_ratio_from_vap_pres, vap_pres_from_hum_ratio};
 ///
-/// let hum_ratio = ip::hum_ratio_from_vap_pres(0.001, 8.7)?;
-/// assert!((hum_ratio - (7.149614898264169e-05_f64)).abs() <= 1e-9 * (7.149614898264169e-05_f64).abs());
+/// let hum_ratio = hum_ratio_from_vap_pres(0.23, 14.696)?;
+/// assert!((vap_pres_from_hum_ratio(hum_ratio, 14.696)? - 0.23).abs() < 1e-9);
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
+///
+/// # See also
+///
+/// * [`vap_pres_from_hum_ratio`]: the inverse.
+/// * [`hum_ratio_from_rel_hum`]: from relative humidity.
+/// * [`crate::batch::hum_ratio_from_vap_pres`]: the batch form.
+/// * [`crate::ip32::hum_ratio_from_vap_pres`]: the `f32` form.
 ///
 /// # Sources
 ///
@@ -834,22 +846,36 @@ pub fn hum_ratio_from_vap_pres(vap_pres: f64, pressure: f64) -> Result<f64, Erro
 ///
 /// Density of moist air (mass of dry air plus water per volume), in lb/ft3.
 ///
+/// # Usage
+///
+/// Use for the mass of humid air per volume; for volume per mass of dry air use
+/// [`moist_air_volume`]. Inputs: `t_dry_bulb` in degF (tested -148 to 392), `hum_ratio` in
+/// lb/lb (0 or more), `pressure` in psi (above 0, tested 0.145 to 145).
+/// Common mistakes: taking it as the reciprocal of [`moist_air_volume`], or gauge pressure.
+/// Use [`crate::ip32`] only for `f32` data: it rounds the f64 result once, so it is less precise.
+///
 /// # Errors
 ///
-/// Returns an [`Error`] of kind:
-///
 /// * `non_finite` if an input is NaN or infinite;
-/// * `out_of_range` if an input is outside the range given above;
+/// * `out_of_range` if `hum_ratio` is negative, `pressure` is zero or below, `t_dry_bulb` is at
+///   or below absolute zero, or the result overflows.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_psychro::ip;
+/// use ricemath_psychro::ip::{moist_air_density, moist_air_volume};
 ///
-/// let moist_air_density = ip::moist_air_density(-76.0, 1e-05, 8.7)?;
-/// assert!((moist_air_density - (0.061204991084229034_f64)).abs() <= 1e-9 * (0.061204991084229034_f64).abs());
+/// let density = moist_air_density(77.0, 0.01, 14.696)?;
+/// assert!((density * moist_air_volume(77.0, 0.01, 14.696)? - 1.01).abs() < 1e-9);
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
+///
+/// # See also
+///
+/// * [`moist_air_volume`]: volume per mass of dry air.
+/// * [`dry_air_density`]: air with no water vapour.
+/// * [`crate::batch::moist_air_density`]: the batch form.
+/// * [`crate::ip32::moist_air_density`]: the `f32` form.
 ///
 /// # Sources
 ///
@@ -880,22 +906,37 @@ pub fn moist_air_density(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Resu
 ///
 /// Enthalpy of moist air per mass of dry air, in Btu/lb.
 ///
+/// # Usage
+///
+/// Use for the enthalpy of humid air; for saturated air use [`sat_air_enthalpy`].
+/// Inputs: `t_dry_bulb` in degF (tested -148 to 392), `hum_ratio` in lb/lb (0 or more).
+/// The result is in Btu per lb of dry air, not of moist air.
+/// Common mistakes: humidity ratio in grains per lb, or comparing with SI enthalpy.
+/// Use [`crate::ip32`] only for `f32` data: it rounds the f64 result once, so it is less precise.
+///
 /// # Errors
 ///
-/// Returns an [`Error`] of kind:
-///
 /// * `non_finite` if an input is NaN or infinite;
-/// * `out_of_range` if an input is outside the range given above;
+/// * `out_of_range` if `hum_ratio` is negative, or the result overflows.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_psychro::ip;
+/// use ricemath_psychro::ip::{moist_air_enthalpy, t_dry_bulb_from_enthalpy_and_hum_ratio};
 ///
-/// let moist_air_enthalpy = ip::moist_air_enthalpy(-76.0, 1e-05)?;
-/// assert!((moist_air_enthalpy - (-18.22972744_f64)).abs() <= 1e-9 * (-18.22972744_f64).abs());
+/// let enthalpy = moist_air_enthalpy(77.0, 0.01)?;
+/// let t_dry_bulb = t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy, 0.01)?;
+/// assert!((t_dry_bulb - 77.0).abs() < 1e-9);
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
+///
+/// # See also
+///
+/// * [`t_dry_bulb_from_enthalpy_and_hum_ratio`]: the inverse for temperature.
+/// * [`hum_ratio_from_enthalpy_and_t_dry_bulb`]: the inverse for humidity ratio.
+/// * [`sat_air_enthalpy`]: saturated air.
+/// * [`crate::batch::moist_air_enthalpy`]: the batch form.
+/// * [`crate::ip32::moist_air_enthalpy`]: the `f32` form.
 ///
 /// # Sources
 ///
