@@ -3,7 +3,6 @@
  * bundle: calc_from_t_wet_bulb), then THREADS threads make the same N calls of each function
  * at the same time, each from a different start, and compare every result bit for bit.
  * Exits 1 at the first difference, 2 when a thread cannot be started. */
-#define _POSIX_C_SOURCE 200112L
 #include "ricemath_psychro.h"
 #include <pthread.h>
 #include <stdio.h>
@@ -16,10 +15,22 @@
 
 struct result { /* code[3] is unused: four codes leave no padding for memcmp */
     int32_t code[4];
-    double enthalpy, t_wet_bulb, bundle[BUNDLE_OUT];
+    double enthalpy;
+    double t_wet_bulb;
+    double bundle[BUNDLE_OUT];
+};
+
+struct job {
+    long index;
+    int failed;
 };
 
 static struct result *expected;
+
+static int same_bytes(const void *a, const void *b, size_t size)
+{
+    return memcmp(a, b, size) == 0;
+}
 
 /* Inputs differ for each call i: dry bulb 0 to 45 degC and three other values in their ranges. */
 static double frac(long i, double step)
@@ -30,7 +41,8 @@ static double frac(long i, double step)
 
 static void compute(long i, struct result *r)
 {
-    double t = 45.0 * (double)i / N, p = 70000.0 + 35000.0 * frac(i, 0.3819660112501051);
+    double t = 45.0 * (double)i / N;
+    double p = 70000.0 + 35000.0 * frac(i, 0.3819660112501051);
     double *b = r->bundle;
     memset(r, 0, sizeof *r);
     r->code[0] = rm_psychro_moist_air_enthalpy_si(t, 0.03 * frac(i, 0.6180339887498949), &r->enthalpy);
@@ -42,15 +54,18 @@ static void compute(long i, struct result *r)
 
 static void *worker(void *arg)
 {
-    long start = (long)(size_t)arg * (N / THREADS), k;
+    struct job *job = arg;
+    long start = job->index * (N / THREADS);
+    long k;
     struct result r;
     for (k = 0; k < N; k++) {
         long i = (start + k) % N;
         compute(i, &r);
-        if (memcmp(&r, &expected[i], sizeof r) != 0) {
+        if (!same_bytes(&r, &expected[i], sizeof r)) {
             fprintf(stderr, "FAIL: thread %ld, call %ld differs from the single-thread result\n",
-                    (long)(size_t)arg, i);
-            exit(1);
+                    job->index, i);
+            job->failed = 1;
+            return NULL;
         }
     }
     return NULL;
@@ -59,18 +74,35 @@ static void *worker(void *arg)
 int main(void)
 {
     pthread_t threads[THREADS];
-    long i, ok = 0;
+    struct job jobs[THREADS] = {0};
+    long i;
+    long ok = 0;
     size_t t;
     expected = calloc(N, sizeof *expected);
-    if (!expected) return 2;
+    if (!expected) {
+        return 2;
+    }
     for (i = 0; i < N; i++) {
         compute(i, &expected[i]);
         ok += !expected[i].code[0] + !expected[i].code[1] + !expected[i].code[2];
     }
-    for (t = 0; t < THREADS; t++)
-        if (pthread_create(&threads[t], NULL, worker, (void *)t) != 0) return 2;
-    for (t = 0; t < THREADS; t++)
-        if (pthread_join(threads[t], NULL) != 0) return 2;
+    for (t = 0; t < THREADS; t++) {
+        jobs[t].index = (long)t;
+        if (pthread_create(&threads[t], NULL, worker, &jobs[t]) != 0) {
+            return 2;
+        }
+    }
+    for (t = 0; t < THREADS; t++) {
+        if (pthread_join(threads[t], NULL) != 0) {
+            return 2;
+        }
+    }
+    for (t = 0; t < THREADS; t++) {
+        if (jobs[t].failed) {
+            free(expected);
+            return 1;
+        }
+    }
     printf("threads: %d threads x 3 functions x %d calls = %ld calls, all bit-equal to one thread "
            "(%ld of the %d single-thread calls succeeded)\n",
            THREADS, N, (long)THREADS * 3 * N, ok, 3 * N);
