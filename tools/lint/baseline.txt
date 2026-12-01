@@ -5,6 +5,7 @@ capi/src/lib.rs 2
 examples/accuracy.rs 4
 examples/ulp_accuracy.rs 4
 examples/validation_report.rs 7
+go/internal/fixture/fixture.go 1
 src/ip32.rs 1
 src/lib.rs 1
 src/si32.rs 1
