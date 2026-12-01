@@ -1991,8 +1991,8 @@ pub fn t_wet_bulb_from_hum_ratio(
 /// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
-/// * `out_of_range` if `t_dry_bulb` or `rel_hum` is outside its range, or `pressure` is zero
-///   or below;
+/// * `out_of_range` if `t_dry_bulb` or `rel_hum` is outside its range, `pressure` is zero or
+///   below, or the solver needs a temperature outside -100 to 200 degC;
 /// * `inconsistent_inputs` if the vapour pressure is not below `pressure`;
 /// * `no_convergence` if the solver ends without meeting its tolerance (the iteration is capped).
 ///
