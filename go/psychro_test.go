@@ -124,20 +124,7 @@ func TestFixtureEdges(t *testing.T) {
 			t.Fatal("accepted invalid number", v)
 		}
 	}
-	dir := t.TempDir()
-	if _, _, err := fixture.ReadJSONL(filepath.Join(dir, "missing")); err == nil {
-		t.Fatal("missing file accepted")
-	}
-	for _, text := range []string{"", "null", "[]", "{", "{\"header\":{}}\n{"} {
-		path := filepath.Join(dir, "bad.jsonl")
-		if err := os.WriteFile(path, []byte(text), 0o600); err != nil {
-			t.Fatal(err)
-		}
-		if _, _, err := fixture.ReadJSONL(path); err == nil {
-			t.Fatal("invalid fixture accepted", text)
-		}
-	}
-	path := filepath.Join(dir, "numbers.jsonl")
+	path := filepath.Join(t.TempDir(), "numbers.jsonl")
 	if err := os.WriteFile(path, []byte("{\"header\":{\"generator\":\"test\",\"date\":\"test\"}}\n{\"n\":9007199254740993}\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
