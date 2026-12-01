@@ -7,6 +7,8 @@
  * is preserved.
  * ====================================================
  */
+
+// Package libm implements portable transcendental functions with libm result bits.
 // Ported from libm 0.2.16 src/math/exp.rs (FreeBSD e_exp.c).
 // Explicit float64 conversions prevent fused multiply-add and preserve Rust bits.
 // scalbn specializes src/math/generic/scalbn.rs for binary64.
@@ -26,6 +28,8 @@ const (
 )
 
 // Exp returns e raised to x, with libm 0.2.16 result bits.
+//
+//nolint:gocritic // Preserve the branch structure of the libm routine.
 func Exp(x float64) float64 {
 	x1p1023 := math.Float64frombits(0x7fe0000000000000)
 	hx := uint32(math.Float64bits(x) >> 32)
