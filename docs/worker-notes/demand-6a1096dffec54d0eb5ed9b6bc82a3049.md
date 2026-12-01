@@ -9,3 +9,7 @@ Checked target implementation paths and specs; refining enforced limits and solv
 Added all 13 documentation sections and direct function imports; examples check inverse relations and saturation using spec tolerances.
 
 All 43 IP doctests passed; formatting passed. Running the declared gate and checking documentation-only scope.
+
+Review found no implementation changes; initial git-show scope check received truncated content, switching to direct blob verification. Gate remains running.
+
+Full gate blocked by existing clang-tidy errors in unchanged capi examples/tests. Running workspace tests and strict rustdoc directly; C fixes are outside this docs-only task.
