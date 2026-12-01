@@ -64,6 +64,9 @@ MARKERS = r"NOLINTNEXTLINE|NOLINT(?!NEXTLINE)|cppcheck-suppress|//nolint:"
 EXPECT_RE = r"#!?\[\s*(?:cfg_attr\([^,\]]*,\s*)?expect\s*\(((?:[^\]\"]|\"[^\"]*\")*)\)\s*\]"
 ALLOW_RE = r"#!?\[\s*(?:cfg_attr\([^\]]*?)?allow\s*\("
 MULTI = re.MULTILINE
+UNSAFE_RE = r"expect\s*\(\s*unsafe_code"
+SIMD_RE = (r"^#\[(?:cfg_attr\(\s*[^,\]]*,\s*)?expect\s*\(\s*unsafe_code,\s*"
+           r'reason = "[^"]*"\s*\)(?:\s*\))?\]\s*mod simd;')
 
 
 def files(root: Path, suffixes: set[str]) -> Iterator[Path]:
@@ -103,6 +106,16 @@ def ruff_pairs(root: Path, pys: list[str]) -> set[tuple[str, str]]:
             for d in json.loads(data)}
 
 
+def unsafe_ok(root: Path) -> bool:
+    """Forbid unsafe code, or deny it with the one exception on mod simd."""
+    lib = read(root / "src/lib.rs")
+    if "#![forbid(unsafe_code)]" in lib:
+        return True
+    found = sum(len(re.findall(UNSAFE_RE, read(p))) for p in files(root / "src", {".rs"}))
+    return ("#![deny(unsafe_code)]" in lib and found == 1
+            and re.search(SIMD_RE, lib, MULTI) is not None)
+
+
 def check_config(root: Path) -> list[str]:
     """Check R1 and R2."""
     f: list[str] = []
@@ -120,8 +133,8 @@ def check_config(root: Path) -> list[str]:
             f.append(f"{p.relative_to(root).as_posix()}: no [lints] workspace = true")
         if p.name == "Cargo.toml" and re.search(r"^\[lints\.", t, MULTI):
             f.append(f"{p.relative_to(root).as_posix()}: has a [lints.*] table")
-    if "#![forbid(unsafe_code)]" not in read(root / "src/lib.rs"):
-        f.append("src/lib.rs: no #![forbid(unsafe_code)]")
+    if not unsafe_ok(root):
+        f.append("src/lib.rs: unsafe code is neither forbidden nor limited to mod simd")
     f += [f"{n}: differs from lint standard v1" for n, text in TEXTS.items()
           if norm(read(root / n)) != norm(text)]
     try:
@@ -194,7 +207,7 @@ def check(root: Path) -> tuple[list[str], int]:
 
 def self_test(root: Path) -> int:
     """Copy the tree, expect pass, then expect a fail after each mutation."""
-    cases = ["clean", "allow", "pedantic", "expect"]
+    cases = ["clean", "allow", "pedantic", "expect", "second_unsafe", "no_simd"]
     ok = True
     with tempfile.TemporaryDirectory() as tmp:
         for name in cases:
@@ -209,6 +222,12 @@ def self_test(root: Path) -> int:
             elif name == "expect":
                 (dst / "src/selftest_unlisted.rs").write_text(
                     '#[expect(clippy::unwrap_used, reason = "x")]\nfn f() {}\n')
+            elif name == "second_unsafe":
+                with (dst / "src/batch.rs").open("a") as fh:
+                    fh.write('\n#[expect(unsafe_code, reason = "x")]\nfn selftest_x() {}\n')
+            elif name == "no_simd":
+                c = dst / "src/lib.rs"
+                c.write_text(c.read_text().replace("mod simd;", ""))
             faults, _ = check(dst)
             if bool(faults) != (name != "clean"):
                 print(f"check_lints: self-test: case {name} gave "

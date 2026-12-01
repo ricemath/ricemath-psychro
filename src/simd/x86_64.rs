@@ -240,6 +240,10 @@ mod tests {
         s.pressure_factor
     ));
     check_system!(dry_density, |c, s| (c[0], c[2], s.r_da, s.pressure_factor));
+    check_system!(floor_hum_ratio, |c, _s| (c[0]));
+    check_system!(absolute, |c, s| (c[0], s.zero_offset));
+    check_system!(density_from_volume, |c, _s| (c[0], c[1]));
+    check_system!(hum_ratio_from_pw, |c, _s| (c[0], c[2]));
 
     #[test]
     fn max_pd_equals_f64_max_for_the_floor() {
