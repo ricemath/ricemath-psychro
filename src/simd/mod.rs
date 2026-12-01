@@ -6,6 +6,25 @@ use crate::batch::kernel;
 #[cfg(target_arch = "x86_64")]
 mod x86_64;
 
+#[cfg(all(target_arch = "aarch64", target_feature = "neon"))]
+mod aarch64;
+
+/// NEON is selected by the build target; std permits a scalar override.
+#[cfg(all(target_arch = "aarch64", target_feature = "neon"))]
+fn use_neon() -> bool {
+    #[cfg(feature = "std")]
+    {
+        static USE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+        *USE.get_or_init(|| {
+            std::env::var_os("RICEMATH_PSYCHRO_BATCH_KERNEL").is_none_or(|v| v != "scalar")
+        })
+    }
+    #[cfg(not(feature = "std"))]
+    {
+        true
+    }
+}
+
 /// Whether the AVX2 kernels are active; the choice is made once.
 #[cfg(all(target_arch = "x86_64", feature = "std"))]
 fn use_avx2() -> bool {
@@ -29,6 +48,10 @@ pub(crate) fn kernel_name() -> &'static str {
     if use_avx2() {
         return "x86-64-v3 avx2";
     }
+    #[cfg(all(target_arch = "aarch64", target_feature = "neon"))]
+    if use_neon() {
+        return "aarch64 neon";
+    }
     "scalar"
 }
 
@@ -40,6 +63,10 @@ macro_rules! dispatch {
             if use_avx2() {
                 // SAFETY: `use_avx2` is true only when the CPU (or the build target) has AVX2.
                 return unsafe { x86_64::$name($($x,)+ $($k,)* out) };
+            }
+            #[cfg(all(target_arch = "aarch64", target_feature = "neon"))]
+            if use_neon() {
+                return aarch64::$name($($x,)+ $($k,)* out);
             }
             kernel::$name($($x,)+ $($k,)* out);
         }
