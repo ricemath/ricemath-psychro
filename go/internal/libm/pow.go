@@ -165,7 +165,7 @@ func Pow(x, y float64) float64 {
 		// |1-x| <= 2**-20: log(x) by x-x²/2+x³/3-x⁴/4.
 		t := ax - 1
 		w := (t * t) * (0.5 - float64(t*(0.3333333333333333333333-float64(t*0.25))))
-		u := powIVLN2H * t
+		u := float64(powIVLN2H * t)
 		v := float64(t*powIVLN2L) - float64(w*invln2)
 		t1 = withLowWord(u+v, 0)
 		t2 = v - (t1 - u)
@@ -175,7 +175,7 @@ func Pow(x, y float64) float64 {
 	// Multi-precision y*log2(x).
 	y1 := withLowWord(y, 0)
 	pl := float64((y-y1)*t1) + float64(y*t2)
-	ph := y1 * t1
+	ph := float64(y1 * t1)
 	z := pl + ph
 	j = int32(highWord(z))
 	i := int32(math.Float64bits(z))
@@ -227,14 +227,14 @@ func powLog(ax float64, ix int32) (float64, float64) {
 	s2 := ss * ss
 	r := float64(s2 * s2 * (powL1 + float64(s2*(powL2+float64(s2*(powL3+float64(s2*(powL4+float64(s2*(powL5+float64(s2*powL6)))))))))))
 	r += float64(sl * (sh + ss))
-	s2 = sh * sh
+	s2 = float64(sh * sh)
 	th = withLowWord(3+s2+r, 0)
 	tl = r - ((th - 3) - s2)
-	u = sh * th
+	u = float64(sh * th)
 	v = float64(sl*th) + float64(tl*ss)
 	ph := withLowWord(u+v, 0)
 	pl := v - (ph - u)
-	zh := powCPH * ph
+	zh := float64(powCPH * ph)
 	zl := float64(powCPL*ph) + float64(pl*powCP) + dpl[k]
 	t := float64(n)
 	t1 := withLowWord(((zh+zl)+dph[k])+t, 0)
@@ -260,7 +260,7 @@ func powExp(ph, pl float64, j int32) float64 {
 		ph -= t
 	}
 	t := withLowWord(pl+ph, 0)
-	u := t * powLG2H
+	u := float64(t * powLG2H)
 	v := float64((pl-(t-ph))*powLG2) + float64(t*powLG2L)
 	z := u + v
 	w := v - (z - u)

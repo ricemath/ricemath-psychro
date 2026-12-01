@@ -27,6 +27,15 @@ fn main() {
     ];
     for h in [-500.0,0.0,11000.0] { pairs.push((1.0-2.25577e-5*h,5.2559)); }
     for y in [f64::from_bits(1024.0_f64.to_bits()-1), f64::from_bits((-1075.0_f64).to_bits()-1), f64::from_bits((-1075.0_f64).to_bits()+1)] { pairs.push((2.0,y)); }
+    for hi in [0x3ff3988eu64,0x3ff3988f,0x3ffbb679,0x3ffbb67a] {
+        pairs.push((f64::from_bits(hi<<32),5.2559));
+    }
+    for (x,y) in [(0.999999,1.0e10),(0.999999,-1.0e10),(1.000001,1.0e10),
+                  (1.000001,-1.0e10),(1.0000000000000002,1.0e20),
+                  (1.0000000000000002,-1.0e20),(-1.0,1048577.0),
+                  (-1.0,1048578.0),(-1.0,4294967295.0),(-1.0,4294967296.0)] {
+        pairs.push((x,y));
+    }
     for (x,y) in pairs {
         let z = libm::pow(std::hint::black_box(x),std::hint::black_box(y));
         println!("\t{{0x{:016x}, 0x{:016x}, 0x{:016x}}},",x.to_bits(),y.to_bits(),z.to_bits());
@@ -35,3 +44,4 @@ fn main() {
 ```
 Manifest: libm = { version = "=0.2.16", features = ["force-soft-floats"] }.
 Lint identifies expected signed-word conversions and source interval branches; added narrow documented exceptions. Go cache moved to /tmp; running the full gate next.
+Added 14 generated reference pairs for log-reduction boundaries, huge-exponent over/underflow, and integer parity word boundaries. Added explicit rounding for intermediate products feeding sums.
