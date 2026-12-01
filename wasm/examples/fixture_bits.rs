@@ -1,0 +1,109 @@
+//! Print the native f64 and f32 results of every fixture input as bits, for `bits.mjs`.
+#[allow(dead_code)]
+#[path = "../src/table.rs"]
+mod table;
+
+use serde_json::Value;
+use std::{fs, path::Path};
+
+fn number(v: &Value) -> f64 {
+    match v {
+        Value::String(s) => s.parse::<f64>().expect("input number"),
+        other => other.as_f64().expect("input number"),
+    }
+}
+
+fn code_of(kind: &str) -> u8 {
+    match kind {
+        "out_of_range" => 1,
+        "inconsistent_inputs" => 2,
+        "no_convergence" => 3,
+        _ => 4,
+    }
+}
+
+fn join(v: &[u64], width: usize) -> String {
+    v.iter()
+        .map(|x| format!("{x:0width$x}"))
+        .collect::<Vec<_>>()
+        .join(",")
+}
+
+/// One result line: `code outputs kind input`.
+fn tail(res: Result<Vec<u64>, (&'static str, &'static str)>, width: usize) -> String {
+    match res {
+        Ok(out) => format!("0 {} - -", join(&out, width)),
+        Err((kind, input)) => {
+            let input = if input.is_empty() { "-" } else { input };
+            format!("{} - {kind} {input}", code_of(kind))
+        }
+    }
+}
+
+fn emit(count: &mut usize, entry: &table::Entry, variant: &str, inputs: &[f64]) {
+    let ip = variant == "ip";
+    let (run64, run32) = if ip {
+        (entry.ip, entry.ip32)
+    } else {
+        (entry.si, entry.si32)
+    };
+    let (Some(run64), Some(run32)) = (run64, run32) else {
+        panic!("no {variant} entry for {}", entry.name)
+    };
+    let bits64: Vec<u64> = inputs.iter().map(|x| x.to_bits()).collect();
+    let args32: Vec<f32> = inputs.iter().map(|&x| x as f32).collect();
+    let bits32: Vec<u64> = args32.iter().map(|x| u64::from(x.to_bits())).collect();
+    let r64 = run64(inputs)
+        .map(|(o, n)| o[..n].iter().map(|x| x.to_bits()).collect())
+        .map_err(|e| (e.kind().as_str(), e.input()));
+    println!(
+        "F64 {} {variant} {} {}",
+        entry.name,
+        join(&bits64, 16),
+        tail(r64, 16)
+    );
+    let r32 = run32(&args32)
+        .map(|(o, n)| o[..n].iter().map(|x| u64::from(x.to_bits())).collect())
+        .map_err(|e| (e.kind().as_str(), e.input()));
+    println!(
+        "F32 {} {variant} {} {}",
+        entry.name,
+        join(&bits32, 8),
+        tail(r32, 8)
+    );
+    *count += 2;
+}
+
+fn main() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+    let mut count = 0usize;
+    for folder in ["oracle", "psychrolib", "table", "coolprop"] {
+        let dir = root.join("tests/fixtures").join(folder);
+        let mut files: Vec<_> = fs::read_dir(&dir)
+            .expect("fixture folder")
+            .map(|e| e.unwrap().path())
+            .filter(|p| p.extension().is_some_and(|e| e == "jsonl"))
+            .collect();
+        files.sort();
+        for file in files {
+            let stem = file.file_stem().unwrap().to_str().unwrap();
+            let entry = table::TABLE
+                .iter()
+                .find(|e| e.name == stem)
+                .unwrap_or_else(|| panic!("no table entry for {stem}"));
+            let text = fs::read_to_string(&file).expect("fixture file");
+            for line in text.lines().skip(1).filter(|l| !l.trim().is_empty()) {
+                let row: Value = serde_json::from_str(line).expect("row");
+                let variant = row["variant"].as_str().expect("variant");
+                let get = |obj: &Value| -> Vec<f64> {
+                    entry.inputs.iter().map(|n| number(&obj[*n])).collect()
+                };
+                emit(&mut count, entry, variant, &get(&row["inputs"]));
+                if row["route"] == "U" {
+                    emit(&mut count, entry, "ip", &get(&row["ip"]["inputs"]));
+                }
+            }
+        }
+    }
+    println!("END {count}");
+}
