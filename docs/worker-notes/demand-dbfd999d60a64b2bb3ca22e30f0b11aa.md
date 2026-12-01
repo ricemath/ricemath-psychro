@@ -15,3 +15,5 @@ The cache-adjusted gate again passes all Rust, WebAssembly, C replay, and C thre
 Go build/vet and formatting pass. Staticcheck also needs a writable cache; set XDG_CACHE_HOME alongside the Go and golangci caches and rerun without repository configuration changes.
 With writable caches, focused staticcheck and golangci-lint pass (0 issues). The complete gate is at the final Go race tests, benchmarks, and cross builds.
 - 2026-12-01T15:44:04Z launcher: no commit for 60 s; 421 s elapsed. Files changed so far: capi/examples/example.c, capi/tests/replay.c, capi/tests/smoke.c, capi/tests/threads.c, docs/worker-notes/demand-dbfd999d60a64b2bb3ca22e30f0b11aa.md, go/internal/libm/pow.go.
+Go race tests and one-shot benchmarks pass. Final cross builds are still compiling against the fresh temporary cache; no source changes needed.
+Complete: tools/gate.sh exits 0 with GATE GREEN using writable temporary caches; all C lint/runtime, Rust, WebAssembly, Go race/lint, and cross-build checks pass. STATUS.md unchanged; changes left on disk for launcher commits.
