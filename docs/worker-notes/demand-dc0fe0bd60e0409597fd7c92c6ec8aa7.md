@@ -7,3 +7,5 @@ Applied C readability fixes, checked integer conversion, and split replay routes
 The batch kernel doctest and cargo doc passed; all three reviewed C files now pass clang-tidy. Started the full project gate.
 The gate exposed the same missing-brace lint in capi/tests/smoke.c; fixed those branches and replaced the thread comparison lint exception with an explicit byte comparison. Restarted the gate.
 Clang-tidy now passes for all C files. Fixed cppcheck scope and precedence findings, with a documented callback-signature exception required by pthread_create; rerunning the gate.
+Removed the callback exception by using the mutable pointer type supplied by pthread_create; cppcheck passes without new suppressions. The gate has passed C, JavaScript, Python, and shell lint and is running workspace tests.
+All workspace tests and 96 doctests passed. Final thread code also passed clang-tidy and cppcheck; waiting for no_std and cross-language gate checks.
