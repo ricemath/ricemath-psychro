@@ -149,12 +149,12 @@ Batch slice lengths must agree. `BatchError::LengthMismatch` reports a shape err
 
 ## Assess accuracy and validation
 
-The committed [validation report](validation-report.json), dated 2026-11-29, records 10,404 fixture rows, all passing, zero failures, 103 fixture files and 45 scalar functions.
-Route O has 4,492 rows from an independent 50-digit oracle of the same formulas; X has 4,486 rows from PsychroLib, a separate implementation.
-Routes I (884 inverse), L (38 limit) and U (354 SI/IP) check relationships; these rows use oracle expected values.
-Routes T (74 table) and M (76 CoolProp) compare reference data or another model where available; these counts describe the report's replayed rows, not general model coverage.
-Numerical accuracy measures agreement with formulas, while model accuracy measures agreement with reference data; the oracle shares the published coefficients and does not validate them.
-See [measured numerical errors](docs/accuracy-measured.md) and the [specs](spec/psychro/) for per-function bounds and exceptions; this report describes the f64 fixture replay.
+- 10,404 fixture rows, all passing, zero failures, 103 fixture files and 45 scalar functions are recorded in the committed [validation report](validation-report.json), dated 2026-11-29.
+- Route O has 4,492 rows from an independent 50-digit oracle of the same formulas; X has 4,486 rows from PsychroLib, a separate implementation.
+- Routes I (884 inverse), L (38 limit) and U (354 SI/IP) check relationships; these rows use oracle expected values.
+- Routes T (74 table) and M (76 CoolProp) compare reference data or another model where available; these counts describe the report's replayed rows, not general model coverage.
+- Numerical accuracy measures agreement with formulas, while model accuracy measures agreement with reference data; the oracle shares the published coefficients and does not validate them.
+- See [measured numerical errors](docs/accuracy-measured.md) and the [specs](spec/psychro/) for per-function bounds and exceptions; this report describes the f64 fixture replay.
 
 ## Use other languages
 
