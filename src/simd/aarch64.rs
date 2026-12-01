@@ -197,7 +197,7 @@ mod tests {
         ];
         let (mut got, mut want) = ([0.0; 8], [0.0; 8]);
         // SAFETY: this module is compiled only for targets with NEON.
-        unsafe { super::floor_hum_ratio(&values, &mut got) };
+        unsafe { floor_hum_ratio(&values, &mut got) };
         kernel::floor_hum_ratio(&values, &mut want);
         assert_eq!(got.map(f64::to_bits), want.map(f64::to_bits));
     }
