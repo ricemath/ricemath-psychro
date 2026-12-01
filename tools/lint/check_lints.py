@@ -143,7 +143,8 @@ def check_markers(root: Path) -> tuple[list[str], int]:
         if n:
             counts[p.relative_to(root).as_posix()] = n
     tag = "# " + "noqa"
-    f += [f"{x}: {tag}" for x in (p.relative_to(root).as_posix() for p in files(root, {".py"})) if tag in read(root / x)]
+    f += [f"{p.relative_to(root).as_posix()}: {tag}"
+          for p in files(root, {".py"}) if tag in read(p)]
     base: dict[str, int] = {}
     for line in norm(read(root / "tools/lint/baseline.txt")):
         path, _, c = line.rpartition(" ")
