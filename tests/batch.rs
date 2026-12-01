@@ -4,11 +4,8 @@
     reason = "shared fixture helpers are partially used by this target"
 )]
 mod common;
-use ricemath_psychro::{
-    Error,
-    batch::{self, BatchError, Units},
-    ip, si,
-};
+use ricemath_psychro::batch::{self, BatchError, Units};
+use ricemath_psychro::{Error, ip, si};
 type Value = Result<f64, Error>;
 type Batch = fn(Units, &[f64], &[f64], &[f64], &mut [Value]) -> Result<(), BatchError>;
 type Scalar = fn(f64, f64, f64) -> Value;
@@ -134,9 +131,7 @@ fn length_mismatch() {
                         found
                     })
                 );
-                for lane in out {
-                    same(lane, Ok(-99.0));
-                }
+                assert_eq!(out, vec![Ok(-99.0); out.len()]);
             }
         }
     }
