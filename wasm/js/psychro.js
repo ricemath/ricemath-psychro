@@ -36,7 +36,10 @@ export class PsychroError extends Error {
    * @param {string} variant
    */
   constructor(code, kind, input, fn, variant) {
-    super(input !== "" ? `${fn} (${variant}): ${kind} on input ${input}` : `${fn} (${variant}): ${kind}`);
+    const message = input !== ""
+      ? `${fn} (${variant}): ${kind} on input ${input}`
+      : `${fn} (${variant}): ${kind}`;
+    super(message);
     this.code = code;
     this.kind = kind;
     this.input = input;
@@ -45,28 +48,16 @@ export class PsychroError extends Error {
   }
 }
 
-/**
- * @param {ArrayBuffer} buffer
- * @param {number} ptr
- * @param {number} len
- * @returns {string}
- */
 function utf8(buffer, ptr, len) {
   return textDecoder.decode(new Uint8Array(buffer, ptr, len));
 }
 
-/**
- * @param {WebAssembly.Exports} exports
- * @returns {{ names: readonly string[], functions: Readonly<Record<string, object>> }}
- */
 function describe(exports) {
   const count = exports.psy_function_count();
   const names = [];
-  /** @type {Record<string, object>} */
   const functions = {};
   for (let i = 0; i < count; i++) {
-    const buffer = exports.memory.buffer;
-    const name = utf8(buffer, exports.psy_function_name(i), exports.psy_function_name_len(i));
+    const name = utf8(exports.memory.buffer, exports.psy_function_name(i), exports.psy_function_name_len(i));
     const inputs = [];
     const inputCount = exports.psy_input_count(i);
     for (let k = 0; k < inputCount; k++) {
@@ -92,13 +83,8 @@ function describe(exports) {
   return { names: Object.freeze(names), functions: Object.freeze(functions) };
 }
 
-/**
- * Reject a call that must not reach an export.
- * @param {Readonly<Record<string, { index: number, name: string, inputs: readonly string[], outputs: readonly string[] }>>} functions
- * @param {string} name
- * @param {string} variant
- * @param {object} inputs
- */
+// Throws TypeError before any export: unknown name, a variant other than "si" or "ip",
+// a missing input, an extra input name, or a value that is not a number.
 function resolve(functions, name, variant, inputs) {
   const info = functions[name];
   if (info === undefined) throw new TypeError("unknown function " + name);
@@ -120,13 +106,6 @@ function resolve(functions, name, variant, inputs) {
   return { info: info, variantCode: variant === "ip" ? 1 : 0, values: values };
 }
 
-/**
- * @param {WebAssembly.Exports} exports
- * @param {number} code
- * @param {string} name
- * @param {string} variant
- * @returns {never}
- */
 function fail(exports, code, name, variant) {
   let kind;
   let input;
@@ -143,16 +122,8 @@ function fail(exports, code, name, variant) {
   throw new PsychroError(code, kind, input, name, variant);
 }
 
-/**
- * A new typed-array view each call: instantiation can grow `memory`.
- * A Float32Array store rounds each input the way `Math.fround` does.
- * @param {WebAssembly.Exports} exports
- * @param {ReturnType<typeof describe>["functions"]} functions
- * @param {string} name
- * @param {string} variant
- * @param {Record<string, number>} inputs
- * @param {boolean} f32
- */
+// A new typed-array view each call: the instance can grow `memory`.
+// A Float32Array store rounds each input the way `Math.fround` does.
 function invoke(exports, functions, name, variant, inputs, f32) {
   const ready = resolve(functions, name, variant, inputs);
   const FloatArray = f32 ? Float32Array : Float64Array;
@@ -165,15 +136,11 @@ function invoke(exports, functions, name, variant, inputs, f32) {
   if (code !== CODE.OK) fail(exports, code, name, variant);
   const outPtr = f32 ? exports.psy_out_ptr_f32() : exports.psy_out_ptr();
   const out = new FloatArray(exports.memory.buffer, outPtr, 8);
-  /** @type {Record<string, number>} */
   const result = {};
   for (let k = 0; k < ready.info.outputs.length; k++) result[ready.info.outputs[k]] = out[k];
   return Object.freeze(result);
 }
 
-/**
- * @param {WebAssembly.Instance} instance
- */
 function wrap(instance) {
   const exports = instance.exports;
   const described = describe(exports);
@@ -198,14 +165,7 @@ function wrap(instance) {
  * Instantiate `source` with an empty import object.
  * `source` is an `ArrayBuffer`, a typed array, or a `WebAssembly.Module`.
  * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
- * @returns {Promise<{
- *   exports: WebAssembly.Exports,
- *   names: readonly string[],
- *   functions: Readonly<Record<string, object>>,
- *   has: (name: string, variant: string) => boolean,
- *   call: (name: string, variant: string, inputs: Record<string, number>) => Readonly<Record<string, number>>,
- *   call32: (name: string, variant: string, inputs: Record<string, number>) => Readonly<Record<string, number>>,
- * }>}
+ * @returns {Promise<object>} Frozen `{ exports, names, functions, has, call, call32 }`.
  */
 export async function load(source) {
   const compiled = source instanceof WebAssembly.Module;
