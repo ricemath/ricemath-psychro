@@ -11,14 +11,16 @@
 //! then the f64 API at the rounded inputs (the same error, or values within the same f32
 //! tolerance), and the row counts as `rebased`.
 
-#![expect(
-    clippy::indexing_slicing,
-    clippy::panic,
-    reason = "lint standard v1 baseline: refactory clears it"
+#![cfg_attr(
+    not(test),
+    expect(
+        clippy::indexing_slicing,
+        clippy::panic,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )
 )]
 #![expect(
     clippy::neg_cmp_op_on_partial_ord,
-    dead_code,
     reason = "lint standard v1 baseline: refactory clears it"
 )]
 #![expect(

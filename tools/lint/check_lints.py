@@ -60,7 +60,7 @@ TSCONFIG = {
     "module": "nodenext", "moduleResolution": "nodenext", "types": [],
 }
 MARKERS = r"NOLINTNEXTLINE|NOLINT(?!NEXTLINE)|cppcheck-suppress|//nolint:"
-EXPECT_RE = r"#!?\[\s*expect\s*\(((?:[^\]\"]|\"[^\"]*\")*)\)\s*\]"
+EXPECT_RE = r"#!?\[\s*(?:cfg_attr\([^,\]]*,\s*)?expect\s*\(((?:[^\]\"]|\"[^\"]*\")*)\)\s*\]"
 ALLOW_RE = r"#!?\[\s*(?:cfg_attr\([^\]]*?)?allow\s*\("
 MULTI = re.MULTILINE
 

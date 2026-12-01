@@ -5,6 +5,10 @@
 //! define no property route, so the tolerances of the property tests below are the ones of the
 //! physical statement itself (an ordering has no tolerance).
 
+#[expect(
+    dead_code,
+    reason = "lint standard v1 baseline: shared helpers are only partially used by each target"
+)]
 mod common;
 
 use common::{Args, Spec, args_of, call, load_spec, measure, read_rows, spec_dir};

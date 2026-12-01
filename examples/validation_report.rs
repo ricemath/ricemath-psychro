@@ -16,6 +16,10 @@
 //! The process exits with 1 when a fixture row fails (the files are written first).
 
 #[path = "../tests/common/mod.rs"]
+#[expect(
+    dead_code,
+    reason = "lint standard v1 baseline: shared helpers are only partially used by each target"
+)]
 mod common;
 
 use std::collections::BTreeMap;
