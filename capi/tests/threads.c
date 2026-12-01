@@ -42,7 +42,7 @@ static void compute(long i, struct result *r)
 
 static void *worker(void *arg)
 {
-    size_t thread = *(const size_t *)arg;
+    size_t thread = *(size_t *)arg;
     long start = (long)thread * (N / THREADS);
     long k;
     struct result r;
