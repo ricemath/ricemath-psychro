@@ -8,3 +8,5 @@ C readability fixes are applied. Replay checks now use small route helpers and c
 All 43 SI doctests passed. Clang-tidy now passes; cppcheck found one precedence clarification and the required pthread callback signature. Both are addressed; the full gate is rerunning.
 C lint now passes without a new suppression. The full gate has advanced through JavaScript, Python, and shell lint into the Rust workspace tests.
 Rust workspace tests and all 95 crate doctests passed. The gate is checking no_std and platform integrations next; the final thread source also passes clang-tidy.
+The no_std tests and Cortex-M builds passed. All 45 specs and 10404 fixture rows passed; cargo doc completed with warnings denied. Integration checks continue.
+C replay passed 10404 f64 rows and 86 f32 rows; 1200000 threaded calls matched bit for bit. The gate stopped because the default Go cache is read-only; I am rerunning with caches under target/gate.
