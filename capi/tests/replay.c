@@ -48,7 +48,7 @@ static const Entry *find(const char *name, const char *unit, const char *prec)
         const Entry *e = &rm_replay_table[i];
         if (!strcmp(e->name, name) && !strcmp(e->unit, unit) && !strcmp(e->precision, prec)) {
             return e;
-}
+        }
     }
     return NULL;
 }
