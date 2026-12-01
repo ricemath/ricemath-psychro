@@ -1,3 +1,0 @@
-PSYCHRO-FN-DOCS-1-BATCH: fix cppcheck uninitvar in capi replay test
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
