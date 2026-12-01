@@ -13,3 +13,5 @@ The rerun again passed Rust, no_std, rustdoc, wasm replay, C replay, and thread 
 Go build/vet passed with the relocated Go cache. Staticcheck uses another read-only cache; relocating XDG_CACHE_HOME, STATICCHECK_CACHE, and GOLANGCI_LINT_CACHE under target/ for the final gate run.
 - 2026-12-01T18:42:03Z launcher: no commit for 60 s; 360 s elapsed. Files changed so far: capi/examples/example.c, capi/tests/replay.c, capi/tests/smoke.c, capi/tests/threads.c, docs/worker-notes/demand-151a7ba8b72d4d148ec42fadeb67be23.md.
 Final gate rerun is using only writable caches; Rust and documentation checks pass again. Waiting for Go lint and replay completion; no new source changes are needed.
+Go staticcheck/golangci-lint report zero issues; race tests and benchmarks pass. The remaining gate step is Go cross compilation, which is populating the new writable cache.
+Completed: tools/gate.sh exited 0 with GATE GREEN using writable caches under target/. All 15 SI32 doctests, warning-free rustdoc, 10490 C replay rows, and 1.2 million threaded calls passed. The existing Go pow.go exception-baseline diagnostic remains nonblocking and unchanged; STATUS.md has no change.
