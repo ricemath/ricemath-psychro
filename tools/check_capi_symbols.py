@@ -19,6 +19,7 @@ archive matches.
 
 import re
 import sys
+from pathlib import Path
 from typing import NoReturn
 
 # 3 helpers (error kind, error kind name, version) and 172 generated functions.
@@ -34,18 +35,13 @@ def die(message: str) -> NoReturn:
     raise SystemExit(1)
 
 
-def read_text(path: str) -> str:
-    """UTF-8 text of path, or exit naming the file."""
-    try:
-        with open(path, encoding="utf-8") as handle:
-            return handle.read()
-    except OSError as exc:
-        die(f"{path}: {exc.strerror}")
-
-
 def header_names(path: str) -> tuple[list[str], bool]:
     """Return the declared names and whether the header itself is acceptable."""
-    names = HEADER_DECL.findall(read_text(path))
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except OSError as exc:
+        die(f"{path}: {exc.strerror}")
+    names = HEADER_DECL.findall(text)
     seen: set[str] = set()
     repeats: list[str] = []
     for name in names:
@@ -65,20 +61,11 @@ def header_names(path: str) -> tuple[list[str], bool]:
     return names, ok
 
 
-def read_archive(path: str) -> bytes:
-    """Bytes of a GNU ar file, or exit naming the file."""
-    try:
-        with open(path, "rb") as handle:
-            data = handle.read()
-    except OSError as exc:
-        die(f"{path}: {exc.strerror}")
-    if not data.startswith(AR_MAGIC):
-        die(f"{path}: not an ar archive")
-    return data
-
-
-def member_header(path: str, header: bytes) -> tuple[str, int]:
-    """Name and decimal size from one 60-byte ar member header."""
+def next_member(path: str, data: bytes, pos: int) -> tuple[str, bytes, int]:
+    """One member (name and size from the 60-byte header) and the next offset."""
+    if pos + HEADER_LEN > len(data):
+        die(f"{path}: truncated ar archive")
+    header = data[pos : pos + HEADER_LEN]
     if header[58:60] != b"`\n":
         die(f"{path}: bad ar member header")
     try:
@@ -88,18 +75,11 @@ def member_header(path: str, header: bytes) -> tuple[str, int]:
         die(f"{path}: bad ar member header")
     if size < 0:
         die(f"{path}: bad ar member header")
-    return name, size
-
-
-def next_member(path: str, data: bytes, pos: int) -> tuple[str, bytes, int]:
-    """One member and the offset of the following header (even-padded)."""
-    if pos + HEADER_LEN > len(data):
-        die(f"{path}: truncated ar archive")
-    name, size = member_header(path, data[pos : pos + HEADER_LEN])
     start = pos + HEADER_LEN
     if start + size > len(data):
         die(f"{path}: truncated ar member")
     end = start + size
+    # GNU ar pads each member so the next header starts at an even offset.
     if end % 2 == 1 and end < len(data):
         end += 1
     return name, data[start : start + size], end
@@ -107,7 +87,12 @@ def next_member(path: str, data: bytes, pos: int) -> tuple[str, bytes, int]:
 
 def archive_members(path: str) -> list[tuple[str, bytes]]:
     """Read a GNU ar file. Member data is padded so the next header is even."""
-    data = read_archive(path)
+    try:
+        data = Path(path).read_bytes()
+    except OSError as exc:
+        die(f"{path}: {exc.strerror}")
+    if not data.startswith(AR_MAGIC):
+        die(f"{path}: not an ar archive")
     members: list[tuple[str, bytes]] = []
     pos = len(AR_MAGIC)
     while pos < len(data):
@@ -168,13 +153,6 @@ def machine_of(path: str, members: list[tuple[str, bytes]]) -> str:
     die(f"{path}: no ELF member")
 
 
-def report_mismatch(archive: str, missing: list[str], extra: list[str]) -> None:
-    for name in missing:
-        print(f"{archive}: declared and not exported: {name}", file=sys.stderr)
-    for name in extra:
-        print(f"{archive}: exported and not declared: {name}", file=sys.stderr)
-
-
 def main(argv: list[str]) -> int:
     if len(argv) < 3:
         die("usage: check_capi_symbols.py <header> <archive.a> [<archive.a> ...]")
@@ -187,7 +165,10 @@ def main(argv: list[str]) -> int:
         missing = sorted(declared_set - exported)
         extra = sorted(exported - declared_set)
         if not header_ok or missing or extra:
-            report_mismatch(archive, missing, extra)
+            for name in missing:
+                print(f"{archive}: declared and not exported: {name}", file=sys.stderr)
+            for name in extra:
+                print(f"{archive}: exported and not declared: {name}", file=sys.stderr)
             return 1
         count = len(exported)
         print(f"{archive}: {count} rm_psychro_ symbols equal the header ({machine})")
