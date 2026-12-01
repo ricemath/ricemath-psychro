@@ -3,9 +3,9 @@
 Run: python3 -I tools/lint/check_lints.py [--self-test]
 """
 import json
+import os
 import re
 import shutil
-import os
 import sys
 import tempfile
 from collections.abc import Iterator
@@ -102,20 +102,17 @@ def ruff_pairs(root: Path, pys: list[str]) -> set[tuple[str, str]]:
             for d in json.loads(data)}
 
 
-def check(root: Path) -> tuple[list[str], int]:
-    """Return (faults, baseline_count) for rules R1 to R5."""
-    def rel(p: Path) -> str:
-        return p.relative_to(root).as_posix()
-
+def check_config(root: Path) -> list[str]:
+    """Check R1 and R2."""
     f: list[str] = []
     if TABLES not in read(root / "Cargo.toml"):
         f.append("Cargo.toml: [workspace.lints.*] tables differ from lint standard v1")
     for p in files(root, {".toml"}):
         t = read(p)
         if p.name == "Cargo.toml" and not re.search(r"^\[lints\]\nworkspace = true$", t, MULTI):
-            f.append(f"{rel(p)}: no [lints] workspace = true")
+            f.append(f"{p.relative_to(root).as_posix()}: no [lints] workspace = true")
         if p.name == "Cargo.toml" and re.search(r"^\[lints\.", t, MULTI):
-            f.append(f"{rel(p)}: has a [lints.*] table")
+            f.append(f"{p.relative_to(root).as_posix()}: has a [lints.*] table")
     if "#![forbid(unsafe_code)]" not in read(root / "src/lib.rs"):
         f.append("src/lib.rs: no #![forbid(unsafe_code)]")
     f += [f"{n}: differs from lint standard v1" for n, text in TEXTS.items()
@@ -126,28 +123,41 @@ def check(root: Path) -> tuple[list[str], int]:
         ts = None
     if ts != TSCONFIG:
         f.append("tools/lint/tsconfig.lint.json: compilerOptions differ")
+    return f
+
+
+def check_markers(root: Path) -> tuple[list[str], int]:
+    """Check R3 and R4."""
+    f: list[str] = []
     counts: dict[str, int] = {}
     for p in files(root, {".rs", ".c", ".h", ".js", ".mjs", ".go", ".cpp"}):
         t = read(p)
         n = len(re.findall(MARKERS, t))
         if p.suffix == ".rs":
             if re.search(ALLOW_RE, t):
-                f.append(f"{rel(p)}: allow( lint attribute")
+                f.append(f"{p.relative_to(root).as_posix()}: allow( lint attribute")
             for m in re.finditer(EXPECT_RE, t):
                 if 'reason = "' not in m.group(1):
-                    f.append(f'{rel(p)}: expect( without reason = "')
+                    f.append(f'{p.relative_to(root).as_posix()}: expect( without reason = "')
                 n += len([x for x in m.group(1).split("reason")[0].split(",") if x.strip()])
         if n:
-            counts[rel(p)] = n
-    pys = [rel(p) for p in files(root, {".py"}) if rel(p).split("/")[0] in ("tools", "tests")]
+            counts[p.relative_to(root).as_posix()] = n
     tag = "# " + "noqa"
-    f += [f"{x}: {tag}" for x in (rel(p) for p in files(root, {".py"})) if tag in read(root / x)]
+    f += [f"{x}: {tag}" for x in (p.relative_to(root).as_posix() for p in files(root, {".py"})) if tag in read(root / x)]
     base: dict[str, int] = {}
     for line in norm(read(root / "tools/lint/baseline.txt")):
         path, _, c = line.rpartition(" ")
         base[path] = int(c) if c.isdigit() else -1
     f += [f"{x}: {counts.get(x, 0)} exceptions, baseline {base.get(x, 0)}"
           for x in sorted(set(base) | set(counts)) if base.get(x, 0) != counts.get(x, 0)]
+    return f, sum(counts.values())
+
+
+def check_ruff(root: Path) -> list[str]:
+    """Check R5."""
+    f: list[str] = []
+    pys = [p.relative_to(root).as_posix() for p in files(root, {".py"})
+           if p.relative_to(root).parts[0] in ("tools", "tests")]
     rb = read(root / "tools/lint/ruff-baseline.toml")
     head, sep, tail = rb.partition("[lint.extend-per-file-ignores]")
     if not sep or "[lint" in tail or norm(head) != ['extend = "ruff.toml"']:
@@ -157,7 +167,13 @@ def check(root: Path) -> tuple[list[str], int]:
              for c in re.findall(r'"([^"]+)"', m.group(2))}
     if pys and shutil.which("ruff") and ruff_pairs(root, pys) != pairs:
         f.append("tools/lint/ruff-baseline.toml: pairs differ from ruff")
-    return f, sum(counts.values())
+    return f
+
+
+def check(root: Path) -> tuple[list[str], int]:
+    """Return (faults, baseline_count)."""
+    fm, total = check_markers(root)
+    return check_config(root) + fm + check_ruff(root), total
 
 
 def self_test(root: Path) -> int:
