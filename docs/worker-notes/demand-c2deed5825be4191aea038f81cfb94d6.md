@@ -47,3 +47,4 @@ Lint identifies expected signed-word conversions and source interval branches; a
 Added 14 generated reference pairs for log-reduction boundaries, huge-exponent over/underflow, and integer parity word boundaries. Added explicit rounding for intermediate products feeding sums.
 73 exact oracle pairs and the 140000-pair race comparison pass; golangci-lint reports 0 issues. Gate has passed Rust tests, no_std builds, and all 45 specs; remaining checks still running.
 First gate passed through C, wasm, docs, and Go build/format checks, then staticcheck failed on its read-only default cache. Rerunning with XDG_CACHE_HOME in /tmp as well as explicit Go/linter caches; no project configuration changed.
+Reviewed changes against actual starting merge dc9767f: only Pow implementation, Pow tests, the libm provenance row, and this required note differ. Combined Go files contain 392 lines excluding the Sun notice.
