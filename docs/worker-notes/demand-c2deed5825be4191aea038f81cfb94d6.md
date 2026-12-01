@@ -9,3 +9,4 @@ Rerunning gate with GOCACHE in /tmp to avoid the environment restriction.
 Rerun continues with writable Go cache; source changes remain two comment condensations.
 Go build and formatting passed; staticcheck also needs a writable cache. Moving all lint caches to /tmp for the next gate run.
 Gate rerun continues with writable build and lint caches; waiting for completion.
+Gate is now in Go lint checks with writable caches; no source changes needed.
