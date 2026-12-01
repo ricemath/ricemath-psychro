@@ -8,8 +8,7 @@
  * ====================================================
  */
 
-// Ported from libm 0.2.16 src/math/pow.rs (FreeBSD e_pow.c).
-// Explicit float64 conversions prevent fused multiply-add, preserving Rust bits.
+// Ported from libm 0.2.16 src/math/pow.rs (FreeBSD e_pow.c); float64 conversions prevent FMA.
 
 package libm
 

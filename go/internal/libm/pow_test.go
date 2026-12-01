@@ -5,8 +5,7 @@ import (
 	"testing"
 )
 
-// Reference bits generated with libm 0.2.16, force-soft-floats, binary64,
-// 2026-12-01. Throwaway Rust source is preserved in the worker notes.
+// Reference bits: libm 0.2.16, force-soft-floats, binary64, 2026-12-01; Rust source in worker notes.
 var powBits = [][3]uint64{
 	{0x7ff8000000000000, 0x0000000000000000, 0x3ff0000000000000},
 	{0x3ff0000000000000, 0x7ff8000000000000, 0x3ff0000000000000},
