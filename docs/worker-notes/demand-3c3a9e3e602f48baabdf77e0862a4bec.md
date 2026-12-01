@@ -5,3 +5,5 @@ Verify doctests, rustdoc links, and tools/gate.sh; do not retain generated STATU
 Confirmed the 13 target functions and checked shared implementation errors, precision contract, and spec domains; drafting only their rustdoc.
 - 2026-12-01T18:26:37Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-3c3a9e3e602f48baabdf77e0862a4bec.md.
 Added all 13 documentation blocks and runnable f32 examples; verified executable source is unchanged. Focused doctests are compiling.
+Twelve doctests passed; deficit reference comparison exposed sensitivity to rounded f32 inputs. Updated that example to assert the documented exact rounding contract on identical widened inputs.
+All 13 focused doctests pass; cargo doc with warnings denied passes. Running the full project gate and reviewing documentation scope.
