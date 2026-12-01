@@ -27,6 +27,7 @@ struct job {
 
 static struct result *expected;
 
+/* Compare object bytes: signed zeros and NaN payloads must also agree. */
 static int same_bytes(const void *a, const void *b, size_t size)
 {
     return memcmp(a, b, size) == 0;
