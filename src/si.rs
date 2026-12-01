@@ -212,19 +212,39 @@ pub fn calc_from_t_dew_point(
 /// `rel_hum` (1), `vap_pres` (Pa), `moist_air_enthalpy` (J/kg), `moist_air_volume` (m3/kg),
 /// `degree_of_saturation` (1). The field `t_wet_bulb` holds the input value.
 ///
+/// # Usage
+///
+/// Use it with psychrometer readings (dry bulb and wet bulb) when you want the whole state. With a
+/// relative humidity or dew point, use the sibling `calc_from_*` function.
+/// Inputs: degC (wet bulb -100 to 200; dry bulb tested over the same span), Pa (tested 1000 to
+/// 1000000). Common mistakes: swapping the temperatures, or a wet bulb so far below the dry bulb
+/// that the humidity ratio is silently floored at 1e-7. [`crate::si32`] takes `f32`, computes in
+/// f64 and rounds each result once; keep f64 if you need more than `f32` digits.
+///
 /// # Errors
 ///
 /// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
-/// * `out_of_range` if an input is outside the range given above;
-/// * `inconsistent_inputs` if the inputs cannot describe one state of moist air (for example a
-///   wet-bulb or dew-point temperature above the dry-bulb temperature, or a vapour pressure that
-///   is not below the total pressure);
+/// * `out_of_range` if a temperature is outside -100 to 200, `pressure` is zero or below, or the
+///   dew point of the state would be below -100;
+/// * `inconsistent_inputs` if `t_wet_bulb` is above `t_dry_bulb`, or a saturation or vapour
+///   pressure is not below `pressure`;
 /// * `no_convergence` if the solver ends without meeting its tolerance (it always ends: the
 ///   iteration is capped).
 ///
 /// # Examples
+///
+/// ```
+/// use ricemath_psychro::si::{calc_from_t_wet_bulb, hum_ratio_from_t_wet_bulb};
+///
+/// let state = calc_from_t_wet_bulb(25.0, 18.0, 101_325.0)?;
+/// assert_eq!(state.hum_ratio, hum_ratio_from_t_wet_bulb(25.0, 18.0, 101_325.0)?);
+/// assert_eq!(state.t_wet_bulb, 18.0);
+/// # Ok::<(), ricemath_psychro::Error>(())
+/// ```
+///
+/// A cold state with the humidity ratio at its floor:
 ///
 /// ```
 /// use ricemath_psychro::si;
@@ -239,6 +259,13 @@ pub fn calc_from_t_dew_point(
 /// assert!((state.vap_pres - (0.009647153743955857_f64)).abs() <= 1e-9 * (0.009647153743955857_f64).abs());
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
+///
+/// # See also
+///
+/// * [`calc_from_rel_hum`]: the same state from a relative humidity.
+/// * [`calc_from_t_dew_point`]: the same state from a dew point.
+/// * [`hum_ratio_from_t_wet_bulb`]: only the humidity ratio.
+/// * [`crate::si32::calc_from_t_wet_bulb`]: the `f32` sibling.
 ///
 /// # Sources
 ///
@@ -273,17 +300,34 @@ pub fn calc_from_t_wet_bulb(
 ///
 /// Degree of saturation, humidity ratio over saturated humidity ratio, in 1.
 ///
+/// # Usage
+///
+/// Use it for the ratio of humidity ratios. It is not the relative humidity (a ratio of vapour
+/// pressures): for that, use [`rel_hum_from_hum_ratio`].
+/// Inputs: degC (-100 to 200), kg/kg (0 upward), Pa (tested 1000 to 1000000).
+/// Common mistakes: g/kg for kg/kg, or reading the result as a percentage.
+/// [`crate::si32`] takes `f32`, computes in f64 and rounds the result once.
+///
 /// # Errors
 ///
 /// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
-/// * `out_of_range` if an input is outside the range given above;
-/// * `inconsistent_inputs` if the inputs cannot describe one state of moist air (for example a
-///   wet-bulb or dew-point temperature above the dry-bulb temperature, or a vapour pressure that
-///   is not below the total pressure);
+/// * `out_of_range` if `t_dry_bulb` is outside -100 to 200, `hum_ratio` is negative, `pressure`
+///   is zero or below, or the result overflows;
+/// * `inconsistent_inputs` if the saturation pressure at `t_dry_bulb` is not below `pressure`.
 ///
 /// # Examples
+///
+/// ```
+/// use ricemath_psychro::si::{degree_of_saturation, sat_hum_ratio};
+///
+/// let mu = degree_of_saturation(25.0, 0.01, 101_325.0)?;
+/// assert_eq!(mu, 0.01 / sat_hum_ratio(25.0, 101_325.0)?);
+/// # Ok::<(), ricemath_psychro::Error>(())
+/// ```
+///
+/// A cold state:
 ///
 /// ```
 /// use ricemath_psychro::si;
@@ -292,6 +336,12 @@ pub fn calc_from_t_wet_bulb(
 /// assert!((degree_of_saturation - (0.8918573258876672_f64)).abs() <= 1e-9 * (0.8918573258876672_f64).abs());
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
+///
+/// # See also
+///
+/// * [`rel_hum_from_hum_ratio`]: the ratio of vapour pressures instead.
+/// * [`sat_hum_ratio`]: the denominator of this ratio.
+/// * [`crate::si32::degree_of_saturation`]: the `f32` sibling.
 ///
 /// # Sources
 ///
@@ -321,14 +371,33 @@ pub fn degree_of_saturation(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> R
 ///
 /// Density of dry air, in kg/m3.
 ///
+/// # Usage
+///
+/// Use it for air with no water vapour; for humid air use [`moist_air_density`].
+/// Inputs: degC (tested -100 to 200), Pa (tested 1000 to 1000000).
+/// Common mistakes: kPa for Pa, or kelvin for degC; neither is reported as an error.
+/// For arrays use [`crate::batch::dry_air_density`]. [`crate::si32`] takes `f32`, computes in f64
+/// and rounds the result once.
+///
 /// # Errors
 ///
 /// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
-/// * `out_of_range` if an input is outside the range given above;
+/// * `out_of_range` if `pressure` is zero or below, `t_dry_bulb` is at or below -273.15, or the
+///   result overflows.
 ///
 /// # Examples
+///
+/// ```
+/// use ricemath_psychro::si::{dry_air_density, dry_air_volume};
+///
+/// let density = dry_air_density(25.0, 101_325.0)?;
+/// assert!((density * dry_air_volume(25.0, 101_325.0)? - 1.0).abs() < 1e-12);
+/// # Ok::<(), ricemath_psychro::Error>(())
+/// ```
+///
+/// A cold state:
 ///
 /// ```
 /// use ricemath_psychro::si;
@@ -337,6 +406,13 @@ pub fn degree_of_saturation(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> R
 /// assert!((dry_air_density - (0.9806645268207115_f64)).abs() <= 1e-9 * (0.9806645268207115_f64).abs());
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
+///
+/// # See also
+///
+/// * [`dry_air_volume`]: the inverse quantity, volume per mass.
+/// * [`moist_air_density`]: the same quantity for humid air.
+/// * [`crate::batch::dry_air_density`]: the batch form.
+/// * [`crate::si32::dry_air_density`]: the `f32` sibling.
 ///
 /// # Sources
 ///
@@ -363,14 +439,32 @@ pub fn dry_air_density(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
 ///
 /// Enthalpy of dry air, in J/kg.
 ///
+/// # Usage
+///
+/// Use it for the dry-air part of an enthalpy; for humid air use [`moist_air_enthalpy`].
+/// Input: degC (tested -100 to 200; no range is checked). The result is in J/kg, zero at 0 degC.
+/// Common mistakes: reading the result as kJ/kg, or passing kelvin.
+/// [`crate::si32`] takes `f32`, computes in f64 and rounds the result once.
+///
 /// # Errors
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
-/// * `out_of_range` if an input is outside the range given above;
+/// * `non_finite` if `t_dry_bulb` is NaN or infinite;
+/// * `out_of_range` if the result overflows.
 ///
 /// # Examples
+///
+/// ```
+/// use ricemath_psychro::si::dry_air_enthalpy;
+///
+/// // 1006 J/(kg K) times 25 K above 0 degC.
+/// let enthalpy = dry_air_enthalpy(25.0)?;
+/// assert!((enthalpy - 1006.0 * 25.0).abs() < 1e-8);
+/// # Ok::<(), ricemath_psychro::Error>(())
+/// ```
+///
+/// A cold state:
 ///
 /// ```
 /// use ricemath_psychro::si;
@@ -379,6 +473,12 @@ pub fn dry_air_density(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
 /// assert!((dry_air_enthalpy - (-60360.0_f64)).abs() <= 1e-9 * (-60360.0_f64).abs());
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
+///
+/// # See also
+///
+/// * [`moist_air_enthalpy`]: includes the water vapour.
+/// * [`sat_air_enthalpy`]: enthalpy of saturated air.
+/// * [`crate::si32::dry_air_enthalpy`]: the `f32` sibling.
 ///
 /// # Sources
 ///
@@ -408,14 +508,32 @@ pub fn dry_air_enthalpy(t_dry_bulb: f64) -> Result<f64, Error> {
 ///
 /// Specific volume of dry air, in m3/kg.
 ///
+/// # Usage
+///
+/// Use it for air with no water vapour; for humid air use [`moist_air_volume`].
+/// Inputs: degC (tested -100 to 200), Pa (tested 1000 to 1000000).
+/// Common mistakes: kPa for Pa, or kelvin for degC; neither is reported as an error.
+/// [`crate::si32`] takes `f32`, computes in f64 and rounds the result once.
+///
 /// # Errors
 ///
 /// Returns an [`Error`] of kind:
 ///
 /// * `non_finite` if an input is NaN or infinite;
-/// * `out_of_range` if an input is outside the range given above;
+/// * `out_of_range` if `pressure` is zero or below, `t_dry_bulb` is at or below -273.15, or the
+///   result overflows.
 ///
 /// # Examples
+///
+/// ```
+/// use ricemath_psychro::si::{dry_air_density, dry_air_volume};
+///
+/// let volume = dry_air_volume(25.0, 101_325.0)?;
+/// assert!((volume * dry_air_density(25.0, 101_325.0)? - 1.0).abs() < 1e-12);
+/// # Ok::<(), ricemath_psychro::Error>(())
+/// ```
+///
+/// A cold state:
 ///
 /// ```
 /// use ricemath_psychro::si;
@@ -424,6 +542,12 @@ pub fn dry_air_enthalpy(t_dry_bulb: f64) -> Result<f64, Error> {
 /// assert!((dry_air_volume - (1.019716705_f64)).abs() <= 1e-9 * (1.019716705_f64).abs());
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
+///
+/// # See also
+///
+/// * [`dry_air_density`]: the inverse quantity, mass per volume.
+/// * [`moist_air_volume`]: the same quantity for humid air.
+/// * [`crate::si32::dry_air_volume`]: the `f32` sibling.
 ///
 /// # Sources
 ///
