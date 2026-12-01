@@ -1,6 +1,9 @@
 //! Single-precision moist-air state.
 
-#![expect(clippy::cast_possible_truncation, reason = "lint standard v1 baseline: refactory clears it")]
+#![expect(
+    clippy::cast_possible_truncation,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 /// A moist-air state returned by the single-precision bundle functions.
 ///
 /// Fields and units match [`crate::MoistAir`]. Each field is computed in f64

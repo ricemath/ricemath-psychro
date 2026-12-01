@@ -1,4 +1,9 @@
 //! Contracts for the f32 surface: exact final rounding and unchanged f64 errors.
+#![expect(
+    clippy::cast_possible_truncation,
+    clippy::too_many_lines,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 mod common;
 
 use common::{Args, call};

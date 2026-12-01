@@ -5,7 +5,11 @@
 //! This is a static check by text. It lives here and not in the crate tests because the crate
 //! file does not hold `wasm/`.
 
-#![expect(clippy::panic, clippy::too_many_lines, reason = "lint standard v1 baseline: refactory clears it")]
+#![expect(
+    clippy::panic,
+    clippy::too_many_lines,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 use std::fs;
 use std::path::{Path, PathBuf};
 

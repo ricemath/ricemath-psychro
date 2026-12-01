@@ -3,7 +3,11 @@
 //! Usage: `speccheck [--spec-dir DIR] [--fixtures DIR] [--expect-count N]`
 //! Run from the repository root. Exit code 0 means every spec and fixture passed.
 
-#![expect(clippy::print_stderr, clippy::print_stdout, reason = "lint standard v1 baseline: refactory clears it")]
+#![expect(
+    clippy::print_stderr,
+    clippy::print_stdout,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 use std::path::PathBuf;
 use std::process::ExitCode;
 

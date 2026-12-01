@@ -1,5 +1,9 @@
 //! Derive named f32 exports from the existing dispatcher table, preserving its index order.
-#![expect(clippy::expect_used, clippy::format_push_string, reason = "lint standard v1 baseline: refactory clears it")]
+#![expect(
+    clippy::expect_used,
+    clippy::format_push_string,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 use std::{env, fs, path::PathBuf};
 
 fn main() {
