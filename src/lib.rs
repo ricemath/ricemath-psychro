@@ -50,7 +50,7 @@
 //! capped, so the functions always end.
 
 #![cfg_attr(not(feature = "std"), no_std)]
-#![forbid(unsafe_code)]
+#![deny(unsafe_code)]
 
 pub mod batch;
 mod error;
@@ -59,6 +59,14 @@ pub mod ip32;
 mod math;
 pub mod si;
 pub mod si32;
+#[cfg_attr(
+    target_arch = "x86_64",
+    expect(
+        unsafe_code,
+        reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"
+    )
+)]
+mod simd;
 mod single_precision;
 mod system;
 

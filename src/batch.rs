@@ -1,5 +1,6 @@
 //! Allocation-free batches with the scalar API's values and lane errors.
-mod kernel;
+pub(crate) mod kernel;
+use crate::simd;
 use crate::system::{
     self, System, Value, check_finite, check_not_negative, check_pressure, finite_result,
 };
@@ -44,8 +45,8 @@ impl fmt::Display for BatchError {
 impl core::error::Error for BatchError {}
 /// Name of the active lane kernel.
 #[must_use]
-pub const fn batch_kernel() -> &'static str {
-    "scalar"
+pub fn batch_kernel() -> &'static str {
+    simd::kernel_name()
 }
 #[derive(Clone, Copy)]
 enum Op {
@@ -146,23 +147,23 @@ fn run(
 }
 fn compute(op: Op, s: &System, a: &[f64], b: &[f64], p: &[f64], out: &mut [Value]) {
     let (mut w, mut t, mut result) = ([1.0; BATCH_CHUNK], [1.0; BATCH_CHUNK], [1.0; BATCH_CHUNK]);
-    kernel::floor_hum_ratio(b, &mut w);
-    kernel::absolute(a, s.zero_offset, &mut t);
+    simd::floor_hum_ratio(b, &mut w);
+    simd::absolute(a, s.zero_offset, &mut t);
     let (ca, lh, cv, es) = (s.cp_air, s.latent_heat, s.cp_vapour, s.enthalpy_scale);
     match op {
-        Op::Enthalpy => kernel::enthalpy(a, &w, ca, lh, cv, es, &mut result),
-        Op::Temperature => kernel::t_from_enthalpy(a, &w, ca, lh, cv, es, &mut result),
+        Op::Enthalpy => simd::enthalpy(a, &w, ca, lh, cv, es, &mut result),
+        Op::Temperature => simd::t_from_enthalpy(a, &w, ca, lh, cv, es, &mut result),
         Op::Volume | Op::Density => {
-            kernel::volume(&t, &w, p, s.r_da, s.pressure_factor, &mut result);
+            simd::volume(&t, &w, p, s.r_da, s.pressure_factor, &mut result);
         }
-        Op::DryDensity => kernel::dry_density(&t, b, s.r_da, s.pressure_factor, &mut result),
-        Op::Humidity => kernel::hum_ratio_from_pw(a, b, &mut result),
+        Op::DryDensity => simd::dry_density(&t, b, s.r_da, s.pressure_factor, &mut result),
+        Op::Humidity => simd::hum_ratio_from_pw(a, b, &mut result),
     }
     if matches!(op, Op::Density) {
         for (out, &v) in out.iter_mut().zip(&result) {
             *out = out.and_then(|_| finite_result(v, "pressure"));
         }
-        kernel::density_from_volume(&w, &result, &mut t);
+        simd::density_from_volume(&w, &result, &mut t);
         result = t;
     }
     for (out, &v) in out.iter_mut().zip(&result) {
@@ -172,7 +173,7 @@ fn compute(op: Op, s: &System, a: &[f64], b: &[f64], p: &[f64], out: &mut [Value
         for (v, lane) in result.iter_mut().zip(out.iter()) {
             *v = lane.unwrap_or(1.0);
         }
-        kernel::floor_hum_ratio(&result, &mut w);
+        simd::floor_hum_ratio(&result, &mut w);
         for (out, &v) in out.iter_mut().zip(&w) {
             *out = out.map(|_| v);
         }
