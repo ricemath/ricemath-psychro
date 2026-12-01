@@ -56,7 +56,7 @@ static void *worker(void *arg)
             exit(1);
         }
     }
-    return NULL;
+    return arg;
 }
 
 int main(void)
