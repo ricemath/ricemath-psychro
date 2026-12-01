@@ -326,54 +326,5 @@ pub(crate) fn replay32(spec: &Spec, rows: &[Value]) -> Report32 {
     for row in rows {
         report.rows += 1;
         let id = row["id"].as_str().unwrap_or("?").to_string();
-        let route = row["route"].as_str().unwrap_or("?");
-        let variant = row["variant"].as_str().unwrap_or("?");
-        *report.routes.entry(route.to_string()).or_default() += 1;
-        let inputs = args_of(&row["inputs"]);
-        let Some(got) = call32(variant, &spec.name, &inputs) else {
-            report
-                .failures
-                .push(format!("{id}: no f32 function for variant {variant}"));
-            continue;
-        };
-        let mut exact = is_f32(&inputs);
-        if route == "U" {
-            exact &= is_f32(&args_of(&row["ip"]["inputs"]));
-        }
-        let result = if !exact {
-            report.rebased += 1;
-            // The f32 function computes another state than the row names: the reference is the
-            // f64 API at the rounded inputs.
-            check_against_f64(
-                spec,
-                variant,
-                &narrow(&inputs),
-                &got,
-                f64_tolerance(spec, route),
-                ulps_of(spec, route),
-            )
-        } else if row.get("error").is_some() {
-            report.exact += 1;
-            report.errors_checked += 1;
-            super::replay::check_error(row, &got)
-        } else {
-            report.exact += 1;
-            match route {
-                "O" | "L" | "X" | "M" => ok32(&got).and_then(|g| {
-                    let tol = super::findings::bound_for(&id)
-                        .map_or_else(|| f64_tolerance(spec, route), |f| f.bound);
-                    let expected = outputs_of(&row["expected"]);
-                    check_values32(spec, variant, &expected, g, tol, ulps_of(spec, route))
-                }),
-                "T" => ok32(&got).and_then(|g| check_table32(spec, row, g)),
-                "I" => check_round_trip32(spec, variant, row, &inputs),
-                "U" => check_units32(spec, row, &inputs),
-                other => Err(format!("unknown route {other}")),
-            }
-        };
-        if let Err(msg) = result {
-            report.failures.push(format!("{id} [{route}] f32: {msg}"));
-        }
-    }
-    report
-}
+        let route = row
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 2072 bytes)
