@@ -59,16 +59,17 @@ enum Op {
     Humidity,
 }
 impl Op {
-    fn names(self) -> (&'static str, &'static str) {
+    fn names(self) -> (&'static str, &'static str, &'static str) {
         match self {
-            Self::Temperature => ("enthalpy", "hum_ratio"),
-            Self::DryDensity => ("t_dry_bulb", "pressure"),
-            Self::Humidity => ("vap_pres", "pressure"),
-            _ => ("t_dry_bulb", "hum_ratio"),
+            Self::Temperature => ("enthalpy", "hum_ratio", "enthalpy"),
+            Self::Enthalpy => ("t_dry_bulb", "hum_ratio", "t_dry_bulb"),
+            Self::DryDensity => ("t_dry_bulb", "pressure", "pressure"),
+            Self::Humidity => ("vap_pres", "pressure", "pressure"),
+            _ => ("t_dry_bulb", "hum_ratio", "pressure"),
         }
     }
     fn validate(self, s: &System, a: f64, b: f64, p: f64) -> Result<(), Error> {
-        let (an, bn) = self.names();
+        let (an, bn, _) = self.names();
         check_finite(&[(an, a), (bn, b), ("pressure", p)])?;
         match self {
             Self::Humidity => {
@@ -91,13 +92,6 @@ impl Op {
             }
         }
         Ok(())
-    }
-    fn result_name(self) -> &'static str {
-        match self {
-            Self::Enthalpy => "t_dry_bulb",
-            Self::Temperature => "enthalpy",
-            _ => "pressure",
-        }
     }
 }
 fn run(
@@ -174,9 +168,12 @@ fn compute(op: Op, s: &System, a: &[f64], b: &[f64], p: &[f64], out: &mut [Value
         result = t;
     }
     for (out, &v) in out.iter_mut().zip(&result) {
-        *out = out.and_then(|_| finite_result(v, op.result_name()));
+        *out = out.and_then(|_| finite_result(v, op.names().2));
     }
     if matches!(op, Op::Humidity) {
+        for (v, lane) in result.iter_mut().zip(out.iter()) {
+            *v = lane.unwrap_or(1.0);
+        }
         kernel::floor_hum_ratio(&result, &mut w);
         for (out, &v) in out.iter_mut().zip(&w) {
             *out = out.map(|_| v);
@@ -187,7 +184,7 @@ macro_rules! api {
     (@pressure) => { None };
     (@pressure $p:ident) => { Some($p) };
     (@example $p:ident) => { "&[101_325.0], " };
-    ($name:ident, $op:ident, $a:ident, $b:ident $(, $p:ident)?) => {
+    ($op:ident => $name:ident($a:ident, $b:ident $(, $p:ident)?)) => {
         #[doc = concat!("Batch version of [`crate::si::", stringify!($name), "`] and [`crate::ip::", stringify!($name), "`].")]
         ///
         /// # Errors
@@ -208,14 +205,9 @@ macro_rules! api {
         }
     };
 }
-api!(moist_air_enthalpy, Enthalpy, t_dry_bulb, hum_ratio);
-api!(
-    t_dry_bulb_from_enthalpy_and_hum_ratio,
-    Temperature,
-    enthalpy,
-    hum_ratio
-);
-api!(moist_air_volume, Volume, t_dry_bulb, hum_ratio, pressure);
-api!(moist_air_density, Density, t_dry_bulb, hum_ratio, pressure);
-api!(dry_air_density, DryDensity, t_dry_bulb, pressure);
-api!(hum_ratio_from_vap_pres, Humidity, vap_pres, pressure);
+api!(Enthalpy => moist_air_enthalpy(t_dry_bulb, hum_ratio));
+api!(Temperature => t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy, hum_ratio));
+api!(Volume => moist_air_volume(t_dry_bulb, hum_ratio, pressure));
+api!(Density => moist_air_density(t_dry_bulb, hum_ratio, pressure));
+api!(DryDensity => dry_air_density(t_dry_bulb, pressure));
+api!(Humidity => hum_ratio_from_vap_pres(vap_pres, pressure));

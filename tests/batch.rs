@@ -56,10 +56,10 @@ fn fixture_lanes_equal_scalar() {
     for (c, u) in cases() {
         let variant = if u == Units::Si { "si" } else { "ip" };
         let mut cols = [Vec::new(), Vec::new(), Vec::new()];
-        for (_, name, path) in common::fixture_files() {
-            if name != c.name {
-                continue;
-            }
+        for (_, _, path) in common::fixture_files()
+            .into_iter()
+            .filter(|(_, name, _)| name == c.name)
+        {
             for row in common::read_rows(&path) {
                 if row["variant"] != variant {
                     continue;
@@ -130,11 +130,7 @@ fn length_mismatch() {
                 assert_eq!(
                     (c.batch)(u, &a, &b, &p, &mut out),
                     Err(BatchError::LengthMismatch {
-                        argument: if argument == c.args.len() {
-                            "out"
-                        } else {
-                            c.args[argument]
-                        },
+                        argument: c.args.get(argument).copied().unwrap_or("out"),
                         expected: 2,
                         found
                     })
