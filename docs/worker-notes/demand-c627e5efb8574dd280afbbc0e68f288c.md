@@ -18,3 +18,4 @@ Second gate run has reached Go with writable GOCACHE; all preceding checks passe
 Go build/vet passed with writable GOCACHE, but staticcheck also needs a writable cache. Rerunning with XDG_CACHE_HOME plus explicit Go/staticcheck/golangci cache variables under /tmp; no repository configuration edits.
 Third gate run uses writable caches for all Go analyzers; formatting, clippy, lint, default Rust suites passed again. Waiting for complete gate result; no further code changes needed.
 Writable caches resolved the environment failures. Go staticcheck and golangci-lint passed; gate is now running Go race tests and benchmarks.
+Go race tests and benchmark invocation passed. Gate is finishing cross builds (arm64, Windows, wasm, and big-endian s390x); source and fixture constraints remain satisfied.
