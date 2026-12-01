@@ -53,6 +53,18 @@ static double parse(const char *t, int f32)
 
 static double number(int f32) { return parse(next(), f32); }
 
+static int integer(const char *text)
+{
+    char *end;
+    errno = 0;
+    long value = strtol(text, &end, 10);
+    if (end == text || *end || errno == ERANGE || value < INT_MIN || value > INT_MAX) {
+        bad = 1;
+        return 0;
+    }
+    return (int)value;
+}
+
 static const Entry *find(const char *name, const char *unit, const char *prec)
 {
     size_t i;
@@ -130,10 +142,18 @@ static int check_inverse(const Entry *e, const double *out, double tol)
     double in[8] = {0};
     double other[8] = {0};
     const char *t;
+<<<<<<< HEAD
     if (!via) {
         return 0;
     }
     for (int k = 0; k < via->n_in; k++) {
+=======
+    int k;
+    if (!via) {
+        return 0;
+    }
+    for (k = 0; k < via->n_in; k++) {
+>>>>>>> origin/dev-001
         t = next();
         in[k] = t[0] == '@' ? out[integer(t + 1) & 7] : parse(t, 0);
     }
@@ -151,6 +171,7 @@ static int check_units(const Entry *e, const double *out, double tol)
 {
     const Entry *via = find(e->name, "ip", e->precision);
     double other[8] = {0};
+<<<<<<< HEAD
     if (!via || run(via, other) != 0) {
         return 0;
     }
@@ -164,6 +185,25 @@ static int check_units(const Entry *e, const double *out, double tol)
         double err = c != 0.0 ? d / fabs(c) : d;
         if (t[k] == 'T') {
             err = d * 5.0 / 9.0;
+=======
+    const char *dims;
+    int k;
+    if (!via || run(via, other) != 0) {
+        return 0;
+    }
+    dims = next();
+    if ((int)strlen(dims) != e->n_out) {
+        return 0;
+    }
+    for (k = 0; k < e->n_out; k++) {
+        double c = si_to_ip(dims[k], out[k]);
+        double d = fabs(c - other[k]);
+        double err = d;
+        if (dims[k] == 'T') {
+            err = d * 5.0 / 9.0;
+        } else if (c != 0.0) {
+            err /= fabs(c);
+>>>>>>> origin/dev-001
         }
         if (!(err <= tol)) {
             return 0;
@@ -176,16 +216,35 @@ static int check(char kind, const Entry *e)
 {
     double out[8] = {0};
     int32_t code = run(e, out);
+<<<<<<< HEAD
     if (kind == 'E') {
         return code == (int32_t)number(0);
     }
     double tol = number(0);
     if (code != 0) {
         return 0;
+=======
+    double tol;
+    if (kind == 'E') {
+        return code == (int32_t)number(0);
+    }
+    tol = number(0);
+    if (code != 0) {
+        return 0;
+    }
+    if (kind == 'V') {
+        for (int n = integer(next()); n > 0; n--) {
+            if (!output_ok(e, out, next(), tol)) {
+                return 0;
+            }
+        }
+        return 1;
+>>>>>>> origin/dev-001
     }
     if (kind == 'I') {
         return check_inverse(e, out, tol);
     }
+<<<<<<< HEAD
     if (kind == 'U') {
         return check_units(e, out, tol);
     }
@@ -195,6 +254,9 @@ static int check(char kind, const Entry *e)
         }
     }
     return 1;
+=======
+    return check_units(e, out, tol);
+>>>>>>> origin/dev-001
 }
 
 int main(int argc, char **argv)
@@ -205,7 +267,10 @@ int main(int argc, char **argv)
     long status = 0;
     size_t i;
     FILE *f = argc == 2 ? fopen(argv[1], "r") : NULL;
-    if (!f) { fprintf(stderr, "usage: replay <table.txt>\n"); return 2; }
+    if (!f) {
+        fprintf(stderr, "usage: replay <table.txt>\n");
+        return 2;
+    }
     while (fgets(line, sizeof line, f)) {
         const char *kind = strtok(line, " \n");
         const char *id;
