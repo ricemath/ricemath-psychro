@@ -4,16 +4,13 @@
 //! Tolerances are never written here: they come from `spec/psychro/<function>.yaml` (fixture rule 5
 //! of AGENTS.md). The only numbers in this file are the unit conversion factors of route U and
 //! the floors (scales) that the fixture generator uses to form a relative difference.
-#![cfg_attr(
-    not(test),
-    expect(
-        clippy::expect_used,
-        clippy::indexing_slicing,
-        clippy::panic,
-        reason = "lint standard v1 baseline: refactory clears it"
-    )
-)]
+#![allow(dead_code)]
 // `!(e <= tol)` is deliberate: a NaN error must fail, which `e > tol` would not do.
+#![allow(
+    clippy::neg_cmp_op_on_partial_ord,
+    clippy::needless_lifetimes,
+    clippy::type_complexity
+)]
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -22,14 +19,14 @@ use std::path::{Path, PathBuf};
 use ricemath_psychro::{Error, MoistAir, ip, si};
 use serde_json::Value;
 
-pub(crate) mod findings;
-pub(crate) mod replay;
+pub mod findings;
+pub mod replay;
 
-pub(crate) type Args = BTreeMap<String, f64>;
-pub(crate) type Outputs = BTreeMap<String, f64>;
-pub(crate) type Called = Result<Outputs, Error>;
+pub type Args = BTreeMap<String, f64>;
+pub type Outputs = BTreeMap<String, f64>;
+pub type Called = Result<Outputs, Error>;
 
-pub(crate) const ROOT: &str = env!("CARGO_MANIFEST_DIR");
+pub const ROOT: &str = env!("CARGO_MANIFEST_DIR");
 
 // ---- calling a function by name ----------------------------------------------------------------
 
@@ -299,7 +296,7 @@ macro_rules! dispatch {
 
 /// Calls the function `name` of the variant `"si"` or `"ip"` with the named inputs.
 /// Returns `None` when the variant has no function of that name.
-pub(crate) fn call(variant: &str, name: &str, args: &Args) -> Option<Called> {
+pub fn call(variant: &str, name: &str, args: &Args) -> Option<Called> {
     let a = args;
     Some(match variant {
         "si" => match name {
@@ -319,5 +316,12 @@ pub(crate) fn call(variant: &str, name: &str, args: &Args) -> Option<Called> {
             "t_fahrenheit_from_t_rankine" => one(
                 "t_fahrenheit",
                 ip::t_fahrenheit_from_t_rankine(arg(a, "t_rankine")),
-          
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 8515 bytes)
+            ),
+            _ => dispatch!(ip, name, a),
+        },
+        _ => return None,
+    })
+}
+
+// Declared after `dispa
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 8272 bytes)

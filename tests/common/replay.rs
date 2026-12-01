@@ -1,21 +1,9 @@
 //! Replays the rows of a fixture file against the implementation, one rule for each route.
 //!
-//! Routes: O (oracle), X (`PsychroLib`), T (published tables), M (`CoolProp`), I (inverse round trip),
+//! Routes: O (oracle), X (PsychroLib), T (published tables), M (CoolProp), I (inverse round trip),
 //! L (limit), U (SI against IP). Route C (composition) and the edge cases are direct tests in
 //! `tests/routes.rs` and `tests/edge_cases.rs`.
 
-#![cfg_attr(
-    not(test),
-    expect(
-        clippy::indexing_slicing,
-        clippy::panic,
-        reason = "lint standard v1 baseline: refactory clears it"
-    )
-)]
-#![expect(
-    clippy::neg_cmp_op_on_partial_ord,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 use std::collections::BTreeMap;
 
 use serde_json::Value;
@@ -27,22 +15,19 @@ use super::{
 
 /// The largest error seen for one output of one variant on the oracle rows.
 #[derive(Clone, Debug, Default)]
-pub(crate) struct Stat {
+pub struct Stat {
     pub rows: usize,
     pub max_rel: f64,
     pub max_rel_id: String,
     pub max_abs: f64,
     pub max_abs_id: String,
-    /// The largest error in units in the last place of the expected value (rows whose expected
-    /// value is 0 are left out: a unit in the last place of 0 is not defined).
-    pub max_ulp: f64,
     /// Rows where the error is above `abs + rel * |expected|` of the spec's numerical bound.
     pub over_bound: Vec<(String, f64)>,
 }
 
 /// Rows of one variant and route: how many were replayed and how many failed.
 #[derive(Clone, Copy, Debug, Default)]
-pub(crate) struct Count {
+pub struct Count {
     pub rows: usize,
     pub failed: usize,
 }
@@ -50,14 +35,14 @@ pub(crate) struct Count {
 /// The largest plain deviation of the result from the expected value of one output, over the
 /// rows of a route that carries values (relative, and absolute where the value is 0).
 #[derive(Clone, Copy, Debug, Default)]
-pub(crate) struct Dev {
+pub struct Dev {
     pub rows: usize,
     pub max_abs: f64,
     pub max_rel: f64,
 }
 
 #[derive(Default)]
-pub(crate) struct Report {
+pub struct Report {
     /// Rows replayed and failed, keyed `variant/route`.
     pub by_route: BTreeMap<String, Count>,
     /// Deviation from the expected value, keyed `variant/route/output`, for the routes X, M, T, L.
@@ -81,7 +66,7 @@ fn strings(v: &Value) -> Vec<String> {
 }
 
 /// Compares a result with the error of a fixture row.
-pub(crate) fn check_error(row: &Value, got: &Called) -> Result<(), String> {
+pub fn check_error(row: &Value, got: &Called) -> Result<(), String> {
     let kind = row["error"]["kind"].as_str().unwrap_or("?");
     let input = row["error"]["input"].as_str().unwrap_or("?");
     match got {
@@ -97,7 +82,7 @@ pub(crate) fn check_error(row: &Value, got: &Called) -> Result<(), String> {
     }
 }
 
-fn called_ok(got: &Called) -> Result<&Outputs, String> {
+fn called_ok<'a>(got: &'a Called) -> Result<&'a Outputs, String> {
     got.as_ref().map_err(|e| format!("unexpected error {e:?}"))
 }
 
@@ -130,7 +115,7 @@ fn tolerance_of(spec: &Spec, route: &str) -> f64 {
         .unwrap_or_else(|| panic!("spec {} has no tolerance for route {route}", spec.name))
 }
 
-/// Route T: the tolerance is written on the row, as the `PsychroLib` test wrote it.
+/// Route T: the tolerance is written on the row, as the PsychroLib test wrote it.
 fn check_table(row: &Value, got: &Outputs) -> Result<(), String> {
     let expected = outputs_of(&row["expected"]);
     for (name, want) in &expected {
@@ -237,7 +222,7 @@ fn check_units(spec: &Spec, row: &Value, inputs: &Args) -> Result<f64, String> {
 }
 
 /// Replays one fixture file. `kind` is the fixture directory (oracle, psychrolib, table, coolprop).
-pub(crate) fn replay(spec: &Spec, rows: &[Value]) -> Report {
+pub fn replay(spec: &Spec, rows: &[Value]) -> Report {
     let mut report = Report::default();
     for row in rows {
         report.rows += 1;
@@ -313,5 +298,25 @@ pub(crate) fn replay(spec: &Spec, rows: &[Value]) -> Report {
         count.rows += 1;
         if let Err(msg) = result {
             count.failed += 1;
-            report.fa
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 1999 bytes)
+            report.failures.push(format!("{id} [{route}] {msg}"));
+        }
+    }
+    report
+}
+
+/// Adds the error of an oracle row to the numerical-accuracy statistics.
+fn record(
+    report: &mut Report,
+    spec: &Spec,
+    variant: &str,
+    id: &str,
+    expected: &Outputs,
+    got: &Outputs,
+) {
+    let bound = spec.numerical.get(variant).copied();
+    for (name, want) in expected {
+        let have = got[name];
+        let abs = (have - want).abs();
+        let rel = if *want != 0.0 { abs / want.abs() } else { abs };
+        let s
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 1163 bytes)
