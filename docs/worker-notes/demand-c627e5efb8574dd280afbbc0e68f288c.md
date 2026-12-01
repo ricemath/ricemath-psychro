@@ -9,3 +9,4 @@ Rust 1.85 focused tests pass, including direct AVX2 random/special comparisons. 
 Gate passed default/no_std Rust suites, Cortex-M library and C static-library builds, specs, docs, and wasm replay (10404 rows). Remaining gate consumer checks are running; no protected source or fixture changes.
 Full gate reached Go after all Rust/Cortex-M/wasm/C checks passed, then failed because the default Go build cache is outside writable roots. Rerunning unchanged gate with GOCACHE under /tmp.
 - 2026-12-01T10:46:59Z launcher: no commit for 60 s; 240 s elapsed. Files changed so far: docs/worker-notes/demand-c627e5efb8574dd280afbbc0e68f288c.md, src/simd/x86_64.rs, tools/lint/baseline.txt.
+- 2026-12-01T10:47:59Z launcher: no commit for 60 s; 300 s elapsed. Files changed so far: docs/worker-notes/demand-c627e5efb8574dd280afbbc0e68f288c.md, src/simd/x86_64.rs, tools/lint/baseline.txt.
