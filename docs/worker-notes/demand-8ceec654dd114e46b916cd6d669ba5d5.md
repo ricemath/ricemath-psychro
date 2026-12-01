@@ -2,3 +2,5 @@ Continue the retained IP documentation implementation and resolve the reported g
 Read the plan and generated status first, then inspect the documented functions and gate configuration.
 Keep signatures, behavior, fixtures and task plans unchanged; make only necessary review fixes.
 Validate the doctests, documentation links and full project gate before handing in.
+Confirmed all 15 target functions retain Usage, Errors, runnable Examples and See also sections. Started the full gate and am addressing the retained C readability diagnostics without changing the library API or fixtures.
+Applied the C linter's braces, declaration and redundant-cast fixes. Full C lint now identifies any remaining issues; the gate also reports a pre-existing marker-check mismatch in the Go libm source, which needs diagnosis if it blocks completion.
