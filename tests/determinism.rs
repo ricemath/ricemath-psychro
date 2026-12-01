@@ -1,4 +1,8 @@
 //! Guards the portable math boundary and the exact fixture output bits.
+#![expect(
+    clippy::unreadable_literal,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 mod common;
 
 use std::{fs, path::Path};

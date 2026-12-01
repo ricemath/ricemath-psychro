@@ -4,6 +4,10 @@
 //! The statements about `PsychroLib` in the comments come from a run of its Python source
 //! (commit in `PROVENANCE.md`), without pytest, on the same inputs.
 
+#![expect(
+    clippy::unnecessary_wraps,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 mod common;
 
 use common::{Args, call, load_spec, spec_names};

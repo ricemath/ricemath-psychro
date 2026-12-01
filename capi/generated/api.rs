@@ -7,8 +7,9 @@ const CORE_VERSION: &core::ffi::CStr = c"0.1.0";
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
 pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_si(t_dry_bulb: f64, rel_hum: f64, pressure: f64, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_t_dew_point: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
+#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
+unsafe fn call(t_dry_bulb: f64, rel_hum: f64, pressure: f64, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_t_dew_point: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
     if out_hum_ratio.is_null() || out_t_wet_bulb.is_null() || out_t_dew_point.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
     }
@@ -33,14 +34,18 @@ pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_si(t_dry_bulb: f64, rel_hu
         Err(error) => error_code(error, &["t_dry_bulb", "rel_hum", "pressure"]),
     }
 }
+// SAFETY: the helper has the same pointer contract as this entry point.
+unsafe { call(t_dry_bulb, rel_hum, pressure, out_hum_ratio, out_t_wet_bulb, out_t_dew_point, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+}
 
 #[doc = "All main properties from dry-bulb temperature, relative humidity and pressure."]
 ///
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
 pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_si_f32(t_dry_bulb: f32, rel_hum: f32, pressure: f32, out_hum_ratio: *mut f32, out_t_wet_bulb: *mut f32, out_t_dew_point: *mut f32, out_vap_pres: *mut f32, out_moist_air_enthalpy: *mut f32, out_moist_air_volume: *mut f32, out_degree_of_saturation: *mut f32) -> i32 {
+#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
+unsafe fn call(t_dry_bulb: f32, rel_hum: f32, pressure: f32, out_hum_ratio: *mut f32, out_t_wet_bulb: *mut f32, out_t_dew_point: *mut f32, out_vap_pres: *mut f32, out_moist_air_enthalpy: *mut f32, out_moist_air_volume: *mut f32, out_degree_of_saturation: *mut f32) -> i32 {
     if out_hum_ratio.is_null() || out_t_wet_bulb.is_null() || out_t_dew_point.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
     }
@@ -65,14 +70,18 @@ pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_si_f32(t_dry_bulb: f32, re
         Err(error) => error_code(error, &["t_dry_bulb", "rel_hum", "pressure"]),
     }
 }
+// SAFETY: the helper has the same pointer contract as this entry point.
+unsafe { call(t_dry_bulb, rel_hum, pressure, out_hum_ratio, out_t_wet_bulb, out_t_dew_point, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+}
 
 #[doc = "All main properties from dry-bulb temperature, relative humidity and pressure."]
 ///
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
 pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_ip(t_dry_bulb: f64, rel_hum: f64, pressure: f64, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_t_dew_point: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
+#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
+unsafe fn call(t_dry_bulb: f64, rel_hum: f64, pressure: f64, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_t_dew_point: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
     if out_hum_ratio.is_null() || out_t_wet_bulb.is_null() || out_t_dew_point.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
     }
@@ -97,14 +106,18 @@ pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_ip(t_dry_bulb: f64, rel_hu
         Err(error) => error_code(error, &["t_dry_bulb", "rel_hum", "pressure"]),
     }
 }
+// SAFETY: the helper has the same pointer contract as this entry point.
+unsafe { call(t_dry_bulb, rel_hum, pressure, out_hum_ratio, out_t_wet_bulb, out_t_dew_point, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+}
 
 #[doc = "All main properties from dry-bulb temperature, relative humidity and pressure."]
 ///
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
 pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_ip_f32(t_dry_bulb: f32, rel_hum: f32, pressure: f32, out_hum_ratio: *mut f32, out_t_wet_bulb: *mut f32, out_t_dew_point: *mut f32, out_vap_pres: *mut f32, out_moist_air_enthalpy: *mut f32, out_moist_air_volume: *mut f32, out_degree_of_saturation: *mut f32) -> i32 {
+#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
+unsafe fn call(t_dry_bulb: f32, rel_hum: f32, pressure: f32, out_hum_ratio: *mut f32, out_t_wet_bulb: *mut f32, out_t_dew_point: *mut f32, out_vap_pres: *mut f32, out_moist_air_enthalpy: *mut f32, out_moist_air_volume: *mut f32, out_degree_of_saturation: *mut f32) -> i32 {
     if out_hum_ratio.is_null() || out_t_wet_bulb.is_null() || out_t_dew_point.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
     }
@@ -129,14 +142,18 @@ pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_ip_f32(t_dry_bulb: f32, re
         Err(error) => error_code(error, &["t_dry_bulb", "rel_hum", "pressure"]),
     }
 }
+// SAFETY: the helper has the same pointer contract as this entry point.
+unsafe { call(t_dry_bulb, rel_hum, pressure, out_hum_ratio, out_t_wet_bulb, out_t_dew_point, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+}
 
 #[doc = "All main properties from dry-bulb temperature, dew-point temperature and pressure."]
 ///
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
 pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_si(t_dry_bulb: f64, t_dew_point: f64, pressure: f64, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
+#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
+unsafe fn call(t_dry_bulb: f64, t_dew_point: f64, pressure: f64, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
     if out_hum_ratio.is_null() || out_t_wet_bulb.is_null() || out_rel_hum.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
     }
@@ -161,14 +178,18 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_si(t_dry_bulb: f64, t_
         Err(error) => error_code(error, &["t_dry_bulb", "t_dew_point", "pressure"]),
     }
 }
+// SAFETY: the helper has the same pointer contract as this entry point.
+unsafe { call(t_dry_bulb, t_dew_point, pressure, out_hum_ratio, out_t_wet_bulb, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+}
 
 #[doc = "All main properties from dry-bulb temperature, dew-point temperature and pressure."]
 ///
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
 pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_si_f32(t_dry_bulb: f32, t_dew_point: f32, pressure: f32, out_hum_ratio: *mut f32, out_t_wet_bulb: *mut f32, out_rel_hum: *mut f32, out_vap_pres: *mut f32, out_moist_air_enthalpy: *mut f32, out_moist_air_volume: *mut f32, out_degree_of_saturation: *mut f32) -> i32 {
+#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
+unsafe fn call(t_dry_bulb: f32, t_dew_point: f32, pressure: f32, out_hum_ratio: *mut f32, out_t_wet_bulb: *mut f32, out_rel_hum: *mut f32, out_vap_pres: *mut f32, out_moist_air_enthalpy: *mut f32, out_moist_air_volume: *mut f32, out_degree_of_saturation: *mut f32) -> i32 {
     if out_hum_ratio.is_null() || out_t_wet_bulb.is_null() || out_rel_hum.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
     }
@@ -193,14 +214,18 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_si_f32(t_dry_bulb: f32
         Err(error) => error_code(error, &["t_dry_bulb", "t_dew_point", "pressure"]),
     }
 }
+// SAFETY: the helper has the same pointer contract as this entry point.
+unsafe { call(t_dry_bulb, t_dew_point, pressure, out_hum_ratio, out_t_wet_bulb, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+}
 
 #[doc = "All main properties from dry-bulb temperature, dew-point temperature and pressure."]
 ///
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
 pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_ip(t_dry_bulb: f64, t_dew_point: f64, pressure: f64, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
+#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
+unsafe fn call(t_dry_bulb: f64, t_dew_point: f64, pressure: f64, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
     if out_hum_ratio.is_null() || out_t_wet_bulb.is_null() || out_rel_hum.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
     }
@@ -225,14 +250,18 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_ip(t_dry_bulb: f64, t_
         Err(error) => error_code(error, &["t_dry_bulb", "t_dew_point", "pressure"]),
     }
 }
+// SAFETY: the helper has the same pointer contract as this entry point.
+unsafe { call(t_dry_bulb, t_dew_point, pressure, out_hum_ratio, out_t_wet_bulb, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+}
 
 #[doc = "All main properties from dry-bulb temperature, dew-point temperature and pressure."]
 ///
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
 pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_ip_f32(t_dry_bulb: f32, t_dew_point: f32, pressure: f32, out_hum_ratio: *mut f32, out_t_wet_bulb: *mut f32, out_rel_hum: *mut f32, out_vap_pres: *mut f32, out_moist_air_enthalpy: *mut f32, out_moist_air_volume: *mut f32, out_degree_of_saturation: *mut f32) -> i32 {
+#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
+unsafe fn call(t_dry_bulb: f32, t_dew_point: f32, pressure: f32, out_hum_ratio: *mut f32, out_t_wet_bulb: *mut f32, out_rel_hum: *mut f32, out_vap_pres: *mut f32, out_moist_air_enthalpy: *mut f32, out_moist_air_volume: *mut f32, out_degree_of_saturation: *mut f32) -> i32 {
     if out_hum_ratio.is_null() || out_t_wet_bulb.is_null() || out_rel_hum.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
     }
@@ -257,14 +286,18 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_ip_f32(t_dry_bulb: f32
         Err(error) => error_code(error, &["t_dry_bulb", "t_dew_point", "pressure"]),
     }
 }
+// SAFETY: the helper has the same pointer contract as this entry point.
+unsafe { call(t_dry_bulb, t_dew_point, pressure, out_hum_ratio, out_t_wet_bulb, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+}
 
 #[doc = "All main properties from dry-bulb temperature, wet-bulb temperature and pressure."]
 ///
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
 pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_si(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64, out_hum_ratio: *mut f64, out_t_dew_point: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
+#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
+unsafe fn call(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64, out_hum_ratio: *mut f64, out_t_dew_point: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
     if out_hum_ratio.is_null() || out_t_dew_point.is_null() || out_rel_hum.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
     }
@@ -289,14 +322,18 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_si(t_dry_bulb: f64, t_w
         Err(error) => error_code(error, &["t_dry_bulb", "t_wet_bulb", "pressure"]),
     }
 }
+// SAFETY: the helper has the same pointer contract as this entry point.
+unsafe { call(t_dry_bulb, t_wet_bulb, pressure, out_hum_ratio, out_t_dew_point, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+}
 
 #[doc = "All main properties from dry-bulb temperature, wet-bulb temperature and pressure."]
 ///
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
 pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_si_f32(t_dry_bulb: f32, t_wet_bulb: f32, pressure: f32, out_hum_ratio: *mut f32, out_t_dew_point: *mut f32, out_rel_hum: *mut f32, out_vap_pres: *mut f32, out_moist_air_enthalpy: *mut f32, out_moist_air_volume: *mut f32, out_degree_of_saturation: *mut f32) -> i32 {
+#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
+unsafe fn call(t_dry_bulb: f32, t_wet_bulb: f32, pressure: f32, out_hum_ratio: *mut f32, out_t_dew_point: *mut f32, out_rel_hum: *mut f32, out_vap_pres: *mut f32, out_moist_air_enthalpy: *mut f32, out_moist_air_volume: *mut f32, out_degree_of_saturation: *mut f32) -> i32 {
     if out_hum_ratio.is_null() || out_t_dew_point.is_null() || out_rel_hum.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
     }
@@ -321,14 +358,18 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_si_f32(t_dry_bulb: f32,
         Err(error) => error_code(error, &["t_dry_bulb", "t_wet_bulb", "pressure"]),
     }
 }
+// SAFETY: the helper has the same pointer contract as this entry point.
+unsafe { call(t_dry_bulb, t_wet_bulb, pressure, out_hum_ratio, out_t_dew_point, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+}
 
 #[doc = "All main properties from dry-bulb temperature, wet-bulb temperature and pressure."]
 ///
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
 pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_ip(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64, out_hum_ratio: *mut f64, out_t_dew_point: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
+#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
+unsafe fn call(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64, out_hum_ratio: *mut f64, out_t_dew_point: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
     if out_hum_ratio.is_null() || out_t_dew_point.is_null() || out_rel_hum.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
     }
@@ -353,14 +394,18 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_ip(t_dry_bulb: f64, t_w
         Err(error) => error_code(error, &["t_dry_bulb", "t_wet_bulb", "pressure"]),
     }
 }
+// SAFETY: the helper has the same pointer contract as this entry point.
+unsafe { call(t_dry_bulb, t_wet_bulb, pressure, out_hum_ratio, out_t_dew_point, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+}
 
 #[doc = "All main properties from dry-bulb temperature, wet-bulb temperature and pressure."]
 ///
 /// # Safety
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
 pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_ip_f32(t_dry_bulb: f32, t_wet_bulb: f32, pressure: f32, out_hum_ratio: *mut f32, out_t_dew_point: *mut f32, out_rel_hum: *mut f32, out_vap_pres: *mut f32, out_moist_air_enthalpy: *mut f32, out_moist_air_volume: *mut f32, out_degree_of_saturation: *mut f32) -> i32 {
+#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]
+unsafe fn call(t_dry_bulb: f32, t_wet_bulb: f32, pressure: f32, out_hum_ratio: *mut f32, out_t_dew_point: *mut f32, out_rel_hum: *mut f32, out_vap_pres: *mut f32, out_moist_air_enthalpy: *mut f32, out_moist_air_volume: *mut f32, out_degree_of_saturation: *mut f32) -> i32 {
     if out_hum_ratio.is_null() || out_t_dew_point.is_null() || out_rel_hum.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
     }
@@ -384,6 +429,9 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_ip_f32(t_dry_bulb: f32,
         }
         Err(error) => error_code(error, &["t_dry_bulb", "t_wet_bulb", "pressure"]),
     }
+}
+// SAFETY: the helper has the same pointer contract as this entry point.
+unsafe { call(t_dry_bulb, t_wet_bulb, pressure, out_hum_ratio, out_t_dew_point, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
 }
 
 #[doc = "Degree of saturation: humidity ratio over the humidity ratio of saturated air at the same temperature and pressure."]
