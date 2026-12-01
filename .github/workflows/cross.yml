@@ -1,0 +1,115 @@
+name: cross
+# Tests and fixture replay on every architecture (row PSYCHRO-TESTS-ON-EVERY-ARCHITECTURE).
+# The full matrix of nine targets runs only on a pushed tag of a major release (v1.0.0, v2.0.0, ...;
+# before 1.0: v0.1.0, v0.2.0, ... because cargo treats a 0.Y change as breaking) and on a manual
+# start (workflow_dispatch). A pull request or a push to a branch runs the job `short` only.
+# The target names of the job `full` are the same as the table of docs/platforms.md;
+# tools/check_platforms.py (called by tools/gate.sh) compares the two.
+on:
+  push:
+    branches: ["main", "dev-*"]
+    tags: ["v[0-9]+.0.0", "v0.[0-9]+.0"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+env:
+  CARGO_TERM_COLOR: never
+jobs:
+  # macOS and Windows runner minutes cost more in a private repository, so the short matrix is Linux only.
+  # Short matrix: Linux x86_64 only. No Linux aarch64 native job: the free arm runner of GitHub is
+  # for public repositories, and this repository is private, so no free runner is proven.
+  short:
+    if: github.event_name != 'workflow_dispatch' && !startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Fetch crates once
+        run: cargo fetch --locked
+      - name: Tests and fixture replay
+        run: cargo test --release --locked
+  # Full matrix: `cross test --release` for the seven Linux targets, `cargo test --release` on a
+  # native runner for macOS arm64 and Windows x64.
+  full:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
+    name: full ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-latest
+            tool: cross
+          - target: armv7-unknown-linux-gnueabihf
+            os: ubuntu-latest
+            tool: cross
+          - target: i686-unknown-linux-gnu
+            os: ubuntu-latest
+            tool: cross
+          - target: riscv64gc-unknown-linux-gnu
+            os: ubuntu-latest
+            tool: cross
+          - target: powerpc64le-unknown-linux-gnu
+            os: ubuntu-latest
+            tool: cross
+          - target: s390x-unknown-linux-gnu
+            os: ubuntu-latest
+            tool: cross
+          - target: x86_64-unknown-linux-musl
+            os: ubuntu-latest
+            tool: cross
+          - target: aarch64-apple-darwin
+            os: macos-14
+            tool: cargo
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+            tool: cargo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install cross
+        if: matrix.tool == 'cross'
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cross
+      - name: Fetch crates once
+        run: cargo fetch --locked
+      - name: Tests and fixture replay (the whole test run of the crate, spec tolerances)
+        shell: bash
+        run: ${{ matrix.tool }} test --release --locked --target ${{ matrix.target }} 2>&1 | tee test.log
+      - name: Largest ulp error of each function against the oracle rows
+        shell: bash
+        run: |
+          mkdir -p target/platform
+          ${{ matrix.tool }} run --release --locked --target ${{ matrix.target }} --example accuracy -- --json target/platform/accuracy.json --target ${{ matrix.target }} > /dev/null
+      - name: JSON of this target
+        shell: bash
+        run: python tools/platform_report.py make --target ${{ matrix.target }} --test-log test.log --accuracy target/platform/accuracy.json --out platform-${{ matrix.target }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: platform-${{ matrix.target }}
+          path: platform-${{ matrix.target }}.json
+  # The rows of the table of docs/platforms.md, from the JSON artifacts of all targets.
+  table:
+    needs: full
+    if: always() && needs.full.result != 'skipped'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: platform-*
+          path: platform-json
+          merge-multiple: true
+      - name: Table rows
+        run: python3 tools/platform_report.py table platform-json | tee -a "$GITHUB_STEP_SUMMARY"

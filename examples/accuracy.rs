@@ -7,6 +7,15 @@
 //!
 //! The numbers come from a run: nothing in the table is typed by hand. The bounds are read from
 //! the specs (`accuracy.numerical`).
+//!
+//! With `--json PATH` the example also writes the largest error in ulp of every function (and the
+//! largest relative error) to a JSON file; the platform workflow `.github/workflows/cross.yml`
+//! keeps that file as an artifact for each target (`docs/platforms.md`). `--target NAME` puts the
+//! target triple into the file.
+//!
+//! ```text
+//! cargo run --release --example accuracy -- --json accuracy.json --target x86_64-unknown-linux-gnu
+//! ```
 
 #[path = "../tests/common/mod.rs"]
 mod common;
@@ -18,6 +27,66 @@ use common::{fixture_dir, load_spec, read_rows, replay::replay};
 
 /// One line of the table: statistics of the rows, and the spec bound (rel, abs) if there is one.
 type Line = (Stat, Option<(f64, f64)>);
+
+/// A JSON number; null for a value that JSON cannot hold.
+fn num(x: f64) -> String {
+    if x.is_finite() {
+        format!("{x:e}")
+    } else {
+        "null".to_string()
+    }
+}
+
+/// The value after `flag` on the command line, if the flag is there.
+fn option(flag: &str) -> Option<String> {
+    let args: Vec<String> = std::env::args().collect();
+    let at = args.iter().position(|a| a == flag)?;
+    Some(
+        args.get(at + 1)
+            .unwrap_or_else(|| panic!("{flag} needs a value"))
+            .clone(),
+    )
+}
+
+/// Writes the largest ulp error and relative error of every function to `path` as JSON.
+fn write_json(
+    path: &str,
+    target: &str,
+    files: usize,
+    rows: usize,
+    table: &BTreeMap<(String, String), Line>,
+) {
+    let mut per_function: BTreeMap<&str, (f64, f64)> = BTreeMap::new();
+    for ((function, _), (stat, _)) in table {
+        let e = per_function.entry(function).or_insert((0.0, 0.0));
+        e.0 = e.0.max(stat.max_ulp);
+        e.1 = e.1.max(stat.max_rel);
+    }
+    let overall = per_function.values().fold(0.0_f64, |m, e| m.max(e.0));
+    let functions: Vec<String> = per_function
+        .iter()
+        .map(|(f, (ulp, rel))| {
+            format!(
+                "    \"{f}\": {{\"max_ulp\": {}, \"max_rel\": {}}}",
+                num(*ulp),
+                num(*rel)
+            )
+        })
+        .collect();
+    let text = format!(
+        "{{\n  \"target\": \"{target}\",\n  \"arch\": \"{}\",\n  \"os\": \"{}\",\n  \"endian\": \"{}\",\n  \"oracle_files\": {files},\n  \"oracle_values\": {rows},\n  \"max_ulp\": {},\n  \"functions\": {{\n{}\n  }}\n}}\n",
+        std::env::consts::ARCH,
+        std::env::consts::OS,
+        if cfg!(target_endian = "big") {
+            "big"
+        } else {
+            "little"
+        },
+        num(overall),
+        functions.join(",\n")
+    );
+    std::fs::write(path, text).expect("write the JSON file");
+}
 
 fn main() {
     let mut table: BTreeMap<(String, String), Line> = BTreeMap::new();
@@ -77,6 +146,10 @@ fn main() {
         "\n{} lines, {rows} oracle values, {over} lines outside the spec bound.",
         table.len()
     );
+    if let Some(path) = option("--json") {
+        let target = option("--target").unwrap_or_else(|| "unknown".to_string());
+        write_json(&path, &target, files, rows, &table);
+    }
 }
 
 fn key_name(variant: &str, output: &str) -> String {
