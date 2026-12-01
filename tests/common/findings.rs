@@ -4,6 +4,7 @@
 //! measured bound instead of the tolerance of the spec; the spec and the fixture are not
 //! changed. The list is short on purpose: add an entry only with a finding.
 
+#![expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 /// One row with a measured bound. The bound is in the unit of the spec tolerance for the route
 /// (relative with the generator's floor, or K for the output of a solver).
 pub(crate) struct Exception {

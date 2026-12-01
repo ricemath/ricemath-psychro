@@ -6,6 +6,7 @@
 //! only the check of a few states by hand; the fixture rows for the same region (made by the
 //! generator in `tools/oracle`) are checked by `fixtures_replay.rs`.
 
+#![expect(clippy::too_many_lines, clippy::unreadable_literal, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_psychro::{Error, ErrorKind, ip, si};
