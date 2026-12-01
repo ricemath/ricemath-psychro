@@ -1,7 +1,6 @@
 # Compute a complete moist-air state
 
-Compute a complete psychrometric moist-air state from dry-bulb temperature (degC), pressure (Pa) and relative humidity with `si::calc_from_rel_hum`.
-The bundle uses ASHRAE Handbook, Fundamentals (2017), ideal-gas equations as cited by PsychroLib, with bisection for dew point and wet bulb.
+Compute a complete psychrometric moist-air state from dry-bulb temperature (degC), pressure (Pa) and relative humidity with `si::calc_from_rel_hum`. The bundle uses ASHRAE Handbook, Fundamentals (2017), ideal-gas equations as cited by PsychroLib, with bisection for dew point and wet bulb.
 
 ## Compute and print the state
 
@@ -20,8 +19,6 @@ assert_eq!(error.input(), "t_dew_point");
 Ok::<(), ricemath_psychro::Error>(())
 ```
 
-The block runs in `tests/doc_examples.rs`, test `moist_air_state_block_1`.
-
 ## Choose one humidity measurement
 
 | Input | SI unit | Valid range | Outside it |
@@ -32,20 +29,11 @@ The block runs in `tests/doc_examples.rs`, test `moist_air_state_block_1`.
 | `t_wet_bulb` (`calc_from_t_wet_bulb`) | degC | -100 to 200, and no higher than dry bulb | `OutOfRange` for range; `InconsistentInputs` above dry bulb |
 | `pressure` | Pa | Positive; no source upper bound; tested 1000 to 1000000 | `OutOfRange` at zero or below |
 
-Use `calc_from_t_dew_point(t_dry_bulb, t_dew_point, pressure)` or `calc_from_t_wet_bulb(t_dry_bulb, t_wet_bulb, pressure)` for those measurements.
-All return `MoistAir`; density is a separate call to `moist_air_density`.
-Use `ip` for degF, psi, lb/lb, Btu/lb and ft³/lb, with temperature range -148 to 392 degF.
-See [relative-humidity spec](../../spec/psychro/calc_from_rel_hum.yaml), [dew-point spec](../../spec/psychro/calc_from_t_dew_point.yaml) and [wet-bulb spec](../../spec/psychro/calc_from_t_wet_bulb.yaml).
+Use `calc_from_t_dew_point(t_dry_bulb, t_dew_point, pressure)` or `calc_from_t_wet_bulb(t_dry_bulb, t_wet_bulb, pressure)` for those measurements. All return `MoistAir`; density is a separate call to `moist_air_density`. Use `ip` for degF, psi, lb/lb, Btu/lb and ft³/lb, with temperature range -148 to 392 degF. See [relative-humidity spec](../../spec/psychro/calc_from_rel_hum.yaml), [dew-point spec](../../spec/psychro/calc_from_t_dew_point.yaml) and [wet-bulb spec](../../spec/psychro/calc_from_t_wet_bulb.yaml).
 
 ## Handle state errors and edge inputs
 
-Use `?`, or inspect `kind()` and `input()` to correct the named input.
-Reject NaN and infinity (`NonFinite`). Correct range violations (`OutOfRange`) and incompatible temperatures or pressure (`InconsistentInputs`).
-Bundle saturation properties require saturation vapour pressure below total pressure, even if a scalar property can be computed.
-`NoConvergence` returns no state; report the solver failure.
-Humidity ratio is floored at 1e-7 kg/kg. At cold, dry limits the dew-point bracket can fail with `OutOfRange`.
-Wet-bulb and saturation equations switch at 0 and 0.01 degC respectively. Do not mix percent with fractions or Pa with psi.
-`si32`/`ip32` return `MoistAir32`; each output rounds once from f64 to f32. Do not assume f64 precision or finite results after f32 rounding.
+Use `?`, or inspect `kind()` and `input()` to correct the named input. Reject NaN and infinity (`NonFinite`). Correct range violations (`OutOfRange`) and incompatible temperatures or pressure (`InconsistentInputs`). Bundle saturation properties require saturation vapour pressure below total pressure, even if a scalar property can be computed. `NoConvergence` returns no state; report the solver failure. Humidity ratio is floored at 1e-7 kg/kg. At cold, dry limits the dew-point bracket can fail with `OutOfRange`. Wet-bulb and saturation equations switch at 0 and 0.01 degC respectively. Do not mix percent with fractions or Pa with psi. `si32`/`ip32` return `MoistAir32`; each output rounds once from f64 to f32. Do not assume f64 precision or finite results after f32 rounding.
 
 ## Assess each output's accuracy
 
@@ -61,8 +49,7 @@ The [validation report](../../validation-report.json), SI numerical `calc_from_r
 | `calc_from_rel_hum` / `t_wet_bulb` | 1.1368683772161603e-13 degC | 51 |
 | `calc_from_rel_hum` / `vap_pres` | 4.3655745685100555e-11 Pa | 51 |
 
-No model comparison is recorded for this bundle. Numerical agreement with the oracle does not measure physical model accuracy.
-The report has separate measurements for `calc_from_t_dew_point` and `calc_from_t_wet_bulb`; their errors need not match this bundle.
+No model comparison is recorded for this bundle. Numerical agreement with the oracle does not measure physical model accuracy. The report has separate measurements for `calc_from_t_dew_point` and `calc_from_t_wet_bulb`; their errors need not match this bundle.
 
 ## Related
 
