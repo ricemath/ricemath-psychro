@@ -4,3 +4,33 @@ Limit product changes to Pow files and the libm provenance row; this required no
 Run focused Go race tests and the project gate; leave commits to the launcher.
 Generated 59 reference pairs with the offline pinned soft-float Rust oracle; wrote tests before implementation. Next: line-by-line port.
 Pow implementation written; exact oracle table passes. Initial fractional full-exponent sweep exposed math.Pow disagreement of 11 ulp; adjusting independent comparison domains while retaining exact oracle edges.
+Focused race tests pass: 140000 independent comparisons, 336 differing bits, all within 1 ulp. Linter hit read-only default Go cache; rerun with task-local caches.
+
+Oracle source for launcher commit message (no manual commit allowed):
+```rust
+fn main() {
+    let nan = f64::from_bits(0x7ff8000000000000);
+    let inf = f64::INFINITY;
+    let mut pairs: Vec<(f64, f64)> = vec![
+        (nan,0.0),(1.0,nan),(2.0,nan),(nan,2.0),
+        (2.0,inf),(2.0,-inf),(0.5,inf),(0.5,-inf),(-1.0,inf),(-1.0,-inf),
+        (0.0,3.0),(-0.0,2.5),(0.0,-3.0),(-0.0,-2.5),(-0.0,3.0),(-0.0,-3.0),
+        (inf,3.0),(inf,-3.0),(-inf,3.0),(-inf,-3.0),(-inf,2.5),(-inf,-2.5),
+        (3.0,1.0),(3.0,-1.0),(-2.0,3.0),(-2.0,4.0),(-2.0,-3.0),(-8.0,1.0/3.0),
+        (2.0,0.5),(10.0,-3.0),(0.5,1074.0),(2.0,1024.0),(2.0,1023.0),
+        (2.0,-1075.0),(2.0,-1074.0),(2.0,-1022.0),(f64::from_bits(1),1.5),
+        (f64::from_bits(1),0.75),(f64::MAX,0.5),(-1.0,0.5),(-0.0,0.5),
+        (0.9999999999999999,2147483649.0),(1.0000000000000002,2147483649.0),
+        (0.5,1.0e20),(0.5,-1.0e20),(2.0,1.0e20),(2.0,-1.0e20),
+        (-1.0000001,2147483649.0),(-1.0,4503599627370495.0),(-1.0,9007199254740992.0),
+        (1.2,3.4),(1.5,-2.3),(1.8,5.2559),
+    ];
+    for h in [-500.0,0.0,11000.0] { pairs.push((1.0-2.25577e-5*h,5.2559)); }
+    for y in [f64::from_bits(1024.0_f64.to_bits()-1), f64::from_bits((-1075.0_f64).to_bits()-1), f64::from_bits((-1075.0_f64).to_bits()+1)] { pairs.push((2.0,y)); }
+    for (x,y) in pairs {
+        let z = libm::pow(std::hint::black_box(x),std::hint::black_box(y));
+        println!("\t{{0x{:016x}, 0x{:016x}, 0x{:016x}}},",x.to_bits(),y.to_bits(),z.to_bits());
+    }
+}
+```
+Manifest: libm = { version = "=0.2.16", features = ["force-soft-floats"] }.
