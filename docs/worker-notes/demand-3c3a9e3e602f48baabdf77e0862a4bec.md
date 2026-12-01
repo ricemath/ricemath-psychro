@@ -9,3 +9,4 @@ Twelve doctests passed; deficit reference comparison exposed sensitivity to roun
 All 13 focused doctests pass; cargo doc with warnings denied passes. Running the full project gate and reviewing documentation scope.
 Full gate stopped at pre-existing clang-tidy errors in unchanged capi examples/tests (braces, declarations, casts); no out-of-scope fixes made. Running workspace Rust tests separately.
 Documentation structure check passed for all 13 functions; summaries and executable code preserved. Workspace test binaries are compiling; gate remains blocked by unchanged C lint failures.
+Finished: all workspace Rust tests and all 108 doctests pass, including the 13 new ip32 examples; rustdoc warnings denied and formatting pass. Full gate failed only at unchanged C clang-tidy errors; no generated STATUS.md changes retained.
