@@ -68,23 +68,13 @@ func checkFinite(inputs ...namedInput) error {
 	return nil
 }
 
-func checkPressure(pressure float64) error {
-	if pressure <= 0 {
-		return &Error{Kind: OutOfRange, Input: "pressure"}
-	}
-	return nil
-}
+func checkPressure(p float64) error                 { return checkRange(!(p <= 0), "pressure") }
+func checkNotNegative(name string, v float64) error { return checkRange(!(v < 0), name) }
+func checkRelHum(r float64) error                   { return checkRange(r >= 0 && r <= 1, "rel_hum") }
 
-func checkNotNegative(name string, value float64) error {
-	if value < 0 {
+func checkRange(valid bool, name string) error {
+	if !valid {
 		return &Error{Kind: OutOfRange, Input: name}
-	}
-	return nil
-}
-
-func checkRelHum(relHum float64) error {
-	if !(relHum >= 0 && relHum <= 1) {
-		return &Error{Kind: OutOfRange, Input: "rel_hum"}
 	}
 	return nil
 }
