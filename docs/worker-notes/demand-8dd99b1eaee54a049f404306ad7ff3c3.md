@@ -7,3 +7,4 @@ Native focused tests (14) and ARM clippy pass. Running ARM tests under qemu and 
 ARM qemu focused tests all pass (16); full gate failures are unrelated C lint and Go exception baseline. Inspecting exact diagnostics before choosing minimal gate repair.
 Repairing gate blockers: C lint findings without suppressions, missing existing Go exception baseline, and lint checker fail-fast handling. NEON implementation needs no arithmetic change.
 C float bit comparisons now copy into byte arrays, preserving signed-zero and NaN payload checks while satisfying clang-tidy. Full gate rerun in progress.
+C lint, cppcheck, JavaScript, Python, shell and lint self-tests now pass. Full workspace tests running; one documented pthread callback exception added.
