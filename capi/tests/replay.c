@@ -127,7 +127,7 @@ static double si_to_ip(char dim, double v)
 static int check_inverse(const Entry *e, const double *out, double tol)
 {
     double other[8] = {0};
-    double in[8];
+    double in[8] = {0};
     const Entry *via = find(next(), e->unit, e->precision);
     const char *t;
     int k;
