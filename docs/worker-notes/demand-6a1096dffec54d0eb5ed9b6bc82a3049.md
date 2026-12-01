@@ -13,3 +13,5 @@ All 43 IP doctests passed; formatting passed. Running the declared gate and chec
 Review found no implementation changes; initial git-show scope check received truncated content, switching to direct blob verification. Gate remains running.
 
 Full gate blocked by existing clang-tidy errors in unchanged capi examples/tests. Running workspace tests and strict rustdoc directly; C fixes are outside this docs-only task.
+
+Documentation structure and whitespace checks passed for all 13 functions. Workspace tests are compiling; strict rustdoc is queued on Cargo’s build lock.
