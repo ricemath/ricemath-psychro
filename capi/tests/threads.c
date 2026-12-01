@@ -3,7 +3,6 @@
  * bundle: calc_from_t_wet_bulb), then THREADS threads make the same N calls of each function
  * at the same time, each from a different start, and compare every result bit for bit.
  * Exits 1 at the first difference, 2 when a thread cannot be started. */
-#define _POSIX_C_SOURCE 200112L
 #include "ricemath_psychro.h"
 #include <pthread.h>
 #include <stdio.h>
@@ -30,7 +29,8 @@ static double frac(long i, double step)
 
 static void compute(long i, struct result *r)
 {
-    double t = 45.0 * (double)i / N, p = 70000.0 + 35000.0 * frac(i, 0.3819660112501051);
+    double t = 45.0 * (double)i / N;
+    double p = 70000.0 + 35000.0 * frac(i, 0.3819660112501051);
     double *b = r->bundle;
     memset(r, 0, sizeof *r);
     r->code[0] = rm_psychro_moist_air_enthalpy_si(t, 0.03 * frac(i, 0.6180339887498949), &r->enthalpy);
@@ -42,14 +42,21 @@ static void compute(long i, struct result *r)
 
 static void *worker(void *arg)
 {
-    long start = (long)(size_t)arg * (N / THREADS), k;
+    long thread = *(long *)arg;
+    long start = thread * (N / THREADS);
+    long k;
     struct result r;
     for (k = 0; k < N; k++) {
         long i = (start + k) % N;
         compute(i, &r);
-        if (memcmp(&r, &expected[i], sizeof r) != 0) {
+        /* Compare object bytes: signed zeros and NaN payloads must also agree. */
+        unsigned char actual[sizeof r];
+        unsigned char reference[sizeof r];
+        memcpy(actual, &r, sizeof r);
+        memcpy(reference, &expected[i], sizeof r);
+        if (memcmp(actual, reference, sizeof actual) != 0) {
             fprintf(stderr, "FAIL: thread %ld, call %ld differs from the single-thread result\n",
-                    (long)(size_t)arg, i);
+                    thread, i);
             exit(1);
         }
     }
@@ -59,18 +66,29 @@ static void *worker(void *arg)
 int main(void)
 {
     pthread_t threads[THREADS];
-    long i, ok = 0;
+    long thread_ids[THREADS];
+    long i;
+    long ok = 0;
     size_t t;
     expected = calloc(N, sizeof *expected);
-    if (!expected) return 2;
+    if (!expected) {
+        return 2;
+    }
     for (i = 0; i < N; i++) {
         compute(i, &expected[i]);
         ok += !expected[i].code[0] + !expected[i].code[1] + !expected[i].code[2];
     }
-    for (t = 0; t < THREADS; t++)
-        if (pthread_create(&threads[t], NULL, worker, (void *)t) != 0) return 2;
-    for (t = 0; t < THREADS; t++)
-        if (pthread_join(threads[t], NULL) != 0) return 2;
+    for (t = 0; t < THREADS; t++) {
+        thread_ids[t] = (long)t;
+        if (pthread_create(&threads[t], NULL, worker, &thread_ids[t]) != 0) {
+            return 2;
+        }
+    }
+    for (t = 0; t < THREADS; t++) {
+        if (pthread_join(threads[t], NULL) != 0) {
+            return 2;
+        }
+    }
     printf("threads: %d threads x 3 functions x %d calls = %ld calls, all bit-equal to one thread "
            "(%ld of the %d single-thread calls succeeded)\n",
            THREADS, N, (long)THREADS * 3 * N, ok, 3 * N);
