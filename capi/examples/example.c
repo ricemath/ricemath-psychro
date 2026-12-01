@@ -25,12 +25,24 @@ int main(void)
     printf("enthalpy %.1f J/kg, volume %.4f m3/kg\n", h, v);
 
     if (rm_psychro_hum_ratio_from_rel_hum_si_f32(25.0f, 0.5f, 101325.0f, &w32) != 0) {
+<<<<<<< HEAD
         return 1;
+=======
+
+        return 1;
+
+>>>>>>> origin/dev-001
     }
     printf("f32 humidity ratio %.6f kg/kg\n", (double)w32);
 
     if (rm_psychro_t_wet_bulb_from_rel_hum_ip(77.0, 0.5, 14.696, &t_wb_ip) != 0) {
+<<<<<<< HEAD
         return 1;
+=======
+
+        return 1;
+
+>>>>>>> origin/dev-001
     }
     printf("IP wet bulb %.3f degF\n", t_wb_ip);
 
