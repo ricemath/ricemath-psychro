@@ -15,3 +15,7 @@ Review found no implementation changes; initial git-show scope check received tr
 Full gate blocked by existing clang-tidy errors in unchanged capi examples/tests. Running workspace tests and strict rustdoc directly; C fixes are outside this docs-only task.
 
 Documentation structure and whitespace checks passed for all 13 functions. Workspace tests are compiling; strict rustdoc is queued on Cargo’s build lock.
+
+Strict workspace rustdoc passed with warnings denied, including intra-doc links. Workspace tests are now running and all results reported so far pass.
+
+Finished: all workspace tests and all 95 doctests passed; strict workspace rustdoc, rustfmt, clippy, and whitespace checks passed. Full gate remains blocked only by existing clang-tidy errors in unchanged C sources; no out-of-scope fixes or generated STATUS.md changes made.
