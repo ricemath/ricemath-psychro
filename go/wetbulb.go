@@ -2,7 +2,7 @@ package psychro
 
 // HumRatioFromRelHum converts degC/degF, humidity fraction [0,1] and Pa/psi to kg/kg or lb/lb, floored at 1e-7. Errors: NonFinite, OutOfRange, InconsistentInputs.
 func (s *System) HumRatioFromRelHum(tDryBulb, relHum, pressure float64) (float64, error) {
-	if err := checkFinite(namedInput{"t_dry_bulb", tDryBulb}, namedInput{"rel_hum", relHum}, namedvaroInput{"pressure", pressure}); err != nil {
+	if err := checkFinite(namedInput{"t_dry_bulb", tDryBulb}, namedInput{"rel_hum", relHum}, namedInput{"pressure", pressure}); err != nil {
 		return 0, err
 	}
 	if err := checkRelHum(relHum); err != nil {
