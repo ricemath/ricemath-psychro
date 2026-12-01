@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Checks of the release files (row PSY-5). Offline, no network. Run with `python3 -I`.
 
-  CITATION.cff, .zenodo.json, the workflows and the cost record parse; the cost record's totals
-  are the sums of its rows; no workflow stores a token; the list of files of the crate package
-  (a file with one path in each line, from `cargo package --list`) has no site/, target/,
-  wasm/, tools/ or .github/ file and holds what the tests need.
+CITATION.cff, .zenodo.json, the workflows and the cost record parse; the cost record's totals
+are the sums of its rows; no workflow stores a token; the list of files of the crate package
+(a file with one path in each line, from `cargo package --list`) has no site/, target/,
+wasm/, tools/ or .github/ file and holds what the tests need.
 
-  check_release_files.py <package-list.txt>
+check_release_files.py <package-list.txt>
 """
 import json
 import pathlib
@@ -45,7 +45,7 @@ if [c.get("name") for c in z.get("creators", [])] != ["Rice, Kevin J."]:
 for wf in sorted((ROOT / ".github/workflows").glob("*.yml")):
     text = wf.read_text()
     yaml.safe_load(text)
-    if re.search(r"(password|api[_-]?token|secrets\.)", text, re.I) and "CARGO_REGISTRY_TOKEN" not in text:
+    if re.search(r"(password|api[_-]?token|secrets\.)", text, re.IGNORECASE) and "CARGO_REGISTRY_TOKEN" not in text:
         problems.append(f"{wf.name}: mentions a secret or password")
     if re.search(r"secrets\.", text):
         problems.append(f"{wf.name}: uses secrets.*; release uses trusted publishing only")
@@ -56,14 +56,14 @@ for must in ("id-token: write", "environment: crates-io", 'tags: ["v*"]'):
 
 # The version of Cargo.toml is the version of CITATION.cff, .zenodo.json and the CHANGELOG entry
 # (this check was in tools/py_release_mode.py, which went with the Python package).
-m = re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.M)
+m = re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)
 ver = m.group(1) if m else None
 if ver is None:
     problems.append("Cargo.toml: no version")
 else:
-    if not re.search(rf"^## \[{re.escape(ver)}\]", (ROOT / "CHANGELOG.md").read_text(), re.M):
+    if not re.search(rf"^## \[{re.escape(ver)}\]", (ROOT / "CHANGELOG.md").read_text(), re.MULTILINE):
         problems.append(f"CHANGELOG.md: no entry '## [{ver}]'")
-    if not re.search(rf'^version: "?{re.escape(ver)}"?\s*$', (ROOT / "CITATION.cff").read_text(), re.M):
+    if not re.search(rf'^version: "?{re.escape(ver)}"?\s*$', (ROOT / "CITATION.cff").read_text(), re.MULTILINE):
         problems.append(f"CITATION.cff: version is not {ver}")
     if z.get("version") != ver:
         problems.append(f".zenodo.json: version is not {ver}")

@@ -1,6 +1,6 @@
 //! Replays the rows of a fixture file against the implementation, one rule for each route.
 //!
-//! Routes: O (oracle), X (PsychroLib), T (published tables), M (CoolProp), I (inverse round trip),
+//! Routes: O (oracle), X (`PsychroLib`), T (published tables), M (`CoolProp`), I (inverse round trip),
 //! L (limit), U (SI against IP). Route C (composition) and the edge cases are direct tests in
 //! `tests/routes.rs` and `tests/edge_cases.rs`.
 
@@ -15,7 +15,7 @@ use super::{
 
 /// The largest error seen for one output of one variant on the oracle rows.
 #[derive(Clone, Debug, Default)]
-pub struct Stat {
+pub(crate) struct Stat {
     pub rows: usize,
     pub max_rel: f64,
     pub max_rel_id: String,
@@ -30,7 +30,7 @@ pub struct Stat {
 
 /// Rows of one variant and route: how many were replayed and how many failed.
 #[derive(Clone, Copy, Debug, Default)]
-pub struct Count {
+pub(crate) struct Count {
     pub rows: usize,
     pub failed: usize,
 }
@@ -38,14 +38,14 @@ pub struct Count {
 /// The largest plain deviation of the result from the expected value of one output, over the
 /// rows of a route that carries values (relative, and absolute where the value is 0).
 #[derive(Clone, Copy, Debug, Default)]
-pub struct Dev {
+pub(crate) struct Dev {
     pub rows: usize,
     pub max_abs: f64,
     pub max_rel: f64,
 }
 
 #[derive(Default)]
-pub struct Report {
+pub(crate) struct Report {
     /// Rows replayed and failed, keyed `variant/route`.
     pub by_route: BTreeMap<String, Count>,
     /// Deviation from the expected value, keyed `variant/route/output`, for the routes X, M, T, L.
@@ -69,7 +69,7 @@ fn strings(v: &Value) -> Vec<String> {
 }
 
 /// Compares a result with the error of a fixture row.
-pub fn check_error(row: &Value, got: &Called) -> Result<(), String> {
+pub(crate) fn check_error(row: &Value, got: &Called) -> Result<(), String> {
     let kind = row["error"]["kind"].as_str().unwrap_or("?");
     let input = row["error"]["input"].as_str().unwrap_or("?");
     match got {
@@ -118,7 +118,7 @@ fn tolerance_of(spec: &Spec, route: &str) -> f64 {
         .unwrap_or_else(|| panic!("spec {} has no tolerance for route {route}", spec.name))
 }
 
-/// Route T: the tolerance is written on the row, as the PsychroLib test wrote it.
+/// Route T: the tolerance is written on the row, as the `PsychroLib` test wrote it.
 fn check_table(row: &Value, got: &Outputs) -> Result<(), String> {
     let expected = outputs_of(&row["expected"]);
     for (name, want) in &expected {
@@ -225,7 +225,7 @@ fn check_units(spec: &Spec, row: &Value, inputs: &Args) -> Result<f64, String> {
 }
 
 /// Replays one fixture file. `kind` is the fixture directory (oracle, psychrolib, table, coolprop).
-pub fn replay(spec: &Spec, rows: &[Value]) -> Report {
+pub(crate) fn replay(spec: &Spec, rows: &[Value]) -> Report {
     let mut report = Report::default();
     for row in rows {
         report.rows += 1;
@@ -325,7 +325,7 @@ fn record(
     for (name, want) in expected {
         let have = got[name];
         let abs = (have - want).abs();
-        let rel = if *want != 0.0 { abs / want.abs() } else { abs };
+        let rel = if *want == 0.0 { abs } else { abs / want.abs() };
         let stat = report.stats.entry(format!("{variant}/{name}")).or_default();
         stat.rows += 1;
         if rel >= stat.max_rel {
@@ -352,7 +352,7 @@ fn record_dev(report: &mut Report, variant: &str, route: &str, expected: &Output
     for (name, want) in expected {
         let Some(have) = got.get(name) else { continue };
         let abs = (have - want).abs();
-        let rel = if *want != 0.0 { abs / want.abs() } else { abs };
+        let rel = if *want == 0.0 { abs } else { abs / want.abs() };
         let dev = report
             .dev
             .entry(format!("{variant}/{route}/{name}"))

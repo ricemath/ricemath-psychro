@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Generate the native C wrappers, the header and docs/generated/c-functions.md;
---check reports stale output files."""
+--check reports stale output files.
+"""
 import json
 import sys
 import tomllib
@@ -21,7 +22,7 @@ def build():
     header = [
         f"/* {NOTE} */",
         "#ifndef RICEMATH_PSYCHRO_H", "#define RICEMATH_PSYCHRO_H", "",
-        "#include <stdint.h>", "", '#ifdef __cplusplus', 'extern "C" {', "#endif", "",
+        "#include <stdint.h>", "", "#ifdef __cplusplus", 'extern "C" {', "#endif", "",
         "/* Return codes: 0 success; 5 null output pointer; otherwise kind +",
         " * 256 * (input index + 1), or kind alone if no input is named.",
         " * Kinds: 1 out_of_range, 2 inconsistent_inputs, 3 no_convergence, 4 non_finite.",
@@ -50,9 +51,12 @@ def build():
                 args = [f"{p}: {typ}" for p in params]
                 args += [f'out_{o["name"]}: *mut {typ}' for o in outputs]
                 rust += [f'#[doc = {json.dumps(spec["summary"].strip())}]',
-                         '///', '/// # Safety',
-                         '/// Each non-null output must be aligned and writable for one value.',
-                         '#[unsafe(no_mangle)]', '#[allow(clippy::too_many_arguments)]',
+                         "///", "/// # Safety",
+                         "/// Each non-null output must be aligned and writable for one value.",
+                         "#[unsafe(no_mangle)]"]
+                if len(args) > 8:
+                    rust += ['#[expect(clippy::too_many_arguments, reason = "lint standard v1 baseline: refactory clears it")]']
+                rust += [
                          f'pub unsafe extern "C" fn {symbol}({", ".join(args)}) -> i32 {{']
                 nulls = " || ".join(f'out_{o["name"]}.is_null()' for o in outputs)
                 rust += [f"    if {nulls} {{", "        return 5;", "    }",

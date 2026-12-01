@@ -5,7 +5,8 @@
 
 The targets of the workflow are the `target` values of the matrix of its jobs. The targets of the
 document are the first cells (in backticks) of the table rows. Exit 1 and name each target that
-only one of the two files has. The check reads text only; it builds nothing and needs no network."""
+only one of the two files has. The check reads text only; it builds nothing and needs no network.
+"""
 import re
 import sys
 from pathlib import Path
@@ -28,7 +29,7 @@ def workflow_targets():
 
 def doc_targets():
     text = (ROOT / "docs/platforms.md").read_text(encoding="utf-8")
-    return re.findall(r"^\|\s*`([^`]+)`\s*\|", text, re.M)
+    return re.findall(r"^\|\s*`([^`]+)`\s*\|", text, re.MULTILINE)
 
 
 def main():

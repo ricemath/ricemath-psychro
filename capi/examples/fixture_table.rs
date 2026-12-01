@@ -8,7 +8,7 @@
 
 #[path = "../../tests/common/mod.rs"]
 mod common;
-#[allow(dead_code)]
+#[expect(dead_code)]
 #[path = "../../wasm/src/table.rs"]
 mod table;
 

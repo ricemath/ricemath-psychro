@@ -1,5 +1,5 @@
 //! Emit Rust f32 results for the wasm ABI acceptance test; consumes existing oracle inputs.
-#[allow(dead_code)]
+#[expect(dead_code)]
 #[path = "../src/table.rs"]
 mod table;
 

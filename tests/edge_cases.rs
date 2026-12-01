@@ -175,7 +175,7 @@ fn s12_batch_input_has_one_result_per_element() {
         .into_iter()
         .map(si::sat_vap_pres)
         .collect();
-    assert!(empty.is_empty());
+    assert_eq!(empty, [] as [std::result::Result<f64, ricemath_psychro::Error>; 0]);
 
     let one = [si::sat_vap_pres(25.0)];
     assert_eq!(one[0].as_ref().ok().copied(), si::sat_vap_pres(25.0).ok());
@@ -291,7 +291,7 @@ fn error_type_names_kind_and_input() {
     assert!(e.to_string().contains("t_dry_bulb") && e.to_string().contains("out of range"));
     #[cfg(feature = "std")]
     {
-        let boxed: Box<dyn std::error::Error> = Box::new(e);
+        let boxed: Box<dyn core::error::Error> = Box::new(e);
         assert!(boxed.to_string().contains("t_dry_bulb"));
     }
     let e = si::t_dew_point_from_t_wet_bulb(25.0, 30.0, 101_325.0).unwrap_err();

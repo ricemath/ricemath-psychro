@@ -6,7 +6,7 @@
 
 /// One row with a measured bound. The bound is in the unit of the spec tolerance for the route
 /// (relative with the generator's floor, or K for the output of a solver).
-pub struct Exception {
+pub(crate) struct Exception {
     /// The row id after the `thermo.psychro.` prefix.
     pub row: &'static str,
     /// The measured bound (the measured maximum, rounded up).
@@ -15,7 +15,7 @@ pub struct Exception {
     pub finding: &'static str,
 }
 
-pub const EXCEPTIONS: &[Exception] = &[
+pub(crate) const EXCEPTIONS: &[Exception] = &[
     // F2: the oracle subtracts the exact decimal 273.15 (459.67), binary64 holds a nearby number.
     Exception {
         row: "t_celsius_from_t_kelvin/si/O/0001",
@@ -108,7 +108,7 @@ pub const EXCEPTIONS: &[Exception] = &[
 ];
 
 /// The measured bound for a row id, if the row is in the list.
-pub fn bound_for(id: &str) -> Option<&'static Exception> {
+pub(crate) fn bound_for(id: &str) -> Option<&'static Exception> {
     let short = id.strip_prefix("thermo.psychro.").unwrap_or(id);
     EXCEPTIONS.iter().find(|e| e.row == short)
 }

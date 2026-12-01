@@ -7,7 +7,7 @@
 //!
 //! * `validation-report.json`: for each function and unit system, the rows replayed and passed
 //!   per route, the numerical accuracy (largest error against the 50-digit oracle, route O), the
-//!   deviation from the table values (route T) and from CoolProp (route M), the findings of
+//!   deviation from the table values (route T) and from `CoolProp` (route M), the findings of
 //!   `docs/psy-2-spec-findings.md` that apply, and the commit and date of the run. The docs
 //!   pages show these values and nothing else: no number is typed by hand.
 //! * `wasm/replay-config.json`: the tolerances that the specs give (and the measured bounds of

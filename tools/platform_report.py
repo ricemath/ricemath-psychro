@@ -7,7 +7,8 @@
 `make` sums the "test result: ... N passed; M failed" lines of a `cargo test` log and copies the
 largest ulp error from the JSON of `cargo run --example accuracy -- --json PATH`.
 `table` reads every platform-*.json of DIR and prints the table rows of docs/platforms.md; a target
-without a file stays `not measured yet`. Standard library only. Nothing here is typed by hand."""
+without a file stays `not measured yet`. Standard library only. Nothing here is typed by hand.
+"""
 import json
 import re
 import sys
@@ -23,7 +24,7 @@ def arg(name):
 
 def doc_targets():
     text = (ROOT / "docs" / "platforms.md").read_text(encoding="utf-8")
-    return re.findall(r"^\|\s*`([^`]+)`\s*\|", text, re.M)
+    return re.findall(r"^\|\s*`([^`]+)`\s*\|", text, re.MULTILINE)
 
 
 def make():

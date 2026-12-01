@@ -211,6 +211,7 @@ pub struct VariantFacts {
 }
 
 /// Check one spec document. `stem` is the file name without `.yaml`.
+#[must_use]
 pub fn check_spec(file: &str, stem: &str, doc: &Yaml) -> (Vec<Problem>, SpecFacts) {
     let mut cx = Ctx {
         file,

@@ -127,7 +127,7 @@ fn first_f32_row(pick: impl Fn(&serde_json::Value) -> bool) -> (common::Spec, se
 #[test]
 fn f32_replay_reports_a_row_beyond_its_f32_tolerance() {
     let (spec, mut row) = first_f32_row(|r| r["route"] == "O" && r.get("error").is_none());
-    let clean = common::replay32::replay32(&spec, std::slice::from_ref(&row));
+    let clean = common::replay32::replay32(&spec, core::slice::from_ref(&row));
     assert!(clean.failures.is_empty(), "{:?}", clean.failures);
     let variant = row["variant"].as_str().expect("variant").to_string();
     let (name, want) = common::outputs_of(&row["expected"])
@@ -144,7 +144,7 @@ fn f32_replay_reports_a_row_beyond_its_f32_tolerance() {
         4.0 * tol * (want.abs() + common::scale_of(&name))
     };
     row["expected"][name.as_str()] = serde_json::Value::String(format!("{:e}", want + step));
-    let report = common::replay32::replay32(&spec, std::slice::from_ref(&row));
+    let report = common::replay32::replay32(&spec, core::slice::from_ref(&row));
     assert_eq!(report.failures.len(), 1, "{:?}", report.failures);
     assert!(report.failures[0].contains("above the f32 tolerance"));
 }
@@ -154,7 +154,7 @@ fn f32_replay_reports_a_row_beyond_its_f32_tolerance() {
 #[test]
 fn f32_replay_checks_expected_errors() {
     let (spec, mut row) = first_f32_row(|r| r.get("error").is_some());
-    let report = common::replay32::replay32(&spec, std::slice::from_ref(&row));
+    let report = common::replay32::replay32(&spec, core::slice::from_ref(&row));
     assert_eq!(report.errors_checked, 1);
     assert!(report.failures.is_empty(), "{:?}", report.failures);
     let other = if row["error"]["kind"] == "non_finite" {
@@ -163,7 +163,7 @@ fn f32_replay_checks_expected_errors() {
         "non_finite"
     };
     row["error"]["kind"] = serde_json::Value::String(other.to_string());
-    let report = common::replay32::replay32(&spec, std::slice::from_ref(&row));
+    let report = common::replay32::replay32(&spec, core::slice::from_ref(&row));
     assert_eq!(report.errors_checked, 1);
     assert_eq!(report.failures.len(), 1, "{:?}", report.failures);
 }

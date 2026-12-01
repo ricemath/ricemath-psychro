@@ -589,7 +589,7 @@ impl System {
     ///
     /// The probe lies between the dew point and the dry bulb, and it may be a temperature whose
     /// saturation pressure is not below the total pressure (hot, humid states). The humidity
-    /// ratio of saturated air is then not defined. PsychroLib divides by the negative difference
+    /// ratio of saturated air is then not defined. `PsychroLib` divides by the negative difference
     /// and floors the result, so the equation gives the floor, which is "not above"; this does
     /// the same. At equal pressures the ratio is infinite: "above". An error of the probe names
     /// `t_dry_bulb`, because the probe is out of range only when the dry bulb is.

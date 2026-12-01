@@ -188,7 +188,7 @@ fn stated_range(name: &str, variant: &str, input: &str) -> Option<(Option<f64>, 
     let inputs = spec.raw["variants"][variant]["inputs"].as_array()?;
     let item = inputs.iter().find(|i| i["name"] == input)?;
     let r = item["range"].as_object()?;
-    let num = |k: &str| r.get(k).and_then(|v| v.as_f64());
+    let num = |k: &str| r.get(k).and_then(serde_json::Value::as_f64);
     Some((num("min"), num("max")))
 }
 
@@ -204,7 +204,7 @@ fn is_temperature(input: &str) -> bool {
 
 /// A value outside the stated range of one input gives an error that names that input. The kind is
 /// `out_of_range`; it is `inconsistent_inputs` only where a wet-bulb or dew-point temperature
-/// above the (valid) dry-bulb temperature comes first, as in PsychroLib.
+/// above the (valid) dry-bulb temperature comes first, as in `PsychroLib`.
 #[test]
 fn a_value_outside_a_stated_range_names_that_input() {
     let mut checked = 0;
@@ -269,7 +269,7 @@ fn a_value_outside_a_stated_range_names_that_input() {
 }
 
 /// A pressure at or below zero is `out_of_range` naming `pressure`, in every function that has
-/// a pressure input (the one addition of this crate to the checks of PsychroLib).
+/// a pressure input (the one addition of this crate to the checks of `PsychroLib`).
 #[test]
 fn pressure_at_or_below_zero_is_out_of_range() {
     let mut checked = 0;
@@ -390,7 +390,7 @@ fn dew_point_from_vap_pres_accepts_exactly_the_saturation_pressures_of_the_ends(
 /// H4: with a dry bulb at the end of the float range the midpoint `0.5 * (lo + hi)` of the
 /// solver overflowed and the wet bulb came back as minus infinity. Finding J1 of
 /// `docs/psy-8-review.md` changed the answer: a dry bulb outside the temperature range is an
-/// `out_of_range` error naming `t_dry_bulb`, as PsychroLib raises (its Newton start value is the
+/// `out_of_range` error naming `t_dry_bulb`, as `PsychroLib` raises (its Newton start value is the
 /// dry bulb). The test now keeps the point of H4: no panic, no infinity, a named error.
 #[test]
 fn h4_wet_bulb_at_the_end_of_the_float_range_is_finite() {

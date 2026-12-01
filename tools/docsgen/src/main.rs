@@ -12,7 +12,7 @@
 //! (`tools/build-site.sh`) and is not part of the checked output.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::fmt::Write as _;
+use core::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::exit;
 
@@ -213,7 +213,7 @@ fn load(root: &Path) -> Result<Ctx, String> {
     })
 }
 
-/// The numbered blocks of `NOTICE` ("1. PsychroLib", "2. ASHRAE ...", "3. CoolProp ...") as
+/// The numbered blocks of `NOTICE` ("1. `PsychroLib`", "2. ASHRAE ...", "3. `CoolProp` ...") as
 /// (title, body) with the indentation of the block removed.
 fn parse_notice(t: &str) -> Vec<(String, String)> {
     let mut out: Vec<(String, Vec<&str>)> = Vec::new();
@@ -411,8 +411,7 @@ fn calculator(spec: &Value, name: &str) -> String {
             let id = format!("in-{v}-{n}");
             let value = example
                 .and_then(|e| e["inputs"].get(n))
-                .map(scalar)
-                .unwrap_or_default();
+                .map_or_default(scalar);
             let _ = writeln!(
                 s,
                 "<div class=\"row\"><label for=\"{id}\">{} ({})</label>\n\
@@ -972,7 +971,7 @@ fn index_page(ctx: &Ctx) -> String {
     let order: Vec<&str> = GROUPS
         .iter()
         .map(|(_, t)| *t)
-        .chain(std::iter::once("Other"))
+        .chain(core::iter::once("Other"))
         .collect();
     for title in order {
         let Some(names) = groups.get(title) else {
