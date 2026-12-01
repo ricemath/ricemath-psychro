@@ -19,7 +19,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use ricemath_psychro::{Error, MoistAir, ip, si};
+use ricemath_psychro::{ip, si, Error, MoistAir};
 use serde_json::Value;
 
 pub(crate) mod findings;
@@ -524,7 +524,11 @@ pub(crate) fn measure(spec: &Spec, variant: &str, quantity: &str, got: f64, want
         return if variant == "ip" { d * 5.0 / 9.0 } else { d };
     }
     let den = want.abs() + scale_of(quantity);
-    if den > 0.0 { d / den } else { d }
+    if den > 0.0 {
+        d / den
+    } else {
+        d
+    }
 }
 
 // ---- unit conversion of route U --------------------------------------------------------------------

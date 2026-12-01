@@ -5,7 +5,7 @@
 )]
 mod common;
 use ricemath_psychro::batch::{self, Units};
-use ricemath_psychro::{Error, ip, si};
+use ricemath_psychro::{ip, si, Error};
 use std::io::Write;
 
 type Value = Result<f64, Error>;
@@ -68,7 +68,13 @@ fn dispatch_matches_scalar_functions() {
     let neon = false;
     // Without `std` the build target decides, not the host.
     if cfg!(feature = "std") {
-        let want = if avx2 { "x86-64-v3 avx2" } else if neon { "aarch64 neon" } else { "scalar" };
+        let want = if avx2 {
+            "x86-64-v3 avx2"
+        } else if neon {
+            "aarch64 neon"
+        } else {
+            "scalar"
+        };
         assert_eq!(batch::batch_kernel(), want);
     }
     each_case(|c, u| {
