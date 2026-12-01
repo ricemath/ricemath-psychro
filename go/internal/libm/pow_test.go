@@ -1,8 +1,8 @@
 package libm
 
 import (
- "math"
- "testing"
+	"math"
+	"testing"
 )
 
 // Reference bits generated with libm 0.2.16, force-soft-floats, binary64,
@@ -70,36 +70,42 @@ var powBits = [][3]uint64{
 }
 
 func TestPowBits(t *testing.T) {
- for _, row := range powBits {
-  x, y := math.Float64frombits(row[0]), math.Float64frombits(row[1])
-  got := math.Float64bits(Pow(x,y))
-  if got != row[2] {
-   t.Errorf("Pow(%g, %g) = %#016x, want %#016x", x,y,got,row[2])
-  }
- }
+	for _, row := range powBits {
+		x, y := math.Float64frombits(row[0]), math.Float64frombits(row[1])
+		got := math.Float64bits(Pow(x, y))
+		if got != row[2] {
+			t.Errorf("Pow(%g, %g) = %#016x, want %#016x", x, y, got, row[2])
+		}
+	}
 }
 
 // The range sweep includes exact powers of two across all binary64 exponents,
 // fractional exponents, negative integer powers, and near-one huge exponents.
 func TestPowMath(t *testing.T) {
- differences, count := 0, 0
- check := func(x,y float64) {
-  t.Helper()
-  got, want := Pow(x,y), math.Pow(x,y)
-  a,b := math.Float64bits(got), math.Float64bits(want)
-  if a != b { differences++ }
-  if a < b { a,b = b,a }
-  if a-b > 1 { t.Fatalf("Pow(%g,%g) = %g, math.Pow = %g (%d ulp)",x,y,got,want,a-b) }
-  count++
- }
- for i:=0; i<120000; i++ {
-  x := math.Ldexp(1, i%2098-1074)
-  y := float64(i%2049-1024)/16
-  check(x,y)
- }
- for i:=1; i<=10000; i++ {
-  check(-float64(i%31+1),float64(i%21-10))
-  check(1+math.Ldexp(float64(i%17-8),-52),float64(i)*0x1p20)
- }
- t.Logf("%d of %d pairs differ from math.Pow",differences,count)
+	differences, count := 0, 0
+	check := func(x, y float64) {
+		t.Helper()
+		got, want := Pow(x, y), math.Pow(x, y)
+		a, b := math.Float64bits(got), math.Float64bits(want)
+		if a != b {
+			differences++
+		}
+		if a < b {
+			a, b = b, a
+		}
+		if a-b > 1 {
+			t.Fatalf("Pow(%g,%g) = %g, math.Pow = %g (%d ulp)", x, y, got, want, a-b)
+		}
+		count++
+	}
+	for i := 0; i < 120000; i++ {
+		x := math.Ldexp(1, i%2098-1074)
+		y := float64(i%2049-1024) / 16
+		check(x, y)
+	}
+	for i := 1; i <= 10000; i++ {
+		check(-float64(i%31+1), float64(i%21-10))
+		check(1+math.Ldexp(float64(i%17-8), -52), float64(i)*0x1p20)
+	}
+	t.Logf("%d of %d pairs differ from math.Pow", differences, count)
 }
