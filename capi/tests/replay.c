@@ -216,7 +216,10 @@ int main(int argc, char **argv)
     long status = 0;
     size_t i;
     FILE *f = argc == 2 ? fopen(argv[1], "r") : NULL;
-    if (!f) { fprintf(stderr, "usage: replay <table.txt>\n"); return 2; }
+    if (!f) {
+        fprintf(stderr, "usage: replay <table.txt>\n");
+        return 2;
+    }
     while (fgets(line, sizeof line, f)) {
         const char *kind = strtok(line, " \n");
         const char *id;
@@ -246,7 +249,7 @@ int main(int argc, char **argv)
         const Entry *e = &rm_replay_table[i];
         printf("rm_psychro_%s_%s%s: %ld passed, %ld failed%s\n", e->name, e->unit,
                e->f32 ? "_f32" : "", passed[i], failed[i],
-               passed[i] + failed[i] ? "" : " (FAIL: no row)");
+               (passed[i] + failed[i]) ? "" : " (FAIL: no row)");
         if (failed[i] || passed[i] + failed[i] == 0) {
             status = 1;
         }
