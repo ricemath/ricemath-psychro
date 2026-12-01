@@ -123,7 +123,6 @@ func bisect(lo, hi float64, maxIterations uint32, input string, atOrAbove func(f
 }
 
 func (c lnPws) lnPws(t float64) float64 {
-	// Explicit rounding prevents fused multiply-add on every architecture.
 	poly := float64(t * (c.linear + float64(t*(c.square+float64(t*(c.cube+float64(t*c.fourth)))))))
 	return c.inverse/t + c.constant + poly + float64(c.log*libm.Log(t))
 }
