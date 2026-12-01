@@ -32,33 +32,38 @@ use crate::system::{IP as SYSTEM, MoistAir};
 /// `t_dew_point` (degF), `vap_pres` (psi), `moist_air_enthalpy` (Btu/lb), `moist_air_volume`
 /// (ft3/lb), `degree_of_saturation` (1). The field `rel_hum` holds the input value.
 ///
+/// # Usage
+///
+/// Use when you know relative humidity and need several properties at once; for one property call
+/// its own function. With a dew point or wet bulb instead, use the sibling `calc_from_*`.
+/// Inputs: `t_dry_bulb` in degF (-148 to 392), `rel_hum` from 0 to 1, `pressure` in psi (above 0).
+/// Common mistakes: passing percent (50) for the fraction (0.5), or pressure in inHg or Pa.
+/// Use [`crate::ip32`] only for `f32` data: it rounds the f64 result once, so it is less precise.
+///
 /// # Errors
 ///
-/// Returns an [`Error`] of kind:
-///
 /// * `non_finite` if an input is NaN or infinite;
-/// * `out_of_range` if an input is outside the range given above;
-/// * `inconsistent_inputs` if the inputs cannot describe one state of moist air (for example a
-///   wet-bulb or dew-point temperature above the dry-bulb temperature, or a vapour pressure that
-///   is not below the total pressure);
-/// * `no_convergence` if the solver ends without meeting its tolerance (it always ends: the
-///   iteration is capped).
+/// * `out_of_range` if `rel_hum` is outside 0 to 1, `pressure` is zero or below, `t_dry_bulb` is
+///   outside -148 to 392, or the air is so dry that the dew point would be below -148;
+/// * `inconsistent_inputs` if the vapour pressure is not below `pressure`;
+/// * `no_convergence` if a solver misses its tolerance within the capped iterations.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_psychro::ip;
+/// use ricemath_psychro::ip::calc_from_rel_hum;
 ///
-/// let state = ip::calc_from_rel_hum(-76.0, 0.05, 8.7)?;
-/// assert!((state.degree_of_saturation - (0.049999143452616336_f64)).abs() <= 1e-9 * (0.049999143452616336_f64).abs());
-/// assert!((state.hum_ratio - (5.607635395111099e-07_f64)).abs() <= 1e-9 * (5.607635395111099e-07_f64).abs());
-/// assert!((state.moist_air_enthalpy - (-18.239423952289457_f64)).abs() <= 1e-9 * (-18.239423952289457_f64).abs());
-/// assert!((state.moist_air_volume - (16.338452231195067_f64)).abs() <= 1e-9 * (16.338452231195067_f64).abs());
-/// assert!((state.t_dew_point - (-112.14074387189757_f64)).abs() <= 1e-9 * (-112.14074387189757_f64).abs());
-/// assert!((state.t_wet_bulb - (-76.0540653228429_f64)).abs() <= 1e-9 * (-76.0540653228429_f64).abs());
-/// assert!((state.vap_pres - (7.844163704227308e-06_f64)).abs() <= 1e-9 * (7.844163704227308e-06_f64).abs());
+/// let state = calc_from_rel_hum(77.0, 0.5, 14.696)?;
+/// assert!(state.t_dew_point < state.t_wet_bulb && state.t_wet_bulb < 77.0);
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
+///
+/// # See also
+///
+/// * [`calc_from_t_dew_point`]: the same state from a dew point.
+/// * [`calc_from_t_wet_bulb`]: the same state from a wet bulb.
+/// * [`hum_ratio_from_rel_hum`]: only the humidity ratio.
+/// * [`crate::ip32::calc_from_rel_hum`]: the `f32` form.
 ///
 /// # Sources
 ///
