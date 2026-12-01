@@ -14,3 +14,4 @@ All C runtime checks pass: 10,404 f64 plus 86 f32 rows, 1,200,000 threaded calls
 The cache-adjusted gate again passes all Rust, WebAssembly, C replay, and C thread checks. Source changes are complete; final Go validation is next.
 Go build/vet and formatting pass. Staticcheck also needs a writable cache; set XDG_CACHE_HOME alongside the Go and golangci caches and rerun without repository configuration changes.
 With writable caches, focused staticcheck and golangci-lint pass (0 issues). The complete gate is at the final Go race tests, benchmarks, and cross builds.
+- 2026-12-01T15:44:04Z launcher: no commit for 60 s; 421 s elapsed. Files changed so far: capi/examples/example.c, capi/tests/replay.c, capi/tests/smoke.c, capi/tests/threads.c, docs/worker-notes/demand-dbfd999d60a64b2bb3ca22e30f0b11aa.md, go/internal/libm/pow.go.
