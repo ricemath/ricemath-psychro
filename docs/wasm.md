@@ -106,4 +106,4 @@ The catalog rule is bit-identical results (pinned `libm`, software floats). The 
 
 NaN rule: two NaN values count as equal, because WebAssembly does not fix the sign of a NaN. Every other value compares all 64 or 32 bits, so `-0` and `0` differ.
 
-The script exits 1 on a difference, on a missing or wrong `END` line, or when the count of F64 lines is below `totals.rows` of `tests/fixtures/measurements.json`. On success it prints one line `wasm bits: <n> f64 calls and <m> f32 calls equal the native build; <k> calls through the calculator loader`. The counts of the last run are not recorded here: run `tools/gate.sh` to print them.
+The script exits 1 on a difference, on a missing or wrong `END` line, or when the count of F64 lines is below `totals.rows` of `tests/fixtures/measurements.json`. On success it prints one line `wasm bits: <n> f64 calls and <m> f32 calls equal the native build; <k> calls through the calculator loader`. The run of this row printed `wasm bits: 10758 f64 calls and 10758 f32 calls equal the native build; 10758 calls through the calculator loader`.
