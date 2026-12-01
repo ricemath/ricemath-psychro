@@ -17,7 +17,7 @@ def build():
     specs = load_specs()
     signatures = {v: rust_params(v) for v in ("si", "ip")}
     version = tomllib.loads((ROOT / "Cargo.toml").read_text())["package"]["version"]
-    rust = [f"// {NOTE}", "", f'const CORE_VERSION: &std::ffi::CStr = c"{version}";', ""]
+    rust = [f"// {NOTE}", "", f'const CORE_VERSION: &core::ffi::CStr = c"{version}";', ""]
     header = [
         f"/* {NOTE} */",
         "#ifndef RICEMATH_PSYCHRO_H", "#define RICEMATH_PSYCHRO_H", "",
