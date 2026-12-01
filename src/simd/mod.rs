@@ -66,7 +66,8 @@ macro_rules! dispatch {
             }
             #[cfg(all(target_arch = "aarch64", target_feature = "neon"))]
             if use_neon() {
-                return aarch64::$name($($x,)+ $($k,)* out);
+                // SAFETY: this branch is compiled only for targets with NEON.
+                return unsafe { aarch64::$name($($x,)+ $($k,)* out) };
             }
             kernel::$name($($x,)+ $($k,)* out);
         }

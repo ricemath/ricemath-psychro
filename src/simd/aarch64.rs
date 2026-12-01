@@ -10,7 +10,8 @@ use core::arch::aarch64::{
 const WIDTH: usize = 2;
 
 /// Applies `f` to every full vector and returns the number of lanes written.
-fn vectors<const N: usize>(
+#[target_feature(enable = "neon")]
+unsafe fn vectors<const N: usize>(
     inputs: [&[f64]; N],
     out: &mut [f64],
     f: impl Fn([float64x2_t; N]) -> float64x2_t,
@@ -37,12 +38,19 @@ fn vectors<const N: usize>(
 macro_rules! kernel {
     ($name:ident([$($x:ident),+] $(,$arg:ident)*), $body:expr) => {
         /// NEON version of the scalar kernel of the same name.
-        pub(super) fn $name($($x: &[f64],)+ $($arg: f64,)* out: &mut [f64]) {
+        ///
+        /// # Safety
+        /// The build target must support NEON.
+        #[target_feature(enable = "neon")]
+        pub(super) unsafe fn $name($($x: &[f64],)+ $($arg: f64,)* out: &mut [f64]) {
             $(let $arg = (splat($arg), $arg);)*
-            let done = vectors([$($x),+], out, |[$($x),+]| {
-                $(let $arg = $arg.0;)*
-                $body
-            });
+            // SAFETY: the caller guarantees NEON.
+            let done = unsafe {
+                vectors([$($x),+], out, |[$($x),+]| {
+                    $(let $arg = $arg.0;)*
+                    $body
+                })
+            };
             // Lanes past the last full vector.
             let out = out.get_mut(done..).unwrap_or_default();
             kernel::$name($($x.get(done..).unwrap_or_default(),)+ $($arg.1,)* out);
@@ -155,7 +163,8 @@ mod tests {
         macro_rules! check {
             ($name:ident[$($col:literal),+] $($k:expr),*) => {
                 compare(
-                    &|c, out| super::$name($(c[$col],)+ $($k,)* out),
+                    // SAFETY: this module is compiled only for targets with NEON.
+                    &|c, out| unsafe { super::$name($(c[$col],)+ $($k,)* out) },
                     &|c, out| kernel::$name($(c[$col],)+ $($k,)* out),
                 )
             };
@@ -187,7 +196,8 @@ mod tests {
             MIN_HUM_RATIO,
         ];
         let (mut got, mut want) = ([0.0; 8], [0.0; 8]);
-        super::floor_hum_ratio(&values, &mut got);
+        // SAFETY: this module is compiled only for targets with NEON.
+        unsafe { super::floor_hum_ratio(&values, &mut got) };
         kernel::floor_hum_ratio(&values, &mut want);
         assert_eq!(got.map(f64::to_bits), want.map(f64::to_bits));
     }
