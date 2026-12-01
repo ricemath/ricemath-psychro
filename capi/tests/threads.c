@@ -72,7 +72,7 @@ static int same_result(const struct result *a, const struct result *b)
 
 static void *worker(void *arg)
 {
-    size_t thread = *(const size_t *)arg;
+    size_t thread = *(size_t *)arg;
     long start = (long)thread * (N / THREADS);
     long k;
     struct result r;
