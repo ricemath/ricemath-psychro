@@ -11,6 +11,8 @@
  * Exits 1 when a row fails, a row names a function that replay_table.h does not
  * have, or a function of replay_table.h got no row. */
 #include "replay_table.h"
+#include <errno.h>
+#include <limits.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -37,6 +39,19 @@ static double parse(const char *t, int f32)
 }
 
 static double number(int f32) { return parse(next(), f32); }
+
+/* Integer tokens must fit the table's integer fields. */
+static int integer(const char *text)
+{
+    char *end;
+    errno = 0;
+    long value = strtol(text, &end, 10);
+    if (end == text || *end || errno == ERANGE || value < INT_MIN || value > INT_MAX) {
+        bad = 1;
+        return 0;
+    }
+    return (int)value;
+}
 
 static const Entry *find(const char *name, const char *unit, const char *prec)
 {
@@ -78,7 +93,7 @@ static int32_t run(const Entry *e, double *out)
 /* Reads `k want a s` and checks output k of `out`. */
 static int output_ok(const Entry *e, const double *out, const char *k_text, double tol)
 {
-    int k = atoi(k_text);
+    int k = integer(k_text);
     double want = number(e->f32 != NULL);
     double a = number(0);
     double s = number(0);
@@ -104,57 +119,83 @@ static double si_to_ip(char dim, double v)
     }
 }
 
-static int check(char kind, const Entry *e)
+static int check_inverse(const Entry *e, const double *out, double tol)
 {
-    double out[8] = {0};
     double other[8] = {0};
     double in[8];
-    double tol;
-    int32_t code = run(e, out);
-    const Entry *via;
+    const Entry *via = find(next(), e->unit, e->precision);
     const char *t;
     int k;
-    int n;
-    if (kind == 'E') { return code == (int32_t)number(0);
-}
-    tol = number(0);
-    if (code != 0) { return 0;
-}
-    if (kind == 'V') {
-        for (n = atoi(next()); n > 0; n--) {
-            if (!output_ok(e, out, next(), tol)) { return 0;
-}
-}
-        return 1;
+    if (!via) {
+        return 0;
     }
-    if (kind == 'I') {
-        if (!(via = find(next(), e->unit, e->precision))) { return 0;
-}
-        for (k = 0; k < via->n_in; k++) {
-            t = next();
-            in[k] = t[0] == '@' ? out[atoi(t + 1) & 7] : parse(t, 0);
-        }
-        if (call(via, in, other) != 0) { return 0;
-}
+    for (k = 0; k < via->n_in; k++) {
         t = next();
-        if (!strcmp(t, "R")) { return fabs(out[0] * other[0] - 1.0) <= tol;
-}
-        return output_ok(via, other, t, tol);
+        in[k] = t[0] == '@' ? out[integer(t + 1) & 7] : parse(t, 0);
     }
-    /* U: dims has one letter for each output (T P V D, S for no unit). */
-    if (!(via = find(e->name, "ip", e->precision)) || run(via, other) != 0) { return 0;
-}
+    if (call(via, in, other) != 0) {
+        return 0;
+    }
     t = next();
-    if ((int)strlen(t) != e->n_out) { return 0;
+    if (!strcmp(t, "R")) {
+        return fabs(out[0] * other[0] - 1.0) <= tol;
+    }
+    return output_ok(via, other, t, tol);
 }
+
+/* U: dims has one letter for each output (T P V D, S for no unit). */
+static int check_units(const Entry *e, const double *out, double tol)
+{
+    double other[8] = {0};
+    const Entry *via = find(e->name, "ip", e->precision);
+    const char *t;
+    int k;
+    if (!via || run(via, other) != 0) {
+        return 0;
+    }
+    t = next();
+    if ((int)strlen(t) != e->n_out) {
+        return 0;
+    }
     for (k = 0; k < e->n_out; k++) {
         double c = si_to_ip(t[k], out[k]);
         double d = fabs(c - other[k]);
-        double err = t[k] == 'T' ? d * 5.0 / 9.0 : c != 0.0 ? d / fabs(c) : d;
-        if (!(err <= tol)) { return 0;
-}
+        double err = c != 0.0 ? d / fabs(c) : d;
+        if (t[k] == 'T') {
+            err = d * 5.0 / 9.0;
+        }
+        if (!(err <= tol)) {
+            return 0;
+        }
     }
     return 1;
+}
+
+static int check(char kind, const Entry *e)
+{
+    double out[8] = {0};
+    int32_t code = run(e, out);
+    double tol;
+    int n;
+    if (kind == 'E') {
+        return code == (int32_t)number(0);
+    }
+    tol = number(0);
+    if (code != 0) {
+        return 0;
+    }
+    if (kind == 'V') {
+        for (n = integer(next()); n > 0; n--) {
+            if (!output_ok(e, out, next(), tol)) {
+                return 0;
+            }
+        }
+        return 1;
+    }
+    if (kind == 'I') {
+        return check_inverse(e, out, tol);
+    }
+    return check_units(e, out, tol);
 }
 
 int main(int argc, char **argv)
@@ -177,7 +218,8 @@ int main(int argc, char **argv)
 }
         id = next(), name = next(), unit = next(), prec = next();
         bad = 0;
-        if (!(e = find(name, unit, prec))) {
+        e = find(name, unit, prec);
+        if (!e) {
             printf("FAIL %s: no function %s %s %s in replay_table.h\n", id, name, unit, prec);
             status = 1;
         } else if (strlen(kind) == 1 && strchr("VEIU", kind[0]) && check(kind[0], e) && !bad &&
