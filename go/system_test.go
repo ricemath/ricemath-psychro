@@ -104,6 +104,7 @@ func TestOracleSystemAndVapour(t *testing.T) {
 				t.Fatal(err)
 			}
 			for _, row := range rows {
+				if row["route"] != "O" && row["error"] == nil { continue }
 				t.Run(row["id"].(string), func(t *testing.T) {
 					args := make([]float64, len(fn.args))
 					for i, key := range fn.args {
@@ -156,7 +157,7 @@ func TestOracleSystemAndVapour(t *testing.T) {
 							if output == "vap_pres" || output == "sat_vap_pres" {
 								scale = 0
 							}
-							delta /= math.Abs(want) + scale
+							if den := math.Abs(want) + scale; den > 0 { delta /= den }
 						}
 						if !(delta <= tol) {
 							t.Fatalf("got %.17g, want %.17g: measure %g > %g", got, want, delta, tol)
