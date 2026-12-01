@@ -1,0 +1,85 @@
+# WebAssembly module and JavaScript module
+
+The WebAssembly module is a thin layer over the core crate. It has no formula of its own, and it is not published.
+
+## Status
+
+| Part | Content | Status |
+|---|---|---|
+| 1 | `wasm/js/psychro.js` with `.d.ts` | done |
+| 2 | gate step: smoke test and types check under Node | planned |
+| 3 | fixture replay with the bits of the native build | planned |
+| 4 | document, Node example, README | planned |
+
+## Module ABI
+
+The module exports a plain C ABI. It imports nothing. Variant `0` is SI and variant `1` is IP. Pointer results are byte offsets into the exported linear memory `memory`. A length export is the matching byte length. The input buffer holds 8 values and the output buffer holds 8 values.
+
+| Name | Arguments | Result |
+|---|---|---|
+| `psy_function_count` | | `u32` |
+| `psy_function_name` | `i: u32` | `u32` |
+| `psy_function_name_len` | `i: u32` | `u32` |
+| `psy_input_count` | `i: u32` | `u32` |
+| `psy_input_name` | `i: u32`, `k: u32` | `u32` |
+| `psy_input_name_len` | `i: u32`, `k: u32` | `u32` |
+| `psy_output_count` | `i: u32` | `u32` |
+| `psy_output_name` | `i: u32`, `k: u32` | `u32` |
+| `psy_output_name_len` | `i: u32`, `k: u32` | `u32` |
+| `psy_has_variant` | `i: u32`, `variant: u32` | `u32` |
+| `psy_args_ptr` | | `u32` |
+| `psy_out_ptr` | | `u32` |
+| `psy_call` | `i: u32`, `variant: u32` | `i32` |
+| `psy_error_kind` | | `u32` |
+| `psy_error_kind_len` | | `u32` |
+| `psy_error_input` | | `u32` |
+| `psy_error_input_len` | | `u32` |
+| `psy_args_ptr_f32` | | `u32` |
+| `psy_out_ptr_f32` | | `u32` |
+| `psy_call_f32` | `i: u32`, `variant: u32` | `i32` |
+| `<name>_f32` | `variant: u32` | `i32` |
+
+There is one `<name>_f32` export for each of the 45 function names, in the index order of `wasm/src/table.rs`. Each one calls `psy_call_f32` with that index.
+
+| Code | Kind |
+|---|---|
+| 0 | success |
+| 1 | `out_of_range` |
+| 2 | `inconsistent_inputs` |
+| 3 | `no_convergence` |
+| 4 | `non_finite` |
+| 100 | `unknown_function` |
+| 101 | `unknown_variant` |
+
+`psy_call` and `psy_call_f32` return these codes. Codes 1 to 4 leave the kind and the input name in `psy_error_kind` and `psy_error_input`. Codes 100 and 101 do not.
+
+## JavaScript module
+
+`wasm/js/psychro.js` is an ES module. It exports `CODE`, `PsychroError`, and `load`. `CODE` is the frozen map of the codes above. `load(source)` takes an `ArrayBuffer`, a typed array, or a `WebAssembly.Module`, instantiates it with the import object `{}`, and returns a frozen object:
+
+| Member | Role |
+|---|---|
+| `exports` | `instance.exports` |
+| `names` | frozen array of the 45 names, in index order |
+| `functions` | frozen object of name to frozen `{ index, name, inputs, outputs, variants }` |
+| `has(name, variant)` | whether that function lists the variant |
+| `call(name, variant, inputs)` | f64 call through `psy_call` |
+| `call32(name, variant, inputs)` | f32 call through the named `<name>_f32` export |
+
+`variants` holds `"si"`, `"ip"`, or both. `call` and `call32` take `variant` `"si"` (0) or `"ip"` (1) and an `inputs` object keyed by input name. They write the inputs in `functions[name].inputs` order. `call32` writes a `Float32Array`, so each input is rounded the way `Math.fround` rounds. On code 0 they return a frozen object of output name to number. On any other code they throw `PsychroError`. They throw `TypeError`, and call no export, when the name is unknown, the variant text is not `"si"` or `"ip"`, an input is missing, an input name is not one of that function, or a value is not a number.
+
+`PsychroError` has `name` `"PsychroError"`, `code`, `kind`, `input`, `fn`, and `variant`. For codes 1 to 4, `kind` and `input` are the module text. For code 100, `kind` is `unknown_function` and `input` is `""`. For code 101, `kind` is `unknown_variant` and `input` is `""`. The message is `` `${fn} (${variant}): ${kind}` ``, plus `` ` on input ${input}` `` when `input` is not empty.
+
+```js
+import { load } from "./psychro.js";
+import { readFileSync } from "node:fs";
+
+const psychro = await load(readFileSync("ricemath_psychro_wasm.wasm"));
+const air = psychro.call("calc_from_rel_hum", "si", {
+  t_dry_bulb: 25,
+  rel_hum: 0.5,
+  pressure: 101325,
+});
+```
+
+The `.wasm` file is not in this folder: the caller gives its bytes to `load`. The package `@ricemath/psychro` is private. The calculator pages keep the classic script `tools/docsgen/assets/psychro.js`, so that they work from a local folder.
