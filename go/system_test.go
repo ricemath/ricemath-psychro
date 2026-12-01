@@ -17,7 +17,7 @@ func assertSystemError(t *testing.T, err error, kind *Error, input string) {
 	}
 }
 
-func TestBisectErrorsStepsAndOverflowFallback(t *testing.T) {
+func TestBisectErrorsStepsOverflowAndExamples(t *testing.T) {
 	_, err := bisect(0, 100, 3, "x", func(x float64) (bool, error) { return x >= 10, nil })
 	assertSystemError(t, err, ErrNoConvergence, "x")
 	want := &Error{Kind: OutOfRange, Input: "x"}
@@ -34,9 +34,6 @@ func TestBisectErrorsStepsAndOverflowFallback(t *testing.T) {
 			t.Fatalf("step %g: root = %g, error = %v", tc.step, root, err)
 		}
 	}
-}
-
-func TestExampleDewPointAndErrors(t *testing.T) {
 	dew, err := SI.TDewPointFromRelHum(25, 0.5)
 	if err != nil || math.Abs(dew-13.86) >= 0.01 {
 		t.Fatalf("dew = %g, error = %v", dew, err)
@@ -44,9 +41,11 @@ func TestExampleDewPointAndErrors(t *testing.T) {
 	_, err = SI.TDewPointFromRelHum(25, 1.5)
 	assertSystemError(t, err, ErrOutOfRange, "rel_hum")
 	_, err = SI.VapPresFromRelHum(20, 1.5)
-	if err.Error() != "input `rel_hum` is out of range" {
+	if err.Error() != "input `rel_hum` is out of range" || floorHumRatio(0) != minHumRatio {
 		t.Fatal(err)
 	}
+	_, err = nameInput(0, checkPressure(0), "pressure", "rel_hum")
+	assertSystemError(t, err, ErrOutOfRange, "rel_hum")
 	_, err = SI.SatVapPres(math.NaN())
 	assertSystemError(t, err, ErrNonFinite, "t_dry_bulb")
 	_, err = IP.TDewPointFromRelHum(77, 1.5)
