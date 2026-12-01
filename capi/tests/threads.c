@@ -81,7 +81,7 @@ static void *worker(void *arg)
             exit(1);
         }
     }
-    return NULL;
+    return arg;
 }
 
 int main(void)
@@ -104,12 +104,12 @@ int main(void)
         if (pthread_create(&threads[t], NULL, worker, &ids[t]) != 0) {
             return 2;
         }
-}
+    }
     for (t = 0; t < THREADS; t++) {
         if (pthread_join(threads[t], NULL) != 0) {
             return 2;
         }
-}
+    }
     printf("threads: %d threads x 3 functions x %d calls = %ld calls, all bit-equal to one thread "
            "(%ld of the %d single-thread calls succeeded)\n",
            THREADS, N, (long)THREADS * 3 * N, ok, 3 * N);
