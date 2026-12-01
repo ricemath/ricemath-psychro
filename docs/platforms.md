@@ -77,3 +77,19 @@ library (glibc, musl, the macOS system library, the Windows C runtime) does not 
 bit on every platform; also 32-bit x86 and other targets can differ in how they round. A result
 can therefore differ by a few ulp between targets. Every target must stay inside the tolerances of
 the specs.
+
+## Release CI: how to run
+
+Push a tag `v*`, or start the workflow by hand with
+`gh workflow run release-ci.yml --ref <branch>` or from the Actions page.
+`.github/workflows/release-ci.yml` runs the native tests and the C smoke test
+on macOS arm64 (`macos-latest`), Windows x64 (`windows-latest`) and Linux
+aarch64 (`ubuntu-24.04-arm`).
+
+`s390x` and `riscv64gc` run in `.github/workflows/cross.yml` with cross-rs under
+QEMU, on a major tag and on a start by hand. The gate on a tag is
+`.github/workflows/ci.yml`.
+
+Runner minutes of the macOS, Windows and arm runners count against the account in
+a private repository. The results of release-ci.yml are added to this page by hand
+after a run. This row adds no measured value.
