@@ -2,12 +2,12 @@
 
 Psychrometric functions (properties of moist air) in Rust: saturation vapour pressure,
 dew point, wet bulb, humidity ratio, enthalpy, volume, standard atmosphere, and the conversions
-between them, in SI and IP units. 45 functions, portable math through `libm`, no unsafe code. A Python package
-(`ricemath-thermo`) on the same core is in the `python/` folder of the repository.
+between them, in SI and IP units. 45 functions, portable math through `libm`, no unsafe code. The Python package
+(`ricemath-thermo`) is in the repository ricemath-thermo-python.
 
 ## Status: release candidate 0.1.0, not published
 
-Nothing is on crates.io or PyPI yet. The owner does the first publish of each name; the steps
+Nothing is on crates.io yet. The owner does the first publish of each name; the steps
 are in `docs/release-checklist-0.1.md` (repository only). This is an alpha release.
 
 What the repository measures (the gate, `tools/gate.sh`, and `validation-report.json`):
