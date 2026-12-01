@@ -4,7 +4,7 @@ use crate::batch::kernel;
 use crate::system::{MIN_HUM_RATIO, MOLAR_MASS_RATIO, VOLUME_FACTOR};
 use core::arch::x86_64::{
     __m256d, _mm256_add_pd as add, _mm256_div_pd as div, _mm256_loadu_pd, _mm256_max_pd as max,
-    _mm256_mul_pd as mul, _mm256_set1_pd as splat, _mm256_setzero_pd, _mm256_storeu_pd,
+    _mm256_mul_pd as mul, _mm256_set1_pd as splat, _mm256_storeu_pd,
     _mm256_sub_pd as sub,
 };
 
@@ -23,7 +23,8 @@ unsafe fn vectors<const N: usize>(
     let mut chunks = inputs.map(|x| x.chunks_exact(WIDTH));
     let mut done = 0;
     for out in out.chunks_exact_mut(WIDTH) {
-        let mut v = [_mm256_setzero_pd(); N];
+        // SAFETY: the temporary contains exactly WIDTH values; AVX2 is guaranteed by the caller.
+        let mut v = [unsafe { _mm256_loadu_pd([0.0; WIDTH].as_ptr()) }; N];
         for (v, chunks) in v.iter_mut().zip(&mut chunks) {
             let Some(chunk) = chunks.next() else {
                 return done;
@@ -47,7 +48,8 @@ macro_rules! kernel {
         /// The CPU must support AVX2.
         #[target_feature(enable = "avx2")]
         pub(super) unsafe fn $name($($x: &[f64],)+ $($arg: f64,)* out: &mut [f64]) {
-            $(let $arg = (splat($arg), $arg);)*
+            $(// SAFETY: the temporary contains WIDTH copies; the caller guarantees AVX2.
+              let $arg = (unsafe { _mm256_loadu_pd([$arg; WIDTH].as_ptr()) }, $arg);)*
             // SAFETY: the caller guarantees AVX2.
             let done = unsafe {
                 vectors([$($x),+], out, |[$($x),+]| {
