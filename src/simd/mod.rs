@@ -32,41 +32,24 @@ pub(crate) fn kernel_name() -> &'static str {
     "scalar"
 }
 
+/// One function per kernel: slice arguments in `[]`, scalar arguments after them.
 macro_rules! dispatch {
-    ($name:ident($($arg:ident: $ty:ty),+ $(,)?)) => {
-        pub(crate) fn $name($($arg: $ty,)+ out: &mut [f64]) {
+    ($name:ident[$($x:ident),+] $($k:ident)*) => {
+        pub(crate) fn $name($($x: &[f64],)+ $($k: f64,)* out: &mut [f64]) {
             #[cfg(target_arch = "x86_64")]
             if use_avx2() {
                 // SAFETY: `use_avx2` is true only when the CPU (or the build target) has AVX2.
-                return unsafe { x86_64::$name($($arg,)+ out) };
+                return unsafe { x86_64::$name($($x,)+ $($k,)* out) };
             }
-            kernel::$name($($arg,)+ out);
+            kernel::$name($($x,)+ $($k,)* out);
         }
     };
 }
-dispatch!(floor_hum_ratio(w: &[f64]));
-dispatch!(absolute(t: &[f64], zero_offset: f64));
-dispatch!(
-    enthalpy(
-        t: &[f64],
-        w: &[f64],
-        cp_air: f64,
-        latent_heat: f64,
-        cp_vapour: f64,
-        enthalpy_scale: f64,
-    )
-);
-dispatch!(
-    t_from_enthalpy(
-        h: &[f64],
-        w: &[f64],
-        cp_air: f64,
-        latent_heat: f64,
-        cp_vapour: f64,
-        enthalpy_scale: f64,
-    )
-);
-dispatch!(volume(t_abs: &[f64], w: &[f64], p: &[f64], r_da: f64, pressure_factor: f64));
-dispatch!(density_from_volume(w: &[f64], v: &[f64]));
-dispatch!(dry_density(t_abs: &[f64], p: &[f64], r_da: f64, pressure_factor: f64));
-dispatch!(hum_ratio_from_pw(pw: &[f64], p: &[f64]));
+dispatch!(floor_hum_ratio[w]);
+dispatch!(absolute[t] zero_offset);
+dispatch!(enthalpy[t, w] cp_air latent_heat cp_vapour enthalpy_scale);
+dispatch!(t_from_enthalpy[h, w] cp_air latent_heat cp_vapour enthalpy_scale);
+dispatch!(volume[t_abs, w, p] r_da pressure_factor);
+dispatch!(density_from_volume[w, v]);
+dispatch!(dry_density[t_abs, p] r_da pressure_factor);
+dispatch!(hum_ratio_from_pw[pw, p]);

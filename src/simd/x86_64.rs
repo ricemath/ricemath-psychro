@@ -3,8 +3,9 @@
 use crate::batch::kernel;
 use crate::system::{MIN_HUM_RATIO, MOLAR_MASS_RATIO, VOLUME_FACTOR};
 use core::arch::x86_64::{
-    __m256d, _mm256_add_pd, _mm256_div_pd, _mm256_loadu_pd, _mm256_max_pd, _mm256_mul_pd,
-    _mm256_set1_pd, _mm256_setzero_pd, _mm256_storeu_pd, _mm256_sub_pd,
+    __m256d, _mm256_add_pd as add, _mm256_div_pd as div, _mm256_loadu_pd, _mm256_max_pd as max,
+    _mm256_mul_pd as mul, _mm256_set1_pd as splat, _mm256_setzero_pd, _mm256_storeu_pd,
+    _mm256_sub_pd as sub,
 };
 
 const WIDTH: usize = 4;
@@ -51,7 +52,7 @@ macro_rules! kernel {
         /// The CPU must support AVX2.
         #[target_feature(enable = "avx2")]
         pub(super) unsafe fn $name($($x: &[f64],)+ $($arg: f64,)* out: &mut [f64]) {
-            $(let $arg = (_mm256_set1_pd($arg), $arg);)*
+            $(let $arg = (splat($arg), $arg);)*
             // SAFETY: the caller guarantees AVX2.
             let done = unsafe {
                 vectors([$($x),+], out, |[$($x),+]| {
@@ -65,63 +66,42 @@ macro_rules! kernel {
     };
 }
 
-// `max_pd` gives the second operand for a NaN lane, as `f64::max` does; the minimum is not zero,
+// `max` gives the second operand for a NaN lane, as `f64::max` does; the minimum is not zero,
 // so the sign of a zero lane cannot matter.
-kernel!(
-    floor_hum_ratio([w]),
-    _mm256_max_pd(w, _mm256_set1_pd(MIN_HUM_RATIO))
-);
-kernel!(absolute([t], zero_offset), _mm256_add_pd(t, zero_offset));
+kernel!(floor_hum_ratio([w]), max(w, splat(MIN_HUM_RATIO)));
+kernel!(absolute([t], zero_offset), add(t, zero_offset));
 kernel!(
     enthalpy([t, w], cp_air, latent_heat, cp_vapour, enthalpy_scale),
-    _mm256_mul_pd(
+    mul(
         enthalpy_scale,
-        _mm256_add_pd(
-            _mm256_mul_pd(cp_air, t),
-            _mm256_mul_pd(w, _mm256_add_pd(latent_heat, _mm256_mul_pd(cp_vapour, t))),
-        ),
+        add(mul(cp_air, t), mul(w, add(latent_heat, mul(cp_vapour, t))))
     )
 );
 kernel!(
     t_from_enthalpy([h, w], cp_air, latent_heat, cp_vapour, enthalpy_scale),
-    _mm256_div_pd(
-        _mm256_sub_pd(
-            _mm256_div_pd(h, enthalpy_scale),
-            _mm256_mul_pd(latent_heat, w),
-        ),
-        _mm256_add_pd(cp_air, _mm256_mul_pd(cp_vapour, w)),
+    div(
+        sub(div(h, enthalpy_scale), mul(latent_heat, w)),
+        add(cp_air, mul(cp_vapour, w))
     )
 );
 kernel!(
     volume([t_abs, w, p], r_da, pressure_factor),
-    _mm256_div_pd(
-        _mm256_mul_pd(
-            _mm256_mul_pd(r_da, t_abs),
-            _mm256_add_pd(
-                _mm256_set1_pd(1.0),
-                _mm256_mul_pd(_mm256_set1_pd(VOLUME_FACTOR), w),
-            ),
+    div(
+        mul(
+            mul(r_da, t_abs),
+            add(splat(1.0), mul(splat(VOLUME_FACTOR), w))
         ),
-        _mm256_mul_pd(pressure_factor, p),
+        mul(pressure_factor, p)
     )
 );
-kernel!(
-    density_from_volume([w, v]),
-    _mm256_div_pd(_mm256_add_pd(_mm256_set1_pd(1.0), w), v)
-);
+kernel!(density_from_volume([w, v]), div(add(splat(1.0), w), v));
 kernel!(
     dry_density([t_abs, p], r_da, pressure_factor),
-    _mm256_div_pd(
-        _mm256_mul_pd(pressure_factor, p),
-        _mm256_mul_pd(r_da, t_abs),
-    )
+    div(mul(pressure_factor, p), mul(r_da, t_abs))
 );
 kernel!(
     hum_ratio_from_pw([pw, p]),
-    _mm256_div_pd(
-        _mm256_mul_pd(_mm256_set1_pd(MOLAR_MASS_RATIO), pw),
-        _mm256_sub_pd(p, pw),
-    )
+    div(mul(splat(MOLAR_MASS_RATIO), pw), sub(p, pw))
 );
 
 #[cfg(all(test, feature = "std"))]
@@ -150,28 +130,20 @@ mod tests {
 
     /// Three columns: every triple of special values, then pseudo-random lanes (xorshift).
     fn columns() -> [Vec<f64>; 3] {
-        let mut cols = [Vec::new(), Vec::new(), Vec::new()];
-        for a in SPECIAL {
-            for b in SPECIAL {
-                for c in SPECIAL {
-                    for (col, v) in cols.iter_mut().zip([a, b, c]) {
-                        col.push(v);
-                    }
-                }
-            }
-        }
+        let n = SPECIAL.len();
         let mut state = 0x9E37_79B9_7F4A_7C15_u64;
-        for _ in 0..RANDOM {
-            for (col, scale) in cols.iter_mut().zip([200.0, 2.0, 200_000.0]) {
+        [(1, 200.0), (n, 2.0), (n * n, 200_000.0)].map(|(stride, scale)| {
+            let special = (0..n * n * n).filter_map(|i| SPECIAL.get(i / stride % n).copied());
+            let random = (0..RANDOM).map(|_| {
                 state ^= state << 13;
                 state ^= state >> 7;
                 state ^= state << 17;
                 let [.., a, b, c, d] = state.to_le_bytes();
                 let unit = f64::from(u32::from_le_bytes([a, b, c, d])) / f64::from(u32::MAX);
-                col.push((unit - 0.25) * scale);
-            }
-        }
-        cols
+                (unit - 0.25) * scale
+            });
+            special.chain(random).collect()
+        })
     }
 
     type Kernel<'a> = &'a dyn Fn([&[f64]; 3], &mut [f64]);
@@ -202,45 +174,33 @@ mod tests {
         found
     }
 
-    macro_rules! check_system {
-        ($name:ident, |$c:ident, $s:ident| ($($arg:expr),+)) => {
-            #[test]
-            fn $name() {
-                if !detected() {
-                    return;
-                }
-                for $s in [&system::SI, &system::IP] {
-                    compare(
-                        // SAFETY: AVX2 was detected above.
-                        &|$c, out| unsafe { super::$name($($arg,)+ out) },
-                        &|$c, out| kernel::$name($($arg,)+ out),
-                    );
-                }
-            }
-        };
+    #[test]
+    fn avx2_kernels_equal_scalar_kernels() {
+        if !detected() {
+            return;
+        }
+        macro_rules! check {
+            ($name:ident[$($col:literal),+] $($k:expr),*) => {
+                compare(
+                    // SAFETY: AVX2 was detected above.
+                    &|c, out| unsafe { super::$name($(c[$col],)+ $($k,)* out) },
+                    &|c, out| kernel::$name($(c[$col],)+ $($k,)* out),
+                )
+            };
+        }
+        check!(floor_hum_ratio[0]);
+        check!(density_from_volume[0, 1]);
+        check!(hum_ratio_from_pw[0, 2]);
+        for s in [&system::SI, &system::IP] {
+            let (air, heat) = (s.cp_air, s.latent_heat);
+            let (vapour, scale) = (s.cp_vapour, s.enthalpy_scale);
+            check!(absolute[0] s.zero_offset);
+            check!(enthalpy[0, 1] air, heat, vapour, scale);
+            check!(t_from_enthalpy[0, 1] air, heat, vapour, scale);
+            check!(volume[0, 1, 2] s.r_da, s.pressure_factor);
+            check!(dry_density[0, 2] s.r_da, s.pressure_factor);
+        }
     }
-    check_system!(enthalpy, |c, s| (
-        c[0],
-        c[1],
-        s.cp_air,
-        s.latent_heat,
-        s.cp_vapour,
-        s.enthalpy_scale
-    ));
-    check_system!(t_from_enthalpy, |c, s| (
-        c[0],
-        c[1],
-        s.cp_air,
-        s.latent_heat,
-        s.cp_vapour,
-        s.enthalpy_scale
-    ));
-    check_system!(volume, |c, s| (c[0], c[1], c[2], s.r_da, s.pressure_factor));
-    check_system!(dry_density, |c, s| (c[0], c[2], s.r_da, s.pressure_factor));
-    check_system!(floor_hum_ratio, |c, _s| (c[0]));
-    check_system!(absolute, |c, s| (c[0], s.zero_offset));
-    check_system!(density_from_volume, |c, _s| (c[0], c[1]));
-    check_system!(hum_ratio_from_pw, |c, _s| (c[0], c[2]));
 
     #[test]
     fn max_pd_equals_f64_max_for_the_floor() {
