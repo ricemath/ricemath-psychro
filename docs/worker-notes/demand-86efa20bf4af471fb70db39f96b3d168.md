@@ -14,3 +14,4 @@ Second full gate uses a writable local Go cache; resolved source remains unchang
 Second gate passed all Rust/wasm/C checks again and reached Go with its writable cache. No source or generated-status changes since focused verification.
 Go build and vet passed; staticcheck found another read-only default cache. Rerunning the gate with XDG_CACHE_HOME, STATICCHECK_CACHE, and GOLANGCI_LINT_CACHE directed under target/gate as well.
 Gate rerun now uses local caches for Go and its linters; waiting for final completion. Merge resolution is finished and all focused C checks remain green.
+All Rust, documentation, wasm, and native C checks passed on the final rerun. Go lint/tests are the only remaining gate stages; cache permission problems have been addressed without repository configuration changes.
