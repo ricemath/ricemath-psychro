@@ -150,10 +150,10 @@ def check_r3_r4(root: Path) -> tuple[list[str], int]:
     for line in norm(read(root / "tools/lint/baseline.txt")):
         path, _, c = line.rpartition(" ")
         base[path] = int(c) if c.isdigit() else -1
-    for path in sorted(set(base) | set(counts)):
-        if base.get(path, 0) != counts.get(path, 0):
-            faults.append(
-                f"{path}: {counts.get(path, 0)} exceptions, baseline {base.get(path, 0)}")
+    faults.extend(
+        f"{path}: {counts.get(path, 0)} exceptions, baseline {base.get(path, 0)}"
+        for path in sorted(set(base) | set(counts))
+        if base.get(path, 0) != counts.get(path, 0))
     return faults, sum(counts.values())
 
 
