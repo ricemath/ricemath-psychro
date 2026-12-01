@@ -11,4 +11,5 @@ Removed the callback exception by using the mutable pointer type supplied by pth
 All workspace tests and 96 doctests passed. Final thread code also passed clang-tidy and cppcheck; waiting for no_std and cross-language gate checks.
 Rust, no_std, wasm, C fixture replay (10404 f64 and 86 f32 rows), C threads (1200000 calls), and C examples passed. Go stopped on its read-only default cache; rerunning with a writable /tmp cache.
 Go build and vet passed with the writable build cache; staticcheck also needs a writable cache. Redirecting XDG and golangci-lint caches to /tmp for the final gate run.
+The final run passed C lint without new exceptions, all Rust and wasm checks, Go staticcheck/golangci-lint, race tests, and benchmarks; waiting for Go cross builds.
 - 2026-12-01T17:58:40Z launcher: no commit for 60 s; 360 s elapsed. Files changed so far: capi/examples/example.c, capi/tests/replay.c, capi/tests/smoke.c, capi/tests/threads.c, docs/worker-notes/demand-dc0fe0bd60e0409597fd7c92c6ec8aa7.md.
