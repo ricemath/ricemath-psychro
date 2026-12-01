@@ -29,5 +29,6 @@ tools/speccheck/src/main.rs 2
 tools/speccheck/tests/sources.rs 2
 wasm/build.rs 2
 wasm/examples/f32_contract.rs 5
+wasm/examples/fixture_bits.rs 2
 wasm/src/lib.rs 2
 wasm/src/table.rs 1
