@@ -626,6 +626,7 @@ pub fn t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy: f32, hum_ratio: f32) -> 
 /// Volume has no stated range; the spec tests 0.5..=1.5 m3/kg.
 /// Use [`moist_air_volume`] for the forward calculation. Volume is per mass of dry
 /// air, not moist air; humidity ratios below 1e-7 are raised to 1e-7.
+/// A finite f64 result can round to f32 infinity without an error.
 /// Use [`si::t_dry_bulb_from_moist_air_volume_and_hum_ratio`] to retain f64 precision; f32 results round once.
 ///
 /// # Errors
@@ -958,10 +959,10 @@ pub fn vap_pres_from_t_dew_point(t_dew_point: f32) -> Result<f32, Error> {
 /// # Usage
 ///
 /// Find saturation pressure minus actual vapour pressure in Pa from `t_dry_bulb`
-/// in -100..=200 degC, `hum_ratio` >= 0 in kg water/kg dry air and total `pressure`
-/// > 0 Pa. Use [`vap_pres_from_hum_ratio`] for actual vapour pressure instead.
+/// in -100..=200 degC, `hum_ratio` >= 0 in kg water/kg dry air and total
+/// `pressure` > 0 Pa. Use [`vap_pres_from_hum_ratio`] for actual vapour pressure instead.
 /// Humidity ratios below 1e-7 are raised to 1e-7. Supersaturation gives a negative
-/// deficit; it is not rejected or clamped to zero.
+/// deficit; it is not rejected or clamped to zero. Use f64 for small deficits near saturation.
 /// Use [`si::vapor_pressure_deficit`] to retain f64 precision; f32 results round once.
 ///
 /// # Errors
@@ -973,12 +974,13 @@ pub fn vap_pres_from_t_dew_point(t_dew_point: f32) -> Result<f32, Error> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_psychro::si32::vapor_pressure_deficit;
+/// use ricemath_psychro::{si, si32::vapor_pressure_deficit};
 ///
-/// let vapor_pressure_deficit = vapor_pressure_deficit(-60.0, 1e-05, 60000.0)?;
-/// let expected = 0.116973147_f32;
-/// // The specification allows two units in the last place for f32.
-/// assert!(vapor_pressure_deficit.to_bits().abs_diff(expected.to_bits()) <= 2);
+/// let hum_ratio = 1e-05_f32;
+/// let deficit = vapor_pressure_deficit(-60.0, hum_ratio, 60000.0)?;
+/// // Compare the same inputs: rounding humidity can affect a small deficit.
+/// let expected = si::vapor_pressure_deficit(-60.0, f64::from(hum_ratio), 60000.0)?;
+/// assert_eq!(deficit, expected as f32);
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
