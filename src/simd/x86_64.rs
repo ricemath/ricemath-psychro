@@ -161,17 +161,10 @@ mod tests {
         }
     }
 
-    fn detected() -> bool {
-        let found = std::is_x86_feature_detected!("avx2");
-        if !found {
-            std::io::stdout().write_all(b"SKIPPED: no avx2\n").ok();
-        }
-        found
-    }
-
     #[test]
     fn avx2_kernels_equal_scalar_kernels() {
-        if !detected() {
+        if !std::is_x86_feature_detected!("avx2") {
+            std::io::stdout().write_all(b"SKIPPED: no avx2\n").ok();
             return;
         }
         macro_rules! check {
