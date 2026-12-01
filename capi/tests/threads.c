@@ -74,21 +74,24 @@ int main(void)
     long ok = 0;
     size_t t;
     expected = calloc(N, sizeof *expected);
-    if (!expected) { return 2;
-}
+    if (!expected) {
+        return 2;
+    }
     for (i = 0; i < N; i++) {
         compute(i, &expected[i]);
         ok += !expected[i].code[0] + !expected[i].code[1] + !expected[i].code[2];
     }
     for (t = 0; t < THREADS; t++) {
         thread_ids[t] = t;
-        if (pthread_create(&threads[t], NULL, worker, &thread_ids[t]) != 0) { return 2;
-}
-}
+        if (pthread_create(&threads[t], NULL, worker, &thread_ids[t]) != 0) {
+            return 2;
+        }
+    }
     for (t = 0; t < THREADS; t++) {
-        if (pthread_join(threads[t], NULL) != 0) { return 2;
-}
-}
+        if (pthread_join(threads[t], NULL) != 0) {
+            return 2;
+        }
+    }
     printf("threads: %d threads x 3 functions x %d calls = %ld calls, all bit-equal to one thread "
            "(%ld of the %d single-thread calls succeeded)\n",
            THREADS, N, (long)THREADS * 3 * N, ok, 3 * N);

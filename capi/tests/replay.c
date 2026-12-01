@@ -33,8 +33,9 @@ static double parse(const char *t, int f32)
 {
     char *end;
     double v = f32 ? (double)strtof(t, &end) : strtod(t, &end);
-    if (end == t || *end) { bad = 1;
-}
+    if (end == t || *end) {
+        bad = 1;
+    }
     return v;
 }
 
@@ -60,7 +61,7 @@ static const Entry *find(const char *name, const char *unit, const char *prec)
         const Entry *e = &rm_replay_table[i];
         if (!strcmp(e->name, name) && !strcmp(e->unit, unit) && !strcmp(e->precision, prec)) {
             return e;
-}
+        }
     }
     return NULL;
 }
@@ -71,13 +72,16 @@ static int32_t call(const Entry *e, const double *in, double *out)
     float out32[8] = {0};
     int32_t code;
     int32_t k;
-    if (!e->f32) { return e->f64(in, out);
-}
-    for (k = 0; k < e->n_in; k++) { in32[k] = (float)in[k];
-}
+    if (!e->f32) {
+        return e->f64(in, out);
+    }
+    for (k = 0; k < e->n_in; k++) {
+        in32[k] = (float)in[k];
+    }
     code = e->f32(in32, out32);
-    for (k = 0; k < e->n_out; k++) { out[k] = out32[k];
-}
+    for (k = 0; k < e->n_out; k++) {
+        out[k] = out32[k];
+    }
     return code;
 }
 
@@ -85,8 +89,9 @@ static int32_t run(const Entry *e, double *out)
 {
     double in[8];
     int k;
-    for (k = 0; k < e->n_in; k++) { in[k] = number(e->f32 != NULL);
-}
+    for (k = 0; k < e->n_in; k++) {
+        in[k] = number(e->f32 != NULL);
+    }
     return call(e, in, out);
 }
 
@@ -97,8 +102,9 @@ static int output_ok(const Entry *e, const double *out, const char *k_text, doub
     double want = number(e->f32 != NULL);
     double a = number(0);
     double s = number(0);
-    if (k < 0 || k >= e->n_out) { return 0;
-}
+    if (k < 0 || k >= e->n_out) {
+        return 0;
+    }
     double d = fabs(out[k] - want);
     double den = a * fabs(want) + s;
     return (den > 0 ? d / den : d) <= tol;
@@ -214,8 +220,9 @@ int main(int argc, char **argv)
         const char *unit;
         const char *prec;
         const Entry *e;
-        if (!kind) { continue;
-}
+        if (!kind) {
+            continue;
+        }
         id = next(), name = next(), unit = next(), prec = next();
         bad = 0;
         e = find(name, unit, prec);
@@ -236,8 +243,9 @@ int main(int argc, char **argv)
         printf("rm_psychro_%s_%s%s: %ld passed, %ld failed%s\n", e->name, e->unit,
                e->f32 ? "_f32" : "", passed[i], failed[i],
                passed[i] + failed[i] ? "" : " (FAIL: no row)");
-        if (failed[i] || passed[i] + failed[i] == 0) { status = 1;
-}
+        if (failed[i] || passed[i] + failed[i] == 0) {
+            status = 1;
+        }
         rows[e->f32 != NULL] += passed[i] + failed[i];
         fails += failed[i];
     }
