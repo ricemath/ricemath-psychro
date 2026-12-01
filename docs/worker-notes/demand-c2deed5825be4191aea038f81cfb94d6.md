@@ -34,3 +34,4 @@ fn main() {
 }
 ```
 Manifest: libm = { version = "=0.2.16", features = ["force-soft-floats"] }.
+Lint identifies expected signed-word conversions and source interval branches; added narrow documented exceptions. Go cache moved to /tmp; running the full gate next.

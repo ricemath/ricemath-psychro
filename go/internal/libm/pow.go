@@ -10,6 +10,7 @@
 
 // Ported from libm 0.2.16 src/math/pow.rs (FreeBSD e_pow.c).
 // Explicit float64 conversions prevent fused multiply-add, preserving Rust bits.
+
 package libm
 
 import "math"
@@ -37,13 +38,14 @@ func withHighWord(x float64, hi uint32) float64 {
 	return math.Float64frombits(math.Float64bits(x)&0xffffffff | uint64(hi)<<32)
 }
 
+//nolint:unparam // Preserve the source helper interface for word replacement.
 func withLowWord(x float64, lo uint32) float64 {
 	return math.Float64frombits(math.Float64bits(x)&0xffffffff00000000 | uint64(lo))
 }
 
 // Pow returns x raised to y, with libm 0.2.16 result bits.
 //
-//nolint:funlen,gocyclo // line-by-line port of a libm routine
+//nolint:funlen,gocyclo,gosec // line-by-line port of a libm routine with deliberate word reinterpretation
 func Pow(x, y float64) float64 {
 	hx, lx := int32(highWord(x)), uint32(math.Float64bits(x))
 	hy, ly := int32(highWord(y)), uint32(math.Float64bits(y))
@@ -190,6 +192,8 @@ func Pow(x, y float64) float64 {
 }
 
 // powLog computes log2(ax) as a high and low pair.
+//
+//nolint:gocritic,gosec // Preserve source interval branches and deliberate word reinterpretation.
 func powLog(ax float64, ix int32) (float64, float64) {
 	bp := [2]float64{1, 1.5}
 	dph := [2]float64{0, 5.84962487220764160156e-01}
@@ -239,6 +243,8 @@ func powLog(ax float64, ix int32) (float64, float64) {
 }
 
 // powExp computes 2**(ph+pl), scaling subnormal outputs with scalbn.
+//
+//nolint:gosec // Word casts deliberately reinterpret the binary64 exponent and sign.
 func powExp(ph, pl float64, j int32) float64 {
 	i := j & 0x7fffffff
 	k := (i >> 20) - 0x3ff
