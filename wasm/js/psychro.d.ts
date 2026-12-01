@@ -1,0 +1,91 @@
+export declare const CODE: {
+  readonly OK: 0;
+  readonly OUT_OF_RANGE: 1;
+  readonly INCONSISTENT_INPUTS: 2;
+  readonly NO_CONVERGENCE: 3;
+  readonly NON_FINITE: 4;
+  readonly UNKNOWN_FUNCTION: 100;
+  readonly UNKNOWN_VARIANT: 101;
+};
+
+export declare class PsychroError extends Error {
+  name: "PsychroError";
+  code: number;
+  kind: string;
+  input: string;
+  fn: string;
+  variant: string;
+  constructor(code: number, kind: string, input: string, fn: string, variant: string);
+}
+
+export declare function load(source: BufferSource | WebAssembly.Module): Promise<Psychro>;
+
+export type Variant = "si" | "ip";
+
+export type FunctionName =
+  | "calc_from_rel_hum"
+  | "calc_from_t_dew_point"
+  | "calc_from_t_wet_bulb"
+  | "degree_of_saturation"
+  | "dry_air_density"
+  | "dry_air_enthalpy"
+  | "dry_air_volume"
+  | "hum_ratio_from_enthalpy_and_t_dry_bulb"
+  | "hum_ratio_from_rel_hum"
+  | "hum_ratio_from_specific_hum"
+  | "hum_ratio_from_t_dew_point"
+  | "hum_ratio_from_t_wet_bulb"
+  | "hum_ratio_from_vap_pres"
+  | "moist_air_density"
+  | "moist_air_enthalpy"
+  | "moist_air_volume"
+  | "rel_hum_from_hum_ratio"
+  | "rel_hum_from_t_dew_point"
+  | "rel_hum_from_t_wet_bulb"
+  | "rel_hum_from_vap_pres"
+  | "sat_air_enthalpy"
+  | "sat_hum_ratio"
+  | "sat_vap_pres"
+  | "sea_level_pressure"
+  | "specific_hum_from_hum_ratio"
+  | "standard_atm_pressure"
+  | "standard_atm_temperature"
+  | "station_pressure"
+  | "t_celsius_from_t_kelvin"
+  | "t_dew_point_from_hum_ratio"
+  | "t_dew_point_from_rel_hum"
+  | "t_dew_point_from_t_wet_bulb"
+  | "t_dew_point_from_vap_pres"
+  | "t_dry_bulb_from_enthalpy_and_hum_ratio"
+  | "t_dry_bulb_from_moist_air_volume_and_hum_ratio"
+  | "t_fahrenheit_from_t_rankine"
+  | "t_kelvin_from_t_celsius"
+  | "t_rankine_from_t_fahrenheit"
+  | "t_wet_bulb_from_hum_ratio"
+  | "t_wet_bulb_from_rel_hum"
+  | "t_wet_bulb_from_t_dew_point"
+  | "vap_pres_from_hum_ratio"
+  | "vap_pres_from_rel_hum"
+  | "vap_pres_from_t_dew_point"
+  | "vapor_pressure_deficit";
+
+export interface FunctionInfo {
+  readonly index: number;
+  readonly name: FunctionName;
+  readonly inputs: readonly string[];
+  readonly outputs: readonly string[];
+  readonly variants: readonly Variant[];
+}
+
+export type Inputs = Readonly<Record<string, number>>;
+
+export type Outputs = Readonly<Record<string, number>>;
+
+export interface Psychro {
+  readonly exports: WebAssembly.Exports;
+  readonly names: readonly FunctionName[];
+  readonly functions: Readonly<Record<FunctionName, FunctionInfo>>;
+  has(name: string, variant: string): boolean;
+  call(name: FunctionName, variant: Variant, inputs: Inputs): Outputs;
+  call32(name: FunctionName, variant: Variant, inputs: Inputs): Outputs;
+}
