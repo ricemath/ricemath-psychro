@@ -161,25 +161,10 @@ fn compute(op: Op, s: &System, a: &[f64], b: &[f64], p: &[f64], out: &mut [Value
     let (mut w, mut t, mut result) = ([1.0; BATCH_CHUNK], [1.0; BATCH_CHUNK], [1.0; BATCH_CHUNK]);
     kernel::floor_hum_ratio(b, &mut w);
     kernel::absolute(a, s.zero_offset, &mut t);
+    let (ca, lh, cv, es) = (s.cp_air, s.latent_heat, s.cp_vapour, s.enthalpy_scale);
     match op {
-        Op::Enthalpy => kernel::enthalpy(
-            a,
-            &w,
-            s.cp_air,
-            s.latent_heat,
-            s.cp_vapour,
-            s.enthalpy_scale,
-            &mut result,
-        ),
-        Op::Temperature => kernel::t_from_enthalpy(
-            a,
-            &w,
-            s.cp_air,
-            s.latent_heat,
-            s.cp_vapour,
-            s.enthalpy_scale,
-            &mut result,
-        ),
+        Op::Enthalpy => kernel::enthalpy(a, &w, ca, lh, cv, es, &mut result),
+        Op::Temperature => kernel::t_from_enthalpy(a, &w, ca, lh, cv, es, &mut result),
         Op::Volume | Op::Density => {
             kernel::volume(&t, &w, p, s.r_da, s.pressure_factor, &mut result)
         }
@@ -203,151 +188,39 @@ fn compute(op: Op, s: &System, a: &[f64], b: &[f64], p: &[f64], out: &mut [Value
         }
     }
 }
-/// Batch version of [`crate::si::moist_air_enthalpy`] or [`crate::ip::moist_air_enthalpy`].
-///
-/// # Errors
-/// Returns [`BatchError`] for unequal lengths, checked in signature order before writing.
-/// Each output lane otherwise holds the scalar result, including its input error.
-///
-/// # Examples
-/// ```
-/// use ricemath_psychro::batch::{self, Units};
-/// let mut out = [Ok(0.0)];
-/// batch::moist_air_enthalpy(Units::Si, &[20.0], &[0.01], &mut out)?;
-/// assert!(out[0].is_ok());
-/// # Ok::<(), batch::BatchError>(())
-/// ```
-pub fn moist_air_enthalpy(
-    units: Units,
-    t_dry_bulb: &[f64],
-    hum_ratio: &[f64],
-    out: &mut [Result<f64, Error>],
-) -> Result<(), BatchError> {
-    run(Op::Enthalpy, units, t_dry_bulb, hum_ratio, None, out)
+macro_rules! api {
+    (@pressure) => { None };
+    (@pressure $p:ident) => { Some($p) };
+    (@example $p:ident) => { "&[101_325.0], " };
+    ($name:ident, $op:ident, $a:ident, $b:ident $(, $p:ident)?) => {
+        #[doc = concat!("Batch version of [`crate::si::", stringify!($name), "`] and [`crate::ip::", stringify!($name), "`].")]
+        ///
+        /// # Errors
+        /// Returns [`BatchError`] on unequal lengths, checked in signature order before writing.
+        /// Each output lane otherwise holds the scalar value or input error.
+        ///
+        /// # Examples
+        /// ```
+        /// use ricemath_psychro::batch::{self, Units};
+        /// let mut out = [Ok(0.0)];
+        #[doc = concat!("batch::", stringify!($name), "(Units::Si, &[20.0], &[0.01], ", $(api!(@example $p),)? "&mut out)?;")]
+        /// assert!(out[0].is_ok());
+        /// # Ok::<(), batch::BatchError>(())
+        /// ```
+        pub fn $name(units: Units, $a: &[f64], $b: &[f64], $($p: &[f64],)? out: &mut [Result<f64, Error>]) -> Result<(), BatchError> {
+            let pressure = api!(@pressure $($p)?);
+            run(Op::$op, units, $a, $b, pressure, out)
+        }
+    };
 }
-/// Batch version of [`crate::si::t_dry_bulb_from_enthalpy_and_hum_ratio`] or [`crate::ip::t_dry_bulb_from_enthalpy_and_hum_ratio`].
-///
-/// # Errors
-/// Returns [`BatchError`] for unequal lengths, checked in signature order before writing.
-/// Each output lane otherwise holds the scalar result, including its input error.
-///
-/// # Examples
-/// ```
-/// use ricemath_psychro::batch::{self, Units};
-/// let mut out = [Ok(0.0)];
-/// batch::t_dry_bulb_from_enthalpy_and_hum_ratio(Units::Si, &[40_000.0], &[0.01], &mut out)?;
-/// assert!(out[0].is_ok());
-/// # Ok::<(), batch::BatchError>(())
-/// ```
-pub fn t_dry_bulb_from_enthalpy_and_hum_ratio(
-    units: Units,
-    enthalpy: &[f64],
-    hum_ratio: &[f64],
-    out: &mut [Result<f64, Error>],
-) -> Result<(), BatchError> {
-    run(Op::Temperature, units, enthalpy, hum_ratio, None, out)
-}
-/// Batch version of [`crate::si::moist_air_volume`] or [`crate::ip::moist_air_volume`].
-///
-/// # Errors
-/// Returns [`BatchError`] for unequal lengths, checked in signature order before writing.
-/// Each output lane otherwise holds the scalar result, including its input error.
-///
-/// # Examples
-/// ```
-/// use ricemath_psychro::batch::{self, Units};
-/// let mut out = [Ok(0.0)];
-/// batch::moist_air_volume(Units::Si, &[20.0], &[0.01], &[101_325.0], &mut out)?;
-/// assert!(out[0].is_ok());
-/// # Ok::<(), batch::BatchError>(())
-/// ```
-pub fn moist_air_volume(
-    units: Units,
-    t_dry_bulb: &[f64],
-    hum_ratio: &[f64],
-    pressure: &[f64],
-    out: &mut [Result<f64, Error>],
-) -> Result<(), BatchError> {
-    run(
-        Op::Volume,
-        units,
-        t_dry_bulb,
-        hum_ratio,
-        Some(pressure),
-        out,
-    )
-}
-/// Batch version of [`crate::si::moist_air_density`] or [`crate::ip::moist_air_density`].
-///
-/// # Errors
-/// Returns [`BatchError`] for unequal lengths, checked in signature order before writing.
-/// Each output lane otherwise holds the scalar result, including its input error.
-///
-/// # Examples
-/// ```
-/// use ricemath_psychro::batch::{self, Units};
-/// let mut out = [Ok(0.0)];
-/// batch::moist_air_density(Units::Si, &[20.0], &[0.01], &[101_325.0], &mut out)?;
-/// assert!(out[0].is_ok());
-/// # Ok::<(), batch::BatchError>(())
-/// ```
-pub fn moist_air_density(
-    units: Units,
-    t_dry_bulb: &[f64],
-    hum_ratio: &[f64],
-    pressure: &[f64],
-    out: &mut [Result<f64, Error>],
-) -> Result<(), BatchError> {
-    run(
-        Op::Density,
-        units,
-        t_dry_bulb,
-        hum_ratio,
-        Some(pressure),
-        out,
-    )
-}
-/// Batch version of [`crate::si::dry_air_density`] or [`crate::ip::dry_air_density`].
-///
-/// # Errors
-/// Returns [`BatchError`] for unequal lengths, checked in signature order before writing.
-/// Each output lane otherwise holds the scalar result, including its input error.
-///
-/// # Examples
-/// ```
-/// use ricemath_psychro::batch::{self, Units};
-/// let mut out = [Ok(0.0)];
-/// batch::dry_air_density(Units::Si, &[20.0], &[101_325.0], &mut out)?;
-/// assert!(out[0].is_ok());
-/// # Ok::<(), batch::BatchError>(())
-/// ```
-pub fn dry_air_density(
-    units: Units,
-    t_dry_bulb: &[f64],
-    pressure: &[f64],
-    out: &mut [Result<f64, Error>],
-) -> Result<(), BatchError> {
-    run(Op::DryDensity, units, t_dry_bulb, pressure, None, out)
-}
-/// Batch version of [`crate::si::hum_ratio_from_vap_pres`] or [`crate::ip::hum_ratio_from_vap_pres`].
-///
-/// # Errors
-/// Returns [`BatchError`] for unequal lengths, checked in signature order before writing.
-/// Each output lane otherwise holds the scalar result, including its input error.
-///
-/// # Examples
-/// ```
-/// use ricemath_psychro::batch::{self, Units};
-/// let mut out = [Ok(0.0)];
-/// batch::hum_ratio_from_vap_pres(Units::Si, &[1000.0], &[101_325.0], &mut out)?;
-/// assert!(out[0].is_ok());
-/// # Ok::<(), batch::BatchError>(())
-/// ```
-pub fn hum_ratio_from_vap_pres(
-    units: Units,
-    vap_pres: &[f64],
-    pressure: &[f64],
-    out: &mut [Result<f64, Error>],
-) -> Result<(), BatchError> {
-    run(Op::Humidity, units, vap_pres, pressure, None, out)
-}
+api!(moist_air_enthalpy, Enthalpy, t_dry_bulb, hum_ratio);
+api!(
+    t_dry_bulb_from_enthalpy_and_hum_ratio,
+    Temperature,
+    enthalpy,
+    hum_ratio
+);
+api!(moist_air_volume, Volume, t_dry_bulb, hum_ratio, pressure);
+api!(moist_air_density, Density, t_dry_bulb, hum_ratio, pressure);
+api!(dry_air_density, DryDensity, t_dry_bulb, pressure);
+api!(hum_ratio_from_vap_pres, Humidity, vap_pres, pressure);
