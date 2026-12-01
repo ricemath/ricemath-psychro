@@ -14,7 +14,7 @@ println!("Dew point: {} degC; wet bulb: {} degC", air.t_dew_point, air.t_wet_bul
 println!("Enthalpy: {} J/kg dry air; volume: {} m3/kg dry air", air.moist_air_enthalpy, air.moist_air_volume);
 println!("Relative humidity: {}; degree of saturation: {}", air.rel_hum, air.degree_of_saturation);
 assert!(air.t_dew_point <= air.t_wet_bulb && air.t_wet_bulb <= 25.0);
-let error = si::calc_from_t_dew_point(25.0, 25.0 + 25.0, 101_325.0).unwrap_err();
+let error = si::calc_from_t_dew_point(25.0, 50.0, 101_325.0).unwrap_err();
 assert_eq!(error.kind(), ErrorKind::InconsistentInputs);
 assert_eq!(error.input(), "t_dew_point");
 Ok::<(), ricemath_psychro::Error>(())
@@ -51,7 +51,15 @@ Wet-bulb and saturation equations switch at 0 and 0.01 degC respectively. Do not
 
 The [validation report](../../validation-report.json), SI numerical `calc_from_rel_hum`, records 51 oracle values per computed output:
 
-<!-- accuracy-table -->
+| Function / output | Maximum absolute difference | Values |
+|---|---|---|
+| `calc_from_rel_hum` / `degree_of_saturation` | 6.245004513516506e-16 fraction | 51 |
+| `calc_from_rel_hum` / `hum_ratio` | 3.304023721284466e-13 kg/kg dry air | 51 |
+| `calc_from_rel_hum` / `moist_air_enthalpy` | 8.791685104370117e-07 J/kg dry air | 51 |
+| `calc_from_rel_hum` / `moist_air_volume` | 9.094947017729282e-13 m³/kg dry air | 51 |
+| `calc_from_rel_hum` / `t_dew_point` | 8.526512829121202e-14 degC | 51 |
+| `calc_from_rel_hum` / `t_wet_bulb` | 1.1368683772161603e-13 degC | 51 |
+| `calc_from_rel_hum` / `vap_pres` | 4.3655745685100555e-11 Pa | 51 |
 
 No model comparison is recorded for this bundle. Numerical agreement with the oracle does not measure physical model accuracy.
 The report has separate measurements for `calc_from_t_dew_point` and `calc_from_t_wet_bulb`; their errors need not match this bundle.

@@ -50,7 +50,12 @@ The humidity-ratio floor affects nominally dry air. `si32`/`ip32` round outputs 
 
 The [validation report](../../validation-report.json) gives these SI maximum absolute differences from the oracle:
 
-<!-- accuracy-table -->
+| Function / output | Maximum absolute difference | Values |
+|---|---|---|
+| `moist_air_enthalpy` / `moist_air_enthalpy` | 2.9103830456733704e-11 J/kg dry air | 46 |
+| `moist_air_density` / `moist_air_density` | 1.7763568394002505e-15 kg/m³ | 53 |
+| `moist_air_volume` / `moist_air_volume` | 1.4210854715202004e-14 m³/kg dry air | 53 |
+| `t_dry_bulb_from_enthalpy_and_hum_ratio` / `t_dry_bulb` | 1.4210854715202004e-14 degC | 31 |
 
 CoolProp model comparisons give maximum relative differences 0.0012580802672249396 for enthalpy (20 values) and 0.0005112716922925718 for volume (18 values).
 No model comparison is recorded for density or the temperature inverse. These sampled differences are not universal error bounds.

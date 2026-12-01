@@ -53,12 +53,17 @@ Ice and water saturation equations switch at 0.01 degC. `si32`/`ip32` round f64 
 
 The [validation report](../../validation-report.json) gives these SI maximum absolute differences from the oracle, over successful fixture values:
 
-<!-- accuracy-table -->
+| Function / output | Maximum absolute difference | Values |
+|---|---|---|
+| `hum_ratio_from_rel_hum` / `hum_ratio` | 1.4139800441625994e-12 kg/kg dry air | 54 |
+| `specific_hum_from_hum_ratio` / `specific_hum` | 1.3234889800848443e-23 kg/kg moist air | 8 |
+| `vap_pres_from_rel_hum` / `vap_pres` | 2.0954757928848267e-09 Pa | 51 |
+| `vapor_pressure_deficit` / `vapor_pressure_deficit` | 4.190951585769653e-09 Pa | 56 |
+| `sat_hum_ratio` / `sat_hum_ratio` | 3.304023721284466e-13 kg/kg dry air | 35 |
 
 For `hum_ratio_from_rel_hum`, the CoolProp model comparison has maximum relative difference 0.012296891864317804 over 17 values.
-Other example functions have no model comparison except `sat_hum_ratio`, whose table comparison is recorded in the report.
+The `sat_hum_ratio` table comparison has maximum relative difference 0.011967171316905856 over 7 values; other example functions have no model comparison.
 Numerical error describes formula evaluation; it does not describe measurement error or model accuracy.
-
 ## Related
 
 - [Compute dew point](dew-point-from-relative-humidity.md) or [moist-air properties](moist-air-enthalpy-density-volume.md).
