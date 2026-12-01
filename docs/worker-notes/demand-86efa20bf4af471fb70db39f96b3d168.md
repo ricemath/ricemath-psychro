@@ -10,3 +10,6 @@ Confirmed no conflict markers and exactly one integer parser; STATUS.md is uncha
 Workspace tests and all 95 Rust documentation tests passed, including the merged README examples. The gate is building and testing no_std variants next; no additional source changes needed.
 no_std tests, Cortex-M library builds, all 45 specs, and Rust documentation generation passed. Gate is checking reports and remaining wasm/C/Go paths; generated STATUS.md will be kept out of the task changes.
 All C, Rust, wasm, docs, release, and platform checks passed. Gate stopped at Go because the default build cache is read-only; rerunning with GOCACHE inside target/gate.
+Second full gate uses a writable local Go cache; resolved source remains unchanged and STATUS.md matches the base. Waiting for the gate to finish.
+Second gate passed all Rust/wasm/C checks again and reached Go with its writable cache. No source or generated-status changes since focused verification.
+Go build and vet passed; staticcheck found another read-only default cache. Rerunning the gate with XDG_CACHE_HOME, STATICCHECK_CACHE, and GOLANGCI_LINT_CACHE directed under target/gate as well.
