@@ -8,3 +8,4 @@ The thread runtime passes 1,200,000 comparisons. Applied C lint repairs across a
 Split replay inverse and unit checks into helpers to satisfy cognitive-complexity lint without suppressions. All original validation formulas remain; the full gate is running again.
 clang-tidy now passes all C files. Fixed cppcheck scope/precedence findings and retained the pthread-required callback signature; rerunning the complete gate.
 A gate retry hit a transient self-test copy failure when the CodeGraph lock disappeared. No code failure at that step; retrying unchanged to complete validation.
+The retry passed C lint (clang-tidy and cppcheck), JavaScript/Python/shell lint, and the first Rust suites. Full fixture, C runtime, and Go checks continue.
