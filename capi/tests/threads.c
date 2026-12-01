@@ -42,17 +42,33 @@ static void compute(long i, struct result *r)
 
 static void *worker(void *arg)
 {
+<<<<<<< HEAD
     const size_t thread = *(const size_t *)arg;
     long start = (long)thread * (N / THREADS);
+=======
+    long thread = *(long *)arg;
+    long start = thread * (N / THREADS);
+>>>>>>> origin/dev-001
     long k;
     struct result r;
     for (k = 0; k < N; k++) {
         long i = (start + k) % N;
         compute(i, &r);
+<<<<<<< HEAD
         /* Compare bytes deliberately: compute zeroes padding and results must be bit-equal. */
         if (memcmp((const unsigned char *)&r, (const unsigned char *)&expected[i], sizeof r) != 0) {
             fprintf(stderr, "FAIL: thread %ld, call %ld differs from the single-thread result\n",
                     (long)thread, i);
+=======
+        /* Compare object bytes: signed zeros and NaN payloads must also agree. */
+        unsigned char actual[sizeof r];
+        unsigned char reference[sizeof r];
+        memcpy(actual, &r, sizeof r);
+        memcpy(reference, &expected[i], sizeof r);
+        if (memcmp(actual, reference, sizeof actual) != 0) {
+            fprintf(stderr, "FAIL: thread %ld, call %ld differs from the single-thread result\n",
+                    thread, i);
+>>>>>>> origin/dev-001
             exit(1);
         }
     }
@@ -62,7 +78,11 @@ static void *worker(void *arg)
 int main(void)
 {
     pthread_t threads[THREADS];
+<<<<<<< HEAD
     size_t thread_ids[THREADS];
+=======
+    long thread_ids[THREADS];
+>>>>>>> origin/dev-001
     long i;
     long ok = 0;
     size_t t;
@@ -75,7 +95,11 @@ int main(void)
         ok += !expected[i].code[0] + !expected[i].code[1] + !expected[i].code[2];
     }
     for (t = 0; t < THREADS; t++) {
+<<<<<<< HEAD
         thread_ids[t] = t;
+=======
+        thread_ids[t] = (long)t;
+>>>>>>> origin/dev-001
         if (pthread_create(&threads[t], NULL, worker, &thread_ids[t]) != 0) {
             return 2;
         }
