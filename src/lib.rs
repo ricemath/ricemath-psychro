@@ -60,7 +60,7 @@ mod math;
 pub mod si;
 pub mod si32;
 #[cfg_attr(
-    target_arch = "x86_64",
+    any(target_arch = "x86_64", target_arch = "aarch64"),
     expect(
         unsafe_code,
         reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"
