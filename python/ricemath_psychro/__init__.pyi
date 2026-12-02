@@ -35,3 +35,29 @@ __version__: str
 
 def has(name: str, variant: str) -> bool: ...
 def call(name: str, variant: str, inputs: Mapping[str, SupportsFloat]) -> dict[str, float]: ...
+
+@dataclass(frozen=True)
+class MoistAir:
+    hum_ratio: float
+    t_wet_bulb: float
+    t_dew_point: float
+    rel_hum: float
+    vap_pres: float
+    moist_air_enthalpy: float
+    moist_air_volume: float
+    degree_of_saturation: float
+
+@dataclass(frozen=True)
+class MoistAir32:
+    hum_ratio: float
+    t_wet_bulb: float
+    t_dew_point: float
+    rel_hum: float
+    vap_pres: float
+    moist_air_enthalpy: float
+    moist_air_volume: float
+    degree_of_saturation: float
+
+def call32(name: str, variant: str, inputs: Mapping[str, SupportsFloat]) -> dict[str, float]: ...
+def moist_air(name: str, variant: str, inputs: Mapping[str, SupportsFloat]) -> MoistAir: ...
+def moist_air32(name: str, variant: str, inputs: Mapping[str, SupportsFloat]) -> MoistAir32: ...
