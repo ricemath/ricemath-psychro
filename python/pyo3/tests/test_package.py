@@ -21,7 +21,7 @@ def test_package() -> None:
         if isinstance(node, ast.FunctionDef):
             verify(
                 list(inspect.signature(getattr(psy, node.name)).parameters)
-                == [arg.arg for arg in node.args.args]
+                == [arg.arg for arg in node.args.args],
             )
     verify(inspect.signature(psy.call) == inspect.signature(psy.call32))
     verify(psy.__version__ == reference.__version__)
