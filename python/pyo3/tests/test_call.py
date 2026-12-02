@@ -73,6 +73,8 @@ def test_invalid_calls(invoke: str) -> None:
         ("unknown", "si", {}),
         ("sat_vap_pres", "bad", {}),
         ("sat_vap_pres", "si", {}),
+        ("sat_vap_pres", "si", {"t_dry_bulb": float("nan")}),
+        ("sat_vap_pres", "si", {"t_dry_bulb": 500}),
         ("sat_vap_pres", "si", {"t_dry_bulb": 20, "extra": 0}),
     ):
         errors = []
@@ -80,5 +82,5 @@ def test_invalid_calls(invoke: str) -> None:
             with pytest.raises((module.PsychroError, TypeError)) as caught:
                 getattr(module, invoke)(name, variant, inputs)
             error = caught.value
-            errors.append((type(error).__name__, getattr(error, "status", None)))
+            errors.append((type(error).__name__, vars(error)))
         check(errors[0] == errors[1])
