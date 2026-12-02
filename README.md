@@ -4,7 +4,7 @@ Compute moist-air properties for engineering and science in Rust: dew point, wet
 
 ## What you can compute
 
-The following guide pages are planned for the next documentation tasks; these links become available when those pages land.
+Browse the [how-to guide index and function map](docs/guide/index.md), or choose a task below.
 
 - [Compute dew point from relative humidity](docs/guide/dew-point-from-relative-humidity.md), humidity ratio or vapour pressure.
 - [Compute wet bulb from relative humidity](docs/guide/wet-bulb-from-relative-humidity.md), humidity ratio or dew point.

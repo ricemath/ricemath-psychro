@@ -30,6 +30,19 @@ static const char *next(void)
     return t ? t : "";
 }
 
+/* Parse integer tokens without silently accepting malformed or overflowing values. */
+static int integer(const char *t)
+{
+    char *end;
+    errno = 0;
+    long value = strtol(t, &end, 10);
+    if (end == t || *end || errno == ERANGE || value < INT_MIN || value > INT_MAX) {
+        bad = 1;
+        return 0;
+    }
+    return (int)value;
+}
+
 static double parse(const char *t, int f32)
 {
     char *end;
@@ -41,18 +54,6 @@ static double parse(const char *t, int f32)
 }
 
 static double number(int f32) { return parse(next(), f32); }
-
-static int integer(const char *text)
-{
-    char *end;
-    errno = 0;
-    long value = strtol(text, &end, 10);
-    if (end == text || *end || errno == ERANGE || value < INT_MIN || value > INT_MAX) {
-        bad = 1;
-        return 0;
-    }
-    return (int)value;
-}
 
 static const Entry *find(const char *name, const char *unit, const char *prec)
 {
@@ -125,6 +126,10 @@ static double si_to_ip(char dim, double v)
     }
 }
 
+<<<<<<< HEAD
+=======
+/* Compare every requested output of a value row. */
+>>>>>>> origin/dev-001
 static int check_values(const Entry *e, const double *out, double tol)
 {
     for (int n = integer(next()); n > 0; n--) {
@@ -135,6 +140,10 @@ static int check_values(const Entry *e, const double *out, double tol)
     return 1;
 }
 
+<<<<<<< HEAD
+=======
+/* Apply the inverse and check its round-trip result. */
+>>>>>>> origin/dev-001
 static int check_inverse(const Entry *e, const double *out, double tol)
 {
     double in[8] = {0};
@@ -172,6 +181,7 @@ static int check_units(const Entry *e, const double *out, double tol)
     for (int k = 0; k < e->n_out; k++) {
         double c = si_to_ip(t[k], out[k]);
         double d = fabs(c - other[k]);
+<<<<<<< HEAD
         double err;
         if (t[k] == 'T') {
             err = d * 5.0 / 9.0;
@@ -179,6 +189,11 @@ static int check_units(const Entry *e, const double *out, double tol)
             err = d / fabs(c);
         } else {
             err = d;
+=======
+        double err = c != 0.0 ? d / fabs(c) : d;
+        if (t[k] == 'T') {
+            err = d * 5.0 / 9.0;
+>>>>>>> origin/dev-001
         }
         if (!(err <= tol)) {
             return 0;
@@ -198,13 +213,16 @@ static int check(char kind, const Entry *e)
     if (code != 0) {
         return 0;
     }
+<<<<<<< HEAD
     if (kind == 'V') {
         return check_values(e, out, tol);
+=======
+    switch (kind) {
+    case 'V': return check_values(e, out, tol);
+    case 'I': return check_inverse(e, out, tol);
+    default: return check_units(e, out, tol);
+>>>>>>> origin/dev-001
     }
-    if (kind == 'I') {
-        return check_inverse(e, out, tol);
-    }
-    return check_units(e, out, tol);
 }
 
 int main(int argc, char **argv)
@@ -224,10 +242,17 @@ int main(int argc, char **argv)
         if (!kind) {
             continue;
         }
+<<<<<<< HEAD
         const char *id = next();
         const char *name = next();
         const char *unit = next();
         const char *prec = next();
+=======
+        id = next();
+        name = next();
+        unit = next();
+        prec = next();
+>>>>>>> origin/dev-001
         bad = 0;
         const Entry *e = find(name, unit, prec);
         if (!e) {
