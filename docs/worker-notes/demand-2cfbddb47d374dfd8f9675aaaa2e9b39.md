@@ -5,3 +5,4 @@ I will run the focused checks and tools/gate.sh, without publishing or writing g
 - 2026-12-02T21:55:11Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-2cfbddb47d374dfd8f9675aaaa2e9b39.md.
 Added replay, wheel, benchmark tests and packaging metadata; first lint pass found formatting and subprocess-call conventions to resolve before focused execution.
 Resolved lint findings using repository subprocess conventions and bound timing inputs; offline focused builds and fixture generation are running next.
+The gate's explicit ALL lint selection is stricter than the default config; new scripts now follow executable-script conventions and pass those rules. Core build and fixture generation succeeded; wheel build is finishing.
