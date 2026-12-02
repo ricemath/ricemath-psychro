@@ -36,23 +36,73 @@ def read_lines() -> list[str]:
     return Path(value).read_text().splitlines()
 
 
-def convert(value: str | float, precision: str) -> float | str:
-    """Decode hexadecimal bits into the exact float, or encode a float as Rust prints it."""
+def decode(bits: str, precision: str) -> float:
+    """Decode hexadecimal bits into the exact float."""
+    integer, real, _ = WIDE[precision]
+    return float(struct.unpack(real, struct.pack(integer, int(bits, 16)))[0])
+
+
+def encode(value: float, precision: str) -> str:
+    """Encode a float as the hexadecimal bits Rust prints."""
     integer, real, width = WIDE[precision]
-    if isinstance(value, str):
-        return struct.unpack(real, struct.pack(integer, int(value, 16)))[0]
     return f"{struct.unpack(integer, struct.pack(real, value))[0]:0{width}x}"
+
+
+def check_error(parts: list[str], inputs: dict[str, float], runs: tuple) -> list[str]:
+    """Return the differences for a line that holds a native error."""
+    _, name, variant, _, code, _, kind, input_name = parts
+    error_type = getattr(psy, kind.title().replace("_", "") + "Error", None)
+    want = (error_type, int(code), kind, "" if input_name == "-" else input_name)
+    diffs: list[str] = []
+    for run in runs:
+        try:
+            run(name, variant, inputs)
+        except psy.PsychroError as error:
+            got = (type(error), error.code, error.kind, error.input)
+            if got != want:
+                diffs.append(f"error native {want}, package {got}")
+        else:
+            diffs.append(f"native error code {code}, package returned a value")
+    return diffs
+
+
+def check_values(parts: list[str], inputs: dict[str, float], runs: tuple) -> list[str]:
+    """Return the differences between native output bits and the package bits."""
+    precision, name, variant, _, _, outs, _, _ = parts
+    info = psy.functions[name]
+    names = STATE_FIELDS if name in STATE_NAMES else info.outputs
+    want_bits = outs.split(",")
+    if len(names) != len(want_bits):
+        return [f"{len(want_bits)} native outputs, {len(names)} names"]
+    want_map = dict(zip(names, want_bits, strict=True))
+    got_map: dict[str, str] = {}
+    try:
+        got_map.update(
+            {k: encode(v, precision) for k, v in runs[0](name, variant, inputs).items()}
+        )
+        if len(runs) > 1:
+            full = runs[1](name, variant, inputs)
+            got_map.update(
+                {k: encode(getattr(full, k), precision) for k in STATE_FIELDS}
+            )
+    except psy.PsychroError as error:
+        return [f"native code 0, package raised {error.kind}"]
+    return [
+        f"output {key} native {want_map[key]}, package {value}"
+        for key, value in got_map.items()
+        if value != want_map[key]
+    ]
 
 
 def replay(parts: list[str], diffs: list[str]) -> None:
     """Replay one parsed line and append each difference found."""
-    precision, name, variant, bits, code, outs, kind, input_name = parts
+    precision, name, variant, bits, code, _, _, _ = parts
     tag = f"{name} {variant} {precision} inputs {bits}"
     if name not in psy.functions or variant not in psy.functions[name].variants:
         diffs.append(f"{tag}: function or variant missing from the package")
         return
     info = psy.functions[name]
-    values = [convert(x, precision) for x in bits.split(",")]
+    values = [decode(x, precision) for x in bits.split(",")]
     if len(values) != len(info.inputs):
         diffs.append(f"{tag}: {len(values)} inputs, package takes {len(info.inputs)}")
         return
@@ -60,47 +110,13 @@ def replay(parts: list[str], diffs: list[str]) -> None:
     wide = precision == "F64"
     invoke = psy.call if wide else psy.call32
     state = psy.moist_air if wide else psy.moist_air32
-    is_state = name in STATE_NAMES
-    names = STATE_FIELDS if is_state else info.outputs
-    runs = (invoke, state) if is_state else (invoke,)
-    if int(code) != 0:
-        error_type = getattr(psy, kind.title().replace("_", "") + "Error", None)
-        want_input = "" if input_name == "-" else input_name
-        want = (error_type, int(code), kind, want_input)
-        for run in runs:
-            try:
-                run(name, variant, inputs)
-            except psy.PsychroError as error:
-                got = (type(error), error.code, error.kind, error.input)
-                if got != want:
-                    diffs.append(f"{tag}: error native {want}, package {got}")
-            else:
-                diffs.append(
-                    f"{tag}: native error code {code}, package returned a value"
-                )
-        return
-    want_bits = outs.split(",")
-    if len(names) != len(want_bits):
-        diffs.append(f"{tag}: {len(want_bits)} native outputs, {len(names)} names")
-        return
-    want_map = dict(zip(names, want_bits, strict=True))
-    try:
-        got_map = {
-            k: convert(v, precision) for k, v in invoke(name, variant, inputs).items()
-        }
-        if is_state:
-            full = state(name, variant, inputs)
-            got_map.update(
-                {k: convert(getattr(full, k), precision) for k in STATE_FIELDS}
-            )
-    except psy.PsychroError as error:
-        diffs.append(f"{tag}: native code 0, package raised {error.kind}")
-        return
-    diffs.extend(
-        f"{tag}: output {key} native {want_map[key]}, package {value}"
-        for key, value in got_map.items()
-        if value != want_map[key]
+    runs = (invoke, state) if name in STATE_NAMES else (invoke,)
+    found = (
+        check_error(parts, inputs, runs)
+        if int(code) != 0
+        else check_values(parts, inputs, runs)
     )
+    diffs.extend(f"{tag}: {item}" for item in found)
 
 
 def parse(lines: list[str]) -> tuple[list[list[str]], list[str]]:
