@@ -32,7 +32,7 @@ type CallError struct {
 }
 
 func (e *CallError) Error() string {
-	return fmt.Sprintf("C library error: %s, input index %d", e.Kind, e.InputIndex)
+	return fmt.Sprintf("c library error: %s, input index %d", e.Kind, e.InputIndex)
 }
 
 // Is reports whether target is the psychro sentinel of the kind of e.
@@ -46,7 +46,7 @@ func decode(code int32) error {
 	if code == 0 {
 		return nil
 	} else if kind < 1 || kind > 4 {
-		return fmt.Errorf("C library error code %d", code)
+		return fmt.Errorf("c library error code %d", code)
 	}
 	return &CallError{Kind: psychro.ErrorKind(kind - 1), InputIndex: int(code>>8) - 1}
 }
