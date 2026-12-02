@@ -36,9 +36,18 @@ exceptions! {
     LengthMismatchError, PyValueError, 102, "length_mismatch";
 }
 pub(crate) fn failure(py: Python<'_>, ctx: (&str, &str), status: usize, input: &str) -> PyErr {
+    decorate(py, ctx, status, input, exception(status % 256))
+}
+fn decorate(
+    py: Python<'_>,
+    ctx: (&str, &str),
+    status: usize,
+    input: &str,
+    exception: (PyErr, &str),
+) -> PyErr {
     let (name, variant) = ctx;
     let code = status % 256;
-    let (error, kind) = exception(code);
+    let (error, kind) = exception;
     let instance = error.value(py);
     let mut message = format!("{name} ({variant}): {kind}");
     if !input.is_empty() {
@@ -62,11 +71,7 @@ pub(crate) fn failure(py: Python<'_>, ctx: (&str, &str), status: usize, input: &
     attrs.err().unwrap_or(error)
 }
 /// Build a `LengthMismatchError` that names the argument and both lengths.
-pub(crate) fn mismatch(
-    py: Python<'_>,
-    ctx: (&str, &str),
-    shape: (&str, usize, usize),
-) -> PyErr {
+pub(crate) fn mismatch(py: Python<'_>, ctx: (&str, &str), shape: (&str, usize, usize)) -> PyErr {
     let (argument, expected, found) = shape;
     let error = failure(py, ctx, 102, "");
     let instance = error.value(py);
@@ -80,16 +85,11 @@ pub(crate) fn mismatch(
     attrs.err().unwrap_or(error)
 }
 /// The C status of a core error: the code plus 256 times the 1-based input position.
-#[expect(
-    clippy::match_same_arms,
-    reason = "a future kind maps to code 4 as the C library does"
-)]
 pub(crate) fn status(inputs: &[&str], e: &Error) -> usize {
     let code = match e.kind() {
         ErrorKind::OutOfRange => 1,
         ErrorKind::InconsistentInputs => 2,
         ErrorKind::NoConvergence => 3,
-        ErrorKind::NonFinite => 4,
         _ => 4,
     };
     let index = inputs
@@ -101,5 +101,12 @@ pub(crate) fn status(inputs: &[&str], e: &Error) -> usize {
 pub(crate) fn native(py: Python<'_>, ctx: (&str, &str), inputs: &[&str], e: Error) -> PyErr {
     let status = status(inputs, &e);
     let input = if status < 256 { "" } else { e.input() };
-    failure(py, ctx, status, input)
+    let exception = match e.kind() {
+        ErrorKind::OutOfRange
+        | ErrorKind::InconsistentInputs
+        | ErrorKind::NoConvergence
+        | ErrorKind::NonFinite => exception(status % 256),
+        _ => (PsychroError::new_err(""), "unknown"),
+    };
+    decorate(py, ctx, status, input, exception)
 }
