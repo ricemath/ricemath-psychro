@@ -41,12 +41,12 @@ Import with `import ricemath_psychro as psy`. The dispatch API has the same shap
 and named outputs. No global unit setting is needed.
 
 - `names`: immutable tuple of all 45 function names.
-- `functions`: read-only mapping from names to `FunctionInfo`, with `index`, `name`,
-  `inputs`, `outputs` and `variants` tuples describing each signature.
-- `has(name, variant)`: whether a function supports `"si"` or `"ip"`.
-- `call(name, variant, inputs)`: binary64 computation, returning a dictionary of floats.
-- `call32(name, variant, inputs)`: binary32 inputs and outputs, represented as Python floats.
-- `moist_air(name, variant, inputs)` and `moist_air32(name, variant, inputs)`:
+- `functions`: read-only mapping from names to `FunctionInfo`, with an integer `index`, a string
+  `name`, and `inputs`, `outputs` and `variants` tuples describing each signature.
+- `has`(name, variant): whether a function supports `"si"` or `"ip"`.
+- `call`(name, variant, inputs): binary64 computation, returning a dictionary of floats.
+- `call32`(name, variant, inputs): binary32 inputs and outputs, represented as Python floats.
+- `moist_air`(name, variant, inputs) and `moist_air32`(name, variant, inputs):
   return immutable `MoistAir` and `MoistAir32` dataclasses for `calc_from_rel_hum`,
   `calc_from_t_dew_point` or `calc_from_t_wet_bulb`. Both retain all eight state fields:
   `hum_ratio`, `t_wet_bulb`, `t_dew_point`, `rel_hum`, `vap_pres`, `moist_air_enthalpy`,
@@ -98,7 +98,9 @@ It compares output bits, error code, kind and input with the native Rust build.
 Bundle lines also check the complete dataclasses. The gate generates the reference
 stream with the committed Rust `fixture_bits` example; no fixture values are typed.
 
-REPLAY_COUNTS
+The replay covers **10,758 binary64 lines and 10,758 binary32 lines** (21,516 total),
+including **1,708 error lines** across both precisions. The gate runs the replay and
+prints these counts with `test_replay_counts` when pytest output capture is disabled.
 
 ## Example
 
