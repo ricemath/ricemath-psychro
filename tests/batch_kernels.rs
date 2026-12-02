@@ -54,6 +54,17 @@ fn verify(c: &Case, u: Units, [a, b, p]: [&[f64]; 3]) {
 }
 
 #[test]
+#[cfg(all(target_arch = "aarch64", target_feature = "neon"))]
+fn neon_dispatch_matches_build_and_override() {
+    // Given a NEON target, std alone permits the scalar environment override.
+    let forced = cfg!(feature = "std")
+        && std::env::var_os("RICEMATH_PSYCHRO_BATCH_KERNEL").is_some_and(|value| value == "scalar");
+    let want = if forced { "scalar" } else { "aarch64 neon" };
+    // When the selected kernel is queried, its name reflects that contract.
+    assert_eq!(batch::batch_kernel(), want);
+}
+
+#[test]
 fn dispatch_matches_scalar_functions() {
     writeln!(std::io::stdout(), "batch kernel: {}", batch::batch_kernel()).ok();
     #[cfg(target_arch = "x86_64")]
