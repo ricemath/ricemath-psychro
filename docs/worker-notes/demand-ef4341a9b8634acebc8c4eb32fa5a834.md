@@ -12,3 +12,5 @@ The gate stopped at staticcheck because its default cache is read-only in this s
 The gate retry uses writable local lint caches and has passed the lint stages again. Rust tests are running; source changes remain limited to the replay conflict resolution.
 The retry passed Rust workspace and no_std checks again and reached aarch64 tests. Writable caches address the prior sandbox failure without modifying repository configuration.
 The retry again passed the full C replay, thread test, examples, and wasm checks. It has reached Go staticcheck and golangci-lint with writable caches.
+Go staticcheck and golangci-lint passed with zero issues using writable caches. The remaining gate stages cover race tests, benchmarks, cross builds, and the Python bindings.
+Completed: tools/gate.sh exited 0 (GATE GREEN) with writable lint caches. All C checks, Rust tests, wasm checks, Go checks, and Python tests passed. Final checks confirm no conflict markers or whitespace errors, and STATUS.md is unchanged.
