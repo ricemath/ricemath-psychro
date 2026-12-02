@@ -10,3 +10,4 @@ Default and no_std Rust suites, doctests, Cortex-M builds, scalar SIMD tests, an
 Native C replay passed 10,404 f64 and 86 f32 rows; the four-thread test passed 1,200,000 calls with bit-identical results. Static/shared examples and all wasm checks passed; remaining gate stages check Go.
 The first gate reached Go lint, where staticcheck could not write the host cache on the read-only filesystem. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE directed to a writable task cache under /tmp. STATUS.md has no diff.
 With writable lint caches, the second full gate again passed lint, Rust tests, no_std checks, and ARM64 execution. No source changes were needed after the conflict resolution.
+The writable-cache rerun passed Go staticcheck and golangci-lint with zero issues; Go race tests, benchmarks, and cross builds remain. C replay and threading passed again.
