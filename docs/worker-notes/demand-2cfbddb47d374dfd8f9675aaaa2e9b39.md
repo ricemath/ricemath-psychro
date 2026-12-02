@@ -6,3 +6,4 @@ I will run the focused checks and tools/gate.sh, without publishing or writing g
 Added replay, wheel, benchmark tests and packaging metadata; first lint pass found formatting and subprocess-call conventions to resolve before focused execution.
 Resolved lint findings using repository subprocess conventions and bound timing inputs; offline focused builds and fixture generation are running next.
 The gate's explicit ALL lint selection is stricter than the default config; new scripts now follow executable-script conventions and pass those rules. Core build and fixture generation succeeded; wheel build is finishing.
+Focused pyo3 suite passed all 32 tests in 3.89 s; both replay routes cover 21,516 rows (10,758 per precision), including 1,708 errors. Wheel contents and quick benchmark passed; recording the full benchmark before the full gate.

@@ -3,7 +3,8 @@
 ## Status
 
 Parts 1 to 4 are complete: ctypes calls, complete moist-air states, fixture replay
-with equal bits, and thread tests with this checked example. This package is not published.
+with equal bits, and thread tests with this checked example. The pyo3 package is complete; neither
+package is published.
 
 ## Two Python packages
 
@@ -101,6 +102,65 @@ stream with the committed Rust `fixture_bits` example; no fixture values are typ
 The replay covers **10,758 binary64 lines and 10,758 binary32 lines** (21,516 total),
 including **1,708 error lines** across both precisions. The gate runs the replay and
 prints these counts with `test_replay_counts` when pytest output capture is disabled.
+
+## pyo3 package
+
+`python/pyo3/` provides the compiled module `ricemath_psychro_pyo3`. It has its
+own `Cargo.lock` and is not in the workspace. The package is not published; the
+user wheel remains `ricemath-thermo` in the `ricemath-thermo-python` repository.
+
+Build from the repository root with maturin:
+
+```sh
+maturin build --offline --release -m python/pyo3/Cargo.toml
+```
+
+This builds an abi3 wheel for Python 3.11 and newer. Import it as
+`import ricemath_psychro_pyo3 as psy`. Its function names, unit variants, named
+inputs and computation exception classes are the same as the ctypes package.
+`call` and `call32` return dictionaries; for bundles these include all eight
+state fields, also available through `moist_air` and `moist_air32`.
+The extension needs no separately loaded C library.
+
+`call_batch(name, variant, inputs, out, out_status)` and `call32_batch` accept
+mappings of input and output names to contiguous one-dimensional buffers of equal
+length. Inputs use the buffer protocol, with format `d` for binary64 or `f` for
+binary32; output buffers must be writable. The writable status buffer uses format
+`i` (32-bit integers). Each lane gets zero on success or the native error status;
+failed lanes have NaN outputs. Invalid buffers raise `BufferError`; unequal lengths
+raise `LengthMismatchError`, with `argument`, `expected` and `found` attributes.
+NumPy arrays work through the buffer protocol; NumPy is not needed. Standard-library
+`array.array` and `memoryview` buffers work too.
+
+Six functions use the SIMD batch module: `moist_air_enthalpy`,
+`t_dry_bulb_from_enthalpy_and_hum_ratio`, `moist_air_volume`, `moist_air_density`,
+`dry_air_density` and `hum_ratio_from_vap_pres`. All other functions use the dispatch
+table. `batch_kernel()` reports the active kernel.
+
+`python/pyo3/tests/test_replay.py` replays every fixture-bits line through scalar
+calls (including all eight bundle fields through both APIs) and through batches
+grouped by function, variant and precision. The replay checks equal output bits,
+including NaN bits, and error codes, kinds and input names. It requires the gate's
+`RICEMATH_PSYCHRO_FIXTURE_BITS` file and validates its `END` count. This run replayed
+21,516 lines: 10,758 F64 and 10,758 F32, including 1,708 error lines.
+
+Run `python3 python/pyo3/bench/overhead.py` with both packages importable and the
+C shared library available. The benchmark reports median nanoseconds per call over
+five repeats. `--quick` is the smoke-test mode. The final row compares a Python loop
+of pyo3 calls (left numeric column) with a pyo3 batch of 10,000 lanes (right numeric
+column), reporting nanoseconds per lane; the ratio is left divided by right.
+One full run measured:
+
+| call | ctypes ns/call | pyo3 ns/call | ratio |
+| --- | ---: | ---: | ---: |
+| moist_air_enthalpy | 8181.69 | 1204.04 | 6.80 |
+| sat_vap_pres | 6076.46 | 1502.78 | 4.04 |
+| t_wet_bulb_from_rel_hum | 20220.21 | 14126.38 | 1.43 |
+| moist_air_enthalpy batch (pyo3 loop / batch) | 1554.79 | 53.86 | 28.87 |
+
+Machine: x86_64, Python 3.14.4, batch_kernel()=x86-64-v3 avx2
+
+The numbers vary per machine and the gate does not compare them.
 
 ## Example
 
