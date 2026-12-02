@@ -1,3 +1,4 @@
+# Copyright (c) 2026 ricemath contributors
 """Structured C and dispatch errors."""
 
 
@@ -5,13 +6,14 @@ class PsychroError(Exception):
     """A failed call, with the native status and the offending input."""
 
     def __init__(
-        self, status: int, code: int, kind: str, input: str, function: str, variant: str
+        self, status: int, code: int, kind: str, input_name: str, context: tuple[str, str]
     ) -> None:
         """Retain the native and portable error metadata."""
         self.status, self.code, self.kind = status, code, kind
-        self.input, self.function, self.variant = input, function, variant
-        message = f"{function} ({variant}): {kind}"
-        super().__init__(message + (f" on input {input}" if input else ""))
+        self.input = input_name
+        self.function, self.variant = context
+        message = f"{self.function} ({self.variant}): {kind}"
+        super().__init__(message + (f" on input {input_name}" if input_name else ""))
 
 
 class OutOfRangeError(PsychroError, ValueError):

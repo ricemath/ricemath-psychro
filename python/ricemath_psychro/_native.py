@@ -1,3 +1,4 @@
+# Copyright (c) 2026 ricemath contributors
 """Load and describe the native C ABI."""
 
 import ctypes

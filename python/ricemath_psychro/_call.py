@@ -1,3 +1,4 @@
+# Copyright (c) 2026 ricemath contributors
 """Immutable function metadata and binary64 dispatch."""
 
 import ctypes
@@ -41,10 +42,10 @@ def has(name: str, variant: str) -> bool:
 def call(name: str, variant: str, inputs: Mapping[str, object]) -> dict[str, float]:
     """Evaluate a function with exactly its named inputs, converted to float."""
     if name not in functions:
-        raise UnknownFunctionError(100, 100, "unknown_function", "", name, variant)
+        raise UnknownFunctionError(100, 100, "unknown_function", "", (name, variant))
     info = functions[name]
     if variant not in info.variants:
-        raise UnknownVariantError(101, 101, "unknown_variant", "", name, variant)
+        raise UnknownVariantError(101, 101, "unknown_variant", "", (name, variant))
     missing, extra = set(info.inputs) - inputs.keys(), inputs.keys() - set(info.inputs)
     if missing or extra:
         message = f"missing inputs: {sorted(missing)}; extra inputs: {sorted(extra)}"
@@ -62,5 +63,5 @@ def call(name: str, variant: str, inputs: Mapping[str, object]) -> dict[str, flo
         error = (OutOfRangeError, InconsistentInputsError, NoConvergenceError, NonFiniteError)[
             code - 1
         ]
-        raise error(status, code, kind, input_name, name, variant)
+        raise error(status, code, kind, input_name, (name, variant))
     return {key: out.value for key, out in zip(info.outputs, outputs, strict=True)}

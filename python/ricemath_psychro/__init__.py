@@ -1,3 +1,4 @@
+# Copyright (c) 2026 ricemath contributors
 """Standard-library ctypes bindings for the native psychrometrics library."""
 
 from ._call import LIB, FunctionInfo, call, functions, has, names
