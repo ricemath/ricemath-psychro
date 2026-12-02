@@ -6,12 +6,12 @@ use pyo3::{
 use ricemath_psychro::{Error, ErrorKind};
 
 pyo3::create_exception!(ricemath_psychro_pyo3, PsychroError, PyException);
-pyo3::create_exception!(ricemath_psychro_pyo3, OutOfRangeError, PyValueError);
-pyo3::create_exception!(ricemath_psychro_pyo3, InconsistentInputsError, PyValueError);
-pyo3::create_exception!(ricemath_psychro_pyo3, NoConvergenceError, PyArithmeticError);
-pyo3::create_exception!(ricemath_psychro_pyo3, NonFiniteError, PyValueError);
-pyo3::create_exception!(ricemath_psychro_pyo3, UnknownFunctionError, PyKeyError);
-pyo3::create_exception!(ricemath_psychro_pyo3, UnknownVariantError, PyValueError);
+pyo3::create_exception!(ricemath_psychro_pyo3, OutOfRangeError, PsychroError);
+pyo3::create_exception!(ricemath_psychro_pyo3, InconsistentInputsError, PsychroError);
+pyo3::create_exception!(ricemath_psychro_pyo3, NoConvergenceError, PsychroError);
+pyo3::create_exception!(ricemath_psychro_pyo3, NonFiniteError, PsychroError);
+pyo3::create_exception!(ricemath_psychro_pyo3, UnknownFunctionError, PsychroError);
+pyo3::create_exception!(ricemath_psychro_pyo3, UnknownVariantError, PsychroError);
 
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
