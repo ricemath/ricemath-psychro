@@ -112,3 +112,18 @@ output exactly; an empty expected block fails.
 
 <!-- expected output of python/examples/example.py -->
 ```text
+si hum_ratio=0.00988104369075
+si t_wet_bulb=17.8893422516
+si t_dew_point=13.8639732695
+si rel_hum=0.5
+si vap_pres=1584.60823507
+si moist_air_enthalpy=50321.9588022
+si moist_air_volume=0.858043263853
+si degree_of_saturation=0.49205633642
+ip hum_ratio=0.00988100448257
+ip t_wet_bulb=64.1960550313
+ip t_dew_point=56.9551514235
+ip vap_pres=0.229827896993
+ip moist_air_enthalpy=29.3015575373
+ip moist_air_volume=13.7443946804
+ip degree_of_saturation=0.49205636794
