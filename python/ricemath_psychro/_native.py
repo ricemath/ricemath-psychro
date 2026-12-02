@@ -22,9 +22,7 @@ def load() -> c.CDLL:
     selected = os.environ.get("RICEMATH_PSYCHRO_LIB")
     path = Path(selected) if selected is not None else default
     if not path.is_file():
-        message = (
-            f"Library not found: RICEMATH_PSYCHRO_LIB={selected!r}; repository build {default}"
-        )
+        message = f"Missing RICEMATH_PSYCHRO_LIB={selected!r}; repository build {default}"
         raise LibraryNotFoundError(message)
     lib = c.CDLL(str(path.resolve()))
     for name, inputs, outputs, variants in FUNCTIONS:
