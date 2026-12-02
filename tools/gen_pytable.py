@@ -10,8 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "python/ricemath_psychro/generated/table.py"
 
 
-def render() -> str:
-    """Read all C signatures and emit stable, precision-independent metadata."""
+if __name__ == "__main__":
+    # Read all C signatures and emit stable, precision-independent metadata.
     entries = {}
     header = (ROOT / "capi/generated/ricemath_psychro.h").read_text(encoding="utf-8")
     for name, variant, params in re.findall(
@@ -40,11 +40,7 @@ def render() -> str:
             else:
                 lines += ["        (", *(f'            "{v}",' for v in values), "        ),"]
         lines += ["    ),"]
-    return "\n".join([*lines, ")", ""])
-
-
-if __name__ == "__main__":
-    generated = render()
+    generated = "\n".join([*lines, ")", ""])
     current = DEST.read_text(encoding="utf-8") if DEST.exists() else ""
     if "--check" in sys.argv:
         old, new = current.splitlines(keepends=True), generated.splitlines(keepends=True)

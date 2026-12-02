@@ -55,8 +55,8 @@ def test_fixture_bits(name: str, variant: str) -> None:
     check(count, SAMPLE_COUNT)
 
 
-def test_contract(tmp_path: Path) -> None:
-    """Given invalid calls, stubs and a missing library, then errors, signatures and loading agree."""
+def test_failures() -> None:
+    """Given invalid calls, when dispatched, then each specific error identifies its cause."""
     for name, variant, error in (
         ("x", "si", psy.UnknownFunctionError),
         ("sat_vap_pres", "cgs", psy.UnknownVariantError),
@@ -74,6 +74,8 @@ def test_contract(tmp_path: Path) -> None:
         check(caught.value.input, "t_dry_bulb")
 
 
+def test_contract(tmp_path: Path) -> None:
+    """Given stubs, sources and a missing library, then signatures and loading agree."""
     tree = ast.parse((ROOT / "python/ricemath_psychro/__init__.pyi").read_text())
     nodes = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
     classes = {n.name: n for n in tree.body if isinstance(n, ast.ClassDef)}
@@ -115,7 +117,6 @@ def test_contract(tmp_path: Path) -> None:
                 args += [f"{scalar} *out_{key}" for key in info.outputs]
                 signature = f"int32_t rm_psychro_{name}_{variant}{suffix}({', '.join(args)});"
                 check(signature in header, expected=True)
-
 
     env = os.environ | {"RICEMATH_PSYCHRO_LIB": str(tmp_path / "missing.so")}
     result = subprocess.run(
