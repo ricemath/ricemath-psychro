@@ -8,6 +8,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
+from typing import SupportsFloat
 
 from .generated.table import FUNCTIONS
 
@@ -101,7 +102,7 @@ def has(name: str, variant: str) -> bool:
     return name in functions and variant in functions[name].variants
 
 
-def call(name: str, variant: str, inputs: Mapping[str, object]) -> dict[str, float]:
+def call(name: str, variant: str, inputs: Mapping[str, SupportsFloat]) -> dict[str, float]:
     """Evaluate a function with exactly its named inputs, converted to float."""
     if name not in functions:
         raise UnknownFunctionError(100, "unknown_function", "", name, variant)
@@ -126,4 +127,4 @@ def call(name: str, variant: str, inputs: Mapping[str, object]) -> dict[str, flo
     return {key: out.value for key, out in zip(info.outputs, outputs, strict=True)}
 
 
-__version__ =LIB.rm_psychro_version().decode("utf-8")
+__version__ = LIB.rm_psychro_version().decode("utf-8")
