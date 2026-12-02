@@ -50,7 +50,7 @@ impl core::error::Error for BatchError {}
 /// returns `"x86-64-v3 avx2"`, `"aarch64 neon"`, or `"scalar"`; no units or numeric ranges apply.
 /// With `std`, x86-64 dispatch detects AVX2 and FMA once; setting
 /// `RICEMATH_PSYCHRO_BATCH_KERNEL=scalar` before the first batch call or this
-/// query selects scalar kernels. AArch64 targets with NEON select NEON unless
+/// query selects scalar kernels. `aarch64` targets with NEON select NEON unless
 /// that override is set. Without `std`, the build target decides and the
 /// environment override does not apply.
 /// This reports the selection; it does not change it. Use [`moist_air_enthalpy`]
