@@ -61,8 +61,24 @@ macro_rules! states {
         }
     };
 }
-states!(moist_air, State, "MoistAir", f64, ricemath_psychro::MoistAir, si, ip);
-states!(moist_air32, State32, "MoistAir32", f32, ricemath_psychro::MoistAir32, si32, ip32);
+states!(
+    moist_air,
+    State,
+    "MoistAir",
+    f64,
+    ricemath_psychro::MoistAir,
+    si,
+    ip
+);
+states!(
+    moist_air32,
+    State32,
+    "MoistAir32",
+    f32,
+    ricemath_psychro::MoistAir32,
+    si32,
+    ip32
+);
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<State>()?;
     m.add_class::<State32>()?;

@@ -1,19 +1,28 @@
 //! Batch calls over Python buffers.
 use crate::call::{Mapping, check_keys, find, table};
 use crate::errors;
-use pyo3::{buffer::PyBuffer, buffer::Element, exceptions::PyBufferError, exceptions::PyRuntimeError, prelude::*};
-use ricemath_psychro::batch::{self, BatchError, Units};
+use pyo3::{
+    buffer::Element, buffer::PyBuffer, exceptions::PyBufferError, exceptions::PyRuntimeError,
+    prelude::*,
+};
 use ricemath_psychro::Error;
+use ricemath_psychro::batch::{self, BatchError, Units};
 
 type Lane<T> = Result<([T; table::MAX_OUT], usize), Error>;
 type Columns<T> = (Vec<Vec<T>>, Vec<i32>);
 type Ctx<'a> = (&'a str, &'a str);
 
 /// Get a checked C-contiguous buffer of the wanted element type.
-fn buffer<T: Element>(item: &Bound<'_, PyAny>, writable: bool, what: &str) -> PyResult<PyBuffer<T>> {
+fn buffer<T: Element>(
+    item: &Bound<'_, PyAny>,
+    writable: bool,
+    what: &str,
+) -> PyResult<PyBuffer<T>> {
     let buf = PyBuffer::<T>::get(item)?;
     if !buf.is_c_contiguous() {
-        return Err(PyBufferError::new_err(format!("`{what}` is not C-contiguous")));
+        return Err(PyBufferError::new_err(format!(
+            "`{what}` is not C-contiguous"
+        )));
     }
     if writable && buf.readonly() {
         return Err(PyBufferError::new_err(format!("`{what}` is read-only")));
@@ -49,7 +58,11 @@ fn prepare<T: Element>(
         status: buffer(status, true, "out_status")?,
         count: 0,
     };
-    let names = entry.inputs.iter().chain(entry.outputs).chain(&["out_status"]);
+    let names = entry
+        .inputs
+        .iter()
+        .chain(entry.outputs)
+        .chain(&["out_status"]);
     let sizes = args
         .inputs
         .iter()
@@ -63,11 +76,18 @@ fn prepare<T: Element>(
             return Err(errors::mismatch(py, ctx, (name, wanted, found)));
         }
     }
-    Ok(Args { count: expected.unwrap_or(0), ..args })
+    Ok(Args {
+        count: expected.unwrap_or(0),
+        ..args
+    })
 }
 
 /// Turn lanes into one column per output and a status column; error lanes hold NaN.
-fn columns<T: Copy>(entry: &table::Entry, nan: T, lanes: impl Iterator<Item = Lane<T>>) -> Columns<T> {
+fn columns<T: Copy>(
+    entry: &table::Entry,
+    nan: T,
+    lanes: impl Iterator<Item = Lane<T>>,
+) -> Columns<T> {
     let mut cols: Vec<Vec<T>> = entry.outputs.iter().map(|_| Vec::new()).collect();
     let mut codes = Vec::new();
     for lane in lanes {
@@ -84,7 +104,11 @@ fn columns<T: Copy>(entry: &table::Entry, nan: T, lanes: impl Iterator<Item = La
 }
 
 /// Run one of the six SIMD functions; `None` for any other name.
-fn simd(name: &str, units: Units, ins: &[Vec<f64>]) -> Option<Result<Vec<Result<f64, Error>>, BatchError>> {
+fn simd(
+    name: &str,
+    units: Units,
+    ins: &[Vec<f64>],
+) -> Option<Result<Vec<Result<f64, Error>>, BatchError>> {
     let mut o: Vec<Result<f64, Error>> = ins.first()?.iter().map(|_| Ok(0.0)).collect();
     let r = match (name, ins) {
         ("moist_air_enthalpy", [a, b]) => batch::moist_air_enthalpy(units, a, b, &mut o),
@@ -104,27 +128,60 @@ fn lanes<T: Copy>(ins: &[Vec<T>], count: usize) -> impl Iterator<Item = Vec<T>> 
     (0..count).map(move |i| ins.iter().filter_map(|col| col.get(i).copied()).collect())
 }
 
-fn compute64(entry: &table::Entry, name: &str, metric: bool, ins: &[Vec<f64>], count: usize) -> Result<Columns<f64>, BatchError> {
+fn compute64(
+    entry: &table::Entry,
+    name: &str,
+    metric: bool,
+    ins: &[Vec<f64>],
+    count: usize,
+) -> Result<Columns<f64>, BatchError> {
     let units = if metric { Units::Si } else { Units::Ip };
     if let Some(done) = simd(name, units, ins) {
-        let done = done?.into_iter().map(|r| r.map(|v| ([v; table::MAX_OUT], 1)));
+        let done = done?
+            .into_iter()
+            .map(|r| r.map(|v| ([v; table::MAX_OUT], 1)));
         return Ok(columns(entry, f64::NAN, done));
     }
     let run = if metric { entry.si } else { entry.ip };
-    let done = lanes(ins, count).map(|lane| run.map_or(Ok(([0.0; table::MAX_OUT], 0)), |f| f(&lane)));
+    let done =
+        lanes(ins, count).map(|lane| run.map_or(Ok(([0.0; table::MAX_OUT], 0)), |f| f(&lane)));
     Ok(columns(entry, f64::NAN, done))
 }
 
-#[expect(clippy::cast_possible_truncation, reason = "each result is rounded once to binary32")]
-fn compute32(entry: &table::Entry, name: &str, metric: bool, ins: &[Vec<f32>], count: usize) -> Result<Columns<f32>, BatchError> {
+/// Reuse the core state's conversion contract to round binary64 lanes once.
+fn round32(value: f64) -> [f32; table::MAX_OUT] {
+    let state = ricemath_psychro::MoistAir32::from(ricemath_psychro::MoistAir {
+        hum_ratio: value,
+        t_wet_bulb: value,
+        t_dew_point: value,
+        rel_hum: value,
+        vap_pres: value,
+        moist_air_enthalpy: value,
+        moist_air_volume: value,
+        degree_of_saturation: value,
+    });
+    [state.hum_ratio; table::MAX_OUT]
+}
+
+fn compute32(
+    entry: &table::Entry,
+    name: &str,
+    metric: bool,
+    ins: &[Vec<f32>],
+    count: usize,
+) -> Result<Columns<f32>, BatchError> {
     let units = if metric { Units::Si } else { Units::Ip };
-    let wide: Vec<Vec<f64>> = ins.iter().map(|c| c.iter().map(|&v| f64::from(v)).collect()).collect();
+    let wide: Vec<Vec<f64>> = ins
+        .iter()
+        .map(|c| c.iter().map(|&v| f64::from(v)).collect())
+        .collect();
     if let Some(done) = simd(name, units, &wide) {
-        let done = done?.into_iter().map(|r| r.map(|v| ([v as f32; table::MAX_OUT], 1)));
+        let done = done?.into_iter().map(|r| r.map(|v| (round32(v), 1)));
         return Ok(columns(entry, f32::NAN, done));
     }
     let run = if metric { entry.si32 } else { entry.ip32 };
-    let done = lanes(ins, count).map(|lane| run.map_or(Ok(([0.0; table::MAX_OUT], 0)), |f| f(&lane)));
+    let done =
+        lanes(ins, count).map(|lane| run.map_or(Ok(([0.0; table::MAX_OUT], 0)), |f| f(&lane)));
     Ok(columns(entry, f32::NAN, done))
 }
 
@@ -149,7 +206,11 @@ macro_rules! batches {
             let py = inputs.py();
             let entry = find(py, name, variant)?;
             let args = prepare::<$t>((name, variant), entry, (inputs, out, out_status))?;
-            let ins = args.inputs.iter().map(|b| b.to_vec(py)).collect::<PyResult<Vec<_>>>()?;
+            let ins = args
+                .inputs
+                .iter()
+                .map(|b| b.to_vec(py))
+                .collect::<PyResult<Vec<_>>>()?;
             let count = args.count;
             let result = py
                 .detach(|| $compute(entry, name, variant == "si", &ins, count))
@@ -158,8 +219,18 @@ macro_rules! batches {
         }
     };
 }
-batches!(call_batch, f64, compute64, "Evaluate a function over equal-length binary64 buffers.");
-batches!(call32_batch, f32, compute32, "Evaluate a function over equal-length binary32 buffers.");
+batches!(
+    call_batch,
+    f64,
+    compute64,
+    "Evaluate a function over equal-length binary64 buffers."
+);
+batches!(
+    call32_batch,
+    f32,
+    compute32,
+    "Evaluate a function over equal-length binary32 buffers."
+);
 
 /// Name of the active lane kernel.
 #[pyfunction]
