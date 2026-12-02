@@ -13,3 +13,4 @@ Focused pyo3 step passed in 41.11 seconds (5 tests in 0.51 seconds); skip branch
 Final package is 392 physical lines excluding Cargo.lock; Ruff, Pyright, Vulture and whitespace checks pass. Full gate has passed its repeated aarch64 and spec checks.
 Repeated gate reached Go static analysis with the cache fix; all Rust, C, wasm, documentation and package checks completed successfully.
 Go static analysis passed with zero issues using the writable cache; waiting for race tests, cross builds and final Python steps.
+Go race tests passed; gate is finishing benchmarks, cross builds and Python checks.
