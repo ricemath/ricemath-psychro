@@ -29,10 +29,7 @@ func readDecls(t *testing.T) map[string]decl {
 	}
 	decls := map[string]decl{}
 	for _, m := range declPattern.FindAllStringSubmatch(string(text), -1) {
-		precision := "f64"
-		if m[3] != "" {
-			precision = "f32"
-		}
+		precision := map[bool]string{false: "f64", true: "f32"}[m[3] != ""]
 		var d decl
 		for _, param := range strings.Split(m[4], ",") {
 			fields := strings.Fields(param)
@@ -69,39 +66,22 @@ var conversions = map[string]any{
 }
 
 func goFunction(name, unit string, single bool) (reflect.Value, bool) {
-	var receiver any
-	switch {
-	case unit == "si" && single:
-		receiver = psychro.SI32
-	case unit == "si":
-		receiver = psychro.SI
-	case single:
-		receiver = psychro.IP32
-	default:
-		receiver = psychro.IP
+	bits, receivers := "/64", map[string]any{"si": psychro.SI, "ip": psychro.IP}
+	if single {
+		bits, receivers = "/32", map[string]any{"si": psychro.SI32, "ip": psychro.IP32}
 	}
-	if m := reflect.ValueOf(receiver).MethodByName(camel(name)); m.IsValid() {
+	if m := reflect.ValueOf(receivers[unit]).MethodByName(camel(name)); m.IsValid() {
 		return m, true
 	}
-	suffix := "/64"
-	if single {
-		suffix = "/32"
-	}
-	if f, found := conversions[name+suffix]; found {
-		return reflect.ValueOf(f), true
-	}
-	return reflect.Value{}, false
+	f, found := conversions[name+bits]
+	return reflect.ValueOf(f), found
 }
 
 // goBits calls the pure Go function. It returns a function from the C output name to the result bits.
 func goBits(fn reflect.Value, single bool, in []float64) (func(output string) uint64, error) {
-	args := make([]reflect.Value, len(in))
-	for i, v := range in {
-		if single {
-			args[i] = reflect.ValueOf(float32(v))
-		} else {
-			args[i] = reflect.ValueOf(v)
-		}
+	var args []reflect.Value
+	for _, v := range in {
+		args = append(args, map[bool]reflect.Value{false: reflect.ValueOf(v), true: reflect.ValueOf(float32(v))}[single])
 	}
 	res := fn.Call(args)
 	if err, _ := res[1].Interface().(error); err != nil {
@@ -112,7 +92,7 @@ func goBits(fn reflect.Value, single bool, in []float64) (func(output string) ui
 		if v.Kind() == reflect.Struct {
 			v = v.FieldByName(camel(output))
 		}
-		if v.Kind() == reflect.Float32 {
+		if single {
 			return uint64(math.Float32bits(float32(v.Float())))
 		}
 		return math.Float64bits(v.Float())
@@ -229,12 +209,12 @@ func checkRow(t *testing.T, decls map[string]decl, row map[string]any) (compared
 func TestConcurrentCallsAgree(t *testing.T) {
 	const count = 64
 	var want [count]float64
-	call := func(i int) (float64, error) {
+	call := func(i int) (v float64, err error) {
 		out, err := Call("t_wet_bulb_from_rel_hum", "si", []float64{float64(i) - 10, 0.5, 101325})
-		if err != nil {
-			return 0, err
+		if err == nil {
+			v = out[0]
 		}
-		return out[0], nil
+		return v, err
 	}
 	for i := range want {
 		v, err := call(i)
