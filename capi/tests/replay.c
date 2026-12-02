@@ -29,6 +29,19 @@ static const char *next(void)
     return t ? t : "";
 }
 
+/* Parse integer tokens without silently accepting malformed or overflowing values. */
+static int integer(const char *t)
+{
+    char *end;
+    errno = 0;
+    long value = strtol(t, &end, 10);
+    if (end == t || *end || errno == ERANGE || value < INT_MIN || value > INT_MAX) {
+        bad = 1;
+        return 0;
+    }
+    return (int)value;
+}
+
 static double parse(const char *t, int f32)
 {
     char *end;
@@ -41,6 +54,7 @@ static double parse(const char *t, int f32)
 
 static double number(int f32) { return parse(next(), f32); }
 
+<<<<<<< HEAD
 /* Integer tokens must fit the table's integer fields. */
 static int integer(const char *text)
 {
@@ -54,6 +68,8 @@ static int integer(const char *text)
     return (int)value;
 }
 
+=======
+>>>>>>> origin/dev-001
 static const Entry *find(const char *name, const char *unit, const char *prec)
 {
     size_t i;
@@ -125,24 +141,42 @@ static double si_to_ip(char dim, double v)
     }
 }
 
+/* Compare every requested output of a value row. */
+static int check_values(const Entry *e, const double *out, double tol)
+{
+    for (int n = integer(next()); n > 0; n--) {
+        if (!output_ok(e, out, next(), tol)) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+/* Apply the inverse and check its round-trip result. */
 static int check_inverse(const Entry *e, const double *out, double tol)
 {
+<<<<<<< HEAD
     double other[8] = {0};
     double in[8] = {0};
     const Entry *via = find(next(), e->unit, e->precision);
     const char *t;
     int k;
+=======
+    double in[8] = {0};
+    double other[8] = {0};
+    const Entry *via = find(next(), e->unit, e->precision);
+>>>>>>> origin/dev-001
     if (!via) {
         return 0;
     }
-    for (k = 0; k < via->n_in; k++) {
-        t = next();
+    for (int k = 0; k < via->n_in; k++) {
+        const char *t = next();
         in[k] = t[0] == '@' ? out[integer(t + 1) & 7] : parse(t, 0);
     }
     if (call(via, in, other) != 0) {
         return 0;
     }
-    t = next();
+    const char *t = next();
     if (!strcmp(t, "R")) {
         return fabs(out[0] * other[0] - 1.0) <= tol;
     }
@@ -154,6 +188,7 @@ static int check_units(const Entry *e, const double *out, double tol)
 {
     double other[8] = {0};
     const Entry *via = find(e->name, "ip", e->precision);
+<<<<<<< HEAD
     const char *t;
     int k;
     if (!via || run(via, other) != 0) {
@@ -164,6 +199,16 @@ static int check_units(const Entry *e, const double *out, double tol)
         return 0;
     }
     for (k = 0; k < e->n_out; k++) {
+=======
+    if (!via || run(via, other) != 0) {
+        return 0;
+    }
+    const char *t = next();
+    if ((int)strlen(t) != e->n_out) {
+        return 0;
+    }
+    for (int k = 0; k < e->n_out; k++) {
+>>>>>>> origin/dev-001
         double c = si_to_ip(t[k], out[k]);
         double d = fabs(c - other[k]);
         double err = c != 0.0 ? d / fabs(c) : d;
@@ -181,26 +226,18 @@ static int check(char kind, const Entry *e)
 {
     double out[8] = {0};
     int32_t code = run(e, out);
-    double tol;
     if (kind == 'E') {
         return code == (int32_t)number(0);
     }
-    tol = number(0);
+    double tol = number(0);
     if (code != 0) {
         return 0;
     }
-    if (kind == 'V') {
-        for (int n = integer(next()); n > 0; n--) {
-            if (!output_ok(e, out, next(), tol)) {
-                return 0;
-            }
-        }
-        return 1;
+    switch (kind) {
+    case 'V': return check_values(e, out, tol);
+    case 'I': return check_inverse(e, out, tol);
+    default: return check_units(e, out, tol);
     }
-    if (kind == 'I') {
-        return check_inverse(e, out, tol);
-    }
-    return check_units(e, out, tol);
 }
 
 int main(int argc, char **argv)
@@ -225,7 +262,10 @@ int main(int argc, char **argv)
         if (!kind) {
             continue;
         }
-        id = next(), name = next(), unit = next(), prec = next();
+        id = next();
+        name = next();
+        unit = next();
+        prec = next();
         bad = 0;
         e = find(name, unit, prec);
         if (!e) {
