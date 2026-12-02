@@ -13,7 +13,11 @@
 #define THREADS 4
 #define BUNDLE_OUT 7
 
+<<<<<<< HEAD
 struct result { /* code[3] is unused; compare members to exclude struct padding. */
+=======
+struct result { /* code[3] is unused. */
+>>>>>>> origin/dev-001
     int32_t code[4];
     double enthalpy, t_wet_bulb, bundle[BUNDLE_OUT];
 };
@@ -40,6 +44,7 @@ static void compute(long i, struct result *r)
                                                     &b[0], &b[1], &b[2], &b[3], &b[4], &b[5], &b[6]);
 }
 
+<<<<<<< HEAD
 /* Compare the bytes explicitly: signed zero and NaN payloads must remain bit-equal. */
 static int same_double(double left, double right)
 {
@@ -60,6 +65,17 @@ static int same_result(const struct result *left, const struct result *right)
     }
     for (k = 0; k < BUNDLE_OUT; k++) {
         if (!same_double(left->bundle[k], right->bundle[k])) {
+=======
+/* Compare floating-point bits, including signed zero and NaN payloads, without struct padding. */
+static int same_bits(const double *a, const double *b, size_t count)
+{
+    for (size_t i = 0; i < count; i++) {
+        unsigned char a_bits[sizeof(double)];
+        unsigned char b_bits[sizeof(double)];
+        memcpy(a_bits, &a[i], sizeof a_bits);
+        memcpy(b_bits, &b[i], sizeof b_bits);
+        if (memcmp(a_bits, b_bits, sizeof a_bits) != 0) {
+>>>>>>> origin/dev-001
             return 0;
         }
     }
@@ -68,14 +84,25 @@ static int same_result(const struct result *left, const struct result *right)
 
 static void *worker(void *arg)
 {
+<<<<<<< HEAD
     size_t thread = *(const size_t *)arg;
+=======
+    size_t thread = *(size_t *)arg;
+>>>>>>> origin/dev-001
     long start = (long)thread * (N / THREADS);
     long k;
     struct result r;
     for (k = 0; k < N; k++) {
         long i = (start + k) % N;
         compute(i, &r);
+<<<<<<< HEAD
         if (!same_result(&r, &expected[i])) {
+=======
+        if (memcmp(r.code, expected[i].code, sizeof r.code) != 0 ||
+            !same_bits(&r.enthalpy, &expected[i].enthalpy, 1) ||
+            !same_bits(&r.t_wet_bulb, &expected[i].t_wet_bulb, 1) ||
+            !same_bits(r.bundle, expected[i].bundle, BUNDLE_OUT)) {
+>>>>>>> origin/dev-001
             fprintf(stderr, "FAIL: thread %ld, call %ld differs from the single-thread result\n",
                     (long)thread, i);
             exit(1);
@@ -87,7 +114,11 @@ static void *worker(void *arg)
 int main(void)
 {
     pthread_t threads[THREADS];
+<<<<<<< HEAD
     size_t ids[THREADS];
+=======
+    size_t thread_ids[THREADS];
+>>>>>>> origin/dev-001
     long i;
     long ok = 0;
     size_t t;
@@ -100,8 +131,13 @@ int main(void)
         ok += !expected[i].code[0] + !expected[i].code[1] + !expected[i].code[2];
     }
     for (t = 0; t < THREADS; t++) {
+<<<<<<< HEAD
         ids[t] = t;
         if (pthread_create(&threads[t], NULL, worker, &ids[t]) != 0) {
+=======
+        thread_ids[t] = t;
+        if (pthread_create(&threads[t], NULL, worker, &thread_ids[t]) != 0) {
+>>>>>>> origin/dev-001
             return 2;
         }
     }
