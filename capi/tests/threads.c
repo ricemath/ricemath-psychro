@@ -64,22 +64,10 @@ static void *worker(void *arg)
     for (k = 0; k < N; k++) {
         long i = (start + k) % N;
         compute(i, &r);
-<<<<<<< HEAD
-        /* Compare bytes of each member to preserve signed-zero and NaN bits,
-         * without comparing structure padding. */
-        if (memcmp(r.code, expected[i].code, sizeof r.code) != 0 ||
-            memcmp((const unsigned char *)&r.enthalpy,
-                   (const unsigned char *)&expected[i].enthalpy, sizeof r.enthalpy) != 0 ||
-            memcmp((const unsigned char *)&r.t_wet_bulb,
-                   (const unsigned char *)&expected[i].t_wet_bulb, sizeof r.t_wet_bulb) != 0 ||
-            memcmp((const unsigned char *)r.bundle,
-                   (const unsigned char *)expected[i].bundle, sizeof r.bundle) != 0) {
-=======
         if (memcmp(r.code, expected[i].code, sizeof r.code) != 0 ||
             !same_bits(&r.enthalpy, &expected[i].enthalpy, 1) ||
             !same_bits(&r.t_wet_bulb, &expected[i].t_wet_bulb, 1) ||
             !same_bits(r.bundle, expected[i].bundle, BUNDLE_OUT)) {
->>>>>>> origin/dev-001
             fprintf(stderr, "FAIL: thread %ld, call %ld differs from the single-thread result\n",
                     (long)thread, i);
             exit(1);
