@@ -2,9 +2,6 @@ package psychro
 
 // CalcFromTWetBulb returns a state from dry bulb, wet bulb and total pressure, preserving the wet-bulb input.
 func (s *System) CalcFromTWetBulb(dry, wet, pressure float64) (MoistAir, error) {
-	if err := checkFinite(namedInput{"t_dry_bulb", dry}, namedInput{"t_wet_bulb", wet}, namedInput{"pressure", pressure}); err != nil {
-		return MoistAir{}, err
-	}
 	w, err := s.HumRatioFromTWetBulb(dry, wet, pressure)
 	if err != nil {
 		return MoistAir{}, err
