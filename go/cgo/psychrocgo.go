@@ -41,14 +41,11 @@ func (e *CallError) Is(target error) bool {
 	return e.Kind >= psychro.OutOfRange && int(e.Kind) < len(sentinels) && target == sentinels[e.Kind]
 }
 
-// decode turns a C return code into an error. Kinds 1 to 4 of the C library are
-// the kinds OutOfRange to NonFinite of psychro.
 func decode(code int32) error {
+	kind := int(code & 0xff)
 	if code == 0 {
 		return nil
-	}
-	kind := int(code & 0xff)
-	if kind < 1 || kind > 4 {
+	} else if kind < 1 || kind > 4 {
 		return fmt.Errorf("C library error code %d", code)
 	}
 	return &CallError{Kind: psychro.ErrorKind(kind - 1), InputIndex: int(code>>8) - 1}
@@ -56,7 +53,6 @@ func decode(code int32) error {
 
 type entry struct{ index, inputs, outputs int }
 
-// entries maps "name/unit/precision" to the entry of the table. It is written once at init.
 var entries = func() map[string]entry {
 	m := map[string]entry{}
 	for i := 0; i < int(C.rm_go_count()); i++ {
@@ -68,11 +64,8 @@ var entries = func() map[string]entry {
 
 func find(name, unit, precision string, count int) (entry, error) {
 	e, found := entries[name+"/"+unit+"/"+precision]
-	if !found {
-		return e, fmt.Errorf("no C function %s for unit %q and precision %s", name, unit, precision)
-	}
-	if e.inputs != count {
-		return e, fmt.Errorf("%s takes %d inputs, got %d", name, e.inputs, count)
+	if !found || e.inputs != count || count == 0 {
+		return e, fmt.Errorf("no C function %s/%s/%s with %d inputs", name, unit, precision, count)
 	}
 	return e, nil
 }
