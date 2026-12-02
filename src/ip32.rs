@@ -15,11 +15,47 @@ use crate::{Error, MoistAir32, ip};
 
 /// Single-precision version of [`ip::calc_from_rel_hum`].
 ///
-/// See the f64 function for units, domains, formulas, validation routes,
-/// and errors. Inputs are widened and each successful output is rounded once.
+/// # Usage
+///
+/// Compute a full [`MoistAir32`] state from relative humidity; use
+/// [`hum_ratio_from_rel_hum`] when only the humidity ratio is needed.
+/// `t_dry_bulb` is -148 to 392 °F; `rel_hum` is a fraction from 0 to 1, not percent.
+/// `pressure` is positive psi (tested 0.145 to 145), above dry-bulb saturation pressure.
+/// The humidity ratio is floored at 1e-7 lb/lb; very dry states may exceed the dew-point domain.
+/// Inputs widen to f64 and outputs round once to f32; the spec allows the greater
+/// of its f64 tolerance and 2 f32 ULPs on fixture rows. Use the f64 sibling for finer precision.
 ///
 /// # Errors
-/// Returns the same [`Error`] as [`ip::calc_from_rel_hum`] on the widened inputs.
+///
+/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::OutOfRange`] for temperature outside -148 to 392 °F,
+///   `rel_hum` outside 0 to 1, nonpositive pressure, or derived vapour pressure
+///   outside the saturation-pressure range for -148 to 392 °F.
+/// * [`crate::ErrorKind::InconsistentInputs`] if derived vapour pressure or
+///   dry-bulb saturation pressure is at least the total pressure.
+/// * [`crate::ErrorKind::NoConvergence`] if a dew-point or wet-bulb solve reaches
+///   its iteration cap without meeting the tolerance.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_psychro::ip32::calc_from_rel_hum;
+///
+/// fn main() -> Result<(), ricemath_psychro::Error> {
+///     let pressure = 14.696_f32; // Total pressure in psi.
+///     let state = calc_from_rel_hum(59.0, 0.5, pressure)?;
+///     let expected = ricemath_psychro::ip::calc_from_rel_hum(59.0, 0.5, f64::from(pressure))?;
+///     assert_eq!(state.hum_ratio, expected.hum_ratio as f32);
+///     Ok(())
+/// }
+/// ```
+///
+/// # See also
+///
+/// * [`calc_from_t_dew_point`] — state from a measured dew point.
+/// * [`calc_from_t_wet_bulb`] — state from a measured wet bulb.
+/// * [`hum_ratio_from_rel_hum`] — humidity ratio only.
+/// * [`ip::calc_from_rel_hum`] — f64 calculation.
 pub fn calc_from_rel_hum(
     t_dry_bulb: f32,
     rel_hum: f32,
@@ -35,11 +71,47 @@ pub fn calc_from_rel_hum(
 
 /// Single-precision version of [`ip::calc_from_t_dew_point`].
 ///
-/// See the f64 function for units, domains, formulas, validation routes,
-/// and errors. Inputs are widened and each successful output is rounded once.
+/// # Usage
+///
+/// Compute a full [`MoistAir32`] state from a dew point; use
+/// [`hum_ratio_from_t_dew_point`] when only the humidity ratio is needed.
+/// `t_dry_bulb` and `t_dew_point` are -148 to 392 °F; dew point must not exceed dry bulb.
+/// `pressure` is positive psi (tested 0.145 to 145), above dry-bulb saturation pressure.
+/// Do not pass Celsius. Humidity ratios below 1e-7 lb/lb are raised to that floor.
+/// Inputs widen to f64 and outputs round once to f32; the spec allows the greater
+/// of its f64 tolerance and 2 f32 ULPs on fixture rows. Use the f64 sibling for finer precision.
 ///
 /// # Errors
-/// Returns the same [`Error`] as [`ip::calc_from_t_dew_point`] on the widened inputs.
+///
+/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::OutOfRange`] for either temperature outside -148 to 392 °F,
+///   nonpositive pressure, or derived vapour pressure outside the saturation-pressure
+///   range for -148 to 392 °F after the humidity-ratio floor is applied.
+/// * [`crate::ErrorKind::InconsistentInputs`] if dew point exceeds dry bulb, or
+///   saturation pressure at either temperature is at least the total pressure.
+/// * [`crate::ErrorKind::NoConvergence`] if a dew-point or wet-bulb solve reaches
+///   its iteration cap without meeting the tolerance.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_psychro::ip32::calc_from_t_dew_point;
+///
+/// fn main() -> Result<(), ricemath_psychro::Error> {
+///     let pressure = 14.696_f32; // Total pressure in psi.
+///     let state = calc_from_t_dew_point(59.0, 32.0, pressure)?;
+///     let expected = ricemath_psychro::ip::calc_from_t_dew_point(59.0, 32.0, f64::from(pressure))?;
+///     assert_eq!(state.hum_ratio, expected.hum_ratio as f32);
+///     Ok(())
+/// }
+/// ```
+///
+/// # See also
+///
+/// * [`calc_from_rel_hum`] — state from relative humidity.
+/// * [`calc_from_t_wet_bulb`] — state from wet bulb.
+/// * [`hum_ratio_from_t_dew_point`] — humidity ratio only.
+/// * [`ip::calc_from_t_dew_point`] — f64 calculation.
 pub fn calc_from_t_dew_point(
     t_dry_bulb: f32,
     t_dew_point: f32,
@@ -55,11 +127,47 @@ pub fn calc_from_t_dew_point(
 
 /// Single-precision version of [`ip::calc_from_t_wet_bulb`].
 ///
-/// See the f64 function for units, domains, formulas, validation routes,
-/// and errors. Inputs are widened and each successful output is rounded once.
+/// # Usage
+///
+/// Compute a full [`MoistAir32`] state from a wet bulb; use
+/// [`hum_ratio_from_t_wet_bulb`] when only the humidity ratio is needed.
+/// `t_dry_bulb` and `t_wet_bulb` are -148 to 392 °F; wet bulb must not exceed dry bulb.
+/// `pressure` is positive psi (tested 0.145 to 145), above dry-bulb saturation pressure.
+/// Humidity ratio is floored at 1e-7 lb/lb; the wet-bulb formula switches at 32 °F.
+/// Inputs widen to f64 and outputs round once to f32; the spec allows the greater
+/// of its f64 tolerance and 2 f32 ULPs on fixture rows. Use the f64 sibling for finer precision.
 ///
 /// # Errors
-/// Returns the same [`Error`] as [`ip::calc_from_t_wet_bulb`] on the widened inputs.
+///
+/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::OutOfRange`] for either temperature outside -148 to 392 °F,
+///   nonpositive pressure, or derived vapour pressure outside the saturation-pressure
+///   range for -148 to 392 °F.
+/// * [`crate::ErrorKind::InconsistentInputs`] if wet bulb exceeds dry bulb, or
+///   saturation pressure at either temperature is at least the total pressure.
+/// * [`crate::ErrorKind::NoConvergence`] if the dew-point solve reaches its
+///   iteration cap without meeting the tolerance.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_psychro::ip32::calc_from_t_wet_bulb;
+///
+/// fn main() -> Result<(), ricemath_psychro::Error> {
+///     let pressure = 14.696_f32; // Total pressure in psi.
+///     let state = calc_from_t_wet_bulb(59.0, 32.0, pressure)?;
+///     let expected = ricemath_psychro::ip::calc_from_t_wet_bulb(59.0, 32.0, f64::from(pressure))?;
+///     assert_eq!(state.hum_ratio, expected.hum_ratio as f32);
+///     Ok(())
+/// }
+/// ```
+///
+/// # See also
+///
+/// * [`calc_from_rel_hum`] — state from relative humidity.
+/// * [`calc_from_t_dew_point`] — state from dew point.
+/// * [`hum_ratio_from_t_wet_bulb`] — humidity ratio only.
+/// * [`ip::calc_from_t_wet_bulb`] — f64 calculation.
 pub fn calc_from_t_wet_bulb(
     t_dry_bulb: f32,
     t_wet_bulb: f32,
@@ -75,11 +183,44 @@ pub fn calc_from_t_wet_bulb(
 
 /// Single-precision version of [`ip::degree_of_saturation`].
 ///
-/// See the f64 function for units, domains, formulas, validation routes,
-/// and errors. Inputs are widened and each successful output is rounded once.
+/// # Usage
+///
+/// Find the humidity ratio divided by its saturated value; use
+/// [`rel_hum_from_hum_ratio`] for the vapour-pressure ratio called relative humidity.
+/// `t_dry_bulb` is -148 to 392 °F; `hum_ratio` is nonnegative lb water/lb dry air.
+/// `pressure` is positive psi (tested 0.145 to 145), above dry-bulb saturation pressure.
+/// Humidity ratios below 1e-7 are floored; the result is not capped at 1.
+/// Inputs widen to f64 and outputs round once to f32; the spec allows the greater
+/// of its f64 tolerance and 2 f32 ULPs on fixture rows. Use the f64 sibling for finer precision.
 ///
 /// # Errors
-/// Returns the same [`Error`] as [`ip::degree_of_saturation`] on the widened inputs.
+///
+/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::OutOfRange`] for temperature outside -148 to 392 °F,
+///   negative humidity ratio, or nonpositive pressure.
+/// * [`crate::ErrorKind::InconsistentInputs`] if dry-bulb saturation pressure is
+///   at least the total pressure.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_psychro::ip32::degree_of_saturation;
+///
+/// fn main() -> Result<(), ricemath_psychro::Error> {
+///     let pressure = 14.696_f32; // Total pressure in psi.
+///     let humidity = 0.01_f32;
+///     let degree = degree_of_saturation(59.0, humidity, pressure)?;
+///     let expected = ricemath_psychro::ip::degree_of_saturation(59.0, f64::from(humidity), f64::from(pressure))?;
+///     assert_eq!(degree, expected as f32);
+///     Ok(())
+/// }
+/// ```
+///
+/// # See also
+///
+/// * [`rel_hum_from_hum_ratio`] — relative humidity instead.
+/// * [`sat_hum_ratio`] — the saturated denominator.
+/// * [`ip::degree_of_saturation`] — f64 calculation.
 pub fn degree_of_saturation(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> Result<f32, Error> {
     ip::degree_of_saturation(
         f64::from(t_dry_bulb),
@@ -91,44 +232,157 @@ pub fn degree_of_saturation(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> R
 
 /// Single-precision version of [`ip::dry_air_density`].
 ///
-/// See the f64 function for units, domains, formulas, validation routes,
-/// and errors. Inputs are widened and each successful output is rounded once.
+/// # Usage
+///
+/// Find dry-air mass per volume in lb/ft³; use [`moist_air_density`] for moist air.
+/// `t_dry_bulb` is in °F, strictly above -459.67; `pressure` is positive psi.
+/// The spec tests -148 to 392 °F and 0.145 to 145 psi, without imposing upper limits.
+/// Do not pass absolute temperature in °R or pressure in Pa.
+/// Inputs widen to f64 and outputs round once to f32; the spec allows the greater
+/// of its f64 tolerance and 2 f32 ULPs on fixture rows. Use the f64 sibling for finer precision.
 ///
 /// # Errors
-/// Returns the same [`Error`] as [`ip::dry_air_density`] on the widened inputs.
+///
+/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::OutOfRange`] for nonpositive pressure or temperature
+///   at or below absolute zero (-459.67 °F).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_psychro::ip32::dry_air_density;
+///
+/// fn main() -> Result<(), ricemath_psychro::Error> {
+///     let pressure = 14.696_f32; // Total pressure in psi.
+///     let density = dry_air_density(59.0, pressure)?;
+///     let expected = ricemath_psychro::ip::dry_air_density(59.0, f64::from(pressure))?;
+///     assert_eq!(density, expected as f32);
+///     Ok(())
+/// }
+/// ```
+///
+/// # See also
+///
+/// * [`dry_air_volume`] — volume per mass.
+/// * [`moist_air_density`] — includes water vapour.
+/// * [`ip::dry_air_density`] — f64 calculation.
 pub fn dry_air_density(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
     ip::dry_air_density(f64::from(t_dry_bulb), f64::from(pressure)).map(|value| value as f32)
 }
 
 /// Single-precision version of [`ip::dry_air_enthalpy`].
 ///
-/// See the f64 function for units, domains, formulas, validation routes,
-/// and errors. Inputs are widened and each successful output is rounded once.
+/// # Usage
+///
+/// Find dry-air enthalpy in Btu/lb; use [`moist_air_enthalpy`] to include moisture.
+/// `t_dry_bulb` is any finite temperature in °F; the spec tests -148 to 392 °F.
+/// Do not pass Celsius or assume SI and IP enthalpy have the same reference zero.
+/// Inputs widen to f64 and outputs round once to f32; the spec allows the greater
+/// of its f64 tolerance and 2 f32 ULPs on fixture rows. Use the f64 sibling for finer precision.
 ///
 /// # Errors
-/// Returns the same [`Error`] as [`ip::dry_air_enthalpy`] on the widened inputs.
+///
+/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_psychro::ip32::dry_air_enthalpy;
+///
+/// fn main() -> Result<(), ricemath_psychro::Error> {
+///     let enthalpy = dry_air_enthalpy(59.0)?;
+///     let expected = ricemath_psychro::ip::dry_air_enthalpy(59.0)?;
+///     assert_eq!(enthalpy, expected as f32);
+///     Ok(())
+/// }
+/// ```
+///
+/// # See also
+///
+/// * [`moist_air_enthalpy`] — includes water vapour.
+/// * [`dry_air_volume`] — dry-air specific volume.
+/// * [`ip::dry_air_enthalpy`] — f64 calculation.
 pub fn dry_air_enthalpy(t_dry_bulb: f32) -> Result<f32, Error> {
     ip::dry_air_enthalpy(f64::from(t_dry_bulb)).map(|value| value as f32)
 }
 
 /// Single-precision version of [`ip::dry_air_volume`].
 ///
-/// See the f64 function for units, domains, formulas, validation routes,
-/// and errors. Inputs are widened and each successful output is rounded once.
+/// # Usage
+///
+/// Find dry-air specific volume in ft³/lb; use [`moist_air_volume`] for moist air.
+/// `t_dry_bulb` is in °F, strictly above -459.67; `pressure` is positive psi.
+/// The spec tests -148 to 392 °F and 0.145 to 145 psi, without imposing upper limits.
+/// Do not pass °R or Pa. Extremely large results can round to f32 infinity.
+/// Inputs widen to f64 and outputs round once to f32; the spec allows the greater
+/// of its f64 tolerance and 2 f32 ULPs on fixture rows. Use the f64 sibling for finer precision.
 ///
 /// # Errors
-/// Returns the same [`Error`] as [`ip::dry_air_volume`] on the widened inputs.
+///
+/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::OutOfRange`] for nonpositive pressure or temperature
+///   at or below absolute zero (-459.67 °F).
+/// A finite f64 result that overflows f32 returns `Ok(f32::INFINITY)`, not an error.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_psychro::ip32::dry_air_volume;
+///
+/// fn main() -> Result<(), ricemath_psychro::Error> {
+///     let pressure = 14.696_f32; // Total pressure in psi.
+///     let volume = dry_air_volume(59.0, pressure)?;
+///     let expected = ricemath_psychro::ip::dry_air_volume(59.0, f64::from(pressure))?;
+///     assert_eq!(volume, expected as f32);
+///     Ok(())
+/// }
+/// ```
+///
+/// # See also
+///
+/// * [`dry_air_density`] — mass per volume.
+/// * [`moist_air_volume`] — includes water vapour.
+/// * [`ip::dry_air_volume`] — f64 calculation.
 pub fn dry_air_volume(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
     ip::dry_air_volume(f64::from(t_dry_bulb), f64::from(pressure)).map(|value| value as f32)
 }
 
 /// Single-precision version of [`ip::hum_ratio_from_enthalpy_and_t_dry_bulb`].
 ///
-/// See the f64 function for units, domains, formulas, validation routes,
-/// and errors. Inputs are widened and each successful output is rounded once.
+/// # Usage
+///
+/// Recover lb water/lb dry air from enthalpy; use [`hum_ratio_from_rel_hum`]
+/// when humidity is measured as a relative fraction instead.
+/// `enthalpy` is finite Btu/lb dry air (tested -15 to 1010); `t_dry_bulb` is finite °F
+/// (tested -148 to 392), with `1061 + 0.444 * t_dry_bulb > 0`.
+/// Results below 1e-7 are floored, even if negative. Do not use SI enthalpy values.
+/// Inputs widen to f64 and outputs round once to f32; the spec allows the greater
+/// of its f64 tolerance and 2 f32 ULPs on fixture rows. Use the f64 sibling for finer precision.
 ///
 /// # Errors
-/// Returns the same [`Error`] as [`ip::hum_ratio_from_enthalpy_and_t_dry_bulb`] on the widened inputs.
+///
+/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::OutOfRange`] if `1061 + 0.444 * t_dry_bulb` is
+///   nonpositive (about -2390 °F or below).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_psychro::ip32::hum_ratio_from_enthalpy_and_t_dry_bulb;
+///
+/// fn main() -> Result<(), ricemath_psychro::Error> {
+///     let ratio = hum_ratio_from_enthalpy_and_t_dry_bulb(32.0, 59.0)?;
+///     let expected = ricemath_psychro::ip::hum_ratio_from_enthalpy_and_t_dry_bulb(32.0, 59.0)?;
+///     assert_eq!(ratio, expected as f32);
+///     Ok(())
+/// }
+/// ```
+///
+/// # See also
+///
+/// * [`moist_air_enthalpy`] — forward enthalpy calculation.
+/// * [`t_dry_bulb_from_enthalpy_and_hum_ratio`] — solve for temperature instead.
+/// * [`ip::hum_ratio_from_enthalpy_and_t_dry_bulb`] — f64 calculation.
 pub fn hum_ratio_from_enthalpy_and_t_dry_bulb(
     enthalpy: f32,
     t_dry_bulb: f32,
@@ -139,11 +393,43 @@ pub fn hum_ratio_from_enthalpy_and_t_dry_bulb(
 
 /// Single-precision version of [`ip::hum_ratio_from_rel_hum`].
 ///
-/// See the f64 function for units, domains, formulas, validation routes,
-/// and errors. Inputs are widened and each successful output is rounded once.
+/// # Usage
+///
+/// Convert relative humidity to lb water/lb dry air; use [`calc_from_rel_hum`]
+/// for a full state. `t_dry_bulb` is -148 to 392 °F; `rel_hum` is 0 to 1, not percent.
+/// `pressure` is positive psi (tested 0.145 to 145), above the derived vapour pressure.
+/// Results below 1e-7 are floored, including at zero relative humidity.
+/// Inputs widen to f64 and outputs round once to f32; the spec allows the greater
+/// of its f64 tolerance and 2 f32 ULPs on fixture rows. Use the f64 sibling for finer precision.
 ///
 /// # Errors
-/// Returns the same [`Error`] as [`ip::hum_ratio_from_rel_hum`] on the widened inputs.
+///
+/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::OutOfRange`] for temperature outside -148 to 392 °F,
+///   `rel_hum` outside 0 to 1, or nonpositive pressure.
+/// * [`crate::ErrorKind::InconsistentInputs`] if `rel_hum` times dry-bulb
+///   saturation pressure is at least the total pressure.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_psychro::ip32::hum_ratio_from_rel_hum;
+///
+/// fn main() -> Result<(), ricemath_psychro::Error> {
+///     let pressure = 14.696_f32; // Total pressure in psi.
+///     let ratio = hum_ratio_from_rel_hum(59.0, 0.5, pressure)?;
+///     let expected = ricemath_psychro::ip::hum_ratio_from_rel_hum(59.0, 0.5, f64::from(pressure))?;
+///     assert_eq!(ratio, expected as f32);
+///     Ok(())
+/// }
+/// ```
+///
+/// # See also
+///
+/// * [`rel_hum_from_hum_ratio`] — inverse conversion.
+/// * [`hum_ratio_from_t_dew_point`] — use a measured dew point.
+/// * [`calc_from_rel_hum`] — full moist-air state.
+/// * [`ip::hum_ratio_from_rel_hum`] — f64 calculation.
 pub fn hum_ratio_from_rel_hum(t_dry_bulb: f32, rel_hum: f32, pressure: f32) -> Result<f32, Error> {
     ip::hum_ratio_from_rel_hum(
         f64::from(t_dry_bulb),
@@ -155,22 +441,82 @@ pub fn hum_ratio_from_rel_hum(t_dry_bulb: f32, rel_hum: f32, pressure: f32) -> R
 
 /// Single-precision version of [`ip::hum_ratio_from_specific_hum`].
 ///
-/// See the f64 function for units, domains, formulas, validation routes,
-/// and errors. Inputs are widened and each successful output is rounded once.
+/// # Usage
+///
+/// Convert water per moist air to water per dry air, both in lb/lb; use
+/// [`specific_hum_from_hum_ratio`] for the reverse conversion.
+/// `specific_hum` must be at least 0 and strictly below 1, not a percentage.
+/// Results below 1e-7 are floored; specific humidity and humidity ratio are different quantities.
+/// Inputs widen to f64 and outputs round once to f32; the spec allows the greater
+/// of its f64 tolerance and 2 f32 ULPs on fixture rows. Use the f64 sibling for finer precision.
 ///
 /// # Errors
-/// Returns the same [`Error`] as [`ip::hum_ratio_from_specific_hum`] on the widened inputs.
+///
+/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::OutOfRange`] if `specific_hum` is negative or at least 1.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_psychro::ip32::hum_ratio_from_specific_hum;
+///
+/// fn main() -> Result<(), ricemath_psychro::Error> {
+///     let humidity = 0.01_f32;
+///     let ratio = hum_ratio_from_specific_hum(humidity)?;
+///     let expected = ricemath_psychro::ip::hum_ratio_from_specific_hum(f64::from(humidity))?;
+///     assert_eq!(ratio, expected as f32);
+///     Ok(())
+/// }
+/// ```
+///
+/// # See also
+///
+/// * [`specific_hum_from_hum_ratio`] — inverse conversion.
+/// * [`hum_ratio_from_rel_hum`] — convert relative humidity instead.
+/// * [`ip::hum_ratio_from_specific_hum`] — f64 calculation.
 pub fn hum_ratio_from_specific_hum(specific_hum: f32) -> Result<f32, Error> {
     ip::hum_ratio_from_specific_hum(f64::from(specific_hum)).map(|value| value as f32)
 }
 
 /// Single-precision version of [`ip::hum_ratio_from_t_dew_point`].
 ///
-/// See the f64 function for units, domains, formulas, validation routes,
-/// and errors. Inputs are widened and each successful output is rounded once.
+/// # Usage
+///
+/// Convert dew point to lb water/lb dry air; use [`calc_from_t_dew_point`]
+/// for a full state when dry bulb is also known. `t_dew_point` is -148 to 392 °F.
+/// `pressure` is positive psi (tested 0.145 to 145), above dew-point saturation pressure.
+/// Do not pass Celsius. Results below 1e-7 lb/lb are raised to that floor.
+/// Inputs widen to f64 and outputs round once to f32; the spec allows the greater
+/// of its f64 tolerance and 2 f32 ULPs on fixture rows. Use the f64 sibling for finer precision.
 ///
 /// # Errors
-/// Returns the same [`Error`] as [`ip::hum_ratio_from_t_dew_point`] on the widened inputs.
+///
+/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::OutOfRange`] for dew point outside -148 to 392 °F
+///   or nonpositive pressure.
+/// * [`crate::ErrorKind::InconsistentInputs`] if dew-point saturation pressure
+///   is at least the total pressure.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_psychro::ip32::hum_ratio_from_t_dew_point;
+///
+/// fn main() -> Result<(), ricemath_psychro::Error> {
+///     let pressure = 14.696_f32; // Total pressure in psi.
+///     let ratio = hum_ratio_from_t_dew_point(32.0, pressure)?;
+///     let expected = ricemath_psychro::ip::hum_ratio_from_t_dew_point(32.0, f64::from(pressure))?;
+///     assert_eq!(ratio, expected as f32);
+///     Ok(())
+/// }
+/// ```
+///
+/// # See also
+///
+/// * [`t_dew_point_from_hum_ratio`] — inverse with a dry-bulb bound.
+/// * [`hum_ratio_from_rel_hum`] — use relative humidity.
+/// * [`calc_from_t_dew_point`] — full moist-air state.
+/// * [`ip::hum_ratio_from_t_dew_point`] — f64 calculation.
 pub fn hum_ratio_from_t_dew_point(t_dew_point: f32, pressure: f32) -> Result<f32, Error> {
     ip::hum_ratio_from_t_dew_point(f64::from(t_dew_point), f64::from(pressure))
         .map(|value| value as f32)
@@ -178,11 +524,44 @@ pub fn hum_ratio_from_t_dew_point(t_dew_point: f32, pressure: f32) -> Result<f32
 
 /// Single-precision version of [`ip::hum_ratio_from_t_wet_bulb`].
 ///
-/// See the f64 function for units, domains, formulas, validation routes,
-/// and errors. Inputs are widened and each successful output is rounded once.
+/// # Usage
+///
+/// Convert wet bulb to lb water/lb dry air; use [`calc_from_t_wet_bulb`] for a full state.
+/// `t_wet_bulb` is -148 to 392 °F and must not exceed finite `t_dry_bulb` in °F.
+/// Dry bulb has no fixed range; the spec tests -148 to 392 °F.
+/// `pressure` is positive psi (tested 0.145 to 145), above wet-bulb saturation pressure.
+/// Results below 1e-7 are floored; the wet-bulb formula switches at 32 °F.
+/// Inputs widen to f64 and outputs round once to f32; the spec allows the greater
+/// of its f64 tolerance and 2 f32 ULPs on fixture rows. Use the f64 sibling for finer precision.
 ///
 /// # Errors
-/// Returns the same [`Error`] as [`ip::hum_ratio_from_t_wet_bulb`] on the widened inputs.
+///
+/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::OutOfRange`] for wet bulb outside -148 to 392 °F,
+///   nonpositive pressure, or a nonpositive wet-bulb equation denominator.
+/// * [`crate::ErrorKind::InconsistentInputs`] if wet bulb exceeds dry bulb,
+///   or wet-bulb saturation pressure is at least the total pressure.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_psychro::ip32::hum_ratio_from_t_wet_bulb;
+///
+/// fn main() -> Result<(), ricemath_psychro::Error> {
+///     let pressure = 14.696_f32; // Total pressure in psi.
+///     let ratio = hum_ratio_from_t_wet_bulb(59.0, 32.0, pressure)?;
+///     let expected = ricemath_psychro::ip::hum_ratio_from_t_wet_bulb(59.0, 32.0, f64::from(pressure))?;
+///     assert_eq!(ratio, expected as f32);
+///     Ok(())
+/// }
+/// ```
+///
+/// # See also
+///
+/// * [`t_wet_bulb_from_hum_ratio`] — inverse conversion.
+/// * [`hum_ratio_from_t_dew_point`] — use dew point instead.
+/// * [`calc_from_t_wet_bulb`] — full moist-air state.
+/// * [`ip::hum_ratio_from_t_wet_bulb`] — f64 calculation.
 pub fn hum_ratio_from_t_wet_bulb(
     t_dry_bulb: f32,
     t_wet_bulb: f32,
@@ -198,22 +577,84 @@ pub fn hum_ratio_from_t_wet_bulb(
 
 /// Single-precision version of [`ip::hum_ratio_from_vap_pres`].
 ///
-/// See the f64 function for units, domains, formulas, validation routes,
-/// and errors. Inputs are widened and each successful output is rounded once.
+/// # Usage
+///
+/// Convert vapour pressure to lb water/lb dry air; use [`hum_ratio_from_rel_hum`]
+/// when relative humidity is known instead. `vap_pres` is nonnegative psi.
+/// `pressure` is positive psi (tested 0.145 to 145) and must exceed `vap_pres`.
+/// Do not mix Pa and psi. Results below 1e-7 are floored, including at zero vapour pressure.
+/// Inputs widen to f64 and outputs round once to f32; the spec allows the greater
+/// of its f64 tolerance and 2 f32 ULPs on fixture rows. Use the f64 sibling for finer precision.
 ///
 /// # Errors
-/// Returns the same [`Error`] as [`ip::hum_ratio_from_vap_pres`] on the widened inputs.
+///
+/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::OutOfRange`] for negative vapour pressure or
+///   nonpositive total pressure.
+/// * [`crate::ErrorKind::InconsistentInputs`] if `vap_pres >= pressure`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_psychro::ip32::hum_ratio_from_vap_pres;
+///
+/// fn main() -> Result<(), ricemath_psychro::Error> {
+///     let pressure = 14.696_f32; // Total pressure in psi.
+///     let humidity = 0.01_f32;
+///     let ratio = hum_ratio_from_vap_pres(humidity, pressure)?;
+///     let expected = ricemath_psychro::ip::hum_ratio_from_vap_pres(f64::from(humidity), f64::from(pressure))?;
+///     assert_eq!(ratio, expected as f32);
+///     Ok(())
+/// }
+/// ```
+///
+/// # See also
+///
+/// * [`vap_pres_from_hum_ratio`] — inverse conversion.
+/// * [`hum_ratio_from_rel_hum`] — use relative humidity instead.
+/// * [`ip::hum_ratio_from_vap_pres`] — f64 calculation.
 pub fn hum_ratio_from_vap_pres(vap_pres: f32, pressure: f32) -> Result<f32, Error> {
     ip::hum_ratio_from_vap_pres(f64::from(vap_pres), f64::from(pressure)).map(|value| value as f32)
 }
 
 /// Single-precision version of [`ip::moist_air_density`].
 ///
-/// See the f64 function for units, domains, formulas, validation routes,
-/// and errors. Inputs are widened and each successful output is rounded once.
+/// # Usage
+///
+/// Find total moist-air mass per volume in lb/ft³; use [`dry_air_density`] for dry air.
+/// `t_dry_bulb` is °F, strictly above -459.67 (tested -148 to 392).
+/// `hum_ratio` is nonnegative lb water/lb dry air; `pressure` is positive psi
+/// (tested 0.145 to 145). Humidity ratios below 1e-7 are raised to that floor.
+/// Do not confuse density with the reciprocal of volume per mass of dry air.
+/// Inputs widen to f64 and outputs round once to f32; the spec allows the greater
+/// of its f64 tolerance and 2 f32 ULPs on fixture rows. Use the f64 sibling for finer precision.
 ///
 /// # Errors
-/// Returns the same [`Error`] as [`ip::moist_air_density`] on the widened inputs.
+///
+/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::OutOfRange`] for negative humidity ratio, nonpositive
+///   pressure, or temperature at or below absolute zero (-459.67 °F).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_psychro::ip32::moist_air_density;
+///
+/// fn main() -> Result<(), ricemath_psychro::Error> {
+///     let pressure = 14.696_f32; // Total pressure in psi.
+///     let humidity = 0.01_f32;
+///     let density = moist_air_density(59.0, humidity, pressure)?;
+///     let expected = ricemath_psychro::ip::moist_air_density(59.0, f64::from(humidity), f64::from(pressure))?;
+///     assert_eq!(density, expected as f32);
+///     Ok(())
+/// }
+/// ```
+///
+/// # See also
+///
+/// * [`dry_air_density`] — excludes moisture.
+/// * [`moist_air_volume`] — volume per mass of dry air.
+/// * [`ip::moist_air_density`] — f64 calculation.
 pub fn moist_air_density(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> Result<f32, Error> {
     ip::moist_air_density(
         f64::from(t_dry_bulb),
@@ -225,11 +666,41 @@ pub fn moist_air_density(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> Resu
 
 /// Single-precision version of [`ip::moist_air_enthalpy`].
 ///
-/// See the f64 function for units, domains, formulas, validation routes,
-/// and errors. Inputs are widened and each successful output is rounded once.
+/// # Usage
+///
+/// Find moist-air enthalpy in Btu/lb dry air; use [`dry_air_enthalpy`] for dry air.
+/// `t_dry_bulb` is any finite °F (tested -148 to 392); `hum_ratio` is nonnegative
+/// lb water/lb dry air, floored at 1e-7. Do not pass relative humidity as a mass ratio.
+/// SI and IP enthalpy use different reference zeros. Large outputs can round to f32 infinity.
+/// Inputs widen to f64 and outputs round once to f32; the spec allows the greater
+/// of its f64 tolerance and 2 f32 ULPs on fixture rows. Use the f64 sibling for finer precision.
 ///
 /// # Errors
-/// Returns the same [`Error`] as [`ip::moist_air_enthalpy`] on the widened inputs.
+///
+/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::OutOfRange`] for negative humidity ratio.
+/// A finite f64 result that overflows f32 returns `Ok(f32::INFINITY)`, not an error.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_psychro::ip32::moist_air_enthalpy;
+///
+/// fn main() -> Result<(), ricemath_psychro::Error> {
+///     let humidity = 0.01_f32;
+///     let enthalpy = moist_air_enthalpy(59.0, humidity)?;
+///     let expected = ricemath_psychro::ip::moist_air_enthalpy(59.0, f64::from(humidity))?;
+///     assert_eq!(enthalpy, expected as f32);
+///     Ok(())
+/// }
+/// ```
+///
+/// # See also
+///
+/// * [`dry_air_enthalpy`] — excludes moisture.
+/// * [`hum_ratio_from_enthalpy_and_t_dry_bulb`] — recover humidity ratio.
+/// * [`t_dry_bulb_from_enthalpy_and_hum_ratio`] — recover dry bulb.
+/// * [`ip::moist_air_enthalpy`] — f64 calculation.
 pub fn moist_air_enthalpy(t_dry_bulb: f32, hum_ratio: f32) -> Result<f32, Error> {
     ip::moist_air_enthalpy(f64::from(t_dry_bulb), f64::from(hum_ratio)).map(|value| value as f32)
 }
