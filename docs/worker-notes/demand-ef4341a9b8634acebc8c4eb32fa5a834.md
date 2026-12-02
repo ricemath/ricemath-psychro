@@ -5,3 +5,5 @@ Leave generated STATUS.md out of the delivered changes; preserve fixtures and ta
 Initial inspection found one replay conflict around checked integer parsing; the other C files already carry merged lint fixes. I will retain checked parsing and verify those fixes.
 Resolved the conflict and removed the duplicate integer helper, retaining overflow and malformed-token checks. Focused clang-tidy passed for all three reported C files; the full gate is running.
 The full gate passed C lint, Rust documentation example tests, fixture replay tests, and hardening tests so far. No conflict markers remain in the three assigned C files.
+Rust workspace and no-default-features tests passed, including all 137 doctests in each mode. Embedded builds and forced-scalar SIMD tests passed; the gate is checking aarch64 next.
+Aarch64 build and lint checks completed; the gate is running batch tests under qemu-user. No new source changes were needed after the conflict resolution.
