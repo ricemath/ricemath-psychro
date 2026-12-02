@@ -77,31 +77,31 @@ func find(name, unit, precision string, count int) (entry, error) {
 	return e, nil
 }
 
-// Call calls the double-precision C function name for unit "si" or "ip". The inputs are
-// in the order of the C declaration. It returns the outputs in that order.
-func Call(name, unit string, in []float64) ([]float64, error) {
-	e, err := find(name, unit, "f64", len(in))
+func call[T float32 | float64](name, unit, precision string, in []T, f func(int, *T, *T) int32) ([]T, error) {
+	e, err := find(name, unit, precision, len(in))
 	if err != nil {
 		return nil, err
 	}
-	out := make([]float64, e.outputs)
-	if err := decode(int32(C.rm_go_call64(C.int(e.index), (*C.double)(&in[0]), (*C.double)(&out[0])))); err != nil {
+	out := make([]T, e.outputs)
+	if err := decode(f(e.index, &in[0], &out[0])); err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
+// Call calls the double-precision C function name for unit "si" or "ip". The inputs are
+// in the order of the C declaration. It returns the outputs in that order.
+func Call(name, unit string, in []float64) ([]float64, error) {
+	return call(name, unit, "f64", in, func(i int, in, out *float64) int32 {
+		return int32(C.rm_go_call64(C.int(i), (*C.double)(in), (*C.double)(out)))
+	})
+}
+
 // Call32 is Call for the single-precision C function.
 func Call32(name, unit string, in []float32) ([]float32, error) {
-	e, err := find(name, unit, "f32", len(in))
-	if err != nil {
-		return nil, err
-	}
-	out := make([]float32, e.outputs)
-	if err := decode(int32(C.rm_go_call32(C.int(e.index), (*C.float)(&in[0]), (*C.float)(&out[0])))); err != nil {
-		return nil, err
-	}
-	return out, nil
+	return call(name, unit, "f32", in, func(i int, in, out *float32) int32 {
+		return int32(C.rm_go_call32(C.int(i), (*C.float)(in), (*C.float)(out)))
+	})
 }
 
 // SatVapPresSI is sat_vap_pres in SI units, called without the table.
