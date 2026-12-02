@@ -6,48 +6,39 @@ use pyo3::{
 use ricemath_psychro::{Error, ErrorKind};
 
 pyo3::create_exception!(ricemath_psychro_pyo3, PsychroError, PyException);
-pyo3::create_exception!(ricemath_psychro_pyo3, OutOfRangeError, PsychroError);
-pyo3::create_exception!(ricemath_psychro_pyo3, InconsistentInputsError, PsychroError);
-pyo3::create_exception!(ricemath_psychro_pyo3, NoConvergenceError, PsychroError);
-pyo3::create_exception!(ricemath_psychro_pyo3, NonFiniteError, PsychroError);
-pyo3::create_exception!(ricemath_psychro_pyo3, UnknownFunctionError, PsychroError);
-pyo3::create_exception!(ricemath_psychro_pyo3, UnknownVariantError, PsychroError);
-
-pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
-    let py = m.py();
-    let base = py.get_type::<PsychroError>();
-    m.add("PsychroError", &base)?;
-    for (class, second) in [
-        (
-            py.get_type::<OutOfRangeError>(),
-            py.get_type::<PyValueError>(),
-        ),
-        (
-            py.get_type::<InconsistentInputsError>(),
-            py.get_type::<PyValueError>(),
-        ),
-        (
-            py.get_type::<NoConvergenceError>(),
-            py.get_type::<PyArithmeticError>(),
-        ),
-        (
-            py.get_type::<NonFiniteError>(),
-            py.get_type::<PyValueError>(),
-        ),
-        (
-            py.get_type::<UnknownFunctionError>(),
-            py.get_type::<PyKeyError>(),
-        ),
-        (
-            py.get_type::<UnknownVariantError>(),
-            py.get_type::<PyValueError>(),
-        ),
-    ] {
-        class.setattr("__bases__", PyTuple::new(py, [&base, &second])?)?;
-        m.add(class.name()?, class)?;
-    }
-    Ok(())
+macro_rules! exceptions {
+    ($(($class:ident, $second:ty, $code:literal, $kind:literal)),+ $(,)?) => {
+        $(pyo3::create_exception!(ricemath_psychro_pyo3, $class, PsychroError);)+
+        pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
+            let py = m.py();
+            let base = py.get_type::<PsychroError>();
+            m.add("PsychroError", &base)?;
+            $(let class = py.get_type::<$class>();
+            class.setattr("__bases__", PyTuple::new(py, [&base, &py.get_type::<$second>()])?)?;
+            m.add(stringify!($class), class)?;)+
+            Ok(())
+        }
+        fn exception(code: usize) -> (PyErr, &'static str) {
+            match code {
+                $($code => ($class::new_err(""), $kind),)+
+                _ => (PsychroError::new_err(""), "unknown"),
+            }
+        }
+    };
 }
+exceptions!(
+    (OutOfRangeError, PyValueError, 1, "out_of_range"),
+    (
+        InconsistentInputsError,
+        PyValueError,
+        2,
+        "inconsistent_inputs"
+    ),
+    (NoConvergenceError, PyArithmeticError, 3, "no_convergence"),
+    (NonFiniteError, PyValueError, 4, "non_finite"),
+    (UnknownFunctionError, PyKeyError, 100, "unknown_function"),
+    (UnknownVariantError, PyValueError, 101, "unknown_variant"),
+);
 
 pub(crate) fn failure(
     py: Python<'_>,
@@ -57,23 +48,12 @@ pub(crate) fn failure(
     input: &str,
     status: usize,
 ) -> PyErr {
-    let (error, kind) = match code {
-        1 => (OutOfRangeError::new_err(""), "out_of_range"),
-        2 => (InconsistentInputsError::new_err(""), "inconsistent_inputs"),
-        3 => (NoConvergenceError::new_err(""), "no_convergence"),
-        4 => (NonFiniteError::new_err(""), "non_finite"),
-        100 => (UnknownFunctionError::new_err(""), "unknown_function"),
-        _ => (UnknownVariantError::new_err(""), "unknown_variant"),
-    };
+    let (error, kind) = exception(code);
     let instance = error.value(py);
-    let message = format!(
-        "{name} ({variant}): {kind}{}",
-        if input.is_empty() {
-            String::new()
-        } else {
-            format!(" on input {input}")
-        }
-    );
+    let mut message = format!("{name} ({variant}): {kind}");
+    if !input.is_empty() {
+        message.push_str(&format!(" on input {input}"));
+    }
     let attrs = (|| -> PyResult<()> {
         instance.setattr("args", (message,))?;
         instance.setattr("status", status)?;
