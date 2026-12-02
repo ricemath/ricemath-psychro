@@ -50,9 +50,7 @@ func bundle(input string, f func(*System, float64, float64, float64) (MoistAir, 
 }
 
 func orderedTernary(first, second, third, output string, f func(*System, float64, float64, float64) (float64, error)) entry {
-	e := ternary(second, output, f)
-	e.inputs = []string{first, second, third}
-	return e
+	return entry{[]string{first, second, third}, []string{output}, ternary(second, output, f).call}
 }
 
 var calls = map[string]entry{
