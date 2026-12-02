@@ -9,3 +9,4 @@ Focused thread runtime test passed: 1,200,000 concurrent calls matched serial re
 no_std checks, Cortex-M builds, scalar batch tests, aarch64 tests under QEMU, spec validation, rustdoc, and docs freshness checks passed. Gate now checks wasm and remaining language bindings.
 All C runtime checks passed, including 10,490 fixture rows across 172 functions; wasm checks passed. Gate stopped only because staticcheck tried writing its read-only home cache. Rerunning with writable process-local cache paths.
 Gate rerun with writable XDG and golangci-lint caches has repeated Rust, no_std, cross-target, and C checks successfully; waiting for the remaining Go and Python binding checks.
+Go lint, race tests, and benchmark checks passed with writable caches; Go cross builds are still running. No additional source fixes have been needed beyond the thread conflict resolution.
