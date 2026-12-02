@@ -103,15 +103,11 @@ func (s *System) TDryBulbFromMoistAirVolumeAndHumRatio(volume, humRatio, pressur
 
 // MoistAirDensity returns total moist-air mass per volume.
 func (s *System) MoistAirDensity(dry, humRatio, pressure float64) (float64, error) {
-	if err := checkAir(namedInput{"t_dry_bulb", dry}, namedInput{"hum_ratio", humRatio}, namedInput{"pressure", pressure}); err != nil {
-		return 0, err
-	}
-	w := floorHumRatio(humRatio)
-	volume, err := s.MoistAirVolume(dry, w, pressure)
+	volume, err := s.MoistAirVolume(dry, humRatio, pressure)
 	if err != nil {
 		return 0, err
 	}
-	return finiteResult((1+w)/volume, "pressure")
+	return finiteResult((1+floorHumRatio(humRatio))/volume, "pressure")
 }
 
 // StandardAtmPressure returns standard-atmosphere pressure at altitude (m in SI, ft in IP).
@@ -172,15 +168,15 @@ func checkAir(inputs ...namedInput) error {
 		return err
 	}
 	for _, input := range inputs {
-		if input.name == "hum_ratio" {
-			if err := checkNotNegative(input.name, input.value); err != nil {
-				return err
-			}
+		var err error
+		switch input.name {
+		case "hum_ratio":
+			err = checkNotNegative(input.name, input.value)
+		case "pressure":
+			err = checkPressure(input.value)
 		}
-		if input.name == "pressure" {
-			if err := checkPressure(input.value); err != nil {
-				return err
-			}
+		if err != nil {
+			return err
 		}
 	}
 	return nil

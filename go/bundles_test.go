@@ -9,7 +9,6 @@ import (
 )
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
-	all := map[string]bool{}
 	for _, unit := range []string{"si", "ip"} {
 		source, err := os.ReadFile("../src/" + unit + ".rs")
 		requireSystemSuccess(t, err)
@@ -18,7 +17,6 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		for _, match := range names {
 			name := string(match[1])
 			own[name] = true
-			all[name] = true
 			if _, ok := calls[name]; !ok {
 				t.Errorf("%s.%s missing from calls", unit, name)
 			}
@@ -34,9 +32,6 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 				t.Errorf("calls has no Rust counterpart: %s.%s", unit, name)
 			}
 		}
-	}
-	if len(all) != len(calls) {
-		t.Fatalf("Rust names %d, calls %d", len(all), len(calls))
 	}
 }
 
