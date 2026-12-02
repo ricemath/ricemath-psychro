@@ -87,11 +87,7 @@ static void *worker(void *arg)
 int main(void)
 {
     pthread_t threads[THREADS];
-<<<<<<< HEAD
     struct job jobs[THREADS] = {{0}};
-=======
-    struct job jobs[THREADS] = {0};
->>>>>>> origin/dev-001
     long i;
     long ok = 0;
     size_t t;
