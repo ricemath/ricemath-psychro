@@ -44,7 +44,7 @@ fn buffer<T: Element>(item: &Bound<'_, PyAny>, writable: bool, what: &str) -> Py
     if writable && buf.readonly() {
         return Err(PyBufferError::new_err(format!("`{what}` is read-only")));
     }
-    if buf.item_size() != core::mem::size_of::<T>() || !T::is_compatible_format(buf.format()) {
+    if buf.item_size() != size_of::<T>() || !T::is_compatible_format(buf.format()) {
         return Err(PyBufferError::new_err(format!(
             "`{what}` has the wrong format"
         )));

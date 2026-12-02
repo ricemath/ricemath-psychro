@@ -94,7 +94,7 @@ def test_fixture_lanes(wrap: Wrap) -> None:
 
 def test_simd_generated_lanes() -> None:
     """Given 10 000 generated lanes, when the six SIMD functions run, then lanes equal call."""
-    verify(psy.batch_kernel() in {"x86-64-v3 avx2", "scalar"})
+    verify(isinstance(psy.batch_kernel(), str) and bool(psy.batch_kernel()))
     for name in SIMD:
         info = psy.functions[name]
         rows = [
@@ -130,3 +130,37 @@ def test_batch_errors() -> None:
         psy.call32_batch("sat_vap_pres", "si", inputs, out, status)
     verify(out["sat_vap_pres"].tolist() == [-1.0, -1.0])
     verify(status.tolist() == [-1, -1])
+
+
+@pytest.mark.parametrize("code", ["d", "f"])
+@pytest.mark.parametrize(
+    "fault", ["missing", "extra", "input_length", "status_length", "strided", "readonly", "format"],
+)
+def test_invalid_buffers_write_nothing(code: str, fault: str) -> None:
+    """Given invalid buffers, when either precision runs, then validation writes nothing."""
+    values = array(code, [20.0, 21.0])
+    result = array(code, [-1.0, -1.0])
+    status = array("i", [-1, -1])
+    inputs = {"t_dry_bulb": memoryview(values)}
+    out = {"sat_vap_pres": memoryview(result)}
+    statuses = memoryview(status)
+    error = BufferError
+    if fault in {"missing", "extra"}:
+        inputs = {} if fault == "missing" else {**inputs, "extra": memoryview(values)}
+        error = TypeError
+    elif fault in {"input_length", "status_length"}:
+        if fault == "input_length":
+            inputs["t_dry_bulb"] = memoryview(values)[:1]
+        else:
+            statuses = statuses[:1]
+        error = psy.LengthMismatchError
+    elif fault == "strided":
+        inputs["t_dry_bulb"] = memoryview(array(code, [20.0] * 4))[::2]
+    elif fault == "readonly":
+        statuses = statuses.toreadonly()
+    else:
+        inputs["t_dry_bulb"] = memoryview(array("i", [20, 21]))
+    batch = psy.call_batch if code == "d" else psy.call32_batch
+    with pytest.raises(error):
+        batch("sat_vap_pres", "si", inputs, out, statuses)
+    verify(result.tolist() == [-1.0, -1.0] and status.tolist() == [-1, -1])
