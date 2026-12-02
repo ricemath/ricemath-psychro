@@ -14,6 +14,28 @@ Browse the [how-to guide index and function map](docs/guide/index.md), or choose
 - [Compute standard-atmosphere and station pressure](docs/guide/standard-atmosphere-and-station-pressure.md), including sea-level reduction.
 - [Convert Celsius, kelvin, Fahrenheit and Rankine](docs/guide/temperature-conversions.md).
 
+<!-- factory-progress:start -->
+## Factory progress
+
+Updated: 2026-12-02 07:29:07 UTC
+Development branch: `dev-001`
+Commits main..dev-001: 79
+Commits to the 500 close: 421
+
+| Done | Ready | Blocked | In work |
+| ---: | ---: | ---: | ---: |
+| 56 | 4 | 1 | 2 |
+
+Last 10 merged tasks:
+- None recorded.
+
+In work now:
+- `PSYCHRO-GO-9-CGO-PACKAGE-EQUAL-BITS-AND-BENCHMARK`
+- `PSYCHRO-SIMD-4-BENCHMARKS-DOCUMENT-AND-README`
+
+Last cycle close: none recorded.
+<!-- factory-progress:end -->
+
 ## Install and compute dew point from relative humidity
 
 The package version is `0.1.0`; it has not been published. For a local checkout, use:
