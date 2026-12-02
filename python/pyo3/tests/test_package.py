@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 ricemath contributors
 """Check public metadata, declarations and isolated package dependencies."""
 
@@ -5,7 +6,7 @@ import ast
 import inspect
 import tomllib
 from pathlib import Path
-import pytest
+
 import ricemath_psychro as reference
 import ricemath_psychro_pyo3 as psy
 
@@ -42,11 +43,11 @@ def test_package() -> None:
         assert info.index == other.index
         for field in ("index", "name", "inputs", "variants"):
             assert getattr(info, field) == getattr(other, field)
-        assert tuple((k for k in info.outputs if k in other.outputs)) == other.outputs
+        assert tuple(k for k in info.outputs if k in other.outputs) == other.outputs
         for variant in ("si", "ip", "bad"):
             assert psy.has(name, variant) == reference.has(name, variant)
     assert not psy.has("unknown", "si")
-    for name in sorted((n for n in declarations if n.endswith("Error") and n != "PsychroError")):
+    for name in sorted(n for n in declarations if n.endswith("Error") and n != "PsychroError"):
         assert getattr(psy, name).__bases__[0] is psy.PsychroError
         assert getattr(psy, name).__bases__[1] is getattr(reference, name).__bases__[1]
 
@@ -54,7 +55,10 @@ def test_package() -> None:
 def test_lockfile() -> None:
     """Given the lockfile, when listed, then registry crates stay within the allowance."""
     allowed = {p["name"] for p in tomllib.loads((ROOT / "Cargo.lock").read_text())["package"]}
-    extra = "heck libc once_cell portable-atomic proc-macro2 pyo3 pyo3-build-config pyo3-ffi pyo3-macros pyo3-macros-backend quote syn target-lexicon unicode-ident"
+    extra = (
+        "heck libc once_cell portable-atomic proc-macro2 pyo3 pyo3-build-config "
+        "pyo3-ffi pyo3-macros pyo3-macros-backend quote syn target-lexicon unicode-ident"
+    )
     allowed.update(extra.split())
     locked = tomllib.loads((ROOT / "python/pyo3/Cargo.lock").read_text())["package"]
     assert {p["name"] for p in locked if "source" in p} <= allowed

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 ricemath contributors
 """Compare sampled fixture calls against ctypes and Rust fixture output."""
 
@@ -5,6 +6,7 @@ import os
 import struct
 from collections import Counter
 from pathlib import Path
+
 import pytest
 import ricemath_psychro as reference
 import ricemath_psychro_pyo3 as psy
