@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 import ricemath_psychro as psy
+
 from tests.test_call import check
 
 VARIABLE = "RICEMATH_PSYCHRO_FIXTURE_BITS"
