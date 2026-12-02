@@ -13,15 +13,19 @@ from ._call import (
     UnknownVariantError,
     __version__,
     call,
+    call32,
     functions,
     has,
     names,
 )
+from ._state import MoistAir, MoistAir32, moist_air, moist_air32
 
 __all__ = (
     "FunctionInfo",
     "InconsistentInputsError",
     "LibraryNotFoundError",
+    "MoistAir",
+    "MoistAir32",
     "NoConvergenceError",
     "NonFiniteError",
     "OutOfRangeError",
@@ -30,7 +34,10 @@ __all__ = (
     "UnknownVariantError",
     "__version__",
     "call",
+    "call32",
     "functions",
     "has",
+    "moist_air",
+    "moist_air32",
     "names",
 )
