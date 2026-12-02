@@ -2,3 +2,5 @@ I will resolve the C replay and thread-test merge conflicts, preserving both sid
 I will fix the reported C readability and integer-parsing diagnostics.
 I will run the focused C checks and the configured project gate.
 I will leave generated STATUS.md unchanged and make no git metadata changes.
+The index has no C symbols, so I read the named files directly; the conflicts combine safe parsing and worker status with padding-independent bit comparisons.
+Resolved both conflicts: retained checked integers, replay dispatch and comments, per-worker failure status, and padding-independent comparisons; the example now formats int32_t portably.
