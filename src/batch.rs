@@ -47,11 +47,7 @@ impl core::error::Error for BatchError {}
 ///
 /// # Usage
 /// Use this for batch diagnostics or benchmark reports. It takes no inputs and
-<<<<<<< HEAD
-/// returns `"x86-64-v3 avx2"`, `"aarch64 neon"` or `"scalar"`; no units or numeric ranges apply.
-=======
 /// returns `"x86-64-v3 avx2"`, `"aarch64 neon"`, or `"scalar"`; no units or numeric ranges apply.
->>>>>>> origin/dev-001
 /// With `std`, x86-64 dispatch detects AVX2 and FMA once; setting
 /// `RICEMATH_PSYCHRO_BATCH_KERNEL=scalar` before the first batch call or this
 /// query selects scalar kernels. `aarch64` targets with NEON select NEON unless
