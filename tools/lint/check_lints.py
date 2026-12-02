@@ -130,6 +130,12 @@ def check_config(root: Path) -> list[str]:
         f.append("Cargo.toml: [workspace.lints.*] tables differ from lint standard v1")
     for p in files(root, {".toml"}):
         t = read(p)
+        if p.relative_to(root).as_posix() == "python/pyo3/Cargo.toml":
+            copied = {k: dict(v) for k, v in (expected or {}).items()}
+            copied.setdefault("rust", {})["unsafe_code"] = "forbid"
+            if tomllib.loads(t).get("lints") != copied:
+                f.append("python/pyo3/Cargo.toml: copied lint tables differ")
+            continue
         if p.name == "Cargo.toml" and not re.search(r"^\[lints\]\nworkspace = true$", t, MULTI):
             f.append(f"{p.relative_to(root).as_posix()}: no [lints] workspace = true")
         if p.name == "Cargo.toml" and re.search(r"^\[lints\.", t, MULTI):
@@ -208,7 +214,7 @@ def check(root: Path) -> tuple[list[str], int]:
 
 def self_test(root: Path) -> int:
     """Copy the tree, expect pass, then expect a fail after each mutation."""
-    cases = ["clean", "simd_any", "allow", "pedantic", "expect", "second_unsafe", "no_simd"]
+    cases = ["clean", "simd_any", "allow", "pedantic", "expect", "second_unsafe", "no_simd", "pyo3_lints"]
     ok = True
     with tempfile.TemporaryDirectory() as tmp:
         for name in cases:
@@ -231,6 +237,10 @@ def self_test(root: Path) -> int:
             elif name == "second_unsafe":
                 with (dst / "src/batch.rs").open("a") as fh:
                     fh.write('\n#[expect(unsafe_code, reason = "x")]\nfn selftest_x() {}\n')
+            elif name == "pyo3_lints":
+                c = dst / "python/pyo3/Cargo.toml"
+                c.write_text(c.read_text().replace('unsafe_code = "forbid"',
+                                                 'unsafe_code = "warn"'))
             elif name == "no_simd":
                 c = dst / "src/lib.rs"
                 c.write_text(c.read_text().replace("mod simd;", ""))
