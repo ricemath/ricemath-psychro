@@ -1,8 +1,8 @@
 //! Bitwise-checked SI batch measurements; no external benchmark framework.
+use core::error::Error as StdError;
 use core::hint::black_box;
 use ricemath_psychro::batch::{self, Units};
 use ricemath_psychro::{Error, si};
-use std::error::Error as StdError;
 use std::io::{self, Write};
 use std::process::Command;
 use std::time::Instant;
@@ -75,7 +75,7 @@ fn measure(function: Function, n: u32, quick: bool, batch: bool) -> Fallible<f64
     let mut reference = vec![Ok(0.0); input.t.len()];
     function.scalar(&input, &mut reference);
     let mut out = reference.clone();
-    let mut run = |out: &mut [Value]| -> Fallible<()> {
+    let run = |out: &mut [Value]| -> Fallible<()> {
         if batch {
             function.batch(black_box(&input), black_box(out))?;
         } else {
