@@ -52,3 +52,4 @@ if __name__ == "__main__":
         raise SystemExit(int(current != generated))
     DEST.parent.mkdir(parents=True, exist_ok=True)
     DEST.write_text(generated, encoding="utf-8")
+    DEST.chmod(0o755)
