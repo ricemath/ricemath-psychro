@@ -5,13 +5,13 @@
 class PsychroError(Exception):
     """A failed call, with the native status and the offending input."""
 
-    def __init__(self, status: int, kind: str, input_name: str, name: str, variant: str) -> None:
+    def __init__(self, status: int, kind: str, input_: str, name: str, variant: str) -> None:
         """Retain the native and portable error metadata."""
         self.status, self.code, self.kind = status, status % 256, kind
-        self.input = input_name
+        self.input = input_
         self.function, self.variant = name, variant
         message = f"{self.function} ({self.variant}): {kind}"
-        super().__init__(message + (f" on input {input_name}" if input_name else ""))
+        super().__init__(message + (f" on input {input_}" if input_ else ""))
 
 
 class OutOfRangeError(PsychroError, ValueError):

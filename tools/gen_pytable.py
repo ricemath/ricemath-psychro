@@ -41,7 +41,10 @@ def render() -> str:
     for name, (inputs, outputs, variants) in sorted(entries.items()):
         lines += ["    (", f'        "{name}",']
         for values in (inputs, outputs, tuple(variants)):
-            lines += ["        (", *(f'            "{value}",' for value in values), "        ),"]
+            if len(values) == 1:
+                lines.append(f'        ("{values[0]}",),')
+            else:
+                lines += ["        (", *(f'            "{v}",' for v in values), "        ),"]
         lines += ["    ),"]
     return "\n".join([*lines, ")", ""])
 
@@ -51,11 +54,8 @@ def main() -> int:
     generated = render()
     current = DEST.read_text(encoding="utf-8") if DEST.exists() else ""
     if "--check" in sys.argv:
-        diff = difflib.unified_diff(
-            current.splitlines(keepends=True),
-            generated.splitlines(keepends=True),
-            fromfile=str(DEST),
-        )
+        old, new = current.splitlines(keepends=True), generated.splitlines(keepends=True)
+        diff = difflib.unified_diff(old, new, fromfile=str(DEST), tofile="generated")
         sys.stdout.writelines(diff)
         return int(current != generated)
     DEST.parent.mkdir(parents=True, exist_ok=True)
