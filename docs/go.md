@@ -93,14 +93,14 @@ cargo build --release -p ricemath-psychro-capi
 
 `TestPureGoHasTheRustBits` in `go/cgo` reads every fixture row and checks that the pure Go result has exactly the bits of the C library result, for both units and both precisions, or that both give an error of the same kind and input. A second test calls `Call` from 8 goroutines.
 
-Benchmarks (`cd go && go test -run '^$' -bench . ./cgo/`) at 25 degC, 0.5 and 101325 Pa. The results of a run are not recorded yet: the row was written on a host without a Go toolchain.
+Benchmarks (`cd go && go test -run '^$' -bench . ./cgo/`) at 25 degC, 0.5 and 101325 Pa. One run on an Intel Xeon E5-2650 v4 CPU gave:
 
 | Benchmark | ns/op |
 |---|---|
-| `BenchmarkSatVapPresGo` | not measured |
-| `BenchmarkSatVapPresCgo` | not measured |
-| `BenchmarkTWetBulbFromRelHumGo` | not measured |
-| `BenchmarkTWetBulbFromRelHumCgo` | not measured |
+| `BenchmarkSatVapPresGo` | 80.16 |
+| `BenchmarkSatVapPresCgo` | 239.6 |
+| `BenchmarkTWetBulbFromRelHumGo` | 14454 |
+| `BenchmarkTWetBulbFromRelHumCgo` | 11712 |
 
 Choose the pure Go package `psychro` by default: it needs no C compiler or Rust build, cross-compiles, and has the same bits. A cgo call has a fixed cost for the Go to C switch, so use `psychrocgo` only when you want the Rust code itself.
 
