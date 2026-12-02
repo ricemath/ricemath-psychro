@@ -26,6 +26,7 @@ func ExampleSystem_CalcFromRelHum() {
 	fmt.Printf("humidity ratio %.10g kg/kg, wet bulb %.10g degC, dew point %.10g degC\n", air.HumRatio, air.TWetBulb, air.TDewPoint)
 	fmt.Printf("enthalpy %.10g J/kg, volume %.10g m3/kg\n", air.MoistAirEnthalpy, air.MoistAirVolume)
 	// docs:end
+
 	// Output:
 	// humidity ratio 0.009881043691 kg/kg, wet bulb 17.88934225 degC, dew point 13.86397327 degC
 	// enthalpy 50321.9588 J/kg, volume 0.8580432639 m3/kg
@@ -50,6 +51,7 @@ func Example_errors() {
 		fmt.Printf("kind %s, input %s\n", detail.Kind, detail.Input)
 	}
 	// docs:end
+
 	// Output:
 	// out of range: true
 	// kind out_of_range, input rel_hum

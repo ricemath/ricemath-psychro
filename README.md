@@ -160,6 +160,9 @@ Batch slice lengths must agree. `BatchError::LengthMismatch` reports a shape err
 
 - C: [capi/](capi/) provides static and shared libraries and a generated header; see [the C API guide](docs/c-api.md).
 - JavaScript and TypeScript: [wasm/](wasm/) provides WebAssembly and an ES module with declarations; see [the WebAssembly guide](docs/wasm.md).
+
+A pure Go port of all 45 functions is in `go/` (package `psychro`, standard library only, SI and IP, float64 and float32); see [docs/go.md](docs/go.md).
+
 - Go: [go/](go/) contains the Go module and its public API.
 
 ## Check citations and licence
