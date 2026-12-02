@@ -36,25 +36,30 @@ def test_fixture_calls() -> None:
                     getattr(module, invoke)(name, variant, inputs)
                 error = caught.value
                 errors.append((type(error).__name__, vars(error), str(error)))
-            assert errors[0] == errors[1]
-            assert error.status == errors[0][1]["status"]
-            assert error.function == name
-            assert error.variant == variant
-            assert error.code == int(code)
-            assert error.kind == kind
-            assert error.input == ("" if input_name == "-" else input_name)
+            verify(errors[0] == errors[1])
+            verify(error.status == errors[0][1]["status"])
+            verify(error.function == name)
+            verify(error.variant == variant)
+            verify(error.code == int(code))
+            verify(error.kind == kind)
+            verify(error.input == ("" if input_name == "-" else input_name))
         else:
             actual = getattr(psy, invoke)(name, variant, inputs)
             expected = dict(zip(psy.functions[name].outputs, outputs.split(","), strict=True))
-            assert {k: struct.pack(scalar, v).hex() for k, v in actual.items()} == expected
+            verify({k: struct.pack(scalar, v).hex() for k, v in actual.items()} == expected)
             other = getattr(reference, invoke)(name, variant, inputs)
-            assert all(
-                (struct.pack(scalar, actual[k]) == struct.pack(scalar, v) for k, v in other.items())
+            verify(
+                all(
+                    (
+                        struct.pack(scalar, actual[k]) == struct.pack(scalar, v)
+                        for k, v in other.items()
+                    ),
+                )
             )
     expected_keys = {
         (p, n, v) for p in ("F64", "F32") for n in psy.names for v in psy.functions[n].variants
     }
-    assert set(seen) == expected_keys
+    verify(set(seen) == expected_keys)
 
 
 @pytest.mark.parametrize("invoke", ["call", "call32"])
@@ -74,4 +79,10 @@ def test_invalid_calls(invoke: str) -> None:
                 getattr(module, invoke)(name, variant, inputs)
             error = caught.value
             errors.append((type(error).__name__, vars(error)))
-        assert errors[0] == errors[1]
+        verify(errors[0] == errors[1])
+
+
+def verify(value: object) -> None:
+    """Fail when a binding contract differs."""
+    if not value:
+        pytest.fail("binding contract differs")

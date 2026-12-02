@@ -15,3 +15,4 @@ Repeated gate reached Go static analysis with the cache fix; all Rust, C, wasm, 
 Go static analysis passed with zero issues using the writable cache; waiting for race tests, cross builds and final Python steps.
 Go race tests passed; gate is finishing benchmarks, cross builds and Python checks.
 Go race tests and benchmarks passed; cross builds are still running. No additional source changes are needed.
+Full gate exposed --select ALL overriding S101 ignores. Restored one shared verify helper across both tests; reran the exact lint command before restarting the gate.
