@@ -7,3 +7,4 @@ Static checks pass; simplified the binding dispatch to share f64/f32 logic and r
 Focused checks passed (5 tests, 34 seconds). Full gate is running with writable Go cache paths; core and binding lint checks pass.
 Full gate passed Rust fixtures, doctests, no_std and aarch64 checks so far; remaining stages include C, Go and the final Python package step.
 Reduced redundant metadata AST checks and sample-count bookkeeping while keeping signature, fixture coverage and public error checks; static checks remain green.
+Gate stopped at staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME inside target; no source failure was reported.
