@@ -1,0 +1,6 @@
+PSYCHRO-PYTHON-1: fix pyright and bloat findings
+
+Type call() inputs as SupportsFloat, inline the generator render step,
+merge the stub, version and loader tests into test_contract.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
