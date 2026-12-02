@@ -104,11 +104,13 @@ static int output_ok(const Entry *e, const double *out, const char *k_text, doub
     double want = number(e->f32 != NULL);
     double a = number(0);
     double s = number(0);
+    double d;
+    double den;
     if (k < 0 || k >= e->n_out) {
         return 0;
     }
-    double d = fabs(out[k] - want);
-    double den = a * fabs(want) + s;
+    d = fabs(out[k] - want);
+    den = a * fabs(want) + s;
     return (den > 0 ? d / den : d) <= tol;
 }
 
