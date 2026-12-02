@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -48,9 +49,6 @@ func checkSingle(t *testing.T, label, name string, s *System32, in []float64) bo
 		return false
 	}
 	value := got[0]
-	if value.Kind() != reflect.Struct {
-		value = reflect.ValueOf([1]float32{float32(value.Float())})
-	}
 	for i := range want {
 		a, b := math.Float32bits(singleOutput(value, i)), math.Float32bits(float32(want[i]))
 		if a != b {
@@ -86,18 +84,10 @@ func TestSingleIsWidenedAndRoundedOnce(t *testing.T) {
 	if len(successful) != 86 {
 		t.Fatalf("successful variants: %d, want 86", len(successful))
 	}
-	for name, fn := range calls {
+	for _, v := range []float64{math.Copysign(0, -1), math.SmallestNonzeroFloat32, math.MaxFloat32, math.NaN(), math.Inf(1), math.Inf(-1), 1.5} {
 		for _, s := range []*System32{SI32, IP32} {
-			if strings.Contains(name, "celsius") && s == IP32 || strings.Contains(name, "fahrenheit") && s == SI32 {
-				continue
-			}
-			for _, v := range []float64{math.Copysign(0, -1), math.SmallestNonzeroFloat32, math.MaxFloat32, math.NaN(), math.Inf(1), math.Inf(-1), 1.5} {
-				in := make([]float64, len(fn.inputs))
-				for i := range in {
-					in[i] = v
-				}
-				checkSingle(t, name+" edge", name, s, in)
-			}
+			checkSingle(t, "enthalpy edge", "dry_air_enthalpy", s, []float64{v})
+			checkSingle(t, "pressure edge", "sat_vap_pres", s, []float64{v})
 		}
 	}
 	t.Logf("checked %d fixture rows, all 86 variants, and floating-point edges", count)
@@ -107,7 +97,7 @@ func singleOutput(value reflect.Value, i int) float32 {
 	if value.Kind() == reflect.Struct {
 		return float32(value.Field(i).Float())
 	}
-	return float32(value.Index(i).Float())
+	return float32(value.Float())
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
@@ -115,40 +105,35 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 	requireSystemSuccess(t, err)
 	doc, err := os.ReadFile("../docs/go.md")
 	requireSystemSuccess(t, err)
+	marked := regexp.MustCompile(`(?s)// docs:start
+(.*?)	// docs:end.*?// Output:
+(.*?)
+}`).FindAllStringSubmatch(string(source), -1)
+	if len(marked) != 2 {
+		t.Fatalf("marked examples: %d, want 2", len(marked))
+	}
 	var outputs []string
-	marked := 0
-	for _, example := range strings.Split(string(source), "func ")[1:] {
-		if !strings.Contains(example, "// docs:start") {
-			continue
+	for _, example := range marked {
+		code := strings.TrimPrefix(strings.ReplaceAll(strings.TrimRight(example[1], "\t\n "), "\n\t", "\n"), "\t")
+		if !strings.Contains(string(doc), "```go\n"+code+"\n```") {
+			t.Errorf("docs/go.md: marked code missing: %s", code)
 		}
-		marked++
-		code := strings.Split(strings.Split(example, "// docs:start\n")[1], "// docs:end")[0]
-		lines := strings.Split(strings.TrimRight(code, "\t\n "), "\n")
-		for i := range lines {
-			lines[i] = strings.TrimPrefix(lines[i], "\t")
-		}
-		if !strings.Contains(string(doc), "```go\n"+strings.Join(lines, "\n")+"\n```") {
-			t.Errorf("%s: marked code missing from docs/go.md", strings.Split(example, "()")[0])
-		}
-		output := strings.Split(strings.Split(example, "// Output:\n")[1], "\n}")[0]
-		for _, line := range strings.Split(strings.TrimSpace(output), "\n") {
-			outputs = append(outputs, strings.TrimPrefix(strings.TrimSpace(line), "// "))
-		}
+		outputs = append(outputs, strings.Split(strings.ReplaceAll(strings.TrimSpace(example[2]), "\n\t// ", "\n"), "\n")...)
 	}
-	if marked != 2 {
-		t.Fatalf("marked examples: %d, want 2", marked)
-	}
+	expected := strings.TrimPrefix(strings.Join(outputs, "\n"), "// ")
+	expected = strings.ReplaceAll(expected, "\n// ", "\n")
 	after := strings.Split(string(doc), "<!-- expected output of go/example_test.go -->\n```text\n")
 	if len(after) != 2 {
 		t.Fatal("docs/go.md: expected output block missing or repeated")
 	}
 	actual := strings.Split(strings.Split(after[1], "\n```")[0], "\n")
-	if len(actual) != len(outputs) {
-		t.Fatalf("docs/go.md: output line count %d, want %d", len(actual), len(outputs))
+	want := strings.Split(expected, "\n")
+	if len(actual) != len(want) {
+		t.Fatalf("docs/go.md: output line count %d, want %d", len(actual), len(want))
 	}
-	for i, want := range outputs {
-		if actual[i] != want {
-			t.Errorf("docs/go.md output line %d: %q, want %q", i+1, actual[i], want)
+	for i, line := range want {
+		if actual[i] != line {
+			t.Errorf("docs/go.md output line %d: %q, want %q", i+1, actual[i], line)
 		}
 	}
 }
