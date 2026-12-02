@@ -18,3 +18,4 @@ No_std test compilation is still active without errors. No additional source edi
 No_std tests, Cortex-M library builds, and forced-scalar SIMD tests passed. Full gate now compiles AArch64 checks; still no failures.
 AArch64 clippy and no_std build passed; AArch64 tests are running under qemu. Continuing to wait for the full gate's remaining checks.
 AArch64 tests, specification validation, docs generation checks, and wasm/JavaScript fixture replays passed. The gate has reached native C and remaining binding checks; generated STATUS.md has no task change.
+Full gate stopped at Go staticcheck because its default cache is outside the writable sandbox. Retrying the unchanged gate with XDG_CACHE_HOME and Go lint caches under target/; all preceding checks passed.
