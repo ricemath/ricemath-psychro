@@ -8,3 +8,4 @@ The full gate passed Rust formatting, clippy, lint-standard self-tests, and C, J
 Workspace tests and all 167 documentation tests passed, including every si32 example. The gate is checking no_std coverage next; no additional source changes are needed so far.
 The gate passed default and no_std Rust tests, Cortex-M builds, aarch64 tests under QEMU, all 10,404 oracle rows, docs checks, and WebAssembly replay. Native C replay and remaining language checks follow.
 C fixture replay passed 10,404 f64 and 86 f32 rows; thread and static/shared examples passed. The full gate stopped only because staticcheck tried a read-only home cache. Rerunning with writable cache environment variables, without changing gate configuration.
+The cache-adjusted gate is rerunning successfully through Rust and cross-target checks. STATUS.md has no diff; the repair remains limited to conflict resolution and these required notes.
