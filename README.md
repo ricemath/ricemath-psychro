@@ -1,152 +1,176 @@
 # ricemath-psychro
 
-Psychrometric functions (properties of moist air) in Rust: saturation vapour pressure,
-dew point, wet bulb, humidity ratio, enthalpy, volume, standard atmosphere, and the conversions
-between them, in SI and IP units. 45 functions, portable math through `libm`, no unsafe code. The Python package
-(`ricemath-thermo`) is in the repository ricemath-thermo-python.
+Compute moist-air properties for engineering and science in Rust: dew point, wet bulb, humidity, enthalpy and pressure in SI and IP units, using the ASHRAE Handbook ideal-gas equations as cited by PsychroLib and bisection for temperature inversions.
 
-## Status: release candidate 0.1.0, not published
+## What you can compute
 
-Nothing is on crates.io yet. The owner does the first publish of each name; the steps
-are in `docs/release-checklist-0.1.md` (repository only). This is an alpha release.
+Browse the [how-to guide index and function map](docs/guide/index.md), or choose a task below.
 
-What the repository measures (the gate, `tools/gate.sh`, and `validation-report.json`):
+- [Compute dew point from relative humidity](docs/guide/dew-point-from-relative-humidity.md), humidity ratio or vapour pressure.
+- [Compute wet bulb from relative humidity](docs/guide/wet-bulb-from-relative-humidity.md), humidity ratio or dew point.
+- [Convert humidity and vapour pressure](docs/guide/humidity-and-vapour-pressure.md), including specific humidity, saturation and vapour pressure deficit (VPD).
+- [Compute moist-air enthalpy, density and volume](docs/guide/moist-air-enthalpy-density-volume.md), or recover dry-bulb temperature.
+- [Compute a complete moist-air state](docs/guide/moist-air-state.md) from dry bulb, pressure and one humidity measurement.
+- [Compute standard-atmosphere and station pressure](docs/guide/standard-atmosphere-and-station-pressure.md), including sea-level reduction.
+- [Convert Celsius, kelvin, Fahrenheit and Rankine](docs/guide/temperature-conversions.md).
 
-- 10,404 fixture rows over the 45 functions were replayed, and all passed at the tolerances
-  written in the specs. The rows come from a 50-digit calculation of the same formulas (route O),
-  from PsychroLib (X), from the table values in the PsychroLib tests (T), from CoolProp (M, five
-  functions, SI), and from inverse, limit and SI-against-IP checks.
-- The largest difference between the code and the 50-digit calculation of each output is in
-  `docs/accuracy-measured.md`.
+## Install and compute dew point from relative humidity
 
-What it does not show:
-
-- It does not show that the ASHRAE formulas are right for your use. The model accuracy is
-  measured only where table or CoolProp values exist (see below).
-- The 50-digit calculation uses the same published coefficients as PsychroLib, so it checks the
-  code, not the coefficients.
-- Nobody on this project has read the ASHRAE Handbook. It is not certified, approved or endorsed
-  by ASHRAE. Check results that matter with a qualified person.
-
-Other files in the repository: `spec/psychro/*.yaml` (the specs), `tests/fixtures/`, `STATUS.md`
-(generated), `docs/psy-2-spec-findings.md` and `docs/psy-4-findings.md` (cases where a spec bound
-could not be met or a spec text was not good enough), `CHANGELOG.md`.
-
-For the same input bits, successful results are bit-identical on every platform using
-IEEE 754 round-to-nearest arithmetic with gradual underflow (the standard Rust floating-point
-environment). This applies to `si`, `ip`, `si32`, and `ip32`. The pinned `libm` dependency
-uses portable software math with architecture-specific paths disabled. The core does not
-use fused multiply-add. `tests/determinism.rs` checks a committed hash of both precisions
-over all fixture inputs; this regression check is separate from the independent oracle
-and the existing numerical tolerances.
-
-## Embedded use
-
-Disable default features to use the crate without an operating system or allocator:
+The package version is `0.1.0`; it has not been published. For a local checkout, use:
 
 ```toml
 [dependencies]
-ricemath-psychro = { version = "0.1", default-features = false }
+ricemath-psychro = { path = "../ricemath-psychro" }
 ```
 
-This enables `#![no_std]`; the library uses only `core` and the pinned `libm`
-dependency and allocates nothing. Both f64 modules (`si`, `ip`) and f32 modules
-(`si32`, `ip32`) are available. The f32 API still computes internally in f64, so
-controllers with only single-precision hardware perform those operations in software.
+Replace the path with your checkout location. After the owner publishes the crate, the registry dependency line will be `ricemath-psychro = "0.1"`.
+Rust 1.85 or later is required (see [Cargo.toml](Cargo.toml)). This quick start uses air at 25 degC, relative humidity 0.5 and pressure 101,325 Pa, as in the [crate example](src/lib.rs):
+
+```rust
+use ricemath_psychro::si;
+
+// Dry-bulb temperature in degC; relative humidity as a fraction.
+let dew_point = si::t_dew_point_from_rel_hum(25.0, 0.5)?;
+let air = si::calc_from_rel_hum(25.0, 0.5, 101_325.0)?;
+assert!(dew_point < 25.0);
+assert!(air.t_dew_point <= air.t_wet_bulb);
+assert!(air.t_wet_bulb <= 25.0);
+assert!(air.hum_ratio > 0.0); // kg water / kg dry air
+Ok::<(), ricemath_psychro::Error>(())
+```
+
+Each Rust block is run by [tests/doc_examples.rs](tests/doc_examples.rs). Scalar calls return a `Result`; use `?` inside a function returning `Result`.
+
+## Find a function and its units
+
+The inventory follows the public modules in [src/lib.rs](src/lib.rs): `si`, `ip`, `si32`, `ip32` and `batch`. There are no free functions directly at the crate root. Choose a module explicitly; there is no global unit setting.
+`si` and `ip` take and return `f64`; `si32` and `ip32` use `f32` with the same names and unit availability.
+
+Units in each pair below are SI / IP. `1` means dimensionless; relative humidity is a fraction, not percent. Humidity ratio is water mass / dry-air mass; specific humidity is water mass / moist-air mass. Enthalpy and specific volume use dry-air mass as their denominator. Density uses total moist-air mass except for `dry_air_density`.
+
+| Function | Returns (units) | Main inputs in parameter order (units) | Note and availability |
+|---|---|---|---|
+| `calc_from_rel_hum` | `MoistAir` / `MoistAir32` (fields below) | `t_dry_bulb` (degC / degF), `rel_hum` (1), `pressure` (Pa / psi) | All main properties from dry-bulb temperature, relative humidity and pressure. Available in all scalar modules. |
+| `calc_from_t_dew_point` | `MoistAir` / `MoistAir32` (fields below) | `t_dry_bulb` (degC / degF), `t_dew_point` (degC / degF), `pressure` (Pa / psi) | All main properties from dry-bulb temperature, dew-point temperature and pressure. Available in all scalar modules. |
+| `calc_from_t_wet_bulb` | `MoistAir` / `MoistAir32` (fields below) | `t_dry_bulb` (degC / degF), `t_wet_bulb` (degC / degF), `pressure` (Pa / psi) | All main properties from dry-bulb temperature, wet-bulb temperature and pressure. Available in all scalar modules. |
+| `degree_of_saturation` | degree of saturation (1) | `t_dry_bulb` (degC / degF), `hum_ratio` (kg/kg / lb/lb), `pressure` (Pa / psi) | Degree of saturation: humidity ratio over the humidity ratio of saturated air at the same temperature and pressure. Available in all scalar modules. |
+| `dry_air_density` | dry air density (kg/m³ / lb/ft³) | `t_dry_bulb` (degC / degF), `pressure` (Pa / psi) | Density of dry air from dry-bulb temperature and pressure. Available in all scalar modules. |
+| `dry_air_enthalpy` | dry air enthalpy (J/kg / Btu/lb) | `t_dry_bulb` (degC / degF) | Enthalpy of dry air from dry-bulb temperature. Available in all scalar modules. |
+| `dry_air_volume` | dry air volume (m³/kg / ft³/lb) | `t_dry_bulb` (degC / degF), `pressure` (Pa / psi) | Specific volume of dry air from dry-bulb temperature and pressure. Available in all scalar modules. |
+| `hum_ratio_from_enthalpy_and_t_dry_bulb` | humidity ratio (kg/kg / lb/lb) | `enthalpy` (J/kg / Btu/lb), `t_dry_bulb` (degC / degF) | Humidity ratio from moist-air enthalpy and dry-bulb temperature. Available in all scalar modules. |
+| `hum_ratio_from_rel_hum` | humidity ratio (kg/kg / lb/lb) | `t_dry_bulb` (degC / degF), `rel_hum` (1), `pressure` (Pa / psi) | Humidity ratio from dry-bulb temperature, relative humidity and pressure. Available in all scalar modules. |
+| `hum_ratio_from_specific_hum` | humidity ratio (kg/kg / lb/lb) | `specific_hum` (kg/kg / lb/lb) | Humidity ratio from specific humidity. Available in all scalar modules. |
+| `hum_ratio_from_t_dew_point` | humidity ratio (kg/kg / lb/lb) | `t_dew_point` (degC / degF), `pressure` (Pa / psi) | Humidity ratio from dew-point temperature and pressure. Available in all scalar modules. |
+| `hum_ratio_from_t_wet_bulb` | humidity ratio (kg/kg / lb/lb) | `t_dry_bulb` (degC / degF), `t_wet_bulb` (degC / degF), `pressure` (Pa / psi) | Humidity ratio from dry-bulb and wet-bulb temperatures and pressure. Available in all scalar modules. |
+| `hum_ratio_from_vap_pres` | humidity ratio (kg/kg / lb/lb) | `vap_pres` (Pa / psi), `pressure` (Pa / psi) | Humidity ratio from vapour pressure and total pressure. Available in all scalar modules. |
+| `moist_air_density` | moist air density (kg/m³ / lb/ft³) | `t_dry_bulb` (degC / degF), `hum_ratio` (kg/kg / lb/lb), `pressure` (Pa / psi) | Density of moist air: mass of dry air plus water per volume. Available in all scalar modules. |
+| `moist_air_enthalpy` | moist air enthalpy (J/kg / Btu/lb) | `t_dry_bulb` (degC / degF), `hum_ratio` (kg/kg / lb/lb) | Enthalpy of moist air per mass of dry air. Available in all scalar modules. |
+| `moist_air_volume` | moist air volume (m³/kg / ft³/lb) | `t_dry_bulb` (degC / degF), `hum_ratio` (kg/kg / lb/lb), `pressure` (Pa / psi) | Specific volume of moist air per mass of dry air. Available in all scalar modules. |
+| `rel_hum_from_hum_ratio` | relative humidity (1) | `t_dry_bulb` (degC / degF), `hum_ratio` (kg/kg / lb/lb), `pressure` (Pa / psi) | Relative humidity from dry-bulb temperature, humidity ratio and pressure. Available in all scalar modules. |
+| `rel_hum_from_t_dew_point` | relative humidity (1) | `t_dry_bulb` (degC / degF), `t_dew_point` (degC / degF) | Relative humidity from dry-bulb and dew-point temperatures. Available in all scalar modules. |
+| `rel_hum_from_t_wet_bulb` | relative humidity (1) | `t_dry_bulb` (degC / degF), `t_wet_bulb` (degC / degF), `pressure` (Pa / psi) | Relative humidity from dry-bulb and wet-bulb temperatures and pressure. Available in all scalar modules. |
+| `rel_hum_from_vap_pres` | relative humidity (1) | `t_dry_bulb` (degC / degF), `vap_pres` (Pa / psi) | Relative humidity from dry-bulb temperature and vapour pressure. Available in all scalar modules. |
+| `sat_air_enthalpy` | saturated-air enthalpy (J/kg / Btu/lb) | `t_dry_bulb` (degC / degF), `pressure` (Pa / psi) | Enthalpy of saturated air from dry-bulb temperature and pressure. Available in all scalar modules. |
+| `sat_hum_ratio` | saturated humidity ratio (kg/kg / lb/lb) | `t_dry_bulb` (degC / degF), `pressure` (Pa / psi) | Humidity ratio of saturated air from dry-bulb temperature and pressure. Available in all scalar modules. |
+| `sat_vap_pres` | saturation vapour pressure (Pa / psi) | `t_dry_bulb` (degC / degF) | Saturation vapour pressure of water over ice or liquid water, from dry-bulb temperature. Available in all scalar modules. |
+| `sea_level_pressure` | sea level pressure (Pa / psi) | `station_pressure` (Pa / psi), `altitude` (m / ft), `t_dry_bulb` (degC / degF) | Sea-level pressure from station pressure, altitude and dry-bulb temperature. Available in all scalar modules. |
+| `specific_hum_from_hum_ratio` | specific humidity (kg/kg / lb/lb) | `hum_ratio` (kg/kg / lb/lb) | Specific humidity (water per mass of moist air) from humidity ratio. Available in all scalar modules. |
+| `standard_atm_pressure` | standard-atmosphere pressure (Pa / psi) | `altitude` (m / ft) | Pressure of the standard atmosphere at an altitude. Available in all scalar modules. |
+| `standard_atm_temperature` | standard-atmosphere temperature (degC / degF) | `altitude` (m / ft) | Temperature of the standard atmosphere at an altitude. Available in all scalar modules. |
+| `station_pressure` | station pressure (Pa / psi) | `sea_level_pressure` (Pa / psi), `altitude` (m / ft), `t_dry_bulb` (degC / degF) | Station pressure from sea-level pressure, altitude and dry-bulb temperature (inverse of `sea_level_pressure`). Available in all scalar modules. |
+| `t_celsius_from_t_kelvin` | Celsius temperature (degC) | `t_kelvin` (K) | Convert a temperature from kelvin to degrees Celsius. Available in `si` / `si32`. |
+| `t_dew_point_from_hum_ratio` | dew-point temperature (degC / degF) | `t_dry_bulb` (degC / degF), `hum_ratio` (kg/kg / lb/lb), `pressure` (Pa / psi) | Dew-point temperature from dry-bulb temperature, humidity ratio and pressure. Available in all scalar modules. |
+| `t_dew_point_from_rel_hum` | dew-point temperature (degC / degF) | `t_dry_bulb` (degC / degF), `rel_hum` (1) | Dew-point temperature from dry-bulb temperature and relative humidity. Available in all scalar modules. |
+| `t_dew_point_from_t_wet_bulb` | dew-point temperature (degC / degF) | `t_dry_bulb` (degC / degF), `t_wet_bulb` (degC / degF), `pressure` (Pa / psi) | Dew-point temperature from dry-bulb and wet-bulb temperatures and pressure. Available in all scalar modules. |
+| `t_dew_point_from_vap_pres` | dew-point temperature (degC / degF) | `t_dry_bulb` (degC / degF), `vap_pres` (Pa / psi) | Dew-point temperature from vapour pressure, by bisection. Available in all scalar modules. |
+| `t_dry_bulb_from_enthalpy_and_hum_ratio` | dry-bulb temperature (degC / degF) | `enthalpy` (J/kg / Btu/lb), `hum_ratio` (kg/kg / lb/lb) | Dry-bulb temperature from moist-air enthalpy and humidity ratio. Available in all scalar modules. |
+| `t_dry_bulb_from_moist_air_volume_and_hum_ratio` | dry-bulb temperature (degC / degF) | `volume` (m³/kg / ft³/lb), `hum_ratio` (kg/kg / lb/lb), `pressure` (Pa / psi) | Dry-bulb temperature from moist-air specific volume, humidity ratio and pressure. Available in all scalar modules. |
+| `t_fahrenheit_from_t_rankine` | Fahrenheit temperature (degF) | `t_rankine` (degR) | Convert a temperature from degrees Rankine to degrees Fahrenheit. Available in `ip` / `ip32`. |
+| `t_kelvin_from_t_celsius` | kelvin temperature (K) | `t_celsius` (degC) | Convert a temperature from degrees Celsius to kelvin. Available in `si` / `si32`. |
+| `t_rankine_from_t_fahrenheit` | Rankine temperature (degR) | `t_fahrenheit` (degF) | Convert a temperature from degrees Fahrenheit to degrees Rankine. Available in `ip` / `ip32`. |
+| `t_wet_bulb_from_hum_ratio` | wet-bulb temperature (degC / degF) | `t_dry_bulb` (degC / degF), `hum_ratio` (kg/kg / lb/lb), `pressure` (Pa / psi) | Wet-bulb temperature from dry bulb, humidity ratio and pressure, by bisection. Available in all scalar modules. |
+| `t_wet_bulb_from_rel_hum` | wet-bulb temperature (degC / degF) | `t_dry_bulb` (degC / degF), `rel_hum` (1), `pressure` (Pa / psi) | Wet-bulb temperature from dry-bulb temperature, relative humidity and pressure. Available in all scalar modules. |
+| `t_wet_bulb_from_t_dew_point` | wet-bulb temperature (degC / degF) | `t_dry_bulb` (degC / degF), `t_dew_point` (degC / degF), `pressure` (Pa / psi) | Wet-bulb temperature from dry-bulb and dew-point temperatures and pressure. Available in all scalar modules. |
+| `vap_pres_from_hum_ratio` | vapour pressure (Pa / psi) | `hum_ratio` (kg/kg / lb/lb), `pressure` (Pa / psi) | Vapour pressure from humidity ratio and total pressure. Available in all scalar modules. |
+| `vap_pres_from_rel_hum` | vapour pressure (Pa / psi) | `t_dry_bulb` (degC / degF), `rel_hum` (1) | Partial pressure of water vapour from dry-bulb temperature and relative humidity. Available in all scalar modules. |
+| `vap_pres_from_t_dew_point` | vapour pressure (Pa / psi) | `t_dew_point` (degC / degF) | Vapour pressure from dew-point temperature (the saturation pressure at the dew point). Available in all scalar modules. |
+| `vapor_pressure_deficit` | vapor pressure deficit (Pa / psi) | `t_dry_bulb` (degC / degF), `hum_ratio` (kg/kg / lb/lb), `pressure` (Pa / psi) | Vapour pressure deficit: saturation pressure minus actual vapour pressure. Available in all scalar modules. |
+
+The bundle states `MoistAir` and `MoistAir32` contain `hum_ratio` (kg/kg / lb/lb), `t_wet_bulb` and `t_dew_point` (degC / degF), `rel_hum` (1), `vap_pres` (Pa / psi), `moist_air_enthalpy` (J/kg / Btu/lb), `moist_air_volume` (m³/kg / ft³/lb) and `degree_of_saturation` (1).
+
+The allocation-free `batch` module accepts `Units::Si` or `Units::Ip`, input slices of `f64`, and a caller-owned output slice of `Result<f64, Error>`. It returns `Result<(), BatchError>` for slice shape; numerical results and errors are written per lane. Units follow the scalar functions above.
+
+| Batch function | Returns or writes (units) | Main inputs (units) | Note |
+|---|---|---|---|
+| `batch::batch_kernel` | Kernel name (`&'static str`, no units) | None | Reports the active lane kernel. |
+| `batch::moist_air_enthalpy` | Enthalpy lanes (J/kg / Btu/lb) | Units, dry bulb (degC / degF), humidity ratio (kg/kg / lb/lb), output | Same scalar input rules. |
+| `batch::t_dry_bulb_from_enthalpy_and_hum_ratio` | Dry-bulb lanes (degC / degF) | Units, enthalpy (J/kg / Btu/lb), humidity ratio (kg/kg / lb/lb), output | Inverts enthalpy per lane. |
+| `batch::moist_air_volume` | Volume lanes (m³/kg / ft³/lb) | Units, dry bulb (degC / degF), humidity ratio (kg/kg / lb/lb), pressure (Pa / psi), output | Specific volume per dry-air mass. |
+| `batch::moist_air_density` | Density lanes (kg/m³ / lb/ft³) | Units, dry bulb (degC / degF), humidity ratio (kg/kg / lb/lb), pressure (Pa / psi), output | Total moist-air mass per volume. |
+| `batch::dry_air_density` | Density lanes (kg/m³ / lb/ft³) | Units, dry bulb (degC / degF), pressure (Pa / psi), output | Dry-air mass per volume. |
+| `batch::hum_ratio_from_vap_pres` | Humidity-ratio lanes (kg/kg / lb/lb) | Units, vapour pressure (Pa / psi), total pressure (Pa / psi), output | Converts partial pressure per lane. |
+
+## Handle errors and choose precision or no_std
+
+Scalar functions return `Result<f64, Error>` or `Result<f32, Error>`; bundles return `Result<MoistAir, Error>` or `Result<MoistAir32, Error>`. `Error::kind()` identifies the failure and `Error::input()` names the responsible parameter. Match the non-exhaustive `ErrorKind` with a wildcard arm.
+
+| Error kind | Trigger |
+|---|---|
+| `NonFinite` | A supplied input is NaN or infinite. |
+| `OutOfRange` | An input violates its function's domain: for example relative humidity outside 0–1, negative humidity ratio or vapour pressure, or total pressure at or below zero. |
+| `InconsistentInputs` | Individually valid inputs cannot form the required state, such as wet bulb above dry bulb or vapour pressure at or above total pressure. |
+| `NoConvergence` | A capped temperature solver cannot meet its stopping condition. |
+
+Read the individual [specifications](spec/psychro/) and module rustdoc for exact domains. Saturation pressure and its dependent calls require temperatures from −100 to 200 degC (−148 to 392 degF); other temperature functions have their own rules. A dew-point inversion can reject zero or very low humidity even inside the humidity input's stated range, because the dew point lies below the supported saturation-pressure range. Negative humidity ratios are rejected; applicable calculations raise nonnegative values below `1e-7` to that floor. Specific humidity must be below 1. These rules and the individual exceptions are recorded in the specs.
+
+```rust
+use ricemath_psychro::{ErrorKind, si};
+
+let Err(error) = si::t_dew_point_from_rel_hum(25.0, 1.5) else {
+    panic!("relative humidity above one must fail");
+};
+assert_eq!(error.kind(), ErrorKind::OutOfRange);
+assert_eq!(error.input(), "rel_hum");
+```
+
+The `f32` modules widen inputs to `f64`, compute in `f64`, then round each successful output once to `f32`, unless a specification states an exception. Final rounding can produce infinity, subnormals or signed zero. The f64 computation still runs in software on controllers with only single-precision hardware.
 
 ```rust
 use ricemath_psychro::si32;
 
-let air = si32::calc_from_rel_hum(25.0, 0.5, 101_325.0)?;
+let air = si32::calc_from_rel_hum(25.0_f32, 0.5, 101_325.0)?;
+assert!(air.t_dew_point <= air.t_wet_bulb);
+Ok::<(), ricemath_psychro::Error>(())
 ```
 
-`Error` and `ErrorKind` always implement `core::fmt::Display`. The default `std`
-feature preserves `std::error::Error` for `Error`; that implementation is disabled
-without `std`. This keeps the existing Rust 1.85 minimum and the std error contract.
-Firmware supplies its own entry point and panic handler. The build-only library crate
-`tools/no-std-check` demonstrates both f32 unit systems and formatting into a caller-supplied sink:
+For allocation-free `no_std`, set `default-features = false` on the dependency. All numerical APIs remain available through `core` and the pinned `libm` backend. `Error` implements `Display` in both modes and `std::error::Error` with the default `std` feature. Firmware supplies its entry point and panic handler; [tools/no-std-check](tools/no-std-check/) demonstrates use without an allocator.
 
-```sh
-rustup target add thumbv7em-none-eabihf
-cargo build --offline --no-default-features --target thumbv7em-none-eabihf
-cargo build --offline -p no-std-check --target thumbv7em-none-eabihf
-```
+Batch slice lengths must agree. `BatchError::LengthMismatch` reports a shape error before any output is written; individual lane failures use the scalar `Error` type.
 
-The gate runs host checks without default features and builds the library and usage crate
-for Cortex-M4F/M7 when the target is installed. It prints `SKIPPED` with the reason
-when the target is unavailable offline; CI installs the target before running the gate.
+## Assess accuracy and validation
 
-## C
+- 10,404 fixture rows, all passing, zero failures, 103 fixture files and 45 scalar functions are recorded in the committed [validation report](validation-report.json), dated 2026-11-29.
+- Route O has 4,492 rows from an independent 50-digit oracle of the same formulas; X has 4,486 rows from PsychroLib, a separate implementation.
+- Routes I (884 inverse), L (38 limit) and U (354 SI/IP) check relationships; these rows use oracle expected values.
+- Routes T (74 table) and M (76 CoolProp) compare reference data or another model where available; these counts describe the report's replayed rows, not general model coverage.
+- Numerical accuracy measures agreement with formulas, while model accuracy measures agreement with reference data; the oracle shares the published coefficients and does not validate them.
+- See [measured numerical errors](docs/accuracy-measured.md) and the [specs](spec/psychro/) for per-function bounds and exceptions; this report describes the f64 fixture replay.
 
-A C library on the same core is in `capi/` (static and shared library, generated header
-`capi/generated/ricemath_psychro.h`; not published). How to build it, link it and call it:
-[docs/c-api.md](docs/c-api.md).
-The same C library also builds without the standard library as a static library for Cortex-M4F/M7 (`thumbv7em-none-eabihf`), see the section of `docs/c-api.md`.
+## Use other languages
 
-## JavaScript and WebAssembly
+- C: [capi/](capi/) provides static and shared libraries and a generated header; see [the C API guide](docs/c-api.md).
+- JavaScript and TypeScript: [wasm/](wasm/) provides WebAssembly and an ES module with declarations; see [the WebAssembly guide](docs/wasm.md).
+- Go: [go/](go/) contains the Go module and its public API.
 
-An ES module `wasm/js/psychro.js` with types sits over the wasm build of the same core. It gives the same bits as the Rust crate and is not published. How to build the module and call it from Node or a browser: [docs/wasm.md](docs/wasm.md).
+## Check citations and licence
 
-## The two accuracies
+[PROVENANCE.md](PROVENANCE.md) records source access, and each [spec](spec/psychro/) records its locators and read state. The following states are the recorded states of the original spec author, not claims of new source access:
 
-Each spec keeps two accuracy statements apart, because they are different things (the model
-statement says "not stated" for the 37 functions that have no table or CoolProp row):
+- PsychroLib 2.5.0 (MIT), `src/python/psychrolib/__init__.py`, the corresponding function and docstring at commit `3066345dc8cf91bf59134147cf917f982c1fce13`: `read: direct`, by the Claude agent session (PSY-1 author), 2026-11-28. The provenance file lists the test files used for table checks.
+- Meyer, D. and Thevenard, D. (2019), *PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air*, JOSS 4(33), 1137, Summary, DOI `10.21105/joss.01137`: `read: direct`, by the same author on 2026-11-28, as `paper/paper.md` at that commit.
+- ASHRAE Handbook, Fundamentals (2017), ch. 1: `read: via` PsychroLib at the file and commit above. Nobody here has read the handbook. For example, saturation pressure uses eqns 5 and 6, as cited by PsychroLib; see [the saturation-pressure spec](spec/psychro/sat_vap_pres.yaml).
+- ASHRAE Handbook, Fundamentals (2009), ch. 1, eqn 12: `read: via` PsychroLib's `GetDegreeOfSaturation` docstring at the file and commit above; see [the degree-of-saturation spec](spec/psychro/degree_of_saturation.yaml).
+- Oke (1987), eqn 2.13a: `read: via` PsychroLib's `GetVaporPressureDeficit` docstring at the file and commit above; see [the VPD spec](spec/psychro/vapor_pressure_deficit.yaml).
+- Hess (1959), ch. 6.5, and Stull, *Meteorology for Scientists and Engineers*, 2nd edition, ch. 1: `read: via` PsychroLib's `GetSeaLevelPressure` docstring at the file and commit above; see [the sea-level-pressure spec](spec/psychro/sea_level_pressure.yaml).
 
-1. **Numerical accuracy**: how closely the code matches the cited formula (checked against a
-   30-digit calculation of the same formula).
-2. **Model accuracy**: how closely the formula matches reference data. The ASHRAE formulas are
-   ideal-gas formulas; the published tests of PsychroLib accept differences from the handbook
-   tables of 300 ppm (saturation pressure) up to 1-3% (saturated enthalpy).
-
-## Sources and citations
-
-The formulas and coefficients are those of the ASHRAE Handbook - Fundamentals (2017), chapter 1,
-as implemented by [PsychroLib](https://github.com/psychrometrics/psychrolib) (MIT licence).
-**Nobody on this project has read the handbook.** Its equation numbers are therefore written
-"as cited by PsychroLib". See `PROVENANCE.md` and `NOTICE`.
-
-## How this library is built
-
-Most of the work is done by AI coding agents in an automated factory (SkyBuild), under the
-rules in `AGENTS.md`: fixtures come from generator scripts and not from the code under test,
-citations are never invented, and sources with copyleft licences are not read. The owner of the
-project checks samples at fixed points. Row PSY-1 was written by hand by an agent session on
-2026-11-28 (see `PLAN.md`).
-
-## Development
-
-```sh
-tools/gate.sh      # fmt, clippy, tests, spec checker, docs (the same steps run in CI)
-tools/test.sh      # tests only
-python3 -I tools/status.py   # regenerate STATUS.md from the spec files
-```
-
-The fixture generator needs Python 3 with `mpmath` and `PyYAML`, and a clone of PsychroLib at
-the commit in `PROVENANCE.md`; see `tools/oracle/README.md`. The gate does not run it.
-
-## Licence
-
-`MIT OR Apache-2.0`, at your option. Copyright (c) 2026 Kevin J. Rice. Third-party notices are in
-`NOTICE`.
-
-## Docs pages and calculators (row PSY-4)
-
-`tools/build-site.sh` builds the static site in `site/` (open `site/index.html` from a local folder; no server, no network). `cargo run --offline -p docsgen -- check` fails when the committed pages are stale or a link is broken. The numbers in the "How we know it is right" box come from `validation-report.json`, written by `cargo run --offline --release --example validation_report -- validation-report.json wasm/replay-config.json`. `node tools/wasm-replay/replay.js` replays all fixtures through the wasm module. Findings: `docs/psy-4-findings.md`.
-
-## Platforms and when the full test matrix runs
-
-The tests and the fixture replay run on nine targets (`docs/platforms.md` has the table): seven
-Linux targets with `cross test --release` (aarch64, armv7, i686, riscv64gc, powerpc64le, s390x
-big endian, and x86_64 musl) and native jobs for macOS arm64 and Windows x64. The workflow is
-`.github/workflows/cross.yml`.
-
-- The full matrix of nine targets runs on a pushed tag of a major release (`vX.0.0`; before 1.0,
-  `v0.Y.0`, because cargo treats a 0.Y change as breaking) and on a manual start
-  (`workflow_dispatch`).
-- A pull request, and a push to `main` or to a `dev-*` branch, run the short matrix only: Linux x86_64. Linux aarch64
-  native is not in it, because the free arm runner of GitHub is for public repositories and this
-  repository is private; no free runner is proven.
-- `tools/gate.sh` stays on the host target and only checks that `cross.yml` and
-  `docs/platforms.md` name the same targets (`tools/check_platforms.py`).
-- The ulp numbers of the table come from the JSON artifacts of a run of the full matrix, made by
-  `examples/accuracy.rs`; until then the table says `not measured yet`.
+Licence: `MIT OR Apache-2.0`, as declared in [Cargo.toml](Cargo.toml); see [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
