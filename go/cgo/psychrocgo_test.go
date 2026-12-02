@@ -242,11 +242,18 @@ func run(b *testing.B, f func() (float64, error)) {
 	}
 }
 
-func BenchmarkSatVapPresGo(b *testing.B)  { run(b, func() (float64, error) { return psychro.SI.SatVapPres(25) }) }
-func BenchmarkSatVapPresCgo(b *testing.B) { run(b, func() (float64, error) { return SatVapPresSI(25) }) }
+func BenchmarkSatVapPresGo(b *testing.B) {
+	run(b, func() (float64, error) { return psychro.SI.SatVapPres(25) })
+}
+
+func BenchmarkSatVapPresCgo(b *testing.B) {
+	run(b, func() (float64, error) { return SatVapPresSI(25) })
+}
+
 func BenchmarkTWetBulbFromRelHumGo(b *testing.B) {
 	run(b, func() (float64, error) { return psychro.SI.TWetBulbFromRelHum(25, 0.5, 101325) })
 }
+
 func BenchmarkTWetBulbFromRelHumCgo(b *testing.B) {
 	run(b, func() (float64, error) { return TWetBulbFromRelHumSI(25, 0.5, 101325) })
 }
