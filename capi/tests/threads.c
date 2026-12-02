@@ -15,7 +15,9 @@
 
 struct result { /* code[3] is unused. */
     int32_t code[4];
-    double enthalpy, t_wet_bulb, bundle[BUNDLE_OUT];
+    double enthalpy;
+    double t_wet_bulb;
+    double bundle[BUNDLE_OUT];
 };
 
 static struct result *expected;
