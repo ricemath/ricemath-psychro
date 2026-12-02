@@ -6,3 +6,4 @@ The launcher owns commits; fixtures, core implementation, and root lockfile stay
 Added package, calls, exception metadata, fixture comparisons, and gate integration; checking compiler and lint diagnostics next.
 Clippy passes; focused wheel build is running. Corrected strict Python lint handling and proceeding to runtime parity tests.
 First runtime check exposed exception base layout incompatibility; constructing subclasses from PsychroError before adding builtin bases and rerunning parity checks.
+Exception inheritance now imports correctly. Fixed generic mapping key iteration; running sampled calls and lint checker before the full gate.

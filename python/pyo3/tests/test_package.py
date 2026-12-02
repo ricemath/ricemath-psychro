@@ -25,7 +25,10 @@ def test_package() -> None:
     tree = ast.parse((ROOT / "python/pyo3/ricemath_psychro_pyo3.pyi").read_text())
     declarations = {n.name: n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))}
     variables = {n.target.id for n in tree.body if isinstance(n, ast.AnnAssign)}
-    check({n for n in vars(psy) if not n.startswith("_")} == declarations.keys() | variables)
+    check(
+        {n for n in vars(psy) if not n.startswith("_") and not inspect.ismodule(getattr(psy, n))}
+        == declarations.keys() | (variables - {"__version__"})
+    )
     for name in ("has", "call", "call32"):
         check(
             list(inspect.signature(getattr(psy, name)).parameters)
