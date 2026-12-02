@@ -10,3 +10,4 @@ Cortex-M and aarch64 cross-builds and qemu tests passed; the spec checker valida
 C replay passed 10,404 f64 and 86 f32 rows; thread test passed 1.2 million calls and both example link modes matched the docs. The gate reached Go lint but exited 1; checking that diagnostic next.
 The remaining gate failure is environmental: staticcheck cannot write its default cache on the read-only filesystem; golangci-lint reports zero issues. Re-running the full gate with XDG_CACHE_HOME under target/gate.
 The gate rerun with a writable cache remains active; completed stages report no test failures. Waiting for the remaining gate stages before the final handoff.
+The gate rerun with a writable cache remains active; completed stages report no test failures. Waiting for the remaining gate stages before the final handoff.
