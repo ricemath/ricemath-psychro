@@ -17,7 +17,8 @@ cargo clippy --offline $J --workspace --all-targets -- -D warnings
 
 have() { command -v "$1" >/dev/null 2>&1 || { echo "SKIPPED: $1 is not installed"; return 1; }; }
 step "lint standard v1"
-python3 -I tools/lint/check_lints.py && python3 -I tools/lint/check_lints.py --self-test
+python3 -I tools/lint/check_lints.py
+python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
 C_INC="-I capi/generated"; C_HEADERS="capi/generated/ricemath_psychro.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort)
 if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
@@ -62,6 +63,33 @@ if rustup target list --installed | grep -qx thumbv7em-none-eabihf; then
   echo "built target/thumbv7em-none-eabihf/release/libricemath_psychro_capi.a"
 else
   echo "SKIPPED: thumbv7em-none-eabihf is not installed and cannot be installed by this offline gate; no_std C static library"
+fi
+
+step "SIMD: batch tests with the scalar kernel forced"
+RICEMATH_PSYCHRO_BATCH_KERNEL=scalar cargo test --offline --locked $J -p ricemath-psychro --test batch --test batch_kernels
+
+step "SIMD: aarch64 NEON kernels pass clippy and build without std (aarch64-unknown-linux-gnu)"
+if rustup target list --installed | grep -qx aarch64-unknown-linux-gnu; then
+  cargo clippy --offline --locked $J -p ricemath-psychro --target aarch64-unknown-linux-gnu --all-targets -- -D warnings
+  cargo build --offline --locked $J -p ricemath-psychro --lib --no-default-features --target aarch64-unknown-linux-gnu
+else
+  echo "SKIPPED: rust target aarch64-unknown-linux-gnu is not installed"
+fi
+
+step "SIMD: aarch64 batch tests under qemu-user"
+QEMU=$(command -v qemu-aarch64-static || command -v qemu-aarch64 || true)
+if ! rustup target list --installed | grep -qx aarch64-unknown-linux-gnu; then
+  echo "SKIPPED: rust target aarch64-unknown-linux-gnu is not installed; aarch64 tests under qemu-user"
+elif [ -z "$QEMU" ]; then
+  echo "SKIPPED: qemu-aarch64 is not installed; aarch64 tests under qemu-user"
+elif ! have aarch64-linux-gnu-gcc >/dev/null; then
+  echo "SKIPPED: aarch64-linux-gnu-gcc is not installed; aarch64 tests under qemu-user"
+elif [ ! -d /usr/aarch64-linux-gnu ]; then
+  echo "SKIPPED: sysroot /usr/aarch64-linux-gnu is missing; aarch64 tests under qemu-user"
+else
+  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$QEMU -L /usr/aarch64-linux-gnu" \
+    cargo test --offline --locked $J -p ricemath-psychro --target aarch64-unknown-linux-gnu --lib --test batch --test batch_kernels
 fi
 
 step "spec checker on spec/psychro and tests/fixtures (45 specs expected)"
@@ -309,6 +337,23 @@ if have_go "cross builds"; then
     (cd go && CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build ./...)
   done
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
+fi
+
+step "Python: generated function table is current"
+python3 -I tools/gen_pytable.py --check
+
+step "Python: ruff check and ruff format --check (python/)"
+if have ruff; then
+  ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python
+fi
+
+step "Python: package tests under pytest (ctypes over the C library)"
+if python3 -c 'import pytest' >/dev/null 2>&1; then
+  mkdir -p target/python
+  cargo run --offline --locked $J --quiet -p ricemath-psychro-wasm --example fixture_bits > target/python/fixture_bits.txt
+  PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PSYCHRO_LIB="$PWD/target/release/libricemath_psychro_capi.so" RICEMATH_PSYCHRO_FIXTURE_BITS="$PWD/target/python/fixture_bits.txt" python3 -m pytest -q -p no:cacheprovider python/tests
+else
+  echo "SKIPPED: pytest is not installed; Python package tests"
 fi
 
 printf '\nGATE GREEN\n'

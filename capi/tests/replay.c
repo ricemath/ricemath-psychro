@@ -20,7 +20,8 @@
 
 typedef struct rm_replay_entry Entry;
 #define N_ENTRIES (sizeof rm_replay_table / sizeof rm_replay_table[0])
-static long passed[N_ENTRIES], failed[N_ENTRIES];
+static long passed[N_ENTRIES];
+static long failed[N_ENTRIES];
 static int bad; /* a token of the line is not a number */
 
 static const char *next(void)
@@ -29,10 +30,25 @@ static const char *next(void)
     return t ? t : "";
 }
 
+/* Parse integer tokens without silently accepting malformed or overflowing values. */
+static int integer(const char *t)
+{
+    char *end;
+    long value;
+    errno = 0;
+    value = strtol(t, &end, 10);
+    if (end == t || *end || errno != 0 || value < INT_MIN || value > INT_MAX) {
+        bad = 1;
+        return 0;
+    }
+    return (int)value;
+}
+
 static double parse(const char *t, int f32)
 {
     char *end;
-    double v = f32 ? (double)strtof(t, &end) : strtod(t, &end);
+    double v;
+    v = f32 ? (double)strtof(t, &end) : strtod(t, &end);
     if (end == t || *end) {
         bad = 1;
     }
@@ -40,19 +56,6 @@ static double parse(const char *t, int f32)
 }
 
 static double number(int f32) { return parse(next(), f32); }
-
-static int integer(const char *text)
-{
-    char *end;
-    long value;
-    errno = 0;
-    value = strtol(text, &end, 10);
-    if (end == text || *end || errno == ERANGE || value < INT_MIN || value > INT_MAX) {
-        bad = 1;
-        return 0;
-    }
-    return (int)value;
-}
 
 static const Entry *find(const char *name, const char *unit, const char *prec)
 {
@@ -102,11 +105,13 @@ static int output_ok(const Entry *e, const double *out, const char *k_text, doub
     double want = number(e->f32 != NULL);
     double a = number(0);
     double s = number(0);
+    double d;
+    double den;
     if (k < 0 || k >= e->n_out) {
         return 0;
     }
-    double d = fabs(out[k] - want);
-    double den = a * fabs(want) + s;
+    d = fabs(out[k] - want);
+    den = a * fabs(want) + s;
     return (den > 0 ? d / den : d) <= tol;
 }
 
@@ -125,6 +130,19 @@ static double si_to_ip(char dim, double v)
     }
 }
 
+/* Compare every requested output of a value row. */
+static int check_values(const Entry *e, const double *out, double tol)
+{
+    int n;
+    for (n = integer(next()); n > 0; n--) {
+        if (!output_ok(e, out, next(), tol)) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+/* Apply the inverse and check its round-trip result. */
 static int check_inverse(const Entry *e, const double *out, double tol)
 {
     double other[8] = {0};
@@ -154,23 +172,23 @@ static int check_units(const Entry *e, const double *out, double tol)
 {
     double other[8] = {0};
     const Entry *via = find(e->name, "ip", e->precision);
-    const char *dims;
+    const char *t;
     int k;
     if (!via || run(via, other) != 0) {
         return 0;
     }
-    dims = next();
-    if ((int)strlen(dims) != e->n_out) {
+    t = next();
+    if (strlen(t) != (size_t)e->n_out) {
         return 0;
     }
     for (k = 0; k < e->n_out; k++) {
-        double c = si_to_ip(dims[k], out[k]);
+        double c = si_to_ip(t[k], out[k]);
         double d = fabs(c - other[k]);
         double err = d;
-        if (dims[k] == 'T') {
+        if (t[k] == 'T') {
             err = d * 5.0 / 9.0;
         } else if (c != 0.0) {
-            err /= fabs(c);
+            err = d / fabs(c);
         }
         if (!(err <= tol)) {
             return 0;
@@ -182,23 +200,16 @@ static int check_units(const Entry *e, const double *out, double tol)
 static int check(char kind, const Entry *e)
 {
     double out[8] = {0};
-    double tol;
     int32_t code = run(e, out);
     if (kind == 'E') {
         return code == (int32_t)number(0);
     }
-    tol = number(0);
+    double tol = number(0);
     if (code != 0) {
         return 0;
     }
     if (kind == 'V') {
-        int n;
-        for (n = integer(next()); n > 0; n--) {
-            if (!output_ok(e, out, next(), tol)) {
-                return 0;
-            }
-        }
-        return 1;
+        return check_values(e, out, tol);
     }
     if (kind == 'I') {
         return check_inverse(e, out, tol);
@@ -220,20 +231,15 @@ int main(int argc, char **argv)
     }
     while (fgets(line, sizeof line, f)) {
         const char *kind = strtok(line, " \n");
-        const char *id;
-        const char *name;
-        const char *unit;
-        const char *prec;
-        const Entry *e;
         if (!kind) {
             continue;
         }
-        id = next();
-        name = next();
-        unit = next();
-        prec = next();
+        const char *id = next();
+        const char *name = next();
+        const char *unit = next();
+        const char *prec = next();
         bad = 0;
-        e = find(name, unit, prec);
+        const Entry *e = find(name, unit, prec);
         if (!e) {
             printf("FAIL %s: no function %s %s %s in replay_table.h\n", id, name, unit, prec);
             status = 1;
