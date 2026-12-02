@@ -19,11 +19,8 @@ func singleFunction(name string, s *System32) reflect.Value {
 	if f, ok := conversions[name]; ok {
 		return reflect.ValueOf(f)
 	}
-	var method strings.Builder
-	for _, part := range strings.Split(name, "_") {
-		method.WriteString(strings.ToUpper(part[:1]) + part[1:])
-	}
-	return reflect.ValueOf(s).MethodByName(method.String())
+	method := regexp.MustCompile(`(^|_)[a-z]`).ReplaceAllStringFunc(name, func(s string) string { return strings.ToUpper(strings.TrimPrefix(s, "_")) })
+	return reflect.ValueOf(s).MethodByName(method)
 }
 
 func checkSingle(t *testing.T, label, name string, s *System32, in []float64) {
@@ -34,9 +31,6 @@ func checkSingle(t *testing.T, label, name string, s *System32, in []float64) {
 		in[i] = float64(float32(v))
 	}
 	f := singleFunction(name, s)
-	if !f.IsValid() {
-		t.Fatalf("%s: missing System32 method", name)
-	}
 	got := f.Call(args)
 	want, err := calls[name].call(s.s, in)
 	if !reflect.DeepEqual(got[1].Interface(), err) {
@@ -60,13 +54,11 @@ func checkSingle(t *testing.T, label, name string, s *System32, in []float64) {
 func TestSingleIsWidenedAndRoundedOnce(t *testing.T) {
 	table := make(map[string]entry, len(calls))
 	for name, fn := range calls {
-		wrapped := fn
-		wrapped.call = func(s *System, in []float64) ([]float64, error) {
+		table[name] = entry{fn.inputs, fn.outputs, func(s *System, in []float64) ([]float64, error) {
 			s32 := map[*System]*System32{SI: SI32, IP: IP32}[s]
 			checkSingle(t, name, name, s32, append([]float64(nil), in...))
 			return fn.call(s, in)
-		}
-		table[name] = wrapped
+		}}
 	}
 	r := replay(t, table) // Reads every route through internal/fixture, including related calls.
 	if len(r.failures) != 0 {
@@ -77,7 +69,6 @@ func TestSingleIsWidenedAndRoundedOnce(t *testing.T) {
 			checkSingle(t, "enthalpy edge", "dry_air_enthalpy", s, []float64{v})
 		}
 	}
-	t.Logf("checked %d fixture rows", r.rows)
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
@@ -95,8 +86,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 		if !strings.Contains(string(doc), "```go\n"+code+"\n```") {
 			t.Errorf("docs/go.md: marked code missing: %s", code)
 		}
-		outputs.WriteString(strings.ReplaceAll(example[2], "\t// ", ""))
-		outputs.WriteByte('\n')
+		outputs.WriteString(strings.ReplaceAll(example[2], "\t// ", "") + "\n")
 	}
 	after := strings.Split(string(doc), "<!-- expected output of go/example_test.go -->\n```text\n")
 	if len(after) != 2 {
