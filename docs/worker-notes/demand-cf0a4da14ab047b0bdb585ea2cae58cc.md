@@ -6,3 +6,4 @@ Resolved the remaining thread conflict by retaining the const thread ID; merged 
 Focused clang-tidy completed successfully for all four C files; no conflict markers remain in capi. GCC analysis, cppcheck, and the full gate are running.
 GCC analysis and cppcheck passed; the gate passed C lint and entered workspace tests. Built and started the focused C thread test to validate the conflict resolution at runtime.
 Focused thread runtime test passed: 1,200,000 concurrent calls matched serial results bit for bit. Workspace tests, f32 contracts, fixture replay, and all 124 doctests passed; gate continues with no_std checks.
+no_std checks, Cortex-M builds, scalar batch tests, aarch64 tests under QEMU, spec validation, rustdoc, and docs freshness checks passed. Gate now checks wasm and remaining language bindings.
