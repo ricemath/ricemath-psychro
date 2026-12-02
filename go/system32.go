@@ -5,11 +5,10 @@ package psychro
 type System32 struct{ s *System }
 
 // SI32 uses degrees Celsius, Pa, kg, m and J.
-var (
-	SI32 = &System32{SI}
-	// IP32 uses degrees Fahrenheit, psi, lb, ft and Btu.
-	IP32 = &System32{IP}
-)
+var SI32 = &System32{SI}
+
+// IP32 uses degrees Fahrenheit, psi, lb, ft and Btu.
+var IP32 = &System32{IP}
 
 func f1[T ~float32](f func(float64) (float64, error), a T) (T, error) {
 	v, err := f(float64(a))

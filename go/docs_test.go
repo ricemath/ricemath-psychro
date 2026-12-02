@@ -39,7 +39,7 @@ func checkSingle(t *testing.T, label, name string, s *System32, in []float64) {
 	if err != nil {
 		return
 	}
-	for i := range want {
+	for i := range outputs {
 		value := got[0]
 		if value.Kind() == reflect.Struct {
 			value = value.Field(i)
@@ -80,24 +80,23 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 	if len(marked) != 2 {
 		t.Fatalf("marked examples: %d, want 2", len(marked))
 	}
-	var outputs strings.Builder
+	var outputs []string
 	for _, example := range marked {
 		code := strings.TrimPrefix(strings.ReplaceAll(strings.TrimRight(example[1], "\t\n "), "\n\t", "\n"), "\t")
 		if !strings.Contains(string(doc), "```go\n"+code+"\n```") {
 			t.Errorf("docs/go.md: marked code missing: %s", code)
 		}
-		outputs.WriteString(strings.ReplaceAll(example[2], "\t// ", "") + "\n")
+		outputs = append(outputs, strings.Split(strings.ReplaceAll(example[2], "\t// ", ""), "\n")...)
 	}
-	after := strings.Split(string(doc), "<!-- expected output of go/example_test.go -->\n```text\n")
-	if len(after) != 2 {
+	_, after, found := strings.Cut(string(doc), "<!-- expected output of go/example_test.go -->\n```text\n")
+	if !found || strings.Contains(after, "<!-- expected output of go/example_test.go -->") {
 		t.Fatal("docs/go.md: expected output block missing or repeated")
 	}
-	actual := strings.Split(strings.Split(after[1], "\n```")[0], "\n")
-	want := strings.Split(strings.TrimSuffix(outputs.String(), "\n"), "\n")
-	if len(actual) != len(want) {
-		t.Fatalf("docs/go.md: output line count %d, want %d", len(actual), len(want))
+	actual := strings.Split(strings.Split(after, "\n```")[0], "\n")
+	if len(actual) != len(outputs) {
+		t.Fatalf("docs/go.md: output line count %d, want %d", len(actual), len(outputs))
 	}
-	for i, line := range want {
+	for i, line := range outputs {
 		if actual[i] != line {
 			t.Errorf("docs/go.md output line %d: %q, want %q", i+1, actual[i], line)
 		}
