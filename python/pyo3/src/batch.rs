@@ -2,7 +2,10 @@
 use crate::call::{Mapping, check_keys, find, table};
 use crate::errors;
 use pyo3::{
-    buffer::Element, buffer::PyBuffer, exceptions::PyBufferError, exceptions::PyRuntimeError,
+    buffer::Element,
+    buffer::{PyBuffer, PyUntypedBuffer},
+    exceptions::PyBufferError,
+    exceptions::PyRuntimeError,
     prelude::*,
 };
 use ricemath_psychro::Error;
@@ -12,13 +15,27 @@ type Lane<T> = Result<([T; table::MAX_OUT], usize), Error>;
 type Columns<T> = (Vec<Vec<T>>, Vec<i32>);
 type Ctx<'a> = (&'a str, &'a str);
 
+/// Empty Python arrays may have a null data pointer, so need no typed view.
+struct Buffer<T: Element>(Option<PyBuffer<T>>);
+impl<T: Element> Buffer<T> {
+    fn item_count(&self) -> usize {
+        self.0.as_ref().map_or(0, |b| b.item_count())
+    }
+    fn to_vec(&self, py: Python<'_>) -> PyResult<Vec<T>> {
+        self.0
+            .as_ref()
+            .map_or_else(|| Ok(Vec::new()), |b| b.to_vec(py))
+    }
+    fn copy_from_slice(&self, py: Python<'_>, values: &[T]) -> PyResult<()> {
+        self.0
+            .as_ref()
+            .map_or(Ok(()), |b| b.copy_from_slice(py, values))
+    }
+}
+
 /// Get a checked C-contiguous buffer of the wanted element type.
-fn buffer<T: Element>(
-    item: &Bound<'_, PyAny>,
-    writable: bool,
-    what: &str,
-) -> PyResult<PyBuffer<T>> {
-    let buf = PyBuffer::<T>::get(item)?;
+fn buffer<T: Element>(item: &Bound<'_, PyAny>, writable: bool, what: &str) -> PyResult<Buffer<T>> {
+    let buf = PyUntypedBuffer::get(item)?;
     if !buf.is_c_contiguous() {
         return Err(PyBufferError::new_err(format!(
             "`{what}` is not C-contiguous"
@@ -27,14 +44,23 @@ fn buffer<T: Element>(
     if writable && buf.readonly() {
         return Err(PyBufferError::new_err(format!("`{what}` is read-only")));
     }
-    Ok(buf)
+    if buf.item_size() != core::mem::size_of::<T>() || !T::is_compatible_format(buf.format()) {
+        return Err(PyBufferError::new_err(format!(
+            "`{what}` has the wrong format"
+        )));
+    }
+    if buf.item_count() == 0 {
+        Ok(Buffer(None))
+    } else {
+        PyBuffer::get(item).map(|b| Buffer(Some(b)))
+    }
 }
 
 /// Buffers of one call, checked for names, format, access and equal lengths.
 struct Args<T: Element> {
-    inputs: Vec<PyBuffer<T>>,
-    outputs: Vec<PyBuffer<T>>,
-    status: PyBuffer<i32>,
+    inputs: Vec<Buffer<T>>,
+    outputs: Vec<Buffer<T>>,
+    status: Buffer<i32>,
     count: usize,
 }
 
