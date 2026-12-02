@@ -106,7 +106,7 @@ if errors.As(err, &detail) {
 <!-- expected output of go/example_test.go -->
 ```text
 humidity ratio 0.009881043691 kg/kg, wet bulb 17.88934225 degC, dew point 13.86397327 degC
-enthalpy deliberately changed
+enthalpy 50321.9588 J/kg, volume 0.8580432639 m3/kg
 out of range: true
 kind out_of_range, input rel_hum
 ```
