@@ -1,5 +1,0 @@
-PSYCHRO-PYTHON-1: follow the owner layout (_call.py holds loader and errors; tests in test_call.py)
-
-Moved the former __init__.py body to python/ricemath_psychro/_call.py, made __init__.py a re-export with __all__, merged test_package.py into test_call.py (test_package.py deleted). ruff check ALL and format --check are clean.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
