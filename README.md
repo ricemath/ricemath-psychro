@@ -4,6 +4,16 @@ Compute moist-air properties for engineering and science in Rust: dew point, wet
 
 ## What you can compute
 
+Browse the [how-to guide index and function map](docs/guide/index.md), or choose a task below.
+
+- [Compute dew point from relative humidity](docs/guide/dew-point-from-relative-humidity.md), humidity ratio or vapour pressure.
+- [Compute wet bulb from relative humidity](docs/guide/wet-bulb-from-relative-humidity.md), humidity ratio or dew point.
+- [Convert humidity and vapour pressure](docs/guide/humidity-and-vapour-pressure.md), including specific humidity, saturation and vapour pressure deficit (VPD).
+- [Compute moist-air enthalpy, density and volume](docs/guide/moist-air-enthalpy-density-volume.md), or recover dry-bulb temperature.
+- [Compute a complete moist-air state](docs/guide/moist-air-state.md) from dry bulb, pressure and one humidity measurement.
+- [Compute standard-atmosphere and station pressure](docs/guide/standard-atmosphere-and-station-pressure.md), including sea-level reduction.
+- [Convert Celsius, kelvin, Fahrenheit and Rankine](docs/guide/temperature-conversions.md).
+
 <!-- factory-progress:start -->
 ## Factory progress
 
@@ -25,16 +35,6 @@ In work now:
 
 Last cycle close: none recorded.
 <!-- factory-progress:end -->
-
-Browse the [how-to guide index and function map](docs/guide/index.md), or choose a task below.
-
-- [Compute dew point from relative humidity](docs/guide/dew-point-from-relative-humidity.md), humidity ratio or vapour pressure.
-- [Compute wet bulb from relative humidity](docs/guide/wet-bulb-from-relative-humidity.md), humidity ratio or dew point.
-- [Convert humidity and vapour pressure](docs/guide/humidity-and-vapour-pressure.md), including specific humidity, saturation and vapour pressure deficit (VPD).
-- [Compute moist-air enthalpy, density and volume](docs/guide/moist-air-enthalpy-density-volume.md), or recover dry-bulb temperature.
-- [Compute a complete moist-air state](docs/guide/moist-air-state.md) from dry bulb, pressure and one humidity measurement.
-- [Compute standard-atmosphere and station pressure](docs/guide/standard-atmosphere-and-station-pressure.md), including sea-level reduction.
-- [Convert Celsius, kelvin, Fahrenheit and Rankine](docs/guide/temperature-conversions.md).
 
 ## Install and compute dew point from relative humidity
 
