@@ -101,6 +101,21 @@ def has(name: str, variant: str) -> bool:
 
 def call(name: str, variant: str, inputs: Mapping[str, SupportsFloat]) -> dict[str, float]:
     """Evaluate a function with exactly its named inputs, converted to float."""
+    return _call(name, variant, inputs, ctypes.c_double, "")
+
+
+def call32(name: str, variant: str, inputs: Mapping[str, SupportsFloat]) -> dict[str, float]:
+    """Evaluate with inputs and outputs rounded to IEEE binary32."""
+    return _call(name, variant, inputs, ctypes.c_float, "_f32")
+
+
+def _call(
+    name: str,
+    variant: str,
+    inputs: Mapping[str, SupportsFloat],
+    scalar: type[ctypes.c_double] | type[ctypes.c_float],
+    suffix: str,
+) -> dict[str, float]:
     if name not in functions:
         raise UnknownFunctionError(100, "unknown_function", "", name, variant)
     info = functions[name]
@@ -110,9 +125,9 @@ def call(name: str, variant: str, inputs: Mapping[str, SupportsFloat]) -> dict[s
     if missing or extra:
         message = f"missing inputs: {sorted(missing)}; extra inputs: {sorted(extra)}"
         raise TypeError(message)
-    outputs = [ctypes.c_double() for _ in info.outputs]
-    status = getattr(LIB, f"rm_psychro_{name}_{variant}")(
-        *(float(inputs[key]) for key in info.inputs),
+    outputs = [scalar() for _ in info.outputs]
+    status = getattr(LIB, f"rm_psychro_{name}_{variant}{suffix}")(
+        *(scalar(float(inputs[key])) for key in info.inputs),
         *(ctypes.byref(out) for out in outputs),
     )
     if status:
