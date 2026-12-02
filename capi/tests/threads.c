@@ -13,11 +13,16 @@
 #define THREADS 4
 #define BUNDLE_OUT 7
 
-struct result {
-    int32_t code[3];
+struct result { /* code[3] is unused. */
+    int32_t code[4];
     double enthalpy;
     double t_wet_bulb;
     double bundle[BUNDLE_OUT];
+};
+
+struct job {
+    long index;
+    int failed;
 };
 
 static struct result *expected;
@@ -42,57 +47,35 @@ static void compute(long i, struct result *r)
                                                     &b[0], &b[1], &b[2], &b[3], &b[4], &b[5], &b[6]);
 }
 
-/* Compare floating-point bits, including signed zeros and NaN payloads, without struct padding. */
-static int same_bits(double a, double b)
+/* Compare every byte, including signed zero and NaN payloads. */
+static int same_bytes(const void *a, const void *b, size_t size)
 {
-    uint64_t a_bits;
-    uint64_t b_bits;
-    memcpy(&a_bits, &a, sizeof a_bits);
-    memcpy(&b_bits, &b, sizeof b_bits);
-    return a_bits == b_bits;
-}
-
-static int same_result(const struct result *a, const struct result *b)
-{
-    size_t i;
-    for (i = 0; i < 3; i++) {
-        if (a->code[i] != b->code[i]) {
-            return 0;
-        }
-    }
-    if (!same_bits(a->enthalpy, b->enthalpy) || !same_bits(a->t_wet_bulb, b->t_wet_bulb)) {
-        return 0;
-    }
-    for (i = 0; i < BUNDLE_OUT; i++) {
-        if (!same_bits(a->bundle[i], b->bundle[i])) {
-            return 0;
-        }
-    }
-    return 1;
+    return memcmp(a, b, size) == 0;
 }
 
 static void *worker(void *arg)
 {
-    size_t thread = *(size_t *)arg;
-    long start = (long)thread * (N / THREADS);
+    struct job *job = arg;
+    long start = job->index * (N / THREADS);
     long k;
     struct result r;
     for (k = 0; k < N; k++) {
         long i = (start + k) % N;
         compute(i, &r);
-        if (!same_result(&r, &expected[i])) {
+        if (!same_bytes(&r, &expected[i], sizeof r)) {
             fprintf(stderr, "FAIL: thread %ld, call %ld differs from the single-thread result\n",
-                    (long)thread, i);
-            exit(1);
+                    job->index, i);
+            job->failed = 1;
+            return NULL;
         }
     }
-    return NULL;
+    return arg;
 }
 
 int main(void)
 {
     pthread_t threads[THREADS];
-    size_t thread_ids[THREADS];
+    struct job jobs[THREADS] = {{0}};
     long i;
     long ok = 0;
     size_t t;
@@ -105,14 +88,20 @@ int main(void)
         ok += !expected[i].code[0] + !expected[i].code[1] + !expected[i].code[2];
     }
     for (t = 0; t < THREADS; t++) {
-        thread_ids[t] = t;
-        if (pthread_create(&threads[t], NULL, worker, &thread_ids[t]) != 0) {
+        jobs[t].index = (long)t;
+        if (pthread_create(&threads[t], NULL, worker, &jobs[t]) != 0) {
             return 2;
         }
     }
     for (t = 0; t < THREADS; t++) {
         if (pthread_join(threads[t], NULL) != 0) {
             return 2;
+        }
+    }
+    for (t = 0; t < THREADS; t++) {
+        if (jobs[t].failed) {
+            free(expected);
+            return 1;
         }
     }
     printf("threads: %d threads x 3 functions x %d calls = %ld calls, all bit-equal to one thread "
