@@ -5,3 +5,4 @@ Git metadata remains untouched; the launcher will record the resolved working tr
 Resolved the sole thread-test conflict with nested aggregate zero initialization; both sides initialize every job identically. Existing braces, declarations, integer parsing, and bit comparisons remain intact. Next: focused C lint and runtime checks.
 Focused clang-tidy checks passed for example.c, replay.c, and threads.c. The C99 thread test passed 1,200,000 bitwise comparisons; tools/gate.sh is now running.
 The full gate passed Rust formatting, clippy, lint-standard self-tests, and C, JavaScript, Python, and shell lint. No conflict markers remain; workspace tests are compiling.
+Workspace tests and all 167 documentation tests passed, including every si32 example. The gate is checking no_std coverage next; no additional source changes are needed so far.
