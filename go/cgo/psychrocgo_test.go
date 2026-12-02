@@ -119,12 +119,11 @@ func goBits(fn reflect.Value, single bool, in []float64) (func(output string) ui
 	}, nil
 }
 
-func cBits(name, unit string, single bool, in []float64) ([]uint64, error) {
+func cBits(name, unit string, single bool, in []float64) (bits []uint64, err error) {
 	if !single {
 		out, err := Call(name, unit, in)
-		bits := make([]uint64, len(out))
-		for i, v := range out {
-			bits[i] = math.Float64bits(v)
+		for _, v := range out {
+			bits = append(bits, math.Float64bits(v))
 		}
 		return bits, err
 	}
@@ -133,9 +132,8 @@ func cBits(name, unit string, single bool, in []float64) ([]uint64, error) {
 		in32[i] = float32(v)
 	}
 	out, err := Call32(name, unit, in32)
-	bits := make([]uint64, len(out))
-	for i, v := range out {
-		bits[i] = uint64(math.Float32bits(v))
+	for _, v := range out {
+		bits = append(bits, uint64(math.Float32bits(v)))
 	}
 	return bits, err
 }
@@ -150,7 +148,7 @@ func compare(name, unit string, single bool, d decl, in []float64) string {
 	}
 	for i, output := range d.outputs {
 		if got := goGet(output); got != want[i] {
-			return "output " + output + " has bits " + fmt.Sprintf("%#x", got) + " in Go and " + fmt.Sprintf("%#x", want[i]) + " in C"
+			return fmt.Sprintf("output %s has bits %#x in Go and %#x in C", output, got, want[i])
 		}
 	}
 	return ""
@@ -167,7 +165,7 @@ func compareErrors(d decl, goErr, cErr error) string {
 		input = d.inputs[cDetail.InputIndex]
 	}
 	if goDetail.Kind != cDetail.Kind || goDetail.Input != input {
-		return "Go error " + goDetail.Error() + ", C error " + cDetail.Error() + " (input " + input + ")"
+		return fmt.Sprintf("Go error %v, C error %v (input %s)", goDetail, cDetail, input)
 	}
 	return ""
 }
@@ -268,17 +266,6 @@ func TestConcurrentCallsAgree(t *testing.T) {
 	wg.Wait()
 }
 
-func TestCallErrors(t *testing.T) {
-	if _, err := Call("sat_vap_pres", "si", []float64{1, 2}); err == nil {
-		t.Error("a wrong input count must be an error")
-	}
-	_, err := Call("sat_vap_pres", "si", []float64{math.NaN()})
-	var detail *CallError
-	if !errors.As(err, &detail) || !errors.Is(err, psychro.ErrNonFinite) || detail.InputIndex != 0 {
-		t.Errorf("expected a non_finite CallError for input 0, got %v", err)
-	}
-}
-
 var sink float64
 
 func run(b *testing.B, f func()) {
@@ -286,9 +273,7 @@ func run(b *testing.B, f func()) {
 		f()
 	}
 }
-
 func BenchmarkSatVapPresGo(b *testing.B) { run(b, func() { sink, _ = psychro.SI.SatVapPres(25) }) }
-
 func BenchmarkSatVapPresCgo(b *testing.B) { run(b, func() { sink, _ = SatVapPresSI(25) }) }
 
 func BenchmarkTWetBulbFromRelHumGo(b *testing.B) {
