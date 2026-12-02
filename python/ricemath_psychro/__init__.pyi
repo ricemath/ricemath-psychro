@@ -1,4 +1,4 @@
-"""Public ctypes API signatures."""
+# Copyright (c) 2026 ricemath contributors
 
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -19,7 +19,7 @@ class PsychroError(Exception):
     function: str
     variant: str
     def __init__(
-        self, status: int, code: int, kind: str, input: str, function: str, variant: str
+        self, status: int, code: int, kind: str, input_name: str, context: tuple[str, str]
     ) -> None: ...
 
 class OutOfRangeError(PsychroError, ValueError): ...
