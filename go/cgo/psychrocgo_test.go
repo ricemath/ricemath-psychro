@@ -1,0 +1,259 @@
+//go:build cgo
+
+package psychrocgo
+
+import (
+	"errors"
+	"fmt"
+	"math"
+	"os"
+	"reflect"
+	"regexp"
+	"strings"
+	"sync"
+	"testing"
+
+	psychro "github.com/ricemath/ricemath-psychro-rust/go"
+	"github.com/ricemath/ricemath-psychro-rust/go/internal/fixture"
+)
+
+type decl struct{ inputs, outputs []string }
+
+var declPattern = regexp.MustCompile(`(?m)^int32_t rm_psychro_(\w+?)_(si|ip)(_f32)?\(([^)]*)\);`)
+
+func readDecls(t *testing.T) map[string]decl {
+	text, err := os.ReadFile("../../capi/generated/ricemath_psychro.h")
+	if err != nil {
+		t.Fatal(err)
+	}
+	decls := map[string]decl{}
+	for _, m := range declPattern.FindAllStringSubmatch(string(text), -1) {
+		precision := map[bool]string{false: "f64", true: "f32"}[m[3] != ""]
+		var d decl
+		for _, param := range strings.Split(m[4], ",") {
+			fields := strings.Fields(param)
+			last := fields[len(fields)-1]
+			if strings.HasPrefix(last, "*out_") {
+				d.outputs = append(d.outputs, strings.TrimPrefix(last, "*out_"))
+			} else {
+				d.inputs = append(d.inputs, last)
+			}
+		}
+		decls[m[1]+"/"+m[2]+"/"+precision] = d
+	}
+	return decls
+}
+
+func camel(name string) string {
+	var b strings.Builder
+	for _, part := range strings.Split(name, "_") {
+		b.WriteString(strings.ToUpper(part[:1]) + part[1:])
+	}
+	return b.String()
+}
+
+var conversions = map[string]any{
+	"t_celsius_from_t_kelvin/64":     psychro.TCelsiusFromTKelvin,
+	"t_kelvin_from_t_celsius/64":     psychro.TKelvinFromTCelsius,
+	"t_fahrenheit_from_t_rankine/64": psychro.TFahrenheitFromTRankine,
+	"t_rankine_from_t_fahrenheit/64": psychro.TRankineFromTFahrenheit,
+	"t_celsius_from_t_kelvin/32":     psychro.TCelsiusFromTKelvin32,
+	"t_kelvin_from_t_celsius/32":     psychro.TKelvinFromTCelsius32,
+	"t_fahrenheit_from_t_rankine/32": psychro.TFahrenheitFromTRankine32,
+	"t_rankine_from_t_fahrenheit/32": psychro.TRankineFromTFahrenheit32,
+}
+
+func goFunction(name, unit string, single bool) (reflect.Value, bool) {
+	bits, receivers := "/64", map[string]any{"si": psychro.SI, "ip": psychro.IP}
+	if single {
+		bits, receivers = "/32", map[string]any{"si": psychro.SI32, "ip": psychro.IP32}
+	}
+	if m := reflect.ValueOf(receivers[unit]).MethodByName(camel(name)); m.IsValid() {
+		return m, true
+	}
+	f, found := conversions[name+bits]
+	return reflect.ValueOf(f), found
+}
+
+func goBits(fn reflect.Value, single bool, in []float64) (func(output string) uint64, error) {
+	args := make([]reflect.Value, 0, len(in))
+	for _, v := range in {
+		args = append(args, map[bool]reflect.Value{false: reflect.ValueOf(v), true: reflect.ValueOf(float32(v))}[single])
+	}
+	res := fn.Call(args)
+	if err, _ := res[1].Interface().(error); err != nil {
+		return nil, err
+	}
+	return func(output string) uint64 {
+		v := res[0]
+		if v.Kind() == reflect.Struct {
+			v = v.FieldByName(camel(output))
+		}
+		if single {
+			return uint64(math.Float32bits(float32(v.Float())))
+		}
+		return math.Float64bits(v.Float())
+	}, nil
+}
+
+func cBits(name, unit string, single bool, in []float64) (bits []uint64, err error) {
+	if !single {
+		out, err := Call(name, unit, in)
+		for _, v := range out {
+			bits = append(bits, math.Float64bits(v))
+		}
+		return bits, err
+	}
+	in32 := make([]float32, len(in))
+	for i, v := range in {
+		in32[i] = float32(v)
+	}
+	out, err := Call32(name, unit, in32)
+	for _, v := range out {
+		bits = append(bits, uint64(math.Float32bits(v)))
+	}
+	return bits, err
+}
+
+func compare(name, unit string, single bool, d decl, in []float64) string {
+	fn, _ := goFunction(name, unit, single)
+	goGet, goErr := goBits(fn, single, in)
+	want, cErr := cBits(name, unit, single, in)
+	if goErr != nil || cErr != nil {
+		return compareErrors(d, goErr, cErr)
+	}
+	for i, output := range d.outputs {
+		if got := goGet(output); got != want[i] {
+			return fmt.Sprintf("output %s has bits %#x in Go and %#x in C", output, got, want[i])
+		}
+	}
+	return ""
+}
+
+func compareErrors(d decl, goErr, cErr error) string {
+	var goDetail *psychro.Error
+	var cDetail *CallError
+	if !errors.As(goErr, &goDetail) || !errors.As(cErr, &cDetail) {
+		return fmt.Sprintf("error mismatch: Go %v, C %v", goErr, cErr)
+	}
+	input := ""
+	if cDetail.InputIndex >= 0 && cDetail.InputIndex < len(d.inputs) {
+		input = d.inputs[cDetail.InputIndex]
+	}
+	if goDetail.Kind != cDetail.Kind || goDetail.Input != input {
+		return fmt.Sprintf("Go error %v, C error %v (input %s)", goDetail, cDetail, input)
+	}
+	return ""
+}
+
+func TestPureGoHasTheRustBits(t *testing.T) {
+	decls := readDecls(t)
+	files, err := fixture.Files("../../tests/fixtures")
+	if err != nil {
+		t.Fatal(err)
+	}
+	compared, failures := 0, 0
+	for _, path := range files {
+		_, rows, err := fixture.ReadJSONL(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, row := range rows {
+			c, f := checkRow(t, decls, row)
+			compared, failures = compared+c, failures+f
+		}
+	}
+	t.Logf("compared %d calls of %d files", compared, len(files))
+	if compared == 0 || failures > 0 {
+		t.Fatalf("%d compared, %d differ", compared, failures)
+	}
+}
+
+func checkRow(t *testing.T, decls map[string]decl, row map[string]any) (compared, failures int) {
+	id, _ := row["id"].(string)
+	unit, _ := row["variant"].(string)
+	name, _, _ := strings.Cut(strings.TrimPrefix(id, "thermo.psychro."), "/")
+	values, _ := row["inputs"].(map[string]any)
+	for _, precision := range []string{"f64", "f32"} {
+		d, found := decls[name+"/"+unit+"/"+precision]
+		if !found {
+			continue
+		}
+		in := make([]float64, 0, len(d.inputs))
+		for _, key := range d.inputs {
+			if v, present := values[key]; present {
+				n, err := fixture.Num(v)
+				if err != nil {
+					t.Fatalf("%s: %v", id, err)
+				}
+				in = append(in, n)
+			}
+		}
+		if len(in) != len(d.inputs) {
+			continue
+		}
+		compared++
+		if diff := compare(name, unit, precision == "f32", d, in); diff != "" {
+			failures++
+			t.Errorf("%s (%s) inputs %v: %s", id, precision, in, diff)
+		}
+	}
+	return compared, failures
+}
+
+func TestConcurrentCallsAgree(t *testing.T) {
+	const count = 64
+	var want [count]float64
+	call := func(i int) (v float64, err error) {
+		out, err := Call("t_wet_bulb_from_rel_hum", "si", []float64{float64(i) - 10, 0.5, 101325})
+		if err == nil {
+			v = out[0]
+		}
+		return v, err
+	}
+	for i := range want {
+		var err error
+		if want[i], err = call(i); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var wg sync.WaitGroup
+	for g := 0; g < 8; g++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for n := 0; n < 4*count; n++ {
+				i := (n + g*7) % count
+				if v, err := call(i); err != nil || math.Float64bits(v) != math.Float64bits(want[i]) {
+					t.Errorf("goroutine %d, input %d: got %v, %v, want %v", g, i, v, err, want[i])
+					return
+				}
+			}
+		}()
+	}
+	wg.Wait()
+}
+
+var sink float64
+
+func run(b *testing.B, f func() (float64, error)) {
+	for i := 0; i < b.N; i++ {
+		sink, _ = f()
+	}
+}
+
+func BenchmarkSatVapPresGo(b *testing.B) {
+	run(b, func() (float64, error) { return psychro.SI.SatVapPres(25) })
+}
+
+func BenchmarkSatVapPresCgo(b *testing.B) {
+	run(b, func() (float64, error) { return SatVapPresSI(25) })
+}
+
+func BenchmarkTWetBulbFromRelHumGo(b *testing.B) {
+	run(b, func() (float64, error) { return psychro.SI.TWetBulbFromRelHum(25, 0.5, 101325) })
+}
+
+func BenchmarkTWetBulbFromRelHumCgo(b *testing.B) {
+	run(b, func() (float64, error) { return TWetBulbFromRelHumSI(25, 0.5, 101325) })
+}
