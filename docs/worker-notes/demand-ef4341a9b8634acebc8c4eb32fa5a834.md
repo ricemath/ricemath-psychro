@@ -7,3 +7,4 @@ Resolved the conflict and removed the duplicate integer helper, retaining overfl
 The full gate passed C lint, Rust documentation example tests, fixture replay tests, and hardening tests so far. No conflict markers remain in the three assigned C files.
 Rust workspace and no-default-features tests passed, including all 137 doctests in each mode. Embedded builds and forced-scalar SIMD tests passed; the gate is checking aarch64 next.
 Aarch64 build and lint checks completed; the gate is running batch tests under qemu-user. No new source changes were needed after the conflict resolution.
+C fixture replay passed 10,404 f64 and 86 f32 rows across 172 functions; the thread test passed 1.2 million calls. Static/shared C examples match documentation, and generated STATUS.md remains byte-for-byte unchanged. The gate is checking Go next.
