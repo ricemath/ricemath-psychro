@@ -10,3 +10,4 @@ Aarch64 build and lint checks completed; the gate is running batch tests under q
 C fixture replay passed 10,404 f64 and 86 f32 rows across 172 functions; the thread test passed 1.2 million calls. Static/shared C examples match documentation, and generated STATUS.md remains byte-for-byte unchanged. The gate is checking Go next.
 The gate stopped at staticcheck because its default cache is read-only in this sandbox. I will rerun with transient cache environment variables pointing under target/gate; no source or gate configuration change is needed.
 The gate retry uses writable local lint caches and has passed the lint stages again. Rust tests are running; source changes remain limited to the replay conflict resolution.
+The retry passed Rust workspace and no_std checks again and reached aarch64 tests. Writable caches address the prior sandbox failure without modifying repository configuration.
