@@ -10,6 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 import ricemath_psychro as psy
 from test_call import check
 
@@ -30,11 +31,13 @@ def test_public_contract() -> None:
         obj = getattr(psy, name)
         node = nodes.get(name)
         if inspect.isfunction(obj):
-            assert isinstance(node, ast.FunctionDef)
+            if not isinstance(node, ast.FunctionDef):
+                pytest.fail(f"missing function stub: {name}")
             expected = [arg.arg for arg in node.args.args]
             check(list(inspect.signature(obj).parameters), expected)
         if name == "FunctionInfo":
-            assert isinstance(node, ast.ClassDef)
+            if not isinstance(node, ast.ClassDef):
+                pytest.fail(f"missing class stub: {name}")
             expected = [
                 n.target.id
                 for n in node.body
@@ -43,14 +46,14 @@ def test_public_contract() -> None:
             check(list(inspect.signature(obj).parameters), expected)
         if isinstance(obj, type) and issubclass(obj, psy.PsychroError):
             error_node = nodes["PsychroError"]
-            assert isinstance(error_node, ast.ClassDef)
-            constructor = next(
-                n for n in error_node.body if isinstance(n, ast.FunctionDef)
-            )
+            if not isinstance(error_node, ast.ClassDef):
+                pytest.fail("missing PsychroError class stub")
+            constructor = next(n for n in error_node.body if isinstance(n, ast.FunctionDef))
             expected = [arg.arg for arg in constructor.args.args][1:]
             check(list(inspect.signature(obj).parameters), expected)
     version = re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)
-    assert version is not None
+    if version is None:
+        pytest.fail("Cargo package version is missing")
     check(psy.__version__, version[1])
     check(len(psy.names), 45)
     header = (ROOT / "capi/generated/ricemath_psychro.h").read_text()
