@@ -153,12 +153,12 @@ One full run measured:
 
 | call | ctypes ns/call | pyo3 ns/call | ratio |
 | --- | ---: | ---: | ---: |
-| moist_air_enthalpy | 8181.69 | 1204.04 | 6.80 |
-| sat_vap_pres | 6076.46 | 1502.78 | 4.04 |
-| t_wet_bulb_from_rel_hum | 20220.21 | 14126.38 | 1.43 |
-| moist_air_enthalpy batch (pyo3 loop / batch) | 1554.79 | 53.86 | 28.87 |
+| moist_air_enthalpy | 5926.65 | 1025.53 | 5.78 |
+| sat_vap_pres | 5813.74 | 1505.83 | 3.86 |
+| t_wet_bulb_from_rel_hum | 18787.81 | 14009.02 | 1.34 |
+| moist_air_enthalpy batch (pyo3 loop / batch) | 1861.28 | 30.60 | 60.82 |
 
-Machine: x86_64, Python 3.14.4, batch_kernel()=x86-64-v3 avx2
+Machine: x86_64, Python 3.12.3, batch_kernel()=x86-64-v3 avx2
 
 The numbers vary per machine and the gate does not compare them.
 
