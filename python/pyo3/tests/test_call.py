@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 ricemath contributors
-"""Compare sampled fixture calls against the independent ctypes binding path."""
+"""Compare sampled fixture calls against ctypes and Rust fixture output."""
 
 import os
 import struct
@@ -12,6 +12,13 @@ import ricemath_psychro as reference
 import ricemath_psychro_pyo3 as psy
 
 SAMPLE_COUNT = 20
+
+
+def check(condition: object) -> None:
+    """Fail explicitly when a contract differs."""
+    if not condition:
+        message = "binding contract differs"
+        raise AssertionError(message)
 
 
 def test_fixture_calls() -> None:
@@ -45,7 +52,7 @@ def test_fixture_calls() -> None:
                         error.function,
                         error.variant,
                         str(error),
-                    )
+                    ),
                 )
             check(errors[0] == errors[1])
             check(errors[1][2:5] == (int(code), kind, "" if input_name == "-" else input_name))
@@ -54,18 +61,22 @@ def test_fixture_calls() -> None:
             expected = dict(zip(psy.functions[name].outputs, outputs.split(","), strict=True))
             check({k: struct.pack(scalar, v).hex() for k, v in actual.items()} == expected)
             other = getattr(reference, invoke)(name, variant, inputs)
-            check({k: struct.pack(scalar, actual[k]).hex() for k in other} == {
-                k: struct.pack(scalar, v).hex() for k, v in other.items()
-            })
-    assert set(seen) == {
-        (p, n, v) for p in ("F64", "F32") for n in psy.names for v in psy.functions[n].variants
-    check(set(seen) == {
-        (p, n, v) for p in ("F64", "F32") for n in psy.names for v in psy.functions[n].variants
-    })
+            check(
+                {k: struct.pack(scalar, actual[k]).hex() for k in other}
+                == {k: struct.pack(scalar, v).hex() for k, v in other.items()},
+            )
+    check(
+        set(seen)
+        == {
+            (p, n, v) for p in ("F64", "F32") for n in psy.names for v in psy.functions[n].variants
+        },
+    )
     check(all(count == SAMPLE_COUNT for count in seen.values()))
+
+
 @pytest.mark.parametrize("invoke", ["call", "call32"])
 def test_invalid_calls(invoke: str) -> None:
-    """Given bad names, variants or keys, when called, then ctypes exception contracts hold."""
+    """Given bad names, variants or keys, when called, then ctypes error contracts hold."""
     for name, variant, inputs in (
         ("unknown", "si", {}),
         ("sat_vap_pres", "bad", {}),
@@ -78,11 +89,4 @@ def test_invalid_calls(invoke: str) -> None:
                 getattr(module, invoke)(name, variant, inputs)
             error = caught.value
             errors.append((type(error).__name__, getattr(error, "status", None)))
-        assert errors[0] == errors[1]
         check(errors[0] == errors[1])
-
-
-def check(condition: bool) -> None:
-    """Fail explicitly when a contract differs."""
-    if not condition:
-        raise AssertionError("binding contract differs")
