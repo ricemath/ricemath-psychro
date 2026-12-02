@@ -39,11 +39,12 @@ type replayRow struct {
 }
 
 type replayer struct {
-	t                        *testing.T
-	table                    map[string]entry
-	config                   replayConfig
-	routes, checked, skipped map[string]int
-	failures                 []string
+	t               *testing.T
+	table           map[string]entry
+	config          replayConfig
+	routes, checked map[string]int
+	files, rows     int
+	failures        []string
 }
 
 // The scales and dimensions of tests/common/mod.rs; a quantity not listed has neither.
@@ -283,7 +284,7 @@ func decodeRow(t *testing.T, raw map[string]any) (row replayRow) {
 // replay checks every fixture row whose function is in the table.
 func replay(t *testing.T, table map[string]entry) *replayer {
 	t.Helper()
-	r := &replayer{t: t, table: table, routes: map[string]int{}, checked: map[string]int{}, skipped: map[string]int{}}
+	r := &replayer{t: t, table: table, routes: map[string]int{}, checked: map[string]int{}}
 	data, err := os.ReadFile("../wasm/replay-config.json")
 	requireSystemSuccess(t, err)
 	requireSystemSuccess(t, json.Unmarshal(data, &r.config))
@@ -294,9 +295,11 @@ func replay(t *testing.T, table map[string]entry) *replayer {
 		_, rows, err := fixture.ReadJSONL(path)
 		requireSystemSuccess(t, err)
 		if _, found := table[name]; !found {
-			r.skipped[name] += len(rows)
+			r.failures = append(r.failures, fmt.Sprintf("%s: function not in calls", path))
 			continue
 		}
+		r.files++
+		r.rows += len(rows)
 		for _, raw := range rows {
 			row := decodeRow(t, raw)
 			r.routes[row.Route]++
@@ -312,7 +315,14 @@ func replay(t *testing.T, table map[string]entry) *replayer {
 func TestReplayEveryRow(t *testing.T) {
 	r := replay(t, calls)
 	t.Logf("rows checked per route: %v", r.routes)
-	t.Logf("rows skipped, function not in calls yet: %v", r.skipped)
+	data, err := os.ReadFile("../tests/fixtures/measurements.json")
+	requireSystemSuccess(t, err)
+	var measurements struct{ Totals struct{ Files, Rows int } }
+	requireSystemSuccess(t, json.Unmarshal(data, &measurements))
+	if r.files != measurements.Totals.Files || r.rows != measurements.Totals.Rows {
+		t.Errorf("replayed %d files and %d rows; want %+v", r.files, r.rows, measurements.Totals)
+	}
+	t.Logf("replayed %d files and %d rows", r.files, r.rows)
 	for name := range calls {
 		if r.checked[name] == 0 {
 			t.Errorf("%s: no fixture row was checked", name)
