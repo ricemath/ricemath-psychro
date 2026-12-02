@@ -5,8 +5,8 @@ use pyo3::{
     types::{PyDict, PyTuple},
 };
 #[path = "../../../wasm/src/table.rs"]
-mod table;
-type Mapping<'py> = Bound<'py, PyAny>;
+pub(crate) mod table;
+pub(crate) type Mapping<'py> = Bound<'py, PyAny>;
 type Output<'py> = PyResult<Bound<'py, PyDict>>;
 /// The signature and unit systems of one core function.
 #[pyclass(frozen, get_all)]
@@ -18,7 +18,7 @@ struct FunctionInfo {
     outputs: Py<PyTuple>,
     variants: Py<PyTuple>,
 }
-fn find(py: Python<'_>, name: &str, variant: &str) -> PyResult<&'static table::Entry> {
+pub(crate) fn find(py: Python<'_>, name: &str, variant: &str) -> PyResult<&'static table::Entry> {
     let entry = table::TABLE
         .iter()
         .find(|e| e.name == name)
@@ -36,6 +36,18 @@ fn find(py: Python<'_>, name: &str, variant: &str) -> PyResult<&'static table::E
 fn has(py: Python<'_>, name: &str, variant: &str) -> bool {
     find(py, name, variant).is_ok()
 }
+/// Raise `TypeError` unless the mapping has exactly the expected keys.
+pub(crate) fn check_keys(mapping: &Mapping<'_>, expected: &[&str]) -> PyResult<()> {
+    let keys = mapping
+        .call_method0("keys")?
+        .try_iter()?
+        .map(|key| key?.extract::<String>())
+        .collect::<PyResult<Vec<_>>>()?;
+    if keys.len() != expected.len() || keys.iter().any(|key| !expected.contains(&key.as_str())) {
+        return Err(PyTypeError::new_err("missing or extra keys"));
+    }
+    Ok(())
+}
 macro_rules! calls {
     ($($name:ident($scalar:ty, $si:ident, $ip:ident)),+) => {$(
         #[doc = "Evaluate exactly the named inputs in the requested unit system."]
@@ -43,13 +55,7 @@ macro_rules! calls {
         fn $name<'py>(name: &str, variant: &str, inputs: &Mapping<'py>) -> Output<'py> {
             let py = inputs.py();
             let entry = find(py, name, variant)?;
-            let keys = inputs.call_method0("keys")?.try_iter()?
-                .map(|key| key?.extract::<String>()).collect::<PyResult<Vec<_>>>()?;
-            if keys.len() != entry.inputs.len()
-                || keys.iter().any(|key| !entry.inputs.contains(&key.as_str()))
-            {
-                return Err(PyTypeError::new_err("missing or extra inputs"));
-            }
+            check_keys(inputs, entry.inputs)?;
             let values: Vec<$scalar> = entry.inputs.iter()
                 .map(|key| inputs.get_item(key)?.extract()).collect::<PyResult<_>>()?;
             let run = if variant == "si" { entry.$si } else { entry.$ip };
