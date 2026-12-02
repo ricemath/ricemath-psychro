@@ -38,14 +38,9 @@ exceptions!(
     (UnknownFunctionError, PyKeyError, 100, "unknown_function"),
     (UnknownVariantError, PyValueError, 101, "unknown_variant"),
 );
-pub(crate) fn failure(
-    py: Python<'_>,
-    name: &str,
-    variant: &str,
-    code: usize,
-    input: &str,
-    status: usize,
-) -> PyErr {
+pub(crate) fn failure(py: Python<'_>, ctx: (&str, &str), status: usize, input: &str) -> PyErr {
+    let (name, variant) = ctx;
+    let code = status % 256;
     let (error, kind) = exception(code);
     let instance = error.value(py);
     let mut message = format!("{name} ({variant}): {kind}");
@@ -69,14 +64,8 @@ pub(crate) fn failure(
     })();
     attrs.err().unwrap_or(error)
 }
-pub(crate) fn native(
-    py: Python<'_>,
-    name: &str,
-    variant: &str,
-    inputs: &[&str],
-    error: Error,
-) -> PyErr {
-    let code = match error.kind() {
+pub(crate) fn native(py: Python<'_>, ctx: (&str, &str), inputs: &[&str], e: Error) -> PyErr {
+    let code = match e.kind() {
         ErrorKind::OutOfRange => 1,
         ErrorKind::InconsistentInputs => 2,
         ErrorKind::NoConvergence => 3,
@@ -84,14 +73,8 @@ pub(crate) fn native(
     };
     let index = inputs
         .iter()
-        .position(|key| *key == error.input())
+        .position(|key| *key == e.input())
         .map_or(0, |i| i + 1);
-    failure(
-        py,
-        name,
-        variant,
-        code,
-        if index == 0 { "" } else { error.input() },
-        code + 256 * index,
-    )
+    let input = if index == 0 { "" } else { e.input() };
+    failure(py, ctx, code + 256 * index, input)
 }

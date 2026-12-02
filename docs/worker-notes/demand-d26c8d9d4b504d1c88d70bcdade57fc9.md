@@ -13,3 +13,4 @@ Verified missing python3, Python.h, and maturin paths: one specific SKIPPED line
 Focused pyo3 step passed in 48.04 seconds (five tests in 0.41 seconds). All three missing-tool/header skip paths also passed.
 All core Rust and no_std checks passed so far; gate continues through cross-platform checks. Package API and lock allowance checks pass.
 Confirmed root Cargo.lock is byte-for-byte unchanged and root Cargo.toml adds only the exclusion. Added explicit NaN and domain-error parity cases.
+Full gate passed specs, packaging, wasm fixture replay, and C replay. Tightened exception context plumbing without changing public metadata.
