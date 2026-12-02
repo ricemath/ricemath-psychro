@@ -6,7 +6,7 @@ use pyo3::{
 use ricemath_psychro::{Error, ErrorKind};
 pyo3::create_exception!(ricemath_psychro_pyo3, PsychroError, PyException);
 macro_rules! exceptions {
-    ($(($class:ident, $second:ty, $code:literal, $kind:literal)),+ $(,)?) => {
+    ($($class:ident, $second:ty, $code:literal, $kind:literal;)+) => {
         $(pyo3::create_exception!(ricemath_psychro_pyo3, $class, PsychroError);)+
         pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
             let py = m.py();
@@ -25,19 +25,14 @@ macro_rules! exceptions {
         }
     };
 }
-exceptions!(
-    (OutOfRangeError, PyValueError, 1, "out_of_range"),
-    (
-        InconsistentInputsError,
-        PyValueError,
-        2,
-        "inconsistent_inputs"
-    ),
-    (NoConvergenceError, PyArithmeticError, 3, "no_convergence"),
-    (NonFiniteError, PyValueError, 4, "non_finite"),
-    (UnknownFunctionError, PyKeyError, 100, "unknown_function"),
-    (UnknownVariantError, PyValueError, 101, "unknown_variant"),
-);
+exceptions! {
+    OutOfRangeError, PyValueError, 1, "out_of_range";
+    InconsistentInputsError, PyValueError, 2, "inconsistent_inputs";
+    NoConvergenceError, PyArithmeticError, 3, "no_convergence";
+    NonFiniteError, PyValueError, 4, "non_finite";
+    UnknownFunctionError, PyKeyError, 100, "unknown_function";
+    UnknownVariantError, PyValueError, 101, "unknown_variant";
+}
 pub(crate) fn failure(py: Python<'_>, ctx: (&str, &str), status: usize, input: &str) -> PyErr {
     let (name, variant) = ctx;
     let code = status % 256;
