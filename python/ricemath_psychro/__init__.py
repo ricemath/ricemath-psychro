@@ -2,9 +2,6 @@
 """Standard-library ctypes bindings for the native psychrometrics library."""
 
 from ._call import (
-    VERSION as __version__,
-)
-from ._call import (
     FunctionInfo,
     InconsistentInputsError,
     LibraryNotFoundError,
@@ -14,6 +11,7 @@ from ._call import (
     PsychroError,
     UnknownFunctionError,
     UnknownVariantError,
+    __version__,
     call,
     functions,
     has,
