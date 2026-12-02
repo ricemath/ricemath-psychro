@@ -52,7 +52,8 @@ pub(crate) fn failure(
     let instance = error.value(py);
     let mut message = format!("{name} ({variant}): {kind}");
     if !input.is_empty() {
-        message.push_str(&format!(" on input {input}"));
+        message.push_str(" on input ");
+        message.push_str(input);
     }
     let attrs = (|| -> PyResult<()> {
         instance.setattr("args", (message,))?;
