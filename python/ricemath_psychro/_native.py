@@ -15,13 +15,20 @@ class LibraryNotFoundError(OSError):
 def load() -> ctypes.CDLL:
     """Load the explicit library path or the repository release library."""
     filename = {"darwin": "libricemath_psychro_capi.dylib", "win32": "ricemath_psychro_capi.dll"}
-    default = Path(__file__).resolve().parents[2] / "target/release" / filename.get(
-        sys.platform, "libricemath_psychro_capi.so"
+    default = (
+        Path(__file__).resolve().parents[2]
+        / "target/release"
+        / filename.get(
+            sys.platform,
+            "libricemath_psychro_capi.so",
+        )
     )
     selected = os.environ.get("RICEMATH_PSYCHRO_LIB")
     path = Path(selected) if selected is not None else default
     if not path.is_file():
-        message = f"Library not found: RICEMATH_PSYCHRO_LIB={selected!r}; repository build {default}"
+        message = (
+            f"Library not found: RICEMATH_PSYCHRO_LIB={selected!r}; repository build {default}"
+        )
         raise LibraryNotFoundError(message)
     lib = ctypes.CDLL(str(path.resolve()))
     for name, inputs, outputs, variants in FUNCTIONS:
