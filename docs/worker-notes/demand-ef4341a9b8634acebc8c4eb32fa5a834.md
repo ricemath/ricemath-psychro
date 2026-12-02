@@ -1,0 +1,5 @@
+Resolve the launcher-provided C replay merge conflict while preserving both sides' behavior.
+Fix the reported C readability and conversion diagnostics in the assigned C files.
+Use the repository gate and focused C checks to verify the resolved tree.
+Leave generated STATUS.md out of the delivered changes; preserve fixtures and task plan.
+Initial inspection found one replay conflict around checked integer parsing; the other C files already carry merged lint fixes. I will retain checked parsing and verify those fixes.
