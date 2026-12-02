@@ -11,154 +11,240 @@ var (
 	IP32 = &System32{IP}
 )
 
-func roundFloat32(v float64) float32 { return float32(v) }
+func scalar32(v float64, err error) (float32, error)    { return float32(v), err }
+func state32(v MoistAir, err error) (MoistAir32, error) { return v.To32(), err }
 
-func call1[T, U any](f func(float64) (T, error), round func(T) U, a float32) (U, error) {
-	v, err := f(float64(a))
-	return round(v), err
+func widen1[T any](f func(float64) (T, error), a float32) (T, error) {
+	return f(float64(a))
 }
 
-func call2[T, U any](f func(float64, float64) (T, error), round func(T) U, a, b float32) (U, error) {
-	v, err := f(float64(a), float64(b))
-	return round(v), err
+func widen2[T any](f func(float64, float64) (T, error), a, b float32) (T, error) {
+	return f(float64(a), float64(b))
 }
 
-func call3[T, U any](f func(float64, float64, float64) (T, error), round func(T) U, a, b, c float32) (U, error) {
-	v, err := f(float64(a), float64(b), float64(c))
-	return round(v), err
+func widen3[T any](f func(float64, float64, float64) (T, error), a, b, c float32) (T, error) {
+	return f(float64(a), float64(b), float64(c))
 }
 
 // DryAirEnthalpy is the single-precision version of System.DryAirEnthalpy.
-func (s *System32) DryAirEnthalpy(dry float32) (float32, error) { return call1(s.s.DryAirEnthalpy, roundFloat32, dry) }
+func (s *System32) DryAirEnthalpy(a float32) (float32, error) {
+	return scalar32(widen1(s.s.DryAirEnthalpy, a))
+}
 
 // DryAirVolume is the single-precision version of System.DryAirVolume.
-func (s *System32) DryAirVolume(dry, pressure float32) (float32, error) { return call2(s.s.DryAirVolume, roundFloat32, dry, pressure) }
+func (s *System32) DryAirVolume(a, b float32) (float32, error) {
+	return scalar32(widen2(s.s.DryAirVolume, a, b))
+}
 
 // DryAirDensity is the single-precision version of System.DryAirDensity.
-func (s *System32) DryAirDensity(dry, pressure float32) (float32, error) { return call2(s.s.DryAirDensity, roundFloat32, dry, pressure) }
+func (s *System32) DryAirDensity(a, b float32) (float32, error) {
+	return scalar32(widen2(s.s.DryAirDensity, a, b))
+}
 
 // MoistAirEnthalpy is the single-precision version of System.MoistAirEnthalpy.
-func (s *System32) MoistAirEnthalpy(dry, humRatio float32) (float32, error) { return call2(s.s.MoistAirEnthalpy, roundFloat32, dry, humRatio) }
+func (s *System32) MoistAirEnthalpy(a, b float32) (float32, error) {
+	return scalar32(widen2(s.s.MoistAirEnthalpy, a, b))
+}
 
 // TDryBulbFromEnthalpyAndHumRatio is the single-precision version of System.TDryBulbFromEnthalpyAndHumRatio.
-func (s *System32) TDryBulbFromEnthalpyAndHumRatio(enthalpy, humRatio float32) (float32, error) { return call2(s.s.TDryBulbFromEnthalpyAndHumRatio, roundFloat32, enthalpy, humRatio) }
+func (s *System32) TDryBulbFromEnthalpyAndHumRatio(a, b float32) (float32, error) {
+	return scalar32(widen2(s.s.TDryBulbFromEnthalpyAndHumRatio, a, b))
+}
 
 // HumRatioFromEnthalpyAndTDryBulb is the single-precision version of System.HumRatioFromEnthalpyAndTDryBulb.
-func (s *System32) HumRatioFromEnthalpyAndTDryBulb(enthalpy, dry float32) (float32, error) { return call2(s.s.HumRatioFromEnthalpyAndTDryBulb, roundFloat32, enthalpy, dry) }
+func (s *System32) HumRatioFromEnthalpyAndTDryBulb(a, b float32) (float32, error) {
+	return scalar32(widen2(s.s.HumRatioFromEnthalpyAndTDryBulb, a, b))
+}
 
 // MoistAirVolume is the single-precision version of System.MoistAirVolume.
-func (s *System32) MoistAirVolume(dry, humRatio, pressure float32) (float32, error) { return call3(s.s.MoistAirVolume, roundFloat32, dry, humRatio, pressure) }
+func (s *System32) MoistAirVolume(a, b, c float32) (float32, error) {
+	return scalar32(widen3(s.s.MoistAirVolume, a, b, c))
+}
 
 // TDryBulbFromMoistAirVolumeAndHumRatio is the single-precision version of System.TDryBulbFromMoistAirVolumeAndHumRatio.
-func (s *System32) TDryBulbFromMoistAirVolumeAndHumRatio(volume, humRatio, pressure float32) (float32, error) { return call3(s.s.TDryBulbFromMoistAirVolumeAndHumRatio, roundFloat32, volume, humRatio, pressure) }
+func (s *System32) TDryBulbFromMoistAirVolumeAndHumRatio(a, b, c float32) (float32, error) {
+	return scalar32(widen3(s.s.TDryBulbFromMoistAirVolumeAndHumRatio, a, b, c))
+}
 
 // MoistAirDensity is the single-precision version of System.MoistAirDensity.
-func (s *System32) MoistAirDensity(dry, humRatio, pressure float32) (float32, error) { return call3(s.s.MoistAirDensity, roundFloat32, dry, humRatio, pressure) }
+func (s *System32) MoistAirDensity(a, b, c float32) (float32, error) {
+	return scalar32(widen3(s.s.MoistAirDensity, a, b, c))
+}
 
 // StandardAtmPressure is the single-precision version of System.StandardAtmPressure.
-func (s *System32) StandardAtmPressure(altitude float32) (float32, error) { return call1(s.s.StandardAtmPressure, roundFloat32, altitude) }
+func (s *System32) StandardAtmPressure(a float32) (float32, error) {
+	return scalar32(widen1(s.s.StandardAtmPressure, a))
+}
 
 // StandardAtmTemperature is the single-precision version of System.StandardAtmTemperature.
-func (s *System32) StandardAtmTemperature(altitude float32) (float32, error) { return call1(s.s.StandardAtmTemperature, roundFloat32, altitude) }
+func (s *System32) StandardAtmTemperature(a float32) (float32, error) {
+	return scalar32(widen1(s.s.StandardAtmTemperature, a))
+}
 
 // SeaLevelPressure is the single-precision version of System.SeaLevelPressure.
-func (s *System32) SeaLevelPressure(stationPressure, altitude, dry float32) (float32, error) { return call3(s.s.SeaLevelPressure, roundFloat32, stationPressure, altitude, dry) }
+func (s *System32) SeaLevelPressure(a, b, c float32) (float32, error) {
+	return scalar32(widen3(s.s.SeaLevelPressure, a, b, c))
+}
 
 // StationPressure is the single-precision version of System.StationPressure.
-func (s *System32) StationPressure(seaLevelPressure, altitude, dry float32) (float32, error) { return call3(s.s.StationPressure, roundFloat32, seaLevelPressure, altitude, dry) }
+func (s *System32) StationPressure(a, b, c float32) (float32, error) {
+	return scalar32(widen3(s.s.StationPressure, a, b, c))
+}
 
 // CalcFromTWetBulb is the single-precision version of System.CalcFromTWetBulb.
-func (s *System32) CalcFromTWetBulb(dry, wet, pressure float32) (MoistAir32, error) { return call3(s.s.CalcFromTWetBulb, MoistAir.To32, dry, wet, pressure) }
+func (s *System32) CalcFromTWetBulb(a, b, c float32) (MoistAir32, error) {
+	return state32(widen3(s.s.CalcFromTWetBulb, a, b, c))
+}
 
 // CalcFromTDewPoint is the single-precision version of System.CalcFromTDewPoint.
-func (s *System32) CalcFromTDewPoint(dry, dew, pressure float32) (MoistAir32, error) { return call3(s.s.CalcFromTDewPoint, MoistAir.To32, dry, dew, pressure) }
+func (s *System32) CalcFromTDewPoint(a, b, c float32) (MoistAir32, error) {
+	return state32(widen3(s.s.CalcFromTDewPoint, a, b, c))
+}
 
 // CalcFromRelHum is the single-precision version of System.CalcFromRelHum.
-func (s *System32) CalcFromRelHum(dry, rh, pressure float32) (MoistAir32, error) { return call3(s.s.CalcFromRelHum, MoistAir.To32, dry, rh, pressure) }
+func (s *System32) CalcFromRelHum(a, b, c float32) (MoistAir32, error) {
+	return state32(widen3(s.s.CalcFromRelHum, a, b, c))
+}
 
 // HumRatioFromVapPres is the single-precision version of System.HumRatioFromVapPres.
-func (s *System32) HumRatioFromVapPres(vapPres, pressure float32) (float32, error) { return call2(s.s.HumRatioFromVapPres, roundFloat32, vapPres, pressure) }
+func (s *System32) HumRatioFromVapPres(a, b float32) (float32, error) {
+	return scalar32(widen2(s.s.HumRatioFromVapPres, a, b))
+}
 
 // VapPresFromHumRatio is the single-precision version of System.VapPresFromHumRatio.
-func (s *System32) VapPresFromHumRatio(humRatio, pressure float32) (float32, error) { return call2(s.s.VapPresFromHumRatio, roundFloat32, humRatio, pressure) }
+func (s *System32) VapPresFromHumRatio(a, b float32) (float32, error) {
+	return scalar32(widen2(s.s.VapPresFromHumRatio, a, b))
+}
 
 // SpecificHumFromHumRatio is the single-precision version of System.SpecificHumFromHumRatio.
-func (s *System32) SpecificHumFromHumRatio(humRatio float32) (float32, error) { return call1(s.s.SpecificHumFromHumRatio, roundFloat32, humRatio) }
+func (s *System32) SpecificHumFromHumRatio(a float32) (float32, error) {
+	return scalar32(widen1(s.s.SpecificHumFromHumRatio, a))
+}
 
 // HumRatioFromSpecificHum is the single-precision version of System.HumRatioFromSpecificHum.
-func (s *System32) HumRatioFromSpecificHum(specificHum float32) (float32, error) { return call1(s.s.HumRatioFromSpecificHum, roundFloat32, specificHum) }
+func (s *System32) HumRatioFromSpecificHum(a float32) (float32, error) {
+	return scalar32(widen1(s.s.HumRatioFromSpecificHum, a))
+}
 
 // SatHumRatio is the single-precision version of System.SatHumRatio.
-func (s *System32) SatHumRatio(tDryBulb, pressure float32) (float32, error) { return call2(s.s.SatHumRatio, roundFloat32, tDryBulb, pressure) }
+func (s *System32) SatHumRatio(a, b float32) (float32, error) {
+	return scalar32(widen2(s.s.SatHumRatio, a, b))
+}
 
 // SatAirEnthalpy is the single-precision version of System.SatAirEnthalpy.
-func (s *System32) SatAirEnthalpy(tDryBulb, pressure float32) (float32, error) { return call2(s.s.SatAirEnthalpy, roundFloat32, tDryBulb, pressure) }
+func (s *System32) SatAirEnthalpy(a, b float32) (float32, error) {
+	return scalar32(widen2(s.s.SatAirEnthalpy, a, b))
+}
 
 // DegreeOfSaturation is the single-precision version of System.DegreeOfSaturation.
-func (s *System32) DegreeOfSaturation(tDryBulb, humRatio, pressure float32) (float32, error) { return call3(s.s.DegreeOfSaturation, roundFloat32, tDryBulb, humRatio, pressure) }
+func (s *System32) DegreeOfSaturation(a, b, c float32) (float32, error) {
+	return scalar32(widen3(s.s.DegreeOfSaturation, a, b, c))
+}
 
 // VaporPressureDeficit is the single-precision version of System.VaporPressureDeficit.
-func (s *System32) VaporPressureDeficit(tDryBulb, humRatio, pressure float32) (float32, error) { return call3(s.s.VaporPressureDeficit, roundFloat32, tDryBulb, humRatio, pressure) }
+func (s *System32) VaporPressureDeficit(a, b, c float32) (float32, error) {
+	return scalar32(widen3(s.s.VaporPressureDeficit, a, b, c))
+}
 
 // SatVapPres is the single-precision version of System.SatVapPres.
-func (s *System32) SatVapPres(tDryBulb float32) (float32, error) { return call1(s.s.SatVapPres, roundFloat32, tDryBulb) }
+func (s *System32) SatVapPres(a float32) (float32, error) { return scalar32(widen1(s.s.SatVapPres, a)) }
 
 // VapPresFromRelHum is the single-precision version of System.VapPresFromRelHum.
-func (s *System32) VapPresFromRelHum(tDryBulb, relHum float32) (float32, error) { return call2(s.s.VapPresFromRelHum, roundFloat32, tDryBulb, relHum) }
+func (s *System32) VapPresFromRelHum(a, b float32) (float32, error) {
+	return scalar32(widen2(s.s.VapPresFromRelHum, a, b))
+}
 
 // RelHumFromVapPres is the single-precision version of System.RelHumFromVapPres.
-func (s *System32) RelHumFromVapPres(tDryBulb, vapPres float32) (float32, error) { return call2(s.s.RelHumFromVapPres, roundFloat32, tDryBulb, vapPres) }
+func (s *System32) RelHumFromVapPres(a, b float32) (float32, error) {
+	return scalar32(widen2(s.s.RelHumFromVapPres, a, b))
+}
 
 // VapPresFromTDewPoint is the single-precision version of System.VapPresFromTDewPoint.
-func (s *System32) VapPresFromTDewPoint(tDewPoint float32) (float32, error) { return call1(s.s.VapPresFromTDewPoint, roundFloat32, tDewPoint) }
+func (s *System32) VapPresFromTDewPoint(a float32) (float32, error) {
+	return scalar32(widen1(s.s.VapPresFromTDewPoint, a))
+}
 
 // TDewPointFromVapPres is the single-precision version of System.TDewPointFromVapPres.
-func (s *System32) TDewPointFromVapPres(tDryBulb, vapPres float32) (float32, error) { return call2(s.s.TDewPointFromVapPres, roundFloat32, tDryBulb, vapPres) }
+func (s *System32) TDewPointFromVapPres(a, b float32) (float32, error) {
+	return scalar32(widen2(s.s.TDewPointFromVapPres, a, b))
+}
 
 // RelHumFromTDewPoint is the single-precision version of System.RelHumFromTDewPoint.
-func (s *System32) RelHumFromTDewPoint(tDryBulb, tDewPoint float32) (float32, error) { return call2(s.s.RelHumFromTDewPoint, roundFloat32, tDryBulb, tDewPoint) }
+func (s *System32) RelHumFromTDewPoint(a, b float32) (float32, error) {
+	return scalar32(widen2(s.s.RelHumFromTDewPoint, a, b))
+}
 
 // TDewPointFromRelHum is the single-precision version of System.TDewPointFromRelHum.
-func (s *System32) TDewPointFromRelHum(tDryBulb, relHum float32) (float32, error) { return call2(s.s.TDewPointFromRelHum, roundFloat32, tDryBulb, relHum) }
+func (s *System32) TDewPointFromRelHum(a, b float32) (float32, error) {
+	return scalar32(widen2(s.s.TDewPointFromRelHum, a, b))
+}
 
 // HumRatioFromRelHum is the single-precision version of System.HumRatioFromRelHum.
-func (s *System32) HumRatioFromRelHum(tDryBulb, relHum, pressure float32) (float32, error) { return call3(s.s.HumRatioFromRelHum, roundFloat32, tDryBulb, relHum, pressure) }
+func (s *System32) HumRatioFromRelHum(a, b, c float32) (float32, error) {
+	return scalar32(widen3(s.s.HumRatioFromRelHum, a, b, c))
+}
 
 // RelHumFromHumRatio is the single-precision version of System.RelHumFromHumRatio.
-func (s *System32) RelHumFromHumRatio(tDryBulb, humRatio, pressure float32) (float32, error) { return call3(s.s.RelHumFromHumRatio, roundFloat32, tDryBulb, humRatio, pressure) }
+func (s *System32) RelHumFromHumRatio(a, b, c float32) (float32, error) {
+	return scalar32(widen3(s.s.RelHumFromHumRatio, a, b, c))
+}
 
 // HumRatioFromTDewPoint is the single-precision version of System.HumRatioFromTDewPoint.
-func (s *System32) HumRatioFromTDewPoint(tDewPoint, pressure float32) (float32, error) { return call2(s.s.HumRatioFromTDewPoint, roundFloat32, tDewPoint, pressure) }
+func (s *System32) HumRatioFromTDewPoint(a, b float32) (float32, error) {
+	return scalar32(widen2(s.s.HumRatioFromTDewPoint, a, b))
+}
 
 // TDewPointFromHumRatio is the single-precision version of System.TDewPointFromHumRatio.
-func (s *System32) TDewPointFromHumRatio(tDryBulb, humRatio, pressure float32) (float32, error) { return call3(s.s.TDewPointFromHumRatio, roundFloat32, tDryBulb, humRatio, pressure) }
+func (s *System32) TDewPointFromHumRatio(a, b, c float32) (float32, error) {
+	return scalar32(widen3(s.s.TDewPointFromHumRatio, a, b, c))
+}
 
 // HumRatioFromTWetBulb is the single-precision version of System.HumRatioFromTWetBulb.
-func (s *System32) HumRatioFromTWetBulb(tDryBulb, tWetBulb, pressure float32) (float32, error) { return call3(s.s.HumRatioFromTWetBulb, roundFloat32, tDryBulb, tWetBulb, pressure) }
+func (s *System32) HumRatioFromTWetBulb(a, b, c float32) (float32, error) {
+	return scalar32(widen3(s.s.HumRatioFromTWetBulb, a, b, c))
+}
 
 // TWetBulbFromHumRatio is the single-precision version of System.TWetBulbFromHumRatio.
-func (s *System32) TWetBulbFromHumRatio(tDryBulb, humRatio, pressure float32) (float32, error) { return call3(s.s.TWetBulbFromHumRatio, roundFloat32, tDryBulb, humRatio, pressure) }
+func (s *System32) TWetBulbFromHumRatio(a, b, c float32) (float32, error) {
+	return scalar32(widen3(s.s.TWetBulbFromHumRatio, a, b, c))
+}
 
 // TWetBulbFromTDewPoint is the single-precision version of System.TWetBulbFromTDewPoint.
-func (s *System32) TWetBulbFromTDewPoint(tDryBulb, tDewPoint, pressure float32) (float32, error) { return call3(s.s.TWetBulbFromTDewPoint, roundFloat32, tDryBulb, tDewPoint, pressure) }
+func (s *System32) TWetBulbFromTDewPoint(a, b, c float32) (float32, error) {
+	return scalar32(widen3(s.s.TWetBulbFromTDewPoint, a, b, c))
+}
 
 // TWetBulbFromRelHum is the single-precision version of System.TWetBulbFromRelHum.
-func (s *System32) TWetBulbFromRelHum(tDryBulb, relHum, pressure float32) (float32, error) { return call3(s.s.TWetBulbFromRelHum, roundFloat32, tDryBulb, relHum, pressure) }
+func (s *System32) TWetBulbFromRelHum(a, b, c float32) (float32, error) {
+	return scalar32(widen3(s.s.TWetBulbFromRelHum, a, b, c))
+}
 
 // RelHumFromTWetBulb is the single-precision version of System.RelHumFromTWetBulb.
-func (s *System32) RelHumFromTWetBulb(tDryBulb, tWetBulb, pressure float32) (float32, error) { return call3(s.s.RelHumFromTWetBulb, roundFloat32, tDryBulb, tWetBulb, pressure) }
+func (s *System32) RelHumFromTWetBulb(a, b, c float32) (float32, error) {
+	return scalar32(widen3(s.s.RelHumFromTWetBulb, a, b, c))
+}
 
 // TDewPointFromTWetBulb is the single-precision version of System.TDewPointFromTWetBulb.
-func (s *System32) TDewPointFromTWetBulb(tDryBulb, tWetBulb, pressure float32) (float32, error) { return call3(s.s.TDewPointFromTWetBulb, roundFloat32, tDryBulb, tWetBulb, pressure) }
+func (s *System32) TDewPointFromTWetBulb(a, b, c float32) (float32, error) {
+	return scalar32(widen3(s.s.TDewPointFromTWetBulb, a, b, c))
+}
 
 // TCelsiusFromTKelvin32 is the single-precision version of TCelsiusFromTKelvin.
-func TCelsiusFromTKelvin32(t float32) (float32, error) { return call1(TCelsiusFromTKelvin, roundFloat32, t) }
+func TCelsiusFromTKelvin32(a float32) (float32, error) {
+	return scalar32(widen1(TCelsiusFromTKelvin, a))
+}
 
 // TKelvinFromTCelsius32 is the single-precision version of TKelvinFromTCelsius.
-func TKelvinFromTCelsius32(t float32) (float32, error) { return call1(TKelvinFromTCelsius, roundFloat32, t) }
+func TKelvinFromTCelsius32(a float32) (float32, error) {
+	return scalar32(widen1(TKelvinFromTCelsius, a))
+}
 
 // TFahrenheitFromTRankine32 is the single-precision version of TFahrenheitFromTRankine.
-func TFahrenheitFromTRankine32(t float32) (float32, error) { return call1(TFahrenheitFromTRankine, roundFloat32, t) }
+func TFahrenheitFromTRankine32(a float32) (float32, error) {
+	return scalar32(widen1(TFahrenheitFromTRankine, a))
+}
 
 // TRankineFromTFahrenheit32 is the single-precision version of TRankineFromTFahrenheit.
-func TRankineFromTFahrenheit32(t float32) (float32, error) { return call1(TRankineFromTFahrenheit, roundFloat32, t) }
+func TRankineFromTFahrenheit32(a float32) (float32, error) {
+	return scalar32(widen1(TRankineFromTFahrenheit, a))
+}
