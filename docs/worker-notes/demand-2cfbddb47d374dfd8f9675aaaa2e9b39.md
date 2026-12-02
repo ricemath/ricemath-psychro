@@ -15,3 +15,4 @@ Workspace tests continue compiling in the full gate; the task's focused checks r
 The gate has reached docsgen compilation during workspace tests, still without a failure. The source diff and documentation remain unchanged while validation completes.
 Workspace tests and 199 Rust doctests passed in the full gate. The gate has moved to no_std compilation and its remaining platform and binding checks.
 No_std test compilation is still active without errors. No additional source edits are needed; continuing the required full gate.
+No_std tests, Cortex-M library builds, and forced-scalar SIMD tests passed. Full gate now compiles AArch64 checks; still no failures.
