@@ -14,7 +14,7 @@ The pure Go port is not published.
 | 6 | Wet bulb and saturation | done |
 | 7 | Air, atmosphere and state bundles | done |
 | 8 | Single precision and this document | done |
-| 9 | cgo package and Rust bit comparison on every fixture row | planned |
+| 9 | cgo package and Rust bit comparison on every fixture row | done |
 
 ## Use
 
@@ -80,6 +80,29 @@ SI32 and IP32 widen each float32 input to float64, compute with the float64 API,
 Run `go test -race ./...` from `go/`. The replay checks every route of every fixture using `wasm/replay-config.json` and the tolerances specified there or in each row. `TestSingleIsWidenedAndRoundedOnce` checks every fixture row against the float64 API at widened float32 inputs, compares all result bits and errors, and covers non-finite inputs, signed zero, overflow and underflow.
 
 The Go steps of `tools/gate.sh` build and vet, check standard-library-only dependencies, check gofumpt and goimports formatting, run staticcheck and golangci-lint when installed, and run race tests and benchmarks once. Cross builds cover linux/arm64, darwin/arm64, windows/amd64, js/wasm and big-endian linux/s390x, with vet on s390x.
+
+## cgo package
+
+The optional package `github.com/ricemath/ricemath-psychro-rust/go/cgo` (package name `psychrocgo`) calls the Rust code through the C library of `capi/`. It needs cgo and a C compiler. Build the static library first:
+
+```sh
+cargo build --release -p ricemath-psychro-capi
+```
+
+`Call` and `Call32` call any function of the C replay table by name and unit; `*CallError` carries the error kind and the index of the input at fault, and matches the `psychro` sentinels with `errors.Is`. With `CGO_ENABLED=0` only the package comment is built.
+
+`TestPureGoHasTheRustBits` in `go/cgo` reads every fixture row and checks that the pure Go result has exactly the bits of the C library result, for both units and both precisions, or that both give an error of the same kind and input. A second test calls `Call` from 8 goroutines.
+
+Benchmarks (`cd go && go test -run '^$' -bench . ./cgo/`) at 25 degC, 0.5 and 101325 Pa. The results of a run are not recorded yet: the row was written on a host without a Go toolchain.
+
+| Benchmark | ns/op |
+|---|---|
+| `BenchmarkSatVapPresGo` | not measured |
+| `BenchmarkSatVapPresCgo` | not measured |
+| `BenchmarkTWetBulbFromRelHumGo` | not measured |
+| `BenchmarkTWetBulbFromRelHumCgo` | not measured |
+
+Choose the pure Go package `psychro` by default: it needs no C compiler or Rust build, cross-compiles, and has the same bits. A cgo call has a fixed cost for the Go to C switch, so use `psychrocgo` only when you want the Rust code itself.
 
 ## Example
 
