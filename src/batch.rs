@@ -44,6 +44,27 @@ impl fmt::Display for BatchError {
 #[cfg(feature = "std")]
 impl core::error::Error for BatchError {}
 /// Name of the active lane kernel.
+///
+/// # Usage
+/// Use this for batch diagnostics or benchmark reports. It takes no inputs and
+/// returns `"x86-64-v3 avx2"` or `"scalar"`; no units or numeric ranges apply.
+/// With `std`, x86-64 dispatch detects AVX2 and FMA once; setting
+/// `RICEMATH_PSYCHRO_BATCH_KERNEL=scalar` before the first batch call or this
+/// query selects scalar kernels. Without `std`, the build target decides.
+/// This reports the selection; it does not change it. Use [`moist_air_enthalpy`]
+/// to compute batch values, or [`crate::si::moist_air_enthalpy`] for one SI state.
+///
+/// # Examples
+/// ```
+/// use ricemath_psychro::batch::batch_kernel;
+///
+/// let kernel = batch_kernel();
+/// assert!(matches!(kernel, "x86-64-v3 avx2" | "scalar"));
+/// ```
+///
+/// # See also
+/// - [`moist_air_enthalpy`]: compute enthalpy lanes using the active kernel.
+/// - [`crate::si::moist_air_enthalpy`]: compute enthalpy for one state in SI units.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     simd::kernel_name()
