@@ -2,3 +2,4 @@ Resolve the C example and test conflicts while preserving both branches’ inten
 Fix the reported C readability and integer-parsing diagnostics without changing fixtures or public APIs.
 Run focused C checks, then tools/gate.sh with small builds.
 Leave generated STATUS.md unchanged and record validation results here.
+Resolved replay and thread conflicts: retained checked integer parsing, all three replay routes, safe unit-error calculation, and padding-independent field comparisons; focused C checks follow.

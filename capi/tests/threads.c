@@ -63,21 +63,11 @@ static void *worker(void *arg)
     struct result r;
     for (k = 0; k < N; k++) {
         long i = (start + k) % N;
-<<<<<<< HEAD
-        unsigned char actual[sizeof r];
-        unsigned char reference[sizeof r];
-        compute(i, &r);
-        /* Compare bytes deliberately: compute zeroes padding and results must be bit-equal. */
-        memcpy(actual, &r, sizeof r);
-        memcpy(reference, &expected[i], sizeof r);
-        if (memcmp(actual, reference, sizeof actual) != 0) {
-=======
         compute(i, &r);
         if (memcmp(r.code, expected[i].code, sizeof r.code) != 0 ||
             !same_bits(&r.enthalpy, &expected[i].enthalpy, 1) ||
             !same_bits(&r.t_wet_bulb, &expected[i].t_wet_bulb, 1) ||
             !same_bits(r.bundle, expected[i].bundle, BUNDLE_OUT)) {
->>>>>>> origin/dev-001
             fprintf(stderr, "FAIL: thread %ld, call %ld differs from the single-thread result\n",
                     (long)thread, i);
             exit(1);
@@ -89,11 +79,7 @@ static void *worker(void *arg)
 int main(void)
 {
     pthread_t threads[THREADS];
-<<<<<<< HEAD
-    size_t indices[THREADS];
-=======
     size_t thread_ids[THREADS];
->>>>>>> origin/dev-001
     long i;
     long ok = 0;
     size_t t;
@@ -106,13 +92,8 @@ int main(void)
         ok += !expected[i].code[0] + !expected[i].code[1] + !expected[i].code[2];
     }
     for (t = 0; t < THREADS; t++) {
-<<<<<<< HEAD
-        indices[t] = t;
-        if (pthread_create(&threads[t], NULL, worker, &indices[t]) != 0) {
-=======
         thread_ids[t] = t;
         if (pthread_create(&threads[t], NULL, worker, &thread_ids[t]) != 0) {
->>>>>>> origin/dev-001
             return 2;
         }
     }
