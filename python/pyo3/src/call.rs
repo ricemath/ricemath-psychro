@@ -69,7 +69,11 @@ fn dispatch<'py>(
     narrow: bool,
 ) -> PyResult<Bound<'py, PyDict>> {
     let entry = find(py, name, variant)?;
-    let keys: Vec<String> = inputs.call_method0("keys")?.extract()?;
+    let keys = inputs
+        .call_method0("keys")?
+        .try_iter()?
+        .map(|key| key?.extract::<String>())
+        .collect::<PyResult<Vec<_>>>()?;
     if keys.len() != entry.inputs.len()
         || keys.iter().any(|key| !entry.inputs.contains(&key.as_str()))
     {
