@@ -7,17 +7,11 @@ import inspect
 import tomllib
 from pathlib import Path
 
+import pytest
 import ricemath_psychro as reference
 import ricemath_psychro_pyo3 as psy
 
 ROOT = Path(__file__).resolve().parents[3]
-
-
-def check(condition: object) -> None:
-    """Fail explicitly when a contract differs."""
-    if not condition:
-        message = "binding contract differs"
-        raise AssertionError(message)
 
 
 def test_package() -> None:
@@ -25,28 +19,28 @@ def test_package() -> None:
     tree = ast.parse((ROOT / "python/pyo3/ricemath_psychro_pyo3.pyi").read_text())
     declarations = {n.name: n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))}
     variables = {n.target.id for n in tree.body if isinstance(n, ast.AnnAssign)}
-    check(
+    verify(
         {n for n in vars(psy) if not n.startswith("_") and not inspect.ismodule(getattr(psy, n))}
         == declarations.keys() | (variables - {"__version__"}),
     )
     for name in ("has", "call", "call32"):
-        check(
+        verify(
             list(inspect.signature(getattr(psy, name)).parameters)
             == [arg.arg for arg in declarations[name].args.args],
         )
-    check(psy.__version__ == reference.__version__)
-    check(psy.names == reference.names)
+    verify(psy.__version__ == reference.__version__)
+    verify(psy.names == reference.names)
     for name, info in psy.functions.items():
         other = reference.functions[name]
         for field in ("index", "name", "inputs", "variants"):
-            check(getattr(info, field) == getattr(other, field))
-        check(tuple(k for k in info.outputs if k in other.outputs) == other.outputs)
+            verify(getattr(info, field) == getattr(other, field))
+        verify(tuple(k for k in info.outputs if k in other.outputs) == other.outputs)
         for variant in ("si", "ip", "bad"):
-            check(psy.has(name, variant) == reference.has(name, variant))
-    check(not psy.has("unknown", "si"))
+            verify(psy.has(name, variant) == reference.has(name, variant))
+    verify(not psy.has("unknown", "si"))
     for name in sorted(n for n in declarations if n.endswith("Error") and n != "PsychroError"):
-        check(getattr(psy, name).__bases__[0] is psy.PsychroError)
-        check(getattr(psy, name).__bases__[1] is getattr(reference, name).__bases__[1])
+        verify(getattr(psy, name).__bases__[0] is psy.PsychroError)
+        verify(getattr(psy, name).__bases__[1] is getattr(reference, name).__bases__[1])
 
 
 def test_lockfile() -> None:
@@ -58,4 +52,10 @@ def test_lockfile() -> None:
     )
     allowed.update(extra.split())
     locked = tomllib.loads((ROOT / "python/pyo3/Cargo.lock").read_text())["package"]
-    check({p["name"] for p in locked if "source" in p} <= allowed)
+    verify({p["name"] for p in locked if "source" in p} <= allowed)
+
+
+def verify(value: object) -> None:
+    """Check a binding contract."""
+    if not value:
+        pytest.fail("binding contract differs")

@@ -15,3 +15,4 @@ All core Rust and no_std checks passed so far; gate continues through cross-plat
 Confirmed root Cargo.lock is byte-for-byte unchanged and root Cargo.toml adds only the exclusion. Added explicit NaN and domain-error parity cases.
 Full gate passed specs, packaging, wasm fixture replay, and C replay. Tightened exception context plumbing without changing public metadata.
 Full gate stopped at Go staticcheck because its default cache is read-only in this sandbox; rerunning with XDG_CACHE_HOME under target/cache.
+Rerun uses only writable cache locations; all requested package files are present, isolated lockfile remains offline, and no protected files changed.

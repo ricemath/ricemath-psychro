@@ -14,13 +14,6 @@ import ricemath_psychro_pyo3 as psy
 SAMPLE_COUNT = 20
 
 
-def check(condition: object) -> None:
-    """Fail explicitly when a contract differs."""
-    if not condition:
-        message = "binding contract differs"
-        raise AssertionError(message)
-
-
 def test_fixture_calls() -> None:
     """Given each function's fixtures, when both bindings call, then bits and errors agree."""
     seen, available = Counter(), Counter()
@@ -44,16 +37,16 @@ def test_fixture_calls() -> None:
                     getattr(module, invoke)(name, variant, inputs)
                 error = caught.value
                 errors.append((type(error).__name__, vars(error), str(error)))
-            check(errors[0] == errors[1])
-            check(errors[1][1]["code"] == int(code))
-            check(errors[1][1]["kind"] == kind)
-            check(errors[1][1]["input"] == ("" if input_name == "-" else input_name))
+            verify(errors[0] == errors[1])
+            verify(errors[1][1]["code"] == int(code))
+            verify(errors[1][1]["kind"] == kind)
+            verify(errors[1][1]["input"] == ("" if input_name == "-" else input_name))
         else:
             actual = getattr(psy, invoke)(name, variant, inputs)
             expected = dict(zip(psy.functions[name].outputs, outputs.split(","), strict=True))
-            check({k: struct.pack(scalar, v).hex() for k, v in actual.items()} == expected)
+            verify({k: struct.pack(scalar, v).hex() for k, v in actual.items()} == expected)
             other = getattr(reference, invoke)(name, variant, inputs)
-            check(
+            verify(
                 all(
                     struct.pack(scalar, actual[k]) == struct.pack(scalar, v)
                     for k, v in other.items()
@@ -62,8 +55,8 @@ def test_fixture_calls() -> None:
     expected_keys = {
         (p, n, v) for p in ("F64", "F32") for n in psy.names for v in psy.functions[n].variants
     }
-    check(set(seen) == expected_keys)
-    check(all(count == min(SAMPLE_COUNT, available[key]) for key, count in seen.items()))
+    verify(set(seen) == expected_keys)
+    verify(all(count == min(SAMPLE_COUNT, available[key]) for key, count in seen.items()))
 
 
 @pytest.mark.parametrize("invoke", ["call", "call32"])
@@ -83,4 +76,10 @@ def test_invalid_calls(invoke: str) -> None:
                 getattr(module, invoke)(name, variant, inputs)
             error = caught.value
             errors.append((type(error).__name__, vars(error)))
-        check(errors[0] == errors[1])
+        verify(errors[0] == errors[1])
+
+
+def verify(value: object) -> None:
+    """Check a binding contract."""
+    if not value:
+        pytest.fail("binding contract differs")
