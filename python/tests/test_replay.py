@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 import ricemath_psychro as psy
-from test_call import check
+from tests.test_call import check
 
 VARIABLE = "RICEMATH_PSYCHRO_FIXTURE_BITS"
 MAX_REPORTED = 20
