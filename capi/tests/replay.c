@@ -30,23 +30,6 @@ static const char *next(void)
     return t ? t : "";
 }
 
-<<<<<<< HEAD
-=======
-/* Parse integer tokens without silently accepting malformed or overflowing values. */
-static int integer(const char *t)
-{
-    char *end;
-    long value;
-    errno = 0;
-    value = strtol(t, &end, 10);
-    if (end == t || *end || errno == ERANGE || value < INT_MIN || value > INT_MAX) {
-        bad = 1;
-        return 0;
-    }
-    return (int)value;
-}
-
->>>>>>> origin/dev-001
 static double parse(const char *t, int f32)
 {
     char *end;
@@ -195,11 +178,7 @@ static int check_units(const Entry *e, const double *out, double tol)
         return 0;
     }
     t = next();
-<<<<<<< HEAD
     if (strlen(t) != (size_t)e->n_out) {
-=======
-    if ((int)strlen(t) != e->n_out) {
->>>>>>> origin/dev-001
         return 0;
     }
     for (k = 0; k < e->n_out; k++) {
