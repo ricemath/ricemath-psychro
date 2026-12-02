@@ -37,57 +37,34 @@ fn has(py: Python<'_>, name: &str, variant: &str) -> bool {
     find(py, name, variant).is_ok()
 }
 macro_rules! calls {
-    ($($name:ident => $narrow:literal),+) => {$(
+    ($($name:ident($scalar:ty, $si:ident, $ip:ident)),+) => {$(
         #[doc = "Evaluate exactly the named inputs in the requested unit system."]
         #[pyfunction]
         fn $name<'py>(name: &str, variant: &str, inputs: &Mapping<'py>) -> Output<'py> {
-            dispatch(name, variant, inputs, $narrow)
+            let py = inputs.py();
+            let entry = find(py, name, variant)?;
+            let keys = inputs.call_method0("keys")?.try_iter()?
+                .map(|key| key?.extract::<String>()).collect::<PyResult<Vec<_>>>()?;
+            if keys.len() != entry.inputs.len()
+                || keys.iter().any(|key| !entry.inputs.contains(&key.as_str()))
+            {
+                return Err(PyTypeError::new_err("missing or extra inputs"));
+            }
+            let values: Vec<$scalar> = entry.inputs.iter()
+                .map(|key| inputs.get_item(key)?.extract()).collect::<PyResult<_>>()?;
+            let run = if variant == "si" { entry.$si } else { entry.$ip };
+            let (values, count) = run
+                .ok_or_else(|| PyTypeError::new_err("unavailable entry"))?(&values)
+                .map_err(|error| errors::native(py, (name, variant), entry.inputs, error))?;
+            let output = PyDict::new(py);
+            for (key, value) in entry.outputs.iter().zip(values).take(count) {
+                output.set_item(key, value)?;
+            }
+            Ok(output)
         }
     )+};
 }
-calls!(call => false, call32 => true);
-fn dispatch<'py>(name: &str, variant: &str, inputs: &Mapping<'py>, narrow: bool) -> Output<'py> {
-    let py = inputs.py();
-    let entry = find(py, name, variant)?;
-    let keys = inputs
-        .call_method0("keys")?
-        .try_iter()?
-        .map(|key| key?.extract::<String>())
-        .collect::<PyResult<Vec<_>>>()?;
-    if keys.len() != entry.inputs.len()
-        || keys.iter().any(|key| !entry.inputs.contains(&key.as_str()))
-    {
-        return Err(PyTypeError::new_err("missing or extra inputs"));
-    }
-    let result = if narrow {
-        let values: Vec<f32> = entry
-            .inputs
-            .iter()
-            .map(|key| inputs.get_item(key)?.extract())
-            .collect::<PyResult<_>>()?;
-        let run = if variant == "si" {
-            entry.si32
-        } else {
-            entry.ip32
-        };
-        run.ok_or_else(|| PyTypeError::new_err("unavailable binary32 entry"))?(&values)
-            .map(|(out, count)| (out.map(f64::from), count))
-    } else {
-        let values: Vec<f64> = entry
-            .inputs
-            .iter()
-            .map(|key| inputs.get_item(key)?.extract())
-            .collect::<PyResult<_>>()?;
-        let run = if variant == "si" { entry.si } else { entry.ip };
-        run.ok_or_else(|| PyTypeError::new_err("unavailable binary64 entry"))?(&values)
-    }
-    .map_err(|error| errors::native(py, (name, variant), entry.inputs, error))?;
-    let output = PyDict::new(py);
-    for (key, value) in entry.outputs.iter().zip(result.0).take(result.1) {
-        output.set_item(key, value)?;
-    }
-    Ok(output)
-}
+calls!(call(f64, si, ip), call32(f32, si32, ip32));
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     let functions = PyDict::new(py);
