@@ -3,8 +3,6 @@ package psychro_test
 import (
 	"errors"
 	"fmt"
-
-	"github.com/ricemath/ricemath-psychro-rust/go"
 )
 
 func ExampleSystem_TDewPointFromRelHum() {
