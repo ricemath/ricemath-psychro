@@ -7,3 +7,5 @@ The full gate has passed formatting, Clippy, lint checks, and the first Rust tes
 The full gate passed the std and no_std Rust suites and Cortex-M builds; cross-platform SIMD checks are in progress. No implementation changes were needed after the passing focused tests.
 The full gate reached Go staticcheck after passing Rust/C/wasm/cross-platform checks, then failed because its default cache is read-only. Retrying with XDG_CACHE_HOME in the checkout's target directory; no source or gate change is needed.
 The isolated pyo3 gate step is rebuilding the wheel and has passed fmt and Clippy. The full gate retry is running with a writable XDG cache; replay typing and the 12-function budget remain verified.
+The isolated pyo3 step built the cp311-abi3 wheel; its tests are finishing. The full gate retry has passed lint and is repeating Rust tests with the writable cache setting.
+The isolated pyo3 gate step completed successfully: fmt, Clippy, release build, abi3 wheel build, and all 32 tests passed in 2.76 seconds. Awaiting completion of the full gate retry.
