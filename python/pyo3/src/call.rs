@@ -13,10 +13,29 @@ type Output<'py> = PyResult<Bound<'py, PyDict>>;
 #[derive(Debug)]
 struct FunctionInfo {
     index: usize,
-    name: &'static str,
+    name: String,
     inputs: Py<PyTuple>,
     outputs: Py<PyTuple>,
     variants: Py<PyTuple>,
+}
+#[pymethods]
+impl FunctionInfo {
+    #[new]
+    fn new(
+        index: usize,
+        name: String,
+        inputs: Py<PyTuple>,
+        outputs: Py<PyTuple>,
+        variants: Py<PyTuple>,
+    ) -> Self {
+        Self {
+            index,
+            name,
+            inputs,
+            outputs,
+            variants,
+        }
+    }
 }
 fn find(py: Python<'_>, name: &str, variant: &str) -> PyResult<&'static table::Entry> {
     let entry = table::TABLE
@@ -98,7 +117,7 @@ pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
             .collect();
         let info = FunctionInfo {
             index,
-            name: entry.name,
+            name: entry.name.to_owned(),
             inputs: PyTuple::new(py, entry.inputs)?.unbind(),
             outputs: PyTuple::new(py, entry.outputs)?.unbind(),
             variants: PyTuple::new(py, variants)?.unbind(),

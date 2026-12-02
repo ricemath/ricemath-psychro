@@ -28,6 +28,9 @@ def test_package() -> None:
             list(inspect.signature(getattr(psy, name)).parameters)
             == [arg.arg for arg in declarations[name].args.args],
         )
+    fields = ["index", "name", "inputs", "outputs", "variants"]
+    verify(list(inspect.signature(psy.FunctionInfo).parameters) == fields)
+    verify(psy.FunctionInfo(0, "example", (), (), ()).name == "example")
     verify(psy.__version__ == reference.__version__)
     verify(psy.names == reference.names)
     for name, info in psy.functions.items():
