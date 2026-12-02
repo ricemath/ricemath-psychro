@@ -9,3 +9,4 @@ First runtime check exposed exception base layout incompatibility; constructing 
 Exception inheritance now imports correctly. Fixed generic mapping key iteration; running sampled calls and lint checker before the full gate.
 Sampled results and errors agree; adjusted coverage for conversion functions with fewer than 20 rows. Full gate started; simplifying repeated exception registration.
 Full gate is passing through core Rust tests; focused pyo3 step is being timed after compacting repeated registration and dispatch.
+Verified missing python3, Python.h, and maturin paths: one specific SKIPPED line each, ending GATE GREEN.
