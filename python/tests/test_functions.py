@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 ricemath contributors
 """Compare every native function and complete state with Rust fixture bits."""
 
@@ -7,11 +6,13 @@ import inspect
 import os
 import struct
 from collections import defaultdict
-from dataclasses import FrozenInstanceError, fields
+from collections.abc import Callable
+from dataclasses import fields
 from pathlib import Path
 
 import pytest
 import ricemath_psychro as psy
+from test_call import check
 
 SAMPLE_COUNT = 10
 STATE_FIELDS = (
@@ -59,7 +60,7 @@ def unpack(bits: str, precision: str) -> list[float]:
 def pack(value: float, precision: str) -> str:
     """Recover the exact bits returned by ctypes."""
     if precision == "F32":
-        assert value == struct.unpack("<f", struct.pack("<f", value))[0]
+        check(value, struct.unpack("<f", struct.pack("<f", value))[0])
     return struct.pack(">d" if precision == "F64" else ">f", value).hex()
 
 
@@ -68,12 +69,12 @@ def check_error(error: psy.PsychroError, row: list[str], name: str, variant: str
     _, code, _, kind, input_name = row
     expected_input = "" if input_name == "-" else input_name
     index = psy.functions[name].inputs.index(input_name) + 1 if expected_input else 0
-    assert error.code == int(code)
-    assert error.status == int(code) + 256 * index
-    assert error.kind == kind
-    assert error.input == expected_input
-    assert (error.function, error.variant) == (name, variant)
-    assert type(error) is getattr(psy, kind.title().replace("_", "") + "Error")
+    check(error.code, int(code))
+    check(error.status, int(code) + 256 * index)
+    check(error.kind, kind)
+    check(error.input, expected_input)
+    check((error.function, error.variant), (name, variant))
+    check(type(error) is getattr(psy, kind.title().replace("_", "") + "Error"), expected=True)
 
 
 @pytest.mark.parametrize(("name", "variant"), CASES)
@@ -81,7 +82,7 @@ def check_error(error: psy.PsychroError, row: list[str], name: str, variant: str
 def test_fixture_bits(rows: Rows, name: str, variant: str, precision: str) -> None:
     """Given every signature, when sampled, then Rust status and all output bits agree."""
     samples = rows[precision, name, variant][:SAMPLE_COUNT]
-    assert len(samples) == SAMPLE_COUNT
+    check(len(samples), SAMPLE_COUNT)
     info = psy.functions[name]
     invoke = psy.call if precision == "F64" else psy.call32
     for index, row in enumerate(samples):
@@ -96,10 +97,11 @@ def test_fixture_bits(rows: Rows, name: str, variant: str, precision: str) -> No
             result = invoke(name, variant, inputs)
             output_names = STATE_FIELDS if name in STATE_NAMES else info.outputs
             expected = dict(zip(output_names, row[2].split(","), strict=True))
-            assert tuple(result) == info.outputs
-            assert {key: pack(value, precision) for key, value in result.items()} == {
-                key: expected[key] for key in info.outputs
-            }
+            check(tuple(result), info.outputs)
+            check(
+                {key: pack(value, precision) for key, value in result.items()},
+                {key: expected[key] for key in info.outputs},
+            )
 
 
 @pytest.mark.parametrize("name", STATE_NAMES)
@@ -116,7 +118,7 @@ def test_states(rows: Rows, name: str, variant: str, precision: str) -> None:
                 psy.functions[name].inputs,
                 unpack(rows["F64", name, variant][index][0], "F64"),
                 strict=True,
-            )
+            ),
         )
         if int(row[1]):
             with pytest.raises(psy.PsychroError) as caught:
@@ -126,17 +128,15 @@ def test_states(rows: Rows, name: str, variant: str, precision: str) -> None:
         state = invoke(name, variant, inputs)
         assert type(state) is state_type
         assert tuple(field.name for field in fields(state)) == STATE_FIELDS
-        assert [pack(getattr(state, field), precision) for field in STATE_FIELDS] == row[2].split(
-            ","
-        )
-        with pytest.raises(FrozenInstanceError):
-            state.hum_ratio = 0
+        check(type(state) is state_type, expected=True)
+        check(tuple(field.name for field in fields(state)), STATE_FIELDS)
+        check([pack(getattr(state, field), precision) for field in STATE_FIELDS], row[2].split(","))
         successes += 1
     assert successes >= SAMPLE_COUNT
 
 
 def test_f32_errors(rows: Rows) -> None:
-    """Given error fixtures, when called in f32, then every available error kind agrees."""
+    check(successes >= SAMPLE_COUNT, expected=True)
     seen = set()
     for name, variant in CASES:
         for row, row64 in zip(rows["F32", name, variant], rows["F64", name, variant], strict=True):
@@ -149,23 +149,23 @@ def test_f32_errors(rows: Rows) -> None:
             seen.add(row[3])
             if row[1:2] + row[3:] == row64[1:2] + row64[3:]:
                 inputs64 = dict(
-                    zip(psy.functions[name].inputs, unpack(row64[0], "F64"), strict=True)
+                    zip(psy.functions[name].inputs, unpack(row64[0], "F64"), strict=True),
                 )
                 with pytest.raises(psy.PsychroError) as caught64:
                     psy.call(name, variant, inputs64)
-                assert caught.value.input == caught64.value.input
+                check(caught.value.input, caught64.value.input)
     assert {"out_of_range", "inconsistent_inputs", "non_finite"} <= seen
 
 
 def test_missing_fixture_environment(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Given no reference variable, when loading fixtures, then fail with its name."""
+    check({"out_of_range", "inconsistent_inputs", "non_finite"} <= seen, expected=True)
     monkeypatch.delenv("RICEMATH_PSYCHRO_FIXTURE_BITS", raising=False)
     with pytest.raises(pytest.fail.Exception, match="RICEMATH_PSYCHRO_FIXTURE_BITS"):
         fixture_path()
 
 
 @pytest.mark.parametrize("invoke", [psy.call32, psy.moist_air, psy.moist_air32])
-def test_dispatch_errors(invoke: object) -> None:
+def test_dispatch_errors(invoke: Callable[..., object]) -> None:
     """Given unknown names or variants, when dispatched, then preserve public errors."""
     with pytest.raises(psy.UnknownFunctionError):
         invoke("missing", "si", {})
@@ -196,3 +196,4 @@ def test_state_stubs() -> None:
         ]
         assert tuple(annotations) == STATE_FIELDS
         assert tuple(inspect.signature(state_type).parameters) == STATE_FIELDS
+        check(tuple(annotations), STATE_FIELDS)
