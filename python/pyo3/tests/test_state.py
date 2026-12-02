@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 ricemath contributors
 """Compare moist-air states against the ctypes package and the fixture bits."""
 
