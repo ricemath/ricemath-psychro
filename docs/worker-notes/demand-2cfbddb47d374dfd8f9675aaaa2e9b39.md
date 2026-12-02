@@ -21,3 +21,4 @@ AArch64 tests, specification validation, docs generation checks, and wasm/JavaSc
 Full gate stopped at Go staticcheck because its default cache is outside the writable sandbox. Retrying the unchanged gate with XDG_CACHE_HOME and Go lint caches under target/; all preceding checks passed.
 The gate retry is using writable cache directories only; this addresses the sandbox cache failure without changing project files.
 The cache-adjusted gate retry has repeated the Rust checks successfully and is progressing through the unchanged later checks.
+The retry passed the cross-platform and wasm checks again and reached the native C replay. Waiting for the Go cache check and final Python steps.
