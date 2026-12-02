@@ -35,7 +35,7 @@ macro_rules! states {
                 .iter()
                 .map(|key| inputs.get_item(key)?.extract())
                 .collect::<PyResult<_>>()?;
-            let [a, b, c] = values[..] else {
+            let &[a, b, c] = values.as_slice() else {
                 return Err(errors::failure(py, (name, variant), 100, ""));
             };
             let metric = variant == "si";
