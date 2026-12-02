@@ -22,12 +22,12 @@ fn find(py: Python<'_>, name: &str, variant: &str) -> PyResult<&'static table::E
     let entry = table::TABLE
         .iter()
         .find(|e| e.name == name)
-        .ok_or_else(|| errors::failure(py, name, variant, 100, "", 100))?;
+        .ok_or_else(|| errors::failure(py, (name, variant), 100, ""))?;
     if !matches!(variant, "si" | "ip")
         || (variant == "si" && entry.si.is_none())
         || (variant == "ip" && entry.ip.is_none())
     {
-        return Err(errors::failure(py, name, variant, 101, "", 101));
+        return Err(errors::failure(py, (name, variant), 101, ""));
     }
     Ok(entry)
 }
@@ -81,7 +81,7 @@ fn dispatch<'py>(name: &str, variant: &str, inputs: &Mapping<'py>, narrow: bool)
         let run = if variant == "si" { entry.si } else { entry.ip };
         run.ok_or_else(|| PyTypeError::new_err("unavailable binary64 entry"))?(&values)
     }
-    .map_err(|error| errors::native(py, name, variant, entry.inputs, error))?;
+    .map_err(|error| errors::native(py, (name, variant), entry.inputs, error))?;
     let output = PyDict::new(py);
     for (key, value) in entry.outputs.iter().zip(result.0).take(result.1) {
         output.set_item(key, value)?;
