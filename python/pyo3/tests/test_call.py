@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 ricemath contributors
 """Compare sampled fixture calls against ctypes and Rust fixture output."""
 
@@ -6,7 +5,6 @@ import os
 import struct
 from collections import Counter
 from pathlib import Path
-
 import pytest
 import ricemath_psychro as reference
 import ricemath_psychro_pyo3 as psy
@@ -16,7 +14,7 @@ SAMPLE_COUNT = 20
 
 def test_fixture_calls() -> None:
     """Given each function's fixtures, when both bindings call, then bits and errors agree."""
-    seen, available = Counter(), Counter()
+    seen, available = (Counter(), Counter())
     for line in Path(os.environ["RICEMATH_PSYCHRO_FIXTURE_BITS"]).read_text().splitlines():
         if not line.startswith(("F64 ", "F32 ")):
             continue
@@ -37,26 +35,26 @@ def test_fixture_calls() -> None:
                     getattr(module, invoke)(name, variant, inputs)
                 error = caught.value
                 errors.append((type(error).__name__, vars(error), str(error)))
-            verify(errors[0] == errors[1])
-            verify(errors[1][1]["code"] == int(code))
-            verify(errors[1][1]["kind"] == kind)
-            verify(errors[1][1]["input"] == ("" if input_name == "-" else input_name))
+            assert errors[0] == errors[1]
+            assert error.status == errors[0][1]["status"]
+            assert error.function == name
+            assert error.variant == variant
+            assert error.code == int(code)
+            assert error.kind == kind
+            assert error.input == ("" if input_name == "-" else input_name)
         else:
             actual = getattr(psy, invoke)(name, variant, inputs)
             expected = dict(zip(psy.functions[name].outputs, outputs.split(","), strict=True))
-            verify({k: struct.pack(scalar, v).hex() for k, v in actual.items()} == expected)
+            assert {k: struct.pack(scalar, v).hex() for k, v in actual.items()} == expected
             other = getattr(reference, invoke)(name, variant, inputs)
-            verify(
-                all(
-                    struct.pack(scalar, actual[k]) == struct.pack(scalar, v)
-                    for k, v in other.items()
-                ),
+            assert all(
+                (struct.pack(scalar, actual[k]) == struct.pack(scalar, v) for k, v in other.items())
             )
     expected_keys = {
         (p, n, v) for p in ("F64", "F32") for n in psy.names for v in psy.functions[n].variants
     }
-    verify(set(seen) == expected_keys)
-    verify(all(count == min(SAMPLE_COUNT, available[key]) for key, count in seen.items()))
+    assert set(seen) == expected_keys
+    assert all((count == min(SAMPLE_COUNT, available[key]) for key, count in seen.items()))
 
 
 @pytest.mark.parametrize("invoke", ["call", "call32"])
@@ -76,10 +74,4 @@ def test_invalid_calls(invoke: str) -> None:
                 getattr(module, invoke)(name, variant, inputs)
             error = caught.value
             errors.append((type(error).__name__, vars(error)))
-        verify(errors[0] == errors[1])
-
-
-def verify(value: object) -> None:
-    """Check a binding contract."""
-    if not value:
-        pytest.fail("binding contract differs")
+        assert errors[0] == errors[1]

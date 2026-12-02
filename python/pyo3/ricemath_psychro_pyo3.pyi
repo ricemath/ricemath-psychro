@@ -3,6 +3,20 @@
 from collections.abc import Mapping
 from typing import SupportsFloat
 
+__all__ = [
+    "FunctionInfo",
+    "PsychroError",
+    "OutOfRangeError",
+    "InconsistentInputsError",
+    "NoConvergenceError",
+    "NonFiniteError",
+    "UnknownFunctionError",
+    "UnknownVariantError",
+    "has",
+    "call",
+    "call32",
+]
+
 class FunctionInfo:
     index: int
     name: str

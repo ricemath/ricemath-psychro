@@ -120,7 +120,7 @@ def unsafe_ok(root: Path) -> bool:
 def check_pyo3_lints(text: str, expected: dict) -> list[str]:
     """Require the excluded package to copy the workspace tables and forbid unsafe."""
     copied = {k: dict(v) for k, v in expected.items()}
-    copied["rust"]["unsafe_code"] = "forbid"
+    copied.setdefault("rust", {})["unsafe_code"] = "forbid"
     return ([] if tomllib.loads(text).get("lints") == copied else
             ["python/pyo3/Cargo.toml: copied lint tables differ"])
 
@@ -139,7 +139,7 @@ def check_config(root: Path) -> list[str]:
     for p in files(root, {".toml"}):
         t = read(p)
         if p.relative_to(root).as_posix() == "python/pyo3/Cargo.toml":
-            f += check_pyo3_lints(t, expected)
+            f += check_pyo3_lints(t, expected or {})
             continue
         if p.name == "Cargo.toml" and not re.search(r"^\[lints\]\nworkspace = true$", t, MULTI):
             f.append(f"{p.relative_to(root).as_posix()}: no [lints] workspace = true")
