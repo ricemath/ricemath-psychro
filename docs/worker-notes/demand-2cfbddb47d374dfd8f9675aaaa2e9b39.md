@@ -16,3 +16,4 @@ The gate has reached docsgen compilation during workspace tests, still without a
 Workspace tests and 199 Rust doctests passed in the full gate. The gate has moved to no_std compilation and its remaining platform and binding checks.
 No_std test compilation is still active without errors. No additional source edits are needed; continuing the required full gate.
 No_std tests, Cortex-M library builds, and forced-scalar SIMD tests passed. Full gate now compiles AArch64 checks; still no failures.
+AArch64 clippy and no_std build passed; AArch64 tests are running under qemu. Continuing to wait for the full gate's remaining checks.
