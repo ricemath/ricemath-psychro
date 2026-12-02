@@ -81,7 +81,11 @@ fn dispatch<'py>(
         .map(|key| inputs.get_item(key)?.extract())
         .collect::<PyResult<_>>()?;
     let result = if narrow {
-        let values: Vec<f32> = values.iter().map(|v| *v as f32).collect();
+        let values: Vec<f32> = entry
+            .inputs
+            .iter()
+            .map(|key| inputs.get_item(key)?.extract())
+            .collect::<PyResult<_>>()?;
         let run = if variant == "si" {
             entry.si32
         } else {

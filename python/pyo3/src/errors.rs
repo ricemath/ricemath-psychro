@@ -1,4 +1,8 @@
-use pyo3::{exceptions::*, prelude::*, types::PyTuple};
+use pyo3::{
+    exceptions::{PyArithmeticError, PyException, PyKeyError, PyValueError},
+    prelude::*,
+    types::PyTuple,
+};
 use ricemath_psychro::{Error, ErrorKind};
 
 pyo3::create_exception!(ricemath_psychro_pyo3, PsychroError, PyException);
