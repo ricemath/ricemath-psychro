@@ -1,15 +1,8 @@
 # Copyright (c) 2026 ricemath contributors
 
 from collections.abc import Mapping
-from dataclasses import dataclass
 
-@dataclass(frozen=True)
-class FunctionInfo:
-    index: int
-    name: str
-    inputs: tuple[str, ...]
-    outputs: tuple[str, ...]
-    variants: tuple[str, ...]
+from ._call import FunctionInfo as FunctionInfo
 
 class PsychroError(Exception):
     status: int
