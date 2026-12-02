@@ -51,10 +51,10 @@ def test_fixture_bits(name: str, variant: str) -> None:
 
 def test_failures() -> None:
     """Given invalid calls, when dispatched, then each specific error identifies its cause."""
-    for name, variant, error in [
+    for name, variant, error in (
         ("x", "si", psy.UnknownFunctionError),
         ("sat_vap_pres", "cgs", psy.UnknownVariantError),
-    ]:
+    ):
         with pytest.raises(error) as caught:
             psy.call(name, variant, {})
         check((caught.value.function, caught.value.variant), (name, variant))
@@ -62,7 +62,7 @@ def test_failures() -> None:
     for inputs in ({}, {"t_dry_bulb": 20, "extra": 1}):
         with pytest.raises(TypeError, match=r"t_dry_bulb|extra"):
             psy.call("sat_vap_pres", "si", inputs)
-    for value, error in [(500, psy.OutOfRangeError), (float("nan"), psy.NonFiniteError)]:
+    for value, error in ((500, psy.OutOfRangeError), (float("nan"), psy.NonFiniteError)):
         with pytest.raises(error) as caught:
             psy.call("sat_vap_pres", "si", {"t_dry_bulb": value})
         check(caught.value.input, "t_dry_bulb")
