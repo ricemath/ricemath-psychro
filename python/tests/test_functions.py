@@ -13,7 +13,8 @@ from pathlib import Path
 
 import pytest
 import ricemath_psychro as psy
-from test_call import check
+
+from tests.test_call import check
 
 SAMPLE_COUNT = 10
 STATE_FIELDS = (

@@ -10,7 +10,8 @@ from pathlib import Path
 
 import pytest
 import ricemath_psychro as psy
-from test_call import check
+
+from tests.test_call import check
 
 VARIABLE = "RICEMATH_PSYCHRO_FIXTURE_BITS"
 MAX_REPORTED = 20
@@ -78,12 +79,12 @@ def check_values(parts: list[str], inputs: dict[str, float], runs: tuple) -> lis
     got_map: dict[str, str] = {}
     try:
         got_map.update(
-            {k: encode(v, precision) for k, v in runs[0](name, variant, inputs).items()}
+            {k: encode(v, precision) for k, v in runs[0](name, variant, inputs).items()},
         )
         if len(runs) > 1:
             full = runs[1](name, variant, inputs)
             got_map.update(
-                {k: encode(getattr(full, k), precision) for k in STATE_FIELDS}
+                {k: encode(getattr(full, k), precision) for k in STATE_FIELDS},
             )
     except psy.PsychroError as error:
         return [f"native code 0, package raised {error.kind}"]
@@ -112,11 +113,13 @@ def replay(parts: list[str], diffs: list[str]) -> None:
     state = psy.moist_air if wide else psy.moist_air32
     runs = (invoke, state) if name in STATE_NAMES else (invoke,)
     found = (
-        check_error(parts, inputs, runs)
-        if int(code) != 0
-        else check_values(parts, inputs, runs)
+        check_error(parts, inputs, runs) if int(code) != 0 else check_values(parts, inputs, runs)
     )
     diffs.extend(f"{tag}: {item}" for item in found)
+
+
+END_FIELDS = 2
+ROW_FIELDS = 8
 
 
 def parse(lines: list[str]) -> tuple[list[list[str]], list[str]]:
@@ -126,9 +129,9 @@ def parse(lines: list[str]) -> tuple[list[list[str]], list[str]]:
     end = None
     for line in lines:
         parts = line.split(" ")
-        if parts[0] == "END" and len(parts) == 2 and parts[1].isdigit():
+        if parts[0] == "END" and len(parts) == END_FIELDS and parts[1].isdigit():
             end = int(parts[1])
-        elif parts[0] in WIDE and len(parts) == 8:
+        elif parts[0] in WIDE and len(parts) == ROW_FIELDS:
             rows.append(parts)
         elif line:
             faults.append(f"unknown line: {line[:80]}")
@@ -146,9 +149,7 @@ def test_every_fixture_line_equal_bits() -> None:
     for parts in rows:
         seen.add(parts[1])
         replay(parts, diffs)
-    diffs.extend(
-        f"{name}: function has no line" for name in psy.functions if name not in seen
-    )
+    diffs.extend(f"{name}: function has no line" for name in psy.functions if name not in seen)
     if diffs:
         shown = "\n".join(diffs[:MAX_REPORTED])
         pytest.fail(f"{len(diffs)} difference(s), first {MAX_REPORTED}:\n{shown}")
@@ -185,7 +186,7 @@ def test_replay_counts() -> None:
     rows, _ = parse(read_lines())
     count = Counter(row[0] for row in rows)
     errors = sum(1 for row in rows if row[4] != "0")
-    print(
-        f"replay counts: F64 {count['F64']}, F32 {count['F32']}, error lines {errors}"
+    sys.stdout.write(
+        f"replay counts: F64 {count['F64']}, F32 {count['F32']}, error lines {errors}\n",
     )
     check(count["F64"] > 0 and count["F32"] > 0, expected=True)

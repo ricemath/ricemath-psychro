@@ -9,6 +9,9 @@ J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
 
+step "function docs: Usage, Examples, See also (and Errors) on every public function"
+python3 -I tools/lint/check_fn_docs.py
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
@@ -293,7 +296,9 @@ step "Go: build, vet, standard library only (go/)"
 if have_go "build, vet, standard library only"; then
   test ! -e go/go.sum
   ! grep -q '^require' go/go.mod || exit 1
-  (cd go && go build ./... && go vet ./...)
+  (cd go
+   go build ./...
+   go vet ./...)
 fi
 
 step "Go: gofumpt -l and goimports -l print nothing"
@@ -323,10 +328,14 @@ fi
 step "Go: tests with the race detector, benchmarks once"
 if have_go "tests with the race detector, benchmarks once"; then
   if command -v cc >/dev/null 2>&1; then
-    (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+    (cd go
+     CGO_ENABLED=1 go test -race -count=1 ./...
+     CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
   else
     echo "SKIPPED: cc is not installed; Go race detector and cgo package"
-    (cd go && CGO_ENABLED=0 go test -count=1 ./... && CGO_ENABLED=0 go test -run '^$' -bench . -benchtime 1x ./...)
+    (cd go
+     CGO_ENABLED=0 go test -count=1 ./...
+     CGO_ENABLED=0 go test -run '^$' -bench . -benchtime 1x ./...)
   fi
 fi
 
@@ -344,7 +353,8 @@ python3 -I tools/gen_pytable.py --check
 
 step "Python: ruff check and ruff format --check (python/)"
 if have ruff; then
-  ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python
+  ruff check --config tools/lint/ruff.toml --select ALL python
+  ruff format --config tools/lint/ruff.toml --check python
 fi
 
 step "Python: package tests under pytest (ctypes over the C library)"
