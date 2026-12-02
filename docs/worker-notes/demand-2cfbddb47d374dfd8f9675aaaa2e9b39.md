@@ -3,3 +3,4 @@ I will inspect the existing binding and ctypes replay contracts to keep bit and 
 I will add packaging metadata and document the measured benchmark and replay counts.
 I will run the focused checks and tools/gate.sh, without publishing or writing git metadata.
 - 2026-12-02T21:55:11Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-2cfbddb47d374dfd8f9675aaaa2e9b39.md.
+Added replay, wheel, benchmark tests and packaging metadata; first lint pass found formatting and subprocess-call conventions to resolve before focused execution.

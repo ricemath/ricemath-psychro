@@ -1,0 +1,32 @@
+# Copyright (c) 2026 ricemath contributors
+"""Exercise the benchmark's quick mode and its portable output contract."""
+
+import subprocess
+import sys
+from pathlib import Path
+
+from test_call import verify
+
+
+def test_bench() -> None:
+    """Given quick mode, when run, then four positive rows and machine details arrive in 10 s."""
+    script = Path(__file__).resolve().parents[1] / "bench/overhead.py"
+    done = subprocess.run(
+        [sys.executable, str(script), "--quick"],
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=True,
+    )
+    lines = done.stdout.splitlines()
+    verify(lines[0] == "| call | ctypes ns/call | pyo3 ns/call | ratio |")
+    rows = [line for line in lines[2:] if line.startswith("|")]
+    verify(len(rows) == 4)
+    for row in rows:
+        verify(all(float(value.strip()) > 0 for value in row.split("|")[2:5]))
+    verify(
+        any(
+            line.startswith("Machine: ") and "Python " in line and "batch_kernel()=" in line
+            for line in lines
+        )
+    )
