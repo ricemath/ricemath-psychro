@@ -136,5 +136,5 @@ def test_end_count_is_required(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) 
     broken = tmp_path / "truncated.txt"
     broken.write_text("\n".join(source[1:]) + "\n")
     monkeypatch.setenv(VARIABLE, str(broken))
-    with pytest.raises(AssertionError):
+    with pytest.raises(pytest.fail.Exception):
         read_rows()

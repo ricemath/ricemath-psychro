@@ -10,9 +10,10 @@ from test_call import verify
 
 def test_bench() -> None:
     """Given quick mode, when run, then four positive rows and machine details arrive in 10 s."""
-    script = Path(__file__).resolve().parents[1] / "bench/overhead.py"
+    root = Path(__file__).resolve().parents[3]
     done = subprocess.run(
-        [sys.executable, str(script), "--quick"],
+        [sys.executable, "python/pyo3/bench/overhead.py", "--quick"],
+        cwd=root,
         capture_output=True,
         text=True,
         timeout=10,
