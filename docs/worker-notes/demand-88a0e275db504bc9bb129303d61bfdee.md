@@ -7,3 +7,4 @@ Focused GCC checks and clang-tidy passed for the C example, replay runner, and t
 The full gate passed Rust formatting/clippy and all C, JavaScript, Python, and shell lint checks; workspace tests are compiling. Conflict resolutions preserve replay value, inverse, and unit routes plus stable thread IDs.
 Workspace and no_std tests passed, including documentation examples; Cortex-M4F/M7 Rust and C static-library builds passed. The gate is now validating SIMD targets before fixture and native C replay checks.
 Cortex-M and aarch64 cross-builds and qemu tests passed; the spec checker validated 45 specs and 10,404 fixture rows with zero problems. The gate continues through generated-report, wasm, native C, and Go checks.
+C replay passed 10,404 f64 and 86 f32 rows; thread test passed 1.2 million calls and both example link modes matched the docs. The gate reached Go lint but exited 1; checking that diagnostic next.
