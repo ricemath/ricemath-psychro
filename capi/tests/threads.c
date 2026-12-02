@@ -13,7 +13,7 @@
 #define THREADS 4
 #define BUNDLE_OUT 7
 
-struct result { /* code[3] is unused: four codes leave no padding for memcmp */
+struct result { /* code[3] is unused. */
     int32_t code[4];
     double enthalpy, t_wet_bulb, bundle[BUNDLE_OUT];
 };
@@ -40,23 +40,36 @@ static void compute(long i, struct result *r)
                                                     &b[0], &b[1], &b[2], &b[3], &b[4], &b[5], &b[6]);
 }
 
+/* Compare floating-point bits, including signed zero and NaN payloads, without struct padding. */
+static int same_bits(const double *a, const double *b, size_t count)
+{
+    for (size_t i = 0; i < count; i++) {
+        unsigned char a_bits[sizeof(double)];
+        unsigned char b_bits[sizeof(double)];
+        memcpy(a_bits, &a[i], sizeof a_bits);
+        memcpy(b_bits, &b[i], sizeof b_bits);
+        if (memcmp(a_bits, b_bits, sizeof a_bits) != 0) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
 static void *worker(void *arg)
 {
-    long thread = *(long *)arg;
-    long start = thread * (N / THREADS);
+    size_t thread = *(size_t *)arg;
+    long start = (long)thread * (N / THREADS);
     long k;
     struct result r;
     for (k = 0; k < N; k++) {
         long i = (start + k) % N;
         compute(i, &r);
-        /* Compare object bytes: signed zeros and NaN payloads must also agree. */
-        unsigned char actual[sizeof r];
-        unsigned char reference[sizeof r];
-        memcpy(actual, &r, sizeof r);
-        memcpy(reference, &expected[i], sizeof r);
-        if (memcmp(actual, reference, sizeof actual) != 0) {
+        if (memcmp(r.code, expected[i].code, sizeof r.code) != 0 ||
+            !same_bits(&r.enthalpy, &expected[i].enthalpy, 1) ||
+            !same_bits(&r.t_wet_bulb, &expected[i].t_wet_bulb, 1) ||
+            !same_bits(r.bundle, expected[i].bundle, BUNDLE_OUT)) {
             fprintf(stderr, "FAIL: thread %ld, call %ld differs from the single-thread result\n",
-                    thread, i);
+                    (long)thread, i);
             exit(1);
         }
     }
@@ -66,7 +79,7 @@ static void *worker(void *arg)
 int main(void)
 {
     pthread_t threads[THREADS];
-    long thread_ids[THREADS];
+    size_t thread_ids[THREADS];
     long i;
     long ok = 0;
     size_t t;
@@ -79,7 +92,7 @@ int main(void)
         ok += !expected[i].code[0] + !expected[i].code[1] + !expected[i].code[2];
     }
     for (t = 0; t < THREADS; t++) {
-        thread_ids[t] = (long)t;
+        thread_ids[t] = t;
         if (pthread_create(&threads[t], NULL, worker, &thread_ids[t]) != 0) {
             return 2;
         }
