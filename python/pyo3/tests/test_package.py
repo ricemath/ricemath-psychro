@@ -38,27 +38,13 @@ def test_package() -> None:
     check(psy.names == reference.names)
     for name, info in psy.functions.items():
         other = reference.functions[name]
-        check(
-            (info.index, info.name, info.inputs, info.variants)
-            == (
-                other.index,
-                other.name,
-                other.inputs,
-                other.variants,
-            ),
-        )
+        for field in ("index", "name", "inputs", "variants"):
+            check(getattr(info, field) == getattr(other, field))
         check(tuple(k for k in info.outputs if k in other.outputs) == other.outputs)
         for variant in ("si", "ip", "bad"):
             check(psy.has(name, variant) == reference.has(name, variant))
     check(not psy.has("unknown", "si"))
-    for name in (
-        "OutOfRangeError",
-        "InconsistentInputsError",
-        "NoConvergenceError",
-        "NonFiniteError",
-        "UnknownFunctionError",
-        "UnknownVariantError",
-    ):
+    for name in sorted(n for n in declarations if n.endswith("Error") and n != "PsychroError"):
         check(getattr(psy, name).__bases__[0] is psy.PsychroError)
         check(getattr(psy, name).__bases__[1] is getattr(reference, name).__bases__[1])
 

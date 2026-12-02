@@ -4,7 +4,6 @@ use pyo3::{
     types::PyTuple,
 };
 use ricemath_psychro::{Error, ErrorKind};
-
 pyo3::create_exception!(ricemath_psychro_pyo3, PsychroError, PyException);
 macro_rules! exceptions {
     ($(($class:ident, $second:ty, $code:literal, $kind:literal)),+ $(,)?) => {
@@ -39,7 +38,6 @@ exceptions!(
     (UnknownFunctionError, PyKeyError, 100, "unknown_function"),
     (UnknownVariantError, PyValueError, 101, "unknown_variant"),
 );
-
 pub(crate) fn failure(
     py: Python<'_>,
     name: &str,
@@ -71,7 +69,6 @@ pub(crate) fn failure(
     })();
     attrs.err().unwrap_or(error)
 }
-
 pub(crate) fn native(
     py: Python<'_>,
     name: &str,
