@@ -1,10 +1,8 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 ricemath contributors
 """Check batch calls against the scalar calls, bit for bit."""
 
 import math
 import os
-import random
 import struct
 from array import array
 from collections.abc import Callable
@@ -96,10 +94,15 @@ def test_fixture_lanes(wrap: Wrap) -> None:
 def test_simd_generated_lanes() -> None:
     """Given 10 000 generated lanes, when the six SIMD functions run, then lanes equal call."""
     verify(psy.batch_kernel() in {"x86-64-v3 avx2", "scalar"})
-    generator = random.Random(7)
     for name in SIMD:
         info = psy.functions[name]
-        rows = [[generator.uniform(*RANGES[k]) for k in info.inputs] for _ in range(10_000)]
+        rows = [
+            [
+                low + (high - low) * ((i * 7919) % 10_000) / 9999
+                for low, high in (RANGES[k] for k in info.inputs)
+            ]
+            for i in range(10_000)
+        ]
         for precision in ("F64", "F32"):
             run(precision, name, "si", rows, lambda a: a)
 

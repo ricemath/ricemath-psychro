@@ -66,8 +66,8 @@ fn prepare<T: Element>(
     let sizes = args
         .inputs
         .iter()
-        .map(PyBuffer::item_count)
-        .chain(args.outputs.iter().map(PyBuffer::item_count))
+        .map(|b| b.item_count())
+        .chain(args.outputs.iter().map(|b| b.item_count()))
         .chain([args.status.item_count()]);
     let mut expected = None;
     for (name, found) in names.zip(sizes) {
@@ -148,19 +148,34 @@ fn compute64(
     Ok(columns(entry, f64::NAN, done))
 }
 
-/// Reuse the core state's conversion contract to round binary64 lanes once.
+/// Round a binary64 value to binary32 with ties to even, including subnormals.
 fn round32(value: f64) -> [f32; table::MAX_OUT] {
-    let state = ricemath_psychro::MoistAir32::from(ricemath_psychro::MoistAir {
-        hum_ratio: value,
-        t_wet_bulb: value,
-        t_dew_point: value,
-        rel_hum: value,
-        vap_pres: value,
-        moist_air_enthalpy: value,
-        moist_air_volume: value,
-        degree_of_saturation: value,
-    });
-    [state.hum_ratio; table::MAX_OUT]
+    let bits = value.to_bits();
+    let sign = u32::try_from(bits >> 32).unwrap_or(0) & 0x8000_0000;
+    let exponent = (bits >> 52) & 0x7ff;
+    let fraction = bits & 0x000f_ffff_ffff_ffff;
+    let magnitude = if exponent == 0x7ff {
+        0x7f80_0000 | if fraction == 0 { 0 } else { 0x0040_0000 }
+    } else if exponent > 1150 {
+        0x7f80_0000
+    } else if exponent < 873 {
+        0
+    } else {
+        let shift = if exponent < 897 { 926 - exponent } else { 29 };
+        let significand = fraction | (1 << 52);
+        let truncated = significand >> shift;
+        let remainder = significand & ((1 << shift) - 1);
+        let halfway = 1 << (shift - 1);
+        let rounded = truncated
+            + u64::from(remainder > halfway || (remainder == halfway && truncated & 1 != 0));
+        let encoded = if exponent < 897 {
+            rounded
+        } else {
+            ((exponent - 897) << 23) + rounded
+        };
+        u32::try_from(encoded).unwrap_or(0x7f80_0000)
+    };
+    [f32::from_bits(sign | magnitude); table::MAX_OUT]
 }
 
 fn compute32(
