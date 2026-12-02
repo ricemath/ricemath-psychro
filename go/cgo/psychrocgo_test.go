@@ -169,7 +169,7 @@ func TestPureGoHasTheRustBits(t *testing.T) {
 	}
 	t.Logf("compared %d calls of %d files", compared, len(files))
 	if compared == 0 || failures > 0 {
-		t.Fatalf("%d calls compared, %d differ", compared, failures)
+		t.Fatalf("%d compared, %d differ", compared, failures)
 	}
 }
 
@@ -217,11 +217,10 @@ func TestConcurrentCallsAgree(t *testing.T) {
 		return v, err
 	}
 	for i := range want {
-		v, err := call(i)
-		if err != nil {
+		var err error
+		if want[i], err = call(i); err != nil {
 			t.Fatal(err)
 		}
-		want[i] = v
 	}
 	var wg sync.WaitGroup
 	for g := 0; g < 8; g++ {
@@ -242,23 +241,17 @@ func TestConcurrentCallsAgree(t *testing.T) {
 
 var sink float64
 
-func BenchmarkSatVapPresGo(b *testing.B) {
+func run(b *testing.B, f func() (float64, error)) {
 	for i := 0; i < b.N; i++ {
-		sink, _ = psychro.SI.SatVapPres(25)
+		sink, _ = f()
 	}
 }
-func BenchmarkSatVapPresCgo(b *testing.B) {
-	for i := 0; i < b.N; i++ {
-		sink, _ = SatVapPresSI(25)
-	}
-}
+
+func BenchmarkSatVapPresGo(b *testing.B)  { run(b, func() (float64, error) { return psychro.SI.SatVapPres(25) }) }
+func BenchmarkSatVapPresCgo(b *testing.B) { run(b, func() (float64, error) { return SatVapPresSI(25) }) }
 func BenchmarkTWetBulbFromRelHumGo(b *testing.B) {
-	for i := 0; i < b.N; i++ {
-		sink, _ = psychro.SI.TWetBulbFromRelHum(25, 0.5, 101325)
-	}
+	run(b, func() (float64, error) { return psychro.SI.TWetBulbFromRelHum(25, 0.5, 101325) })
 }
 func BenchmarkTWetBulbFromRelHumCgo(b *testing.B) {
-	for i := 0; i < b.N; i++ {
-		sink, _ = TWetBulbFromRelHumSI(25, 0.5, 101325)
-	}
+	run(b, func() (float64, error) { return TWetBulbFromRelHumSI(25, 0.5, 101325) })
 }
