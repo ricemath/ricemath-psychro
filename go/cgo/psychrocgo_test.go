@@ -17,7 +17,6 @@ import (
 	"github.com/ricemath/ricemath-psychro-rust/go/internal/fixture"
 )
 
-// decl holds the parameter names of one C declaration of the header.
 type decl struct{ inputs, outputs []string }
 
 var declPattern = regexp.MustCompile(`(?m)^int32_t rm_psychro_(\w+?)_(si|ip)(_f32)?\(([^)]*)\);`)
@@ -53,7 +52,6 @@ func camel(name string) string {
 	return b.String()
 }
 
-// conversions are the package functions of psychro for temperature conversions.
 var conversions = map[string]any{
 	"t_celsius_from_t_kelvin/64":     psychro.TCelsiusFromTKelvin,
 	"t_kelvin_from_t_celsius/64":     psychro.TKelvinFromTCelsius,
@@ -77,7 +75,6 @@ func goFunction(name, unit string, single bool) (reflect.Value, bool) {
 	return reflect.ValueOf(f), found
 }
 
-// goBits calls the pure Go function. It returns a function from the C output name to the result bits.
 func goBits(fn reflect.Value, single bool, in []float64) (func(output string) uint64, error) {
 	var args []reflect.Value
 	for _, v := range in {
@@ -118,7 +115,6 @@ func cBits(name, unit string, single bool, in []float64) (bits []uint64, err err
 	return bits, err
 }
 
-// compare checks one call of both implementations and returns a description of a difference.
 func compare(name, unit string, single bool, d decl, in []float64) string {
 	fn, _ := goFunction(name, unit, single)
 	goGet, goErr := goBits(fn, single, in)
@@ -173,7 +169,6 @@ func TestPureGoHasTheRustBits(t *testing.T) {
 	}
 }
 
-// checkRow compares both precisions of one row. It skips a precision with no C function or missing inputs.
 func checkRow(t *testing.T, decls map[string]decl, row map[string]any) (compared, failures int) {
 	id, _ := row["id"].(string)
 	unit, _ := row["variant"].(string)
