@@ -10,3 +10,5 @@ Reduced redundant metadata AST checks and sample-count bookkeeping while keeping
 Gate stopped at staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME inside target; no source failure was reported.
 Verified all missing-tool skip branches. Final package source was reduced further by using one consistent exception declaration per class.
 Focused pyo3 step passed in 41.11 seconds (5 tests in 0.51 seconds); skip branches for python3, Python.h and maturin all passed. Root lockfile, fixtures, specs and generated STATUS.md are unchanged.
+Final package is 392 physical lines excluding Cargo.lock; Ruff, Pyright, Vulture and whitespace checks pass. Full gate has passed its repeated aarch64 and spec checks.
+Repeated gate reached Go static analysis with the cache fix; all Rust, C, wasm, documentation and package checks completed successfully.
