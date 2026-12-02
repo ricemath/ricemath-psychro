@@ -36,50 +36,12 @@ def read_lines() -> list[str]:
     return Path(value).read_text().splitlines()
 
 
-def to_float(hex_bits: str, precision: str) -> float:
-    """Decode hexadecimal bits into the exact Python float."""
-    integer, real, _ = WIDE[precision]
-    return struct.unpack(real, struct.pack(integer, int(hex_bits, 16)))[0]
-
-
-def to_hex(value: float, precision: str) -> str:
-    """Encode a float as the hexadecimal bits Rust prints."""
+def convert(value: str | float, precision: str) -> float | str:
+    """Decode hexadecimal bits into the exact float, or encode a float as Rust prints it."""
     integer, real, width = WIDE[precision]
+    if isinstance(value, str):
+        return struct.unpack(real, struct.pack(integer, int(value, 16)))[0]
     return f"{struct.unpack(integer, struct.pack(real, value))[0]:0{width}x}"
-
-
-def expected_names(name: str) -> tuple[str, ...]:
-    """Name the outputs of one line, as the shared table lists them."""
-    return STATE_FIELDS if name in STATE_NAMES else psy.functions[name].outputs
-
-
-def error_class(kind: str) -> type | None:
-    """Return the package exception class of an error kind."""
-    return getattr(psy, kind.title().replace("_", "") + "Error", None)
-
-
-def replay_error(
-    tag: str,
-    call: tuple[str, str, dict[str, float], bool],
-    native: tuple[str, str, str],
-    diffs: list[str],
-) -> None:
-    """Check that the package raises the native error class, code, kind and input."""
-    name, variant, inputs, wide = call
-    code, kind, input_name = native
-    invoke = psy.call if wide else psy.call32
-    state = psy.moist_air if wide else psy.moist_air32
-    for run in (invoke, state) if name in STATE_NAMES else (invoke,):
-        try:
-            run(name, variant, inputs)
-        except psy.PsychroError as error:
-            want_input = "" if input_name == "-" else input_name
-            got = (type(error), error.code, error.kind, error.input)
-            want = (error_class(kind), int(code), kind, want_input)
-            if got != want:
-                diffs.append(f"{tag}: error native {want}, package {got}")
-        else:
-            diffs.append(f"{tag}: native error code {code}, package returned a value")
 
 
 def replay(parts: list[str], diffs: list[str]) -> None:
@@ -90,7 +52,7 @@ def replay(parts: list[str], diffs: list[str]) -> None:
         diffs.append(f"{tag}: function or variant missing from the package")
         return
     info = psy.functions[name]
-    values = [to_float(x, precision) for x in bits.split(",")]
+    values = [convert(x, precision) for x in bits.split(",")]
     if len(values) != len(info.inputs):
         diffs.append(f"{tag}: {len(values)} inputs, package takes {len(info.inputs)}")
         return
@@ -98,33 +60,46 @@ def replay(parts: list[str], diffs: list[str]) -> None:
     wide = precision == "F64"
     invoke = psy.call if wide else psy.call32
     state = psy.moist_air if wide else psy.moist_air32
+    is_state = name in STATE_NAMES
+    names = STATE_FIELDS if is_state else info.outputs
+    runs = (invoke, state) if is_state else (invoke,)
     if int(code) != 0:
-        replay_error(tag, (name, variant, inputs, wide), (code, kind, input_name), diffs)
+        error_type = getattr(psy, kind.title().replace("_", "") + "Error", None)
+        want_input = "" if input_name == "-" else input_name
+        want = (error_type, int(code), kind, want_input)
+        for run in runs:
+            try:
+                run(name, variant, inputs)
+            except psy.PsychroError as error:
+                got = (type(error), error.code, error.kind, error.input)
+                if got != want:
+                    diffs.append(f"{tag}: error native {want}, package {got}")
+            else:
+                diffs.append(
+                    f"{tag}: native error code {code}, package returned a value"
+                )
         return
-    names = expected_names(name)
     want_bits = outs.split(",")
     if len(names) != len(want_bits):
         diffs.append(f"{tag}: {len(want_bits)} native outputs, {len(names)} names")
         return
-    want = dict(zip(names, want_bits, strict=True))
+    want_map = dict(zip(names, want_bits, strict=True))
     try:
-        result = invoke(name, variant, inputs)
-        got = {key: to_hex(value, precision) for key, value in result.items()}
-        if name in STATE_NAMES:
+        got_map = {
+            k: convert(v, precision) for k, v in invoke(name, variant, inputs).items()
+        }
+        if is_state:
             full = state(name, variant, inputs)
-            got_state = {key: to_hex(getattr(full, key), precision) for key in STATE_FIELDS}
-            diffs.extend(
-                f"{tag}: state {key} native {want[key]}, package {got_state[key]}"
-                for key in STATE_FIELDS
-                if got_state[key] != want[key]
+            got_map.update(
+                {k: convert(getattr(full, k), precision) for k in STATE_FIELDS}
             )
     except psy.PsychroError as error:
         diffs.append(f"{tag}: native code 0, package raised {error.kind}")
         return
     diffs.extend(
-        f"{tag}: output {key} native {want[key]}, package {value}"
-        for key, value in got.items()
-        if value != want[key]
+        f"{tag}: output {key} native {want_map[key]}, package {value}"
+        for key, value in got_map.items()
+        if value != want_map[key]
     )
 
 
@@ -155,7 +130,9 @@ def test_every_fixture_line_equal_bits() -> None:
     for parts in rows:
         seen.add(parts[1])
         replay(parts, diffs)
-    diffs.extend(f"{name}: function has no line" for name in psy.functions if name not in seen)
+    diffs.extend(
+        f"{name}: function has no line" for name in psy.functions if name not in seen
+    )
     if diffs:
         shown = "\n".join(diffs[:MAX_REPORTED])
         pytest.fail(f"{len(diffs)} difference(s), first {MAX_REPORTED}:\n{shown}")
@@ -192,5 +169,7 @@ def test_replay_counts() -> None:
     rows, _ = parse(read_lines())
     count = Counter(row[0] for row in rows)
     errors = sum(1 for row in rows if row[4] != "0")
-    print(f"replay counts: F64 {count['F64']}, F32 {count['F32']}, error lines {errors}")
+    print(
+        f"replay counts: F64 {count['F64']}, F32 {count['F32']}, error lines {errors}"
+    )
     check(count["F64"] > 0 and count["F32"] > 0, expected=True)
