@@ -6,3 +6,4 @@ Pyright now passes with zero errors and warnings. Extracting the pyo3 gate block
 The full gate has passed formatting, Clippy, lint checks, and the first Rust tests; it is still running. The focused replay and wheel/benchmark tests already passed, and no fixture, Rust, Cargo, or gate files were changed.
 The full gate passed the std and no_std Rust suites and Cortex-M builds; cross-platform SIMD checks are in progress. No implementation changes were needed after the passing focused tests.
 The full gate reached Go staticcheck after passing Rust/C/wasm/cross-platform checks, then failed because its default cache is read-only. Retrying with XDG_CACHE_HOME in the checkout's target directory; no source or gate change is needed.
+The isolated pyo3 gate step is rebuilding the wheel and has passed fmt and Clippy. The full gate retry is running with a writable XDG cache; replay typing and the 12-function budget remain verified.
