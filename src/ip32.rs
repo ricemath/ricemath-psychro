@@ -155,8 +155,8 @@ pub fn calc_from_t_dew_point(
 ///
 /// fn main() -> Result<(), ricemath_psychro::Error> {
 ///     let pressure = 14.696_f32; // Total pressure in psi.
-///     let state = calc_from_t_wet_bulb(59.0, 32.0, pressure)?;
-///     let expected = ricemath_psychro::ip::calc_from_t_wet_bulb(59.0, 32.0, f64::from(pressure))?;
+///     let state = calc_from_t_wet_bulb(59.0, 59.0, pressure)?;
+///     let expected = ricemath_psychro::ip::calc_from_t_wet_bulb(59.0, 59.0, f64::from(pressure))?;
 ///     assert_eq!(state.hum_ratio, expected.hum_ratio as f32);
 ///     Ok(())
 /// }
@@ -372,8 +372,9 @@ pub fn dry_air_volume(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
 /// use ricemath_psychro::ip32::hum_ratio_from_enthalpy_and_t_dry_bulb;
 ///
 /// fn main() -> Result<(), ricemath_psychro::Error> {
-///     let ratio = hum_ratio_from_enthalpy_and_t_dry_bulb(32.0, 59.0)?;
-///     let expected = ricemath_psychro::ip::hum_ratio_from_enthalpy_and_t_dry_bulb(32.0, 59.0)?;
+///     let enthalpy = ricemath_psychro::ip32::moist_air_enthalpy(59.0, 0.01)?;
+///     let ratio = hum_ratio_from_enthalpy_and_t_dry_bulb(enthalpy, 59.0)?;
+///     let expected = ricemath_psychro::ip::hum_ratio_from_enthalpy_and_t_dry_bulb(f64::from(enthalpy), 59.0)?;
 ///     assert_eq!(ratio, expected as f32);
 ///     Ok(())
 /// }
@@ -550,8 +551,8 @@ pub fn hum_ratio_from_t_dew_point(t_dew_point: f32, pressure: f32) -> Result<f32
 ///
 /// fn main() -> Result<(), ricemath_psychro::Error> {
 ///     let pressure = 14.696_f32; // Total pressure in psi.
-///     let ratio = hum_ratio_from_t_wet_bulb(59.0, 32.0, pressure)?;
-///     let expected = ricemath_psychro::ip::hum_ratio_from_t_wet_bulb(59.0, 32.0, f64::from(pressure))?;
+///     let ratio = hum_ratio_from_t_wet_bulb(59.0, 59.0, pressure)?;
+///     let expected = ricemath_psychro::ip::hum_ratio_from_t_wet_bulb(59.0, 59.0, f64::from(pressure))?;
 ///     assert_eq!(ratio, expected as f32);
 ///     Ok(())
 /// }
