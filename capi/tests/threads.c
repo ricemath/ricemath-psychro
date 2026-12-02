@@ -15,7 +15,9 @@
 
 struct result { /* code[3] is unused. */
     int32_t code[4];
-    double enthalpy, t_wet_bulb, bundle[BUNDLE_OUT];
+    double enthalpy;
+    double t_wet_bulb;
+    double bundle[BUNDLE_OUT];
 };
 
 static struct result *expected;
@@ -64,15 +66,10 @@ static void *worker(void *arg)
     for (k = 0; k < N; k++) {
         long i = (start + k) % N;
         compute(i, &r);
-<<<<<<< HEAD
-        /* Compare object bytes: signed zeros and NaN payloads must also agree. */
-        if (memcmp((const unsigned char *)&r, (const unsigned char *)&expected[i], sizeof r) != 0) {
-=======
         if (memcmp(r.code, expected[i].code, sizeof r.code) != 0 ||
             !same_bits(&r.enthalpy, &expected[i].enthalpy, 1) ||
             !same_bits(&r.t_wet_bulb, &expected[i].t_wet_bulb, 1) ||
             !same_bits(r.bundle, expected[i].bundle, BUNDLE_OUT)) {
->>>>>>> origin/dev-001
             fprintf(stderr, "FAIL: thread %ld, call %ld differs from the single-thread result\n",
                     (long)thread, i);
             exit(1);

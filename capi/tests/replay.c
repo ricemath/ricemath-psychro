@@ -20,26 +20,14 @@
 
 typedef struct rm_replay_entry Entry;
 #define N_ENTRIES (sizeof rm_replay_table / sizeof rm_replay_table[0])
-static long passed[N_ENTRIES], failed[N_ENTRIES];
+static long passed[N_ENTRIES];
+static long failed[N_ENTRIES];
 static int bad; /* a token of the line is not a number */
 
 static const char *next(void)
 {
     const char *t = strtok(NULL, " \n");
     return t ? t : "";
-}
-
-/* Parse integer tokens without silently accepting malformed or overflowing values. */
-static int integer(const char *t)
-{
-    char *end;
-    errno = 0;
-    long value = strtol(t, &end, 10);
-    if (end == t || *end || errno == ERANGE || value < INT_MIN || value > INT_MAX) {
-        bad = 1;
-        return 0;
-    }
-    return (int)value;
 }
 
 static double parse(const char *t, int f32)
@@ -139,17 +127,11 @@ static double si_to_ip(char dim, double v)
     }
 }
 
-<<<<<<< HEAD
+/* Compare every requested output of a value row. */
 static int check_values(const Entry *e, const double *out, double tol)
 {
     int n;
     for (n = integer(next()); n > 0; n--) {
-=======
-/* Compare every requested output of a value row. */
-static int check_values(const Entry *e, const double *out, double tol)
-{
-    for (int n = integer(next()); n > 0; n--) {
->>>>>>> origin/dev-001
         if (!output_ok(e, out, next(), tol)) {
             return 0;
         }
@@ -157,10 +139,7 @@ static int check_values(const Entry *e, const double *out, double tol)
     return 1;
 }
 
-<<<<<<< HEAD
-=======
 /* Apply the inverse and check its round-trip result. */
->>>>>>> origin/dev-001
 static int check_inverse(const Entry *e, const double *out, double tol)
 {
     double in[8] = {0};
@@ -187,7 +166,7 @@ static int check_inverse(const Entry *e, const double *out, double tol)
 static int check_units(const Entry *e, const double *out, double tol)
 {
     double other[8] = {0};
-<<<<<<< HEAD
+    const Entry *via = find(e->name, "ip", e->precision);
     const char *t;
     int k;
     if (!via || run(via, other) != 0) {
@@ -198,17 +177,6 @@ static int check_units(const Entry *e, const double *out, double tol)
         return 0;
     }
     for (k = 0; k < e->n_out; k++) {
-=======
-    const Entry *via = find(e->name, "ip", e->precision);
-    if (!via || run(via, other) != 0) {
-        return 0;
-    }
-    const char *t = next();
-    if ((int)strlen(t) != e->n_out) {
-        return 0;
-    }
-    for (int k = 0; k < e->n_out; k++) {
->>>>>>> origin/dev-001
         double c = si_to_ip(t[k], out[k]);
         double d = fabs(c - other[k]);
         double err = c != 0.0 ? d / fabs(c) : d;
