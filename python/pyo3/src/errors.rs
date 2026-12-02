@@ -6,7 +6,7 @@ use pyo3::{
 use ricemath_psychro::{Error, ErrorKind};
 pyo3::create_exception!(ricemath_psychro_pyo3, PsychroError, PyException);
 macro_rules! exceptions {
-    ($(($class:ident, $second:ty, $code:literal, $kind:expr)),+ $(,)?) => {
+    ($(($class:ident, $second:ty, $code:literal, $kind:literal)),+ $(,)?) => {
         $(pyo3::create_exception!(ricemath_psychro_pyo3, $class, PsychroError);)+
         pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
             let py = m.py();
