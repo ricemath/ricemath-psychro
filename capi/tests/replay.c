@@ -29,27 +29,29 @@ static const char *next(void)
     return t ? t : "";
 }
 
-static double parse(const char *t, int f32)
-{
-    char *end;
-    double v = f32 ? (double)strtof(t, &end) : strtod(t, &end);
-    if (end == t || *end) {
-        bad = 1;
-    }
-    return v;
-}
-
-/* Integer fields come from the fixture table; reject malformed tokens explicitly. */
+/* Parse integer tokens without silently accepting malformed or overflowing values. */
 static int integer(const char *t)
 {
     char *end;
+    long value;
     errno = 0;
-    long value = strtol(t, &end, 10);
+    value = strtol(t, &end, 10);
     if (end == t || *end || errno == ERANGE || value < INT_MIN || value > INT_MAX) {
         bad = 1;
         return 0;
     }
     return (int)value;
+}
+
+static double parse(const char *t, int f32)
+{
+    char *end;
+    double v;
+    v = f32 ? (double)strtof(t, &end) : strtod(t, &end);
+    if (end == t || *end) {
+        bad = 1;
+    }
+    return v;
 }
 
 static double number(int f32) { return parse(next(), f32); }
@@ -125,6 +127,7 @@ static double si_to_ip(char dim, double v)
     }
 }
 
+/* Compare every requested output of a value row. */
 static int check_values(const Entry *e, const double *out, double tol)
 {
     int n;
@@ -136,6 +139,7 @@ static int check_values(const Entry *e, const double *out, double tol)
     return 1;
 }
 
+/* Apply the inverse and check its round-trip result. */
 static int check_inverse(const Entry *e, const double *out, double tol)
 {
     double other[8] = {0};
@@ -194,11 +198,10 @@ static int check(char kind, const Entry *e)
 {
     double out[8] = {0};
     int32_t code = run(e, out);
-    double tol;
     if (kind == 'E') {
         return code == (int32_t)number(0);
     }
-    tol = number(0);
+    double tol = number(0);
     if (code != 0) {
         return 0;
     }
@@ -233,7 +236,10 @@ int main(int argc, char **argv)
         if (!kind) {
             continue;
         }
-        id = next(), name = next(), unit = next(), prec = next();
+        id = next();
+        name = next();
+        unit = next();
+        prec = next();
         bad = 0;
         e = find(name, unit, prec);
         if (!e) {
