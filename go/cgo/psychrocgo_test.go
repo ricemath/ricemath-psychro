@@ -76,7 +76,7 @@ func goFunction(name, unit string, single bool) (reflect.Value, bool) {
 }
 
 func goBits(fn reflect.Value, single bool, in []float64) (func(output string) uint64, error) {
-	var args []reflect.Value
+	args := make([]reflect.Value, 0, len(in))
 	for _, v := range in {
 		args = append(args, map[bool]reflect.Value{false: reflect.ValueOf(v), true: reflect.ValueOf(float32(v))}[single])
 	}
