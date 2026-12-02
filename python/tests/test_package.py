@@ -20,24 +20,37 @@ def test_public_contract() -> None:
     """Given public exports, when compared to stubs and sources, then signatures agree."""
     tree = ast.parse((ROOT / "python/ricemath_psychro/__init__.pyi").read_text())
     nodes = {n.name: n for n in tree.body if isinstance(n, (ast.ClassDef, ast.FunctionDef))}
-    variables = {node.target.id for node in tree.body if isinstance(node, ast.AnnAssign)}
+    variables = {
+        node.target.id
+        for node in tree.body
+        if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)
+    }
     for name in psy.__all__:
         check(name in nodes or name in variables, expected=True)
         obj = getattr(psy, name)
         node = nodes.get(name)
         if inspect.isfunction(obj):
+            assert isinstance(node, ast.FunctionDef)
             expected = [arg.arg for arg in node.args.args]
             check(list(inspect.signature(obj).parameters), expected)
         if name == "FunctionInfo":
-            expected = [n.target.id for n in node.body if isinstance(n, ast.AnnAssign)]
+            assert isinstance(node, ast.ClassDef)
+            expected = [
+                n.target.id
+                for n in node.body
+                if isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name)
+            ]
             check(list(inspect.signature(obj).parameters), expected)
         if isinstance(obj, type) and issubclass(obj, psy.PsychroError):
+            error_node = nodes["PsychroError"]
+            assert isinstance(error_node, ast.ClassDef)
             constructor = next(
-                n for n in nodes["PsychroError"].body if isinstance(n, ast.FunctionDef)
+                n for n in error_node.body if isinstance(n, ast.FunctionDef)
             )
             expected = [arg.arg for arg in constructor.args.args][1:]
             check(list(inspect.signature(obj).parameters), expected)
     version = re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)
+    assert version is not None
     check(psy.__version__, version[1])
     check(len(psy.names), 45)
     header = (ROOT / "capi/generated/ricemath_psychro.h").read_text()

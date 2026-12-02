@@ -5,6 +5,7 @@ import ctypes
 from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
+from typing import SupportsFloat, SupportsIndex, cast
 
 from . import _errors as errors
 from ._native import load
@@ -45,7 +46,10 @@ def call(name: str, variant: str, inputs: Mapping[str, object]) -> dict[str, flo
         raise TypeError(message)
     outputs = [ctypes.c_double() for _ in info.outputs]
     status = getattr(LIB, f"rm_psychro_{name}_{variant}")(
-        *(float(inputs[key]) for key in info.inputs),
+        *(
+            float(cast("str | bytes | bytearray | SupportsFloat | SupportsIndex", inputs[key]))
+            for key in info.inputs
+        ),
         *(ctypes.byref(out) for out in outputs),
     )
     if status:
