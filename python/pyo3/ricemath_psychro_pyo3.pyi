@@ -5,16 +5,16 @@ from typing import SupportsFloat
 
 __all__ = [
     "FunctionInfo",
-    "PsychroError",
-    "OutOfRangeError",
     "InconsistentInputsError",
     "NoConvergenceError",
     "NonFiniteError",
+    "OutOfRangeError",
+    "PsychroError",
     "UnknownFunctionError",
     "UnknownVariantError",
-    "has",
     "call",
     "call32",
+    "has",
 ]
 
 class FunctionInfo:
