@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pytest
 import ricemath_psychro as psy
+from test_call import check
 
 FUNCTION_COUNT = 45
 
@@ -70,14 +71,13 @@ def test_public_contract() -> None:
 def test_missing_library(tmp_path: Path) -> None:
     """Given an explicit missing library, when imported, then loading fails with both locations."""
     env = {**os.environ, "RICEMATH_PSYCHRO_LIB": str(tmp_path / "missing.so")}
-    command = [sys.executable, "-c", "import ricemath_psychro"]
-    result = subprocess.run(command, env=env, capture_output=True, text=True, check=False)
+    result = subprocess.run(
+        [sys.executable, "-c", "import ricemath_psychro"],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     check(result.returncode != 0, expected=True)
     for text in ("LibraryNotFoundError", env["RICEMATH_PSYCHRO_LIB"], str(ROOT / "target/release")):
         check(text in result.stderr, expected=True)
-
-
-def check(actual: object, expected: object) -> None:
-    """Report unequal values without relying on optimized-away assertions."""
-    if actual != expected:
-        pytest.fail(f"{actual!r} != {expected!r}")
