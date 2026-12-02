@@ -126,4 +126,4 @@ def call(name: str, variant: str, inputs: Mapping[str, object]) -> dict[str, flo
     return {key: out.value for key, out in zip(info.outputs, outputs, strict=True)}
 
 
-VERSION = LIB.rm_psychro_version().decode("utf-8")
+__version__ =LIB.rm_psychro_version().decode("utf-8")
