@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 ricemath contributors
 """Replay every native fixture line through the ctypes package and compare all bits."""
 
@@ -11,6 +10,7 @@ from pathlib import Path
 
 import pytest
 import ricemath_psychro as psy
+from test_call import check
 
 VARIABLE = "RICEMATH_PSYCHRO_FIXTURE_BITS"
 MAX_REPORTED = 20
@@ -58,6 +58,30 @@ def error_class(kind: str) -> type | None:
     return getattr(psy, kind.title().replace("_", "") + "Error", None)
 
 
+def replay_error(
+    tag: str,
+    call: tuple[str, str, dict[str, float], bool],
+    native: tuple[str, str, str],
+    diffs: list[str],
+) -> None:
+    """Check that the package raises the native error class, code, kind and input."""
+    name, variant, inputs, wide = call
+    code, kind, input_name = native
+    invoke = psy.call if wide else psy.call32
+    state = psy.moist_air if wide else psy.moist_air32
+    for run in (invoke, state) if name in STATE_NAMES else (invoke,):
+        try:
+            run(name, variant, inputs)
+        except psy.PsychroError as error:
+            want_input = "" if input_name == "-" else input_name
+            got = (type(error), error.code, error.kind, error.input)
+            want = (error_class(kind), int(code), kind, want_input)
+            if got != want:
+                diffs.append(f"{tag}: error native {want}, package {got}")
+        else:
+            diffs.append(f"{tag}: native error code {code}, package returned a value")
+
+
 def replay(parts: list[str], diffs: list[str]) -> None:
     """Replay one parsed line and append each difference found."""
     precision, name, variant, bits, code, outs, kind, input_name = parts
@@ -75,17 +99,7 @@ def replay(parts: list[str], diffs: list[str]) -> None:
     invoke = psy.call if wide else psy.call32
     state = psy.moist_air if wide else psy.moist_air32
     if int(code) != 0:
-        for run in (invoke, state) if name in STATE_NAMES else (invoke,):
-            try:
-                run(name, variant, inputs)
-            except psy.PsychroError as error:
-                want_input = "" if input_name == "-" else input_name
-                got = (type(error), error.code, error.kind, error.input)
-                want = (error_class(kind), int(code), kind, want_input)
-                if got != want:
-                    diffs.append(f"{tag}: error native {want}, package {got}")
-            else:
-                diffs.append(f"{tag}: native error code {code}, package returned a value")
+        replay_error(tag, (name, variant, inputs, wide), (code, kind, input_name), diffs)
         return
     names = expected_names(name)
     want_bits = outs.split(",")
@@ -142,8 +156,9 @@ def test_every_fixture_line_equal_bits() -> None:
         seen.add(parts[1])
         replay(parts, diffs)
     diffs.extend(f"{name}: function has no line" for name in psy.functions if name not in seen)
-    shown = "\n".join(diffs[:MAX_REPORTED])
-    assert not diffs, f"{len(diffs)} difference(s), first {MAX_REPORTED}:\n{shown}"
+    if diffs:
+        shown = "\n".join(diffs[:MAX_REPORTED])
+        pytest.fail(f"{len(diffs)} difference(s), first {MAX_REPORTED}:\n{shown}")
 
 
 def test_file_is_required() -> None:
@@ -154,24 +169,22 @@ def test_file_is_required() -> None:
     env["PYTHONPATH"] = os.pathsep.join(
         [here, *filter(None, [env.get("PYTHONPATH")])],
     )
-    code = "import test_replay; test_replay.read_lines()"
     done = subprocess.run(
-        [sys.executable, "-c", code],
+        [sys.executable, "-c", "import test_replay; test_replay.read_lines()"],
         env=env,
         capture_output=True,
         text=True,
         check=False,
     )
-    assert done.returncode != 0
-    assert VARIABLE in done.stdout + done.stderr
+    check(done.returncode != 0, expected=True)
+    check(VARIABLE in done.stdout + done.stderr, expected=True)
 
 
 def test_parse_reports_faults() -> None:
     """Given a wrong END count or a stray line, when parsed, then the fault is named."""
-    row = "F64 f si 00,00 0 - - -".split(" ")
-    _, faults = parse([" ".join(row), "END 5", "junk"])
-    assert any("END says 5, 1" in fault for fault in faults)
-    assert any("unknown line" in fault for fault in faults)
+    _, faults = parse(["F64 f si 00,00 0 - - -", "END 5", "junk"])
+    check(any("END says 5, 1" in fault for fault in faults), expected=True)
+    check(any("unknown line" in fault for fault in faults), expected=True)
 
 
 def test_replay_counts() -> None:
@@ -180,5 +193,4 @@ def test_replay_counts() -> None:
     count = Counter(row[0] for row in rows)
     errors = sum(1 for row in rows if row[4] != "0")
     print(f"replay counts: F64 {count['F64']}, F32 {count['F32']}, error lines {errors}")
-    assert count["F64"] > 0
-    assert count["F32"] > 0
+    check(count["F64"] > 0 and count["F32"] > 0, expected=True)
