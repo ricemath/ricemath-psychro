@@ -258,3 +258,39 @@ pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(call32_batch, m)?)?;
     m.add_function(wrap_pyfunction!(batch_kernel, m)?)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::round32;
+
+    #[test]
+    fn binary32_rounding_boundaries() {
+        for sign in [0, 0x8000_0000] {
+            for exponent in 0..255_u32 {
+                for fraction in [0, 1, 2, 0x003f_ffff, 0x007f_fffe, 0x007f_ffff] {
+                    let bits = sign | (exponent << 23) | fraction;
+                    let value = f32::from_bits(bits);
+                    assert_eq!(round32(f64::from(value))[0].to_bits(), bits);
+                    if sign == 0 {
+                        let next = f32::from_bits(bits + 1);
+                        let halfway = (f64::from(value) + f64::from(next)) / 2.0;
+                        let expected = if next.is_infinite() {
+                            bits + 1
+                        } else {
+                            bits + (bits & 1)
+                        };
+                        assert_eq!(round32(halfway)[0].to_bits(), expected);
+                    }
+                }
+            }
+        }
+        for value in [f64::MAX, f64::INFINITY, -f64::MAX, f64::NEG_INFINITY] {
+            assert!(round32(value)[0].is_infinite());
+            assert_eq!(
+                round32(value)[0].is_sign_negative(),
+                value.is_sign_negative()
+            );
+        }
+        assert!(round32(f64::NAN)[0].is_nan());
+    }
+}
