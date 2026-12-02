@@ -4,3 +4,4 @@ Plan: add go/cgo (doc.go, psychrocgo.go, test), compare pure Go vs C replay tabl
 Wrote go/cgo files and docs. No Go toolchain on this host: nothing compiled or run; gate not run. Benchmarks not measured.
 - 2026-12-02T06:48:50Z launcher: no commit for 60 s; 333 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-4063d667af804c809adf18667cfbfede.md, go/cgo/doc.go, go/cgo/psychrocgo.go, go/cgo/psychrocgo_test.go.
 - 2026-12-02T06:49:51Z launcher: no commit for 60 s; 394 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-4063d667af804c809adf18667cfbfede.md, go/cgo/doc.go, go/cgo/psychrocgo.go, go/cgo/psychrocgo_test.go.
+- 2026-12-02T06:50:52Z launcher: no commit for 60 s; 455 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-4063d667af804c809adf18667cfbfede.md, go/cgo/doc.go, go/cgo/psychrocgo.go, go/cgo/psychrocgo_test.go.
