@@ -26,16 +26,11 @@ def test_package() -> None:
     assert {
         n for n in vars(psy) if not n.startswith("_") and (not inspect.ismodule(getattr(psy, n)))
     } == declarations.keys() | variables - {"__version__"}
-    for name in ("has", "call", "call32"):
-        assert list(inspect.signature(getattr(psy, name)).parameters) == [
+    for function in (psy.has, psy.call, psy.call32):
+        name = function.__name__
+        assert list(inspect.signature(function).parameters) == [
             arg.arg for arg in signatures[name].args.args
         ]
-    fields = ["index", "name", "inputs", "outputs", "variants"]
-    assert list(inspect.signature(psy.FunctionInfo).parameters) == fields
-    assert (
-        psy.FunctionInfo(index=0, name="example", inputs=(), outputs=(), variants=()).name
-        == "example"
-    )
     assert psy.__version__ == reference.__version__
     assert psy.names == reference.names
     for name, info in psy.functions.items():
@@ -47,9 +42,16 @@ def test_package() -> None:
         for variant in ("si", "ip", "bad"):
             assert psy.has(name, variant) == reference.has(name, variant)
     assert not psy.has("unknown", "si")
-    for name in sorted(n for n in declarations if n.endswith("Error") and n != "PsychroError"):
-        assert getattr(psy, name).__bases__[0] is psy.PsychroError
-        assert getattr(psy, name).__bases__[1] is getattr(reference, name).__bases__[1]
+    for cls in (
+        psy.OutOfRangeError,
+        psy.InconsistentInputsError,
+        psy.NoConvergenceError,
+        psy.NonFiniteError,
+        psy.UnknownFunctionError,
+        psy.UnknownVariantError,
+    ):
+        assert cls.__bases__[0] is psy.PsychroError
+        assert cls.__bases__[1] is getattr(reference, cls.__name__).__bases__[1]
 
 
 def test_lockfile() -> None:

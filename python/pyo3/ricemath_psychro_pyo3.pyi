@@ -3,34 +3,12 @@
 from collections.abc import Mapping
 from typing import SupportsFloat
 
-__all__ = [
-    "FunctionInfo",
-    "InconsistentInputsError",
-    "NoConvergenceError",
-    "NonFiniteError",
-    "OutOfRangeError",
-    "PsychroError",
-    "UnknownFunctionError",
-    "UnknownVariantError",
-    "call",
-    "call32",
-    "has",
-]
-
 class FunctionInfo:
     index: int
     name: str
     inputs: tuple[str, ...]
     outputs: tuple[str, ...]
     variants: tuple[str, ...]
-    def __init__(
-        self,
-        index: int,
-        name: str,
-        inputs: tuple[str, ...],
-        outputs: tuple[str, ...],
-        variants: tuple[str, ...],
-    ) -> None: ...
 
 class PsychroError(Exception):
     status: int
