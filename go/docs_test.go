@@ -23,18 +23,17 @@ func singleFunction(name string, s *System32) reflect.Value {
 	return reflect.ValueOf(s).MethodByName(method)
 }
 
-func checkSingle(t *testing.T, label, name string, s *System32, in []float64) {
+func checkSingle(t *testing.T, name string, s *System32, in []float64) {
 	t.Helper()
 	args := make([]reflect.Value, len(in))
 	for i, v := range in {
 		args[i] = reflect.ValueOf(float32(v))
 		in[i] = float64(float32(v))
 	}
-	f := singleFunction(name, s)
-	got := f.Call(args)
+	got := singleFunction(name, s).Call(args)
 	want, err := calls[name].call(s.s, in)
 	if !reflect.DeepEqual(got[1].Interface(), err) {
-		t.Fatalf("%s: error %v, want %v", label, got[1].Interface(), err)
+		t.Fatalf("%s: error %v, want %v", name, got[1].Interface(), err)
 	}
 	if err != nil {
 		return
@@ -46,7 +45,7 @@ func checkSingle(t *testing.T, label, name string, s *System32, in []float64) {
 		}
 		a, b := math.Float32bits(float32(value.Float())), math.Float32bits(float32(want[i]))
 		if a != b {
-			t.Fatalf("%s output %d: bits %08x, want %08x", label, i, a, b)
+			t.Fatalf("%s output %d: bits %08x, want %08x", name, i, a, b)
 		}
 	}
 }
@@ -56,7 +55,7 @@ func TestSingleIsWidenedAndRoundedOnce(t *testing.T) {
 	for name, fn := range calls {
 		table[name] = entry{fn.inputs, fn.outputs, func(s *System, in []float64) ([]float64, error) {
 			s32 := map[*System]*System32{SI: SI32, IP: IP32}[s]
-			checkSingle(t, name, name, s32, append([]float64(nil), in...))
+			checkSingle(t, name, s32, append([]float64(nil), in...))
 			return fn.call(s, in)
 		}}
 	}
@@ -66,7 +65,7 @@ func TestSingleIsWidenedAndRoundedOnce(t *testing.T) {
 	}
 	for _, v := range []float64{math.Copysign(0, -1), math.SmallestNonzeroFloat32, math.MaxFloat32, math.NaN(), math.Inf(1), math.Inf(-1), 1.5} {
 		for _, s := range []*System32{SI32, IP32} {
-			checkSingle(t, "enthalpy edge", "dry_air_enthalpy", s, []float64{v})
+			checkSingle(t, "dry_air_enthalpy", s, []float64{v})
 		}
 	}
 }
