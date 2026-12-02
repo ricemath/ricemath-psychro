@@ -4,13 +4,10 @@ use pyo3::{
     prelude::*,
     types::{PyDict, PyTuple},
 };
-
 #[path = "../../../wasm/src/table.rs"]
 mod table;
-
 type Mapping<'py> = Bound<'py, PyAny>;
 type Output<'py> = PyResult<Bound<'py, PyDict>>;
-
 /// The signature and unit systems of one core function.
 #[pyclass(frozen, get_all)]
 #[derive(Debug)]
@@ -21,7 +18,6 @@ struct FunctionInfo {
     outputs: Py<PyTuple>,
     variants: Py<PyTuple>,
 }
-
 fn find(py: Python<'_>, name: &str, variant: &str) -> PyResult<&'static table::Entry> {
     let entry = table::TABLE
         .iter()
@@ -35,25 +31,21 @@ fn find(py: Python<'_>, name: &str, variant: &str) -> PyResult<&'static table::E
     }
     Ok(entry)
 }
-
 /// Return whether a function supports the requested unit system.
 #[pyfunction]
 fn has(py: Python<'_>, name: &str, variant: &str) -> bool {
     find(py, name, variant).is_ok()
 }
-
 /// Evaluate a function using binary64 inputs and outputs.
 #[pyfunction]
 fn call<'py>(name: &str, variant: &str, inputs: &Mapping<'py>) -> Output<'py> {
     dispatch(name, variant, inputs, false)
 }
-
 /// Round inputs and outputs to binary32, widening returned values exactly.
 #[pyfunction]
 fn call32<'py>(name: &str, variant: &str, inputs: &Mapping<'py>) -> Output<'py> {
     dispatch(name, variant, inputs, true)
 }
-
 fn dispatch<'py>(name: &str, variant: &str, inputs: &Mapping<'py>, narrow: bool) -> Output<'py> {
     let py = inputs.py();
     let entry = find(py, name, variant)?;
@@ -96,7 +88,6 @@ fn dispatch<'py>(name: &str, variant: &str, inputs: &Mapping<'py>, narrow: bool)
     }
     Ok(output)
 }
-
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     let functions = PyDict::new(py);

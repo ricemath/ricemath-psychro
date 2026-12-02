@@ -10,3 +10,4 @@ Exception inheritance now imports correctly. Fixed generic mapping key iteration
 Sampled results and errors agree; adjusted coverage for conversion functions with fewer than 20 rows. Full gate started; simplifying repeated exception registration.
 Full gate is passing through core Rust tests; focused pyo3 step is being timed after compacting repeated registration and dispatch.
 Verified missing python3, Python.h, and maturin paths: one specific SKIPPED line each, ending GATE GREEN.
+Focused pyo3 step passed in 48.04 seconds (five tests in 0.41 seconds). All three missing-tool/header skip paths also passed.
