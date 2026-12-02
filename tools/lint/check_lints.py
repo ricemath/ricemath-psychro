@@ -117,6 +117,14 @@ def unsafe_ok(root: Path) -> bool:
             and re.search(SIMD_RE, lib, MULTI) is not None)
 
 
+def check_pyo3_lints(text: str, expected: dict) -> list[str]:
+    """Require the excluded package to copy the workspace tables and forbid unsafe."""
+    copied = {k: dict(v) for k, v in expected.items()}
+    copied.setdefault("rust", {})["unsafe_code"] = "forbid"
+    return ([] if tomllib.loads(text).get("lints") == copied else
+            ["python/pyo3/Cargo.toml: copied lint tables differ"])
+
+
 def check_config(root: Path) -> list[str]:
     """Check R1 and R2."""
     f: list[str] = []
@@ -130,6 +138,9 @@ def check_config(root: Path) -> list[str]:
         f.append("Cargo.toml: [workspace.lints.*] tables differ from lint standard v1")
     for p in files(root, {".toml"}):
         t = read(p)
+        if p.relative_to(root).as_posix() == "python/pyo3/Cargo.toml":
+            f += check_pyo3_lints(t, expected or {})
+            continue
         if p.name == "Cargo.toml" and not re.search(r"^\[lints\]\nworkspace = true$", t, MULTI):
             f.append(f"{p.relative_to(root).as_posix()}: no [lints] workspace = true")
         if p.name == "Cargo.toml" and re.search(r"^\[lints\.", t, MULTI):
@@ -209,7 +220,10 @@ def check(root: Path) -> tuple[list[str], int]:
 def self_test(root: Path) -> int:
     """Copy the tree, expect pass, then expect a fail after each mutation."""
     cases = ["clean", "simd_any", "allow", "pedantic", "expect", "second_unsafe", "no_simd"]
-    ok = True
+    expected = tomllib.loads(TABLES)["workspace"]["lints"]
+    text = read(root / "python/pyo3/Cargo.toml")
+    ok = bool(check_pyo3_lints(text.replace('unsafe_code = "forbid"',
+                                           'unsafe_code = "warn"'), expected))
     with tempfile.TemporaryDirectory() as tmp:
         for name in cases:
             dst = Path(tmp) / name
