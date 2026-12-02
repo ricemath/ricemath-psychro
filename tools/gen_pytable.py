@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 ricemath contributors
 """Generate ctypes metadata from the C header; --check reports stale output."""
 
 import difflib
@@ -20,9 +19,8 @@ def render() -> str:
     ):
         inputs = tuple(re.findall(r"(?:double|float) (\w+)", params))
         outputs = tuple(re.findall(r"(?:double|float) \*out_(\w+)", params))
-        signature = (inputs, outputs)
-        entry = entries.setdefault(name, (*signature, []))
-        if entry[:2] != signature:
+        entry = entries.setdefault(name, (inputs, outputs, []))
+        if entry[:2] != (inputs, outputs):
             raise ValueError(name)
         if variant not in entry[2]:
             entry[2].append(variant)
