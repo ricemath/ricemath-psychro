@@ -231,20 +231,15 @@ int main(int argc, char **argv)
     }
     while (fgets(line, sizeof line, f)) {
         const char *kind = strtok(line, " \n");
-        const char *id;
-        const char *name;
-        const char *unit;
-        const char *prec;
-        const Entry *e;
         if (!kind) {
             continue;
         }
-        id = next();
-        name = next();
-        unit = next();
-        prec = next();
+        const char *id = next();
+        const char *name = next();
+        const char *unit = next();
+        const char *prec = next();
         bad = 0;
-        e = find(name, unit, prec);
+        const Entry *e = find(name, unit, prec);
         if (!e) {
             printf("FAIL %s: no function %s %s %s in replay_table.h\n", id, name, unit, prec);
             status = 1;
