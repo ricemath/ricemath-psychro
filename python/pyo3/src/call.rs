@@ -8,6 +8,9 @@ use pyo3::{
 #[path = "../../../wasm/src/table.rs"]
 mod table;
 
+type Mapping<'py> = Bound<'py, PyAny>;
+type Output<'py> = PyResult<Bound<'py, PyDict>>;
+
 /// The signature and unit systems of one core function.
 #[pyclass(frozen, get_all)]
 #[derive(Debug)]
@@ -41,33 +44,18 @@ fn has(py: Python<'_>, name: &str, variant: &str) -> bool {
 
 /// Evaluate a function using binary64 inputs and outputs.
 #[pyfunction]
-fn call<'py>(
-    py: Python<'py>,
-    name: &str,
-    variant: &str,
-    inputs: &Bound<'py, PyAny>,
-) -> PyResult<Bound<'py, PyDict>> {
-    dispatch(py, name, variant, inputs, false)
+fn call<'py>(name: &str, variant: &str, inputs: &Mapping<'py>) -> Output<'py> {
+    dispatch(name, variant, inputs, false)
 }
 
 /// Round inputs and outputs to binary32, widening returned values exactly.
 #[pyfunction]
-fn call32<'py>(
-    py: Python<'py>,
-    name: &str,
-    variant: &str,
-    inputs: &Bound<'py, PyAny>,
-) -> PyResult<Bound<'py, PyDict>> {
-    dispatch(py, name, variant, inputs, true)
+fn call32<'py>(name: &str, variant: &str, inputs: &Mapping<'py>) -> Output<'py> {
+    dispatch(name, variant, inputs, true)
 }
 
-fn dispatch<'py>(
-    py: Python<'py>,
-    name: &str,
-    variant: &str,
-    inputs: &Bound<'py, PyAny>,
-    narrow: bool,
-) -> PyResult<Bound<'py, PyDict>> {
+fn dispatch<'py>(name: &str, variant: &str, inputs: &Mapping<'py>, narrow: bool) -> Output<'py> {
+    let py = inputs.py();
     let entry = find(py, name, variant)?;
     let keys = inputs
         .call_method0("keys")?
@@ -79,11 +67,6 @@ fn dispatch<'py>(
     {
         return Err(PyTypeError::new_err("missing or extra inputs"));
     }
-    let values: Vec<f64> = entry
-        .inputs
-        .iter()
-        .map(|key| inputs.get_item(key)?.extract())
-        .collect::<PyResult<_>>()?;
     let result = if narrow {
         let values: Vec<f32> = entry
             .inputs
@@ -98,6 +81,11 @@ fn dispatch<'py>(
         run.ok_or_else(|| PyTypeError::new_err("unavailable binary32 entry"))?(&values)
             .map(|(out, count)| (out.map(f64::from), count))
     } else {
+        let values: Vec<f64> = entry
+            .inputs
+            .iter()
+            .map(|key| inputs.get_item(key)?.extract())
+            .collect::<PyResult<_>>()?;
         let run = if variant == "si" { entry.si } else { entry.ip };
         run.ok_or_else(|| PyTypeError::new_err("unavailable binary64 entry"))?(&values)
     }
@@ -117,19 +105,14 @@ pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
             .into_iter()
             .filter_map(|(name, yes)| yes.then_some(name))
             .collect();
-        functions.set_item(
-            entry.name,
-            Py::new(
-                py,
-                FunctionInfo {
-                    index,
-                    name: entry.name,
-                    inputs: PyTuple::new(py, entry.inputs)?.unbind(),
-                    outputs: PyTuple::new(py, entry.outputs)?.unbind(),
-                    variants: PyTuple::new(py, variants)?.unbind(),
-                },
-            )?,
-        )?;
+        let info = FunctionInfo {
+            index,
+            name: entry.name,
+            inputs: PyTuple::new(py, entry.inputs)?.unbind(),
+            outputs: PyTuple::new(py, entry.outputs)?.unbind(),
+            variants: PyTuple::new(py, variants)?.unbind(),
+        };
+        functions.set_item(entry.name, Py::new(py, info)?)?;
     }
     m.add_class::<FunctionInfo>()?;
     m.add(

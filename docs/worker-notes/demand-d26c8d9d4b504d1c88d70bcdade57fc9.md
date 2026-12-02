@@ -7,3 +7,4 @@ Added package, calls, exception metadata, fixture comparisons, and gate integrat
 Clippy passes; focused wheel build is running. Corrected strict Python lint handling and proceeding to runtime parity tests.
 First runtime check exposed exception base layout incompatibility; constructing subclasses from PsychroError before adding builtin bases and rerunning parity checks.
 Exception inheritance now imports correctly. Fixed generic mapping key iteration; running sampled calls and lint checker before the full gate.
+Sampled results and errors agree; adjusted coverage for conversion functions with fewer than 20 rows. Full gate started; simplifying repeated exception registration.

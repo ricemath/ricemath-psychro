@@ -27,7 +27,7 @@ def test_package() -> None:
     variables = {n.target.id for n in tree.body if isinstance(n, ast.AnnAssign)}
     check(
         {n for n in vars(psy) if not n.startswith("_") and not inspect.ismodule(getattr(psy, n))}
-        == declarations.keys() | (variables - {"__version__"})
+        == declarations.keys() | (variables - {"__version__"}),
     )
     for name in ("has", "call", "call32"):
         check(
