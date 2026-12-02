@@ -42,7 +42,9 @@ def outcome(row: list[str]) -> tuple:
     precision, name, variant, bits, *_ = row
     inputs = dict(
         zip(
-            psy.functions[name].inputs, (decode(x, precision) for x in bits.split(",")), strict=True
+            psy.functions[name].inputs,
+            (decode(x, precision) for x in bits.split(",")),
+            strict=True,
         ),
     )
     invoke = psy.call if precision == "F64" else psy.call32

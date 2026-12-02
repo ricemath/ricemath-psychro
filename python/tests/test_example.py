@@ -35,9 +35,9 @@ def expected_output(document: str) -> str:
 
 def test_example_output() -> None:
     """Given the example, when run, then stdout equals the documented output block."""
-    command = [sys.executable, str(ROOT / "python/examples/example.py")]
     done = subprocess.run(
-        command,
+        [sys.executable, "python/examples/example.py"],
+        cwd=ROOT,
         capture_output=True,
         text=True,
         check=True,
