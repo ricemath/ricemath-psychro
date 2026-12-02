@@ -5,3 +5,4 @@ I will leave generated STATUS.md unchanged and make no git metadata changes.
 The index has no C symbols, so I read the named files directly; the conflicts combine safe parsing and worker status with padding-independent bit comparisons.
 Resolved both conflicts: retained checked integers, replay dispatch and comments, per-worker failure status, and padding-independent comparisons; the example now formats int32_t portably.
 Focused clang-tidy passed for all three reported C files; strict GCC compilation passed too. The full project gate is running.
+Strict C checks and the focused thread test passed: 1,200,000 parallel calls matched the single-thread results. Workspace tests and all 110 doctests passed; no_std and later gate checks remain.
