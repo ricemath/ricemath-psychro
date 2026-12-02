@@ -9,9 +9,11 @@ import (
 )
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
-	for _, unit := range []string{"si", "ip"} {
-		source, err := os.ReadFile("../src/" + unit + ".rs") //nolint:gosec // unit is restricted to the two literal Rust module names.
-		requireSystemSuccess(t, err)
+	siSource, err := os.ReadFile("../src/si.rs")
+	requireSystemSuccess(t, err)
+	ipSource, err := os.ReadFile("../src/ip.rs")
+	requireSystemSuccess(t, err)
+	for unit, source := range map[string][]byte{"si": siSource, "ip": ipSource} {
 		names := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)\(`).FindAllSubmatch(source, -1)
 		own := map[string]bool{}
 		for _, match := range names {
