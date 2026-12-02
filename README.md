@@ -156,6 +156,19 @@ Batch slice lengths must agree. `BatchError::LengthMismatch` reports a shape err
 - Numerical accuracy measures agreement with formulas, while model accuracy measures agreement with reference data; the oracle shares the published coefficients and does not validate them.
 - See [measured numerical errors](docs/accuracy-measured.md) and the [specs](spec/psychro/) for per-function bounds and exceptions; this report describes the f64 fixture replay.
 
+## Batch API and SIMD
+
+The `batch` module computes six functions over slices in SI or IP units, selected
+with `Units`: `moist_air_enthalpy`, `t_dry_bulb_from_enthalpy_and_hum_ratio`,
+`moist_air_volume`, `moist_air_density`, `dry_air_density` and
+`hum_ratio_from_vap_pres`. Unequal slice lengths return `BatchError::LengthMismatch`.
+Results have the same bits as the scalar functions.
+
+Kernels use x86-64-v3 AVX2 chosen at run time, aarch64 NEON, or scalar operations
+elsewhere and in `no_std` without the target feature.
+`RICEMATH_PSYCHRO_BATCH_KERNEL=scalar` forces the scalar kernel with `std`.
+See [measured batch benchmarks and rerun instructions](docs/benchmarks.md).
+
 ## Use other languages
 
 - C: [capi/](capi/) provides static and shared libraries and a generated header; see [the C API guide](docs/c-api.md).
