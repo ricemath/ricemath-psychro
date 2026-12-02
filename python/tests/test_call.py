@@ -57,8 +57,7 @@ def test_failures() -> None:
     ]:
         with pytest.raises(error) as caught:
             psy.call(name, variant, {})
-        check(caught.value.function, name)
-        check(caught.value.variant, variant)
+        check((caught.value.function, caught.value.variant), (name, variant))
         check(caught.value.code, 100 if name == "x" else 101)
     for inputs in ({}, {"t_dry_bulb": 20, "extra": 1}):
         with pytest.raises(TypeError, match=r"t_dry_bulb|extra"):
