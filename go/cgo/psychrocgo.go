@@ -32,10 +32,7 @@ type CallError struct {
 }
 
 func (e *CallError) Error() string {
-	if e.InputIndex < 0 {
-		return fmt.Sprintf("C library error: %s", e.Kind)
-	}
-	return fmt.Sprintf("C library error: %s, input %d", e.Kind, e.InputIndex)
+	return fmt.Sprintf("C library error: %s, input index %d", e.Kind, e.InputIndex)
 }
 
 // Is reports whether target is the psychro sentinel of the kind of e.
@@ -88,9 +85,6 @@ func Call(name, unit string, in []float64) ([]float64, error) {
 		return nil, err
 	}
 	out := make([]float64, e.outputs)
-	if len(in) == 0 || len(out) == 0 {
-		return nil, fmt.Errorf("%s has no inputs or no outputs", name)
-	}
 	if err := decode(int32(C.rm_go_call64(C.int(e.index), (*C.double)(&in[0]), (*C.double)(&out[0])))); err != nil {
 		return nil, err
 	}
@@ -104,9 +98,6 @@ func Call32(name, unit string, in []float32) ([]float32, error) {
 		return nil, err
 	}
 	out := make([]float32, e.outputs)
-	if len(in) == 0 || len(out) == 0 {
-		return nil, fmt.Errorf("%s has no inputs or no outputs", name)
-	}
 	if err := decode(int32(C.rm_go_call32(C.int(e.index), (*C.float)(&in[0]), (*C.float)(&out[0])))); err != nil {
 		return nil, err
 	}
