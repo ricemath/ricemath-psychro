@@ -57,30 +57,17 @@ static int same_bits(const double *a, const double *b, size_t count)
 
 static void *worker(void *arg)
 {
-<<<<<<< HEAD
     const size_t thread = *(const size_t *)arg;
-=======
-    size_t thread = *(size_t *)arg;
->>>>>>> origin/dev-001
     long start = (long)thread * (N / THREADS);
     long k;
     struct result r;
     for (k = 0; k < N; k++) {
         long i = (start + k) % N;
         compute(i, &r);
-<<<<<<< HEAD
-        /* Compare object bytes: compute zeroes padding; signed zeros and NaN payloads must agree. */
-        unsigned char actual[sizeof r];
-        unsigned char reference[sizeof r];
-        memcpy(actual, &r, sizeof r);
-        memcpy(reference, &expected[i], sizeof r);
-        if (memcmp(actual, reference, sizeof actual) != 0) {
-=======
         if (memcmp(r.code, expected[i].code, sizeof r.code) != 0 ||
             !same_bits(&r.enthalpy, &expected[i].enthalpy, 1) ||
             !same_bits(&r.t_wet_bulb, &expected[i].t_wet_bulb, 1) ||
             !same_bits(r.bundle, expected[i].bundle, BUNDLE_OUT)) {
->>>>>>> origin/dev-001
             fprintf(stderr, "FAIL: thread %ld, call %ld differs from the single-thread result\n",
                     (long)thread, i);
             exit(1);
