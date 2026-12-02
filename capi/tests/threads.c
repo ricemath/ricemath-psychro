@@ -40,6 +40,21 @@ static void compute(long i, struct result *r)
                                                     &b[0], &b[1], &b[2], &b[3], &b[4], &b[5], &b[6]);
 }
 
+/* Compare floating-point bits, including signed zero and NaN payloads, without struct padding. */
+static int same_bits(const double *a, const double *b, size_t count)
+{
+    for (size_t i = 0; i < count; i++) {
+        unsigned char a_bits[sizeof(double)];
+        unsigned char b_bits[sizeof(double)];
+        memcpy(a_bits, &a[i], sizeof a_bits);
+        memcpy(b_bits, &b[i], sizeof b_bits);
+        if (memcmp(a_bits, b_bits, sizeof a_bits) != 0) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
 static void *worker(void *arg)
 {
     size_t thread = *(size_t *)arg;
@@ -49,6 +64,7 @@ static void *worker(void *arg)
     for (k = 0; k < N; k++) {
         long i = (start + k) % N;
         compute(i, &r);
+<<<<<<< HEAD
         /* Compare bytes of each member to preserve signed-zero and NaN bits,
          * without comparing structure padding. */
         if (memcmp(r.code, expected[i].code, sizeof r.code) != 0 ||
@@ -58,6 +74,12 @@ static void *worker(void *arg)
                    (const unsigned char *)&expected[i].t_wet_bulb, sizeof r.t_wet_bulb) != 0 ||
             memcmp((const unsigned char *)r.bundle,
                    (const unsigned char *)expected[i].bundle, sizeof r.bundle) != 0) {
+=======
+        if (memcmp(r.code, expected[i].code, sizeof r.code) != 0 ||
+            !same_bits(&r.enthalpy, &expected[i].enthalpy, 1) ||
+            !same_bits(&r.t_wet_bulb, &expected[i].t_wet_bulb, 1) ||
+            !same_bits(r.bundle, expected[i].bundle, BUNDLE_OUT)) {
+>>>>>>> origin/dev-001
             fprintf(stderr, "FAIL: thread %ld, call %ld differs from the single-thread result\n",
                     (long)thread, i);
             exit(1);
