@@ -176,25 +176,25 @@ func TestPureGoHasTheRustBits(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	compared, skipped, failures := 0, 0, 0
+	compared, failures := 0, 0
 	for _, path := range files {
 		_, rows, err := fixture.ReadJSONL(path)
 		if err != nil {
 			t.Fatal(err)
 		}
 		for _, row := range rows {
-			c, s, f := checkRow(t, decls, row)
-			compared, skipped, failures = compared+c, skipped+s, failures+f
+			c, f := checkRow(t, decls, row)
+			compared, failures = compared+c, failures+f
 		}
 	}
-	t.Logf("compared %d calls of %d files, skipped %d rows without a C function or inputs", compared, len(files), skipped)
+	t.Logf("compared %d calls of %d files", compared, len(files))
 	if compared == 0 || failures > 0 {
 		t.Fatalf("%d calls compared, %d differ", compared, failures)
 	}
 }
 
-// checkRow compares both precisions of one row. It returns the counts of calls compared, rows skipped and differences.
-func checkRow(t *testing.T, decls map[string]decl, row map[string]any) (compared, skipped, failures int) {
+// checkRow compares both precisions of one row. It skips a precision with no C function or missing inputs.
+func checkRow(t *testing.T, decls map[string]decl, row map[string]any) (compared, failures int) {
 	id, _ := row["id"].(string)
 	unit, _ := row["variant"].(string)
 	name, _, _ := strings.Cut(strings.TrimPrefix(id, "thermo.psychro."), "/")
@@ -202,25 +202,19 @@ func checkRow(t *testing.T, decls map[string]decl, row map[string]any) (compared
 	for _, precision := range []string{"f64", "f32"} {
 		d, found := decls[name+"/"+unit+"/"+precision]
 		if !found {
-			skipped++
 			continue
 		}
-		in := make([]float64, len(d.inputs))
-		complete := true
-		for i, key := range d.inputs {
-			v, present := values[key]
-			if !present {
-				complete = false
-				break
+		in := make([]float64, 0, len(d.inputs))
+		for _, key := range d.inputs {
+			if v, present := values[key]; present {
+				n, err := fixture.Num(v)
+				if err != nil {
+					t.Fatalf("%s: %v", id, err)
+				}
+				in = append(in, n)
 			}
-			n, err := fixture.Num(v)
-			if err != nil {
-				t.Fatalf("%s: %v", id, err)
-			}
-			in[i] = n
 		}
-		if !complete {
-			skipped++
+		if len(in) != len(d.inputs) {
 			continue
 		}
 		compared++
@@ -229,7 +223,7 @@ func checkRow(t *testing.T, decls map[string]decl, row map[string]any) (compared
 			t.Errorf("%s (%s) inputs %v: %s", id, precision, in, diff)
 		}
 	}
-	return compared, skipped, failures
+	return compared, failures
 }
 
 func TestConcurrentCallsAgree(t *testing.T) {
@@ -268,18 +262,23 @@ func TestConcurrentCallsAgree(t *testing.T) {
 
 var sink float64
 
-func run(b *testing.B, f func()) {
+func BenchmarkSatVapPresGo(b *testing.B) {
 	for i := 0; i < b.N; i++ {
-		f()
+		sink, _ = psychro.SI.SatVapPres(25)
 	}
 }
-func BenchmarkSatVapPresGo(b *testing.B) { run(b, func() { sink, _ = psychro.SI.SatVapPres(25) }) }
-func BenchmarkSatVapPresCgo(b *testing.B) { run(b, func() { sink, _ = SatVapPresSI(25) }) }
-
-func BenchmarkTWetBulbFromRelHumGo(b *testing.B) {
-	run(b, func() { sink, _ = psychro.SI.TWetBulbFromRelHum(25, 0.5, 101325) })
+func BenchmarkSatVapPresCgo(b *testing.B) {
+	for i := 0; i < b.N; i++ {
+		sink, _ = SatVapPresSI(25)
+	}
 }
-
+func BenchmarkTWetBulbFromRelHumGo(b *testing.B) {
+	for i := 0; i < b.N; i++ {
+		sink, _ = psychro.SI.TWetBulbFromRelHum(25, 0.5, 101325)
+	}
+}
 func BenchmarkTWetBulbFromRelHumCgo(b *testing.B) {
-	run(b, func() { sink, _ = TWetBulbFromRelHumSI(25, 0.5, 101325) })
+	for i := 0; i < b.N; i++ {
+		sink, _ = TWetBulbFromRelHumSI(25, 0.5, 101325)
+	}
 }
