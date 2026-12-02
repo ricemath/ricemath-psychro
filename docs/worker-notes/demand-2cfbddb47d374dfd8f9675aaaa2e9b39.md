@@ -2,3 +2,4 @@ I will correct the reported replay typing error and reduce new functions to the 
 I will preserve the existing task scope, fixture data, Rust code, and packaging behavior.
 I will run focused checks and tools/gate.sh, and record the results here.
 Replaced the heterogeneous mutable callable list with an inferred tuple and inlined binary encoding helpers: 12 task functions remain. Ruff passed; all 32 pyo3 tests passed (21,516 replay lines, 1,708 errors). Retrying Pyright with the existing tests helper directory on its import path, then running the gate.
+Pyright now passes with zero errors and warnings. Extracting the pyo3 gate block into eval failed because the command output was truncated; tools/gate.sh itself passes bash syntax checking. Running the full gate directly, including the pyo3 build/wheel checks.
