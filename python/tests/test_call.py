@@ -61,7 +61,7 @@ def test_failures() -> None:
         check(caught.value.variant, variant)
         check(caught.value.code, 100 if name == "x" else 101)
     for inputs in ({}, {"t_dry_bulb": 20, "extra": 1}):
-        with pytest.raises(TypeError, match="t_dry_bulb|extra"):
+        with pytest.raises(TypeError, match=r"t_dry_bulb|extra"):
             psy.call("sat_vap_pres", "si", inputs)
     for value, error in [(500, psy.OutOfRangeError), (float("nan"), psy.NonFiniteError)]:
         with pytest.raises(error) as caught:

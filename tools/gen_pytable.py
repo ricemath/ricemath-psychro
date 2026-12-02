@@ -16,8 +16,7 @@ def render() -> str:
     entries = {}
     header = (ROOT / "capi/generated/ricemath_psychro.h").read_text(encoding="utf-8")
     for name, variant, _precision, params in re.findall(
-        r"int32_t rm_psychro_(\w+)_(si|ip)(_f32)?\(([^)]+)\);",
-        header,
+        r"int32_t rm_psychro_(\w+)_(si|ip)(_f32)?\(([^)]+)\);", header
     ):
         inputs, outputs = [], []
         for param in params.split(","):
@@ -50,23 +49,17 @@ def render() -> str:
 def main() -> int:
     """Write the table or print the exact difference and return failure."""
     generated = render()
+    current = DEST.read_text(encoding="utf-8") if DEST.exists() else ""
     if "--check" in sys.argv:
-        current = DEST.read_text(encoding="utf-8") if DEST.exists() else ""
-        if current != generated:
-            sys.stdout.write(
-                "".join(
-                    difflib.unified_diff(
-                        current.splitlines(keepends=True),
-                        generated.splitlines(keepends=True),
-                        fromfile=str(DEST),
-                        tofile="generated",
-                    )
-                ),
-            )
-            return 1
-    else:
-        DEST.parent.mkdir(parents=True, exist_ok=True)
-        DEST.write_text(generated, encoding="utf-8")
+        diff = difflib.unified_diff(
+            current.splitlines(keepends=True),
+            generated.splitlines(keepends=True),
+            fromfile=str(DEST),
+        )
+        sys.stdout.writelines(diff)
+        return int(current != generated)
+    DEST.parent.mkdir(parents=True, exist_ok=True)
+    DEST.write_text(generated, encoding="utf-8")
     return 0
 
 

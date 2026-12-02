@@ -44,13 +44,12 @@ def test_public_contract() -> None:
     check(len(psy.names), FUNCTION_COUNT)
     check(psy.names, tuple(sorted(psy.functions)))
     header = (ROOT / "capi/generated/ricemath_psychro.h").read_text()
-    for name, variant, suffix, params in re.findall(
+    for name, variant, _suffix, params in re.findall(
         r"int32_t rm_psychro_(\w+)_(si|ip)(_f32)?\(([^)]+)\);",
         header,
     ):
         info = psy.functions[name]
         check(psy.has(name, variant), expected=True)
-        check(suffix in ("", "_f32"), expected=True)
         inputs, outputs = [], []
         for param in params.split(","):
             key = param.split()[-1]

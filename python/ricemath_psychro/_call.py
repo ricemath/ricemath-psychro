@@ -6,14 +6,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
 
-from ._errors import (
-    InconsistentInputsError,
-    NoConvergenceError,
-    NonFiniteError,
-    OutOfRangeError,
-    UnknownFunctionError,
-    UnknownVariantError,
-)
+from . import _errors as errors
 from ._native import load
 from .generated.table import FUNCTIONS
 
@@ -42,10 +35,10 @@ def has(name: str, variant: str) -> bool:
 def call(name: str, variant: str, inputs: Mapping[str, object]) -> dict[str, float]:
     """Evaluate a function with exactly its named inputs, converted to float."""
     if name not in functions:
-        raise UnknownFunctionError(100, 100, "unknown_function", "", (name, variant))
+        raise errors.UnknownFunctionError(100, "unknown_function", "", name, variant)
     info = functions[name]
     if variant not in info.variants:
-        raise UnknownVariantError(101, 101, "unknown_variant", "", (name, variant))
+        raise errors.UnknownVariantError(101, "unknown_variant", "", name, variant)
     missing, extra = set(info.inputs) - inputs.keys(), inputs.keys() - set(info.inputs)
     if missing or extra:
         message = f"missing inputs: {sorted(missing)}; extra inputs: {sorted(extra)}"
@@ -56,12 +49,9 @@ def call(name: str, variant: str, inputs: Mapping[str, object]) -> dict[str, flo
         *(ctypes.byref(out) for out in outputs),
     )
     if status:
-        code = LIB.rm_psychro_error_kind(status)
         kind = LIB.rm_psychro_error_kind_name(status).decode("utf-8")
         index = status // 256 - 1
         input_name = info.inputs[index] if 0 <= index < len(info.inputs) else ""
-        error = (OutOfRangeError, InconsistentInputsError, NoConvergenceError, NonFiniteError)[
-            code - 1
-        ]
-        raise error(status, code, kind, input_name, (name, variant))
+        error = getattr(errors, kind.title().replace("_", "") + "Error")
+        raise error(status, kind, input_name, name, variant)
     return {key: out.value for key, out in zip(info.outputs, outputs, strict=True)}
