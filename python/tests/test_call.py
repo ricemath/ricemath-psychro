@@ -13,7 +13,8 @@ SAMPLE_COUNT = 20
 
 
 @pytest.mark.parametrize(
-    "name", ["moist_air_enthalpy", "sat_vap_pres", "t_wet_bulb_from_rel_hum", "calc_from_rel_hum"]
+    "name",
+    ["moist_air_enthalpy", "sat_vap_pres", "t_wet_bulb_from_rel_hum", "calc_from_rel_hum"],
 )
 @pytest.mark.parametrize("variant", ["si", "ip"])
 def test_fixture_bits(name: str, variant: str) -> None:
@@ -37,35 +38,35 @@ def test_fixture_bits(name: str, variant: str) -> None:
             check(error.status, int(code) + 256 * index)
         else:
             result = psy.call(name, variant, inputs)
+            expected = output.split(",")
+            if name == "calc_from_rel_hum":
+                expected.pop(3)  # Rust state includes rel_hum; the C signature omits it.
             check(tuple(result), info.outputs)
-            check([struct.pack(">d", value).hex() for value in result.values()], output.split(","))
+            check([struct.pack(">d", value).hex() for value in result.values()], expected)
         count += 1
         if count == SAMPLE_COUNT:
             break
     check(count, SAMPLE_COUNT)
 
 
-@pytest.mark.parametrize(
-    ("name", "variant", "inputs", "error", "match"),
-    [
-        ("x", "si", {}, psy.UnknownFunctionError, "unknown_function"),
-        ("sat_vap_pres", "cgs", {}, psy.UnknownVariantError, "unknown_variant"),
-        ("sat_vap_pres", "si", {}, TypeError, "t_dry_bulb"),
-        ("sat_vap_pres", "si", {"t_dry_bulb": 20, "extra": 1}, TypeError, "extra"),
-        ("sat_vap_pres", "si", {"t_dry_bulb": 500}, psy.OutOfRangeError, "t_dry_bulb"),
-        ("sat_vap_pres", "si", {"t_dry_bulb": float("nan")}, psy.NonFiniteError, "t_dry_bulb"),
-    ],
-)
-def test_failures(
-    name: str, variant: str, inputs: dict[str, float], error: type[Exception], match: str
-) -> None:
-    """Given invalid inputs, when dispatched, then the specific error identifies the cause."""
-    with pytest.raises(error, match=match) as caught:
-        psy.call(name, variant, inputs)
-    if isinstance(caught.value, psy.PsychroError):
+def test_failures() -> None:
+    """Given invalid calls, when dispatched, then each specific error identifies its cause."""
+    for name, variant, error in [
+        ("x", "si", psy.UnknownFunctionError),
+        ("sat_vap_pres", "cgs", psy.UnknownVariantError),
+    ]:
+        with pytest.raises(error) as caught:
+            psy.call(name, variant, {})
         check(caught.value.function, name)
         check(caught.value.variant, variant)
-        check(caught.value.input, "t_dry_bulb" if name != "x" and variant == "si" else "")
+        check(caught.value.code, 100 if name == "x" else 101)
+    for inputs in ({}, {"t_dry_bulb": 20, "extra": 1}):
+        with pytest.raises(TypeError, match="t_dry_bulb|extra"):
+            psy.call("sat_vap_pres", "si", inputs)
+    for value, error in [(500, psy.OutOfRangeError), (float("nan"), psy.NonFiniteError)]:
+        with pytest.raises(error) as caught:
+            psy.call("sat_vap_pres", "si", {"t_dry_bulb": value})
+        check(caught.value.input, "t_dry_bulb")
 
 
 def check(actual: object, expected: object) -> None:

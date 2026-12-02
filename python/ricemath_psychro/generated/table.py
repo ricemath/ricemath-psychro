@@ -73,9 +73,7 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
             "hum_ratio",
             "pressure",
         ),
-        (
-            "degree_of_saturation",
-        ),
+        ("degree_of_saturation",),
         (
             "si",
             "ip",
@@ -87,9 +85,7 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
             "t_dry_bulb",
             "pressure",
         ),
-        (
-            "dry_air_density",
-        ),
+        ("dry_air_density",),
         (
             "si",
             "ip",
@@ -97,12 +93,8 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
     ),
     (
         "dry_air_enthalpy",
-        (
-            "t_dry_bulb",
-        ),
-        (
-            "dry_air_enthalpy",
-        ),
+        ("t_dry_bulb",),
+        ("dry_air_enthalpy",),
         (
             "si",
             "ip",
@@ -114,9 +106,7 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
             "t_dry_bulb",
             "pressure",
         ),
-        (
-            "dry_air_volume",
-        ),
+        ("dry_air_volume",),
         (
             "si",
             "ip",
@@ -128,9 +118,7 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
             "enthalpy",
             "t_dry_bulb",
         ),
-        (
-            "hum_ratio",
-        ),
+        ("hum_ratio",),
         (
             "si",
             "ip",
@@ -143,9 +131,7 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
             "rel_hum",
             "pressure",
         ),
-        (
-            "hum_ratio",
-        ),
+        ("hum_ratio",),
         (
             "si",
             "ip",
@@ -153,12 +139,8 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
     ),
     (
         "hum_ratio_from_specific_hum",
-        (
-            "specific_hum",
-        ),
-        (
-            "hum_ratio",
-        ),
+        ("specific_hum",),
+        ("hum_ratio",),
         (
             "si",
             "ip",
@@ -170,9 +152,7 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
             "t_dew_point",
             "pressure",
         ),
-        (
-            "hum_ratio",
-        ),
+        ("hum_ratio",),
         (
             "si",
             "ip",
@@ -185,9 +165,7 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
             "t_wet_bulb",
             "pressure",
         ),
-        (
-            "hum_ratio",
-        ),
+        ("hum_ratio",),
         (
             "si",
             "ip",
@@ -199,9 +177,7 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
             "vap_pres",
             "pressure",
         ),
-        (
-            "hum_ratio",
-        ),
+        ("hum_ratio",),
         (
             "si",
             "ip",
@@ -214,9 +190,7 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
             "hum_ratio",
             "pressure",
         ),
-        (
-            "moist_air_density",
-        ),
+        ("moist_air_density",),
         (
             "si",
             "ip",
@@ -228,9 +202,7 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
             "t_dry_bulb",
             "hum_ratio",
         ),
-        (
-            "moist_air_enthalpy",
-        ),
+        ("moist_air_enthalpy",),
         (
             "si",
             "ip",
@@ -243,9 +215,7 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
             "hum_ratio",
             "pressure",
         ),
-        (
-            "moist_air_volume",
-        ),
+        ("moist_air_volume",),
         (
             "si",
             "ip",
@@ -258,9 +228,7 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
             "hum_ratio",
             "pressure",
         ),
-        (
-            "rel_hum",
-        ),
+        ("rel_hum",),
         (
             "si",
             "ip",
@@ -272,9 +240,7 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
             "t_dry_bulb",
             "t_dew_point",
         ),
-        (
-            "rel_hum",
-        ),
+        ("rel_hum",),
         (
             "si",
             "ip",
@@ -287,9 +253,7 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
             "t_wet_bulb",
             "pressure",
         ),
-        (
-            "rel_hum",
-        ),
+        ("rel_hum",),
         (
             "si",
             "ip",
@@ -301,9 +265,7 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
             "t_dry_bulb",
             "vap_pres",
         ),
-        (
-            "rel_hum",
-        ),
+        ("rel_hum",),
         (
             "si",
             "ip",
@@ -315,9 +277,7 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
             "t_dry_bulb",
             "pressure",
         ),
-        (
-            "sat_air_enthalpy",
-        ),
+        ("sat_air_enthalpy",),
         (
             "si",
             "ip",
@@ -329,9 +289,7 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
             "t_dry_bulb",
             "pressure",
         ),
-        (
-            "sat_hum_ratio",
-        ),
+        ("sat_hum_ratio",),
         (
             "si",
             "ip",
@@ -339,12 +297,8 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
     ),
     (
         "sat_vap_pres",
-        (
-            "t_dry_bulb",
-        ),
-        (
-            "sat_vap_pres",
-        ),
+        ("t_dry_bulb",),
+        ("sat_vap_pres",),
         (
             "si",
             "ip",
@@ -357,9 +311,7 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
             "altitude",
             "t_dry_bulb",
         ),
-        (
-            "sea_level_pressure",
-        ),
+        ("sea_level_pressure",),
         (
             "si",
             "ip",
@@ -367,12 +319,8 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
     ),
     (
         "specific_hum_from_hum_ratio",
-        (
-            "hum_ratio",
-        ),
-        (
-            "specific_hum",
-        ),
+        ("hum_ratio",),
+        ("specific_hum",),
         (
             "si",
             "ip",
@@ -380,12 +328,8 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
     ),
     (
         "standard_atm_pressure",
-        (
-            "altitude",
-        ),
-        (
-            "standard_atm_pressure",
-        ),
+        ("altitude",),
+        ("standard_atm_pressure",),
         (
             "si",
             "ip",
@@ -393,12 +337,8 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
     ),
     (
         "standard_atm_temperature",
-        (
-            "altitude",
-        ),
-        (
-            "standard_atm_temperature",
-        ),
+        ("altitude",),
+        ("standard_atm_temperature",),
         (
             "si",
             "ip",
@@ -411,9 +351,7 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
             "altitude",
             "t_dry_bulb",
         ),
-        (
-            "station_pressure",
-        ),
+        ("station_pressure",),
         (
             "si",
             "ip",
@@ -421,15 +359,9 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
     ),
     (
         "t_celsius_from_t_kelvin",
-        (
-            "t_kelvin",
-        ),
-        (
-            "t_celsius",
-        ),
-        (
-            "si",
-        ),
+        ("t_kelvin",),
+        ("t_celsius",),
+        ("si",),
     ),
     (
         "t_dew_point_from_hum_ratio",
@@ -438,9 +370,7 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
             "hum_ratio",
             "pressure",
         ),
-        (
-            "t_dew_point",
-        ),
+        ("t_dew_point",),
         (
             "si",
             "ip",
@@ -452,9 +382,7 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
             "t_dry_bulb",
             "rel_hum",
         ),
-        (
-            "t_dew_point",
-        ),
+        ("t_dew_point",),
         (
             "si",
             "ip",
@@ -467,9 +395,7 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
             "t_wet_bulb",
             "pressure",
         ),
-        (
-            "t_dew_point",
-        ),
+        ("t_dew_point",),
         (
             "si",
             "ip",
@@ -481,9 +407,7 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
             "t_dry_bulb",
             "vap_pres",
         ),
-        (
-            "t_dew_point",
-        ),
+        ("t_dew_point",),
         (
             "si",
             "ip",
@@ -495,9 +419,7 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
             "enthalpy",
             "hum_ratio",
         ),
-        (
-            "t_dry_bulb",
-        ),
+        ("t_dry_bulb",),
         (
             "si",
             "ip",
@@ -510,9 +432,7 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
             "hum_ratio",
             "pressure",
         ),
-        (
-            "t_dry_bulb",
-        ),
+        ("t_dry_bulb",),
         (
             "si",
             "ip",
@@ -520,39 +440,21 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
     ),
     (
         "t_fahrenheit_from_t_rankine",
-        (
-            "t_rankine",
-        ),
-        (
-            "t_fahrenheit",
-        ),
-        (
-            "ip",
-        ),
+        ("t_rankine",),
+        ("t_fahrenheit",),
+        ("ip",),
     ),
     (
         "t_kelvin_from_t_celsius",
-        (
-            "t_celsius",
-        ),
-        (
-            "t_kelvin",
-        ),
-        (
-            "si",
-        ),
+        ("t_celsius",),
+        ("t_kelvin",),
+        ("si",),
     ),
     (
         "t_rankine_from_t_fahrenheit",
-        (
-            "t_fahrenheit",
-        ),
-        (
-            "t_rankine",
-        ),
-        (
-            "ip",
-        ),
+        ("t_fahrenheit",),
+        ("t_rankine",),
+        ("ip",),
     ),
     (
         "t_wet_bulb_from_hum_ratio",
@@ -561,9 +463,7 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
             "hum_ratio",
             "pressure",
         ),
-        (
-            "t_wet_bulb",
-        ),
+        ("t_wet_bulb",),
         (
             "si",
             "ip",
@@ -576,9 +476,7 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
             "rel_hum",
             "pressure",
         ),
-        (
-            "t_wet_bulb",
-        ),
+        ("t_wet_bulb",),
         (
             "si",
             "ip",
@@ -591,9 +489,7 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
             "t_dew_point",
             "pressure",
         ),
-        (
-            "t_wet_bulb",
-        ),
+        ("t_wet_bulb",),
         (
             "si",
             "ip",
@@ -605,9 +501,7 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
             "hum_ratio",
             "pressure",
         ),
-        (
-            "vap_pres",
-        ),
+        ("vap_pres",),
         (
             "si",
             "ip",
@@ -619,9 +513,7 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
             "t_dry_bulb",
             "rel_hum",
         ),
-        (
-            "vap_pres",
-        ),
+        ("vap_pres",),
         (
             "si",
             "ip",
@@ -629,12 +521,8 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
     ),
     (
         "vap_pres_from_t_dew_point",
-        (
-            "t_dew_point",
-        ),
-        (
-            "vap_pres",
-        ),
+        ("t_dew_point",),
+        ("vap_pres",),
         (
             "si",
             "ip",
@@ -647,9 +535,7 @@ FUNCTIONS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]], 
             "hum_ratio",
             "pressure",
         ),
-        (
-            "vapor_pressure_deficit",
-        ),
+        ("vapor_pressure_deficit",),
         (
             "si",
             "ip",
