@@ -15,17 +15,12 @@ def render() -> str:
     """Read all C signatures and emit stable, precision-independent metadata."""
     entries = {}
     header = (ROOT / "capi/generated/ricemath_psychro.h").read_text(encoding="utf-8")
-    for name, variant, _precision, params in re.findall(
-        r"int32_t rm_psychro_(\w+)_(si|ip)(_f32)?\(([^)]+)\);", header
+    for name, variant, params in re.findall(
+        r"int32_t rm_psychro_(\w+)_(si|ip)(?:_f32)?\(([^)]+)\);", header
     ):
-        inputs, outputs = [], []
-        for param in params.split(","):
-            match = re.fullmatch(r"\s*(?:double|float) (\*?)(\w+)", param)
-            if match is None:
-                raise ValueError(param)
-            pointer, key = match.groups()
-            (outputs if pointer else inputs).append(key.removeprefix("out_") if pointer else key)
-        signature = (tuple(inputs), tuple(outputs))
+        inputs = tuple(re.findall(r"(?:double|float) (\w+)", params))
+        outputs = tuple(re.findall(r"(?:double|float) \*out_(\w+)", params))
+        signature = (inputs, outputs)
         entry = entries.setdefault(name, (*signature, []))
         if entry[:2] != signature:
             raise ValueError(name)
@@ -49,19 +44,13 @@ def render() -> str:
     return "\n".join([*lines, ")", ""])
 
 
-def main() -> int:
-    """Write the table or print the exact difference and return failure."""
+if __name__ == "__main__":
     generated = render()
     current = DEST.read_text(encoding="utf-8") if DEST.exists() else ""
     if "--check" in sys.argv:
         old, new = current.splitlines(keepends=True), generated.splitlines(keepends=True)
         diff = difflib.unified_diff(old, new, fromfile=str(DEST), tofile="generated")
         sys.stdout.writelines(diff)
-        return int(current != generated)
+        raise SystemExit(int(current != generated))
     DEST.parent.mkdir(parents=True, exist_ok=True)
     DEST.write_text(generated, encoding="utf-8")
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
