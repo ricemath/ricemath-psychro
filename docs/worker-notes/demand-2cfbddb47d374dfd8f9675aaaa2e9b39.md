@@ -9,3 +9,4 @@ The full gate reached Go staticcheck after passing Rust/C/wasm/cross-platform ch
 The isolated pyo3 gate step is rebuilding the wheel and has passed fmt and Clippy. The full gate retry is running with a writable XDG cache; replay typing and the 12-function budget remain verified.
 The isolated pyo3 step built the cp311-abi3 wheel; its tests are finishing. The full gate retry has passed lint and is repeating Rust tests with the writable cache setting.
 The isolated pyo3 gate step completed successfully: fmt, Clippy, release build, abi3 wheel build, and all 32 tests passed in 2.76 seconds. Awaiting completion of the full gate retry.
+The full gate retry passed aarch64 emulated SIMD tests, spec validation, generated status verification, documentation checks, and wasm equal-bits replay. Continuing through C and Go validation before the final pyo3 gate step.
