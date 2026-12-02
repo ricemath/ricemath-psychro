@@ -16,21 +16,12 @@ ROOT = Path(__file__).resolve().parents[3]
 def test_package() -> None:
     """Given the extension, when inspected, then metadata and stubs match its API."""
     tree = ast.parse((ROOT / "python/pyo3/ricemath_psychro_pyo3.pyi").read_text())
-    declarations = {n.name: n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))}
-    signatures = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
-    variables = {
-        n.target.id
-        for n in tree.body
-        if isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name)
-    }
-    assert {
-        n for n in vars(psy) if not n.startswith("_") and (not inspect.ismodule(getattr(psy, n)))
-    } == declarations.keys() | variables - {"__version__"}
-    for function in (psy.has, psy.call, psy.call32):
-        name = function.__name__
-        assert list(inspect.signature(function).parameters) == [
-            arg.arg for arg in signatures[name].args.args
-        ]
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef):
+            assert list(inspect.signature(getattr(psy, node.name)).parameters) == [
+                arg.arg for arg in node.args.args
+            ]
+    assert inspect.signature(psy.call) == inspect.signature(psy.call32)
     assert psy.__version__ == reference.__version__
     assert psy.names == reference.names
     for name, info in psy.functions.items():

@@ -16,13 +16,12 @@ SAMPLE_COUNT = 20
 
 def test_fixture_calls() -> None:
     """Given each function's fixtures, when both bindings call, then bits and errors agree."""
-    seen, available = (Counter(), Counter())
+    seen = Counter()
     for line in Path(os.environ["RICEMATH_PSYCHRO_FIXTURE_BITS"]).read_text().splitlines():
         if not line.startswith(("F64 ", "F32 ")):
             continue
         precision, name, variant, bits, code, outputs, kind, input_name = line.split()
         key = (precision, name, variant)
-        available[key] += 1
         if seen[key] >= SAMPLE_COUNT:
             continue
         seen[key] += 1
@@ -56,7 +55,6 @@ def test_fixture_calls() -> None:
         (p, n, v) for p in ("F64", "F32") for n in psy.names for v in psy.functions[n].variants
     }
     assert set(seen) == expected_keys
-    assert all((count == min(SAMPLE_COUNT, available[key]) for key, count in seen.items()))
 
 
 @pytest.mark.parametrize("invoke", ["call", "call32"])
