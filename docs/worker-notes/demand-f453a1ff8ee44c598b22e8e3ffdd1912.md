@@ -6,3 +6,4 @@ Resolved the sole thread-test conflict with nested aggregate zero initialization
 Focused clang-tidy checks passed for example.c, replay.c, and threads.c. The C99 thread test passed 1,200,000 bitwise comparisons; tools/gate.sh is now running.
 The full gate passed Rust formatting, clippy, lint-standard self-tests, and C, JavaScript, Python, and shell lint. No conflict markers remain; workspace tests are compiling.
 Workspace tests and all 167 documentation tests passed, including every si32 example. The gate is checking no_std coverage next; no additional source changes are needed so far.
+The gate passed default and no_std Rust tests, Cortex-M builds, aarch64 tests under QEMU, all 10,404 oracle rows, docs checks, and WebAssembly replay. Native C replay and remaining language checks follow.
