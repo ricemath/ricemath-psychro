@@ -9,3 +9,4 @@ Full gate passed Rust fixtures, doctests, no_std and aarch64 checks so far; rema
 Reduced redundant metadata AST checks and sample-count bookkeeping while keeping signature, fixture coverage and public error checks; static checks remain green.
 Gate stopped at staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME inside target; no source failure was reported.
 Verified all missing-tool skip branches. Final package source was reduced further by using one consistent exception declaration per class.
+Focused pyo3 step passed in 41.11 seconds (5 tests in 0.51 seconds); skip branches for python3, Python.h and maturin all passed. Root lockfile, fixtures, specs and generated STATUS.md are unchanged.
