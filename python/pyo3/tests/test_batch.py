@@ -134,7 +134,8 @@ def test_batch_errors() -> None:
 
 @pytest.mark.parametrize("code", ["d", "f"])
 @pytest.mark.parametrize(
-    "fault", ["missing", "extra", "input_length", "status_length", "strided", "readonly", "format"],
+    "fault",
+    ["missing", "extra", "input_length", "status_length", "strided", "readonly", "format"],
 )
 def test_invalid_buffers_write_nothing(code: str, fault: str) -> None:
     """Given invalid buffers, when either precision runs, then validation writes nothing."""
