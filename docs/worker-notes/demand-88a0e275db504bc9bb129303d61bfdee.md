@@ -11,3 +11,4 @@ C replay passed 10,404 f64 and 86 f32 rows; thread test passed 1.2 million calls
 The remaining gate failure is environmental: staticcheck cannot write its default cache on the read-only filesystem; golangci-lint reports zero issues. Re-running the full gate with XDG_CACHE_HOME under target/gate.
 The gate rerun with a writable cache remains active; completed stages report no test failures. Waiting for the remaining gate stages before the final handoff.
 The gate rerun with a writable cache remains active; completed stages report no test failures. Waiting for the remaining gate stages before the final handoff.
+Complete: tools/gate.sh returned 0 (GATE GREEN) with XDG_CACHE_HOME set to target/gate/cache. C lint, all 10,490 C replay rows, 1.2 million threaded calls, Rust/no_std/SIMD/wasm checks, Go race tests, and cross builds passed; STATUS.md remains unchanged.
