@@ -40,17 +40,6 @@ static void compute(long i, struct result *r)
                                                     &b[0], &b[1], &b[2], &b[3], &b[4], &b[5], &b[6]);
 }
 
-<<<<<<< HEAD
-/* Compare object bytes to preserve the sign of zero and every result bit.
- * compute() initializes padding before writing the members. */
-static int same_bits(const struct result *a, const struct result *b)
-{
-    const unsigned char *a_bytes = (const unsigned char *)a;
-    const unsigned char *b_bytes = (const unsigned char *)b;
-    size_t i;
-    for (i = 0; i < sizeof *a; i++) {
-        if (a_bytes[i] != b_bytes[i]) {
-=======
 /* Compare floating-point bits, including signed zero and NaN payloads, without struct padding. */
 static int same_bits(const double *a, const double *b, size_t count)
 {
@@ -60,7 +49,6 @@ static int same_bits(const double *a, const double *b, size_t count)
         memcpy(a_bits, &a[i], sizeof a_bits);
         memcpy(b_bits, &b[i], sizeof b_bits);
         if (memcmp(a_bits, b_bits, sizeof a_bits) != 0) {
->>>>>>> origin/dev-001
             return 0;
         }
     }
@@ -76,14 +64,10 @@ static void *worker(void *arg)
     for (k = 0; k < N; k++) {
         long i = (start + k) % N;
         compute(i, &r);
-<<<<<<< HEAD
-        if (!same_bits(&r, &expected[i])) {
-=======
         if (memcmp(r.code, expected[i].code, sizeof r.code) != 0 ||
             !same_bits(&r.enthalpy, &expected[i].enthalpy, 1) ||
             !same_bits(&r.t_wet_bulb, &expected[i].t_wet_bulb, 1) ||
             !same_bits(r.bundle, expected[i].bundle, BUNDLE_OUT)) {
->>>>>>> origin/dev-001
             fprintf(stderr, "FAIL: thread %ld, call %ld differs from the single-thread result\n",
                     (long)thread, i);
             exit(1);

@@ -35,7 +35,7 @@ static int integer(const char *t)
     char *end;
     errno = 0;
     long value = strtol(t, &end, 10);
-    if (end == t || *end || errno == ERANGE || value < INT_MIN || value > INT_MAX) {
+    if (end == t || *end || errno != 0 || value < INT_MIN || value > INT_MAX) {
         bad = 1;
         return 0;
     }
@@ -54,21 +54,6 @@ static double parse(const char *t, int f32)
 
 static double number(int f32) { return parse(next(), f32); }
 
-<<<<<<< HEAD
-static int integer(const char *text)
-{
-    char *end;
-    errno = 0;
-    long value = strtol(text, &end, 10);
-    if (errno != 0 || end == text || *end || value < INT_MIN || value > INT_MAX) {
-        bad = 1;
-        return 0;
-    }
-    return (int)value;
-}
-
-=======
->>>>>>> origin/dev-001
 static const Entry *find(const char *name, const char *unit, const char *prec)
 {
     size_t i;
@@ -154,17 +139,9 @@ static int check_values(const Entry *e, const double *out, double tol)
 /* Apply the inverse and check its round-trip result. */
 static int check_inverse(const Entry *e, const double *out, double tol)
 {
-<<<<<<< HEAD
-    double other[8] = {0};
-    double in[8] = {0};
-    const Entry *via = find(next(), e->unit, e->precision);
-    const char *t;
-    int k;
-=======
     double in[8] = {0};
     double other[8] = {0};
     const Entry *via = find(next(), e->unit, e->precision);
->>>>>>> origin/dev-001
     if (!via) {
         return 0;
     }
@@ -187,11 +164,6 @@ static int check_units(const Entry *e, const double *out, double tol)
 {
     double other[8] = {0};
     const Entry *via = find(e->name, "ip", e->precision);
-<<<<<<< HEAD
-    const char *dims;
-    int k;
-=======
->>>>>>> origin/dev-001
     if (!via || run(via, other) != 0) {
         return 0;
     }
@@ -203,11 +175,7 @@ static int check_units(const Entry *e, const double *out, double tol)
         double c = si_to_ip(t[k], out[k]);
         double d = fabs(c - other[k]);
         double err = c != 0.0 ? d / fabs(c) : d;
-<<<<<<< HEAD
-        if (dims[k] == 'T') {
-=======
         if (t[k] == 'T') {
->>>>>>> origin/dev-001
             err = d * 5.0 / 9.0;
         }
         if (!(err <= tol)) {
