@@ -169,6 +169,14 @@ For allocation-free `no_std`, set `default-features = false` on the dependency. 
 
 Batch slice lengths must agree. `BatchError::LengthMismatch` reports a shape error before any output is written; individual lane failures use the scalar `Error` type.
 
+## Python
+
+The `ricemath_psychro` package in `python/` binds the C library with ctypes using only
+the Python standard library. Every function is available in its supported SI and IP
+variants, with f64 and f32 results replayed bit for bit against the fixtures. This
+package is not published; the user wheel remains `ricemath-thermo`. See the
+[Python guide and checked example](docs/python.md).
+
 ## Assess accuracy and validation
 
 - 10,404 fixture rows, all passing, zero failures, 103 fixture files and 45 scalar functions are recorded in the committed [validation report](validation-report.json), dated 2026-11-29.
