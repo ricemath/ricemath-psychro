@@ -12,7 +12,7 @@ from pathlib import Path
 PUB_FN = re.compile(r"^\s*pub\s+(?:const\s+)?(?:unsafe\s+)?fn\s+(\$?\w+)")
 
 
-def doc_block(lines, idx):
+def doc_block(lines: list[str], idx: int) -> list[str]:
     """Return the `///` lines above lines[idx], skipping attributes."""
     i = idx - 1
     while i >= 0 and lines[i].strip().startswith("#["):
@@ -24,7 +24,8 @@ def doc_block(lines, idx):
     return block
 
 
-def signature(lines, idx):
+def signature(lines: list[str], idx: int) -> str:
+    """Return the signature text from line idx up to the opening brace."""
     text = ""
     for line in lines[idx : idx + 30]:
         text += line + " "
@@ -33,7 +34,8 @@ def signature(lines, idx):
     return text
 
 
-def check_file(path):
+def check_file(path: Path) -> list[str]:
+    """Return one fault line per public function with missing sections."""
     faults = []
     lines = path.read_text(encoding="utf-8").splitlines()
     for idx, line in enumerate(lines):
@@ -52,7 +54,8 @@ def check_file(path):
     return faults
 
 
-def main():
+def main() -> int:
+    """Check all files under the given root (default src)."""
     root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("src")
     faults = []
     for path in sorted(root.rglob("*.rs")):

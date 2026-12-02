@@ -26,6 +26,10 @@ impl ErrorKind {
     /// The name of the kind as the specifications write it, for example
     /// `"out_of_range"`.
     ///
+    /// # Usage
+    ///
+    /// Call it to print or compare the kind by the same name as the specifications.
+    ///
     /// # Examples
     ///
     /// ```
@@ -33,6 +37,10 @@ impl ErrorKind {
     ///
     /// assert_eq!(ErrorKind::NonFinite.as_str(), "non_finite");
     /// ```
+    ///
+    /// # See also
+    ///
+    /// * [`Error::kind`]: the kind of an error.
     #[must_use]
     pub const fn as_str(self) -> &'static str {
         match self {
@@ -78,12 +86,47 @@ impl Error {
     }
 
     /// The kind of the error.
+    ///
+    /// # Usage
+    ///
+    /// Match on the kind to tell a bad input from a failed solve.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_psychro::{si, ErrorKind};
+    ///
+    /// let error = si::hum_ratio_from_vap_pres(f64::NAN, 60000.0).unwrap_err();
+    /// assert_eq!(error.kind(), ErrorKind::NonFinite);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// * [`Error::input`]: the name of the input that caused the error.
+    /// * [`ErrorKind::as_str`]: the name of a kind.
     #[must_use]
     pub const fn kind(&self) -> ErrorKind {
         self.kind
     }
 
     /// The name of the input that caused the error.
+    ///
+    /// # Usage
+    ///
+    /// Use it to tell the caller which argument to correct.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_psychro::si;
+    ///
+    /// let error = si::hum_ratio_from_vap_pres(f64::NAN, 60000.0).unwrap_err();
+    /// assert_eq!(error.input(), "vap_pres");
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// * [`Error::kind`]: the kind of the error.
     #[must_use]
     pub const fn input(&self) -> &'static str {
         self.input
