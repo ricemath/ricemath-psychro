@@ -18,25 +18,6 @@ struct FunctionInfo {
     outputs: Py<PyTuple>,
     variants: Py<PyTuple>,
 }
-#[pymethods]
-impl FunctionInfo {
-    #[new]
-    fn new(
-        index: usize,
-        name: String,
-        inputs: Py<PyTuple>,
-        outputs: Py<PyTuple>,
-        variants: Py<PyTuple>,
-    ) -> Self {
-        Self {
-            index,
-            name,
-            inputs,
-            outputs,
-            variants,
-        }
-    }
-}
 fn find(py: Python<'_>, name: &str, variant: &str) -> PyResult<&'static table::Entry> {
     let entry = table::TABLE
         .iter()
