@@ -6,8 +6,12 @@ from dataclasses import dataclass
 from types import MappingProxyType
 
 from ._errors import (
-    InconsistentInputsError, NoConvergenceError, NonFiniteError, OutOfRangeError,
-    UnknownFunctionError, UnknownVariantError,
+    InconsistentInputsError,
+    NoConvergenceError,
+    NonFiniteError,
+    OutOfRangeError,
+    UnknownFunctionError,
+    UnknownVariantError,
 )
 from ._native import load
 from .generated.table import FUNCTIONS
@@ -47,13 +51,16 @@ def call(name: str, variant: str, inputs: Mapping[str, object]) -> dict[str, flo
         raise TypeError(message)
     outputs = [ctypes.c_double() for _ in info.outputs]
     status = getattr(LIB, f"rm_psychro_{name}_{variant}")(
-        *(float(inputs[key]) for key in info.inputs), *(ctypes.byref(out) for out in outputs)
+        *(float(inputs[key]) for key in info.inputs),
+        *(ctypes.byref(out) for out in outputs),
     )
     if status:
         code = LIB.rm_psychro_error_kind(status)
         kind = LIB.rm_psychro_error_kind_name(status).decode("utf-8")
         index = status // 256 - 1
         input_name = info.inputs[index] if 0 <= index < len(info.inputs) else ""
-        error = (OutOfRangeError, InconsistentInputsError, NoConvergenceError, NonFiniteError)[code - 1]
+        error = (OutOfRangeError, InconsistentInputsError, NoConvergenceError, NonFiniteError)[
+            code - 1
+        ]
         raise error(status, code, kind, input_name, name, variant)
     return {key: out.value for key, out in zip(info.outputs, outputs, strict=True)}

@@ -4,7 +4,9 @@
 class PsychroError(Exception):
     """A failed call, with the native status and the offending input."""
 
-    def __init__(self, status: int, code: int, kind: str, input: str, function: str, variant: str) -> None:
+    def __init__(
+        self, status: int, code: int, kind: str, input: str, function: str, variant: str
+    ) -> None:
         """Retain the native and portable error metadata."""
         self.status, self.code, self.kind = status, code, kind
         self.input, self.function, self.variant = input, function, variant
