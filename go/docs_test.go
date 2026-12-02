@@ -1,6 +1,7 @@
 package psychro
 
 import (
+	"fmt"
 	"math"
 	"os"
 	"reflect"
@@ -57,19 +58,13 @@ func checkSingle(t *testing.T, label, name string, s *System32, in []float64) bo
 
 func TestSingleIsWidenedAndRoundedOnce(t *testing.T) {
 	table := make(map[string]entry, len(calls))
-	successful := map[struct {
-		s    *System
-		name string
-	}]bool{}
+	successful := map[string]bool{}
 	for name, fn := range calls {
 		wrapped := fn
 		wrapped.call = func(s *System, in []float64) ([]float64, error) {
 			s32 := map[*System]*System32{SI: SI32, IP: IP32}[s]
 			if checkSingle(t, name, name, s32, append([]float64(nil), in...)) {
-				successful[struct {
-					s    *System
-					name string
-				}{s, name}] = true
+				successful[fmt.Sprintf("%p/%s", s, name)] = true
 			}
 			return fn.call(s, in)
 		}
@@ -99,29 +94,25 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 	requireSystemSuccess(t, err)
 	doc, err := os.ReadFile("../docs/go.md")
 	requireSystemSuccess(t, err)
-	marked := regexp.MustCompile(`(?s)// docs:start
-(.*?)	// docs:end.*?// Output:
-(.*?)
-}`).FindAllStringSubmatch(string(source), -1)
+	marked := regexp.MustCompile(`(?s)// docs:start\n(.*?)\t// docs:end.*?// Output:\n(.*?)\n}`).FindAllStringSubmatch(string(source), -1)
 	if len(marked) != 2 {
 		t.Fatalf("marked examples: %d, want 2", len(marked))
 	}
-	var outputs []string
+	var outputs strings.Builder
 	for _, example := range marked {
 		code := strings.TrimPrefix(strings.ReplaceAll(strings.TrimRight(example[1], "\t\n "), "\n\t", "\n"), "\t")
 		if !strings.Contains(string(doc), "```go\n"+code+"\n```") {
 			t.Errorf("docs/go.md: marked code missing: %s", code)
 		}
-		outputs = append(outputs, strings.Split(strings.ReplaceAll(strings.TrimSpace(example[2]), "\n\t// ", "\n"), "\n")...)
+		outputs.WriteString(strings.ReplaceAll(example[2], "\t// ", ""))
+		outputs.WriteByte('\n')
 	}
-	expected := strings.TrimPrefix(strings.Join(outputs, "\n"), "// ")
-	expected = strings.ReplaceAll(expected, "\n// ", "\n")
 	after := strings.Split(string(doc), "<!-- expected output of go/example_test.go -->\n```text\n")
 	if len(after) != 2 {
 		t.Fatal("docs/go.md: expected output block missing or repeated")
 	}
 	actual := strings.Split(strings.Split(after[1], "\n```")[0], "\n")
-	want := strings.Split(expected, "\n")
+	want := strings.Split(strings.TrimSuffix(outputs.String(), "\n"), "\n")
 	if len(actual) != len(want) {
 		t.Fatalf("docs/go.md: output line count %d, want %d", len(actual), len(want))
 	}
