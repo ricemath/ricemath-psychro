@@ -39,7 +39,9 @@ def main() -> None:
         ("sat_vap_pres", {"t_dry_bulb": 25.0}),
         ("t_wet_bulb_from_rel_hum", {"t_dry_bulb": 25.0, "rel_hum": 0.5, "pressure": 101325.0}),
     ):
-        native = measure(lambda name=name, inputs=inputs: ctypes_psy.call(name, "si", inputs), number)
+        native = measure(
+            lambda name=name, inputs=inputs: ctypes_psy.call(name, "si", inputs), number
+        )
         compiled = measure(lambda name=name, inputs=inputs: psy.call(name, "si", inputs), number)
         print(f"| {name} | {native:.2f} | {compiled:.2f} | {native / compiled:.2f} |")
     inputs = {"t_dry_bulb": 25.0, "hum_ratio": 0.01}
