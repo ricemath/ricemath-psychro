@@ -35,13 +35,8 @@ static int integer(const char *t)
     char *end;
     long value;
     errno = 0;
-<<<<<<< HEAD
-    long value = strtol(t, &end, 10);
-    if (end == t || *end || errno != 0 || value < INT_MIN || value > INT_MAX) {
-=======
     value = strtol(t, &end, 10);
-    if (end == t || *end || errno == ERANGE || value < INT_MIN || value > INT_MAX) {
->>>>>>> origin/dev-001
+    if (end == t || *end || errno != 0 || value < INT_MIN || value > INT_MAX) {
         bad = 1;
         return 0;
     }
