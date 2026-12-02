@@ -48,7 +48,9 @@ func checkSingle(t *testing.T, label, name string, s *System32, in []float64) bo
 		return false
 	}
 	value := got[0]
-	if value.Kind() != reflect.Struct { value = reflect.ValueOf([1]float32{float32(value.Float())}) }
+	if value.Kind() != reflect.Struct {
+		value = reflect.ValueOf([1]float32{float32(value.Float())})
+	}
 	for i := range want {
 		a, b := math.Float32bits(singleOutput(value, i)), math.Float32bits(float32(want[i]))
 		if a != b {
@@ -102,31 +104,51 @@ func TestSingleIsWidenedAndRoundedOnce(t *testing.T) {
 }
 
 func singleOutput(value reflect.Value, i int) float32 {
- if value.Kind() == reflect.Struct { return float32(value.Field(i).Float()) }
- return float32(value.Index(i).Float())
+	if value.Kind() == reflect.Struct {
+		return float32(value.Field(i).Float())
+	}
+	return float32(value.Index(i).Float())
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
- source, err := os.ReadFile("example_test.go")
- requireSystemSuccess(t, err)
- doc, err := os.ReadFile("../docs/go.md")
- requireSystemSuccess(t, err)
- var outputs []string
- marked := 0
- for _, example := range strings.Split(string(source), "func ")[1:] {
-  if !strings.Contains(example, "// docs:start") { continue }
-  marked++
-  code := strings.Split(strings.Split(example, "// docs:start\n")[1], "// docs:end")[0]
-  lines := strings.Split(strings.TrimRight(code, "\t\n "), "\n")
-  for i := range lines { lines[i] = strings.TrimPrefix(lines[i], "\t") }
-  if !strings.Contains(string(doc), "```go\n"+strings.Join(lines, "\n")+"\n```") { t.Errorf("%s: marked code missing from docs/go.md", strings.Split(example, "()")[0]) }
-  output := strings.Split(strings.Split(example, "// Output:\n")[1], "\n}")[0]
-  for _, line := range strings.Split(strings.TrimSpace(output), "\n") { outputs = append(outputs, strings.TrimPrefix(strings.TrimSpace(line), "// ")) }
- }
- if marked != 2 { t.Fatalf("marked examples: %d, want 2", marked) }
- after := strings.Split(string(doc), "<!-- expected output of go/example_test.go -->\n```text\n")
- if len(after) != 2 { t.Fatal("docs/go.md: expected output block missing or repeated") }
- actual := strings.Split(strings.Split(after[1], "\n```")[0], "\n")
- if len(actual) != len(outputs) { t.Fatalf("docs/go.md: output line count %d, want %d", len(actual), len(outputs)) }
- for i, want := range outputs { if actual[i] != want { t.Errorf("docs/go.md output line %d: %q, want %q", i+1, actual[i], want) } }
+	source, err := os.ReadFile("example_test.go")
+	requireSystemSuccess(t, err)
+	doc, err := os.ReadFile("../docs/go.md")
+	requireSystemSuccess(t, err)
+	var outputs []string
+	marked := 0
+	for _, example := range strings.Split(string(source), "func ")[1:] {
+		if !strings.Contains(example, "// docs:start") {
+			continue
+		}
+		marked++
+		code := strings.Split(strings.Split(example, "// docs:start\n")[1], "// docs:end")[0]
+		lines := strings.Split(strings.TrimRight(code, "\t\n "), "\n")
+		for i := range lines {
+			lines[i] = strings.TrimPrefix(lines[i], "\t")
+		}
+		if !strings.Contains(string(doc), "```go\n"+strings.Join(lines, "\n")+"\n```") {
+			t.Errorf("%s: marked code missing from docs/go.md", strings.Split(example, "()")[0])
+		}
+		output := strings.Split(strings.Split(example, "// Output:\n")[1], "\n}")[0]
+		for _, line := range strings.Split(strings.TrimSpace(output), "\n") {
+			outputs = append(outputs, strings.TrimPrefix(strings.TrimSpace(line), "// "))
+		}
+	}
+	if marked != 2 {
+		t.Fatalf("marked examples: %d, want 2", marked)
+	}
+	after := strings.Split(string(doc), "<!-- expected output of go/example_test.go -->\n```text\n")
+	if len(after) != 2 {
+		t.Fatal("docs/go.md: expected output block missing or repeated")
+	}
+	actual := strings.Split(strings.Split(after[1], "\n```")[0], "\n")
+	if len(actual) != len(outputs) {
+		t.Fatalf("docs/go.md: output line count %d, want %d", len(actual), len(outputs))
+	}
+	for i, want := range outputs {
+		if actual[i] != want {
+			t.Errorf("docs/go.md output line %d: %q, want %q", i+1, actual[i], want)
+		}
+	}
 }
