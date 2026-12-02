@@ -59,11 +59,7 @@ static int same_bits(const double *a, const double *b, size_t count)
 
 static void *worker(void *arg)
 {
-<<<<<<< HEAD
-    size_t thread = *(const size_t *)arg;
-=======
     const size_t thread = *(const size_t *)arg;
->>>>>>> origin/dev-001
     long start = (long)thread * (N / THREADS);
     long k;
     struct result r;
