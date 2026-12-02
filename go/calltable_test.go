@@ -26,6 +26,12 @@ func binary(first, second, output string, f func(*System, float64, float64) (flo
 	}}
 }
 
+func ternary(second, output string, f func(*System, float64, float64, float64) (float64, error)) entry {
+	return entry{[]string{"t_dry_bulb", second, "pressure"}, []string{output}, func(s *System, in []float64) ([]float64, error) {
+		return one(f(s, in[0], in[1], in[2]))
+	}}
+}
+
 // conversion is a temperature conversion, which exists for its own system only.
 func conversion(own *System, input, output string, f func(float64) (float64, error)) entry {
 	return unary(input, output, func(s *System, v float64) (float64, error) {
@@ -37,6 +43,20 @@ func conversion(own *System, input, output string, f func(float64) (float64, err
 }
 
 var calls = map[string]entry{
+	"hum_ratio_from_rel_hum":      ternary("rel_hum", "hum_ratio", (*System).HumRatioFromRelHum),
+	"rel_hum_from_hum_ratio":      ternary("hum_ratio", "rel_hum", (*System).RelHumFromHumRatio),
+	"hum_ratio_from_t_dew_point":  binary("t_dew_point", "pressure", "hum_ratio", (*System).HumRatioFromTDewPoint),
+	"t_dew_point_from_hum_ratio":  ternary("hum_ratio", "t_dew_point", (*System).TDewPointFromHumRatio),
+	"hum_ratio_from_t_wet_bulb":   ternary("t_wet_bulb", "hum_ratio", (*System).HumRatioFromTWetBulb),
+	"t_wet_bulb_from_hum_ratio":   ternary("hum_ratio", "t_wet_bulb", (*System).TWetBulbFromHumRatio),
+	"t_wet_bulb_from_t_dew_point": ternary("t_dew_point", "t_wet_bulb", (*System).TWetBulbFromTDewPoint),
+	"t_wet_bulb_from_rel_hum":     ternary("rel_hum", "t_wet_bulb", (*System).TWetBulbFromRelHum),
+	"rel_hum_from_t_wet_bulb":     ternary("t_wet_bulb", "rel_hum", (*System).RelHumFromTWetBulb),
+	"t_dew_point_from_t_wet_bulb": ternary("t_wet_bulb", "t_dew_point", (*System).TDewPointFromTWetBulb),
+	"sat_hum_ratio":               binary("t_dry_bulb", "pressure", "sat_hum_ratio", (*System).SatHumRatio),
+	"sat_air_enthalpy":            binary("t_dry_bulb", "pressure", "sat_air_enthalpy", (*System).SatAirEnthalpy),
+	"degree_of_saturation":        ternary("hum_ratio", "degree_of_saturation", (*System).DegreeOfSaturation),
+	"vapor_pressure_deficit":      ternary("hum_ratio", "vapor_pressure_deficit", (*System).VaporPressureDeficit),
 	"t_celsius_from_t_kelvin":     conversion(SI, "t_kelvin", "t_celsius", TCelsiusFromTKelvin),
 	"t_kelvin_from_t_celsius":     conversion(SI, "t_celsius", "t_kelvin", TKelvinFromTCelsius),
 	"t_fahrenheit_from_t_rankine": conversion(IP, "t_rankine", "t_fahrenheit", TFahrenheitFromTRankine),
