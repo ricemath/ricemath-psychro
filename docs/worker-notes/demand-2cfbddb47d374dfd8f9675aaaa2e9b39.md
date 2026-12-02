@@ -23,3 +23,4 @@ The gate retry is using writable cache directories only; this addresses the sand
 The cache-adjusted gate retry has repeated the Rust checks successfully and is progressing through the unchanged later checks.
 The retry passed the cross-platform and wasm checks again and reached the native C replay. Waiting for the Go cache check and final Python steps.
 Writable cache settings resolved the Go lint failure: staticcheck and golangci-lint report zero issues. The gate is running Go race tests before its final Python checks.
+Go race-test compilation is still active with no reported failure. The task's source and focused tests are complete; waiting for full-gate completion.
