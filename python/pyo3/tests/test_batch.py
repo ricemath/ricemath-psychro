@@ -147,7 +147,7 @@ def test_invalid_buffers_write_nothing(code: str, fault: str) -> None:
     statuses = memoryview(status)
     error = BufferError
     if fault in {"missing", "extra"}:
-        inputs = {} if fault == "missing" else {**inputs, "extra": memoryview(values)}
+        inputs = {} if fault == "missing" else inputs | {"extra": memoryview(values)}
         error = TypeError
     elif fault in {"input_length", "status_length"}:
         if fault == "input_length":
