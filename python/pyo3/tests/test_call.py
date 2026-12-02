@@ -54,15 +54,15 @@ def test_fixture_calls() -> None:
             check({k: struct.pack(scalar, v).hex() for k, v in actual.items()} == expected)
             other = getattr(reference, invoke)(name, variant, inputs)
             check(
-                {k: struct.pack(scalar, actual[k]).hex() for k in other}
-                == {k: struct.pack(scalar, v).hex() for k, v in other.items()},
+                all(
+                    struct.pack(scalar, actual[k]) == struct.pack(scalar, v)
+                    for k, v in other.items()
+                ),
             )
-    check(
-        set(seen)
-        == {
-            (p, n, v) for p in ("F64", "F32") for n in psy.names for v in psy.functions[n].variants
-        },
-    )
+    expected_keys = {
+        (p, n, v) for p in ("F64", "F32") for n in psy.names for v in psy.functions[n].variants
+    }
+    check(set(seen) == expected_keys)
     check(all(count == min(SAMPLE_COUNT, available[key]) for key, count in seen.items()))
 
 

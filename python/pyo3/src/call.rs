@@ -36,16 +36,16 @@ fn find(py: Python<'_>, name: &str, variant: &str) -> PyResult<&'static table::E
 fn has(py: Python<'_>, name: &str, variant: &str) -> bool {
     find(py, name, variant).is_ok()
 }
-/// Evaluate a function using binary64 inputs and outputs.
-#[pyfunction]
-fn call<'py>(name: &str, variant: &str, inputs: &Mapping<'py>) -> Output<'py> {
-    dispatch(name, variant, inputs, false)
+macro_rules! calls {
+    ($($name:ident => $narrow:literal),+) => {$(
+        #[doc = "Evaluate exactly the named inputs in the requested unit system."]
+        #[pyfunction]
+        fn $name<'py>(name: &str, variant: &str, inputs: &Mapping<'py>) -> Output<'py> {
+            dispatch(name, variant, inputs, $narrow)
+        }
+    )+};
 }
-/// Round inputs and outputs to binary32, widening returned values exactly.
-#[pyfunction]
-fn call32<'py>(name: &str, variant: &str, inputs: &Mapping<'py>) -> Output<'py> {
-    dispatch(name, variant, inputs, true)
-}
+calls!(call => false, call32 => true);
 fn dispatch<'py>(name: &str, variant: &str, inputs: &Mapping<'py>, narrow: bool) -> Output<'py> {
     let py = inputs.py();
     let entry = find(py, name, variant)?;
