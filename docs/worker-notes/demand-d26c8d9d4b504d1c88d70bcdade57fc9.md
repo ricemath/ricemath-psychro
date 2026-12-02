@@ -16,3 +16,4 @@ Go static analysis passed with zero issues using the writable cache; waiting for
 Go race tests passed; gate is finishing benchmarks, cross builds and Python checks.
 Go race tests and benchmarks passed; cross builds are still running. No additional source changes are needed.
 Full gate exposed --select ALL overriding S101 ignores. Restored one shared verify helper across both tests; reran the exact lint command before restarting the gate.
+Exact gate Ruff command now passes, as do Pyright and Vulture. Restarted full gate with all cache overrides and the shared test helper.

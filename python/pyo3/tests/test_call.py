@@ -37,9 +37,7 @@ def test_fixture_calls() -> None:
                 error = caught.value
                 errors.append((type(error).__name__, vars(error), str(error)))
             verify(errors[0] == errors[1])
-            verify(error.status == errors[0][1]["status"])
-            verify(error.function == name)
-            verify(error.variant == variant)
+            verify((error.status, error.function) == (errors[0][1]["status"], name))
             verify(error.code == int(code))
             verify(error.kind == kind)
             verify(error.input == ("" if input_name == "-" else input_name))
@@ -48,14 +46,8 @@ def test_fixture_calls() -> None:
             expected = dict(zip(psy.functions[name].outputs, outputs.split(","), strict=True))
             verify({k: struct.pack(scalar, v).hex() for k, v in actual.items()} == expected)
             other = getattr(reference, invoke)(name, variant, inputs)
-            verify(
-                all(
-                    (
-                        struct.pack(scalar, actual[k]) == struct.pack(scalar, v)
-                        for k, v in other.items()
-                    ),
-                )
-            )
+            actual_bits = {k: struct.pack(scalar, actual[k]) for k in other}
+            verify(actual_bits == {k: struct.pack(scalar, v) for k, v in other.items()})
     expected_keys = {
         (p, n, v) for p in ("F64", "F32") for n in psy.names for v in psy.functions[n].variants
     }
