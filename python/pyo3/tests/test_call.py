@@ -43,20 +43,11 @@ def test_fixture_calls() -> None:
                 with pytest.raises(module.PsychroError) as caught:
                     getattr(module, invoke)(name, variant, inputs)
                 error = caught.value
-                errors.append(
-                    (
-                        type(error).__name__,
-                        error.status,
-                        error.code,
-                        error.kind,
-                        error.input,
-                        error.function,
-                        error.variant,
-                        str(error),
-                    ),
-                )
+                errors.append((type(error).__name__, vars(error), str(error)))
             check(errors[0] == errors[1])
-            check(errors[1][2:5] == (int(code), kind, "" if input_name == "-" else input_name))
+            check(errors[1][1]["code"] == int(code))
+            check(errors[1][1]["kind"] == kind)
+            check(errors[1][1]["input"] == ("" if input_name == "-" else input_name))
         else:
             actual = getattr(psy, invoke)(name, variant, inputs)
             expected = dict(zip(psy.functions[name].outputs, outputs.split(","), strict=True))
