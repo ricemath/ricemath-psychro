@@ -15,7 +15,8 @@ def render() -> str:
     entries = {}
     header = (ROOT / "capi/generated/ricemath_psychro.h").read_text(encoding="utf-8")
     for name, variant, params in re.findall(
-        r"int32_t rm_psychro_(\w+)_(si|ip)(?:_f32)?\(([^)]+)\);", header
+        r"int32_t rm_psychro_(\w+)_(si|ip)(?:_f32)?\(([^)]+)\);",
+        header,
     ):
         inputs = tuple(re.findall(r"(?:double|float) (\w+)", params))
         outputs = tuple(re.findall(r"(?:double|float) \*out_(\w+)", params))
