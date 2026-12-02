@@ -9,6 +9,7 @@ from pathlib import Path
 
 import ricemath_psychro as reference
 import ricemath_psychro_pyo3 as psy
+from test_call import verify
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -18,21 +19,22 @@ def test_package() -> None:
     tree = ast.parse((ROOT / "python/pyo3/ricemath_psychro_pyo3.pyi").read_text())
     for node in tree.body:
         if isinstance(node, ast.FunctionDef):
-            assert list(inspect.signature(getattr(psy, node.name)).parameters) == [
-                arg.arg for arg in node.args.args
-            ]
-    assert inspect.signature(psy.call) == inspect.signature(psy.call32)
-    assert psy.__version__ == reference.__version__
-    assert psy.names == reference.names
+            verify(
+                list(inspect.signature(getattr(psy, node.name)).parameters)
+                == [arg.arg for arg in node.args.args]
+            )
+    verify(inspect.signature(psy.call) == inspect.signature(psy.call32))
+    verify(psy.__version__ == reference.__version__)
+    verify(psy.names == reference.names)
     for name, info in psy.functions.items():
         other = reference.functions[name]
-        assert info.index == other.index
+        verify(info.index == other.index)
         for field in ("index", "name", "inputs", "variants"):
-            assert getattr(info, field) == getattr(other, field)
-        assert tuple(k for k in info.outputs if k in other.outputs) == other.outputs
+            verify(getattr(info, field) == getattr(other, field))
+        verify(tuple(k for k in info.outputs if k in other.outputs) == other.outputs)
         for variant in ("si", "ip", "bad"):
-            assert psy.has(name, variant) == reference.has(name, variant)
-    assert not psy.has("unknown", "si")
+            verify(psy.has(name, variant) == reference.has(name, variant))
+    verify(not psy.has("unknown", "si"))
     for cls in (
         psy.OutOfRangeError,
         psy.InconsistentInputsError,
@@ -41,8 +43,8 @@ def test_package() -> None:
         psy.UnknownFunctionError,
         psy.UnknownVariantError,
     ):
-        assert cls.__bases__[0] is psy.PsychroError
-        assert cls.__bases__[1] is getattr(reference, cls.__name__).__bases__[1]
+        verify(cls.__bases__[0] is psy.PsychroError)
+        verify(cls.__bases__[1] is getattr(reference, cls.__name__).__bases__[1])
 
 
 def test_lockfile() -> None:
@@ -54,4 +56,4 @@ def test_lockfile() -> None:
     )
     allowed.update(extra.split())
     locked = tomllib.loads((ROOT / "python/pyo3/Cargo.lock").read_text())["package"]
-    assert {p["name"] for p in locked if "source" in p} <= allowed
+    verify({p["name"] for p in locked if "source" in p} <= allowed)
