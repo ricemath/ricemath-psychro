@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 ricemath contributors
 """Exercise the benchmark's quick mode and its portable output contract."""
 
@@ -6,6 +7,8 @@ import sys
 from pathlib import Path
 
 from test_call import verify
+
+TABLE_ROWS = 4
 
 
 def test_bench() -> None:
@@ -22,12 +25,12 @@ def test_bench() -> None:
     lines = done.stdout.splitlines()
     verify(lines[0] == "| call | ctypes ns/call | pyo3 ns/call | ratio |")
     rows = [line for line in lines[2:] if line.startswith("|")]
-    verify(len(rows) == 4)
+    verify(len(rows) == TABLE_ROWS)
     for row in rows:
         verify(all(float(value.strip()) > 0 for value in row.split("|")[2:5]))
     verify(
         any(
             line.startswith("Machine: ") and "Python " in line and "batch_kernel()=" in line
             for line in lines
-        )
+        ),
     )

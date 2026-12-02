@@ -1,8 +1,10 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 ricemath contributors
 """Replay every Rust fixture row through scalar, state and batch bindings."""
 
 import os
 import struct
+import sys
 from array import array
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -14,6 +16,7 @@ from test_call import verify
 VARIABLE = "RICEMATH_PSYCHRO_FIXTURE_BITS"
 FORMATS = {"F64": ("d", 16), "F32": ("f", 8)}
 MAX_REPORTED = 20
+ROW_FIELDS = 8
 
 
 def read_rows() -> list[list[str]]:
@@ -25,7 +28,7 @@ def read_rows() -> list[list[str]]:
     rows = [line.split() for line in lines[:-1]]
     verify(bool(lines) and lines[-1].startswith("END "))
     verify(lines[-1].split() == ["END", str(len(rows))])
-    verify(all(len(row) == 8 and row[0] in FORMATS for row in rows))
+    verify(all(len(row) == ROW_FIELDS and row[0] in FORMATS for row in rows))
     verify({row[1] for row in rows} == set(psy.names))
     verify({row[0] for row in rows} == set(FORMATS))
     return rows
@@ -61,7 +64,7 @@ def test_every_fixture_line_pyo3() -> None:
         precision, name, variant, bits, code, outputs, kind, input_name = row
         info = psy.functions[name]
         inputs = dict(
-            zip(info.inputs, (decode(x, precision) for x in bits.split(",")), strict=True)
+            zip(info.inputs, (decode(x, precision) for x in bits.split(",")), strict=True),
         )
         wide = precision == "F64"
         runs = [psy.call if wide else psy.call32]
@@ -91,7 +94,9 @@ def test_every_fixture_line_pyo3() -> None:
                 if actual != outputs.split(","):
                     diffs.append(f"{tag(row)}: outputs {actual}, expected {outputs}")
     counts = Counter(row[0] for row in rows)
-    print(f"replay counts: {dict(counts)}, errors {sum(row[4] != '0' for row in rows)}")
+    sys.stdout.write(
+        f"replay counts: {dict(counts)}, errors {sum(row[4] != '0' for row in rows)}\n",
+    )
     report(diffs)
 
 

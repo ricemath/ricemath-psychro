@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 ricemath contributors
 """Check the built wheel's identity, ABI, typing files and version."""
 
@@ -24,13 +25,13 @@ def test_wheel() -> None:
             any(
                 Path(n).name.startswith("ricemath_psychro_pyo3.") and n.endswith((".so", ".pyd"))
                 for n in names
-            )
+            ),
         )
         verify(any(n.endswith(".pyi") and "ricemath_psychro_pyo3" in n for n in names))
         verify("ricemath_psychro_pyo3/py.typed" in names)
         verify(not any("ricemath/thermo" in n or "ricemath_thermo" in n for n in names))
         metadata = Parser().parsestr(
-            archive.read(next(n for n in names if n.endswith(".dist-info/METADATA"))).decode()
+            archive.read(next(n for n in names if n.endswith(".dist-info/METADATA"))).decode(),
         )
         verify(metadata["Name"] == "ricemath-psychro-pyo3")
         verify(metadata["Version"] == version)
