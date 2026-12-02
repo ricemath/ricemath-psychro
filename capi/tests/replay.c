@@ -54,22 +54,6 @@ static double parse(const char *t, int f32)
 
 static double number(int f32) { return parse(next(), f32); }
 
-<<<<<<< HEAD
-static int integer(const char *text)
-{
-    char *end;
-    long value;
-    errno = 0;
-    value = strtol(text, &end, 10);
-    if (end == text || *end || errno == ERANGE || value < INT_MIN || value > INT_MAX) {
-        bad = 1;
-        return 0;
-    }
-    return (int)value;
-}
-
-=======
->>>>>>> origin/dev-001
 static const Entry *find(const char *name, const char *unit, const char *prec)
 {
     size_t i;
