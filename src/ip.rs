@@ -158,8 +158,7 @@ pub fn calc_from_t_dew_point(
 ///
 /// # Arguments
 ///
-/// * `t_dry_bulb`: Dry-bulb temperature, in degF. The source states no range. Tested from -148 to
-///   392.
+/// * `t_dry_bulb`: Dry-bulb temperature, in degF. Valid from -148 to 392.
 /// * `t_wet_bulb`: Wet-bulb temperature, in degF. Valid from -148 to 392.
 /// * `pressure`: Total (atmospheric) pressure, in psi. The source states no range. Tested from
 ///   0.145 to 145. A pressure of zero or below is out of range (an addition of this crate: the
@@ -175,7 +174,7 @@ pub fn calc_from_t_dew_point(
 ///
 /// Use with psychrometer readings (dry and wet bulb) when you need several properties at once;
 /// with a dew point or relative humidity instead, use the sibling `calc_from_*`.
-/// Inputs: temperatures in degF (`t_wet_bulb` -148 to 392), `pressure` in psi (above 0).
+/// Inputs: `t_dry_bulb` and `t_wet_bulb` in degF (-148 to 392), `pressure` in psi (above 0).
 /// Common mistakes: swapping the two temperatures, or temperatures in degC.
 /// Use [`crate::ip32`] only for `f32` data: it rounds the f64 result once, so it is less precise.
 ///
@@ -547,7 +546,7 @@ pub fn hum_ratio_from_enthalpy_and_t_dry_bulb(
 ///
 /// * `non_finite` if an input is NaN or infinite;
 /// * `out_of_range` if `rel_hum` is outside 0 to 1, `pressure` is zero or below, or `t_dry_bulb`
-///   is outside -148 to 392;
+///   is outside -148 to 392, or the humidity ratio overflows;
 /// * `inconsistent_inputs` if the vapour pressure is not below `pressure`.
 ///
 /// # Examples
@@ -663,7 +662,8 @@ pub fn hum_ratio_from_specific_hum(specific_hum: f64) -> Result<f64, Error> {
 /// # Errors
 ///
 /// * `non_finite` if an input is NaN or infinite;
-/// * `out_of_range` if `pressure` is zero or below, or `t_dew_point` is outside -148 to 392;
+/// * `out_of_range` if `pressure` is zero or below, `t_dew_point` is outside -148 to 392, or the
+///   humidity ratio overflows;
 /// * `inconsistent_inputs` if the saturation pressure at the dew point is not below `pressure`.
 ///
 /// # Examples
