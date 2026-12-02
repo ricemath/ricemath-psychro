@@ -322,7 +322,8 @@ pub fn dry_air_enthalpy(t_dry_bulb: f32) -> Result<f32, Error> {
 /// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
 /// * [`crate::ErrorKind::OutOfRange`] for nonpositive pressure or temperature
 ///   at or below absolute zero (-459.67 °F).
-/// A finite f64 result that overflows f32 returns `Ok(f32::INFINITY)`, not an error.
+///
+/// Rounding overflow returns `Ok` with signed infinity, not an error.
 ///
 /// # Examples
 ///
@@ -600,9 +601,9 @@ pub fn hum_ratio_from_t_wet_bulb(
 ///
 /// fn main() -> Result<(), ricemath_psychro::Error> {
 ///     let pressure = 14.696_f32; // Total pressure in psi.
-///     let humidity = 0.01_f32;
-///     let ratio = hum_ratio_from_vap_pres(humidity, pressure)?;
-///     let expected = ricemath_psychro::ip::hum_ratio_from_vap_pres(f64::from(humidity), f64::from(pressure))?;
+///     let vap_pres = 0.01_f32; // Water-vapour pressure in psi.
+///     let ratio = hum_ratio_from_vap_pres(vap_pres, pressure)?;
+///     let expected = ricemath_psychro::ip::hum_ratio_from_vap_pres(f64::from(vap_pres), f64::from(pressure))?;
 ///     assert_eq!(ratio, expected as f32);
 ///     Ok(())
 /// }
@@ -679,7 +680,8 @@ pub fn moist_air_density(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> Resu
 ///
 /// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
 /// * [`crate::ErrorKind::OutOfRange`] for negative humidity ratio.
-/// A finite f64 result that overflows f32 returns `Ok(f32::INFINITY)`, not an error.
+///
+/// Rounding overflow returns `Ok` with signed infinity, not an error.
 ///
 /// # Examples
 ///
