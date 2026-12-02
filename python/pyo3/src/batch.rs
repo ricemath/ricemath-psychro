@@ -92,8 +92,8 @@ fn prepare<T: Element>(
     let sizes = args
         .inputs
         .iter()
-        .map(|b| b.item_count())
-        .chain(args.outputs.iter().map(|b| b.item_count()))
+        .map(Buffer::item_count)
+        .chain(args.outputs.iter().map(Buffer::item_count))
         .chain([args.status.item_count()]);
     let mut expected = None;
     for (name, found) in names.zip(sizes) {
@@ -299,7 +299,7 @@ mod tests {
                     assert_eq!(round32(f64::from(value))[0].to_bits(), bits);
                     if sign == 0 {
                         let next = f32::from_bits(bits + 1);
-                        let halfway = (f64::from(value) + f64::from(next)) / 2.0;
+                        let halfway = f64::midpoint(f64::from(value), f64::from(next));
                         let expected = if next.is_infinite() {
                             bits + 1
                         } else {
