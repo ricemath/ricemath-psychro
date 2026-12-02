@@ -17,3 +17,4 @@ Go race tests passed; gate is finishing benchmarks, cross builds and Python chec
 Go race tests and benchmarks passed; cross builds are still running. No additional source changes are needed.
 Full gate exposed --select ALL overriding S101 ignores. Restored one shared verify helper across both tests; reran the exact lint command before restarting the gate.
 Exact gate Ruff command now passes, as do Pyright and Vulture. Restarted full gate with all cache overrides and the shared test helper.
+Final package remains within 400 lines (397 excluding lock); exact gate lint passes. Gate rerun passed Rust and no_std and reached aarch64.
