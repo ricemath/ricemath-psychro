@@ -3,3 +3,4 @@ I will reuse the shared function table and match ctypes calls, metadata, and err
 I will add the specified gate step and validate the focused package and full gate.
 The launcher owns commits; fixtures, core implementation, and root lockfile stay unchanged.
 - 2026-12-02T12:34:57Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-d26c8d9d4b504d1c88d70bcdade57fc9.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, python/pyo3/src/call.rs, python/pyo3/src/errors.rs, python/pyo3/src/lib.rs, tools/lint/check_lints.py.
+Added package, calls, exception metadata, fixture comparisons, and gate integration; checking compiler and lint diagnostics next.
