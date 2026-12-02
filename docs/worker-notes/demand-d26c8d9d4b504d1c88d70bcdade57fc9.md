@@ -18,3 +18,4 @@ Full gate stopped at Go staticcheck because its default cache is read-only in th
 Rerun uses only writable cache locations; all requested package files are present, isolated lockfile remains offline, and no protected files changed.
 Additional checks passed for MappingProxyType input, unrounded Python float to binary32, frozen FunctionInfo, and wheel stub/py.typed contents.
 Writable-cache gate rerun continues through aarch64 replay; final review found the package code and stubs consistent with requested API, with root dependency isolation preserved.
+Final lint checker and its self-test pass; cached gate rerun has repeated successful Rust, specs, wasm, and C validation and is approaching Go checks.
