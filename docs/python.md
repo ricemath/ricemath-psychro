@@ -127,3 +127,6 @@ ip vap_pres=0.229827896993
 ip moist_air_enthalpy=29.3015575373
 ip moist_air_volume=13.7443946804
 ip degree_of_saturation=0.49205636794
+f32 si sat_vap_pres=3169.21655
+kind=out_of_range input=t_dry_bulb status=257
+```

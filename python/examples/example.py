@@ -15,8 +15,8 @@ ip = {"t_dry_bulb": 77, "rel_hum": 0.5, "pressure": 14.696}
 for field, value in psy.call("calc_from_rel_hum", "ip", ip).items():
     sys.stdout.write(f"ip {field}={value:.12g}\n")
 
-value32 = psy.call32("sat_vap_pres", "si", {"t_dry_bulb": 25})["vap_pres"]
-sys.stdout.write(f"f32 si vap_pres={value32:.9g}\n")
+value32 = psy.call32("sat_vap_pres", "si", {"t_dry_bulb": 25})["sat_vap_pres"]
+sys.stdout.write(f"f32 si sat_vap_pres={value32:.9g}\n")
 try:
     psy.call("sat_vap_pres", "si", {"t_dry_bulb": 500})
 except psy.OutOfRangeError as error:
