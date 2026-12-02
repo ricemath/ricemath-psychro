@@ -6,3 +6,5 @@ The index has no C symbols, so I read the named files directly; the conflicts co
 Resolved both conflicts: retained checked integers, replay dispatch and comments, per-worker failure status, and padding-independent comparisons; the example now formats int32_t portably.
 Focused clang-tidy passed for all three reported C files; strict GCC compilation passed too. The full project gate is running.
 Strict C checks and the focused thread test passed: 1,200,000 parallel calls matched the single-thread results. Workspace tests and all 110 doctests passed; no_std and later gate checks remain.
+The gate passed no_std tests, Cortex-M builds, and forced-scalar tests. It is checking aarch64 next; no failures require changes.
+aarch64 clippy, no_std build, and QEMU tests passed. Specs, documentation, and the 10,404-row validation report passed; WebAssembly and native C integration are next.
