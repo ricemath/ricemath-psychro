@@ -2,3 +2,5 @@ Resolve the C replay and threading conflicts while preserving both sides intent.
 Fix reported C readability and uninitialized-input failures without weakening checks.
 Run the focused C checks and the complete project gate.
 Leave generated STATUS.md unchanged and make no Git metadata changes.
+Resolved duplicate integer parsing in replay and retained field-level floating-point bit comparisons in the thread test to avoid struct padding.
+Focused clang-tidy checks pass for the example, replay, and thread sources; GCC -fanalyzer passes replay. Existing merged code already contains the reported readability fixes and initialized replay buffers. Starting the full gate.
