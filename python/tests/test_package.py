@@ -27,11 +27,12 @@ def test_public_contract() -> None:
     }
     variables = {node.target.id for node in tree.body if isinstance(node, ast.AnnAssign)}
     for name in psy.__all__:
-        check(name in nodes or name in variables, True)
+        check(name in nodes or name in variables, expected=True)
         obj = getattr(psy, name)
         if inspect.isfunction(obj):
             check(
-                list(inspect.signature(obj).parameters), [arg.arg for arg in nodes[name].args.args]
+                list(inspect.signature(obj).parameters),
+                [arg.arg for arg in nodes[name].args.args],
             )
         if dataclasses.is_dataclass(obj):
             check(
@@ -44,11 +45,12 @@ def test_public_contract() -> None:
     check(psy.names, tuple(sorted(psy.functions)))
     header = (ROOT / "capi/generated/ricemath_psychro.h").read_text()
     for name, variant, suffix, params in re.findall(
-        r"int32_t rm_psychro_(\w+)_(si|ip)(_f32)?\(([^)]+)\);", header
+        r"int32_t rm_psychro_(\w+)_(si|ip)(_f32)?\(([^)]+)\);",
+        header,
     ):
         info = psy.functions[name]
-        check(psy.has(name, variant), True)
-        check(suffix in ("", "_f32"), True)
+        check(psy.has(name, variant), expected=True)
+        check(suffix in ("", "_f32"), expected=True)
         inputs, outputs = [], []
         for param in params.split(","):
             key = param.split()[-1]
@@ -59,8 +61,8 @@ def test_public_contract() -> None:
         psy.functions["x"] = psy.functions[psy.names[0]]
     with pytest.raises(dataclasses.FrozenInstanceError):
         psy.functions[psy.names[0]].index = 1
-    check(not psy.has("x", "si"), True)
-    check(not psy.has("sat_vap_pres", "cgs"), True)
+    check(not psy.has("x", "si"), expected=True)
+    check(not psy.has("sat_vap_pres", "cgs"), expected=True)
 
 
 def test_missing_library(tmp_path: Path) -> None:
@@ -73,10 +75,10 @@ def test_missing_library(tmp_path: Path) -> None:
         text=True,
         check=False,
     )
-    check(result.returncode != 0, True)
-    check("LibraryNotFoundError" in result.stderr, True)
-    check(env["RICEMATH_PSYCHRO_LIB"] in result.stderr, True)
-    check(str(ROOT / "target/release") in result.stderr, True)
+    check(result.returncode != 0, expected=True)
+    check("LibraryNotFoundError" in result.stderr, expected=True)
+    check(env["RICEMATH_PSYCHRO_LIB"] in result.stderr, expected=True)
+    check(str(ROOT / "target/release") in result.stderr, expected=True)
 
 
 def check(actual: object, expected: object) -> None:
