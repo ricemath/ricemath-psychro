@@ -25,7 +25,7 @@ def test_fixture_bits(name: str, variant: str) -> None:
         if not line.startswith(f"F64 {name} {variant} "):
             continue
         _, _, _, args, code, output, kind, input_name = line.split()
-        values = [struct.unpack(">d", bytes.fromhex(x))[0] for x in args.split(",")]
+        values = (struct.unpack(">d", bytes.fromhex(x))[0] for x in args.split(","))
         inputs = dict(zip(info.inputs, values, strict=True))
         if int(code):
             with pytest.raises(psy.PsychroError) as caught:

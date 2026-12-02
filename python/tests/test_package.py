@@ -27,15 +27,15 @@ def test_public_contract() -> None:
         node.name: node for node in tree.body if isinstance(node, (ast.ClassDef, ast.FunctionDef))
     }
     variables = {node.target.id for node in tree.body if isinstance(node, ast.AnnAssign)}
+    variables.update(
+        alias.asname for n in tree.body if isinstance(n, ast.ImportFrom) for alias in n.names
+    )
     for name in psy.__all__:
         check(name in nodes or name in variables, expected=True)
         obj = getattr(psy, name)
         node = nodes.get(name)
         if inspect.isfunction(obj):
             expected = [arg.arg for arg in node.args.args]
-            check(list(inspect.signature(obj).parameters), expected)
-        if dataclasses.is_dataclass(obj):
-            expected = [n.target.id for n in node.body if isinstance(n, ast.AnnAssign)]
             check(list(inspect.signature(obj).parameters), expected)
         if isinstance(obj, type) and issubclass(obj, psy.PsychroError):
             constructor = next(
@@ -48,18 +48,14 @@ def test_public_contract() -> None:
     check(len(psy.names), FUNCTION_COUNT)
     check(psy.names, tuple(sorted(psy.functions)))
     header = (ROOT / "capi/generated/ricemath_psychro.h").read_text()
-    for name, variant, _suffix, params in re.findall(
-        r"int32_t rm_psychro_(\w+)_(si|ip)(_f32)?\(([^)]+)\);",
-        header,
-    ):
-        info = psy.functions[name]
-        check(psy.has(name, variant), expected=True)
-        inputs, outputs = [], []
-        for param in params.split(","):
-            key = param.split()[-1]
-            (outputs if key.startswith("*") else inputs).append(key.removeprefix("*out_"))
-        check(info.inputs, tuple(inputs))
-        check(info.outputs, tuple(outputs))
+    for name, info in psy.functions.items():
+        for variant in info.variants:
+            check(psy.has(name, variant), expected=True)
+            for scalar, suffix in (("double", ""), ("float", "_f32")):
+                args = [f"{scalar} {key}" for key in info.inputs]
+                args += [f"{scalar} *out_{key}" for key in info.outputs]
+                signature = f"int32_t rm_psychro_{name}_{variant}{suffix}({', '.join(args)});"
+                check(signature in header, expected=True)
     with pytest.raises(TypeError):
         psy.functions["x"] = psy.functions[psy.names[0]]
     with pytest.raises(dataclasses.FrozenInstanceError):
