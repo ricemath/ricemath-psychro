@@ -16,3 +16,4 @@ Confirmed root Cargo.lock is byte-for-byte unchanged and root Cargo.toml adds on
 Full gate passed specs, packaging, wasm fixture replay, and C replay. Tightened exception context plumbing without changing public metadata.
 Full gate stopped at Go staticcheck because its default cache is read-only in this sandbox; rerunning with XDG_CACHE_HOME under target/cache.
 Rerun uses only writable cache locations; all requested package files are present, isolated lockfile remains offline, and no protected files changed.
+Additional checks passed for MappingProxyType input, unrounded Python float to binary32, frozen FunctionInfo, and wheel stub/py.typed contents.
