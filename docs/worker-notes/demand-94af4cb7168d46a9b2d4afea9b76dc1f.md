@@ -8,3 +8,4 @@ Focused clang-tidy passed for all three reported C files; strict GCC compilation
 Strict C checks and the focused thread test passed: 1,200,000 parallel calls matched the single-thread results. Workspace tests and all 110 doctests passed; no_std and later gate checks remain.
 The gate passed no_std tests, Cortex-M builds, and forced-scalar tests. It is checking aarch64 next; no failures require changes.
 aarch64 clippy, no_std build, and QEMU tests passed. Specs, documentation, and the 10,404-row validation report passed; WebAssembly and native C integration are next.
+All Rust, wasm, and C checks passed, including 10,404 f64 and 86 f32 C replay rows. The gate stopped because staticcheck tried a read-only user cache; I will rerun with checkout-local cache environment variables.
