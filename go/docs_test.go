@@ -39,7 +39,7 @@ func checkSingle(t *testing.T, label, name string, s *System32, in []float64) {
 	if err != nil {
 		return
 	}
-	for i := range outputs {
+	for i := range want {
 		value := got[0]
 		if value.Kind() == reflect.Struct {
 			value = value.Field(i)
