@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 ricemath contributors
 """Compare every native function and complete state with Rust fixture bits."""
 
@@ -7,7 +8,7 @@ import os
 import struct
 from collections import defaultdict
 from collections.abc import Callable
-from dataclasses import fields
+from dataclasses import FrozenInstanceError, fields
 from pathlib import Path
 
 import pytest
@@ -126,17 +127,17 @@ def test_states(rows: Rows, name: str, variant: str, precision: str) -> None:
             check_error(caught.value, row, name, variant)
             continue
         state = invoke(name, variant, inputs)
-        assert type(state) is state_type
-        assert tuple(field.name for field in fields(state)) == STATE_FIELDS
         check(type(state) is state_type, expected=True)
         check(tuple(field.name for field in fields(state)), STATE_FIELDS)
         check([pack(getattr(state, field), precision) for field in STATE_FIELDS], row[2].split(","))
+        with pytest.raises(FrozenInstanceError):
+            state.hum_ratio = 0
         successes += 1
-    assert successes >= SAMPLE_COUNT
+    check(successes >= SAMPLE_COUNT, expected=True)
 
 
 def test_f32_errors(rows: Rows) -> None:
-    check(successes >= SAMPLE_COUNT, expected=True)
+    """Given error fixtures, when called in f32, then every available error kind agrees."""
     seen = set()
     for name, variant in CASES:
         for row, row64 in zip(rows["F32", name, variant], rows["F64", name, variant], strict=True):
@@ -154,11 +155,11 @@ def test_f32_errors(rows: Rows) -> None:
                 with pytest.raises(psy.PsychroError) as caught64:
                     psy.call(name, variant, inputs64)
                 check(caught.value.input, caught64.value.input)
-    assert {"out_of_range", "inconsistent_inputs", "non_finite"} <= seen
+    check({"out_of_range", "inconsistent_inputs", "non_finite"} <= seen, expected=True)
 
 
 def test_missing_fixture_environment(monkeypatch: pytest.MonkeyPatch) -> None:
-    check({"out_of_range", "inconsistent_inputs", "non_finite"} <= seen, expected=True)
+    """Given no reference variable, when loading fixtures, then fail with its name."""
     monkeypatch.delenv("RICEMATH_PSYCHRO_FIXTURE_BITS", raising=False)
     with pytest.raises(pytest.fail.Exception, match="RICEMATH_PSYCHRO_FIXTURE_BITS"):
         fixture_path()
@@ -194,6 +195,5 @@ def test_state_stubs() -> None:
             for node in classes[state_type.__name__].body
             if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)
         ]
-        assert tuple(annotations) == STATE_FIELDS
-        assert tuple(inspect.signature(state_type).parameters) == STATE_FIELDS
         check(tuple(annotations), STATE_FIELDS)
+        check(tuple(inspect.signature(state_type).parameters), STATE_FIELDS)
