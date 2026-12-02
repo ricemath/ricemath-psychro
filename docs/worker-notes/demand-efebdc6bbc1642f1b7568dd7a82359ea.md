@@ -7,3 +7,4 @@ Focused clang-tidy checks pass for the example, replay, and thread sources; GCC 
 The full gate passed C lint, JavaScript/Python/shell lint, and is compiling the workspace tests. No conflict markers or whitespace errors remain.
 Workspace Rust tests and all 96 doctests passed, including the 13 documentation guide checks; no_std tests are now running.
 Default and no_std Rust suites, doctests, Cortex-M builds, scalar SIMD tests, and ARM64 clippy/build checks passed. The gate is running ARM64 tests under qemu.
+Native C replay passed 10,404 f64 and 86 f32 rows; the four-thread test passed 1,200,000 calls with bit-identical results. Static/shared examples and all wasm checks passed; remaining gate stages check Go.
