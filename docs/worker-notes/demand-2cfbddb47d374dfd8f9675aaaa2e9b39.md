@@ -20,3 +20,4 @@ AArch64 clippy and no_std build passed; AArch64 tests are running under qemu. Co
 AArch64 tests, specification validation, docs generation checks, and wasm/JavaScript fixture replays passed. The gate has reached native C and remaining binding checks; generated STATUS.md has no task change.
 Full gate stopped at Go staticcheck because its default cache is outside the writable sandbox. Retrying the unchanged gate with XDG_CACHE_HOME and Go lint caches under target/; all preceding checks passed.
 The gate retry is using writable cache directories only; this addresses the sandbox cache failure without changing project files.
+The cache-adjusted gate retry has repeated the Rust checks successfully and is progressing through the unchanged later checks.
