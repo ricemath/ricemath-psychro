@@ -17,8 +17,6 @@ class LibraryNotFoundError(OSError):
     """Neither the configured library nor the repository build is available."""
 
 
-
-
 class PsychroError(Exception):
     """A failed call, with the native status and the offending input."""
 
@@ -68,7 +66,32 @@ class FunctionInfo:
 
 functions = MappingProxyType({row[0]: FunctionInfo(i, *row) for i, row in enumerate(FUNCTIONS)})
 names = tuple(functions)
-LIB = load()
+
+# Load the explicit library path or the repository release library.
+_FILENAME = "libricemath_psychro_capi." + ("dylib" if sys.platform == "darwin" else "so")
+if sys.platform == "win32":
+    _FILENAME = "ricemath_psychro_capi.dll"
+_DEFAULT = Path(__file__).resolve().parents[2] / "target/release" / _FILENAME
+_SELECTED = os.environ.get("RICEMATH_PSYCHRO_LIB")
+_PATH = Path(_SELECTED) if _SELECTED is not None else _DEFAULT
+if not _PATH.is_file():
+    _MESSAGE = f"Missing RICEMATH_PSYCHRO_LIB={_SELECTED!r}; repository build {_DEFAULT}"
+    raise LibraryNotFoundError(_MESSAGE)
+LIB = ctypes.CDLL(str(_PATH.resolve()))
+for _name, _inputs, _outputs, _variants in FUNCTIONS:
+    for _variant in _variants:
+        for _suffix, _scalar in (("", ctypes.c_double), ("_f32", ctypes.c_float)):
+            _function = getattr(LIB, f"rm_psychro_{_name}_{_variant}{_suffix}")
+            _pointer = ctypes.POINTER(_scalar)
+            _function.argtypes = [_scalar] * len(_inputs) + [_pointer] * len(_outputs)
+            _function.restype = ctypes.c_int32
+for _name, _args, _result in (
+    ("error_kind", [ctypes.c_int32], ctypes.c_int32),
+    ("error_kind_name", [ctypes.c_int32], ctypes.c_char_p),
+    ("version", [], ctypes.c_char_p),
+):
+    _function = getattr(LIB, f"rm_psychro_{_name}")
+    _function.argtypes, _function.restype = _args, _result
 
 
 def has(name: str, variant: str) -> bool:
