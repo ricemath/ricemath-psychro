@@ -9,6 +9,14 @@ class FunctionInfo:
     inputs: tuple[str, ...]
     outputs: tuple[str, ...]
     variants: tuple[str, ...]
+    def __init__(
+        self,
+        index: int,
+        name: str,
+        inputs: tuple[str, ...],
+        outputs: tuple[str, ...],
+        variants: tuple[str, ...],
+    ) -> None: ...
 
 class PsychroError(Exception):
     status: int
