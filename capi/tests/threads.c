@@ -27,11 +27,6 @@ struct job {
 
 static struct result *expected;
 
-static int same_bytes(const void *a, const void *b, size_t size)
-{
-    return memcmp(a, b, size) == 0;
-}
-
 /* Inputs differ for each call i: dry bulb 0 to 45 degC and three other values in their ranges. */
 static double frac(long i, double step)
 {
@@ -69,33 +64,21 @@ static int same_bits(const double *a, const double *b, size_t count)
 
 static void *worker(void *arg)
 {
-<<<<<<< HEAD
     struct job *job = arg;
     long start = job->index * (N / THREADS);
-=======
-    size_t thread = *(size_t *)arg;
-    long start = (long)thread * (N / THREADS);
->>>>>>> origin/dev-001
     long k;
     struct result r;
     for (k = 0; k < N; k++) {
         long i = (start + k) % N;
         compute(i, &r);
-<<<<<<< HEAD
-        if (!same_bytes(&r, &expected[i], sizeof r)) {
-            fprintf(stderr, "FAIL: thread %ld, call %ld differs from the single-thread result\n",
-                    job->index, i);
-            job->failed = 1;
-            return NULL;
-=======
         if (memcmp(r.code, expected[i].code, sizeof r.code) != 0 ||
             !same_bits(&r.enthalpy, &expected[i].enthalpy, 1) ||
             !same_bits(&r.t_wet_bulb, &expected[i].t_wet_bulb, 1) ||
             !same_bits(r.bundle, expected[i].bundle, BUNDLE_OUT)) {
             fprintf(stderr, "FAIL: thread %ld, call %ld differs from the single-thread result\n",
-                    (long)thread, i);
-            exit(1);
->>>>>>> origin/dev-001
+                    job->index, i);
+            job->failed = 1;
+            return NULL;
         }
     }
     return NULL;
@@ -104,11 +87,7 @@ static void *worker(void *arg)
 int main(void)
 {
     pthread_t threads[THREADS];
-<<<<<<< HEAD
     struct job jobs[THREADS] = {{0}};
-=======
-    size_t thread_ids[THREADS];
->>>>>>> origin/dev-001
     long i;
     long ok = 0;
     size_t t;
@@ -121,13 +100,8 @@ int main(void)
         ok += !expected[i].code[0] + !expected[i].code[1] + !expected[i].code[2];
     }
     for (t = 0; t < THREADS; t++) {
-<<<<<<< HEAD
         jobs[t].index = (long)t;
         if (pthread_create(&threads[t], NULL, worker, &jobs[t]) != 0) {
-=======
-        thread_ids[t] = t;
-        if (pthread_create(&threads[t], NULL, worker, &thread_ids[t]) != 0) {
->>>>>>> origin/dev-001
             return 2;
         }
     }

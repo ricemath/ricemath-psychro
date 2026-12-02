@@ -53,22 +53,6 @@ static double parse(const char *t, int f32)
     return v;
 }
 
-<<<<<<< HEAD
-static int integer(const char *t)
-{
-    char *end;
-    long value;
-    errno = 0;
-    value = strtol(t, &end, 10);
-    if (end == t || *end || errno == ERANGE || value < INT_MIN || value > INT_MAX) {
-        bad = 1;
-        return 0;
-    }
-    return (int)value;
-}
-
-=======
->>>>>>> origin/dev-001
 static double number(int f32) { return parse(next(), f32); }
 
 static const Entry *find(const char *name, const char *unit, const char *prec)
@@ -142,17 +126,10 @@ static double si_to_ip(char dim, double v)
     }
 }
 
-<<<<<<< HEAD
-static int check_values(const Entry *e, const double *out, double tol)
-{
-    int n;
-    for (n = integer(next()); n > 0; n--) {
-=======
 /* Compare every requested output of a value row. */
 static int check_values(const Entry *e, const double *out, double tol)
 {
     for (int n = integer(next()); n > 0; n--) {
->>>>>>> origin/dev-001
         if (!output_ok(e, out, next(), tol)) {
             return 0;
         }
@@ -160,20 +137,12 @@ static int check_values(const Entry *e, const double *out, double tol)
     return 1;
 }
 
-<<<<<<< HEAD
-=======
 /* Apply the inverse and check its round-trip result. */
->>>>>>> origin/dev-001
 static int check_inverse(const Entry *e, const double *out, double tol)
 {
     double in[8] = {0};
     double other[8] = {0};
     const Entry *via = find(next(), e->unit, e->precision);
-<<<<<<< HEAD
-    const char *t;
-    int k;
-=======
->>>>>>> origin/dev-001
     if (!via) {
         return 0;
     }
@@ -196,27 +165,6 @@ static int check_units(const Entry *e, const double *out, double tol)
 {
     double other[8] = {0};
     const Entry *via = find(e->name, "ip", e->precision);
-<<<<<<< HEAD
-    const char *t;
-    int k;
-    if (!via || run(via, other) != 0) {
-        return 0;
-    }
-    t = next();
-    if ((int)strlen(t) != e->n_out) {
-        return 0;
-    }
-    for (k = 0; k < e->n_out; k++) {
-        double c = si_to_ip(t[k], out[k]);
-        double d = fabs(c - other[k]);
-        double err;
-        if (t[k] == 'T') {
-            err = d * 5.0 / 9.0;
-        } else if (c != 0.0) {
-            err = d / fabs(c);
-        } else {
-            err = d;
-=======
     if (!via || run(via, other) != 0) {
         return 0;
     }
@@ -230,7 +178,6 @@ static int check_units(const Entry *e, const double *out, double tol)
         double err = c != 0.0 ? d / fabs(c) : d;
         if (t[k] == 'T') {
             err = d * 5.0 / 9.0;
->>>>>>> origin/dev-001
         }
         if (!(err <= tol)) {
             return 0;
@@ -242,10 +189,6 @@ static int check_units(const Entry *e, const double *out, double tol)
 static int check(char kind, const Entry *e)
 {
     double out[8] = {0};
-<<<<<<< HEAD
-    double tol;
-=======
->>>>>>> origin/dev-001
     int32_t code = run(e, out);
     if (kind == 'E') {
         return code == (int32_t)number(0);
@@ -254,15 +197,10 @@ static int check(char kind, const Entry *e)
     if (code != 0) {
         return 0;
     }
-<<<<<<< HEAD
-    if (kind == 'V') {
-        return check_values(e, out, tol);
-=======
     switch (kind) {
     case 'V': return check_values(e, out, tol);
     case 'I': return check_inverse(e, out, tol);
     default: return check_units(e, out, tol);
->>>>>>> origin/dev-001
     }
 }
 
