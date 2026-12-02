@@ -4,6 +4,28 @@ Compute moist-air properties for engineering and science in Rust: dew point, wet
 
 ## What you can compute
 
+<!-- factory-progress:start -->
+## Factory progress
+
+Updated: 2026-12-02 07:29:07 UTC
+Development branch: `dev-001`
+Commits main..dev-001: 79
+Commits to the 500 close: 421
+
+| Done | Ready | Blocked | In work |
+| ---: | ---: | ---: | ---: |
+| 56 | 4 | 1 | 2 |
+
+Last 10 merged tasks:
+- None recorded.
+
+In work now:
+- `PSYCHRO-GO-9-CGO-PACKAGE-EQUAL-BITS-AND-BENCHMARK`
+- `PSYCHRO-SIMD-4-BENCHMARKS-DOCUMENT-AND-README`
+
+Last cycle close: none recorded.
+<!-- factory-progress:end -->
+
 Browse the [how-to guide index and function map](docs/guide/index.md), or choose a task below.
 
 - [Compute dew point from relative humidity](docs/guide/dew-point-from-relative-humidity.md), humidity ratio or vapour pressure.
