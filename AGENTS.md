@@ -55,6 +55,7 @@
 6. Do not publish, push, or create remote repositories or organisations. The owner does the
    first publish of each name.
 7. The Go module `go/` ports the public API with the Go standard library only (no `require`, no `go.sum`); Go rows edit only `go/` (the document row also `docs/go.md` and `README.md`), may add up to 6 new files, keep the Go steps of `tools/gate.sh` green, write a lint exception only as `//nolint:<linter> // reason`, and write `float64(x*y) + z` where a product feeds a sum.
+8. A row may add at most 800 lines outside `tests/fixtures/`.
 
 ## 5. Where things are
 
