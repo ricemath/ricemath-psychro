@@ -8,3 +8,5 @@ The full gate passed C lint, Rust documentation example tests, fixture replay te
 Rust workspace and no-default-features tests passed, including all 137 doctests in each mode. Embedded builds and forced-scalar SIMD tests passed; the gate is checking aarch64 next.
 Aarch64 build and lint checks completed; the gate is running batch tests under qemu-user. No new source changes were needed after the conflict resolution.
 C fixture replay passed 10,404 f64 and 86 f32 rows across 172 functions; the thread test passed 1.2 million calls. Static/shared C examples match documentation, and generated STATUS.md remains byte-for-byte unchanged. The gate is checking Go next.
+The gate stopped at staticcheck because its default cache is read-only in this sandbox. I will rerun with transient cache environment variables pointing under target/gate; no source or gate configuration change is needed.
+The gate retry uses writable local lint caches and has passed the lint stages again. Rust tests are running; source changes remain limited to the replay conflict resolution.
