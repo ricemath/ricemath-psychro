@@ -20,27 +20,14 @@
 
 typedef struct rm_replay_entry Entry;
 #define N_ENTRIES (sizeof rm_replay_table / sizeof rm_replay_table[0])
-static long passed[N_ENTRIES], failed[N_ENTRIES];
+static long passed[N_ENTRIES];
+static long failed[N_ENTRIES];
 static int bad; /* a token of the line is not a number */
 
 static const char *next(void)
 {
     const char *t = strtok(NULL, " \n");
     return t ? t : "";
-}
-
-/* Parse integer tokens without silently accepting malformed or overflowing values. */
-static int integer(const char *t)
-{
-    char *end;
-    long value;
-    errno = 0;
-    value = strtol(t, &end, 10);
-    if (end == t || *end || errno == ERANGE || value < INT_MIN || value > INT_MAX) {
-        bad = 1;
-        return 0;
-    }
-    return (int)value;
 }
 
 static double parse(const char *t, int f32)
@@ -95,6 +82,20 @@ static int32_t run(const Entry *e, double *out)
         in[k] = number(e->f32 != NULL);
     }
     return call(e, in, out);
+}
+
+/* Parse table integers without accepting overflow or trailing text. */
+static int integer(const char *text)
+{
+    char *end;
+    long value;
+    errno = 0;
+    value = strtol(text, &end, 10);
+    if (errno == ERANGE || end == text || *end || value < INT_MIN || value > INT_MAX) {
+        bad = 1;
+        return 0;
+    }
+    return (int)value;
 }
 
 /* Reads `k want a s` and checks output k of `out`. */
@@ -177,7 +178,7 @@ static int check_units(const Entry *e, const double *out, double tol)
         return 0;
     }
     t = next();
-    if ((int)strlen(t) != e->n_out) {
+    if (strlen(t) != (size_t)e->n_out) {
         return 0;
     }
     for (k = 0; k < e->n_out; k++) {
