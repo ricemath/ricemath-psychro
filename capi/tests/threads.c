@@ -20,6 +20,11 @@ struct result { /* code[3] is unused. */
     double bundle[BUNDLE_OUT];
 };
 
+struct job {
+    long index;
+    int failed;
+};
+
 static struct result *expected;
 
 /* Inputs differ for each call i: dry bulb 0 to 45 degC and three other values in their ranges. */
@@ -59,8 +64,8 @@ static int same_bits(const double *a, const double *b, size_t count)
 
 static void *worker(void *arg)
 {
-    const size_t thread = *(const size_t *)arg;
-    long start = (long)thread * (N / THREADS);
+    struct job *job = arg;
+    long start = job->index * (N / THREADS);
     long k;
     struct result r;
     for (k = 0; k < N; k++) {
@@ -71,8 +76,9 @@ static void *worker(void *arg)
             !same_bits(&r.t_wet_bulb, &expected[i].t_wet_bulb, 1) ||
             !same_bits(r.bundle, expected[i].bundle, BUNDLE_OUT)) {
             fprintf(stderr, "FAIL: thread %ld, call %ld differs from the single-thread result\n",
-                    (long)thread, i);
-            exit(1);
+                    job->index, i);
+            job->failed = 1;
+            return NULL;
         }
     }
     return arg;
@@ -81,7 +87,7 @@ static void *worker(void *arg)
 int main(void)
 {
     pthread_t threads[THREADS];
-    size_t thread_ids[THREADS];
+    struct job jobs[THREADS] = {0};
     long i;
     long ok = 0;
     size_t t;
@@ -94,14 +100,20 @@ int main(void)
         ok += !expected[i].code[0] + !expected[i].code[1] + !expected[i].code[2];
     }
     for (t = 0; t < THREADS; t++) {
-        thread_ids[t] = t;
-        if (pthread_create(&threads[t], NULL, worker, &thread_ids[t]) != 0) {
+        jobs[t].index = (long)t;
+        if (pthread_create(&threads[t], NULL, worker, &jobs[t]) != 0) {
             return 2;
         }
     }
     for (t = 0; t < THREADS; t++) {
         if (pthread_join(threads[t], NULL) != 0) {
             return 2;
+        }
+    }
+    for (t = 0; t < THREADS; t++) {
+        if (jobs[t].failed) {
+            free(expected);
+            return 1;
         }
     }
     printf("threads: %d threads x 3 functions x %d calls = %ld calls, all bit-equal to one thread "
