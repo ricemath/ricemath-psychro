@@ -20,10 +20,7 @@ func (s *System) DryAirEnthalpy(dry float64) (float64, error) {
 
 // DryAirVolume returns dry-air specific volume in m³/kg (SI) or ft³/lb (IP).
 func (s *System) DryAirVolume(dry, pressure float64) (float64, error) {
-	if err := checkFinite(namedInput{"t_dry_bulb", dry}, namedInput{"pressure", pressure}); err != nil {
-		return 0, err
-	}
-	if err := checkPressure(pressure); err != nil {
+	if err := checkAir(namedInput{"t_dry_bulb", dry}, namedInput{"pressure", pressure}); err != nil {
 		return 0, err
 	}
 	t, err := s.absolute(dry)
@@ -35,10 +32,7 @@ func (s *System) DryAirVolume(dry, pressure float64) (float64, error) {
 
 // DryAirDensity returns dry-air density in kg/m³ (SI) or lb/ft³ (IP).
 func (s *System) DryAirDensity(dry, pressure float64) (float64, error) {
-	if err := checkFinite(namedInput{"t_dry_bulb", dry}, namedInput{"pressure", pressure}); err != nil {
-		return 0, err
-	}
-	if err := checkPressure(pressure); err != nil {
+	if err := checkAir(namedInput{"t_dry_bulb", dry}, namedInput{"pressure", pressure}); err != nil {
 		return 0, err
 	}
 	t, err := s.absolute(dry)
@@ -50,10 +44,7 @@ func (s *System) DryAirDensity(dry, pressure float64) (float64, error) {
 
 // MoistAirEnthalpy returns enthalpy per mass of dry air; humidity is floored at 1e-7.
 func (s *System) MoistAirEnthalpy(dry, humRatio float64) (float64, error) {
-	if err := checkFinite(namedInput{"t_dry_bulb", dry}, namedInput{"hum_ratio", humRatio}); err != nil {
-		return 0, err
-	}
-	if err := checkNotNegative("hum_ratio", humRatio); err != nil {
+	if err := checkAir(namedInput{"t_dry_bulb", dry}, namedInput{"hum_ratio", humRatio}); err != nil {
 		return 0, err
 	}
 	w := floorHumRatio(humRatio)
@@ -63,10 +54,7 @@ func (s *System) MoistAirEnthalpy(dry, humRatio float64) (float64, error) {
 
 // TDryBulbFromEnthalpyAndHumRatio inverts moist-air enthalpy for dry-bulb temperature.
 func (s *System) TDryBulbFromEnthalpyAndHumRatio(enthalpy, humRatio float64) (float64, error) {
-	if err := checkFinite(namedInput{"enthalpy", enthalpy}, namedInput{"hum_ratio", humRatio}); err != nil {
-		return 0, err
-	}
-	if err := checkNotNegative("hum_ratio", humRatio); err != nil {
+	if err := checkAir(namedInput{"enthalpy", enthalpy}, namedInput{"hum_ratio", humRatio}); err != nil {
 		return 0, err
 	}
 	w := floorHumRatio(humRatio)
@@ -92,13 +80,7 @@ func (s *System) HumRatioFromEnthalpyAndTDryBulb(enthalpy, dry float64) (float64
 
 // MoistAirVolume returns specific volume per mass of dry air.
 func (s *System) MoistAirVolume(dry, humRatio, pressure float64) (float64, error) {
-	if err := checkFinite(namedInput{"t_dry_bulb", dry}, namedInput{"hum_ratio", humRatio}, namedInput{"pressure", pressure}); err != nil {
-		return 0, err
-	}
-	if err := checkNotNegative("hum_ratio", humRatio); err != nil {
-		return 0, err
-	}
-	if err := checkPressure(pressure); err != nil {
+	if err := checkAir(namedInput{"t_dry_bulb", dry}, namedInput{"hum_ratio", humRatio}, namedInput{"pressure", pressure}); err != nil {
 		return 0, err
 	}
 	w := floorHumRatio(humRatio)
@@ -111,13 +93,7 @@ func (s *System) MoistAirVolume(dry, humRatio, pressure float64) (float64, error
 
 // TDryBulbFromMoistAirVolumeAndHumRatio inverts specific volume for dry-bulb temperature.
 func (s *System) TDryBulbFromMoistAirVolumeAndHumRatio(volume, humRatio, pressure float64) (float64, error) {
-	if err := checkFinite(namedInput{"volume", volume}, namedInput{"hum_ratio", humRatio}, namedInput{"pressure", pressure}); err != nil {
-		return 0, err
-	}
-	if err := checkNotNegative("hum_ratio", humRatio); err != nil {
-		return 0, err
-	}
-	if err := checkPressure(pressure); err != nil {
+	if err := checkAir(namedInput{"volume", volume}, namedInput{"hum_ratio", humRatio}, namedInput{"pressure", pressure}); err != nil {
 		return 0, err
 	}
 	w := floorHumRatio(humRatio)
@@ -127,13 +103,7 @@ func (s *System) TDryBulbFromMoistAirVolumeAndHumRatio(volume, humRatio, pressur
 
 // MoistAirDensity returns total moist-air mass per volume.
 func (s *System) MoistAirDensity(dry, humRatio, pressure float64) (float64, error) {
-	if err := checkFinite(namedInput{"t_dry_bulb", dry}, namedInput{"hum_ratio", humRatio}, namedInput{"pressure", pressure}); err != nil {
-		return 0, err
-	}
-	if err := checkNotNegative("hum_ratio", humRatio); err != nil {
-		return 0, err
-	}
-	if err := checkPressure(pressure); err != nil {
+	if err := checkAir(namedInput{"t_dry_bulb", dry}, namedInput{"hum_ratio", humRatio}, namedInput{"pressure", pressure}); err != nil {
 		return 0, err
 	}
 	w := floorHumRatio(humRatio)
@@ -195,4 +165,23 @@ func (s *System) StationPressure(seaLevelPressure, altitude, dry float64) (float
 		return 0, err
 	}
 	return finiteResult(seaLevelPressure/libm.Exp(altitude/h), "altitude")
+}
+
+func checkAir(inputs ...namedInput) error {
+	if err := checkFinite(inputs...); err != nil {
+		return err
+	}
+	for _, input := range inputs {
+		if input.name == "hum_ratio" {
+			if err := checkNotNegative(input.name, input.value); err != nil {
+				return err
+			}
+		}
+		if input.name == "pressure" {
+			if err := checkPressure(input.value); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }
