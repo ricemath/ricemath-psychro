@@ -1,6 +1,118 @@
 //! Executable README and how-to guide examples using only the public crate API.
 
 #[test]
+fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README and guides, when local links are resolved, then all targets exist.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide"))? {
+        let path = entry?.path();
+        if path.extension().is_some_and(|extension| extension == "md") {
+            pages.push(path);
+        }
+    }
+    for page in pages {
+        let source = std::fs::read_to_string(&page)?;
+        for suffix in source.split("](").skip(1) {
+            let (target, _) = suffix.split_once(')').ok_or("unclosed Markdown link")?;
+            assert!(
+                !target.contains("://"),
+                "external link in {}: {target}",
+                page.display()
+            );
+            let file = target.split(['#', '?']).next().ok_or("missing target")?;
+            let resolved = page
+                .parent()
+                .ok_or("missing parent")?
+                .join(file)
+                .canonicalize()?;
+            assert!(
+                resolved.starts_with(root) && resolved.exists(),
+                "broken link in {}: {target}",
+                page.display()
+            );
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn readme_task_groups_have_indexed_guides() -> Result<(), Box<dyn core::error::Error>> {
+    // Given README task groups, when the index is read, then each group has an indexed page.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let readme = std::fs::read_to_string(root.join("README.md"))?;
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
+    let tasks = readme
+        .split("## What you can compute")
+        .nth(1)
+        .and_then(|section| section.split("\n## ").next())
+        .ok_or("missing task groups")?;
+    let mut groups = 0;
+    for line in tasks.lines().filter(|line| line.starts_with("- [")) {
+        let target = line
+            .split("](docs/guide/")
+            .nth(1)
+            .and_then(|suffix| suffix.split(')').next())
+            .ok_or("task has no guide")?;
+        assert!(
+            root.join("docs/guide").join(target).is_file(),
+            "missing guide: {target}"
+        );
+        assert!(
+            index.contains(&format!("]({target})")),
+            "guide absent from index: {target}"
+        );
+        groups += 1;
+    }
+    assert!(groups > 0, "no README task groups checked");
+    assert!(index.contains("## Which function do I need?"));
+    Ok(())
+}
+
+#[test]
+fn guide_rust_blocks_match_executable_tests() -> Result<(), Box<dyn core::error::Error>> {
+    // Given guide Rust blocks, when compared with this module, then each body has a runnable test.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let tests = include_str!("doc_examples.rs");
+    let compact = |source: &str| {
+        source
+            .chars()
+            .filter(|c| !c.is_whitespace())
+            .collect::<String>()
+    };
+    for entry in std::fs::read_dir(root.join("docs/guide"))? {
+        let path = entry?.path();
+        if path.extension().is_none_or(|extension| extension != "md") {
+            continue;
+        }
+        let source = std::fs::read_to_string(&path)?;
+        let name = path
+            .file_stem()
+            .and_then(|stem| stem.to_str())
+            .ok_or("invalid guide name")?
+            .replace('-', "_");
+        for (number, suffix) in source.split("```rust\n").skip(1).enumerate() {
+            let body = suffix.split_once("```").ok_or("unclosed Rust block")?.0;
+            let function = format!("fn {name}_block_{}()", number + 1);
+            let test = tests.split_once(&function).ok_or("missing example test")?.1;
+            let test_body = test
+                .split_once('{')
+                .ok_or("missing test body")?
+                .1
+                .split_once("\n}")
+                .ok_or("unclosed test body")?
+                .0;
+            assert_eq!(
+                compact(body),
+                compact(test_body),
+                "example differs: {function}"
+            );
+        }
+    }
+    Ok(())
+}
+
+#[test]
 fn readme_quick_start_block_1() -> Result<(), ricemath_psychro::Error> {
     use ricemath_psychro::si;
 
@@ -130,5 +242,46 @@ fn moist_air_state_block_1() -> Result<(), ricemath_psychro::Error> {
     let error = si::calc_from_t_dew_point(25.0, 50.0, 101_325.0).unwrap_err();
     assert_eq!(error.kind(), ErrorKind::InconsistentInputs);
     assert_eq!(error.input(), "t_dew_point");
+    Ok::<(), ricemath_psychro::Error>(())
+}
+
+#[test]
+fn standard_atmosphere_and_station_pressure_block_1() -> Result<(), ricemath_psychro::Error> {
+    use ricemath_psychro::{ErrorKind, si};
+
+    let altitude = -500.0; // m above sea level; negative below sea level
+    let t_dry_bulb = -60.0; // degC
+    let observed = 90_000.0; // Pa at the station
+    let standard = si::standard_atm_pressure(altitude)?;
+    let standard_temperature = si::standard_atm_temperature(altitude)?;
+    let reduced = si::sea_level_pressure(observed, altitude, t_dry_bulb)?;
+    let recovered = si::station_pressure(reduced, altitude, t_dry_bulb)?;
+    println!("Standard atmosphere: {standard} Pa, {standard_temperature} degC");
+    println!("Sea-level pressure: {reduced} Pa; station pressure: {recovered} Pa");
+    assert!(standard > si::standard_atm_pressure(0.0)?);
+    assert!(reduced < observed && recovered > reduced);
+    let error = si::sea_level_pressure(observed, 0.0, -273.15).unwrap_err();
+    assert_eq!(error.kind(), ErrorKind::OutOfRange);
+    assert_eq!(error.input(), "t_dry_bulb");
+    Ok::<(), ricemath_psychro::Error>(())
+}
+
+#[test]
+fn temperature_conversions_block_1() -> Result<(), ricemath_psychro::Error> {
+    use ricemath_psychro::{ErrorKind, ip, si};
+
+    let celsius = -40.0; // degC
+    let kelvin = si::t_kelvin_from_t_celsius(celsius)?;
+    let recovered_celsius = si::t_celsius_from_t_kelvin(kelvin)?;
+    let fahrenheit = -40.0; // degF
+    let rankine = ip::t_rankine_from_t_fahrenheit(fahrenheit)?;
+    let recovered_fahrenheit = ip::t_fahrenheit_from_t_rankine(rankine)?;
+    println!("{celsius} degC = {kelvin} K; inverse: {recovered_celsius} degC");
+    println!("{fahrenheit} degF = {rankine} degR; inverse: {recovered_fahrenheit} degF");
+    assert!(kelvin > celsius && rankine > fahrenheit);
+    assert!(recovered_celsius.is_finite() && recovered_fahrenheit.is_finite());
+    let error = si::t_kelvin_from_t_celsius(f64::NAN).unwrap_err();
+    assert_eq!(error.kind(), ErrorKind::NonFinite);
+    assert_eq!(error.input(), "t_celsius");
     Ok::<(), ricemath_psychro::Error>(())
 }
