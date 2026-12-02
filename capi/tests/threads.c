@@ -18,14 +18,11 @@ struct result { /* code[3] is unused. */
     double enthalpy;
     double t_wet_bulb;
     double bundle[BUNDLE_OUT];
-<<<<<<< HEAD
 };
 
 struct job {
     long index;
     int failed;
-=======
->>>>>>> origin/dev-001
 };
 
 static struct result *expected;
