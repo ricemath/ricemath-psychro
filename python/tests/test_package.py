@@ -29,16 +29,19 @@ def test_public_contract() -> None:
     for name in psy.__all__:
         check(name in nodes or name in variables, expected=True)
         obj = getattr(psy, name)
+        node = nodes.get(name)
         if inspect.isfunction(obj):
-            check(
-                list(inspect.signature(obj).parameters),
-                [arg.arg for arg in nodes[name].args.args],
-            )
+            expected = [arg.arg for arg in node.args.args]
+            check(list(inspect.signature(obj).parameters), expected)
         if dataclasses.is_dataclass(obj):
-            check(
-                list(inspect.signature(obj).parameters),
-                [node.target.id for node in nodes[name].body if isinstance(node, ast.AnnAssign)],
+            expected = [n.target.id for n in node.body if isinstance(n, ast.AnnAssign)]
+            check(list(inspect.signature(obj).parameters), expected)
+        if isinstance(obj, type) and issubclass(obj, psy.PsychroError):
+            constructor = next(
+                n for n in nodes["PsychroError"].body if isinstance(n, ast.FunctionDef)
             )
+            expected = [arg.arg for arg in constructor.args.args][1:]
+            check(list(inspect.signature(obj).parameters), expected)
     version = re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)
     check(psy.__version__, version[1])
     check(len(psy.names), FUNCTION_COUNT)
@@ -67,17 +70,11 @@ def test_public_contract() -> None:
 def test_missing_library(tmp_path: Path) -> None:
     """Given an explicit missing library, when imported, then loading fails with both locations."""
     env = {**os.environ, "RICEMATH_PSYCHRO_LIB": str(tmp_path / "missing.so")}
-    result = subprocess.run(
-        [sys.executable, "-c", "import ricemath_psychro"],
-        env=env,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    command = [sys.executable, "-c", "import ricemath_psychro"]
+    result = subprocess.run(command, env=env, capture_output=True, text=True, check=False)
     check(result.returncode != 0, expected=True)
-    check("LibraryNotFoundError" in result.stderr, expected=True)
-    check(env["RICEMATH_PSYCHRO_LIB"] in result.stderr, expected=True)
-    check(str(ROOT / "target/release") in result.stderr, expected=True)
+    for text in ("LibraryNotFoundError", env["RICEMATH_PSYCHRO_LIB"], str(ROOT / "target/release")):
+        check(text in result.stderr, expected=True)
 
 
 def check(actual: object, expected: object) -> None:
