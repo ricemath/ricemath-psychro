@@ -34,16 +34,6 @@ def read_rows() -> list[list[str]]:
     return rows
 
 
-def decode(bits: str, precision: str) -> float:
-    """Decode the native hexadecimal representation without decimal rounding."""
-    return struct.unpack(">" + FORMATS[precision][0], bytes.fromhex(bits))[0]
-
-
-def encode(value: float, precision: str) -> str:
-    """Compare all bits, including the sign and payload of NaNs."""
-    return struct.pack(">" + FORMATS[precision][0], value).hex()
-
-
 def report(diffs: list[str]) -> None:
     """Fail with at most twenty detailed differences."""
     if diffs:
@@ -64,12 +54,19 @@ def test_every_fixture_line_pyo3() -> None:
         precision, name, variant, bits, code, outputs, kind, input_name = row
         info = psy.functions[name]
         inputs = dict(
-            zip(info.inputs, (decode(x, precision) for x in bits.split(",")), strict=True),
+            zip(
+                info.inputs,
+                (
+                    struct.unpack(">" + FORMATS[precision][0], bytes.fromhex(x))[0]
+                    for x in bits.split(",")
+                ),
+                strict=True,
+            ),
         )
         wide = precision == "F64"
-        runs = [psy.call if wide else psy.call32]
-        if name.startswith("calc_from_"):
-            runs.append(psy.moist_air if wide else psy.moist_air32)
+        runs = (psy.call if wide else psy.call32,) + (
+            (psy.moist_air if wide else psy.moist_air32,) if name.startswith("calc_from_") else ()
+        )
         for invoke in runs:
             try:
                 result = invoke(name, variant, inputs)
@@ -90,7 +87,9 @@ def test_every_fixture_line_pyo3() -> None:
                     if isinstance(result, dict)
                     else {k: getattr(result, k) for k in info.outputs}
                 )
-                actual = [encode(values[k], precision) for k in info.outputs]
+                actual = [
+                    struct.pack(">" + FORMATS[precision][0], values[k]).hex() for k in info.outputs
+                ]
                 if actual != outputs.split(","):
                     diffs.append(f"{tag(row)}: outputs {actual}, expected {outputs}")
     counts = Counter(row[0] for row in rows)
@@ -109,7 +108,10 @@ def test_every_fixture_line_batch() -> None:
     for (precision, name, variant), rows in groups.items():
         info = psy.functions[name]
         code = FORMATS[precision][0]
-        values = [[decode(x, precision) for x in row[3].split(",")] for row in rows]
+        values = [
+            [struct.unpack(">" + code, bytes.fromhex(x))[0] for x in row[3].split(",")]
+            for row in rows
+        ]
         inputs = {k: array(code, [v[i] for v in values]) for i, k in enumerate(info.inputs)}
         outputs = {k: array(code, [0.0] * len(rows)) for k in info.outputs}
         statuses = array("i", [-1] * len(rows))
@@ -122,7 +124,7 @@ def test_every_fixture_line_batch() -> None:
             if statuses[lane] != expected_status:
                 diffs.append(f"{tag(row)}: status {statuses[lane]}, expected {expected_status}")
             if not error_code:
-                actual = [encode(outputs[k][lane], precision) for k in info.outputs]
+                actual = [struct.pack(">" + code, outputs[k][lane]).hex() for k in info.outputs]
                 if actual != row[5].split(","):
                     diffs.append(f"{tag(row)}: batch outputs {actual}, expected {row[5]}")
     report(diffs)
