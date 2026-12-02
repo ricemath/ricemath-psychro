@@ -11,3 +11,4 @@ Added the pyo3 documentation before Example with measured timings and replay cou
 Reviewed the complete diff against the merged dependency: only the five requested new pyo3 files, docs/python.md, and this required notes file differ. Documentation changes are confined to Status and the new section; full gate compilation continues.
 Full gate is still compiling its workspace checks with bounded parallelism; no failures have been reported. Focused tests and strict Python lint remain green.
 Full gate passed workspace clippy and lint checks, including C and Python; workspace test compilation is now running. No implementation or fixture changes were needed.
+Workspace tests continue compiling in the full gate; the task's focused checks remain complete. Waiting for the gate rather than changing verified code.
