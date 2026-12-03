@@ -6,3 +6,4 @@ The shared Rust page frame contained the promise; removed it and recorded D40 be
 Added a recursive wording-check command to the generator and gate, with nested template/page injection tests for both phrases and case variants; regeneration and focused checks are running.
 Regenerated all 47 HTML pages; both focused Rust tests passed in 0.28 seconds, wording check passed, and docsgen confirmed all 50 site files current with no broken links. The full gate is running and has passed formatting, clippy, and lint-standard checks so far.
 The full workspace tests passed, including both D40 regressions again; the gate is now checking no_std. No change outside the generator, gate, generated pages, and required worker notes was needed.
+The gate passed no_std, Cortex-M builds, aarch64 tests under qemu, spec/report checks, docs freshness, and wasm/JavaScript replay; it is now running native C fixture replay. No verification failure has occurred.
