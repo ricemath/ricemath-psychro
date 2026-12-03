@@ -1,10 +1,6 @@
 {
   "command": "cargo run --offline --release --example validation_report -- validation-report.json wasm/replay-config.json",
-<<<<<<< HEAD
-  "commit": "03c8b89ed5a7a7b639246e373b2873f14b8a6dd1",
-=======
-  "commit": "1f64750afa669d6e43636284e0beb246ce97d4ca",
->>>>>>> origin/dev-001
+  "commit": "aa1b737aa7903e1fefb43bf4738e4ee7c014903b",
   "date": "2026-12-03",
   "dirty": false,
   "functions": {
@@ -1419,23 +1415,8 @@
       }
     },
     "hum_ratio_from_t_wet_bulb": {
-<<<<<<< HEAD
-      "exceptions": [
-        {
-          "bound": 2.5e-12,
-          "finding": "F3",
-          "row": "hum_ratio_from_t_wet_bulb/si/O/0030"
-        },
-        {
-          "bound": 1.3e-12,
-          "finding": "F3",
-          "row": "hum_ratio_from_t_wet_bulb/ip/O/0030"
-        }
-      ],
-      "formula_checked_against_independent_data": "no",
-=======
       "exceptions": [],
->>>>>>> origin/dev-001
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -2960,38 +2941,8 @@
       }
     },
     "t_celsius_from_t_kelvin": {
-<<<<<<< HEAD
-      "exceptions": [
-        {
-          "bound": 1e-15,
-          "finding": "F2",
-          "row": "t_celsius_from_t_kelvin/si/O/0001"
-        },
-        {
-          "bound": 2.3e-14,
-          "finding": "F2",
-          "row": "t_celsius_from_t_kelvin/si/O/0002"
-        },
-        {
-          "bound": 1.1e-15,
-          "finding": "F2",
-          "row": "t_celsius_from_t_kelvin/si/O/0003"
-        },
-        {
-          "bound": 3e-16,
-          "finding": "F2",
-          "row": "t_celsius_from_t_kelvin/si/O/0004"
-        },
-        {
-          "bound": 3e-16,
-          "finding": "F2",
-          "row": "t_celsius_from_t_kelvin/si/O/0005"
-        }
-      ],
-      "formula_checked_against_independent_data": "no",
-=======
       "exceptions": [],
->>>>>>> origin/dev-001
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "si": {
           "cross_implementation": {
@@ -3201,33 +3152,8 @@
       }
     },
     "t_dew_point_from_t_wet_bulb": {
-<<<<<<< HEAD
-      "exceptions": [
-        {
-          "bound": 2.1e-11,
-          "finding": "F4",
-          "row": "t_dew_point_from_t_wet_bulb/si/O/0030"
-        },
-        {
-          "bound": 1.1e-9,
-          "finding": "F4",
-          "row": "t_dew_point_from_t_wet_bulb/si/O/0084"
-        },
-        {
-          "bound": 1.2e-11,
-          "finding": "F4",
-          "row": "t_dew_point_from_t_wet_bulb/ip/O/0030"
-        },
-        {
-          "bound": 9e-11,
-          "finding": "F4",
-          "row": "t_dew_point_from_t_wet_bulb/ip/O/0084"
-        }
-      ],
-      "formula_checked_against_independent_data": "no",
-=======
       "exceptions": [],
->>>>>>> origin/dev-001
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -3566,28 +3492,8 @@
       }
     },
     "t_fahrenheit_from_t_rankine": {
-<<<<<<< HEAD
-      "exceptions": [
-        {
-          "bound": 4e-16,
-          "finding": "F2",
-          "row": "t_fahrenheit_from_t_rankine/ip/O/0001"
-        },
-        {
-          "bound": 1.7e-14,
-          "finding": "F2",
-          "row": "t_fahrenheit_from_t_rankine/ip/O/0002"
-        },
-        {
-          "bound": 4.4e-16,
-          "finding": "F2",
-          "row": "t_fahrenheit_from_t_rankine/ip/O/0003"
-        }
-      ],
-      "formula_checked_against_independent_data": "no",
-=======
       "exceptions": [],
->>>>>>> origin/dev-001
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -4253,28 +4159,8 @@
       }
     },
     "vapor_pressure_deficit": {
-<<<<<<< HEAD
-      "exceptions": [
-        {
-          "bound": 2.2e-6,
-          "finding": "F5",
-          "row": "vapor_pressure_deficit/si/L/0069"
-        },
-        {
-          "bound": 2.4e-6,
-          "finding": "F5",
-          "row": "vapor_pressure_deficit/si/L/0070"
-        },
-        {
-          "bound": 2.5e-6,
-          "finding": "F5",
-          "row": "vapor_pressure_deficit/si/L/0071"
-        }
-      ],
-      "formula_checked_against_independent_data": "no",
-=======
       "exceptions": [],
->>>>>>> origin/dev-001
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
