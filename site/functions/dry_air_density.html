@@ -200,7 +200,8 @@ The ASHRAE Handbook was NOT read while writing these specs (see PROVENANCE.md).<
 </section>
 <section class="box" id="validation" aria-labelledby="validation-h">
 <h2 id="validation-h">How we know it is right</h2>
-<p>Measured by a test run on commit <code>1f64750afa66</code> on 2026-12-03, with <code>cargo run --offline --release --example validation_report -- validation-report.json wasm/replay-config.json</code>. The whole run: 10404 fixture rows, 10404 passed, 0 failed.</p>
+<p>Formula checked against independent data: yes (table)</p>
+<p>Measured by a test run on commit <code>aa1b737aa790</code> on 2026-12-03, with <code>cargo run --offline --release --example validation_report -- validation-report.json wasm/replay-config.json</code>. The whole run: 10404 fixture rows, 10404 passed, 0 failed.</p>
 <h3>Checks replayed</h3>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">System</th><th scope="col">Check</th><th scope="col">Rows replayed</th><th scope="col">Rows passed</th><th scope="col">Tolerance in the spec</th></tr></thead>
