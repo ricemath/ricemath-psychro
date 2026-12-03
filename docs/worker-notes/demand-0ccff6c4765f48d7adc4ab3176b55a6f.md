@@ -18,3 +18,4 @@ The rerun passed report/site validation, C replay/thread tests, and release cons
 Go staticcheck and golangci-lint passed with zero issues after redirecting the cache. The final race-detector tests and one benchmark pass are running.
 Go race-detector tests and benchmark pass succeeded. The gate is finishing Go cross builds; the task changes remain limited to documentation generation, generated pages, regression assertions and findings text.
 Go cross builds are still running without errors while populating the writable cache. All preceding gate stages passed; no further source edits are planned.
+Go cross builds passed. This checkout's declared gate also checks Python bindings: 210 ctypes tests passed and PyO3 clippy passed; its binding build/tests are running next.
