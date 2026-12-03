@@ -1,0 +1,9 @@
+# Not published; the user wheel is ricemath-thermo.
+[build-system]
+requires = ["maturin>=1.16,<2"]
+build-backend = "maturin"
+
+[project]
+name = "ricemath-psychro-pyo3"
+requires-python = ">=3.11"
+dynamic = ["version"]
