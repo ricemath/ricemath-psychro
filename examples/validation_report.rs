@@ -87,6 +87,17 @@ fn num(x: f64) -> Value {
     json!(x)
 }
 
+/// Table coverage takes precedence when both independent routes are present.
+fn independent_data(spec: &common::Spec) -> &'static str {
+    if spec.tol.contains_key("T") {
+        "yes (table)"
+    } else if spec.tol.contains_key("M") {
+        "yes (other model)"
+    } else {
+        "no"
+    }
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() != 3 {
@@ -176,7 +187,10 @@ fn main() {
             .collect();
         functions.insert(
             name.clone(),
-            json!({"variants": variants, "exceptions": exceptions}),
+            json!({
+                "formula_checked_against_independent_data": independent_data(&spec),
+                "variants": variants, "exceptions": exceptions,
+            }),
         );
         config.insert(
             name.clone(),
