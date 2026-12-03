@@ -15,3 +15,4 @@ The gate stopped at Go staticcheck because its default cache is read-only. All p
 The complete gate rerun is progressing with the writable tooling cache; workspace and documentation tests passed again. No repository configuration or numerical source change was necessary.
 The rerun passed ARM QEMU tests again and is proceeding to the final report, site, C and Go checks. I am waiting for the declared gate result before handing in.
 The rerun passed report/site validation, C replay/thread tests, and release consistency checks. It has reached Go lint using the writable cache.
+Go staticcheck and golangci-lint passed with zero issues after redirecting the cache. The final race-detector tests and one benchmark pass are running.
