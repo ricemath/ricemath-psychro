@@ -14,8 +14,7 @@ fn run(dir: &Path) -> bool {
         .arg(root.join("tools/check_action_pins.py"))
         .arg(dir)
         .status()
-        .map(|s| s.success())
-        .unwrap_or(false)
+        .is_ok_and(|s| s.success())
 }
 
 fn scratch(name: &str, body: &str) -> PathBuf {
