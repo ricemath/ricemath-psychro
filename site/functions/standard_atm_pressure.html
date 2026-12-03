@@ -90,7 +90,7 @@
 <dt>Input out of range</dt><dd>No range is stated by the source. The result is 0.0 where 1 - k * altitude is exactly 0 (as PsychroLib); where it is below 0 the function returns out_of_range for the altitude (PsychroLib fails). Finding H7, decision in docs/psy-7-decisions.md.</dd>
 <dt>Lower bound</dt><dd>none</dd>
 <dt>Branch points</dt><dd>none</dd>
-<dt>Not a number or infinite input</dt><dd>Return the error non_finite, naming the input, for NaN, +Inf or -Inf. Never panic (edge case S03).</dd>
+<dt>Not a number or infinite input</dt><dd>Returns the error non_finite, naming the input, for NaN, +Inf or -Inf. Does not panic (edge case S03).</dd>
 </dl>
 <h2>Constants</h2>
 <details><summary>Constants of the SI variant</summary>
@@ -130,17 +130,17 @@
 <tr><th scope="row"><code>standard_atm_pressure</code></th><td class="n">15.234888642683485</td><td>psi</td><td>output</td></tr>
 </tbody></table></div>
 <h2>Edge cases</h2>
-<p>Edge-case codes that the tests cover for this function: <code>S03</code>, <code>S09</code>, <code>S10</code>, <code>S11</code>, <code>S12</code>, <code>S14</code>.</p>
+<p>Edge-case codes that the tests cover for this function: <code>S03</code>: Non-finite inputs: NaN and positive or negative infinity.; <code>S09</code>: Limits of the tested range where the source states no range.; <code>S10</code>: Agreement between SI and IP after unit conversion.; <code>S11</code>: Negative zero inputs.; <code>S12</code>: Batch inputs with one independent result per element.; <code>S14</code>: Repeatability and cross-platform bit equality where the math contract promises it..</p>
 <p>Codes that do not apply, with the reason from the spec:</p>
 <dl>
-<dt><code>S01</code></dt><dd>no input has a range stated by the source; S09 covers the tested range</dd>
-<dt><code>S02</code></dt><dd>no input has a range stated by the source and the function checks none</dd>
-<dt><code>S04</code></dt><dd>the function has no branch point</dd>
-<dt><code>S05</code></dt><dd>no pair of inputs can be inconsistent</dd>
-<dt><code>S06</code></dt><dd>the function has no physical limit apart from its range</dd>
-<dt><code>S07</code></dt><dd>the function has no solver</dd>
-<dt><code>S08</code></dt><dd>no inverse function with fixture rows for this function</dd>
-<dt><code>S13</code></dt><dd>an f32 path is not offered (plan file 24, open question 5, proposal: no)</dd>
+<dt><code>S01</code></dt><dd>Inputs at the limits of the stated range. Excluded: no input has a range stated by the source; S09 covers the tested range</dd>
+<dt><code>S02</code></dt><dd>Inputs just outside the stated range, including nonpositive pressure. Excluded: no input has a range stated by the source and the function checks none</dd>
+<dt><code>S04</code></dt><dd>Branch points and adjacent floating-point values, including triple and freezing points. Excluded: the function has no branch point</dd>
+<dt><code>S05</code></dt><dd>Inconsistent pairs of inputs, such as dew point or wet bulb above dry bulb. Excluded: no pair of inputs can be inconsistent</dd>
+<dt><code>S06</code></dt><dd>Physical limits, such as zero humidity and saturation. Excluded: the function has no physical limit apart from its range</dd>
+<dt><code>S07</code></dt><dd>Solver stress near bracket limits and branch points. Excluded: the function has no solver</dd>
+<dt><code>S08</code></dt><dd>Inverse-function round trips. Excluded: no inverse function with fixture rows for this function</dd>
+<dt><code>S13</code></dt><dd>Single-precision API behavior, checked separately from the original f64 fixtures. Excluded: an f32 path is not offered (plan file 24, open question 5, proposal: no)</dd>
 </dl>
 <section class="box" id="sources" aria-labelledby="sources-h">
 <h2 id="sources-h">Where this comes from</h2>
@@ -195,8 +195,12 @@ The ASHRAE Handbook was NOT read while writing these specs (see PROVENANCE.md).<
 </section>
 <section class="box" id="validation" aria-labelledby="validation-h">
 <h2 id="validation-h">How we know it is right</h2>
+<<<<<<< HEAD
 <p>Formula checked against independent data: yes (table)</p>
 <p>Measured by a test run on commit <code>03c8b89ed5a7</code> on 2026-12-03, with <code>cargo run --offline --release --example validation_report -- validation-report.json wasm/replay-config.json</code>. The whole run: 10404 fixture rows, 10404 passed, 0 failed.</p>
+=======
+<p>Measured by a test run on commit <code>1f64750afa66</code> on 2026-12-03, with <code>cargo run --offline --release --example validation_report -- validation-report.json wasm/replay-config.json</code>. The whole run: 10404 fixture rows, 10404 passed, 0 failed.</p>
+>>>>>>> origin/dev-001
 <h3>Checks replayed</h3>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">System</th><th scope="col">Check</th><th scope="col">Rows replayed</th><th scope="col">Rows passed</th><th scope="col">Tolerance in the spec</th></tr></thead>
@@ -210,6 +214,7 @@ The ASHRAE Handbook was NOT read while writing these specs (see PROVENANCE.md).<
 <tr><td>IP</td><td>Another implementation (PsychroLib 2.5.0) (X)</td><td class="n">9</td><td class="n ok">9</td><td>1e-12</td></tr>
 </tbody></table></div>
 <p class="muted">Rows with an expected error are counted too: the error kind and the input name must match.</p>
+<p>Tolerance units by route: <strong>O</strong>: dimensionless: abs(got - reference) / (abs(reference) + quantity floor); floors in docs/spec-format.md. <strong>X</strong>: dimensionless: abs(got - reference) / (abs(reference) + quantity floor); floors in docs/spec-format.md. <strong>T</strong>: per fixture row: dimensionless relative, or absolute in the output unit. <strong>U</strong>: K for temperatures (IP differences times 5/9); otherwise abs(converted_SI - IP) / abs(converted_SI), absolute if zero. </p>
 <h3>Numerical accuracy</h3>
 <p><strong>Largest relative error against the oracle: 4.07e-16</strong> (output <code>standard_atm_pressure</code>, IP).</p>
 <p>This says how closely the code computes the formula it implements: the answer is compared with a 50-digit calculation of the same formulas, on 18 oracle rows. It does not say that the formula matches real air.</p>
@@ -229,6 +234,7 @@ The ASHRAE Handbook was NOT read while writing these specs (see PROVENANCE.md).<
 <tr><td>IP</td><td>Published table values (PsychroLib tests)</td><td><code>standard_atm_pressure</code></td><td>psi</td><td class="n">6</td><td class="n">6.72e-3</td><td class="n">1.54e-3</td></tr>
 </tbody></table></div>
 <p class="muted">Statement in the spec: Model versus the table values carried by the PsychroLib tests, measured by the fixture generator. si: 6 table values; largest deviation of the oracle from the table value 5.347e-06 (relative; absolute where the value is 0); tolerances in the PsychroLib tests: absolute 1 to 1 on 6 rows; ip: 6 table values; largest deviation of the oracle from the table value 1.538e-03 (relative; absolute where the value is 0); tolerances in the PsychroLib tests: absolute 1 to 1 on 6 rows</p>
+<p>For temperatures in degC or degF, relative error depends on the scale zero. Use the absolute error in the stated unit when comparing temperature accuracy.</p>
 </section>
 </main>
 <footer>

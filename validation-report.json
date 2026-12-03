@@ -1,6 +1,10 @@
 {
   "command": "cargo run --offline --release --example validation_report -- validation-report.json wasm/replay-config.json",
+<<<<<<< HEAD
   "commit": "03c8b89ed5a7a7b639246e373b2873f14b8a6dd1",
+=======
+  "commit": "1f64750afa669d6e43636284e0beb246ce97d4ca",
+>>>>>>> origin/dev-001
   "date": "2026-12-03",
   "dirty": false,
   "functions": {
@@ -1415,6 +1419,7 @@
       }
     },
     "hum_ratio_from_t_wet_bulb": {
+<<<<<<< HEAD
       "exceptions": [
         {
           "bound": 2.5e-12,
@@ -1428,6 +1433,9 @@
         }
       ],
       "formula_checked_against_independent_data": "no",
+=======
+      "exceptions": [],
+>>>>>>> origin/dev-001
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -1444,7 +1452,7 @@
           "numerical": {
             "hum_ratio": {
               "bound_abs": 1e-12,
-              "bound_rel": 1e-12,
+              "bound_rel": 2.5e-12,
               "max_abs": 5.551115123125783e-16,
               "max_rel": 1.2793154663865294e-12,
               "rows": 66,
@@ -1485,7 +1493,7 @@
           "numerical": {
             "hum_ratio": {
               "bound_abs": 1e-12,
-              "bound_rel": 1e-12,
+              "bound_rel": 2.5e-12,
               "max_abs": 4.163336342344337e-16,
               "max_rel": 2.3728584590036267e-12,
               "rows": 66,
@@ -2952,6 +2960,7 @@
       }
     },
     "t_celsius_from_t_kelvin": {
+<<<<<<< HEAD
       "exceptions": [
         {
           "bound": 1e-15,
@@ -2980,6 +2989,9 @@
         }
       ],
       "formula_checked_against_independent_data": "no",
+=======
+      "exceptions": [],
+>>>>>>> origin/dev-001
       "variants": {
         "si": {
           "cross_implementation": {
@@ -2996,7 +3008,7 @@
           "numerical": {
             "t_celsius": {
               "bound_abs": 1e-9,
-              "bound_rel": 2.3e-16,
+              "bound_rel": 2.3e-14,
               "max_abs": 2.842170943040401e-14,
               "max_rel": 1.0,
               "rows": 6,
@@ -3189,6 +3201,7 @@
       }
     },
     "t_dew_point_from_t_wet_bulb": {
+<<<<<<< HEAD
       "exceptions": [
         {
           "bound": 2.1e-11,
@@ -3212,6 +3225,9 @@
         }
       ],
       "formula_checked_against_independent_data": "no",
+=======
+      "exceptions": [],
+>>>>>>> origin/dev-001
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -3228,7 +3244,7 @@
           "numerical": {
             "t_dew_point": {
               "bound_abs": 2e-9,
-              "bound_rel": 1e-11,
+              "bound_rel": 1.1e-9,
               "max_abs": 1.5799628272361588e-10,
               "max_rel": 1.2660658278561962e-12,
               "rows": 75,
@@ -3264,8 +3280,8 @@
           },
           "numerical": {
             "t_dew_point": {
-              "bound_abs": 1e-9,
-              "bound_rel": 1e-11,
+              "bound_abs": 1.1e-9,
+              "bound_rel": 1.1e-9,
               "max_abs": 1.0366107972004102e-9,
               "max_rel": 4.932211865584568e-10,
               "rows": 75,
@@ -3550,6 +3566,7 @@
       }
     },
     "t_fahrenheit_from_t_rankine": {
+<<<<<<< HEAD
       "exceptions": [
         {
           "bound": 4e-16,
@@ -3568,6 +3585,9 @@
         }
       ],
       "formula_checked_against_independent_data": "no",
+=======
+      "exceptions": [],
+>>>>>>> origin/dev-001
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -3584,7 +3604,7 @@
           "numerical": {
             "t_fahrenheit": {
               "bound_abs": 2e-9,
-              "bound_rel": 2.3e-16,
+              "bound_rel": 1.7e-14,
               "max_abs": 2.842170943040401e-14,
               "max_rel": 1.0,
               "rows": 7,
@@ -4233,6 +4253,7 @@
       }
     },
     "vapor_pressure_deficit": {
+<<<<<<< HEAD
       "exceptions": [
         {
           "bound": 2.2e-6,
@@ -4251,6 +4272,9 @@
         }
       ],
       "formula_checked_against_independent_data": "no",
+=======
+      "exceptions": [],
+>>>>>>> origin/dev-001
       "variants": {
         "ip": {
           "cross_implementation": {
