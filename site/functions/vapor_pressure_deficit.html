@@ -244,12 +244,8 @@ The ASHRAE Handbook was NOT read while writing these specs (see PROVENANCE.md).<
 <p>No table reference is available for this function. Model accuracy is not established by agreement with the same equations or another implementation; see the validation report for any CoolProp comparison and its covered states.</p><p>For temperatures in degC or degF, relative error depends on the scale zero. Use the absolute error in the stated unit when comparing temperature accuracy.</p>
 <h3>Findings that apply to this function</h3>
 <ul>
-<<<<<<< HEAD
 <li><strong>F1</strong>: spec says: oracle: binary64 0.01 (32.018) is above the triple point, liquid branch. Measured: PsychroLib <code>&lt;=</code> fails 36 rows. Proposed: keep <code>t &lt; t_triple</code> for ice (done, no test exception).</li>
-<li><strong>F5</strong>: spec says: state saturated within rounding, so the deficit is zero. Measured: about 2e-6 (absolute value about 2e-15 vs the oracle 1e-17). Proposed: cancellation in <code>pws - pw</code>; give L an absolute tolerance of 1e-14 Pa. Rows: <code>vapor_pressure_deficit/si/L/0069</code> checked at the measured bound 2.20e-6; <code>vapor_pressure_deficit/si/L/0070</code> checked at the measured bound 2.40e-6; <code>vapor_pressure_deficit/si/L/0071</code> checked at the measured bound 2.50e-6.</li>
-=======
 <li><strong>F5</strong>: spec says: state saturated within rounding, so the deficit is zero. Measured: about 2e-6 (absolute value about 2e-15 vs the oracle 1e-17). Proposed: fixed 2026-12: route L 2.5e-6 (relative, floor 1e-9); cancellation near saturation.</li>
->>>>>>> origin/dev-001
 </ul>
 </section>
 </main>
