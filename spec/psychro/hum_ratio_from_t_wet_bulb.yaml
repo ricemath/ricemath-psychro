@@ -202,7 +202,7 @@ accuracy:
   numerical:
     basis: 'Measured route O bound from tests/common/findings.rs. F3: The wet-bulb equation amplifies
       saturation-pressure rounding about 400 times; the measured route O bound is relative to |value|
-      plus the humidity-ratio floor of 1e-7.'
+      plus the humidity-ratio floor of 1e-7. Measured results are in validation-report.json.'
     si:
       rel: 2.5e-12
       abs: 1.0e-12

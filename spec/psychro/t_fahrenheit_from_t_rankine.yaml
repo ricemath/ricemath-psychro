@@ -51,7 +51,7 @@ accuracy:
   numerical:
     basis: 'Measured route O bound from tests/common/findings.rs. F2: The oracle subtracts the exact decimal
       459.67, while binary64 holds a nearby value; the measured route O bound is relative to |value| plus
-      the temperature floor of 1.'
+      the temperature floor of 1. Measured results are in validation-report.json.'
     ip:
       rel: 1.7e-14
       abs: 2.0e-09

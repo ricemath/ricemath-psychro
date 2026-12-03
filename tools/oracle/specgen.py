@@ -393,7 +393,7 @@ def numerical_accuracy(f, variants, variant_specs):
         ab = max(out_abs(variant_specs[u]["outputs"][0]["unit"], f["cls"]), 0.0)
         num[u] = {"rel": rel, "abs": f.get(f"numerical_abs_{u}", ab)}
     if f.get("tolerance_note"):
-        num["basis"] = "Measured route O bound from tests/common/findings.rs. " + f["tolerance_note"]
+        num["basis"] = "Measured route O bound from tests/common/findings.rs. " + f["tolerance_note"] + " Measured results are in validation-report.json."
     return num
 
 
