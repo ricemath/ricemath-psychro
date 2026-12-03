@@ -10,3 +10,4 @@ Workspace tests and doctests passed, including the updated documentation tests. 
 The no_std tests and doctests passed. The gate continues through target builds and report/API checks; the source changes and generated pages are complete.
 Cortex-M Rust/C static builds and forced-scalar SIMD tests passed. ARM clippy/build passed; QEMU tests are running before the report, site and language API checks.
 ARM QEMU tests passed. The gate progressed through the documentation checks to native C replay: 10,404 f64 rows and 86 f32 rows passed with zero failures; final language/API checks remain running.
+The gate stopped at Go staticcheck because its default cache is read-only. All preceding checks passed. I am rerunning the declared gate with XDG_CACHE_HOME inside target/gate/cache to keep tooling writes inside the checkout.
