@@ -514,28 +514,23 @@ fn edge_cases(spec: &Value) -> String {
         "<p>Edge-case codes that the tests cover for this function: {}.</p>",
         listed
             .iter()
-            .map(|c| format!("<code>{c}</code>"))
+            .map(|c| format!("<code>{c}</code>: {}", esc(edge_description(c))))
             .collect::<Vec<_>>()
-            .join(", ")
+            .join("; ")
     );
     if let Some(ex) = spec["edge_cases_excluded"].as_object() {
         s.push_str("<p>Codes that do not apply, with the reason from the spec:</p>\n<dl>\n");
         for (code, why) in ex {
             let _ = writeln!(
                 s,
-                "<dt><code>{}</code></dt><dd>{}</dd>",
+                "<dt><code>{}</code></dt><dd>{} Excluded: {}</dd>",
                 esc(code),
+                esc(edge_description(code)),
                 esc(&scalar(why))
             );
         }
         s.push_str("</dl>\n");
     }
-    s.push_str("<p>Code meanings: ");
-    for i in 1..=14 {
-        let code = format!("S{i:02}");
-        let _ = write!(s, "<code>{code}</code>: {} ", esc(edge_description(&code)));
-    }
-    s.push_str("</p>\n");
     s
 }
 
