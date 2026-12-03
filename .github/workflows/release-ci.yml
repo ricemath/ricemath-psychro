@@ -28,8 +28,8 @@ jobs:
           - windows-latest
           - ubuntu-24.04-arm
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable (branch)
       - name: Fetch crates once
         shell: bash
         run: cargo fetch --locked
@@ -55,7 +55,7 @@ jobs:
           target/capi-smoke
       - name: MSVC developer command prompt
         if: runner.os == 'Windows'
-        uses: ilammy/msvc-dev-cmd@v1
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1
       - name: C99 smoke test (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
