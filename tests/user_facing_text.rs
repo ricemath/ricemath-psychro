@@ -18,7 +18,16 @@ fn given_public_text_when_checked_then_implementer_phrases_are_rejected() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("target/user-text-test")
         .join(std::process::id().to_string());
-    for dir in ["src", "spec/psychro", "tools/oracle", "site/functions"] {
+    for dir in [
+        "src",
+        "spec/psychro",
+        "tools/oracle",
+        "site/functions",
+        "capi/generated",
+        "wasm/js",
+        "docs/spec",
+        "docs/oracle",
+    ] {
         std::fs::create_dir_all(root.join(dir)).unwrap();
     }
     let first = ["may use", "any method"].join(" ");
@@ -32,7 +41,11 @@ fn given_public_text_when_checked_then_implementer_phrases_are_rejected() {
     // Given each phrase on a public surface, when checked, then the guard names the file.
     for (path, phrase) in [
         ("src/example.rs", first.clone()),
-        ("site/functions/example.html", second),
+        ("site/functions/example.html", second.clone()),
+        ("capi/generated/example.h", first.clone()),
+        ("wasm/js/example.d.ts", second.clone()),
+        ("docs/spec/example.md", first.clone()),
+        ("docs/oracle/example.md", second),
         ("README.md", first.to_uppercase()),
         ("src/example.rs", first.replace(' ', "\t")),
     ] {

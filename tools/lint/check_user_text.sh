@@ -6,13 +6,19 @@ cd "${1:-$(dirname "$0")/../..}"
 
 # Whitespace classes also catch repeated spaces and tabs, ignoring letter case.
 # Build outputs, dependency caches, and Git metadata are not repository text.
+# Only the actual spec and generator paths are exempt; a public docs/spec folder is checked.
+mapfile -d '' files < <(find . \
+    \( -type d \( -name .git -o -name target -o -name .venv \
+        -o -name node_modules -o -name __pycache__ \) \n        -o -path ./spec -o -path ./tools/oracle \) -prune \
+    -o -type f -print0)
+if [ "${#files[@]}" -eq 0 ]; then
+    echo "public text: ok"
+    exit 0
+fi
 status=0
-grep -rIinE \
-    --exclude-dir=.git --exclude-dir=target --exclude-dir=.venv \
-    --exclude-dir=node_modules --exclude-dir=__pycache__ \
-    --exclude-dir=spec --exclude-dir=oracle \
+grep -IinE \
     'may[[:space:]]+use[[:space:]]+any[[:space:]]+method|the[[:space:]]+implementation[[:space:]]+must' \
-    . || status=$?
+    "${files[@]}" || status=$?
 case "$status" in
     0) echo "Rewrite the reported text to describe results, accuracy, units, or errors." >&2; exit 1 ;;
     1) echo "public text: ok" ;;
