@@ -1361,6 +1361,7 @@ mod independent_line_tests {
             );
         }
     }
+}
 
 #[cfg(test)]
 #[path = "../../../tests/docsgen/page_findings.rs"]
