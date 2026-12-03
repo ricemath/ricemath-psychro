@@ -514,7 +514,7 @@ fn edge_cases(spec: &Value) -> String {
         "<p>Edge-case codes that the tests cover for this function: {}.</p>",
         listed
             .iter()
-            .map(|c| format!("<code>{c}</code>: {}", esc(edge_description(c))))
+            .map(|c| format!("<code>{c}</code>"))
             .collect::<Vec<_>>()
             .join(", ")
     );
@@ -523,14 +523,19 @@ fn edge_cases(spec: &Value) -> String {
         for (code, why) in ex {
             let _ = writeln!(
                 s,
-                "<dt><code>{}</code>: {}</dt><dd>{}</dd>",
+                "<dt><code>{}</code></dt><dd>{}</dd>",
                 esc(code),
-                esc(edge_description(code)),
                 esc(&scalar(why))
             );
         }
         s.push_str("</dl>\n");
     }
+    s.push_str("<p>Code meanings: ");
+    for i in 1..=14 {
+        let code = format!("S{i:02}");
+        let _ = write!(s, "<code>{code}</code>: {} ", esc(edge_description(&code)));
+    }
+    s.push_str("</p>\n");
     s
 }
 
@@ -744,13 +749,7 @@ fn validation_box(ctx: &Ctx, name: &str, spec: &Value) -> String {
                 .into_iter()
                 .flatten()
                 .find(|x| text(x, "kind") == route)
-                .map_or(String::new(), |x| {
-                    format!(
-                        "{} ({})",
-                        scalar(&x["tolerance"]),
-                        text(x, "tolerance_unit")
-                    )
-                });
+                .map_or(String::new(), |x| scalar(&x["tolerance"]));
             let ok = c["rows"] == c["passed"];
             let _ = writeln!(
                 s,
@@ -765,6 +764,17 @@ fn validation_box(ctx: &Ctx, name: &str, spec: &Value) -> String {
         }
     }
     s.push_str("</tbody></table></div>\n<p class=\"muted\">Rows with an expected error are counted too: the error kind and the input name must match.</p>\n");
+
+    s.push_str("<p>Tolerance units by route: ");
+    for route in spec["validation"].as_array().into_iter().flatten() {
+        let _ = write!(
+            s,
+            "<strong>{}</strong>: {}. ",
+            text(route, "kind"),
+            esc(text(route, "tolerance_unit"))
+        );
+    }
+    s.push_str("</p>\n");
 
     // Numerical accuracy.
     let mut worst: Option<(f64, String, &str)> = None;
@@ -884,7 +894,7 @@ fn validation_box(ctx: &Ctx, name: &str, spec: &Value) -> String {
     );
 
     if let Some(note) = spec["accuracy"]["model"]["note"].as_str() {
-        let _ = writeln!(s, "<p>{}</p>", esc(note));
+        let _ = write!(s, "<p>{}</p>", esc(note));
     }
     s.push_str("<p>For temperatures in degC or degF, relative error depends on the scale zero. Use the absolute error in the stated unit when comparing temperature accuracy.</p>\n");
 
