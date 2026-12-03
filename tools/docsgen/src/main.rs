@@ -491,6 +491,17 @@ fn behaviour(spec: &Value) -> String {
     s
 }
 
+fn edge_description(code: &str) -> &str {
+    include_str!("../../../docs/spec-format.md")
+        .lines()
+        .filter_map(|line| {
+            let mut cells = line.trim_matches('|').split('|').map(str::trim);
+            (cells.next()? == code).then(|| cells.next()).flatten()
+        })
+        .next()
+        .unwrap_or("Description missing")
+}
+
 fn edge_cases(spec: &Value) -> String {
     let mut s = String::from("<h2>Edge cases</h2>\n");
     let listed: Vec<&str> = spec["edge_cases"]
@@ -504,7 +515,7 @@ fn edge_cases(spec: &Value) -> String {
         "<p>Edge-case codes that the tests cover for this function: {}.</p>",
         listed
             .iter()
-            .map(|c| format!("<code>{c}</code>"))
+            .map(|c| format!("<code>{c}</code>: {}", esc(edge_description(c))))
             .collect::<Vec<_>>()
             .join(", ")
     );
@@ -513,8 +524,9 @@ fn edge_cases(spec: &Value) -> String {
         for (code, why) in ex {
             let _ = writeln!(
                 s,
-                "<dt><code>{}</code></dt><dd>{}</dd>",
+                "<dt><code>{}</code>: {}</dt><dd>{}</dd>",
                 esc(code),
+                esc(edge_description(code)),
                 esc(&scalar(why))
             );
         }
@@ -733,7 +745,13 @@ fn validation_box(ctx: &Ctx, name: &str, spec: &Value) -> String {
                 .into_iter()
                 .flatten()
                 .find(|x| text(x, "kind") == route)
-                .map_or(String::new(), |x| scalar(&x["tolerance"]));
+                .map_or(String::new(), |x| {
+                    format!(
+                        "{} ({})",
+                        scalar(&x["tolerance"]),
+                        text(x, "tolerance_unit")
+                    )
+                });
             let ok = c["rows"] == c["passed"];
             let _ = writeln!(
                 s,
@@ -865,6 +883,11 @@ fn validation_box(ctx: &Ctx, name: &str, spec: &Value) -> String {
         "<p class=\"muted\">Statement in the spec: {}</p>",
         esc(&scalar(&spec["accuracy"]["model"]["statement"]))
     );
+
+    if let Some(note) = spec["accuracy"]["model"]["note"].as_str() {
+        let _ = writeln!(s, "<p>{}</p>", esc(note));
+    }
+    s.push_str("<p>For temperatures in degC or degF, relative error depends on the scale zero. Use the absolute error in the stated unit when comparing temperature accuracy.</p>\n");
 
     // Findings.
     let found = ctx.findings_for(name);

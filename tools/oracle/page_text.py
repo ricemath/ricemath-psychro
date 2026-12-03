@@ -41,9 +41,9 @@ def refresh(text, f):
         text = text.replace("    statement: not stated\n", "    statement: not stated\n    note: " + MODEL_NOTE + "\n", 1)
     before, validation = text.split("\nvalidation:\n", 1)
     validation, after = validation.split("\nedge_cases:", 1)
-    validation = re.sub(r"^  tolerance_unit:.*\n", "", validation, flags=re.M)
+    validation = re.sub(r'^  tolerance_unit: ".*?"\n', "", validation, flags=re.M | re.S)
     validation = re.sub(r"^- kind: (\w+)\n", lambda m: m[0] + "  tolerance_unit: " +
-                        yaml.safe_dump(tolerance_unit(f, m[1]), default_style='"').strip() + "\n",
+                        yaml.safe_dump(tolerance_unit(f, m[1]), default_style='"', width=10000).strip() + "\n",
                         validation, flags=re.M)
     return before + "\nvalidation:\n" + validation + "\nedge_cases:" + after
 

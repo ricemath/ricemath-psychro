@@ -86,3 +86,40 @@ require review and a newly measured checksum.
 Acceptance: `tests/features/portable_math.feature` scenarios "All transcendental calls use
 the portable math boundary", "Existing fixture tolerances hold", and "Fixture outputs retain
 their exact bits", implemented by `tests/test_bdd_portable_math.py`.
+
+## Page metadata and edge-case descriptions
+
+Every function has `formula_tex`, including composition formulas and the equations
+solved by iterative functions. `validation[].tolerance_unit` states how to interpret
+the numeric tolerance. For relative comparisons the error is
+`abs(got - reference) / (abs(reference) + floor)`. Floors are in the output unit:
+`1e-7` for humidity ratios and specific humidity, `1e-9` for vapour pressure deficit,
+`1` for temperatures, enthalpies, relative humidity and degree of saturation, and
+`0` otherwise. If the denominator is zero, use the absolute difference.
+Solver dew/wet-bulb outputs use absolute K (IP differences multiplied by 5/9).
+Route U compares converted SI values and uses K for temperatures. Route T uses
+its fixture row's relative or absolute tolerance. Route I applies the rule to the
+recovered input, using the inverse function's solver status.
+An unmeasured model retains `statement: not stated` and a `note` explaining the
+missing reference coverage; agreement between implementations is not model validation.
+
+The page generator reads this table for both covered and excluded edge codes.
+S13 exclusions in the original fixtures describe f64 coverage; the f32 API has
+separate contract tests, as described above.
+
+| Code | Description |
+|---|---|
+| S01 | Inputs at the limits of the stated range. |
+| S02 | Inputs just outside the stated range, including nonpositive pressure. |
+| S03 | Non-finite inputs: NaN and positive or negative infinity. |
+| S04 | Branch points and adjacent floating-point values, including triple and freezing points. |
+| S05 | Inconsistent pairs of inputs, such as dew point or wet bulb above dry bulb. |
+| S06 | Physical limits, such as zero humidity and saturation. |
+| S07 | Solver stress near bracket limits and branch points. |
+| S08 | Inverse-function round trips. |
+| S09 | Limits of the tested range where the source states no range. |
+| S10 | Agreement between SI and IP after unit conversion. |
+| S11 | Negative zero inputs. |
+| S12 | Batch inputs with one independent result per element. |
+| S13 | Single-precision API behavior, checked separately from the original f64 fixtures. |
+| S14 | Repeatability and cross-platform bit equality where the math contract promises it. |
