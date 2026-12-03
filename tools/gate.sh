@@ -79,7 +79,7 @@ else
   echo "SKIPPED: rust target aarch64-unknown-linux-gnu is not installed"
 fi
 
-step "SIMD: aarch64 batch tests under qemu-user"
+step "SIMD: aarch64 batch tests and doctests under qemu-user"
 QEMU=$(command -v qemu-aarch64-static || command -v qemu-aarch64 || true)
 if ! rustup target list --installed | grep -qx aarch64-unknown-linux-gnu; then
   echo "SKIPPED: rust target aarch64-unknown-linux-gnu is not installed; aarch64 tests under qemu-user"
@@ -93,6 +93,9 @@ else
   CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
     CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$QEMU -L /usr/aarch64-linux-gnu" \
     cargo test --offline --locked $J -p ricemath-psychro --target aarch64-unknown-linux-gnu --lib --test batch --test batch_kernels
+  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$QEMU -L /usr/aarch64-linux-gnu" \
+    cargo test --offline --locked $J -p ricemath-psychro --target aarch64-unknown-linux-gnu --doc
 fi
 
 step "spec checker on spec/psychro and tests/fixtures (45 specs expected)"
