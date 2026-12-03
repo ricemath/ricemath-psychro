@@ -253,12 +253,8 @@ The ASHRAE Handbook was NOT read while writing these specs (see PROVENANCE.md).<
 <p>No table reference is available for this function. Model accuracy is not established by agreement with the same equations or another implementation; see the validation report for any CoolProp comparison and its covered states.</p><p>For temperatures in degC or degF, relative error depends on the scale zero. Use the absolute error in the stated unit when comparing temperature accuracy.</p>
 <h3>Findings that apply to this function</h3>
 <ul>
-<<<<<<< HEAD
 <li><strong>F1</strong>: spec says: oracle: binary64 0.01 (32.018) is above the triple point, liquid branch. Measured: PsychroLib <code>&lt;=</code> fails 36 rows. Proposed: keep <code>t &lt; t_triple</code> for ice (done, no test exception).</li>
-<li><strong>F4</strong>: spec says: tiny humidity ratio, ill-conditioned. Measured: si 2.06e-11 and 1.04e-9 K; ip 1.15e-11 and 8.8e-11 K. Proposed: 2e-9 K (spec numerical abs: 1e-9 SI, 2e-9 IP; 0084 si is 1.04e-9, just above). Rows: <code>t_dew_point_from_t_wet_bulb/si/O/0030</code> checked at the measured bound 2.10e-11; <code>t_dew_point_from_t_wet_bulb/si/O/0084</code> checked at the measured bound 1.10e-9; <code>t_dew_point_from_t_wet_bulb/ip/O/0030</code> checked at the measured bound 1.20e-11; <code>t_dew_point_from_t_wet_bulb/ip/O/0084</code> checked at the measured bound 9.00e-11.</li>
-=======
 <li><strong>F4</strong>: spec says: tiny humidity ratio, ill-conditioned. Measured: si 2.06e-11 and 1.04e-9 K; ip 1.15e-11 and 8.8e-11 K. Proposed: fixed 2026-12: route O 1.1e-9 K; numerical SI abs 1.1e-9; tiny humidity ratios make the chain ill-conditioned.</li>
->>>>>>> origin/dev-001
 </ul>
 </section>
 </main>

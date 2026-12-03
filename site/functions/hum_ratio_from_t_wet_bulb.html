@@ -249,12 +249,8 @@ The ASHRAE Handbook was NOT read while writing these specs (see PROVENANCE.md).<
 <p>No table reference is available for this function. Model accuracy is not established by agreement with the same equations or another implementation; see the validation report for any CoolProp comparison and its covered states.</p><p>For temperatures in degC or degF, relative error depends on the scale zero. Use the absolute error in the stated unit when comparing temperature accuracy.</p>
 <h3>Findings that apply to this function</h3>
 <ul>
-<<<<<<< HEAD
 <li><strong>F1</strong>: spec says: oracle: binary64 0.01 (32.018) is above the triple point, liquid branch. Measured: PsychroLib <code>&lt;=</code> fails 36 rows. Proposed: keep <code>t &lt; t_triple</code> for ice (done, no test exception).</li>
-<li><strong>F3</strong>: spec says: the wet-bulb equation amplifies the rounding of exp(ln pws) about 400 times. Measured: si 2.4e-12, ip 1.3e-12 (relative, floor 1e-7). Proposed: O tolerance 3e-12 for this row, or 1e-11 for the function. Rows: <code>hum_ratio_from_t_wet_bulb/si/O/0030</code> checked at the measured bound 2.50e-12; <code>hum_ratio_from_t_wet_bulb/ip/O/0030</code> checked at the measured bound 1.30e-12.</li>
-=======
 <li><strong>F3</strong>: spec says: the wet-bulb equation amplifies the rounding of exp(ln pws) about 400 times. Measured: si 2.4e-12, ip 1.3e-12 (relative, floor 1e-7). Proposed: fixed 2026-12: route O 2.5e-12 (relative, floor 1e-7); saturation-pressure rounding is amplified.</li>
->>>>>>> origin/dev-001
 </ul>
 </section>
 </main>
