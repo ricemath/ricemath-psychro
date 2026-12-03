@@ -494,11 +494,10 @@ fn behaviour(spec: &Value) -> String {
 fn edge_description(code: &str) -> &str {
     include_str!("../../../docs/spec-format.md")
         .lines()
-        .filter_map(|line| {
+        .find_map(|line| {
             let mut cells = line.trim_matches('|').split('|').map(str::trim);
             (cells.next()? == code).then(|| cells.next()).flatten()
         })
-        .next()
         .unwrap_or("Description missing")
 }
 
@@ -1310,6 +1309,12 @@ mod tests {
                 "{name}: G7"
             );
         }
+    }
+
+    #[test]
+    fn given_findings_when_scoped_then_f1_and_fixed_markers_are_correct() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let ctx = load(&root).expect("repository documentation sources");
         assert!(
             ctx.findings_for("dry_air_enthalpy")
                 .iter()
