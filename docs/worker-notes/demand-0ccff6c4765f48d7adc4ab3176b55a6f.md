@@ -9,3 +9,4 @@ The strengthened G1–G7 Rust tests pass in 0.72 seconds. All 45 generated funct
 Workspace tests and doctests passed, including the updated documentation tests. The gate is now checking no_std configurations; no fixture or numerical-contract changes were needed.
 The no_std tests and doctests passed. The gate continues through target builds and report/API checks; the source changes and generated pages are complete.
 Cortex-M Rust/C static builds and forced-scalar SIMD tests passed. ARM clippy/build passed; QEMU tests are running before the report, site and language API checks.
+ARM QEMU tests passed. The gate progressed through the documentation checks to native C replay: 10,404 f64 rows and 86 f32 rows passed with zero failures; final language/API checks remain running.
