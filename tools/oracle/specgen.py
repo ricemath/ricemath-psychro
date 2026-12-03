@@ -426,8 +426,7 @@ def main():
         spec["citations"] = citations(f)
         spec["behaviour"] = behaviour(f, edges, m["step"] if "si" in m["step"] and "ip" in m["step"] else None)
         # accuracy
-        num = {"basis": ("Bounds the Rust f64 implementation must meet against route O (the 50-digit mpmath oracle) "
-                         "on every fixture row. Set by class; not yet measured against an implementation (row PSY-2).")}
+        num = {"basis": page_text.BASIS}
         for u in variants:
             rel = class_rel(f["cls"])
             ab = max(out_abs(spec["variants"][u]["outputs"][0]["unit"], f["cls"]), 0.0)
