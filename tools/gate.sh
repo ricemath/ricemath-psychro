@@ -241,6 +241,9 @@ mkdir -p target/gate
 cargo package --offline --allow-dirty --list > target/gate/package-list.txt 2>/dev/null
 python3 -I tools/check_release_files.py target/gate/package-list.txt
 
+step "workflows: every uses: line is pinned by a 40-hex commit with a tag comment"
+python3 -I tools/check_action_pins.py .github/workflows
+
 step "platform table: .github/workflows/cross.yml and docs/platforms.md name the same targets"
 python3 -I tools/check_platforms.py
 
