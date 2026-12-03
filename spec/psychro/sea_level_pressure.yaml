@@ -127,8 +127,7 @@ accuracy:
     ulps: 2
 validation:
 - kind: O
-  tolerance_unit: "dimensionless: abs(got - reference) / (abs(reference) + quantity floor); floors in\
-  \ docs/spec-format.md"
+  tolerance_unit: "dimensionless: abs(got - reference) / (abs(reference) + quantity floor); floors in docs/spec-format.md"
   oracle: mpmath at 50 digits, tools/oracle/psychro_model.py (written from the cited equations; not PsychroLib
     code)
   tolerance: 1.0e-12
@@ -141,8 +140,7 @@ validation:
       f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
       floor of the quantity)'
 - kind: X
-  tolerance_unit: "dimensionless: abs(got - reference) / (abs(reference) + quantity floor); floors in\
-  \ docs/spec-format.md"
+  tolerance_unit: "dimensionless: abs(got - reference) / (abs(reference) + quantity floor); floors in docs/spec-format.md"
   partner: PsychroLib 2.5.0 (Python), called through tools/oracle/gen_fixtures.py
   tolerance: 1.0e-12
   shares_code: false
@@ -160,8 +158,7 @@ validation:
       f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
       floor of the quantity)'
 - kind: I
-  tolerance_unit: "dimensionless: abs(got - reference) / (abs(reference) + quantity floor); floors in\
-  \ docs/spec-format.md"
+  tolerance_unit: "dimensionless: abs(got - reference) / (abs(reference) + quantity floor); floors in docs/spec-format.md"
   partners:
   - station_pressure
   tolerance: 1.0e-10
@@ -174,8 +171,7 @@ validation:
       f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
       floor of the quantity)'
 - kind: U
-  tolerance_unit: "K for temperatures after IP-to-SI conversion; otherwise dimensionless: abs(got -\
-  \ reference) / (abs(reference) + quantity floor); floors in docs/spec-format.md"
+  tolerance_unit: "K for temperatures after IP-to-SI conversion; otherwise dimensionless: abs(got - reference) / (abs(reference) + quantity floor); floors in docs/spec-format.md"
   tolerance: 0.004
   shares_code: true
   measured_max:
