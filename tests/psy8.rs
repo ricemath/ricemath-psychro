@@ -16,7 +16,6 @@ mod common;
 
 use common::{Args, call, load_spec, spec_names};
 use ricemath_psychro::{ErrorKind, ip, si};
-use serde_json::{Value, json};
 
 fn next_up(x: f64) -> f64 {
     if x == 0.0 {
@@ -268,26 +267,9 @@ fn j3_the_specs_name_no_function_that_psychrolib_lacks() {
 
 // ---- J4: an exception row of findings.rs must be needed -------------------------------------
 
-/// A row with a measured bound (findings.rs) is named by its id. Ids count the rows of a file, so
-/// they move when rows are added before them, and the bound would then cover another row. The
-/// replay now fails a row whose exception it did not need.
+/// The specs state the measured bounds, so findings.rs holds no exception. An exception would
+/// hide a row that the spec tolerance already covers; the replay fails such a row.
 #[test]
-fn j4_an_exception_that_the_row_does_not_need_fails_the_replay() {
-    let spec = load_spec("t_celsius_from_t_kelvin");
-    let want = si::t_celsius_from_t_kelvin(300.0).expect("value");
-    let row: Value = json!({
-        "id": "thermo.psychro.t_celsius_from_t_kelvin/si/O/0001",
-        "route": "O",
-        "variant": "si",
-        "edge": [],
-        "inputs": {"t_kelvin": "300.0"},
-        "expected": {"t_celsius": format!("{want:?}")},
-    });
-    let report = common::replay::replay(&spec, &[row]);
-    assert_eq!(report.failures.len(), 1, "{:?}", report.failures);
-    assert!(
-        report.failures[0].contains("not needed"),
-        "{:?}",
-        report.failures
-    );
+fn j4_no_row_needs_an_exception_of_findings_rs() {
+    assert!(common::findings::EXCEPTIONS.is_empty());
 }
