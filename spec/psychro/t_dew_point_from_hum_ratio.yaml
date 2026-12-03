@@ -3,6 +3,7 @@
 id: thermo.psychro.t_dew_point_from_hum_ratio
 summary: Dew-point temperature from dry-bulb temperature, humidity ratio and pressure.
 class: composite
+formula_tex: t_{dp} = \operatorname{t\_dew\_point\_from\_vap\_pres}(t,\operatorname{vap\_pres\_from\_hum\_ratio}(W,p))
 depends_on:
 - vap_pres_from_hum_ratio
 - t_dew_point_from_vap_pres
@@ -181,8 +182,7 @@ behaviour:
   no_convergence: Return the error no_convergence if the solver ends without meeting the tolerance.
 accuracy:
   numerical:
-    basis: Bounds the Rust f64 implementation must meet against route O (the 50-digit mpmath oracle) on
-      every fixture row. Set by class; not yet measured against an implementation (row PSY-2).
+    basis: Bounds the Rust f64 implementation must meet against route O (the 50-digit mpmath oracle) on every fixture row. Set by class; measured results are in validation-report.json.
     si:
       rel: 1.0e-11
       abs: 1.0e-09
@@ -191,6 +191,7 @@ accuracy:
       abs: 2.0e-09
   model:
     statement: not stated
+    note: No table reference is available for this function. Model accuracy is not established by agreement with the same equations or another implementation; see the validation report for any CoolProp comparison and its covered states.
   f32:
     basis: 'Tolerance of the single-precision API (modules si32 and ip32) on the fixture rows. The f32
       functions widen their inputs, compute in f64 and round each result once to binary32, so a result
@@ -201,6 +202,8 @@ accuracy:
     ulps: 2
 validation:
 - kind: O
+  tolerance_unit: "K for dew/wet-bulb outputs (IP differences times 5/9); otherwise dimensionless: abs(got\
+  \ - reference) / (abs(reference) + quantity floor); floors in docs/spec-format.md"
   oracle: mpmath at 50 digits, tools/oracle/psychro_model.py (written from the cited equations; not PsychroLib
     code)
   tolerance: 1.0e-11
@@ -213,6 +216,8 @@ validation:
       f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
       floor of the quantity)'
 - kind: X
+  tolerance_unit: "K for dew/wet-bulb outputs (IP differences times 5/9); otherwise dimensionless: abs(got\
+  \ - reference) / (abs(reference) + quantity floor); floors in docs/spec-format.md"
   partner: PsychroLib 2.5.0 (Python), called through tools/oracle/gen_fixtures.py
   tolerance: 0.002
   shares_code: false
@@ -232,6 +237,8 @@ validation:
       f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
       floor of the quantity)'
 - kind: I
+  tolerance_unit: "K for dew/wet-bulb outputs (IP differences times 5/9); otherwise dimensionless: abs(got\
+  \ - reference) / (abs(reference) + quantity floor); floors in docs/spec-format.md"
   partners:
   - hum_ratio_from_t_dew_point
   tolerance: 1.0e-08
@@ -244,6 +251,8 @@ validation:
       f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
       floor of the quantity)'
 - kind: C
+  tolerance_unit: "K for dew/wet-bulb outputs (IP differences times 5/9); otherwise dimensionless: abs(got\
+  \ - reference) / (abs(reference) + quantity floor); floors in docs/spec-format.md"
   partners:
   - vap_pres_from_hum_ratio
   - t_dew_point_from_vap_pres
@@ -257,6 +266,8 @@ validation:
       f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
       floor of the quantity)'
 - kind: U
+  tolerance_unit: "K for temperatures after IP-to-SI conversion; otherwise dimensionless: abs(got -\
+  \ reference) / (abs(reference) + quantity floor); floors in docs/spec-format.md"
   tolerance: 2.0e-05
   shares_code: true
   measured_max:
