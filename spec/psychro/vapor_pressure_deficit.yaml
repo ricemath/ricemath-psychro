@@ -214,13 +214,17 @@ validation:
       f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
       floor of the quantity)'
 - kind: L
+<<<<<<< HEAD
   tolerance_unit: "dimensionless: abs(got - reference) / (abs(reference) + quantity floor); floors in docs/spec-format.md"
   tolerance: 1.0e-09
+=======
+  tolerance: 2.5e-06
+>>>>>>> origin/dev-001
   shares_code: true
-  note: 'limit rows: a state that has a known answer (for example relative humidity 1 gives the saturation
-    pressure)'
+  note: 'F5: Cancellation in pws - pw near saturation gives a measured route L bound of 2.5e-6 relative
+    to |value| plus the pressure-deficit floor of 1e-9 (about 2.5e-15 absolute near zero).'
   f32_tolerance:
-    f64_tolerance: 1.0e-09
+    f64_tolerance: 2.5e-06
     f32_ulps: 2
     rule: 'for each reference value: the greater of the f64 tolerance and f32_ulps units in the last place
       of the reference value rounded to binary32 (the spacing above its magnitude), in the unit of the

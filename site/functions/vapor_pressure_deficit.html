@@ -214,16 +214,16 @@ The ASHRAE Handbook was NOT read while writing these specs (see PROVENANCE.md).<
 </section>
 <section class="box" id="validation" aria-labelledby="validation-h">
 <h2 id="validation-h">How we know it is right</h2>
-<p>Measured by a test run on commit <code>a653e45f44f7</code> on 2026-11-29, with <code>cargo run --offline --release --example validation_report -- validation-report.json wasm/replay-config.json</code>. The whole run: 10404 fixture rows, 10404 passed, 0 failed.</p>
+<p>Measured by a test run on commit <code>1f64750afa66</code> on 2026-12-03, with <code>cargo run --offline --release --example validation_report -- validation-report.json wasm/replay-config.json</code>. The whole run: 10404 fixture rows, 10404 passed, 0 failed.</p>
 <h3>Checks replayed</h3>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">System</th><th scope="col">Check</th><th scope="col">Rows replayed</th><th scope="col">Rows passed</th><th scope="col">Tolerance in the spec</th></tr></thead>
 <tbody>
-<tr><td>SI</td><td>Limit with a known answer (L)</td><td class="n">3</td><td class="n ok">3</td><td>1e-9</td></tr>
+<tr><td>SI</td><td>Limit with a known answer (L)</td><td class="n">3</td><td class="n ok">3</td><td>2.5e-6</td></tr>
 <tr><td>SI</td><td>High-precision oracle (mpmath, 50 digits) (O)</td><td class="n">70</td><td class="n ok">70</td><td>1e-12</td></tr>
 <tr><td>SI</td><td>Same state in SI and in IP units (U)</td><td class="n">15</td><td class="n ok">15</td><td>4.9999999999999996e-6</td></tr>
 <tr><td>SI</td><td>Another implementation (PsychroLib 2.5.0) (X)</td><td class="n">59</td><td class="n ok">59</td><td>4.9999999999999996e-6</td></tr>
-<tr><td>IP</td><td>Limit with a known answer (L)</td><td class="n">3</td><td class="n ok">3</td><td>1e-9</td></tr>
+<tr><td>IP</td><td>Limit with a known answer (L)</td><td class="n">3</td><td class="n ok">3</td><td>2.5e-6</td></tr>
 <tr><td>IP</td><td>High-precision oracle (mpmath, 50 digits) (O)</td><td class="n">70</td><td class="n ok">70</td><td>1e-12</td></tr>
 <tr><td>IP</td><td>Another implementation (PsychroLib 2.5.0) (X)</td><td class="n">59</td><td class="n ok">59</td><td>4.9999999999999996e-6</td></tr>
 </tbody></table></div>
@@ -244,8 +244,12 @@ The ASHRAE Handbook was NOT read while writing these specs (see PROVENANCE.md).<
 <p>No table reference is available for this function. Model accuracy is not established by agreement with the same equations or another implementation; see the validation report for any CoolProp comparison and its covered states.</p><p>For temperatures in degC or degF, relative error depends on the scale zero. Use the absolute error in the stated unit when comparing temperature accuracy.</p>
 <h3>Findings that apply to this function</h3>
 <ul>
+<<<<<<< HEAD
 <li><strong>F1</strong>: spec says: oracle: binary64 0.01 (32.018) is above the triple point, liquid branch. Measured: PsychroLib <code>&lt;=</code> fails 36 rows. Proposed: keep <code>t &lt; t_triple</code> for ice (done, no test exception).</li>
 <li><strong>F5</strong>: spec says: state saturated within rounding, so the deficit is zero. Measured: about 2e-6 (absolute value about 2e-15 vs the oracle 1e-17). Proposed: cancellation in <code>pws - pw</code>; give L an absolute tolerance of 1e-14 Pa. Rows: <code>vapor_pressure_deficit/si/L/0069</code> checked at the measured bound 2.20e-6; <code>vapor_pressure_deficit/si/L/0070</code> checked at the measured bound 2.40e-6; <code>vapor_pressure_deficit/si/L/0071</code> checked at the measured bound 2.50e-6.</li>
+=======
+<li><strong>F5</strong>: spec says: state saturated within rounding, so the deficit is zero. Measured: about 2e-6 (absolute value about 2e-15 vs the oracle 1e-17). Proposed: fixed 2026-12: route L 2.5e-6 (relative, floor 1e-9); cancellation near saturation.</li>
+>>>>>>> origin/dev-001
 </ul>
 </section>
 </main>

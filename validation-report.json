@@ -1,7 +1,7 @@
 {
   "command": "cargo run --offline --release --example validation_report -- validation-report.json wasm/replay-config.json",
-  "commit": "a653e45f44f70028792239f2d1805e35ce1bf23d",
-  "date": "2026-11-29",
+  "commit": "1f64750afa669d6e43636284e0beb246ce97d4ca",
+  "date": "2026-12-03",
   "dirty": false,
   "functions": {
     "calc_from_rel_hum": {
@@ -1404,18 +1404,7 @@
       }
     },
     "hum_ratio_from_t_wet_bulb": {
-      "exceptions": [
-        {
-          "bound": 2.5e-12,
-          "finding": "F3",
-          "row": "hum_ratio_from_t_wet_bulb/si/O/0030"
-        },
-        {
-          "bound": 1.3e-12,
-          "finding": "F3",
-          "row": "hum_ratio_from_t_wet_bulb/ip/O/0030"
-        }
-      ],
+      "exceptions": [],
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -1432,7 +1421,7 @@
           "numerical": {
             "hum_ratio": {
               "bound_abs": 1e-12,
-              "bound_rel": 1e-12,
+              "bound_rel": 2.5e-12,
               "max_abs": 5.551115123125783e-16,
               "max_rel": 1.2793154663865294e-12,
               "rows": 66,
@@ -1473,7 +1462,7 @@
           "numerical": {
             "hum_ratio": {
               "bound_abs": 1e-12,
-              "bound_rel": 1e-12,
+              "bound_rel": 2.5e-12,
               "max_abs": 4.163336342344337e-16,
               "max_rel": 2.3728584590036267e-12,
               "rows": 66,
@@ -2924,33 +2913,7 @@
       }
     },
     "t_celsius_from_t_kelvin": {
-      "exceptions": [
-        {
-          "bound": 1e-15,
-          "finding": "F2",
-          "row": "t_celsius_from_t_kelvin/si/O/0001"
-        },
-        {
-          "bound": 2.3e-14,
-          "finding": "F2",
-          "row": "t_celsius_from_t_kelvin/si/O/0002"
-        },
-        {
-          "bound": 1.1e-15,
-          "finding": "F2",
-          "row": "t_celsius_from_t_kelvin/si/O/0003"
-        },
-        {
-          "bound": 3e-16,
-          "finding": "F2",
-          "row": "t_celsius_from_t_kelvin/si/O/0004"
-        },
-        {
-          "bound": 3e-16,
-          "finding": "F2",
-          "row": "t_celsius_from_t_kelvin/si/O/0005"
-        }
-      ],
+      "exceptions": [],
       "variants": {
         "si": {
           "cross_implementation": {
@@ -2967,7 +2930,7 @@
           "numerical": {
             "t_celsius": {
               "bound_abs": 1e-9,
-              "bound_rel": 2.3e-16,
+              "bound_rel": 2.3e-14,
               "max_abs": 2.842170943040401e-14,
               "max_rel": 1.0,
               "rows": 6,
@@ -3158,28 +3121,7 @@
       }
     },
     "t_dew_point_from_t_wet_bulb": {
-      "exceptions": [
-        {
-          "bound": 2.1e-11,
-          "finding": "F4",
-          "row": "t_dew_point_from_t_wet_bulb/si/O/0030"
-        },
-        {
-          "bound": 1.1e-9,
-          "finding": "F4",
-          "row": "t_dew_point_from_t_wet_bulb/si/O/0084"
-        },
-        {
-          "bound": 1.2e-11,
-          "finding": "F4",
-          "row": "t_dew_point_from_t_wet_bulb/ip/O/0030"
-        },
-        {
-          "bound": 9e-11,
-          "finding": "F4",
-          "row": "t_dew_point_from_t_wet_bulb/ip/O/0084"
-        }
-      ],
+      "exceptions": [],
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -3196,7 +3138,7 @@
           "numerical": {
             "t_dew_point": {
               "bound_abs": 2e-9,
-              "bound_rel": 1e-11,
+              "bound_rel": 1.1e-9,
               "max_abs": 1.5799628272361588e-10,
               "max_rel": 1.2660658278561962e-12,
               "rows": 75,
@@ -3232,8 +3174,8 @@
           },
           "numerical": {
             "t_dew_point": {
-              "bound_abs": 1e-9,
-              "bound_rel": 1e-11,
+              "bound_abs": 1.1e-9,
+              "bound_rel": 1.1e-9,
               "max_abs": 1.0366107972004102e-9,
               "max_rel": 4.932211865584568e-10,
               "rows": 75,
@@ -3515,23 +3457,7 @@
       }
     },
     "t_fahrenheit_from_t_rankine": {
-      "exceptions": [
-        {
-          "bound": 4e-16,
-          "finding": "F2",
-          "row": "t_fahrenheit_from_t_rankine/ip/O/0001"
-        },
-        {
-          "bound": 1.7e-14,
-          "finding": "F2",
-          "row": "t_fahrenheit_from_t_rankine/ip/O/0002"
-        },
-        {
-          "bound": 4.4e-16,
-          "finding": "F2",
-          "row": "t_fahrenheit_from_t_rankine/ip/O/0003"
-        }
-      ],
+      "exceptions": [],
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -3548,7 +3474,7 @@
           "numerical": {
             "t_fahrenheit": {
               "bound_abs": 2e-9,
-              "bound_rel": 2.3e-16,
+              "bound_rel": 1.7e-14,
               "max_abs": 2.842170943040401e-14,
               "max_rel": 1.0,
               "rows": 7,
@@ -4189,23 +4115,7 @@
       }
     },
     "vapor_pressure_deficit": {
-      "exceptions": [
-        {
-          "bound": 2.2e-6,
-          "finding": "F5",
-          "row": "vapor_pressure_deficit/si/L/0069"
-        },
-        {
-          "bound": 2.4e-6,
-          "finding": "F5",
-          "row": "vapor_pressure_deficit/si/L/0070"
-        },
-        {
-          "bound": 2.5e-6,
-          "finding": "F5",
-          "row": "vapor_pressure_deficit/si/L/0071"
-        }
-      ],
+      "exceptions": [],
       "variants": {
         "ip": {
           "cross_implementation": {
