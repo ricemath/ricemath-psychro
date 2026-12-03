@@ -713,13 +713,8 @@ fn sources_box(ctx: &Ctx, spec: &Value) -> String {
     s
 }
 
-/// The "How we know it is right" box. Every number is from validation-report.json.
-fn validation_box(ctx: &Ctx, name: &str, spec: &Value) -> String {
-    let r = &ctx.report;
-    let f = &r["functions"][name];
-    let mut s = String::from(
-        "<section class=\"box\" id=\"validation\" aria-labelledby=\"validation-h\">\n<h2 id=\"validation-h\">How we know it is right</h2>\n",
-    );
+/// Whether the spec has a table (T) or other-model (M) validation route.
+fn independent_data_label(spec: &Value) -> &'static str {
     let has_route = |kind| {
         spec["validation"]
             .as_array()
@@ -727,13 +722,23 @@ fn validation_box(ctx: &Ctx, name: &str, spec: &Value) -> String {
             .flatten()
             .any(|route| route["kind"] == kind)
     };
-    let independent_data = if has_route("T") {
+    if has_route("T") {
         "yes (table)"
     } else if has_route("M") {
         "yes (other model)"
     } else {
         "no"
-    };
+    }
+}
+
+/// The "How we know it is right" box. Every number is from validation-report.json.
+fn validation_box(ctx: &Ctx, name: &str, spec: &Value) -> String {
+    let r = &ctx.report;
+    let f = &r["functions"][name];
+    let mut s = String::from(
+        "<section class=\"box\" id=\"validation\" aria-labelledby=\"validation-h\">\n<h2 id=\"validation-h\">How we know it is right</h2>\n",
+    );
+    let independent_data = independent_data_label(spec);
     let _ = writeln!(
         s,
         "<p>Formula checked against independent data: {independent_data}</p>"
