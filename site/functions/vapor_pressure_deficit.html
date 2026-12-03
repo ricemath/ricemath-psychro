@@ -148,15 +148,14 @@
 <tr><th scope="row"><code>vapor_pressure_deficit</code></th><td class="n">1.7001771403484e-5</td><td>psi</td><td>output</td></tr>
 </tbody></table></div>
 <h2>Edge cases</h2>
-<p>Edge-case codes that the tests cover for this function: <code>S01</code>, <code>S02</code>, <code>S03</code>, <code>S04</code>, <code>S06</code>, <code>S09</code>, <code>S10</code>, <code>S11</code>, <code>S12</code>, <code>S14</code>.</p>
+<p>Edge-case codes that the tests cover for this function: <code>S01</code>: Inputs at the limits of the stated range.; <code>S02</code>: Inputs just outside the stated range, including nonpositive pressure.; <code>S03</code>: Non-finite inputs: NaN and positive or negative infinity.; <code>S04</code>: Branch points and adjacent floating-point values, including triple and freezing points.; <code>S06</code>: Physical limits, such as zero humidity and saturation.; <code>S09</code>: Limits of the tested range where the source states no range.; <code>S10</code>: Agreement between SI and IP after unit conversion.; <code>S11</code>: Negative zero inputs.; <code>S12</code>: Batch inputs with one independent result per element.; <code>S14</code>: Repeatability and cross-platform bit equality where the math contract promises it..</p>
 <p>Codes that do not apply, with the reason from the spec:</p>
 <dl>
-<dt><code>S05</code></dt><dd>no pair of inputs can be inconsistent</dd>
-<dt><code>S07</code></dt><dd>the function has no solver</dd>
-<dt><code>S08</code></dt><dd>no inverse function with fixture rows for this function</dd>
-<dt><code>S13</code></dt><dd>an f32 path is not offered (plan file 24, open question 5, proposal: no)</dd>
+<dt><code>S05</code></dt><dd>Inconsistent pairs of inputs, such as dew point or wet bulb above dry bulb. Excluded: no pair of inputs can be inconsistent</dd>
+<dt><code>S07</code></dt><dd>Solver stress near bracket limits and branch points. Excluded: the function has no solver</dd>
+<dt><code>S08</code></dt><dd>Inverse-function round trips. Excluded: no inverse function with fixture rows for this function</dd>
+<dt><code>S13</code></dt><dd>Single-precision API behavior, checked separately from the original f64 fixtures. Excluded: an f32 path is not offered (plan file 24, open question 5, proposal: no)</dd>
 </dl>
-<p>Code meanings: <code>S01</code>: Inputs at the limits of the stated range. <code>S02</code>: Inputs just outside the stated range, including nonpositive pressure. <code>S03</code>: Non-finite inputs: NaN and positive or negative infinity. <code>S04</code>: Branch points and adjacent floating-point values, including triple and freezing points. <code>S05</code>: Inconsistent pairs of inputs, such as dew point or wet bulb above dry bulb. <code>S06</code>: Physical limits, such as zero humidity and saturation. <code>S07</code>: Solver stress near bracket limits and branch points. <code>S08</code>: Inverse-function round trips. <code>S09</code>: Limits of the tested range where the source states no range. <code>S10</code>: Agreement between SI and IP after unit conversion. <code>S11</code>: Negative zero inputs. <code>S12</code>: Batch inputs with one independent result per element. <code>S13</code>: Single-precision API behavior, checked separately from the original f64 fixtures. <code>S14</code>: Repeatability and cross-platform bit equality where the math contract promises it. </p>
 <h2>Related functions</h2>
 <p>Built from, or checked against (inverse and composition routes):</p>
 <ul>

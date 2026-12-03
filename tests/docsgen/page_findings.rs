@@ -22,9 +22,23 @@ fn given_specs_when_pages_render_then_g1_to_g7_are_fixed() {
         }
         assert!(!html.contains("Description missing"), "{name}: G4");
         for code in spec["edge_cases"].as_array().expect("edge codes") {
+            let code = code.as_str().expect("code");
             assert!(
-                html.contains(&esc(edge_description(code.as_str().expect("code")))),
+                html.contains(&format!(
+                    "<code>{code}</code>: {}",
+                    esc(edge_description(code))
+                )),
                 "{name}: G4"
+            );
+        }
+        for (code, reason) in spec["edge_cases_excluded"].as_object().expect("exclusions") {
+            assert!(
+                html.contains(&format!(
+                    "<dt><code>{code}</code></dt><dd>{} Excluded: {}</dd>",
+                    esc(edge_description(code)),
+                    esc(reason.as_str().expect("exclusion reason"))
+                )),
+                "{name}: G4 excluded {code}"
             );
         }
         if text(&spec["accuracy"]["model"], "statement") == "not stated" {
