@@ -43,7 +43,10 @@ fn major_tag_fails() {
 
 #[test]
 fn short_hash_fails() {
-    assert!(!run(&scratch("short", "      - uses: actions/checkout@11d5960 # v4\n")));
+    assert!(!run(&scratch(
+        "short",
+        "      - uses: actions/checkout@11d5960 # v4\n"
+    )));
 }
 
 #[test]
