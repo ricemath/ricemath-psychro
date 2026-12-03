@@ -27,14 +27,19 @@ def tolerance_unit(f: dict, kind: str) -> str:
     """Describe the replay metric without changing its tolerance."""
     if kind == "T":
         return "per fixture row: dimensionless relative, or absolute in the output unit"
-    relative = "dimensionless: abs(got - reference) / (abs(reference) + quantity floor); floors in docs/spec-format.md"
+    relative = (
+        "dimensionless: abs(got - reference) / (abs(reference) + quantity floor); "
+        "floors in docs/spec-format.md"
+    )
     if kind == "U":
-        return "K for temperatures (IP differences times 5/9); otherwise abs(converted_SI - IP) / abs(converted_SI), absolute if zero"
+        return (
+            "K for temperatures (IP differences times 5/9); otherwise "
+            "abs(converted_SI - IP) / abs(converted_SI), absolute if zero"
+        )
     if kind == "I":
         return (
-            "recovered input: K for dew/wet-bulb temperatures if either function has a solver; otherwise "
-            + relative
-            + "; reciprocal pairs use abs(product - 1)"
+            "recovered input: K for dew/wet-bulb temperatures if either function has a solver; "
+            "otherwise " + relative + "; reciprocal pairs use abs(product - 1)"
         )
     if f.get("solver"):
         return (
