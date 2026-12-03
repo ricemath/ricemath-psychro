@@ -61,13 +61,14 @@ def refresh(text: str, f: dict) -> str:
             count=1,
             flags=re.MULTILINE,
         )
-    text = re.sub(
-        r"(  numerical:\n)    basis:.*?(?=    (?:si|ip):)",
-        lambda m: m[1] + "    basis: " + BASIS + "\n",
-        text,
-        count=1,
-        flags=re.DOTALL,
-    )
+    if not spec["accuracy"]["numerical"]["basis"].startswith("Measured route O bound"):
+        text = re.sub(
+            r"(  numerical:\n)    basis:.*?(?=    (?:si|ip):)",
+            lambda m: m[1] + "    basis: " + BASIS + "\n",
+            text,
+            count=1,
+            flags=re.DOTALL,
+        )
     if (
         spec["accuracy"]["model"]["statement"] == "not stated"
         and "note" not in spec["accuracy"]["model"]
