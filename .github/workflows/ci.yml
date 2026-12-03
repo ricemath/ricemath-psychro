@@ -31,7 +31,7 @@ jobs:
         run: |
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
-          import { mkdtempSync, mkdirSync, symlinkSync, writeFileSync, rmSync } from 'node:fs';
+          import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
           import { tmpdir } from 'node:os';
           import { join } from 'node:path';
           import { spawnSync } from 'node:child_process';
@@ -44,7 +44,8 @@ jobs:
             for (const tool of tools.filter(t => t !== 'rustup')) {
               const found = spawnSync('/bin/bash', ['-c', 'command -v "$1"', 'test', tool], { encoding: 'utf8' });
               assert.equal(found.status, 0, `test setup requires ${tool}`);
-              symlinkSync(found.stdout.trim(), join(bin, tool));
+              const quoted = "'" + found.stdout.trim().replaceAll("'", "'\\''") + "'";
+              writeFileSync(join(bin, tool), `#!/bin/bash\nexec ${quoted} "$@"\n`, { mode: 0o755 });
             }
             writeFileSync(join(bin, 'rustup'), '#!/bin/bash\nprintf "%s\\n" "$GATE_TEST_TARGETS"\nexit "${GATE_TEST_RUSTUP_STATUS:-0}"\n', { mode: 0o755 });
             const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'aarch64-unknown-linux-gnu'];
