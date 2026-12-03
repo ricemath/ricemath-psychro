@@ -9,6 +9,9 @@ J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
 
+step "site and generator templates: decision D40 wording check"
+cargo run --offline $J --quiet -p docsgen -- check-wording
+
 step "function docs: Usage, Examples, See also (and Errors) on every public function"
 python3 -I tools/lint/check_fn_docs.py
 
