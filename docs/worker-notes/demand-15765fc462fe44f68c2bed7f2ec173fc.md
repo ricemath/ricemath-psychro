@@ -4,3 +4,4 @@ I will regenerate site pages and add a regression check that rejects the prohibi
 I will run focused verification and the declared gate, without committing generated STATUS.md.
 The shared Rust page frame contained the promise; removed it and recorded D40 beside the footer.
 Added a recursive wording-check command to the generator and gate, with nested template/page injection tests for both phrases and case variants; regeneration and focused checks are running.
+Regenerated all 47 HTML pages; both focused Rust tests passed in 0.28 seconds, wording check passed, and docsgen confirmed all 50 site files current with no broken links. The full gate is running and has passed formatting, clippy, and lint-standard checks so far.
