@@ -428,9 +428,11 @@ def main():
         num = {"basis": ("Bounds the Rust f64 implementation must meet against route O (the 50-digit mpmath oracle) "
                          "on every fixture row. Set by class; not yet measured against an implementation (row PSY-2).")}
         for u in variants:
-            rel = class_rel(f["cls"])
+            rel = f.get("oracle_tolerance", class_rel(f["cls"]))
             ab = max(out_abs(spec["variants"][u]["outputs"][0]["unit"], f["cls"]), 0.0)
-            num[u] = {"rel": rel, "abs": ab}
+            num[u] = {"rel": rel, "abs": f.get(f"numerical_abs_{u}", ab)}
+        if f.get("tolerance_note"):
+            num["basis"] = "Measured route O bound from tests/common/findings.rs. " + f["tolerance_note"]
         model = {"statement": "not stated"}
         tb = m["table"]
         if tb:
@@ -489,8 +491,8 @@ def main():
         if cparts:
             val.append({"kind": "C", "partners": cparts, "tolerance": class_rel(f["cls"]), "shares_code": True})
         if "L" in routes_present:
-            val.append({"kind": "L", "tolerance": 1e-9, "shares_code": True,
-                        "note": "limit rows: a state that has a known answer (for example relative humidity 1 gives the saturation pressure)"})
+            val.append({"kind": "L", "tolerance": f.get("limit_tolerance", 1e-9), "shares_code": True,
+                        "note": f.get("limit_note", "limit rows: a state that has a known answer (for example relative humidity 1 gives the saturation pressure)")})
         if "U" in routes_present:
             u = m["u"]
             diffs = {}
