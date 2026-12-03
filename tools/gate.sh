@@ -39,6 +39,9 @@ case "${1:-}" in
   "") ;;
   *) fail "unknown argument: $1" ;;
 esac
+step "public text describes user-visible behavior"
+bash tools/lint/check_user_text.sh
+
 step "site and generator templates: decision D40 wording check"
 cargo run --offline $J --quiet -p docsgen -- check-wording
 

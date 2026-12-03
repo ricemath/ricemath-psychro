@@ -116,8 +116,7 @@ behaviour:
     has no such check. Finding H8, decision in docs/psy-7-decisions.md.
 accuracy:
   numerical:
-    basis: Bounds the Rust f64 implementation must meet against route O (the 50-digit mpmath oracle) on
-      every fixture row. Set by class; not yet measured against an implementation (row PSY-2).
+    basis: Bounds the Rust f64 implementation must meet against route O (the 50-digit mpmath oracle) on every fixture row. Set by class; measured results are in validation-report.json.
     si:
       rel: 1.0e-12
       abs: 1.0e-12
@@ -126,6 +125,7 @@ accuracy:
       abs: 1.0e-13
   model:
     statement: not stated
+    note: No table reference is available for this function. Model accuracy is not established by agreement with the same equations or another implementation; see the validation report for any CoolProp comparison and its covered states.
   f32:
     basis: 'Tolerance of the single-precision API (modules si32 and ip32) on the fixture rows. The f32
       functions widen their inputs, compute in f64 and round each result once to binary32, so a result
@@ -136,6 +136,7 @@ accuracy:
     ulps: 2
 validation:
 - kind: O
+  tolerance_unit: "dimensionless: abs(got - reference) / (abs(reference) + quantity floor); floors in docs/spec-format.md"
   oracle: mpmath at 50 digits, tools/oracle/psychro_model.py (written from the cited equations; not PsychroLib
     code)
   tolerance: 1.0e-12
@@ -148,6 +149,7 @@ validation:
       f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
       floor of the quantity)'
 - kind: X
+  tolerance_unit: "dimensionless: abs(got - reference) / (abs(reference) + quantity floor); floors in docs/spec-format.md"
   partner: PsychroLib 2.5.0 (Python), called through tools/oracle/gen_fixtures.py
   tolerance: 1.0e-12
   shares_code: false
@@ -165,6 +167,7 @@ validation:
       f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
       floor of the quantity)'
 - kind: C
+  tolerance_unit: "dimensionless: abs(got - reference) / (abs(reference) + quantity floor); floors in docs/spec-format.md"
   partners:
   - moist_air_volume
   tolerance: 1.0e-12
@@ -177,6 +180,7 @@ validation:
       f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
       floor of the quantity)'
 - kind: U
+  tolerance_unit: "K for temperatures (IP differences times 5/9); otherwise abs(converted_SI - IP) / abs(converted_SI), absolute if zero"
   tolerance: 2.0e-05
   shares_code: true
   measured_max:
