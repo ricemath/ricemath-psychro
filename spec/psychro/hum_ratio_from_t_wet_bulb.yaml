@@ -200,13 +200,14 @@ behaviour:
     J2 of docs/psy-8-review.md (the pressure sentence is item A1 of PSY-8).
 accuracy:
   numerical:
-    basis: Bounds the Rust f64 implementation must meet against route O (the 50-digit mpmath oracle) on
-      every fixture row. Set by class; not yet measured against an implementation (row PSY-2).
+    basis: 'Measured route O bound from tests/common/findings.rs. F3: The wet-bulb equation amplifies
+      saturation-pressure rounding about 400 times; the measured route O bound is relative to |value|
+      plus the humidity-ratio floor of 1e-7.'
     si:
-      rel: 1.0e-12
+      rel: 2.5e-12
       abs: 1.0e-12
     ip:
-      rel: 1.0e-12
+      rel: 2.5e-12
       abs: 1.0e-12
   model:
     statement: not stated
@@ -222,10 +223,10 @@ validation:
 - kind: O
   oracle: mpmath at 50 digits, tools/oracle/psychro_model.py (written from the cited equations; not PsychroLib
     code)
-  tolerance: 1.0e-12
+  tolerance: 2.5e-12
   shares_code: false
   f32_tolerance:
-    f64_tolerance: 1.0e-12
+    f64_tolerance: 2.5e-12
     f32_ulps: 2
     rule: 'for each reference value: the greater of the f64 tolerance and f32_ulps units in the last place
       of the reference value rounded to binary32 (the spacing above its magnitude), in the unit of the
@@ -263,8 +264,9 @@ validation:
 - kind: L
   tolerance: 1.0e-09
   shares_code: true
-  note: 'limit rows: a state that has a known answer (for example relative humidity 1 gives the saturation
-    pressure)'
+  note: 'F9: Equal wet- and dry-bulb temperatures give sat_hum_ratio only for liquid-water states (at
+    or above 0 degC / 32 degF); below freezing, equation 35 differs by about 2e-4 relative at -57 degC,
+    so the direct limit test excludes those states and fixture rows check the equation instead.'
   f32_tolerance:
     f64_tolerance: 1.0e-09
     f32_ulps: 2
