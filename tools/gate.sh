@@ -9,6 +9,7 @@ J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
 
+<<<<<<< HEAD
 fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool '$1' is not installed"; }
 
@@ -38,6 +39,10 @@ case "${1:-}" in
   "") ;;
   *) fail "unknown argument: $1" ;;
 esac
+=======
+step "site and generator templates: decision D40 wording check"
+cargo run --offline $J --quiet -p docsgen -- check-wording
+>>>>>>> df08cf187c42a3704de2de5445ca109ac2ed24d6
 
 step "function docs: Usage, Examples, See also (and Errors) on every public function"
 python3 -I tools/lint/check_fn_docs.py
