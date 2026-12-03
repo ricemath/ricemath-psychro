@@ -24,19 +24,38 @@ jobs:
     name: check the tag and run the gate
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: clippy, rustfmt
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install gate prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-tidy cppcheck gcc-aarch64-linux-gnu libc6-dev-arm64-cross qemu-user python3-dev python3-venv
+          rustup toolchain install stable --profile minimal --component clippy,rustfmt
+          rustup default stable
+          rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown aarch64-unknown-linux-gnu
+          python3 -m venv "$RUNNER_TEMP/gate-python"
+          "$RUNNER_TEMP/gate-python/bin/pip" install PyYAML pytest ruff==0.17.3 maturin==1.16.0
+          echo "$RUNNER_TEMP/gate-python/bin" >> "$GITHUB_PATH"
+          npm install --global typescript@5.9.3
+          GOTOOLCHAIN=go1.27.4 go version
+          go_root=$(GOTOOLCHAIN=go1.27.4 go env GOROOT)
+          echo "$go_root/bin" >> "$GITHUB_PATH"
+          export PATH="$go_root/bin:$PATH"
+          go install mvdan.cc/gofumpt@v0.12.0
+          go install golang.org/x/tools/cmd/goimports@v0.38.0
+          go install honnef.co/go/tools/cmd/staticcheck@v0.8.2
+          go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
+          echo "$HOME/go/bin" >> "$GITHUB_PATH"
       - name: The tag is v plus the version of Cargo.toml, and all versions agree
         run: |
           v="$(grep -m1 '^version = ' Cargo.toml | cut -d'"' -f2)"
           test "${GITHUB_REF_NAME}" = "v${v}" || { echo "tag ${GITHUB_REF_NAME} is not v${v}"; exit 1; }
           python3 -I tools/check_release_files.py
       - name: Fetch crates once, then run the gate offline
-        run: cargo fetch --locked
+        run: |
+          cargo fetch --locked
+          cargo fetch --locked --manifest-path python/pyo3/Cargo.toml
       - name: Gate
-        run: tools/gate.sh
+        run: nice -n 10 tools/gate.sh
       - name: Dry run of the crate package
         run: cargo publish --dry-run --locked
 
