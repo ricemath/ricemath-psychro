@@ -31,7 +31,7 @@ jobs:
         run: |
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
-          import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+          import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, renameSync, rmSync } from 'node:fs';
           import { tmpdir } from 'node:os';
           import { join } from 'node:path';
           import { spawnSync } from 'node:child_process';
@@ -64,10 +64,19 @@ jobs:
             }
             // Given rustup fails, when the gate starts, then listing failure cannot pass.
             failed(run(targets, { GATE_TEST_RUSTUP_STATUS: '1' }), /cannot list installed Rust targets/);
+            // Given tsc is outside PATH, when shared tools are searched, then target checks run.
+            const sharedBin = join(temp, '.local/share/ricemath-js-tools/node_modules/.bin');
+            mkdirSync(sharedBin, { recursive: true });
+            renameSync(join(bin, 'tsc'), join(sharedBin, 'tsc'));
+            failed(run(targets.slice(1)), /required Rust target 'thumbv7em-none-eabihf' is not installed/);
+            // Given tsc is absent from both locations, when the gate starts, then it fails clearly.
+            rmSync(join(sharedBin, 'tsc'));
+            failed(run(targets), /required tool 'tsc' is not installed/);
+            writeFileSync(join(bin, 'tsc'), '#!/bin/bash\nexit 0\n', { mode: 0o755 });
             // Given a required tool is missing, when the gate starts, then it fails clearly.
             rmSync(join(bin, 'gcc'));
             failed(run(targets), /required tool 'gcc' is not installed/);
-            console.log('Gate prerequisite regression tests passed (5 cases)');
+            console.log('Gate prerequisite regression tests passed (7 cases)');
           } finally {
             rmSync(temp, { recursive: true, force: true });
           }
