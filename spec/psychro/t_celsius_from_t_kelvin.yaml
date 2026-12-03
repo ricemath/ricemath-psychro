@@ -49,13 +49,15 @@ behaviour:
     case S03).
 accuracy:
   numerical:
-    basis: Bounds the Rust f64 implementation must meet against route O (the 50-digit mpmath oracle) on
-      every fixture row. Set by class; not yet measured against an implementation (row PSY-2).
+    basis: 'Measured route O bound from tests/common/findings.rs. F2: The oracle subtracts the exact decimal
+      273.15, while binary64 holds a nearby value; the measured route O bound is relative to |value| plus
+      the temperature floor of 1. Measured results are in validation-report.json.'
     si:
-      rel: 2.3e-16
+      rel: 2.3e-14
       abs: 1.0e-09
   model:
     statement: not stated
+    note: No table reference is available for this function. Model accuracy is not established by agreement with the same equations or another implementation; see the validation report for any CoolProp comparison and its covered states.
   f32:
     basis: 'Tolerance of the single-precision API (modules si32 and ip32) on the fixture rows. The f32
       functions widen their inputs, compute in f64 and round each result once to binary32, so a result
@@ -66,18 +68,20 @@ accuracy:
     ulps: 2
 validation:
 - kind: O
+  tolerance_unit: "dimensionless: abs(got - reference) / (abs(reference) + quantity floor); floors in docs/spec-format.md"
   oracle: mpmath at 50 digits, tools/oracle/psychro_model.py (written from the cited equations; not PsychroLib
     code)
-  tolerance: 2.3e-16
+  tolerance: 2.3e-14
   shares_code: false
   f32_tolerance:
-    f64_tolerance: 2.3e-16
+    f64_tolerance: 2.3e-14
     f32_ulps: 2
     rule: 'for each reference value: the greater of the f64 tolerance and f32_ulps units in the last place
       of the reference value rounded to binary32 (the spacing above its magnitude), in the unit of the
       f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
       floor of the quantity)'
 - kind: X
+  tolerance_unit: "dimensionless: abs(got - reference) / (abs(reference) + quantity floor); floors in docs/spec-format.md"
   partner: PsychroLib 2.5.0 (Python), called through tools/oracle/gen_fixtures.py
   tolerance: 1.0e-12
   shares_code: false
@@ -93,6 +97,7 @@ validation:
       f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
       floor of the quantity)'
 - kind: I
+  tolerance_unit: "recovered input: K for dew/wet-bulb temperatures if either function has a solver; otherwise dimensionless: abs(got - reference) / (abs(reference) + quantity floor); floors in docs/spec-format.md; reciprocal pairs use abs(product - 1)"
   partners:
   - t_kelvin_from_t_celsius
   tolerance: 1.0e-10

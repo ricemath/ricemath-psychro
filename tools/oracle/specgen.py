@@ -16,10 +16,12 @@ import math
 import struct
 import sys
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import functions as fx
+import page_text
 import psychro_model as pm
 import yaml
 
@@ -384,6 +386,192 @@ def example_row(rows, unit):
     return None
 
 
+def numerical_accuracy(f, variants, variant_specs):
+    num: dict[str, Any] = {"basis": page_text.BASIS}
+    for u in variants:
+        rel = f.get("oracle_tolerance", class_rel(f["cls"]))
+        ab = max(out_abs(variant_specs[u]["outputs"][0]["unit"], f["cls"]), 0.0)
+        num[u] = {"rel": rel, "abs": f.get(f"numerical_abs_{u}", ab)}
+    if f.get("tolerance_note"):
+        num["basis"] = "Measured route O bound from tests/common/findings.rs. " + f["tolerance_note"] + " Measured results are in validation-report.json."
+    return num
+
+
+def table_summary(trows, u):
+    rs = [r for r in trows if r["variant"] == u]
+    if not rs:
+        return None
+    devs = []
+    for r in rs:
+        e, o = float(list(r["expected"].values())[0]), float(r["oracle_value"])
+        devs.append(abs(e - o) / abs(e) if e else abs(e - o))
+    rels = sorted(r["tolerance"]["rel"] for r in rs if "rel" in r["tolerance"])
+    abss = sorted(r["tolerance"]["abs"] for r in rs if "abs" in r["tolerance"])
+    tol = []
+    if rels:
+        tol.append(f"relative {rels[0]:g} to {rels[-1]:g} on {len(rels)} rows")
+    if abss:
+        tol.append(f"absolute {abss[0]:g} to {abss[-1]:g} on {len(abss)} rows")
+    return (f"{u}: {len(rs)} table values; largest deviation of the oracle from the table value {max(devs):.3e} "
+                 f"(relative; absolute where the value is 0); tolerances in the PsychroLib tests: {', '.join(tol)}")
+
+
+def model_accuracy(fdir, name, m, variants):
+    model = {"statement": "not stated"}
+    tb = m["table"]
+    if tb:
+        _, trows = load_rows(fdir / "table" / f"{name}.jsonl")
+        parts = []
+        for u in variants:
+            summary = table_summary(trows, u)
+            if summary:
+                parts.append(summary)
+        model = {"statement": "Model versus the table values carried by the PsychroLib tests, measured by the fixture generator. " + "; ".join(parts),
+                 "citation": {"source": "PsychroLib tests at the commit above", "locator": ", ".join(fx.UPSTREAM_TESTS), "read": "direct",
+                              "read_by": fx.READ_BY, "read_on": fx.READ_ON}}
+    return model
+
+
+def psychrolib_route(xs):
+    tol = 0.0
+    for key, d in xs.items():
+        tol = max(tol, d["max"] * 2 if d["kind"] == "rel" else d["max"] * 2)
+    solver_x = any(d["kind"] == "abs_K" for d in xs.values())
+    entry = {"kind": "X", "partner": "PsychroLib 2.5.0 (Python), called through tools/oracle/gen_fixtures.py",
+             "tolerance": max(sig_up(tol), 2e-3 if solver_x else 1e-12), "shares_code": False}
+    entry["measured_max"] = {k: d["max"] for k, d in sorted(xs.items())}
+    entry["measured_unit"] = {k: ("K" if d["kind"] == "abs_K" else "relative to |value| plus a floor") for k, d in sorted(xs.items())}
+    if solver_x:
+        entry["note"] = "PsychroLib stops at 0.001 K, so this route cannot check a solver output more tightly; route O does."
+    return entry
+
+
+def unit_route(orows, u):
+    diffs = {}
+    for r in orows:
+        if r["route"] == "U":
+            for k, v in r["diff"].items():
+                diffs.setdefault(k, []).append(v)
+    med = {k: sorted(v)[len(v) // 2] for k, v in diffs.items()}
+    p95 = {k: sorted(v)[min(len(v) - 1, int(len(v) * 0.95))] for k, v in diffs.items()}
+    tol = max((d["max"] for d in u.values()), default=1e-3)
+    return ({"kind": "U", "tolerance": sig_up(tol * 2, 1), "shares_code": True,
+                "measured_max": {k: d["max"] for k, d in u.items()},
+                "measured_median": med, "measured_p95": p95,
+                "note": ("the loose tolerance of design point P7: SI and IP use slightly different constants. The tolerance is "
+                         "twice the largest measured difference. The maximum comes from ill-conditioned states (a small humidity "
+                         "ratio found from a wet bulb far below the dry bulb), where the two constant sets differ most; "
+                         "the median and the 95th percentile show the usual size. Units: K for temperatures, relative (with a "
+                         "floor, see functions.py) for the rest.")})
+
+
+def validation_routes(f, m, orows, has, routes_present, meas, oracle_tolerance):
+    val = [{"kind": "O", "oracle": "mpmath at 50 digits, tools/oracle/psychro_model.py (written from the cited equations; not PsychroLib code)",
+            "tolerance": oracle_tolerance, "shares_code": False}]
+    if has["X"]:
+        val.append(psychrolib_route(m["x"]))
+    if has["T"]:
+        val.append({"kind": "T", "partner": "table values parsed from the PsychroLib tests (ASHRAE tables, as carried by PsychroLib)",
+                    "tolerance": "the tolerance written on each row (the one the PsychroLib test uses: relative or absolute)", "shares_code": False})
+    if has["M"]:
+        c = m["coolprop"]
+        tol = max((d["max"] for d in c.values()), default=1e-6)
+        val.append({"kind": "M", "partner": f"CoolProp {meas['coolprop']} (HAPropsSI / PropsSI), a real-gas model, so only a loose check",
+                    "tolerance": sig_up(tol * 2, 1) if tol else 1e-6, "shares_code": False,
+                    "measured_max": {k: d["max"] for k, d in c.items()}})
+    ipart = sorted({r["round_trip"]["via"] for r in orows if r.get("round_trip")})
+    if ipart:
+        val.append({"kind": "I", "partners": ipart, "tolerance": 1e-8 if f.get("solver") else 1e-10, "shares_code": True})
+    cparts = [p for r in f["routes"] if r.startswith("C:") for p in r[2:].split(",")]
+    if cparts:
+        val.append({"kind": "C", "partners": cparts, "tolerance": class_rel(f["cls"]), "shares_code": True})
+    if "L" in routes_present:
+        val.append({"kind": "L", "tolerance": f.get("limit_tolerance", 1e-9), "shares_code": True,
+                    "note": f.get("limit_note", "limit rows: a state that has a known answer (for example relative humidity 1 gives the saturation pressure)")})
+    if "U" in routes_present:
+        val.append(unit_route(orows, m["u"]))
+    for entry in val:
+        entry["f32_tolerance"] = f32_entry(entry["tolerance"])
+    return val
+
+
+def excluded_edges(f, listed):
+    excl = {}
+    for code in ("S01", "S02", "S03", "S04", "S05", "S06", "S07", "S08", "S09", "S10", "S11", "S13"):
+        if code in listed:
+            continue
+        r = EDGE_REASON.get(code, "not applicable")
+        if code == "S10":
+            if f.get("single"):
+                r = "the quantity exists in one unit system only"
+            else:
+                r = ("the SI and IP numbers are not related by one factor (enthalpy has different zero points), "
+                     "so the generator does not make route U rows; the two variants have their own oracle rows")
+        excl[code] = r
+    return excl
+
+
+def examples(f, variants, orows, oracle_tolerance):
+    ex = []
+    for u in variants:
+        r = example_row(orows, u)
+        if r:
+            ex.append({"variant": u, "inputs": {k: float(v) for k, v in r["inputs"].items()},
+                       "outputs": {k: v for k, v in r["expected_f64"].items()}, "fixture_row": r["id"],
+                       "f32_tolerance": {k: f32_tolerance(oracle_tolerance, v, k, u, solver_output(f, k))
+                                         for k, v in r["expected_f64"].items()}})
+    return ex
+
+
+def build_spec(f, m, fdir, vp, meas):
+    name = f["name"]
+    variants = [f["single"]] if f.get("single") else ["si", "ip"]
+    _, orows = load_rows(fdir / "oracle" / f"{name}.jsonl")
+    routes_present = {r["route"] for r in orows}
+    has = {k: (fdir / d / f"{name}.jsonl").exists() for k, d in (("X", "psychrolib"), ("T", "table"), ("M", "coolprop"))}
+    edges = set(m["edge_codes"])
+    spec = {
+        "id": f"thermo.psychro.{name}",
+        "summary": f["summary"],
+        "class": f["cls"],
+    }
+    if f.get("formula"):
+        spec["formula_tex"] = f["formula"]
+    elif f["cls"] in ("closed", "exact"):
+        spec["formula_tex"] = r"\text{see the citations}"
+    if f.get("depends"):
+        spec["depends_on"] = f["depends"]
+    if f.get("single"):
+        spec["single_variant"] = ("this quantity exists only in the %s unit system" %
+                                 ("IP (Fahrenheit and Rankine)" if f["single"] == "ip" else "SI (Celsius and kelvin)"))
+    spec["variants"] = {}
+    for u in variants:
+        v = {"inputs": [range_entry(f, n, k, u, vp) for n, k in f["inputs"]],
+             "outputs": [{"name": o, "unit": fx.QTY[o][1] if u == "ip" else fx.QTY[o][0], "description": fx.QTY[o][2]}
+                         for o in f["outputs"]]}
+        v["constants"] = constants_for(f, u)
+        spec["variants"][u] = v
+    spec["citations"] = citations(f)
+    spec["behaviour"] = behaviour(f, edges, m["step"] if "si" in m["step"] and "ip" in m["step"] else None)
+    num = numerical_accuracy(f, variants, spec["variants"])
+    spec["accuracy"] = {"numerical": num, "model": model_accuracy(fdir, name, m, variants)}
+    val = validation_routes(f, m, orows, has, routes_present, meas, num[variants[0]]["rel"])
+    spec["accuracy"]["f32"] = {"basis": F32_BASIS, "ulps": F32_ULPS}
+    spec["validation"] = val
+    # edge cases
+    listed = sorted(edges | LATER)
+    spec["edge_cases"] = listed
+    spec["edge_cases_excluded"] = excluded_edges(f, listed)
+    spec["notes"] = ("S12 (batch input) and S14 (same bits on x86-64 and ARM, debug and release) are tests of the "
+                     "implementation, not fixture rows. Fixture row counts: " +
+                     ", ".join(f"{u} {m['rows'].get(u, 0)} oracle rows" for u in variants) + ".")
+    spec["examples"] = examples(f, variants, orows, val[0]["tolerance"])
+    spec["upstream"] = {"name": f["upstream"], "file": fx.UPSTREAM_FILE, "commit": fx.UPSTREAM_COMMIT}
+    spec["tags"] = f["tags"]
+    spec["status"] = "specified"
+    return spec
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--fixtures", default="tests/fixtures")
@@ -395,160 +583,12 @@ def main():
     vp = {u: pm.Model(u).vap_pres_range() for u in ("si", "ip")}
     vp = {u: (float(v[0]), float(v[1])) for u, v in vp.items()}
     for f in fx.FUNCTIONS:
-        name, m = f["name"], meas["functions"][f["name"]]
-        variants = [f["single"]] if f.get("single") else ["si", "ip"]
-        _, orows = load_rows(fdir / "oracle" / f"{name}.jsonl")
-        routes_present = {r["route"] for r in orows}
-        has = {k: (fdir / d / f"{name}.jsonl").exists() for k, d in (("X", "psychrolib"), ("T", "table"), ("M", "coolprop"))}
-        edges = set(m["edge_codes"])
-        spec = {
-            "id": f"thermo.psychro.{name}",
-            "summary": f["summary"],
-            "class": f["cls"],
-        }
-        if f.get("formula"):
-            spec["formula_tex"] = f["formula"]
-        elif f["cls"] in ("closed", "exact"):
-            spec["formula_tex"] = r"\text{see the citations}"
-        if f.get("depends"):
-            spec["depends_on"] = f["depends"]
-        if f.get("single"):
-            spec["single_variant"] = ("this quantity exists only in the %s unit system" %
-                                     ("IP (Fahrenheit and Rankine)" if f["single"] == "ip" else "SI (Celsius and kelvin)"))
-        spec["variants"] = {}
-        for u in variants:
-            v = {"inputs": [range_entry(f, n, k, u, vp) for n, k in f["inputs"]],
-                 "outputs": [{"name": o, "unit": fx.QTY[o][1] if u == "ip" else fx.QTY[o][0], "description": fx.QTY[o][2]}
-                             for o in f["outputs"]]}
-            v["constants"] = constants_for(f, u)
-            spec["variants"][u] = v
-        spec["citations"] = citations(f)
-        spec["behaviour"] = behaviour(f, edges, m["step"] if "si" in m["step"] and "ip" in m["step"] else None)
-        # accuracy
-        num = {"basis": ("Bounds the Rust f64 implementation must meet against route O (the 50-digit mpmath oracle) "
-                         "on every fixture row. Set by class; not yet measured against an implementation (row PSY-2).")}
-        for u in variants:
-            rel = class_rel(f["cls"])
-            ab = max(out_abs(spec["variants"][u]["outputs"][0]["unit"], f["cls"]), 0.0)
-            num[u] = {"rel": rel, "abs": ab}
-        model = {"statement": "not stated"}
-        tb = m["table"]
-        if tb:
-            _, trows = load_rows(fdir / "table" / f"{name}.jsonl")
-            parts = []
-            for u in variants:
-                rs = [r for r in trows if r["variant"] == u]
-                if not rs:
-                    continue
-                devs = []
-                for r in rs:
-                    e, o = float(list(r["expected"].values())[0]), float(r["oracle_value"])
-                    devs.append(abs(e - o) / abs(e) if e else abs(e - o))
-                rels = sorted(r["tolerance"]["rel"] for r in rs if "rel" in r["tolerance"])
-                abss = sorted(r["tolerance"]["abs"] for r in rs if "abs" in r["tolerance"])
-                tol = []
-                if rels:
-                    tol.append(f"relative {rels[0]:g} to {rels[-1]:g} on {len(rels)} rows")
-                if abss:
-                    tol.append(f"absolute {abss[0]:g} to {abss[-1]:g} on {len(abss)} rows")
-                parts.append(f"{u}: {len(rs)} table values; largest deviation of the oracle from the table value {max(devs):.3e} "
-                             f"(relative; absolute where the value is 0); tolerances in the PsychroLib tests: {', '.join(tol)}")
-            model = {"statement": "Model versus the table values carried by the PsychroLib tests, measured by the fixture generator. " + "; ".join(parts),
-                     "citation": {"source": "PsychroLib tests at the commit above", "locator": ", ".join(fx.UPSTREAM_TESTS), "read": "direct",
-                                  "read_by": fx.READ_BY, "read_on": fx.READ_ON}}
-        spec["accuracy"] = {"numerical": num, "model": model}
-        # validation routes
-        val = [{"kind": "O", "oracle": "mpmath at 50 digits, tools/oracle/psychro_model.py (written from the cited equations; not PsychroLib code)",
-                "tolerance": num[variants[0]]["rel"], "shares_code": False}]
-        if has["X"]:
-            xs = m["x"]
-            tol = 0.0
-            for key, d in xs.items():
-                tol = max(tol, d["max"] * 2 if d["kind"] == "rel" else d["max"] * 2)
-            solver_x = any(d["kind"] == "abs_K" for d in xs.values())
-            entry = {"kind": "X", "partner": "PsychroLib 2.5.0 (Python), called through tools/oracle/gen_fixtures.py",
-                     "tolerance": max(sig_up(tol), 2e-3 if solver_x else 1e-12), "shares_code": False}
-            entry["measured_max"] = {k: d["max"] for k, d in sorted(xs.items())}
-            entry["measured_unit"] = {k: ("K" if d["kind"] == "abs_K" else "relative to |value| plus a floor") for k, d in sorted(xs.items())}
-            if solver_x:
-                entry["note"] = "PsychroLib stops at 0.001 K, so this route cannot check a solver output more tightly; route O does."
-            val.append(entry)
-        if has["T"]:
-            val.append({"kind": "T", "partner": "table values parsed from the PsychroLib tests (ASHRAE tables, as carried by PsychroLib)",
-                        "tolerance": "the tolerance written on each row (the one the PsychroLib test uses: relative or absolute)", "shares_code": False})
-        if has["M"]:
-            c = m["coolprop"]
-            tol = max((d["max"] for d in c.values()), default=1e-6)
-            val.append({"kind": "M", "partner": f"CoolProp {meas['coolprop']} (HAPropsSI / PropsSI), a real-gas model, so only a loose check",
-                        "tolerance": sig_up(tol * 2, 1) if tol else 1e-6, "shares_code": False,
-                        "measured_max": {k: d["max"] for k, d in c.items()}})
-        ipart = sorted({r["round_trip"]["via"] for r in orows if r.get("round_trip")})
-        if ipart:
-            val.append({"kind": "I", "partners": ipart, "tolerance": 1e-8 if f.get("solver") else 1e-10, "shares_code": True})
-        cparts = [p for r in f["routes"] if r.startswith("C:") for p in r[2:].split(",")]
-        if cparts:
-            val.append({"kind": "C", "partners": cparts, "tolerance": class_rel(f["cls"]), "shares_code": True})
-        if "L" in routes_present:
-            val.append({"kind": "L", "tolerance": 1e-9, "shares_code": True,
-                        "note": "limit rows: a state that has a known answer (for example relative humidity 1 gives the saturation pressure)"})
-        if "U" in routes_present:
-            u = m["u"]
-            diffs = {}
-            for r in orows:
-                if r["route"] == "U":
-                    for k, v in r["diff"].items():
-                        diffs.setdefault(k, []).append(v)
-            med = {k: sorted(v)[len(v) // 2] for k, v in diffs.items()}
-            p95 = {k: sorted(v)[min(len(v) - 1, int(len(v) * 0.95))] for k, v in diffs.items()}
-            tol = max((d["max"] for d in u.values()), default=1e-3)
-            val.append({"kind": "U", "tolerance": sig_up(tol * 2, 1), "shares_code": True,
-                        "measured_max": {k: d["max"] for k, d in u.items()},
-                        "measured_median": med, "measured_p95": p95,
-                        "note": ("the loose tolerance of design point P7: SI and IP use slightly different constants. The tolerance is "
-                                 "twice the largest measured difference. The maximum comes from ill-conditioned states (a small humidity "
-                                 "ratio found from a wet bulb far below the dry bulb), where the two constant sets differ most; "
-                                 "the median and the 95th percentile show the usual size. Units: K for temperatures, relative (with a "
-                                 "floor, see functions.py) for the rest.")})
-        for entry in val:
-            entry["f32_tolerance"] = f32_entry(entry["tolerance"])
-        spec["accuracy"]["f32"] = {"basis": F32_BASIS, "ulps": F32_ULPS}
-        spec["validation"] = val
-        # edge cases
-        listed = sorted(edges | LATER)
-        spec["edge_cases"] = listed
-        excl = {}
-        for code in ("S01", "S02", "S03", "S04", "S05", "S06", "S07", "S08", "S09", "S10", "S11", "S13"):
-            if code in listed:
-                continue
-            r = EDGE_REASON.get(code, "not applicable")
-            if code == "S10":
-                if f.get("single"):
-                    r = "the quantity exists in one unit system only"
-                else:
-                    r = ("the SI and IP numbers are not related by one factor (enthalpy has different zero points), "
-                         "so the generator does not make route U rows; the two variants have their own oracle rows")
-            excl[code] = r
-        spec["edge_cases_excluded"] = excl
-        spec["notes"] = ("S12 (batch input) and S14 (same bits on x86-64 and ARM, debug and release) are tests of the "
-                         "implementation, not fixture rows. Fixture row counts: " +
-                         ", ".join(f"{u} {m['rows'].get(u, 0)} oracle rows" for u in variants) + ".")
-        # examples
-        ex = []
-        for u in variants:
-            r = example_row(orows, u)
-            if r:
-                ex.append({"variant": u, "inputs": {k: float(v) for k, v in r["inputs"].items()},
-                           "outputs": {k: v for k, v in r["expected_f64"].items()}, "fixture_row": r["id"],
-                           "f32_tolerance": {k: f32_tolerance(val[0]["tolerance"], v, k, u, solver_output(f, k))
-                                             for k, v in r["expected_f64"].items()}})
-        spec["examples"] = ex
-        spec["upstream"] = {"name": f["upstream"], "file": fx.UPSTREAM_FILE, "commit": fx.UPSTREAM_COMMIT}
-        spec["tags"] = f["tags"]
-        spec["status"] = "specified"
+        name = f["name"]
+        spec = build_spec(f, meas["functions"][name], fdir, vp, meas)
         text = ("# Generated by tools/oracle/specgen.py from tools/oracle/functions.py and tests/fixtures. Do not edit by hand;\n"
                 "# change the generator and run it again.\n")
         text += yaml.safe_dump(spec, sort_keys=False, width=100, allow_unicode=True)
-        (out / f"{name}.yaml").write_text(text, encoding="utf-8")
+        (out / f"{name}.yaml").write_text(page_text.refresh(text, f), encoding="utf-8")
     print("wrote", len(fx.FUNCTIONS), "specs")
 
 
