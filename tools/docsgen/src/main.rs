@@ -485,7 +485,16 @@ fn behaviour(spec: &Value) -> String {
     let b = &spec["behaviour"];
     for (k, label) in LABELS {
         if let Some(v) = b.get(*k) {
-            let _ = writeln!(s, "<dt>{label}</dt><dd>{}</dd>", esc(&scalar(v)));
+            let value = if *k == "solver" {
+                "The calculated temperature is within the solver tolerance shown below of the exact \
+                 solution. The calculation always terminates."
+                    .to_string()
+            } else {
+                scalar(v)
+                    .replacen("Return ", "Returns ", 1)
+                    .replace("Never panic", "Does not panic")
+            };
+            let _ = writeln!(s, "<dt>{label}</dt><dd>{}</dd>", esc(&value));
         }
     }
     s.push_str("</dl>\n");
