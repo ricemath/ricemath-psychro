@@ -3,6 +3,7 @@
 //! ```text
 //! cargo run --offline -p docsgen -- build   # write site/
 //! cargo run --offline -p docsgen -- check   # fail if site/ is stale or a link is broken
+//! cargo run --offline -p docsgen -- check-wording # enforce decision D40
 //! ```
 //!
 //! Every value, formula text and citation on a page comes from `spec/psychro/*.yaml`, from
@@ -289,6 +290,7 @@ impl Ctx {
 // ---- page frame ---------------------------------------------------------------------------------
 
 fn page(title: &str, depth: usize, scripts: &[&str], body: &str) -> String {
+    // Decision D40: public pricing promises await the owner's and lawyer's legal check.
     let up = "../".repeat(depth);
     let mut s = String::new();
     let _ = write!(
@@ -303,8 +305,7 @@ fn page(title: &str, depth: usize, scripts: &[&str], body: &str) -> String {
          <a href=\"{up}accuracy.html\">About the accuracy numbers</a>\n</nav>\n</header>\n\
          <main>\n{body}</main>\n\
          <footer>\n<p class=\"muted\">ricemath-psychro, a verified psychrometrics library. \
-         These pages are static, have no tracking and load nothing from the network. \
-         The math is free.</p>\n</footer>\n",
+         These pages are static, have no tracking and load nothing from the network.</p>\n</footer>\n",
         esc(title)
     );
     for sc in scripts {
@@ -1201,10 +1202,44 @@ fn existing(dir: &Path) -> BTreeSet<String> {
     out
 }
 
+// Decision D40: check every site file and template, including text not rendered on a page.
+fn check_wording(dir: &Path) -> std::io::Result<()> {
+    for entry in std::fs::read_dir(dir)? {
+        let path = entry?.path();
+        if path.is_dir() {
+            check_wording(&path)?;
+        } else {
+            let bytes = std::fs::read(&path)?;
+            for phrase in [concat!("The math", " is free"), concat!("always", " free")] {
+                if bytes
+                    .windows(phrase.len())
+                    .any(|window| window.eq_ignore_ascii_case(phrase.as_bytes()))
+                {
+                    return Err(std::io::Error::other(format!(
+                        "{}: wording prohibited by decision D40: {phrase}",
+                        path.display()
+                    )));
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 fn main() {
     let mode = std::env::args().nth(1).unwrap_or_default();
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
     let root = root.canonicalize().unwrap_or(root);
+    if mode == "check-wording" {
+        for dir in ["site", "tools/docsgen/src", "tools/docsgen/assets"] {
+            if let Err(e) = check_wording(&root.join(dir)) {
+                eprintln!("docsgen: {e}");
+                exit(1);
+            }
+        }
+        println!("docsgen: site/ and generator templates satisfy decision D40");
+        return;
+    }
     let ctx = load(&root).unwrap_or_else(|e| {
         eprintln!("docsgen: {e}");
         exit(2)
@@ -1256,7 +1291,7 @@ fn main() {
             }
         }
         _ => {
-            eprintln!("usage: docsgen build|check");
+            eprintln!("usage: docsgen build|check|check-wording");
             exit(2);
         }
     }
@@ -1289,5 +1324,42 @@ mod tests {
                 "routes {routes:?} should show {expected}"
             );
         }
+    }
+
+    #[test]
+    fn given_regenerated_site_when_wording_checked_then_d40_passes() -> std::io::Result<()> {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        check_wording(&root.join("site"))?;
+        check_wording(&root.join("tools/docsgen/src"))?;
+        check_wording(&root.join("tools/docsgen/assets"))
+    }
+
+    #[test]
+    fn given_prohibited_template_or_page_when_checked_then_gate_check_fails() -> std::io::Result<()>
+    {
+        let dir = std::env::temp_dir().join(format!("docsgen-d40-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("nested"))?;
+        let result = (|| -> std::io::Result<()> {
+            // Given either a nested template or a page, test both prohibited promises.
+            for file in ["nested/template.rs", "nested/page.html"] {
+                let path = dir.join(file);
+                for phrase in [
+                    concat!("The math", " is free."),
+                    concat!("always", " free"),
+                    concat!("ALWAYS", " FREE"),
+                ] {
+                    std::fs::write(&path, format!("<footer>{phrase}</footer>"))?;
+                    // When the gate's checker runs, then it fails and names the offending file.
+                    let error = check_wording(&dir).expect_err("D40 violation must fail");
+                    assert!(error.to_string().contains(&path.display().to_string()));
+                    assert!(error.to_string().contains("D40"));
+                }
+                std::fs::write(&path, "<footer>ricemath-psychro</footer>")?;
+            }
+            // Given clean templates and pages, when checked, then the gate check passes.
+            check_wording(&dir)
+        })();
+        std::fs::remove_dir_all(&dir)?;
+        result
     }
 }
