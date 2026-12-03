@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Fail on any `uses:` line in .github/workflows/*.yml without a 40-hex commit and a tag comment.
 
 Usage: python3 -I tools/check_action_pins.py [workflow-dir]
