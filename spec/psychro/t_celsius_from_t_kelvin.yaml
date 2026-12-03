@@ -49,13 +49,9 @@ behaviour:
     case S03).
 accuracy:
   numerical:
-<<<<<<< HEAD
-    basis: Bounds the Rust f64 implementation must meet against route O (the 50-digit mpmath oracle) on every fixture row. Set by class; measured results are in validation-report.json.
-=======
     basis: 'Measured route O bound from tests/common/findings.rs. F2: The oracle subtracts the exact decimal
       273.15, while binary64 holds a nearby value; the measured route O bound is relative to |value| plus
       the temperature floor of 1.'
->>>>>>> origin/dev-001
     si:
       rel: 2.3e-14
       abs: 1.0e-09

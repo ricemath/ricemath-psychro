@@ -216,13 +216,9 @@ behaviour:
     J2 of docs/psy-8-review.md (the pressure sentence is item A1 of PSY-8).
 accuracy:
   numerical:
-<<<<<<< HEAD
-    basis: Bounds the Rust f64 implementation must meet against route O (the 50-digit mpmath oracle) on every fixture row. Set by class; measured results are in validation-report.json.
-=======
     basis: 'Measured route O bound from tests/common/findings.rs. F4: Tiny humidity ratios make the dew-point
       chain ill-conditioned, amplifying wet-bulb rounding; the measured route O bound is 1.1e-9 K (IP
       differences multiplied by 5/9).'
->>>>>>> origin/dev-001
     si:
       rel: 1.1e-09
       abs: 1.1e-09
