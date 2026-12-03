@@ -713,12 +713,35 @@ fn sources_box(ctx: &Ctx, spec: &Value) -> String {
     s
 }
 
+/// Whether the spec has a table (T) or other-model (M) validation route.
+fn independent_data_label(spec: &Value) -> &'static str {
+    let has_route = |kind| {
+        spec["validation"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .any(|route| route["kind"] == kind)
+    };
+    if has_route("T") {
+        "yes (table)"
+    } else if has_route("M") {
+        "yes (other model)"
+    } else {
+        "no"
+    }
+}
+
 /// The "How we know it is right" box. Every number is from validation-report.json.
 fn validation_box(ctx: &Ctx, name: &str, spec: &Value) -> String {
     let r = &ctx.report;
     let f = &r["functions"][name];
     let mut s = String::from(
         "<section class=\"box\" id=\"validation\" aria-labelledby=\"validation-h\">\n<h2 id=\"validation-h\">How we know it is right</h2>\n",
+    );
+    let independent_data = independent_data_label(spec);
+    let _ = writeln!(
+        s,
+        "<p>Formula checked against independent data: {independent_data}</p>"
     );
     let _ = writeln!(
         s,
@@ -1311,6 +1334,36 @@ fn main() {
         _ => {
             eprintln!("usage: docsgen build|check|check-wording");
             exit(2);
+        }
+    }
+}
+
+#[cfg(test)]
+mod independent_line_tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn given_spec_routes_when_page_generated_then_independent_data_is_named() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let ctx = load(&root).expect("documentation inputs");
+        for (routes, expected) in [
+            (vec!["O", "X", "T"], "yes (table)"),
+            (vec!["O", "X", "M"], "yes (other model)"),
+            (vec!["M", "T", "O", "X"], "yes (table)"),
+            (vec!["O", "X"], "no"),
+            (vec!["I", "U", "L", "C", "O", "X"], "no"),
+            (vec![], "no"),
+        ] {
+            let mut spec = ctx.specs["dry_air_density"].clone();
+            spec["validation"] = routes.iter().map(|kind| json!({"kind": kind})).collect();
+            let page = function_page(&ctx, "dry_air_density", &spec);
+            assert!(
+                page.contains(&format!(
+                    "<p>Formula checked against independent data: {expected}</p>"
+                )),
+                "routes {routes:?} should show {expected}"
+            );
         }
     }
 }
