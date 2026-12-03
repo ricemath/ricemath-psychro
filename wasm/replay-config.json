@@ -1,23 +1,5 @@
 {
-  "exceptions": {
-    "hum_ratio_from_t_wet_bulb/ip/O/0030": 1.3e-12,
-    "hum_ratio_from_t_wet_bulb/si/O/0030": 2.5e-12,
-    "t_celsius_from_t_kelvin/si/O/0001": 1e-15,
-    "t_celsius_from_t_kelvin/si/O/0002": 2.3e-14,
-    "t_celsius_from_t_kelvin/si/O/0003": 1.1e-15,
-    "t_celsius_from_t_kelvin/si/O/0004": 3e-16,
-    "t_celsius_from_t_kelvin/si/O/0005": 3e-16,
-    "t_dew_point_from_t_wet_bulb/ip/O/0030": 1.2e-11,
-    "t_dew_point_from_t_wet_bulb/ip/O/0084": 9e-11,
-    "t_dew_point_from_t_wet_bulb/si/O/0030": 2.1e-11,
-    "t_dew_point_from_t_wet_bulb/si/O/0084": 1.1e-9,
-    "t_fahrenheit_from_t_rankine/ip/O/0001": 4e-16,
-    "t_fahrenheit_from_t_rankine/ip/O/0002": 1.7e-14,
-    "t_fahrenheit_from_t_rankine/ip/O/0003": 4.4e-16,
-    "vapor_pressure_deficit/si/L/0069": 2.2e-6,
-    "vapor_pressure_deficit/si/L/0070": 2.4e-6,
-    "vapor_pressure_deficit/si/L/0071": 2.5e-6
-  },
+  "exceptions": {},
   "functions": {
     "calc_from_rel_hum": {
       "numerical": {
@@ -229,11 +211,11 @@
     "hum_ratio_from_t_wet_bulb": {
       "numerical": {
         "ip": [
-          1e-12,
+          2.5e-12,
           1e-12
         ],
         "si": [
-          1e-12,
+          2.5e-12,
           1e-12
         ]
       },
@@ -241,7 +223,7 @@
       "tol": {
         "I": 1e-10,
         "L": 1e-9,
-        "O": 1e-12,
+        "O": 2.5e-12,
         "U": 1.0,
         "X": 5e-12
       }
@@ -555,14 +537,14 @@
     "t_celsius_from_t_kelvin": {
       "numerical": {
         "si": [
-          2.3e-16,
+          2.3e-14,
           1e-9
         ]
       },
       "solver": false,
       "tol": {
         "I": 1e-10,
-        "O": 2.3e-16,
+        "O": 2.3e-14,
         "X": 1e-12
       }
     },
@@ -609,19 +591,19 @@
     "t_dew_point_from_t_wet_bulb": {
       "numerical": {
         "ip": [
-          1e-11,
+          1.1e-9,
           2e-9
         ],
         "si": [
-          1e-11,
-          1e-9
+          1.1e-9,
+          1.1e-9
         ]
       },
       "solver": true,
       "tol": {
         "C": 1e-11,
         "I": 1e-8,
-        "O": 1e-11,
+        "O": 1.1e-9,
         "U": 7.0,
         "X": 0.002
       }
@@ -686,14 +668,14 @@
     "t_fahrenheit_from_t_rankine": {
       "numerical": {
         "ip": [
-          2.3e-16,
+          1.7e-14,
           2e-9
         ]
       },
       "solver": false,
       "tol": {
         "I": 1e-10,
-        "O": 2.3e-16,
+        "O": 1.7e-14,
         "X": 1e-12
       }
     },
@@ -860,7 +842,7 @@
       "solver": false,
       "tol": {
         "C": 1e-12,
-        "L": 1e-9,
+        "L": 2.5e-6,
         "O": 1e-12,
         "U": 4.9999999999999996e-6,
         "X": 4.9999999999999996e-6

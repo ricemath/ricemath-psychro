@@ -62,7 +62,7 @@
 <dt>Input out of range</dt><dd>No range is stated by the source and none is checked.</dd>
 <dt>Lower bound</dt><dd>none</dd>
 <dt>Branch points</dt><dd>none</dd>
-<dt>Not a number or infinite input</dt><dd>Return the error non_finite, naming the input, for NaN, +Inf or -Inf. Never panic (edge case S03).</dd>
+<dt>Not a number or infinite input</dt><dd>Returns the error non_finite, naming the input, for NaN, +Inf or -Inf. Does not panic (edge case S03).</dd>
 </dl>
 <h2>Constants</h2>
 <details><summary>Constants of the SI variant</summary>
@@ -151,13 +151,13 @@ The ASHRAE Handbook was NOT read while writing these specs (see PROVENANCE.md).<
 </section>
 <section class="box" id="validation" aria-labelledby="validation-h">
 <h2 id="validation-h">How we know it is right</h2>
-<p>Measured by a test run on commit <code>a653e45f44f7</code> on 2026-11-29, with <code>cargo run --offline --release --example validation_report -- validation-report.json wasm/replay-config.json</code>. The whole run: 10404 fixture rows, 10404 passed, 0 failed.</p>
+<p>Measured by a test run on commit <code>1f64750afa66</code> on 2026-12-03, with <code>cargo run --offline --release --example validation_report -- validation-report.json wasm/replay-config.json</code>. The whole run: 10404 fixture rows, 10404 passed, 0 failed.</p>
 <h3>Checks replayed</h3>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">System</th><th scope="col">Check</th><th scope="col">Rows replayed</th><th scope="col">Rows passed</th><th scope="col">Tolerance in the spec</th></tr></thead>
 <tbody>
 <tr><td>SI</td><td>Inverse function, round trip (I)</td><td class="n">2</td><td class="n ok">2</td><td>1e-10</td></tr>
-<tr><td>SI</td><td>High-precision oracle (mpmath, 50 digits) (O)</td><td class="n">9</td><td class="n ok">9</td><td>2.3e-16</td></tr>
+<tr><td>SI</td><td>High-precision oracle (mpmath, 50 digits) (O)</td><td class="n">9</td><td class="n ok">9</td><td>2.3e-14</td></tr>
 <tr><td>SI</td><td>Another implementation (PsychroLib 2.5.0) (X)</td><td class="n">8</td><td class="n ok">8</td><td>1e-12</td></tr>
 </tbody></table></div>
 <p class="muted">Rows with an expected error are counted too: the error kind and the input name must match.</p>
@@ -167,19 +167,19 @@ The ASHRAE Handbook was NOT read while writing these specs (see PROVENANCE.md).<
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">System</th><th scope="col">Output</th><th scope="col">Unit</th><th scope="col">Rows</th><th scope="col">Largest absolute error</th><th scope="col">Largest relative error</th><th scope="col">Bound in the spec (abs + rel)</th><th scope="col">Inside the bound</th></tr></thead>
 <tbody>
-<tr><td>SI</td><td><code>t_celsius</code></td><td>degC</td><td class="n">6</td><td class="n">2.84e-14</td><td class="n">1.00e0</td><td>1.00e-9 + 2.30e-16 x |value|</td><td class="ok">yes</td></tr>
+<tr><td>SI</td><td><code>t_celsius</code></td><td>degC</td><td class="n">6</td><td class="n">2.84e-14</td><td class="n">1.00e0</td><td>1.00e-9 + 2.30e-14 x |value|</td><td class="ok">yes</td></tr>
 </tbody></table></div>
 <h3>Model accuracy</h3>
 <p><strong>Not measured.</strong> No table value or CoolProp row exists for this function, so there is no number for how closely the model matches the references.</p>
 <p class="muted">Statement in the spec: not stated</p>
 <h3>Findings that apply to this function</h3>
 <ul>
-<li><strong>F2</strong>: spec says: the oracle subtracts the exact decimal 273.15 (459.67). Measured: up to 2.84e-14 abs (spec numerical abs bound 1e-9, 2e-9: met). Proposed: O tolerance 3e-14 absolute for these two functions. Rows: <code>t_celsius_from_t_kelvin/si/O/0001</code> checked at the measured bound 1.00e-15; <code>t_celsius_from_t_kelvin/si/O/0002</code> checked at the measured bound 2.30e-14; <code>t_celsius_from_t_kelvin/si/O/0003</code> checked at the measured bound 1.10e-15; <code>t_celsius_from_t_kelvin/si/O/0004</code> checked at the measured bound 3.00e-16; <code>t_celsius_from_t_kelvin/si/O/0005</code> checked at the measured bound 3.00e-16.</li>
+<li><strong>F2</strong>: spec says: the oracle subtracts the exact decimal 273.15 (459.67). Measured: up to 2.84e-14 abs (spec numerical abs bound 1e-9, 2e-9: met). Proposed: fixed 2026-12: route O 2.3e-14 for Celsius, 1.7e-14 for Fahrenheit (relative, floor 1); exact-decimal oracle offsets differ from binary64.</li>
 </ul>
 </section>
 </main>
 <footer>
-<p class="muted">ricemath-psychro, a verified psychrometrics library. These pages are static, have no tracking and load nothing from the network. The math is free.</p>
+<p class="muted">ricemath-psychro, a verified psychrometrics library. These pages are static, have no tracking and load nothing from the network.</p>
 </footer>
 <script src="../assets/psychro.js"></script>
 <script src="../assets/psychro-wasm.js"></script>

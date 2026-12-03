@@ -15,8 +15,8 @@ use crate::system::{MoistAir, SI as SYSTEM};
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
-/// The root is found by bisection to a bracket of 1e-14 (degC), which meets the solver tolerance of
-/// 1e-09 K of the specification.
+/// Calculated dew-point and wet-bulb temperatures meet a solver tolerance of 1e-9 K.
+/// The calculation always terminates.
 ///
 /// # Arguments
 ///
@@ -102,8 +102,8 @@ pub fn calc_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> Result
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
-/// The root is found by bisection to a bracket of 1e-14 (degC), which meets the solver tolerance of
-/// 1e-09 K of the specification.
+/// Calculated dew-point and wet-bulb temperatures meet a solver tolerance of 1e-9 K.
+/// The calculation always terminates.
 ///
 /// # Arguments
 ///
@@ -194,8 +194,8 @@ pub fn calc_from_t_dew_point(
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
-/// The root is found by bisection to a bracket of 1e-14 (degC), which meets the solver tolerance of
-/// 1e-09 K of the specification.
+/// Calculated dew-point and wet-bulb temperatures meet a solver tolerance of 1e-9 K.
+/// The calculation always terminates.
 ///
 /// # Arguments
 ///
@@ -2052,8 +2052,8 @@ pub fn t_celsius_from_t_kelvin(t_kelvin: f64) -> Result<f64, Error> {
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
-/// The root is found by bisection to a bracket of 1e-14 (degC), which meets the solver tolerance of
-/// 1e-09 K of the specification.
+/// Calculated dew-point and wet-bulb temperatures meet a solver tolerance of 1e-9 K.
+/// The calculation always terminates.
 ///
 /// # Arguments
 ///
@@ -2127,8 +2127,8 @@ pub fn t_dew_point_from_hum_ratio(
 
 /// Dew-point temperature from dry-bulb temperature and relative humidity.
 ///
-/// The root is found by bisection to a bracket of 1e-14 (degC), which meets the solver tolerance of
-/// 1e-09 K of the specification.
+/// Calculated dew-point and wet-bulb temperatures meet a solver tolerance of 1e-9 K.
+/// The calculation always terminates.
 ///
 /// # Usage
 ///
@@ -2191,8 +2191,8 @@ pub fn t_dew_point_from_rel_hum(t_dry_bulb: f64, rel_hum: f64) -> Result<f64, Er
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
-/// The root is found by bisection to a bracket of 1e-14 (degC), which meets the solver tolerance of
-/// 1e-09 K of the specification.
+/// Calculated dew-point and wet-bulb temperatures meet a solver tolerance of 1e-9 K.
+/// The calculation always terminates.
 ///
 /// # Usage
 ///
@@ -2267,8 +2267,8 @@ pub fn t_dew_point_from_t_wet_bulb(
 
 /// Dew-point temperature from vapour pressure, by inverting eqn 5 and 6.
 ///
-/// The root is found by bisection to a bracket of 1e-14 (degC), which meets the solver tolerance of
-/// 1e-09 K of the specification.
+/// Calculated dew-point and wet-bulb temperatures meet a solver tolerance of 1e-9 K.
+/// The calculation always terminates.
 ///
 /// # Usage
 ///
@@ -2519,8 +2519,8 @@ pub fn t_kelvin_from_t_celsius(t_celsius: f64) -> Result<f64, Error> {
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
-/// The root is found by bisection to a bracket of 1e-14 (degC), which meets the solver tolerance of
-/// 1e-09 K of the specification.
+/// Calculated dew-point and wet-bulb temperatures meet a solver tolerance of 1e-9 K.
+/// The calculation always terminates.
 ///
 /// # Usage
 ///
@@ -2594,8 +2594,8 @@ pub fn t_wet_bulb_from_hum_ratio(
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
-/// The root is found by bisection to a bracket of 1e-14 (degC), which meets the solver tolerance of
-/// 1e-09 K of the specification.
+/// Calculated dew-point and wet-bulb temperatures meet a solver tolerance of 1e-9 K.
+/// The calculation always terminates.
 ///
 /// # Usage
 ///
@@ -2665,8 +2665,8 @@ pub fn t_wet_bulb_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> 
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
-/// The root is found by bisection to a bracket of 1e-14 (degC), which meets the solver tolerance of
-/// 1e-09 K of the specification.
+/// Calculated dew-point and wet-bulb temperatures meet a solver tolerance of 1e-9 K.
+/// The calculation always terminates.
 ///
 /// # Usage
 ///
