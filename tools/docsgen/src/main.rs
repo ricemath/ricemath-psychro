@@ -501,6 +501,16 @@ fn behaviour(spec: &Value) -> String {
     s
 }
 
+fn edge_description(code: &str) -> &str {
+    include_str!("../../../docs/spec-format.md")
+        .lines()
+        .find_map(|line| {
+            let mut cells = line.trim_matches('|').split('|').map(str::trim);
+            (cells.next()? == code).then(|| cells.next()).flatten()
+        })
+        .unwrap_or("Description missing")
+}
+
 fn edge_cases(spec: &Value) -> String {
     let mut s = String::from("<h2>Edge cases</h2>\n");
     let listed: Vec<&str> = spec["edge_cases"]
@@ -514,17 +524,18 @@ fn edge_cases(spec: &Value) -> String {
         "<p>Edge-case codes that the tests cover for this function: {}.</p>",
         listed
             .iter()
-            .map(|c| format!("<code>{c}</code>"))
+            .map(|c| format!("<code>{c}</code>: {}", esc(edge_description(c))))
             .collect::<Vec<_>>()
-            .join(", ")
+            .join("; ")
     );
     if let Some(ex) = spec["edge_cases_excluded"].as_object() {
         s.push_str("<p>Codes that do not apply, with the reason from the spec:</p>\n<dl>\n");
         for (code, why) in ex {
             let _ = writeln!(
                 s,
-                "<dt><code>{}</code></dt><dd>{}</dd>",
+                "<dt><code>{}</code></dt><dd>{} Excluded: {}</dd>",
                 esc(code),
+                esc(edge_description(code)),
                 esc(&scalar(why))
             );
         }
@@ -702,12 +713,35 @@ fn sources_box(ctx: &Ctx, spec: &Value) -> String {
     s
 }
 
+/// Whether the spec has a table (T) or other-model (M) validation route.
+fn independent_data_label(spec: &Value) -> &'static str {
+    let has_route = |kind| {
+        spec["validation"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .any(|route| route["kind"] == kind)
+    };
+    if has_route("T") {
+        "yes (table)"
+    } else if has_route("M") {
+        "yes (other model)"
+    } else {
+        "no"
+    }
+}
+
 /// The "How we know it is right" box. Every number is from validation-report.json.
 fn validation_box(ctx: &Ctx, name: &str, spec: &Value) -> String {
     let r = &ctx.report;
     let f = &r["functions"][name];
     let mut s = String::from(
         "<section class=\"box\" id=\"validation\" aria-labelledby=\"validation-h\">\n<h2 id=\"validation-h\">How we know it is right</h2>\n",
+    );
+    let independent_data = independent_data_label(spec);
+    let _ = writeln!(
+        s,
+        "<p>Formula checked against independent data: {independent_data}</p>"
     );
     let _ = writeln!(
         s,
@@ -758,6 +792,17 @@ fn validation_box(ctx: &Ctx, name: &str, spec: &Value) -> String {
         }
     }
     s.push_str("</tbody></table></div>\n<p class=\"muted\">Rows with an expected error are counted too: the error kind and the input name must match.</p>\n");
+
+    s.push_str("<p>Tolerance units by route: ");
+    for route in spec["validation"].as_array().into_iter().flatten() {
+        let _ = write!(
+            s,
+            "<strong>{}</strong>: {}. ",
+            text(route, "kind"),
+            esc(text(route, "tolerance_unit"))
+        );
+    }
+    s.push_str("</p>\n");
 
     // Numerical accuracy.
     let mut worst: Option<(f64, String, &str)> = None;
@@ -875,6 +920,11 @@ fn validation_box(ctx: &Ctx, name: &str, spec: &Value) -> String {
         "<p class=\"muted\">Statement in the spec: {}</p>",
         esc(&scalar(&spec["accuracy"]["model"]["statement"]))
     );
+
+    if let Some(note) = spec["accuracy"]["model"]["note"].as_str() {
+        let _ = write!(s, "<p>{}</p>", esc(note));
+    }
+    s.push_str("<p>For temperatures in degC or degF, relative error depends on the scale zero. Use the absolute error in the stated unit when comparing temperature accuracy.</p>\n");
 
     // Findings.
     let found = ctx.findings_for(name);
@@ -1289,7 +1339,41 @@ fn main() {
 }
 
 #[cfg(test)]
-mod tests {
+mod independent_line_tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn given_spec_routes_when_page_generated_then_independent_data_is_named() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let ctx = load(&root).expect("documentation inputs");
+        for (routes, expected) in [
+            (vec!["O", "X", "T"], "yes (table)"),
+            (vec!["O", "X", "M"], "yes (other model)"),
+            (vec!["M", "T", "O", "X"], "yes (table)"),
+            (vec!["O", "X"], "no"),
+            (vec!["I", "U", "L", "C", "O", "X"], "no"),
+            (vec![], "no"),
+        ] {
+            let mut spec = ctx.specs["dry_air_density"].clone();
+            spec["validation"] = routes.iter().map(|kind| json!({"kind": kind})).collect();
+            let page = function_page(&ctx, "dry_air_density", &spec);
+            assert!(
+                page.contains(&format!(
+                    "<p>Formula checked against independent data: {expected}</p>"
+                )),
+                "routes {routes:?} should show {expected}"
+            );
+        }
+    }
+}
+
+#[cfg(test)]
+#[path = "../../../tests/docsgen/page_findings.rs"]
+mod tests;
+
+#[cfg(test)]
+mod wording_tests {
     use super::check_wording;
     use std::path::PathBuf;
 
