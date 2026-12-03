@@ -49,9 +49,15 @@ behaviour:
     case S03).
 accuracy:
   numerical:
+<<<<<<< HEAD
     basis: Bounds the Rust f64 implementation must meet against route O (the 50-digit mpmath oracle) on every fixture row. Set by class; measured results are in validation-report.json.
+=======
+    basis: 'Measured route O bound from tests/common/findings.rs. F2: The oracle subtracts the exact decimal
+      459.67, while binary64 holds a nearby value; the measured route O bound is relative to |value| plus
+      the temperature floor of 1.'
+>>>>>>> origin/dev-001
     ip:
-      rel: 2.3e-16
+      rel: 1.7e-14
       abs: 2.0e-09
   model:
     statement: not stated
@@ -69,10 +75,10 @@ validation:
   tolerance_unit: "dimensionless: abs(got - reference) / (abs(reference) + quantity floor); floors in docs/spec-format.md"
   oracle: mpmath at 50 digits, tools/oracle/psychro_model.py (written from the cited equations; not PsychroLib
     code)
-  tolerance: 2.3e-16
+  tolerance: 1.7e-14
   shares_code: false
   f32_tolerance:
-    f64_tolerance: 2.3e-16
+    f64_tolerance: 1.7e-14
     f32_ulps: 2
     rule: 'for each reference value: the greater of the f64 tolerance and f32_ulps units in the last place
       of the reference value rounded to binary32 (the spacing above its magnitude), in the unit of the
