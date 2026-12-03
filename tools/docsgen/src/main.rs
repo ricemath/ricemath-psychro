@@ -699,6 +699,24 @@ fn validation_box(ctx: &Ctx, name: &str, spec: &Value) -> String {
     let mut s = String::from(
         "<section class=\"box\" id=\"validation\" aria-labelledby=\"validation-h\">\n<h2 id=\"validation-h\">How we know it is right</h2>\n",
     );
+    let has_route = |kind| {
+        spec["validation"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .any(|route| route["kind"] == kind)
+    };
+    let independent_data = if has_route("T") {
+        "yes (table)"
+    } else if has_route("M") {
+        "yes (other model)"
+    } else {
+        "no"
+    };
+    let _ = writeln!(
+        s,
+        "<p>Formula checked against independent data: {independent_data}</p>"
+    );
     let _ = writeln!(
         s,
         "<p>Measured by a test run on commit <code>{}</code>{} on {}, with <code>{}</code>. \
