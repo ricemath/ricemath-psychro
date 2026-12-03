@@ -1,6 +1,6 @@
 # PSY-2 spec findings
 
-Historical findings where a spec or fixture could not be met as written, and decisions the specs left open. F2 to F5 and F9 are fixed 2026-12: the generated specs now state the measured test bounds and the liquid-water limit qualification. Fixtures and implementation are unchanged. `tests/common/findings.rs` retains the original per-row measured bounds; the specs use the largest bound for each affected route.
+Historical findings where a spec or fixture could not be met as written, and decisions the specs left open. F2 to F5 and F9 are fixed 2026-12: the generated specs now state the measured test bounds and the liquid-water limit qualification. Fixtures and implementation are unchanged. The specs use the largest measured per-row bound for each affected route; `tests/common/findings.rs` no longer holds exceptions.
 
 | Id | Function, rows | Field | Spec says | Measured | Proposed |
 |---|---|---|---|---|---|
