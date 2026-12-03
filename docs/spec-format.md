@@ -97,9 +97,12 @@ the numeric tolerance. For relative comparisons the error is
 `1` for temperatures, enthalpies, relative humidity and degree of saturation, and
 `0` otherwise. If the denominator is zero, use the absolute difference.
 Solver dew/wet-bulb outputs use absolute K (IP differences multiplied by 5/9).
-Route U compares converted SI values and uses K for temperatures. Route T uses
+Route U converts SI results to IP and uses K for temperature differences; other
+outputs use the absolute difference divided by the magnitude of the converted SI
+value, or the absolute difference if that value is zero. Route T uses
 its fixture row's relative or absolute tolerance. Route I applies the rule to the
-recovered input, using the inverse function's solver status.
+recovered input, using the solver status of either function; reciprocal pairs use
+`abs(product - 1)`.
 An unmeasured model retains `statement: not stated` and a `note` explaining the
 missing reference coverage; agreement between implementations is not model validation.
 
