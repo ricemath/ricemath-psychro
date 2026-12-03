@@ -1,11 +1,12 @@
 {
   "command": "cargo run --offline --release --example validation_report -- validation-report.json wasm/replay-config.json",
-  "commit": "a653e45f44f70028792239f2d1805e35ce1bf23d",
-  "date": "2026-11-29",
+  "commit": "03c8b89ed5a7a7b639246e373b2873f14b8a6dd1",
+  "date": "2026-12-03",
   "dirty": false,
   "functions": {
     "calc_from_rel_hum": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -233,6 +234,7 @@
     },
     "calc_from_t_dew_point": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -460,6 +462,7 @@
     },
     "calc_from_t_wet_bulb": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -687,6 +690,7 @@
     },
     "degree_of_saturation": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -770,6 +774,7 @@
     },
     "dry_air_density": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "yes (table)",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -873,6 +878,7 @@
     },
     "dry_air_enthalpy": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "yes (table)",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -964,6 +970,7 @@
     },
     "dry_air_volume": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "yes (table)",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -1067,6 +1074,7 @@
     },
     "hum_ratio_from_enthalpy_and_t_dry_bulb": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -1146,6 +1154,7 @@
     },
     "hum_ratio_from_rel_hum": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "yes (other model)",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -1239,6 +1248,7 @@
     },
     "hum_ratio_from_specific_hum": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -1322,6 +1332,7 @@
     },
     "hum_ratio_from_t_dew_point": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -1416,6 +1427,7 @@
           "row": "hum_ratio_from_t_wet_bulb/ip/O/0030"
         }
       ],
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -1507,6 +1519,7 @@
     },
     "hum_ratio_from_vap_pres": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -1590,6 +1603,7 @@
     },
     "moist_air_density": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -1665,6 +1679,7 @@
     },
     "moist_air_enthalpy": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "yes (other model)",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -1754,6 +1769,7 @@
     },
     "moist_air_volume": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "yes (other model)",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -1847,6 +1863,7 @@
     },
     "rel_hum_from_hum_ratio": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -1930,6 +1947,7 @@
     },
     "rel_hum_from_t_dew_point": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -2021,6 +2039,7 @@
     },
     "rel_hum_from_t_wet_bulb": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -2104,6 +2123,7 @@
     },
     "rel_hum_from_vap_pres": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -2187,6 +2207,7 @@
     },
     "sat_air_enthalpy": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "yes (table)",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -2278,6 +2299,7 @@
     },
     "sat_hum_ratio": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "yes (table)",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -2373,6 +2395,7 @@
     },
     "sat_vap_pres": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "yes (table)",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -2486,6 +2509,7 @@
     },
     "sea_level_pressure": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -2569,6 +2593,7 @@
     },
     "specific_hum_from_hum_ratio": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -2652,6 +2677,7 @@
     },
     "standard_atm_pressure": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "yes (table)",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -2747,6 +2773,7 @@
     },
     "standard_atm_temperature": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "yes (table)",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -2842,6 +2869,7 @@
     },
     "station_pressure": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -2951,6 +2979,7 @@
           "row": "t_celsius_from_t_kelvin/si/O/0005"
         }
       ],
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "si": {
           "cross_implementation": {
@@ -2993,6 +3022,7 @@
     },
     "t_dew_point_from_hum_ratio": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -3076,6 +3106,7 @@
     },
     "t_dew_point_from_rel_hum": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -3180,6 +3211,7 @@
           "row": "t_dew_point_from_t_wet_bulb/ip/O/0084"
         }
       ],
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -3263,6 +3295,7 @@
     },
     "t_dew_point_from_vap_pres": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -3354,6 +3387,7 @@
     },
     "t_dry_bulb_from_enthalpy_and_hum_ratio": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -3433,6 +3467,7 @@
     },
     "t_dry_bulb_from_moist_air_volume_and_hum_ratio": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -3532,6 +3567,7 @@
           "row": "t_fahrenheit_from_t_rankine/ip/O/0003"
         }
       ],
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -3574,6 +3610,7 @@
     },
     "t_kelvin_from_t_celsius": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "si": {
           "cross_implementation": {
@@ -3616,6 +3653,7 @@
     },
     "t_rankine_from_t_fahrenheit": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -3658,6 +3696,7 @@
     },
     "t_wet_bulb_from_hum_ratio": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "yes (other model)",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -3759,6 +3798,7 @@
     },
     "t_wet_bulb_from_rel_hum": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -3850,6 +3890,7 @@
     },
     "t_wet_bulb_from_t_dew_point": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -3933,6 +3974,7 @@
     },
     "vap_pres_from_hum_ratio": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -4016,6 +4058,7 @@
     },
     "vap_pres_from_rel_hum": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -4107,6 +4150,7 @@
     },
     "vap_pres_from_t_dew_point": {
       "exceptions": [],
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
@@ -4206,6 +4250,7 @@
           "row": "vapor_pressure_deficit/si/L/0071"
         }
       ],
+      "formula_checked_against_independent_data": "no",
       "variants": {
         "ip": {
           "cross_implementation": {
