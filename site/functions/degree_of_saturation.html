@@ -103,10 +103,10 @@
 </tbody></table></div>
 <h2>Behaviour</h2>
 <dl>
-<dt>Input out of range</dt><dd>Return the error out_of_range, naming the first input outside the stated range (PsychroLib raises ValueError for the same cases).</dd>
+<dt>Input out of range</dt><dd>Returns the error out_of_range, naming the first input outside the stated range (PsychroLib raises ValueError for the same cases).</dd>
 <dt>Lower bound</dt><dd>The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib does. Inputs below it are raised to it, not rejected.</dd>
 <dt>Branch points</dt><dd>Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just above it and is on the liquid side, where PsychroLib, which compares the binary64 value with &lt;=, takes the ice equation (owner point J5 of docs/psy-8-review.md).</dd>
-<dt>Not a number or infinite input</dt><dd>Return the error non_finite, naming the input, for NaN, +Inf or -Inf. Never panic (edge case S03).</dd>
+<dt>Not a number or infinite input</dt><dd>Returns the error non_finite, naming the input, for NaN, +Inf or -Inf. Does not panic (edge case S03).</dd>
 </dl>
 <h2>Constants</h2>
 <details><summary>Constants of the SI variant</summary>

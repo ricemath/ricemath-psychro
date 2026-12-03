@@ -95,10 +95,10 @@
 </tbody></table></div>
 <h2>Behaviour</h2>
 <dl>
-<dt>Input out of range</dt><dd>Return the error out_of_range, naming the first input outside the stated range (PsychroLib raises ValueError for the same cases).</dd>
+<dt>Input out of range</dt><dd>Returns the error out_of_range, naming the first input outside the stated range (PsychroLib raises ValueError for the same cases).</dd>
 <dt>Lower bound</dt><dd>The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib does. Inputs below it are raised to it, not rejected.</dd>
 <dt>Branch points</dt><dd>none</dd>
-<dt>Not a number or infinite input</dt><dd>Return the error non_finite, naming the input, for NaN, +Inf or -Inf. Never panic (edge case S03).</dd>
+<dt>Not a number or infinite input</dt><dd>Returns the error non_finite, naming the input, for NaN, +Inf or -Inf. Does not panic (edge case S03).</dd>
 </dl>
 <h2>Constants</h2>
 <details><summary>Constants of the SI variant</summary>
