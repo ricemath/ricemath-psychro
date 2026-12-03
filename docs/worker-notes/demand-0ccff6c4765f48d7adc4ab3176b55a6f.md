@@ -17,3 +17,4 @@ The rerun passed ARM QEMU tests again and is proceeding to the final report, sit
 The rerun passed report/site validation, C replay/thread tests, and release consistency checks. It has reached Go lint using the writable cache.
 Go staticcheck and golangci-lint passed with zero issues after redirecting the cache. The final race-detector tests and one benchmark pass are running.
 Go race-detector tests and benchmark pass succeeded. The gate is finishing Go cross builds; the task changes remain limited to documentation generation, generated pages, regression assertions and findings text.
+Go cross builds are still running without errors while populating the writable cache. All preceding gate stages passed; no further source edits are planned.
