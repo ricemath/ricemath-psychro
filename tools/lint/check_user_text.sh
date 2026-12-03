@@ -9,8 +9,11 @@ cd "${1:-$(dirname "$0")/../..}"
 # Only the actual spec and generator paths are exempt; a public docs/spec folder is checked.
 mapfile -d '' files < <(find . \
     \( -type d \( -name .git -o -name target -o -name .venv \
-        -o -name node_modules -o -name __pycache__ \) \n        -o -path ./spec -o -path ./tools/oracle \) -prune \
+        -o -name node_modules -o -name __pycache__ \) \
+        -o -path ./spec -o -path ./tools/oracle \) -prune \
     -o -type f -print0)
+# Propagate traversal errors from the process substitution instead of accepting an empty scan.
+wait "$!"
 if [ "${#files[@]}" -eq 0 ]; then
     echo "public text: ok"
     exit 0
