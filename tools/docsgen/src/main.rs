@@ -490,6 +490,8 @@ fn behaviour(spec: &Value) -> String {
                     .to_string()
             } else {
                 scalar(v)
+                    .replacen("Return ", "Returns ", 1)
+                    .replace("Never panic", "Does not panic")
             };
             let _ = writeln!(s, "<dt>{label}</dt><dd>{}</dd>", esc(&value));
         }
