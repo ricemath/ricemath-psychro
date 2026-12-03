@@ -89,9 +89,16 @@ fn num(x: f64) -> Value {
 
 /// Table coverage takes precedence when both independent routes are present.
 fn independent_data(spec: &common::Spec) -> &'static str {
-    if spec.tol.contains_key("T") {
+    let has_route = |kind| {
+        spec.raw["validation"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .any(|route| route["kind"] == kind)
+    };
+    if has_route("T") {
         "yes (table)"
-    } else if spec.tol.contains_key("M") {
+    } else if has_route("M") {
         "yes (other model)"
     } else {
         "no"
