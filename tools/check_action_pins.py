@@ -12,7 +12,7 @@ USES = re.compile(r"^\s*(?:-\s+)?uses:\s*(?P<ref>\S+)(?P<rest>.*)$")
 PINNED = re.compile(r"^[^@\s]+@[0-9a-f]{40}$")
 
 
-def check_text(name, text):
+def check_text(name: str, text: str) -> list[str]:
     """Return a list of problem strings for one workflow file."""
     problems = []
     for number, line in enumerate(text.splitlines(), 1):
@@ -29,7 +29,8 @@ def check_text(name, text):
     return problems
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Check workflow files and return a failing status for pin violations."""
     root = Path(argv[1] if len(argv) > 1 else ".github/workflows")
     files = sorted(root.glob("*.yml")) + sorted(root.glob("*.yaml"))
     if not files:
