@@ -9,6 +9,9 @@ J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
 
+step "public text describes user-visible behavior"
+bash tools/lint/check_user_text.sh
+
 step "function docs: Usage, Examples, See also (and Errors) on every public function"
 python3 -I tools/lint/check_fn_docs.py
 
