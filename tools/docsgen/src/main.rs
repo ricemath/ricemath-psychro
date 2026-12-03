@@ -1201,6 +1201,36 @@ fn existing(dir: &Path) -> BTreeSet<String> {
     out
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn given_spec_routes_when_page_generated_then_independent_data_is_named() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let ctx = load(&root).expect("documentation inputs");
+        for (routes, expected) in [
+            (vec!["O", "X", "T"], "yes (table)"),
+            (vec!["O", "X", "M"], "yes (other model)"),
+            (vec!["M", "T", "O", "X"], "yes (table)"),
+            (vec!["O", "X"], "no"),
+            (vec!["I", "U", "L", "C", "O", "X"], "no"),
+            (vec![], "no"),
+        ] {
+            let mut spec = ctx.specs["dry_air_density"].clone();
+            spec["validation"] = routes.iter().map(|kind| json!({"kind": kind})).collect();
+            let page = function_page(&ctx, "dry_air_density", &spec);
+            assert!(
+                page.contains(&format!(
+                    "<p>Formula checked against independent data: {expected}</p>"
+                )),
+                "routes {routes:?} should show {expected}"
+            );
+        }
+    }
+}
+
 fn main() {
     let mode = std::env::args().nth(1).unwrap_or_default();
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
