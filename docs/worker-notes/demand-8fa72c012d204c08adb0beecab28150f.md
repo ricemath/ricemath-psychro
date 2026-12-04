@@ -11,3 +11,4 @@ The second sweep finished: 25 caught, one equivalent missed, no timeouts; record
 Waiting on the workspace test build in the gate; no failure has appeared. All task edits are written and mutation validation is complete.
 Workspace tests and doctests passed, including the C API regression suites. The gate has started validation without default features; no implementation changes were needed.
 No-default-feature tests and Cortex-M core/C API builds passed. The gate is now checking the SIMD feature; awaiting its remaining cross-target and integration checks.
+SIMD clippy passed and its test build completed; the feature-enabled tests are running. Both mutation sweeps and focused tests remain complete with the documented equivalent survivor.
