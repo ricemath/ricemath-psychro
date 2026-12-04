@@ -6,8 +6,18 @@
 mod common;
 use common::{Args, load_spec};
 
+fn inputs(c: &[&str]) -> Args {
+    c[4..7].iter().filter(|s| **s != "-").map(|s| {
+        let (k, v) = s.split_once('=').expect("named input");
+        (k.to_string(), v.parse().expect("float input"))
+    }).collect()
+}
+
 #[test]
 fn fresh_oracle_points() {
+    let fixtures: Vec<_> = common::fixture_files().into_iter().flat_map(|(_, name, path)| {
+        common::read_rows(&path).into_iter().map(move |row| (name.clone(), row))
+    }).collect();
     let mut coverage = std::collections::BTreeSet::new();
     let mut failures = Vec::new();
     let specs: std::collections::BTreeMap<_, _> = common::spec_names()
@@ -23,14 +33,14 @@ fn fresh_oracle_points() {
     {
         let cells: Vec<_> = line.split('\t').collect();
         let (name, unit, width) = (cells[0], cells[1], cells[2]);
-        let args: Args = cells[4..7]
-            .iter()
-            .filter(|s| **s != "-")
-            .map(|s| {
-                let (k, v) = s.split_once('=').expect("named input");
-                (k.to_string(), v.parse().expect("float input"))
-            })
-            .collect();
+        let args = inputs(&cells);
+        for (f, row) in &fixtures {
+            if f == name && row["variant"] == unit {
+                let old = common::args_of(&row["inputs"]);
+                let rounded = if width == "f32" { common::replay32::rounded(&old) } else { old };
+                assert_ne!(args, rounded, "fixture overlap: {line}");
+            }
+        }
         let spec = &specs[name];
         let result = if width == "f32" {
             common::replay32::call32(unit, name, &args)
@@ -96,14 +106,7 @@ fn nonfinite_arguments_name_the_public_input() {
         if c[3] != "interior" {
             continue;
         }
-        let args: Args = c[4..7]
-            .iter()
-            .filter(|s| **s != "-")
-            .map(|s| {
-                let (k, v) = s.split_once('=').expect("input");
-                (k.to_string(), v.parse().expect("float"))
-            })
-            .collect();
+        let args = inputs(&c);
         for name in args.keys() {
             for invalid in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
                 let mut probe = args.clone();
