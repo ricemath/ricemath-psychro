@@ -35,3 +35,7 @@ Validation with cargo-mutants 27.1.0: both requested offline sweeps tested
 timeouts or build failures. Both new tests passed in 0.00 seconds. Workspace
 formatting and C API Clippy with warnings denied passed.
 `cargo test --offline --workspace -j 4` also passed, including both new tests.
+The full gate passed with exit code 0 and final line `GATE GREEN` when
+`XDG_CACHE_HOME` and `GOLANGCI_LINT_CACHE` pointed into `target/gate/cache`.
+The first gate attempt stopped at Go staticcheck because its default cache
+was read-only; the successful rerun used the unchanged gate script.
