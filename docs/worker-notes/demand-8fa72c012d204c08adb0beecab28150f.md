@@ -20,3 +20,4 @@ The gate stopped at Go staticcheck because its default cache is read-only. I wil
 The cache-adjusted gate rerun passed initial checks and is repeating C static analysis using cached builds. No source edits were made for the cache issue.
 - 2026-12-04T18:02:07Z launcher: no commit for 60 s; 859 s elapsed. Files changed so far: capi/tests/mutants_5_error_code.rs, docs/mutants/capi-5-error-code.md, docs/worker-notes/demand-8fa72c012d204c08adb0beecab28150f.md.
 The rerun passed workspace tests again and is progressing through no-default-feature and SIMD validation. Cache relocation is confined to process environment and ignored target artifacts.
+SIMD and forced-scalar checks passed on the cache-adjusted rerun; the gate has returned to aarch64 validation. The new tests and report are unchanged.
