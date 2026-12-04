@@ -17,3 +17,4 @@ SIMD tests, forced-scalar comparisons, and aarch64 clippy/no-std builds passed. 
 ARM QEMU tests and doctests passed. The spec checker, documentation checks, and all 10,404 validation rows passed; the gate has reached WebAssembly integration checks.
 WebAssembly/JavaScript checks and native C fixture replay passed, including 1.2 million threaded C calls. Release/workflow checks passed; the gate is now running the Go stages.
 The gate stopped at Go staticcheck because its default cache is read-only. I will rerun the unmodified gate with XDG and golangci cache paths under target/ so validation can finish within the writable checkout.
+The cache-adjusted gate rerun passed initial checks and is repeating C static analysis using cached builds. No source edits were made for the cache issue.
