@@ -12,3 +12,4 @@ Waiting on the workspace test build in the gate; no failure has appeared. All ta
 Workspace tests and doctests passed, including the C API regression suites. The gate has started validation without default features; no implementation changes were needed.
 No-default-feature tests and Cortex-M core/C API builds passed. The gate is now checking the SIMD feature; awaiting its remaining cross-target and integration checks.
 SIMD clippy passed and its test build completed; the feature-enabled tests are running. Both mutation sweeps and focused tests remain complete with the documented equivalent survivor.
+- 2026-12-04T17:58:00Z launcher: no commit for 61 s; 612 s elapsed. Files changed so far: capi/tests/mutants_5_error_code.rs, docs/mutants/capi-5-error-code.md, docs/worker-notes/demand-8fa72c012d204c08adb0beecab28150f.md.
