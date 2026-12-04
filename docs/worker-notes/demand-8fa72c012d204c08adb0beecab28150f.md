@@ -26,3 +26,4 @@ Writable caches resolved the gate blocker: Go staticcheck and golangci-lint pass
 Go race tests and one-iteration benchmarks passed. The remaining gate work is cross-building Go targets and its subsequent integration checks.
 Go cross-builds are still running without reported errors. No edits or additional tests are needed; waiting for the unmodified gate to complete.
 Go cross-builds and all 210 ctypes tests passed. PyO3 clippy passed; the gate is building its release artifact and will run its remaining binding checks.
+Completed: the cache-adjusted tools/gate.sh exited 0 with GATE GREEN, including 32 PyO3 tests. Both mutation sweeps caught 25 of 26 mutants; the sole survivor is documented as equivalent. No production code or generated STATUS.md changed.
