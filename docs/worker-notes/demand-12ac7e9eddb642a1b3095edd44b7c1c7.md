@@ -12,3 +12,4 @@ Completed D1-D7 draft with public dispatch, error mapping, numerical routes, bou
 Structural checks passed: 134 unique Given/When/Then criteria, 45 scope/upstream mappings, all seven classes, 146 lines. Corrected input citations and explicit guard coverage before freezing the checklist. Running the required gate next.
 Gate is running after the checklist freeze; format, clippy and initial documentation checks passed. The diff against the original base contains only the definitions document and required worker notes.
 Gate continues: Rust library/spec tests and 199 doctests passed; no_std checks are in progress. The definitions remain frozen and unchanged.
+Gate passed Rust/no_std, documentation generation checks and wasm fixture replay (10404 rows). Binding checks continue; no checklist changes were made after the freeze.
