@@ -6,3 +6,5 @@ Verified both bounded production bisection callers and the private core error co
 Both new f32 tests passed in 0.00 seconds; formatting passed. The gate passed prerequisites and public-text checks and is building its documentation checker; the first mutation sweep continues.
 The first complete sweep tested 26 mutants: 25 caught and only the documented equivalent missed, with no timeouts. Started the required second sweep; workspace clippy in the gate is progressing.
 Workspace clippy, formatting and lint-standard checks passed; C checks are running. The second mutation sweep again reports the same equivalent survivor and no additional missed mutant so far.
+C static analysis is still progressing through the existing replay program; no test or gate failure has been reported. Awaiting completion of the second mutation sweep and remaining gate checks.
+The second sweep finished: 25 caught, one equivalent missed, no timeouts; recorded both sweeps in the report. C, JavaScript, Python and shell lint checks passed; workspace tests are building.
