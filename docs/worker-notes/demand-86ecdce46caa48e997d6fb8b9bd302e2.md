@@ -13,3 +13,4 @@ Cortex-M library/static-library builds, forced scalar batch tests and AArch64 Cl
 AArch64 QEMU tests and 199 doctests passed; spec checker validated 45 specs. Documentation builds passed and the gate is checking generated validation output before wasm/binding replays.
 Wasm replay passed 10,404 rows and JS smoke passed 236 checks. C replay/thread/header checks passed; gate reached Go validation after release metadata checks.
 Go build/vet and formatting checks passed; staticcheck and golangci-lint are running with the requested isolated temporary/cache directories. No new failures.
+Go static analysis passed; race-detector tests and one-pass benchmarks are running. Waiting for completion before updating gate evidence in the report.
