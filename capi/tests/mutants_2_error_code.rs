@@ -1,4 +1,4 @@
-//! Solver boundary checks supporting the NoConvergence reachability analysis.
+//! Solver boundary checks supporting the `NoConvergence` reachability analysis.
 
 use core::ffi::CStr;
 use ricemath_psychro::{ErrorKind, ip, si};
