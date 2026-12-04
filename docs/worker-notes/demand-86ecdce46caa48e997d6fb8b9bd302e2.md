@@ -3,3 +3,4 @@ Read PLAN.md, STATUS.md and the verification documents before changing tests.
 Resolve the reported lint exception in tests/sverif.rs without changing protected implementation paths.
 Run focused SVERIF tests and the gate with run-local temporary and cache directories.
 Removed the exception provisionally: lint count passes, but compilation confirms the private shared replay helper is unused; checking the authorized lint policy before finalizing. Gate prerequisites are available here.
+Confirmed baseline.txt requires each new exception to add its line in the same change. Registered the existing SVERIF shared-helper exception; protected source and helpers remain unchanged. Focused tests passed (2 tests, 2.38 seconds).
