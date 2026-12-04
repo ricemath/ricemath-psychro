@@ -14,3 +14,4 @@ Gate is running after the checklist freeze; format, clippy and initial documenta
 Gate continues: Rust library/spec tests and 199 doctests passed; no_std checks are in progress. The definitions remain frozen and unchanged.
 Gate passed Rust/no_std, documentation generation checks and wasm fixture replay (10404 rows). Binding checks continue; no checklist changes were made after the freeze.
 C replay and thread checks passed; Go race tests passed. Gate is cross-building Go targets. No source/spec/fixture changes and no publication actions.
+Go cross builds and all 210 ctypes tests passed. pyo3 lint passed and its release build is running. Frozen checklist remains unchanged.
