@@ -4,3 +4,5 @@ I will document the mutation outcome, verify the test detects the mutation, and 
 Only the authorized test/documentation paths and this required progress note will change.
 Confirmed cargo-mutants 27.1.0 is available; started the requested 26-mutant sweep after creating its missing target parent. The prior row already identified the sole survivor as equivalent; checking the bounded solver call sites independently before documenting it.
 Added the equivalence table and SI/IP exported solver boundary checks. The first mutation sweep reports the expected NoConvergence survivor; focused tests and the project gate are now running.
+Focused SI/IP tests passed (2 tests, 0.00 seconds). The first sweep finished with 25 caught, one equivalent missed, and no timeouts; repeating the requested command against the completed tests while the gate runs.
+The gate found a documentation lint in the new test's module comment; added the required backticks and restarted the gate. No production source changes are needed.
