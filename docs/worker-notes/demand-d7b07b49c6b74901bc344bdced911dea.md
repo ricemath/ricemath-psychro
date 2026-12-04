@@ -13,3 +13,4 @@ The explicit offline workspace test run passed, including doctests. The full gat
 - 2026-12-04T05:48:54Z launcher: no commit for 61 s; 461 s elapsed. Files changed so far: capi/tests/mutants_2_error_code.rs, docs/mutants/capi-2-error-code.md, docs/worker-notes/demand-d7b07b49c6b74901bc344bdced911dea.md.
 The gate's no_std test run is progressing without failures. Mutation analysis and implementation work are complete; remaining work is to record the full gate outcome and verify the final file scope.
 The gate passed no_std tests and Cortex-M core builds and is continuing through cross-target and integration checks. No further test or implementation changes have been necessary.
+The Cortex-M C static library and scalar batch checks passed. The gate passed aarch64 Clippy and no_std compilation and is running its qemu-user tests; awaiting completion.
