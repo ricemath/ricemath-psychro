@@ -1,13 +1,5 @@
 //! Independent fresh oracle probes, evaluated at the actual caller inputs.
-#![expect(
-    clippy::cast_possible_truncation,
-    reason = "compare fixtures at the binary32 caller precision"
-)]
-#[expect(
-    dead_code,
-    reason = "shared test helpers expose routes unused by this target"
-)]
-mod common;
+pub mod common;
 use common::{Args, load_spec};
 
 fn inputs(c: &[&str]) -> Args {
@@ -67,7 +59,7 @@ fn fresh_oracle_points() {
                 let old = common::args_of(&row["inputs"]);
                 let rounded = if width == "f32" {
                     old.into_iter()
-                        .map(|(k, v)| (k, f64::from(v as f32)))
+                        .map(|(k, v)| (k, f64::from(v.to_string().parse::<f32>().expect("rounded fixture"))))
                         .collect()
                 } else {
                     old
