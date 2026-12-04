@@ -34,3 +34,4 @@ Validation with cargo-mutants 27.1.0: both requested offline sweeps tested
 26 mutants, caught 25 and missed only the equivalent arm above, with no
 timeouts or build failures. Both new tests passed in 0.00 seconds. Workspace
 formatting and C API Clippy with warnings denied passed.
+`cargo test --offline --workspace -j 4` also passed, including both new tests.
