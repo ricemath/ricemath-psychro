@@ -1,4 +1,8 @@
 //! Independent fresh oracle probes, evaluated at the actual caller inputs.
+#![expect(
+    clippy::cast_possible_truncation,
+    reason = "compare fixtures at the binary32 caller precision"
+)]
 #[expect(
     dead_code,
     reason = "shared test helpers expose routes unused by this target"
@@ -7,17 +11,26 @@ mod common;
 use common::{Args, load_spec};
 
 fn inputs(c: &[&str]) -> Args {
-    c[4..7].iter().filter(|s| **s != "-").map(|s| {
-        let (k, v) = s.split_once('=').expect("named input");
-        (k.to_string(), v.parse().expect("float input"))
-    }).collect()
+    c[4..7]
+        .iter()
+        .filter(|s| **s != "-")
+        .map(|s| {
+            let (k, v) = s.split_once('=').expect("named input");
+            (k.to_string(), v.parse().expect("float input"))
+        })
+        .collect()
 }
 
 #[test]
 fn fresh_oracle_points() {
-    let fixtures: Vec<_> = common::fixture_files().into_iter().flat_map(|(_, name, path)| {
-        common::read_rows(&path).into_iter().map(move |row| (name.clone(), row))
-    }).collect();
+    let fixtures: Vec<_> = common::fixture_files()
+        .into_iter()
+        .flat_map(|(_, name, path)| {
+            common::read_rows(&path)
+                .into_iter()
+                .map(move |row| (name.clone(), row))
+        })
+        .collect();
     let mut coverage = std::collections::BTreeSet::new();
     let mut failures = Vec::new();
     let specs: std::collections::BTreeMap<_, _> = common::spec_names()
@@ -37,7 +50,13 @@ fn fresh_oracle_points() {
         for (f, row) in &fixtures {
             if f == name && row["variant"] == unit {
                 let old = common::args_of(&row["inputs"]);
-                let rounded = if width == "f32" { common::replay32::round_inputs(&old) } else { old };
+                let rounded = if width == "f32" {
+                    old.into_iter()
+                        .map(|(k, v)| (k, f64::from(v as f32)))
+                        .collect()
+                } else {
+                    old
+                };
                 assert_ne!(args, rounded, "fixture overlap: {line}");
             }
         }
