@@ -7,3 +7,4 @@ Confirmed baseline.txt requires each new exception to add its line in the same c
 Lint standard, its self-test, workspace Clippy and formatting now pass in the full gate. Updated the report and follow-up text to record F5 as resolved; gate is progressing through binding checks.
 All lint stages passed; the full gate is compiling and running workspace tests. Confirmed all 134 checklist IDs remain in the report and the grade/footer is preserved.
 Workspace compilation completed; numerical bounds, fixture replays, f32 contracts, domain errors and early property suites pass. Waiting for remaining workspace and cross-target checks.
+Workspace tests and 199 core doctests pass, including both SVERIF tests in 2.73 seconds; gate is now validating no_std and architecture-specific builds.
