@@ -60,7 +60,7 @@ No C/D/F finding was established, so no ignored failing regression is added. `ca
 | D7.4 | SKIPPED | F1: property skips include inverse-gap/boiling exclusions; full exclusion-to-substitute-coverage map incomplete. |
 | D7.5 | no | F4: tools/oracle/specgen.py EDGE_REASON S13 still says f32 is not offered; tests/edge_cases.rs skips S13 despite current f32 API. |
 | D7.6 | yes | fresh_points.py fixture_inputs checks both caller widths; tests/sverif.rs also rejects matching fixture tuples. |
-| D7.7 | SKIPPED | F1: host batch scalar/AVX2 checks pass; aarch64 target absent, no cross-architecture comparison run. |
+| D7.7 | SKIPPED | F1: host scalar/AVX2 and AArch64 NEON batch tests under QEMU pass; a direct cross-architecture output-bit comparison is still unverified. |
 | D7.8 | SKIPPED | F1: requested gate exits 1 at missing thumbv7em-none-eabihf prerequisite; no GATE GREEN. |
 | D7.9 | SKIPPED | F1: checklist has 134 unique IDs, 146 lines; historic SVERIF-1 path-only change not independently reconstructed. |
 SVERIF: B 2026-12-04 7607ba17dc981089eeffbbdbbf376f84b24ffc58

@@ -14,3 +14,5 @@ AArch64 QEMU tests and 199 doctests passed; spec checker validated 45 specs. Doc
 Wasm replay passed 10,404 rows and JS smoke passed 236 checks. C replay/thread/header checks passed; gate reached Go validation after release metadata checks.
 Go build/vet and formatting checks passed; staticcheck and golangci-lint are running with the requested isolated temporary/cache directories. No new failures.
 Go static analysis passed; race-detector tests and one-pass benchmarks are running. Waiting for completion before updating gate evidence in the report.
+Go race tests and benchmark pass completed; cross builds are running for Linux/macOS ARM64, Windows, WebAssembly and s390x. Gate remains free of new failures.
+- 2026-12-04T06:52:41Z launcher: no commit for 60 s; 676 s elapsed. Files changed so far: docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-86ecdce46caa48e997d6fb8b9bd302e2.md, tools/lint/baseline.txt.
