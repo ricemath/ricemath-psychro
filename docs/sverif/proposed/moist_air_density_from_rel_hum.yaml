@@ -23,7 +23,7 @@ variants:
     - {name: moist_air_density, unit: lb/ft3, description: Density of moist air (mass of dry air plus water per volume)}
     constants: []
 citations:
-- source: Repository psychrometric specifications; moist_air_density, hum_ratio_from_rel_hum, moist_air_density
+- source: Repository psychrometric specifications; moist_air_density, hum_ratio_from_rel_hum
   locator: formula_tex, variants, behaviour and upstream fields
   read: direct
   read_by: Codex agent session (PSYCHRO-SVERIF-3-EXPAND)
@@ -39,8 +39,9 @@ citations:
 behaviour:
   out_of_range: Check all inputs for finiteness first, then check own domains in signature order. Return out_of_range naming the original input; pressure must be positive. Preserve downstream error kind and input.
   lower_bound: Floor nonnegative W to 1e-7 as specified by the constituent functions; never floor negative inputs into validity.
-  branch_points: Inherit saturation triple-point branches; bundle also inherits wet-bulb freezing branches.
+  branch_points: Inherit the saturation triple-point branch from hum_ratio_from_rel_hum.
   non_finite: Return non_finite naming the first non-finite input in signature order; no panic.
+  inconsistent_inputs: Inherit the pressure/vapour-pressure consistency guard from hum_ratio_from_rel_hum; preserve its error input.
   additional_guard: Inherit humidity-ratio and output guards; finite overflow remains an error, not a successful infinity.
 accuracy:
   numerical:
@@ -48,26 +49,25 @@ accuracy:
     si: {rel: 1.0e-11, abs: 1.0e-11}
     ip: {rel: 1.0e-11, abs: 1.0e-12}
   model: {statement: not stated, note: Composition adds no independent model evidence.}
-  f32: {basis: Widen inputs, perform the entire composition in f64, round successful fields once; follow docs/spec-format.md., ulps: 2}
+  f32: {basis: 'Widen inputs, perform the entire composition in f64, round successful fields once; follow docs/spec-format.md.', ulps: 2}
 validation:
 - kind: O
   shares_code: false
-  oracle: New independent mpmath evaluation at 50 digits of constituent equations, including floors/branches and independent root finding for bundle temperatures; no Rust or binding calls.
+  oracle: New independent mpmath evaluation at 50 digits of constituent equations, including humidity floors and saturation branches; no Rust or binding calls.
   tolerance: 1.0e-11
-  tolerance_unit: Absolute K for bundle temperatures (IP differences times 5/9); otherwise relative error with quantity floors from docs/spec-format.md.
+  tolerance_unit: Relative error with quantity floors from docs/spec-format.md.
 - kind: X
   shares_code: false
   partner: Pinned PsychroLib scalar composition; never calls this crate. Not yet run; compare only overlapping domains and account for upstream branch conventions.
   tolerance: 1.0e-8
-  tolerance_unit: K for solver temperatures; otherwise relative error with quantity floors from docs/spec-format.md.
+  tolerance_unit: Relative error with quantity floors from docs/spec-format.md.
 - kind: P
   shares_code: true
   property: Per-field agreement with constituent Rust calls; finite valid outputs; repeatability. Never substitute this route for independent O.
   tolerance: 0.0
   tolerance_unit: Bit equality with the specified composition on the same inputs.
-edge_cases: [S01, S02, S03, S04, S06, S09, S11, S12, S13, S14]
+edge_cases: [S01, S02, S03, S04, S06, S09, S11, S12, S13, S14, S05]
 edge_cases_excluded:
-  S05: No independently measured temperature pair; constituent policies apply.
   S07: No solver in this scalar composition.
   S08: No inverse API proposed here; independent O and composition properties cover results.
   S10: No new SI/IP tolerance inferred; enthalpy zeros and rounded unit-specific constants require separate O fixtures before any cross-unit bound is approved.
