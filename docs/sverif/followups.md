@@ -2,7 +2,7 @@ KEY_TAIL: SVERIF-FIX-1-CORE-COVERAGE
 TITLE: Complete independent core edge and property verification
 SIZE: m
 DEPENDS_ON: none
-TEXT: Findings F1, F2 and F5. Resolve the shared-helper lint-baseline conflict through the authorized lint process before requiring a green gate. No ignored tests to enable. May change tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, tools/lint/baseline.txt and docs/sverif/report.md. Complete the missing endpoint, regime, cancellation, projection and conservation checks recorded there; document public convergence reachability without inventing a witness. Limits: tests only.
+TEXT: Findings F1 and F2. F5 was resolved by registering the existing shared-helper exception in the lint baseline. No ignored tests to enable. May change tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, tools/lint/baseline.txt and docs/sverif/report.md. Complete the missing endpoint, regime, cancellation, projection and conservation checks recorded there; document public convergence reachability without inventing a witness. Limits: tests only.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
 1. Given each core SKIPPED edge/property statement, when tests/sverif.rs::fresh_oracle_points and new named edge/property tests run, then independent expected values cover both widths, every requested neighbor and each regime, with no fixture overlap.
