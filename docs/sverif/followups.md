@@ -8,7 +8,6 @@ CRITERIA:
 1. Given each core SKIPPED edge/property statement, when tests/sverif.rs::fresh_oracle_points and new named edge/property tests run, then independent expected values cover both widths, every requested neighbor and each regime, with no fixture overlap.
 2. Given F2, when a convergence-reachability test in tests/sverif.rs runs, then a public witness is reproduced or a bounded-solver argument and remaining exclusion are recorded in docs/sverif/report.md.
 3. Given the changes, when tools/gate.sh runs, then it exits 0 with GATE GREEN, each new test takes under 5 seconds, no whole-board read occurs, and no Petri net changes.
-
 KEY_TAIL: SVERIF-FIX-2-BINDING-EVIDENCE
 TITLE: Complete fresh independent binding and architecture checks
 SIZE: m
@@ -19,7 +18,6 @@ CRITERIA:
 1. Given a provenance-pinned upstream checkout, when tools/sverif/fresh_points.py runs with --upstream-src, then tests/sverif.rs::fresh_oracle_points compares fresh X outputs at the spec X bounds and reports unavailable inputs explicitly.
 2. Given all binding toolchains, when their full replay and new fresh consumer tests run, then every function/unit/width and reachable error is checked against independent fresh references, with counts recorded in docs/sverif/report.md.
 3. Given supported host and ARM runs, when architecture comparisons and tools/gate.sh run, then statuses and bits meet their contracts, the gate ends GATE GREEN, tests take under one minute, no whole-board read occurs, and no Petri net changes.
-
 KEY_TAIL: SVERIF-FIX-3-DOC-CONTRACTS
 TITLE: Reconcile precision scope and validation documentation
 SIZE: m
