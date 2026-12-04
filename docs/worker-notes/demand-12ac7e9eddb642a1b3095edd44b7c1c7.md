@@ -13,3 +13,4 @@ Structural checks passed: 134 unique Given/When/Then criteria, 45 scope/upstream
 Gate is running after the checklist freeze; format, clippy and initial documentation checks passed. The diff against the original base contains only the definitions document and required worker notes.
 Gate continues: Rust library/spec tests and 199 doctests passed; no_std checks are in progress. The definitions remain frozen and unchanged.
 Gate passed Rust/no_std, documentation generation checks and wasm fixture replay (10404 rows). Binding checks continue; no checklist changes were made after the freeze.
+C replay and thread checks passed; Go race tests passed. Gate is cross-building Go targets. No source/spec/fixture changes and no publication actions.
