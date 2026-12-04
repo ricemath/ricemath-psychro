@@ -53,7 +53,7 @@ behaviour:
   lower_bound: Floor nonnegative W to 1e-7 as specified by the constituent functions; never floor negative inputs into validity.
   branch_points: Inherit saturation triple-point branches; bundle also inherits wet-bulb freezing branches.
   non_finite: Return non_finite naming the first non-finite input in signature order; no panic.
-  inconsistent_inputs: After flooring W, reject W greater than sat_hum_ratio(t,p), naming hum_ratio. Do not silently cap supersaturated states. This proposed restriction needs owner agreement.
+  inconsistent_inputs: First require sat_hum_ratio(t,p) to succeed, preserving its pressure error. After flooring W, reject W greater than that saturation ratio, naming hum_ratio. Do not silently cap supersaturated states. This proposed restriction needs owner agreement.
   solver: Use constituent dew/wet-bulb solvers and propagate no_convergence; no additional solver.
   solver_tolerance: 1.0e-9
   solver_tolerance_unit: K; IP temperature differences multiplied by 5/9
@@ -63,7 +63,7 @@ accuracy:
     si: {rel: 1.0e-9, abs: 1.0e-9}
     ip: {rel: 1.0e-9, abs: 2.0e-9}
   model: {statement: not stated, note: Composition adds no independent model evidence.}
-  f32: {basis: Widen inputs, perform the entire composition in f64, round successful fields once; follow docs/spec-format.md., ulps: 2}
+  f32: {basis: 'Widen inputs, perform the entire composition in f64, round successful fields once; follow docs/spec-format.md.', ulps: 2}
 validation:
 - kind: O
   shares_code: false
