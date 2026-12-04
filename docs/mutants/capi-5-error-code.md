@@ -32,3 +32,9 @@ text-copy helper to test.
 Validation: both requested offline cargo-mutants 27.1.0 sweeps tested 26
 mutants: 25 caught, the single equivalent mutation above missed, and no
 timeouts. The two new tests passed in 0.00 seconds in the focused run.
+
+The workspace tests passed, and `tools/gate.sh` exited 0 with final line
+`GATE GREEN`. The gate required writable cache locations:
+`XDG_CACHE_HOME="$PWD/target/gate-cache"` and
+`GOLANGCI_LINT_CACHE="$PWD/target/golangci-cache"`; its first run stopped at
+Go staticcheck because the default cache directory was read-only.
