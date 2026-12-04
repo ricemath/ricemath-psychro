@@ -14,3 +14,4 @@ No-default-feature tests and Cortex-M core/C API builds passed. The gate is now 
 SIMD clippy passed and its test build completed; the feature-enabled tests are running. Both mutation sweeps and focused tests remain complete with the documented equivalent survivor.
 - 2026-12-04T17:58:00Z launcher: no commit for 61 s; 612 s elapsed. Files changed so far: capi/tests/mutants_5_error_code.rs, docs/mutants/capi-5-error-code.md, docs/worker-notes/demand-8fa72c012d204c08adb0beecab28150f.md.
 SIMD tests, forced-scalar comparisons, and aarch64 clippy/no-std builds passed. The gate is building the aarch64 test executables for QEMU validation.
+ARM QEMU tests and doctests passed. The spec checker, documentation checks, and all 10,404 validation rows passed; the gate has reached WebAssembly integration checks.
