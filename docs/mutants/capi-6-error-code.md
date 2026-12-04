@@ -10,4 +10,4 @@ This equivalence is for the current exported API. Deleting the arm would encode 
 
 `capi/tests/mutants_6_error_code.rs` checks every kind name and its trailing nul through the exports, bundle results at both dry-bulb bounds for SI and IP at f64 and f32 against the core bits, a zero vapour pressure as kind 1 code 513, and a null output as kind 5. Those checks do not kill this equivalent mutant. This API has no error-detail struct and no text-copy helper.
 
-Validation: cargo-mutants 27.1.0, offline, on `capi/src/lib.rs` tested 26 mutants: 25 caught and 1 missed (the equivalent arm above). There were no timeouts. The new tests passed in 0.00 seconds.
+Validation: cargo-mutants 27.1.0, offline, on `capi/src/lib.rs` tested 26 mutants: 25 caught and 1 missed (the equivalent arm above). There were no timeouts. The new tests passed in 0.00 seconds. `tools/gate.sh` exited 0 and its last line was `GATE GREEN`.
