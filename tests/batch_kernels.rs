@@ -67,6 +67,9 @@ fn neon_dispatch_matches_build_and_override() {
 #[test]
 fn dispatch_matches_scalar_functions() {
     writeln!(std::io::stdout(), "batch kernel: {}", batch::batch_kernel()).ok();
+    // Given the default build, even without std, dispatch must stay scalar.
+    #[cfg(not(feature = "simd"))]
+    assert_eq!(batch::batch_kernel(), "scalar");
     #[cfg(all(feature = "simd", target_arch = "x86_64"))]
     let avx2 = std::env::var_os("RICEMATH_PSYCHRO_BATCH_KERNEL").is_none_or(|v| v != "scalar")
         && std::is_x86_feature_detected!("avx2")
@@ -143,10 +146,22 @@ fn batch_bits() -> Vec<u8> {
     each_case(|c, u| {
         // Include SIMD tails, chunk boundaries, floors, signed zero and lane errors.
         for n in [0, 1, 3, 4, 17, 63, 64, 65, 129] {
-            let values = [-0.0, 0.0, 1e-8, 1e-7, 0.01, 20.0, f64::NAN];
+            let values = [
+                -0.0,
+                0.0,
+                1e-8,
+                1e-7,
+                0.01,
+                20.0,
+                50_000.0,
+                f64::MIN_POSITIVE,
+                f64::INFINITY,
+                f64::NAN,
+            ];
             let a: Vec<_> = (0..n).map(|i| values[i % values.len()]).collect();
             let b: Vec<_> = (0..n).map(|i| values[(i + 3) % values.len()]).collect();
-            let p = vec![101_325.0; n];
+            let pressures = [101_325.0, 14.696, 0.0, -1.0, f64::INFINITY, f64::NAN];
+            let p: Vec<_> = (0..n).map(|i| pressures[i % pressures.len()]).collect();
             let mut out = vec![Ok(0.0); n];
             (c.batch)(u, [&a, &b, &p], &mut out);
             for value in out {
