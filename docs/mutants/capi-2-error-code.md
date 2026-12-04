@@ -26,3 +26,8 @@ supported temperature endpoints with the core result, including exact return
 codes, kind names and output bits. These boundary checks support the public
 contract; they do not claim to kill the equivalent mutation. The preceding
 row's tests already cover kind 3's exported decoder and static name.
+
+Validation: cargo-mutants 27.1.0 ran the requested offline command twice.
+Both sweeps tested 26 mutants: 25 caught, the one equivalent mutation above
+missed, and no timeouts or build failures. The second sweep included the new
+boundary tests. Both new tests passed in 0.00 seconds in the focused run.
