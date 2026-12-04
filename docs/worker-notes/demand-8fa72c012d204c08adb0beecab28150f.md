@@ -25,3 +25,4 @@ The rerun passed ARM, spec, documentation and WebAssembly checks again and is fi
 Writable caches resolved the gate blocker: Go staticcheck and golangci-lint passed with zero issues. Go race tests and benchmarks are running; all prior gate stages passed.
 Go race tests and one-iteration benchmarks passed. The remaining gate work is cross-building Go targets and its subsequent integration checks.
 Go cross-builds are still running without reported errors. No edits or additional tests are needed; waiting for the unmodified gate to complete.
+Go cross-builds and all 210 ctypes tests passed. PyO3 clippy passed; the gate is building its release artifact and will run its remaining binding checks.
