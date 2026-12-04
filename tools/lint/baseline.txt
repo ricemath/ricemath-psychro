@@ -26,6 +26,7 @@ tests/properties.rs 2
 tests/psy7.rs 3
 tests/psy8.rs 2
 tests/routes.rs 6
+tests/sverif.rs 1
 tools/docsgen/src/main.rs 8
 tools/no-std-check/src/lib.rs 1
 tools/speccheck/src/lib.rs 5
