@@ -6,3 +6,4 @@ Merged boundary tests and equivalence report already exist; checking reachabilit
 Focused boundary tests pass: 2 tests, 0.00 seconds. Source confirms only bounded 200-iteration production bisections can create NoConvergence; mutation sweep is running.
 First mutation sweep completed in 53 seconds: 25 caught, 1 equivalent survivor, no timeouts. Project gate is running; no production fix is needed.
 Gate passed formatting and Rust lint checks and reached C checks; second requested mutation sweep started.
+- 2026-12-04T06:46:39Z launcher: no commit for 60 s; 214 s elapsed. Files changed so far: AGENTS.md, CHANGELOG.md, Cargo.toml, README.md, benches/batch.rs, docs/benchmarks.md, docs/guide/wet-bulb-from-relative-humidity.md, docs/sverif/dod.md, docs/worker-notes/demand-b2c49d3dc3ed4aabb3845bb24b4f9593.md, src/batch.rs, src/lib.rs, tests/batch.rs.
