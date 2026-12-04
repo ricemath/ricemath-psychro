@@ -6,3 +6,4 @@ Confirmed cargo-mutants 27.1.0 is available; started the requested 26-mutant swe
 Added the equivalence table and SI/IP exported solver boundary checks. The first mutation sweep reports the expected NoConvergence survivor; focused tests and the project gate are now running.
 Focused SI/IP tests passed (2 tests, 0.00 seconds). The first sweep finished with 25 caught, one equivalent missed, and no timeouts; repeating the requested command against the completed tests while the gate runs.
 The gate found a documentation lint in the new test's module comment; added the required backticks and restarted the gate. No production source changes are needed.
+- 2026-12-04T05:45:17Z launcher: no commit for 60 s; 244 s elapsed. Files changed so far: capi/tests/mutants_2_error_code.rs, docs/mutants/capi-2-error-code.md, docs/worker-notes/demand-d7b07b49c6b74901bc344bdced911dea.md.
