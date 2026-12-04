@@ -24,3 +24,4 @@ SIMD and forced-scalar checks passed on the cache-adjusted rerun; the gate has r
 The rerun passed ARM, spec, documentation and WebAssembly checks again and is finishing native C integration. Awaiting Go lint with the writable cache paths.
 Writable caches resolved the gate blocker: Go staticcheck and golangci-lint passed with zero issues. Go race tests and benchmarks are running; all prior gate stages passed.
 Go race tests and one-iteration benchmarks passed. The remaining gate work is cross-building Go targets and its subsequent integration checks.
+Go cross-builds are still running without reported errors. No edits or additional tests are needed; waiting for the unmodified gate to complete.
