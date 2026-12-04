@@ -17,20 +17,20 @@ Browse the [how-to guide index and function map](docs/guide/index.md), or choose
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-02 13:30:10 UTC
+Updated: 2026-12-04 15:44:12 UTC
 Development branch: `dev-001`
-Commits main..dev-001: 83
-Commits to the 500 close: 417
+Commits main..dev-001: 106
+Commits to the 500 close: 394
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 60 | 2 | 1 | 1 |
+| 83 | 0 | 1 | 0 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- `PSYCHRO-PYO3-1-PACKAGE-LOCK-GATE-AND-CALL`
+- None.
 
 Last cycle close: none recorded.
 <!-- factory-progress:end -->
