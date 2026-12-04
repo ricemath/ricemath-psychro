@@ -172,7 +172,12 @@ fn simd_and_forced_scalar_are_bit_equal() {
     // then every batch result (including errors) has identical bits.
     let run = |scalar| {
         let mut command = std::process::Command::new(std::env::current_exe().unwrap());
-        command.args(["--exact", "simd_and_forced_scalar_are_bit_equal", "--nocapture", "--quiet"]);
+        command.args([
+            "--exact",
+            "simd_and_forced_scalar_are_bit_equal",
+            "--nocapture",
+            "--quiet",
+        ]);
         command.env(CHILD, "1");
         if scalar {
             command.env("RICEMATH_PSYCHRO_BATCH_KERNEL", "scalar");
@@ -181,9 +186,12 @@ fn simd_and_forced_scalar_are_bit_equal() {
         }
         let output = command.output().unwrap();
         assert!(output.status.success(), "{output:?}");
-        String::from_utf8(output.stdout).unwrap().lines()
+        String::from_utf8(output.stdout)
+            .unwrap()
+            .lines()
             .filter(|line| line.starts_with("Ok(") || line.starts_with("Err("))
-            .map(str::to_owned).collect::<Vec<_>>()
+            .map(str::to_owned)
+            .collect::<Vec<_>>()
     };
     let scalar = run(true);
     assert!(!scalar.is_empty());

@@ -93,20 +93,25 @@ cargo rustc --offline $J --release -p ricemath-psychro-capi --lib --crate-type s
 test -s target/thumbv7em-none-eabihf/release/libricemath_psychro_capi.a
 echo "built target/thumbv7em-none-eabihf/release/libricemath_psychro_capi.a"
 
+step "SIMD feature: clippy and tests with --features simd"
+cargo clippy --offline --locked $J -p ricemath-psychro --all-targets --features simd -- -D warnings
+cargo test --offline --locked $J -p ricemath-psychro --features simd
+cargo build --offline --locked $J -p ricemath-psychro --no-default-features --features simd
+
 step "SIMD: batch tests with the scalar kernel forced"
-RICEMATH_PSYCHRO_BATCH_KERNEL=scalar cargo test --offline --locked $J -p ricemath-psychro --test batch --test batch_kernels
+RICEMATH_PSYCHRO_BATCH_KERNEL=scalar cargo test --offline --locked $J -p ricemath-psychro --features simd --test batch --test batch_kernels
 
 step "SIMD: aarch64 NEON kernels pass clippy and build without std (aarch64-unknown-linux-gnu)"
-cargo clippy --offline --locked $J -p ricemath-psychro --target aarch64-unknown-linux-gnu --all-targets -- -D warnings
-cargo build --offline --locked $J -p ricemath-psychro --lib --no-default-features --target aarch64-unknown-linux-gnu
+cargo clippy --offline --locked $J -p ricemath-psychro --features simd --target aarch64-unknown-linux-gnu --all-targets -- -D warnings
+cargo build --offline --locked $J -p ricemath-psychro --features simd --lib --no-default-features --target aarch64-unknown-linux-gnu
 
 step "SIMD: aarch64 batch tests and doctests under qemu-user"
 CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
   CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$QEMU -L /usr/aarch64-linux-gnu" \
-  cargo test --offline --locked $J -p ricemath-psychro --target aarch64-unknown-linux-gnu --lib --test batch --test batch_kernels
+  cargo test --offline --locked $J -p ricemath-psychro --features simd --target aarch64-unknown-linux-gnu --lib --test batch --test batch_kernels
 CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
   CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$QEMU -L /usr/aarch64-linux-gnu" \
-  cargo test --offline --locked $J -p ricemath-psychro --target aarch64-unknown-linux-gnu --doc
+  cargo test --offline --locked $J -p ricemath-psychro --features simd --target aarch64-unknown-linux-gnu --doc
 
 step "spec checker on spec/psychro and tests/fixtures (45 specs expected)"
 cargo run --offline $J --quiet -p speccheck -- --spec-dir spec/psychro --fixtures tests/fixtures --expect-count 45

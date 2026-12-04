@@ -66,7 +66,8 @@ EXPECT_RE = (r"#!?\[\s*(?:cfg_attr\((?:[^,()\]]|\([^()\]]*\))*,\s*)?expect\s*"
 ALLOW_RE = r"#!?\[\s*(?:cfg_attr\([^\]]*?)?allow\s*\("
 MULTI = re.MULTILINE
 UNSAFE_RE = r"expect\s*\(\s*unsafe_code"
-SIMD_RE = (r"^#\[(?:cfg_attr\(\s*(?:[^,()\]]|\([^()\]]*\))*,\s*)?expect\s*\(\s*unsafe_code,\s*"
+SIMD_RE = (r'^#\[cfg\(feature = "simd"\)\]\s*'
+           r"#\[(?:cfg_attr\(\s*(?:[^,()\]]|\([^()\]]*\))*,\s*)?expect\s*\(\s*unsafe_code,\s*"
            r'reason = "[^"]*"\s*\)(?:\s*\))?\]\s*mod simd;')
 
 
@@ -108,13 +109,12 @@ def ruff_pairs(root: Path, pys: list[str]) -> set[tuple[str, str]]:
 
 
 def unsafe_ok(root: Path) -> bool:
-    """Forbid unsafe code, or deny it with the one exception on mod simd."""
+    """Forbid unsafe by default; permit exactly one feature-gated SIMD exception."""
     lib = read(root / "src/lib.rs")
-    if "#![forbid(unsafe_code)]" in lib:
-        return True
     found = sum(len(re.findall(UNSAFE_RE, read(p))) for p in files(root / "src", {".rs"}))
-    return ("#![deny(unsafe_code)]" in lib and found == 1
-            and re.search(SIMD_RE, lib, MULTI) is not None)
+    return ('#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]' in lib
+            and '#![cfg_attr(feature = "simd", deny(unsafe_code))]' in lib
+            and found == 1 and re.search(SIMD_RE, lib, MULTI) is not None)
 
 
 def check_pyo3_lints(text: str, expected: dict) -> list[str]:
@@ -146,7 +146,7 @@ def check_config(root: Path) -> list[str]:
         if p.name == "Cargo.toml" and re.search(r"^\[lints\.", t, MULTI):
             f.append(f"{p.relative_to(root).as_posix()}: has a [lints.*] table")
     if not unsafe_ok(root):
-        f.append("src/lib.rs: unsafe code is neither forbidden nor limited to mod simd")
+        f.append("src/lib.rs: unsafe policy must forbid by default and gate the mod simd exception")
     f += [f"{n}: differs from lint standard v1" for n, text in TEXTS.items()
           if norm(read(root / n)) != norm(text)]
     try:
@@ -219,7 +219,8 @@ def check(root: Path) -> tuple[list[str], int]:
 
 def self_test(root: Path) -> int:
     """Copy the tree, expect pass, then expect a fail after each mutation."""
-    cases = ["clean", "simd_any", "allow", "pedantic", "expect", "second_unsafe", "no_simd"]
+    cases = ["clean", "old_policy", "no_forbid", "no_deny", "ungated",
+             "allow", "pedantic", "expect", "second_unsafe", "no_simd"]
     expected = tomllib.loads(TABLES)["workspace"]["lints"]
     text = read(root / "python/pyo3/Cargo.toml")
     ok = bool(check_pyo3_lints(text.replace('unsafe_code = "forbid"',
@@ -228,11 +229,18 @@ def self_test(root: Path) -> int:
         for name in cases:
             dst = Path(tmp) / name
             shutil.copytree(root, dst, ignore=shutil.ignore_patterns(*SKIP))
-            if name == "simd_any":
+            if name in {"old_policy", "no_forbid", "no_deny", "ungated"}:
                 c = dst / "src/lib.rs"
-                c.write_text(c.read_text().replace(
-                    '    target_arch = "x86_64",',
-                    '    any(target_arch = "x86_64", target_arch = "aarch64"),'))
+                text = c.read_text()
+                forbid = '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]'
+                deny = '#![cfg_attr(feature = "simd", deny(unsafe_code))]'
+                changes = {
+                    "old_policy": text.replace(forbid, "").replace(deny, "#![deny(unsafe_code)]"),
+                    "no_forbid": text.replace(forbid, ""),
+                    "no_deny": text.replace(deny, ""),
+                    "ungated": text.replace('#[cfg(feature = "simd")]', ""),
+                }
+                c.write_text(changes[name])
             elif name == "allow":
                 with (dst / "src/lib.rs").open("a") as fh:
                     fh.write("\n#[allow(dead_code)]\nfn selftest_x() {}\n")
@@ -249,7 +257,7 @@ def self_test(root: Path) -> int:
                 c = dst / "src/lib.rs"
                 c.write_text(c.read_text().replace("mod simd;", ""))
             faults, _ = check(dst)
-            expected_faults = name not in ("clean", "simd_any")
+            expected_faults = name != "clean"
             if bool(faults) != expected_faults:
                 print(f"check_lints: self-test: case {name} gave "
                       f"{'faults' if faults else 'no fault'}")
