@@ -194,6 +194,6 @@ fn simd_and_forced_scalar_are_bit_equal() {
             .collect::<Vec<_>>()
     };
     let scalar = run(true);
-    assert!(!scalar.is_empty());
+    assert_ne!(scalar, Vec::<String>::new());
     assert_eq!(scalar, run(false));
 }
