@@ -28,3 +28,7 @@ success at both dry-bulb bounds, exact codes, kind names and output bits
 against the core. These checks support the reachability analysis; they do
 not claim to kill the equivalent mutant. This API has no error-detail or
 text-copy helper to test.
+
+Validation: both requested offline cargo-mutants 27.1.0 sweeps tested 26
+mutants: 25 caught, the single equivalent mutation above missed, and no
+timeouts. The two new tests passed in 0.00 seconds in the focused run.
