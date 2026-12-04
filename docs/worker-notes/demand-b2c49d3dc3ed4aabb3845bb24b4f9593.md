@@ -10,3 +10,4 @@ Gate passed formatting and Rust lint checks and reached C checks; second request
 Second mutation sweep completed in 67 seconds: 25 caught, the same equivalent survivor, no timeouts; updated the report with revalidation evidence. Gate reached workspace tests.
 Gate continues through workspace tests with no failure observed; focused tests and both mutation sweeps are complete.
 Workspace tests passed; gate continues through no-default-feature and cross-target validation. No failure observed.
+No-default-feature and Cortex-M checks passed; SIMD and remaining cross-target gate checks continue. No code changes needed.
