@@ -29,3 +29,11 @@ complement the previous row's f64 boundary tests; they do not claim to kill the 
 `mutants_1_error_code.rs` tests every kind's exact numeric decoder and static
 name, including kind 3 with input bits. This C API has no text-copy buffer,
 error-detail structure or callback export to exercise.
+
+Validation with cargo-mutants 27.1.0: both requested offline sweeps tested
+26 mutants, caught 25, and missed only the equivalent arm above, with no
+timeouts or build failures. Both new tests passed in 0.00 seconds. C API
+Clippy with warnings denied and workspace formatting checks passed.
+The full gate could not run beyond prerequisites: the required
+`thumbv7em-none-eabihf` Rust target is not installed.
+`cargo test --offline --workspace -j 4` also passed, including the two new tests.
