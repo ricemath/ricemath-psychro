@@ -31,3 +31,7 @@ Validation: cargo-mutants 27.1.0 ran the requested offline command twice.
 Both sweeps tested 26 mutants: 25 caught, the one equivalent mutation above
 missed, and no timeouts or build failures. The second sweep included the new
 boundary tests. Both new tests passed in 0.00 seconds in the focused run.
+
+Follow-up validation with cargo-mutants 27.1.0 reproduced those results in
+both requested sweeps (53 and 67 seconds): 25 caught, the same equivalent
+mutation missed, and no timeouts. The merged tests needed no further changes.
