@@ -3,11 +3,10 @@
 Inputs are deterministic, rejected on fixture overlap in both caller widths.
 The optional upstream checkout must be the provenance-pinned PsychroLib commit.
 """
-# ruff: noqa: ANN001, ANN201, D103, E402, PLR0914, PLR0915
+# ruff: noqa: ANN001, ANN201, D103, E402
 import argparse
-import datetime
+import datetime as dt
 import json
-import math
 import random
 import subprocess
 import sys
@@ -24,7 +23,7 @@ import specgen as sg
 
 
 def key(args, width):
-    return tuple((n, sg.to_f32(v) if width == "f32" else float(v))
+    return tuple((n, sg.to_f32(float(v)) if width == "f32" else float(v))
                  for n, v in sorted(args.items()))
 
 
@@ -52,25 +51,27 @@ def candidates(f, unit, rng):
             if edge is not None:
                 # Near, but distinct from, the endpoint at either caller width.
                 direction = 1 if side == 0 else -1
-                yield f"edge-{n}-{side}", {**base, n: edge + direction * max(abs(edge), 1) * 0.0000031}
+                value = edge + direction * max(abs(edge), 1) * 0.0000031
+                yield f"edge-{n}-{side}", {**base, n: value}
     for threshold in ("t_freeze", "t_triple"):
         for sign in (-1, 1):
             for n, _ in f["inputs"]:
                 if n in ("t_dry_bulb", "t_wet_bulb", "t_dew_point"):
-                    yield f"{threshold}-{sign}", {**base, n: float(pm.CONSTANTS[unit][threshold]) + sign * 0.000031}
+                    value = float(pm.CONSTANTS[unit][threshold]) + sign * 0.000031
+                    yield f"{threshold}-{sign}", {**base, n: value}
     for i in range(100):
         yield f"interior-{i}", {n: v * rng.uniform(0.9, 1.1) for n, v in base.items()}
 
 
-def main():
+def main():  # noqa: C901 -- bounded traversal of all function/unit/width/output cells
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--upstream-src", type=Path)
     options = parser.parse_args()
     upstream = None
     if options.upstream_src:
         head = subprocess.check_output(  # noqa: S603 -- read-only local provenance check
-            ["git", "-C", str(options.upstream_src), "rev-parse", "HEAD"], text=True,
-        ).strip()  # noqa: S607 -- git is supplied by the project environment
+            ["git", "-C", str(options.upstream_src), "rev-parse", "HEAD"], text=True,  # noqa: S607
+        ).strip()
         if head != fx.UPSTREAM_COMMIT:
             parser.error("upstream commit differs from PROVENANCE.md")
         upstream = gf.load_psychrolib(options.upstream_src)
@@ -80,9 +81,9 @@ def main():
         for unit in gf.variants_of(f):
             for width in ("f64", "f32"):
                 count = 0
-                for label, args in candidates(f, unit, rng):
-                    if width == "f32":
-                        args = {n: sg.to_f32(v) for n, v in args.items()}
+                for label, candidate in candidates(f, unit, rng):
+                    args = {n: sg.to_f32(v) if width == "f32" else v
+                            for n, v in candidate.items()}
                     identity = (f["name"], unit, width, key(args, width))
                     if identity in seen:
                         continue
@@ -104,7 +105,7 @@ def main():
                     parser.error(f"insufficient fresh points: {f['name']} {unit} {width}")
     destination = ROOT / "tests/sverif/generated/fresh_points.tsv"
     version = fx.UPSTREAM_COMMIT if upstream else "none"
-    header = (f"# generator: tools/sverif/fresh_points.py {datetime.date.today()} "
+    header = (f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date()} "
               f"mpmath {mpmath.__version__} upstream {version}; precision {pm.WORKING_DIGITS}\n")
     destination.write_text(header + "\n".join(rows) + "\n")
     # Importing the page module also checks the metadata dependency is available.
