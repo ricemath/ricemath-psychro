@@ -7,3 +7,4 @@ Input review: scope and provenance read; signature filter accidentally included 
 - 2026-12-04T05:47:27Z launcher: no commit for 60 s; 153 s elapsed. Files changed so far: docs/sverif/dod.md, docs/worker-notes/demand-12ac7e9eddb642a1b3095edd44b7c1c7.md.
 - 2026-12-04T05:48:58Z launcher: no commit for 60 s; 245 s elapsed. Files changed so far: docs/sverif/dod.md, docs/worker-notes/demand-12ac7e9eddb642a1b3095edd44b7c1c7.md.
 Draft now maps all 45 spec functions to upstream and Go names. Next I will complete formula, edge, property, binding, documentation, and validation criteria before the gate.
+- 2026-12-04T05:50:30Z launcher: no commit for 60 s; 336 s elapsed. Files changed so far: docs/sverif/dod.md, docs/worker-notes/demand-12ac7e9eddb642a1b3095edd44b7c1c7.md.
