@@ -1,5 +1,9 @@
 //! Independent fresh oracle probes, evaluated at the actual caller inputs.
-pub mod common;
+#[expect(
+    dead_code,
+    reason = "shared helpers include an unused private function"
+)]
+mod common;
 use common::{Args, load_spec};
 
 fn inputs(c: &[&str]) -> Args {
@@ -30,27 +34,26 @@ fn check_inventory(coverage: &std::collections::BTreeSet<(&str, &str, &str)>) {
         }
     }
 }
-#[test]
-fn fresh_oracle_points() {
-    let fixtures: Vec<_> = common::fixture_files()
+fn sample_fixtures() -> Vec<(String, serde_json::Value)> {
+    common::fixture_files()
         .into_iter()
         .flat_map(|(_, name, path)| {
             {
                 let rows = common::read_rows(&path);
                 let spec = load_spec(&name);
                 let sample = &rows[..1];
-                assert!(common::replay::replay(&spec, sample).failures.is_empty());
-                assert!(
-                    common::replay32::replay32(&spec, sample)
-                        .failures
-                        .is_empty()
-                );
+                assert_eq!(common::replay::replay(&spec, sample).failures.len(), 0);
+                assert_eq!(common::replay32::replay32(&spec, sample).failures.len(), 0);
                 rows
             }
             .into_iter()
             .map(move |row| (name.clone(), row))
         })
-        .collect();
+        .collect()
+}
+#[test]
+fn fresh_oracle_points() {
+    let fixtures = sample_fixtures();
     let mut coverage = std::collections::BTreeSet::new();
     let mut failures = Vec::new();
     let specs: std::collections::BTreeMap<_, _> = common::spec_names()
