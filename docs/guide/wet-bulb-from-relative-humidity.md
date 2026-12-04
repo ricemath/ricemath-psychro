@@ -38,6 +38,10 @@ Use `?` to propagate errors, or inspect `Error::kind()` and `Error::input()`. Co
 
 The [validation report](../../validation-report.json), SI numerical `t_wet_bulb_from_rel_hum`, records maximum absolute error 1.1368683772161603e-13 degC over 62 oracle values. No model comparison is recorded for this function. Numerical agreement does not establish physical model accuracy. The [spec](../../spec/psychro/t_wet_bulb_from_rel_hum.yaml) sets solver tolerance at 1e-9 K. Wet-bulb equations switch at 0 degC; saturation-pressure equations switch at 0.01 degC. Do not mix Pa with psi or relative-humidity fractions with percent. `si32` and `ip32` compute in f64 and round once to f32; f32 inputs and outputs have less precision.
 
+## Known limits
+
+Near freezing, `t_wet_bulb_from_hum_ratio` can have both ice-side and liquid-side answers (W1): the fixed grid in [`tests/w1_two_answer_band.rs`](../../tests/w1_two_answer_band.rs) retains 1361 band states, of which 27 differ between SI and IP by more than 0.04 K, with a largest difference of 0.861701220142986 K at 70000 Pa, dry bulb 14.5 degC and W = 1e-6 kg/kg.
+
 ## Related
 
 - [Compute dew point](dew-point-from-relative-humidity.md) or [a complete state](moist-air-state.md).
