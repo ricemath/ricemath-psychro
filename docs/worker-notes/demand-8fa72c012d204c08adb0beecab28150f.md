@@ -4,3 +4,4 @@ I will keep production code unchanged and run the focused tests, mutation valida
 The first mutation command needed target/ created; the retry is running. Existing f64 tests and an earlier equivalence analysis cover this same survivor; I am verifying its bounded solver reachability and adding f32 endpoint checks.
 Verified both bounded production bisection callers and the private core error constructor. Added the equivalence report and SI/IP f32 boundary tests; the initial mutation sweep reports the expected NoConvergence survivor. Focused tests and the gate are running.
 Both new f32 tests passed in 0.00 seconds; formatting passed. The gate passed prerequisites and public-text checks and is building its documentation checker; the first mutation sweep continues.
+The first complete sweep tested 26 mutants: 25 caught and only the documented equivalent missed, with no timeouts. Started the required second sweep; workspace clippy in the gate is progressing.
