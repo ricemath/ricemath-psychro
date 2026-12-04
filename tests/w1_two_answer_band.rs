@@ -16,16 +16,15 @@
 //! the first state in the traversal above. These are regression measurements,
 //! not an independent validation of either wet-bulb equation.
 
-#[path = "common/mod.rs"]
-pub mod common;
-
-use common::si_to_ip;
 use core::time::Duration;
 use ricemath_psychro::{ip, si};
 use std::time::Instant;
 
 #[test]
 fn recorded_w1_band_si_ip_count() {
+    // Exact route-U conversion factors and arithmetic from tests/common/mod.rs.
+    // Keep this small test independent of that module's fixture/replay machinery.
+    let pa_per_psi = 0.453_592_37 * 9.806_65 / (0.0254 * 0.0254);
     let started = Instant::now();
     let mut kept = 0;
     let mut differing = 0;
@@ -48,9 +47,9 @@ fn recorded_w1_band_si_ip_count() {
                 kept += 1;
                 let wet_si = si::t_wet_bulb_from_hum_ratio(t, w, p).unwrap();
                 let wet_ip = ip::t_wet_bulb_from_hum_ratio(
-                    si_to_ip("t_dry_bulb", t),
-                    si_to_ip("hum_ratio", w),
-                    si_to_ip("pressure", p),
+                    t * 9.0 / 5.0 + 32.0,
+                    w, // kg/kg and lb/lb have the same numerical value
+                    p / pa_per_psi,
                 )
                 .unwrap();
                 let wet_ip_c = (wet_ip - 32.0) * 5.0 / 9.0;
