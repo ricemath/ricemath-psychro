@@ -7,3 +7,4 @@ Added the equivalence table and SI/IP exported solver boundary checks. The first
 Focused SI/IP tests passed (2 tests, 0.00 seconds). The first sweep finished with 25 caught, one equivalent missed, and no timeouts; repeating the requested command against the completed tests while the gate runs.
 The gate found a documentation lint in the new test's module comment; added the required backticks and restarted the gate. No production source changes are needed.
 - 2026-12-04T05:45:17Z launcher: no commit for 60 s; 244 s elapsed. Files changed so far: capi/tests/mutants_2_error_code.rs, docs/mutants/capi-2-error-code.md, docs/worker-notes/demand-d7b07b49c6b74901bc344bdced911dea.md.
+The second sweep again reports only the documented NoConvergence survivor so far. Workspace compilation and the restarted gate remain in progress; the focused boundary tests already passed, and formatting is clean.
