@@ -14,3 +14,4 @@ No-default-feature and Cortex-M checks passed; SIMD and remaining cross-target g
 Cross-target, spec, documentation, Wasm and native C fixture checks passed; gate continues into final language checks.
 Gate stopped at Go staticcheck because its default cache is read-only; rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under ignored target/.
 Full gate rerun is active with writable tool caches; mutation report and tests remain unchanged apart from validation evidence.
+Gate rerun has passed workspace and Cortex-M checks again; remaining validation continues with writable caches.
