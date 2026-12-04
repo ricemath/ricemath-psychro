@@ -15,3 +15,4 @@ The gate's no_std test run is progressing without failures. Mutation analysis an
 The gate passed no_std tests and Cortex-M core builds and is continuing through cross-target and integration checks. No further test or implementation changes have been necessary.
 The Cortex-M C static library and scalar batch checks passed. The gate passed aarch64 Clippy and no_std compilation and is running its qemu-user tests; awaiting completion.
 The aarch64 qemu unit and batch tests passed. The gate is continuing with doctests and subsequent documentation/integration checks; no failures have appeared since the corrected comment lint.
+The aarch64 doctests and all 45 specs / 10,404 fixture rows passed. The gate regenerated STATUS.md as required and moved to documentation and integration checks; checking its final outcome next.
