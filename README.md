@@ -17,20 +17,20 @@ Browse the [how-to guide index and function map](docs/guide/index.md), or choose
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-04 15:44:12 UTC
+Updated: 2026-12-04 22:05:32 UTC
 Development branch: `dev-001`
-Commits main..dev-001: 106
-Commits to the 500 close: 394
+Commits main..dev-001: 108
+Commits to the 500 close: 392
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 83 | 0 | 1 | 0 |
+| 85 | 0 | 1 | 1 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- None.
+- `PSYCHRO-CAPI-MUTANTS-6-ERROR-CODE`
 
 Last cycle close: none recorded.
 <!-- factory-progress:end -->
