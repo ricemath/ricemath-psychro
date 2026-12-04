@@ -34,16 +34,16 @@ fn every_kind_has_its_exact_name_with_and_without_input_bits() {
     }
 }
 
-fn assert_error(code: i32, expected: i32, core: Error, input: &str, kind: ErrorKind) {
-    assert_eq!(core.input(), input);
-    assert_eq!(core.kind(), kind);
+fn assert_error(code: i32, expected: i32, error: Error, input: &str, kind: ErrorKind) {
+    assert_eq!(error.input(), input);
+    assert_eq!(error.kind(), kind);
     assert_eq!(code, expected);
     assert_eq!(capi::rm_psychro_error_kind(code), expected & 255);
     let pointer = capi::rm_psychro_error_kind_name(code);
     assert!(!pointer.is_null());
     // SAFETY: the exported helper promises a static NUL-terminated string.
     let name = unsafe { CStr::from_ptr(pointer) };
-    assert_eq!(name.to_bytes(), core.kind().as_str().as_bytes());
+    assert_eq!(name.to_bytes(), error.kind().as_str().as_bytes());
 }
 
 #[test]
@@ -87,12 +87,12 @@ fn exported_errors_pack_first_second_and_third_input_positions() {
             ErrorKind::NonFinite,
         ),
     ] {
-        let core = si::hum_ratio_from_rel_hum(t, rh, p);
-        assert!(core.is_err());
+        let result = si::hum_ratio_from_rel_hum(t, rh, p);
+        assert!(result.is_err());
         let mut out = sentinel;
         // SAFETY: out is aligned, writable storage for one f64.
-        let code = unsafe { capi::rm_psychro_hum_ratio_from_rel_hum_si(t, rh, p, &mut out) };
-        if let Err(error) = core {
+        let code = unsafe { capi::rm_psychro_hum_ratio_from_rel_hum_si(t, rh, p, &raw mut out) };
+        if let Err(error) = result {
             assert_error(code, expected, error, input, kind);
         }
         assert_eq!(out.to_bits(), sentinel.to_bits());
@@ -103,13 +103,14 @@ fn exported_errors_pack_first_second_and_third_input_positions() {
 fn inconsistent_inputs_keep_the_exact_error_code_and_output() {
     // Given a wet bulb above the dry bulb, when both APIs are called, then
     // the C error identifies the same second input and leaves output untouched.
-    let core = si::hum_ratio_from_t_wet_bulb(20.0, 21.0, 101_325.0);
-    assert!(core.is_err());
+    let result = si::hum_ratio_from_t_wet_bulb(20.0, 21.0, 101_325.0);
+    assert!(result.is_err());
     let mut out = -123.0_f64;
     // SAFETY: out is aligned, writable storage for one f64.
-    let code =
-        unsafe { capi::rm_psychro_hum_ratio_from_t_wet_bulb_si(20.0, 21.0, 101_325.0, &mut out) };
-    if let Err(error) = core {
+    let code = unsafe {
+        capi::rm_psychro_hum_ratio_from_t_wet_bulb_si(20.0, 21.0, 101_325.0, &raw mut out)
+    };
+    if let Err(error) = result {
         assert_error(
             code,
             514,
@@ -129,8 +130,9 @@ fn boundary_success_and_null_output_have_exact_codes() -> Result<(), Error> {
         let expected = si::hum_ratio_from_rel_hum(20.0, rh, 101_325.0)?;
         let mut out = -123.0;
         // SAFETY: out is aligned, writable storage for one f64.
-        let code =
-            unsafe { capi::rm_psychro_hum_ratio_from_rel_hum_si(20.0, rh, 101_325.0, &mut out) };
+        let code = unsafe {
+            capi::rm_psychro_hum_ratio_from_rel_hum_si(20.0, rh, 101_325.0, &raw mut out)
+        };
         assert_eq!(code, 0);
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(capi::rm_psychro_error_kind(code), 0);
