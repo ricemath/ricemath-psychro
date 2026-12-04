@@ -1,5 +1,8 @@
 //! Independent fresh oracle probes, evaluated at the actual caller inputs.
-#[expect(dead_code, reason = "shared test helpers expose routes unused by this target")]
+#[expect(
+    dead_code,
+    reason = "shared test helpers expose routes unused by this target"
+)]
 mod common;
 use common::{Args, load_spec};
 
@@ -7,33 +10,60 @@ use common::{Args, load_spec};
 fn fresh_oracle_points() {
     let mut coverage = std::collections::BTreeSet::new();
     let mut failures = Vec::new();
-    let specs: std::collections::BTreeMap<_, _> = common::spec_names().into_iter()
-        .map(|name| { let spec = load_spec(&name); (name, spec) }).collect();
-    for line in include_str!("sverif/generated/fresh_points.tsv").lines().skip(1) {
+    let specs: std::collections::BTreeMap<_, _> = common::spec_names()
+        .into_iter()
+        .map(|name| {
+            let spec = load_spec(&name);
+            (name, spec)
+        })
+        .collect();
+    for line in include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .skip(1)
+    {
         let cells: Vec<_> = line.split('\t').collect();
         let (name, unit, width) = (cells[0], cells[1], cells[2]);
-        let args: Args = cells[4..7].iter().filter(|s| **s != "-").map(|s| {
-            let (k, v) = s.split_once('=').expect("named input");
-            (k.to_string(), v.parse().expect("float input"))
-        }).collect();
+        let args: Args = cells[4..7]
+            .iter()
+            .filter(|s| **s != "-")
+            .map(|s| {
+                let (k, v) = s.split_once('=').expect("named input");
+                (k.to_string(), v.parse().expect("float input"))
+            })
+            .collect();
         let spec = &specs[name];
         let result = if width == "f32" {
             common::replay32::call32(unit, name, &args)
-        } else { common::call(unit, name, &args) }.expect("public API present");
+        } else {
+            common::call(unit, name, &args)
+        }
+        .expect("public API present");
         coverage.insert((name, unit, width));
         match result {
             Ok(outputs) => {
                 for (route, text) in [("O", cells[8]), ("X", cells[9])] {
-                    if text == "-" { continue; }
+                    if text == "-" {
+                        continue;
+                    }
                     let want = text.parse().expect("reference float");
                     let got = outputs[cells[7]];
                     let bound = if width == "f32" {
-                        common::replay32::tol32(spec, unit, cells[7], want,
-                            spec.tol[route], common::replay32::ulps_of(spec, route))
-                    } else { spec.tol[route] };
+                        common::replay32::tol32(
+                            spec,
+                            unit,
+                            cells[7],
+                            want,
+                            spec.tol[route],
+                            common::replay32::ulps_of(spec, route),
+                        )
+                    } else {
+                        spec.tol[route]
+                    };
                     let error = common::measure(spec, unit, cells[7], got, want);
                     if error > bound || !error.is_finite() {
-                        failures.push(format!("{line}: got {got:.17e}, {route} error {error:e} > {bound:e}"));
+                        failures.push(format!(
+                            "{line}: got {got:.17e}, {route} error {error:e} > {bound:e}"
+                        ));
                     }
                 }
             }
@@ -45,7 +75,10 @@ fn fresh_oracle_points() {
         for unit in ["si", "ip"] {
             if spec.raw["variants"].get(unit).is_some() {
                 for width in ["f64", "f32"] {
-                    assert!(coverage.contains(&(name.as_str(), unit, width)), "missing {name} {unit} {width}");
+                    assert!(
+                        coverage.contains(&(name.as_str(), unit, width)),
+                        "missing {name} {unit} {width}"
+                    );
                 }
             }
         }
@@ -55,20 +88,34 @@ fn fresh_oracle_points() {
 
 #[test]
 fn nonfinite_arguments_name_the_public_input() {
-    for line in include_str!("sverif/generated/fresh_points.tsv").lines().skip(1) {
+    for line in include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .skip(1)
+    {
         let c: Vec<_> = line.split('\t').collect();
-        if c[3] != "interior" { continue; }
-        let args: Args = c[4..7].iter().filter(|s| **s != "-").map(|s| {
-            let (k, v) = s.split_once('=').expect("input");
-            (k.to_string(), v.parse().expect("float"))
-        }).collect();
+        if c[3] != "interior" {
+            continue;
+        }
+        let args: Args = c[4..7]
+            .iter()
+            .filter(|s| **s != "-")
+            .map(|s| {
+                let (k, v) = s.split_once('=').expect("input");
+                (k.to_string(), v.parse().expect("float"))
+            })
+            .collect();
         for name in args.keys() {
             for invalid in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
                 let mut probe = args.clone();
                 probe.insert(name.clone(), invalid);
-                let result = if c[2] == "f32" { common::replay32::call32(c[1], c[0], &probe) }
-                    else { common::call(c[1], c[0], &probe) };
-                let error = result.expect("function").expect_err("nonfinite input rejected");
+                let result = if c[2] == "f32" {
+                    common::replay32::call32(c[1], c[0], &probe)
+                } else {
+                    common::call(c[1], c[0], &probe)
+                };
+                let error = result
+                    .expect("function")
+                    .expect_err("nonfinite input rejected");
                 assert_eq!(error.kind().as_str(), "non_finite", "{}", c[0]);
                 assert_eq!(error.input(), name, "{}", c[0]);
             }
