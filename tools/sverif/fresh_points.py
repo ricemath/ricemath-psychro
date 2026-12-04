@@ -82,7 +82,8 @@ def main():  # noqa: C901 -- bounded traversal of all function/unit/width/output
                     args = {n: sg.to_f32(v) if width == "f32" else v
                             for n, v in candidate.items()}
                     identity = (f["name"], unit, width, key(args, width))
-                    if identity in seen:
+                    if any((f["name"], unit, w, key(args, w)) in seen
+                           for w in ("f64", "f32")):
                         continue
                     result = pm.evaluate(unit, f["name"], args)
                     if result[0] != "ok":
