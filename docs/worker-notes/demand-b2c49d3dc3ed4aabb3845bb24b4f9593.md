@@ -12,3 +12,4 @@ Gate continues through workspace tests with no failure observed; focused tests a
 Workspace tests passed; gate continues through no-default-feature and cross-target validation. No failure observed.
 No-default-feature and Cortex-M checks passed; SIMD and remaining cross-target gate checks continue. No code changes needed.
 Cross-target, spec, documentation, Wasm and native C fixture checks passed; gate continues into final language checks.
+Gate stopped at Go staticcheck because its default cache is read-only; rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under ignored target/.
