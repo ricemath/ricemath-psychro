@@ -11,3 +11,4 @@ Second mutation sweep completed in 67 seconds: 25 caught, the same equivalent su
 Gate continues through workspace tests with no failure observed; focused tests and both mutation sweeps are complete.
 Workspace tests passed; gate continues through no-default-feature and cross-target validation. No failure observed.
 No-default-feature and Cortex-M checks passed; SIMD and remaining cross-target gate checks continue. No code changes needed.
+Cross-target, spec, documentation, Wasm and native C fixture checks passed; gate continues into final language checks.
