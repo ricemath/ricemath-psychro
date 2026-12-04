@@ -33,8 +33,8 @@ def fixture_inputs() -> set:
     for path in sorted((ROOT / "tests/fixtures").glob("*/*.jsonl")):
         for line in path.read_text().splitlines()[1:]:
             row = json.loads(line)
-            for width in ("f64", "f32"):
-                seen.add((path.stem, row["variant"], width, key(row["inputs"], width)))
+            seen.update((path.stem, row["variant"], width, key(row["inputs"], width))
+                        for width in ("f64", "f32"))
     return seen
 
 def candidates(f: dict, unit: str) -> Iterator[tuple[str, dict]]:
