@@ -1,0 +1,4 @@
+SVERIF definitions of done, written from the inputs only, 2026-12-03, base 4862a4b463ae2de9385b3d529b191ce8eb6213f9
+
+Input limits: This checklist uses PLAN.md scope and design points, all 45 specs, PROVENANCE.md, and filtered public declarations. No upstream source was located or downloaded; network access is disallowed for this run. SKIPPED: direct inspection of PsychroLib at its pinned commit and the unavailable books. Upstream names below come from the specs and PLAN.md. Implementation bodies, tests, fixtures, and oracle code are excluded as evidence. Disclosure: a broad Go signature filter inadvertently displayed test declarations and inline return expressions; a later binding filter also displayed private declaration and initialization lines. No test bodies were displayed. These accidental lines are not used to define requirements. AGENTS.md and generated STATUS.md were read as required session instructions, not as independent verification evidence.
+
