@@ -7,6 +7,8 @@ use common::{Args, load_spec};
 fn fresh_oracle_points() {
     let mut coverage = std::collections::BTreeSet::new();
     let mut failures = Vec::new();
+    let specs: std::collections::BTreeMap<_, _> = common::spec_names().into_iter()
+        .map(|name| { let spec = load_spec(&name); (name, spec) }).collect();
     for line in include_str!("sverif/generated/fresh_points.tsv").lines().skip(1) {
         let cells: Vec<_> = line.split('\t').collect();
         let (name, unit, width) = (cells[0], cells[1], cells[2]);
@@ -14,7 +16,7 @@ fn fresh_oracle_points() {
             let (k, v) = s.split_once('=').expect("named input");
             (k.to_string(), v.parse().expect("float input"))
         }).collect();
-        let spec = load_spec(name);
+        let spec = &specs[name];
         let result = if width == "f32" {
             common::replay32::call32(unit, name, &args)
         } else { common::call(unit, name, &args) }.expect("public API present");
@@ -26,10 +28,10 @@ fn fresh_oracle_points() {
                     let want = text.parse().expect("reference float");
                     let got = outputs[cells[7]];
                     let bound = if width == "f32" {
-                        common::replay32::tol32(&spec, unit, cells[7], want,
-                            spec.tol[route], common::replay32::ulps_of(&spec, route))
+                        common::replay32::tol32(spec, unit, cells[7], want,
+                            spec.tol[route], common::replay32::ulps_of(spec, route))
                     } else { spec.tol[route] };
-                    let error = common::measure(&spec, unit, cells[7], got, want);
+                    let error = common::measure(spec, unit, cells[7], got, want);
                     if error > bound || !error.is_finite() {
                         failures.push(format!("{line}: got {got:.17e}, {route} error {error:e} > {bound:e}"));
                     }
