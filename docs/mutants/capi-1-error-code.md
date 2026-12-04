@@ -33,3 +33,9 @@ Each test documents its Given/When/Then behavior and runs without iteration-heav
 work. Successful boundary calls match core result bits; error calls preserve a
 sentinel's bits. This API exposes static NUL-terminated strings, not a text-copy
 buffer, error-detail structure, or callback interface.
+
+Validation used cargo-mutants 27.1.0 with the packet's offline command: 26
+mutants, 21 caught, one missed (the equivalent arm above), no timeouts, and four
+build failures. A serial filtered rerun of those four caught all four, giving
+25 distinct caught mutants overall. The five new tests passed in 0.00 seconds;
+Clippy passed with warnings denied.
