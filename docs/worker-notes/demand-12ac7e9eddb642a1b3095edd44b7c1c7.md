@@ -6,3 +6,4 @@ The required worker notes are an explicit exception to the document-only file se
 Input review: scope and provenance read; signature filter accidentally included Go test declarations and inline return expressions. No test bodies or fixtures were read. I will disclose these limits and exclude them as criterion evidence.
 - 2026-12-04T05:47:27Z launcher: no commit for 60 s; 153 s elapsed. Files changed so far: docs/sverif/dod.md, docs/worker-notes/demand-12ac7e9eddb642a1b3095edd44b7c1c7.md.
 - 2026-12-04T05:48:58Z launcher: no commit for 60 s; 245 s elapsed. Files changed so far: docs/sverif/dod.md, docs/worker-notes/demand-12ac7e9eddb642a1b3095edd44b7c1c7.md.
+Draft now maps all 45 spec functions to upstream and Go names. Next I will complete formula, edge, property, binding, documentation, and validation criteria before the gate.
