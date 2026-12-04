@@ -5,4 +5,5 @@ The missed mutant deletes the `ErrorKind::NoConvergence` arm in `capi/src/lib.rs
 `src/system.rs::bisect` is the only producer. Its two callers use 200 iterations on brackets at most 540 degrees wide, which meet the `1.0e-14` width or midpoint-adjacency stop in about 56 halvings. `Error::new` is private, so a test cannot build this error.
 
 Next: write the test and the equivalence note, then run the new test, `cargo mutants`, and `tools/gate.sh`.
+Wrote `capi/tests/mutants_6_error_code.rs` and `docs/mutants/capi-6-error-code.md`. Running the new tests next.
 - 2026-12-04T21:53:52Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: docs/worker-notes/demand-7e8bbf593b4e4a04bc83d4cecb687992.md.
