@@ -1,6 +1,9 @@
 //! Allocation-free batches with the scalar API's values and lane errors.
 pub(crate) mod kernel;
-use crate::simd;
+#[cfg(not(feature = "simd"))]
+use self::kernel as lanes;
+#[cfg(feature = "simd")]
+use crate::simd as lanes;
 use crate::system::{
     self, System, Value, check_finite, check_not_negative, check_pressure, finite_result,
 };
@@ -48,7 +51,8 @@ impl core::error::Error for BatchError {}
 /// # Usage
 /// Use this for batch diagnostics or benchmark reports. It takes no inputs and
 /// returns `"x86-64-v3 avx2"`, `"aarch64 neon"`, or `"scalar"`; no units or numeric ranges apply.
-/// With `std`, x86-64 dispatch detects AVX2 and FMA once; setting
+/// Without the opt-in `simd` feature, this always returns `"scalar"`.
+/// With `simd` and `std`, x86-64 dispatch detects AVX2 and FMA once; setting
 /// `RICEMATH_PSYCHRO_BATCH_KERNEL=scalar` before the first batch call or this
 /// query selects scalar kernels. `aarch64` targets with NEON select NEON unless
 /// that override is set. Without `std`, the build target decides and the
@@ -69,7 +73,14 @@ impl core::error::Error for BatchError {}
 /// - [`crate::si::moist_air_enthalpy`]: compute enthalpy for one state in SI units.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
-    simd::kernel_name()
+    #[cfg(feature = "simd")]
+    {
+        crate::simd::kernel_name()
+    }
+    #[cfg(not(feature = "simd"))]
+    {
+        "scalar"
+    }
 }
 #[derive(Clone, Copy)]
 enum Op {
@@ -170,23 +181,23 @@ fn run(
 }
 fn compute(op: Op, s: &System, a: &[f64], b: &[f64], p: &[f64], out: &mut [Value]) {
     let (mut w, mut t, mut result) = ([1.0; BATCH_CHUNK], [1.0; BATCH_CHUNK], [1.0; BATCH_CHUNK]);
-    simd::floor_hum_ratio(b, &mut w);
-    simd::absolute(a, s.zero_offset, &mut t);
+    lanes::floor_hum_ratio(b, &mut w);
+    lanes::absolute(a, s.zero_offset, &mut t);
     let (ca, lh, cv, es) = (s.cp_air, s.latent_heat, s.cp_vapour, s.enthalpy_scale);
     match op {
-        Op::Enthalpy => simd::enthalpy(a, &w, ca, lh, cv, es, &mut result),
-        Op::Temperature => simd::t_from_enthalpy(a, &w, ca, lh, cv, es, &mut result),
+        Op::Enthalpy => lanes::enthalpy(a, &w, ca, lh, cv, es, &mut result),
+        Op::Temperature => lanes::t_from_enthalpy(a, &w, ca, lh, cv, es, &mut result),
         Op::Volume | Op::Density => {
-            simd::volume(&t, &w, p, s.r_da, s.pressure_factor, &mut result);
+            lanes::volume(&t, &w, p, s.r_da, s.pressure_factor, &mut result);
         }
-        Op::DryDensity => simd::dry_density(&t, b, s.r_da, s.pressure_factor, &mut result),
-        Op::Humidity => simd::hum_ratio_from_pw(a, b, &mut result),
+        Op::DryDensity => lanes::dry_density(&t, b, s.r_da, s.pressure_factor, &mut result),
+        Op::Humidity => lanes::hum_ratio_from_pw(a, b, &mut result),
     }
     if matches!(op, Op::Density) {
         for (out, &v) in out.iter_mut().zip(&result) {
             *out = out.and_then(|_| finite_result(v, "pressure"));
         }
-        simd::density_from_volume(&w, &result, &mut t);
+        lanes::density_from_volume(&w, &result, &mut t);
         result = t;
     }
     for (out, &v) in out.iter_mut().zip(&result) {
@@ -196,7 +207,7 @@ fn compute(op: Op, s: &System, a: &[f64], b: &[f64], p: &[f64], out: &mut [Value
         for (v, lane) in result.iter_mut().zip(out.iter()) {
             *v = lane.unwrap_or(1.0);
         }
-        simd::floor_hum_ratio(&result, &mut w);
+        lanes::floor_hum_ratio(&result, &mut w);
         for (out, &v) in out.iter_mut().zip(&w) {
             *out = out.map(|_| v);
         }

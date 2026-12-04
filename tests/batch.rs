@@ -139,4 +139,7 @@ fn length_mismatch() {
 #[test]
 fn kernel_name() {
     assert_eq!(batch::BATCH_CHUNK, 64);
+    // Given no SIMD feature, querying dispatch always reports the scalar kernel.
+    #[cfg(not(feature = "simd"))]
+    assert_eq!(batch::batch_kernel(), "scalar");
 }
