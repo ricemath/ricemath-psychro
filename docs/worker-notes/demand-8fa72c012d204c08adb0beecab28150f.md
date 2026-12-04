@@ -9,3 +9,4 @@ Workspace clippy, formatting and lint-standard checks passed; C checks are runni
 C static analysis is still progressing through the existing replay program; no test or gate failure has been reported. Awaiting completion of the second mutation sweep and remaining gate checks.
 The second sweep finished: 25 caught, one equivalent missed, no timeouts; recorded both sweeps in the report. C, JavaScript, Python and shell lint checks passed; workspace tests are building.
 Waiting on the workspace test build in the gate; no failure has appeared. All task edits are written and mutation validation is complete.
+Workspace tests and doctests passed, including the C API regression suites. The gate has started validation without default features; no implementation changes were needed.
