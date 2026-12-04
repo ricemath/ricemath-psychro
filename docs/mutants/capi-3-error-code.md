@@ -21,8 +21,10 @@ the probe callback is exposed to a C caller. The f32 core wrappers widen
 inputs and use these same f64 solvers.
 
 `capi/tests/mutants_3_error_code.rs` checks the SI and IP f32 solver brackets
-against core results, including exact success codes, decoded kinds, static
-kind names and output bits. These checks complement the previous row's f64
+against core results, including exact return codes, decoded kinds, static
+kind names and output bits. Rounded f32 saturation pressures at domain
+endpoints can be outside the inverse solver range; those cases must return
+the core out-of-range error and preserve the output sentinel. These checks complement the previous row's f64
 boundary tests; they do not claim to kill the equivalent arm. The existing
 `mutants_1_error_code.rs` tests every kind's exact numeric decoder and static
 name, including kind 3 with input bits. This C API has no text-copy buffer,
