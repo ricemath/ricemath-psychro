@@ -3,3 +3,4 @@ I will avoid implementation bodies, existing tests, fixtures, and oracle impleme
 I will identify unavailable upstream evidence and make every criterion observable for SVERIF-2.
 I will validate the document structure and run the required gate with local temporary and cache directories.
 The required worker notes are an explicit exception to the document-only file set.
+Input review: scope and provenance read; signature filter accidentally included Go test declarations and inline return expressions. No test bodies or fixtures were read. I will disclose these limits and exclude them as criterion evidence.
