@@ -35,6 +35,8 @@ publish = false
 [features]
 default = ["std"]
 std = []
+# Opt-in SIMD kernels with unsafe std::arch code; off by default.
+simd = []
 
 # Owner decision 2026-11-28: pin the portable math backend for reproducible bits.
 [dependencies]

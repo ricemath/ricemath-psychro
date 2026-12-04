@@ -11,7 +11,7 @@ type Fallible<T> = Result<T, Box<dyn StdError>>;
 type Value = Result<f64, Error>;
 const KERNEL_ENV: &str = "RICEMATH_PSYCHRO_BATCH_KERNEL";
 const HEADER: &str = "| function | lanes | scalar loop ns/lane | batch scalar kernel ns/lane | batch SIMD kernel ns/lane | SIMD speed-up |";
-const RERUN: &str = "cargo bench --offline --locked --bench batch -- --write docs/benchmarks.md --note \"$(rustc -V)\"";
+const RERUN: &str = "cargo bench --offline --locked --features simd --bench batch -- --write docs/benchmarks.md --note \"$(rustc -V)\"";
 
 #[derive(Clone, Copy)]
 enum Function {
