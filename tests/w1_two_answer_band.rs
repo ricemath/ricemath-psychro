@@ -16,15 +16,12 @@
 //! the first state in the traversal above. These are regression measurements,
 //! not an independent validation of either wet-bulb equation.
 
-#[expect(
-    dead_code,
-    reason = "reuse the existing unit conversions; other shared test helpers are unused"
-)]
-mod common;
+#[path = "common/mod.rs"]
+pub mod common;
 
 use common::si_to_ip;
-use ricemath_psychro::{ip, si};
 use core::time::Duration;
+use ricemath_psychro::{ip, si};
 use std::time::Instant;
 
 #[test]
