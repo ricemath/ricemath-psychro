@@ -16,6 +16,8 @@ fn inputs(c: &[&str]) -> Args {
 fn check_inventory(coverage: &std::collections::BTreeSet<(&str, &str, &str)>) {
     for name in common::spec_names() {
         let spec = load_spec(&name);
+        assert!(!spec.numerical.is_empty() && !spec.edge_cases.is_empty());
+        assert!(spec.solver_tolerance >= 0.0);
         for unit in ["si", "ip"] {
             if spec.raw["variants"].get(unit).is_some() {
                 for width in ["f64", "f32"] {
@@ -33,9 +35,20 @@ fn fresh_oracle_points() {
     let fixtures: Vec<_> = common::fixture_files()
         .into_iter()
         .flat_map(|(_, name, path)| {
-            common::read_rows(&path)
-                .into_iter()
-                .map(move |row| (name.clone(), row))
+            {
+                let rows = common::read_rows(&path);
+                let spec = load_spec(&name);
+                let sample = &rows[..1];
+                assert!(common::replay::replay(&spec, sample).failures.is_empty());
+                assert!(
+                    common::replay32::replay32(&spec, sample)
+                        .failures
+                        .is_empty()
+                );
+                rows
+            }
+            .into_iter()
+            .map(move |row| (name.clone(), row))
         })
         .collect();
     let mut coverage = std::collections::BTreeSet::new();
@@ -59,7 +72,12 @@ fn fresh_oracle_points() {
                 let old = common::args_of(&row["inputs"]);
                 let rounded = if width == "f32" {
                     old.into_iter()
-                        .map(|(k, v)| (k, f64::from(v.to_string().parse::<f32>().expect("rounded fixture"))))
+                        .map(|(k, v)| {
+                            (
+                                k,
+                                f64::from(v.to_string().parse::<f32>().expect("rounded fixture")),
+                            )
+                        })
                         .collect()
                 } else {
                     old

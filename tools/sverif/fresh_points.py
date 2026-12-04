@@ -41,7 +41,8 @@ def candidates(f: dict, unit: str) -> Iterator[tuple[str, dict]]:
     """Draw near-boundary and interior candidates deterministically."""
     base = gf.nominal_dict(f, unit)
     # Perturb every nominal input so single-input calls are fresh too.
-    base = {n: v * (1 + (0.001 + 0.000013 * fx.FUNCTIONS.index(f))) + 0.000123 for n, v in base.items()}
+    shift = 0.001 + 0.000013 * fx.FUNCTIONS.index(f)
+    base = {n: v * (1 + shift) + 0.000123 for n, v in base.items()}
     yield "interior", base
     for side in (0, 1):
         for n, kind in f["inputs"]:
