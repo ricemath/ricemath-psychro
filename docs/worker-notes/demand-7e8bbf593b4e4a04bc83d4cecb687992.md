@@ -15,3 +15,4 @@ Gate stopped at the wasm example diff: `FORCE_COLOR` painted the error code. `ST
 - 2026-12-04T22:00:27Z launcher: no commit for 60 s; 786 s elapsed. Files changed so far: capi/tests/mutants_6_error_code.rs, docs/mutants/capi-6-error-code.md, docs/worker-notes/demand-7e8bbf593b4e4a04bc83d4cecb687992.md.
 - 2026-12-04T22:01:57Z launcher: no commit for 60 s; 877 s elapsed. Files changed so far: capi/tests/mutants_6_error_code.rs, docs/mutants/capi-6-error-code.md, docs/worker-notes/demand-7e8bbf593b4e4a04bc83d4cecb687992.md.
 - 2026-12-04T22:02:58Z launcher: no commit for 60 s; 937 s elapsed. Files changed so far: capi/tests/mutants_6_error_code.rs, docs/mutants/capi-6-error-code.md, docs/worker-notes/demand-7e8bbf593b4e4a04bc83d4cecb687992.md.
+- 2026-12-04T22:03:58Z launcher: no commit for 60 s; 997 s elapsed. Files changed so far: capi/tests/mutants_6_error_code.rs, docs/mutants/capi-6-error-code.md, docs/worker-notes/demand-7e8bbf593b4e4a04bc83d4cecb687992.md.
