@@ -29,3 +29,8 @@ they do not claim to kill the equivalent mutation. Existing
 `capi/tests/mutants_1_error_code.rs` covers every numeric kind and name,
 including kind 3 with packed input bits. This API has no error-detail structure,
 text-copy buffer or exported callback. No production defect was found.
+
+Validation with cargo-mutants 27.1.0: both requested offline sweeps tested
+26 mutants, caught 25 and missed only the equivalent arm above, with no
+timeouts or build failures. Both new tests passed in 0.00 seconds. Workspace
+formatting and C API Clippy with warnings denied passed.
