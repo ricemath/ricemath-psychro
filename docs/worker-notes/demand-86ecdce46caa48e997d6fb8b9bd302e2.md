@@ -9,3 +9,4 @@ All lint stages passed; the full gate is compiling and running workspace tests. 
 Workspace compilation completed; numerical bounds, fixture replays, f32 contracts, domain errors and early property suites pass. Waiting for remaining workspace and cross-target checks.
 Workspace tests and 199 core doctests pass, including both SVERIF tests in 2.73 seconds; gate is now validating no_std and architecture-specific builds.
 The full gate continues through no_std and cross-target validation; no new failure has been reported. Keeping the existing implementation unchanged.
+Cortex-M library/static-library builds, forced scalar batch tests and AArch64 Clippy/no_std builds pass. AArch64 batch tests and doctests under QEMU are next.
