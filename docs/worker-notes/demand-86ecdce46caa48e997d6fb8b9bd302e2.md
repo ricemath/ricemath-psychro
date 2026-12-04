@@ -10,3 +10,4 @@ Workspace compilation completed; numerical bounds, fixture replays, f32 contract
 Workspace tests and 199 core doctests pass, including both SVERIF tests in 2.73 seconds; gate is now validating no_std and architecture-specific builds.
 The full gate continues through no_std and cross-target validation; no new failure has been reported. Keeping the existing implementation unchanged.
 Cortex-M library/static-library builds, forced scalar batch tests and AArch64 Clippy/no_std builds pass. AArch64 batch tests and doctests under QEMU are next.
+AArch64 QEMU tests and 199 doctests passed; spec checker validated 45 specs. Documentation builds passed and the gate is checking generated validation output before wasm/binding replays.
