@@ -9,18 +9,13 @@ Bindings read: capi/tests/{mutants_1_error_code.rs,replay.c,smoke.c,threads.c}; 
 No C/D/F finding was established, so no ignored failing regression is added. `cargo test --offline --test sverif -- --ignored` ran zero tests (0 passed, 0 failed, 2 filtered out); it does not claim to reproduce a defect.
 | Statement ID | Result | Evidence / limitation |
 |---|---|---|
+| D1.47, D1.48, D1.49, D2.2, D2.3, D2.6, D3.2, D3.3, D3.4, D3.5, D3.7, D3.8, D3.11, D3.13, D3.14, D3.15, D3.20, D3.21, D3.24, D3.25, D4.2, D4.4, D4.5, D4.6, D5.1, D5.3, D5.4, D5.5, D5.6, D5.7 | SKIPPED | D1.47 | SKIPPED | F1: exhaustive statement-specific evidence unavailable; see limits below.<br>D1.48 | SKIPPED | F1: exhaustive statement-specific evidence unavailable; see limits below.<br>D1.49 | SKIPPED | F1: existing thread tests read, but no concurrent fresh SI/IP probe run.<br>D2.2 | SKIPPED | F1: pinned upstream checkout absent; X column is -, never counted as a comparison.<br>D2.3 | SKIPPED | F1: fresh conversion results pass, but dedicated fresh cancellation probes not generated.<br>D2.6 | SKIPPED | F1: six-point selection can exhaust its budget before both wet-bulb regimes; existing fixtures cover branches.<br>D3.2 | SKIPPED | F1: existing edge_cases/hardening cover many cases; every-argument signed-zero contract not independently enumerated.<br>D3.3 | SKIPPED | F1: hardening extreme tests pass, but not every requested magnitude/sign in both caller widths with independent expectations.<br>D3.4 | SKIPPED | F1: hardening::a_value_outside_a_stated_range_names_that_input passes; complete f32 neighbor matrix unavailable.<br>D3.5 | SKIPPED | F1: fresh sampling does not establish every unstated-range extension.<br>D3.7 | SKIPPED | F1: endpoint fixtures replayed; greatest-below-one cases not independently mapped for both widths.<br>D3.8 | SKIPPED | F1: floor fixtures pass; full adjacent-neighbor matrix not independently mapped.<br>D3.11 | SKIPPED | F1: pressure-conflict fixtures pass; complete saturation-neighbor matrix unavailable.<br>D3.13 | SKIPPED | F1: pws_unchecked uses t < t_triple for ice, with decimal-threshold explanation; complete fresh neighbor chains absent.<br>D3.14 | SKIPPED | F1: inverse convention inspected in oracle; no fresh exact-gap probe generated.<br>D3.15 | SKIPPED | F1: existing branch fixtures pass; no complete fresh dependent-chain neighbor matrix.<br>D3.20 | SKIPPED | F1: overflow/guard tests pass; full below/equal/above denominator matrix not mapped.<br>D3.21 | SKIPPED | F1: zero-base regression exists in tests/psy7.rs; fresh exact threshold-neighbor O checks not generated.<br>D3.24 | SKIPPED | F1: f32_api::round_once passes existing format cases; independent O overflow/underflow/cancellation matrix absent.<br>D3.25 | SKIPPED | F1/F2: private bisect cap test passes; no public failing-to-converge input identified.<br>D4.2 | SKIPPED | F1: clipped/floored cases occur in fixtures; no complete fresh projection-property matrix.<br>D4.4 | SKIPPED | F1: fresh density/volume outputs separately pass O; direct dry-air-mass-basis product assertion not added.<br>D4.5 | SKIPPED | F1: independent specific-humidity outputs pass; explicit mass-fraction conservation probe not added.<br>D4.6 | SKIPPED | F1: deficit fresh values pass O; explicit fresh pressure-sum property not added.<br>D5.1 | SKIPPED | F1: replay inventories read; host C/Go/Python checks available, actual wasm consumer unavailable without target.<br>D5.3 | SKIPPED | F1/F2: C error-code tests cover names and packing, including synthetic code 3; public convergence witness absent.<br>D5.4 | SKIPPED | F1: wasm metadata replay read, wasm target missing.<br>D5.5 | SKIPPED | F1/F2: raw wasm execution unavailable; no public code-3 witness.<br>D5.6 | SKIPPED | F1: bits/smoke/types scripts read; wasm target missing for consumer execution.<br>D5.7 | SKIPPED | F1/F2: JS error tests inspected; execution unavailable, convergence witness absent. |
 | D1.1, D1.2, D1.3, D1.4, D1.5, D1.6, D1.7, D1.8, D1.9, D1.10, D1.11, D1.12, D1.13, D1.14, D1.15, D1.16, D1.17, D1.18, D1.19, D1.20, D1.21, D1.22, D1.23, D1.24, D1.25, D1.26, D1.27, D1.28, D1.29, D1.30, D1.31, D1.32, D1.33, D1.34, D1.35, D1.36, D1.37, D1.38, D1.39, D1.40, D1.41, D1.42, D1.43, D1.44, D1.45 | yes | tests/sverif.rs::fresh_oracle_points; tests/f32_api.rs::public_inventory: all 45 names, 86 unit cells, both widths compile and execute. |
 | D1.46 | yes | src/lib.rs:56–76 exports; tests/batch.rs and tests/f32_api.rs compile state fields and modules. |
-| D1.47 | SKIPPED | F1: exhaustive statement-specific evidence unavailable; see limits below. |
-| D1.48 | SKIPPED | F1: exhaustive statement-specific evidence unavailable; see limits below. |
-| D1.49 | SKIPPED | F1: existing thread tests read, but no concurrent fresh SI/IP probe run. |
 | D1.50 | yes | rg -n 'todo!|unimplemented!|panic!' src/ returned no matches; fresh calls cover all scope functions. |
 | D2.1 | yes | fresh_oracle_points: 1,464 independent O output comparisons, spec route O bounds; sampled domain only. |
-| D2.2 | SKIPPED | F1: pinned upstream checkout absent; X column is -, never counted as a comparison. |
-| D2.3 | SKIPPED | F1: fresh conversion results pass, but dedicated fresh cancellation probes not generated. |
 | D2.4 | yes | fresh_oracle_points: SI/IP sat_vap_pres over ice/water and near range ends. |
 | D2.5 | yes | fresh_oracle_points: humidity/specification conversions, O formula values. |
-| D2.6 | SKIPPED | F1: six-point selection can exhaust its budget before both wet-bulb regimes; existing fixtures cover branches. |
 | D2.7 | yes | fresh_oracle_points solver outputs use common::measure K metric and spec O bounds. |
 | D2.8 | yes | fresh_oracle_points: all enthalpy, density, volume and inverse functions, both unit systems. |
 | D2.9 | yes | fresh_oracle_points: standard atmosphere and station/sea-level pressure, both units. |
@@ -28,36 +23,18 @@ No C/D/F finding was established, so no ignored failing regression is added. `ca
 | D2.11 | yes | fresh_oracle_points evaluates O after f32 input rounding; f32_api::round_once verifies the current widening contract. |
 | D2.12 | yes | tests/independent_data.rs passes; O checks algorithm agreement, T/M model evidence stays separate. |
 | D3.1 | yes | tests/sverif.rs::nonfinite_arguments_name_the_public_input: each argument, NaN and both infinities, both widths. |
-| D3.2 | SKIPPED | F1: existing edge_cases/hardening cover many cases; every-argument signed-zero contract not independently enumerated. |
-| D3.3 | SKIPPED | F1: hardening extreme tests pass, but not every requested magnitude/sign in both caller widths with independent expectations. |
-| D3.4 | SKIPPED | F1: hardening::a_value_outside_a_stated_range_names_that_input passes; complete f32 neighbor matrix unavailable. |
-| D3.5 | SKIPPED | F1: fresh sampling does not establish every unstated-range extension. |
 | D3.6 | yes | hardening range tests and fixtures_replay cover RH endpoints and outside errors; f32_api::domain_errors passes. |
-| D3.7 | SKIPPED | F1: endpoint fixtures replayed; greatest-below-one cases not independently mapped for both widths. |
-| D3.8 | SKIPPED | F1: floor fixtures pass; full adjacent-neighbor matrix not independently mapped. |
 | D3.9 | yes | hardening::pressure_at_or_below_zero_is_out_of_range and f32_api::domain_errors pass. |
 | D3.10 | yes | hardening::vapour_pressure_not_below_total_pressure_is_inconsistent passes; fixture replay passes. |
-| D3.11 | SKIPPED | F1: pressure-conflict fixtures pass; complete saturation-neighbor matrix unavailable. |
 | D3.12 | yes | hardening::wet_bulb_or_dew_point_above_dry_bulb_is_inconsistent passes. |
-| D3.13 | SKIPPED | F1: pws_unchecked uses t < t_triple for ice, with decimal-threshold explanation; complete fresh neighbor chains absent. |
-| D3.14 | SKIPPED | F1: inverse convention inspected in oracle; no fresh exact-gap probe generated. |
-| D3.15 | SKIPPED | F1: existing branch fixtures pass; no complete fresh dependent-chain neighbor matrix. |
 | D3.16 | yes | hardening::dew_point_from_vap_pres_accepts_exactly_the_saturation_pressures_of_the_ends passes (f64). |
 | D3.17 | yes | hardening::h1_every_error_names_an_input_of_the_function and f32_api::domain_errors pass; fixture errors name moisture input. |
 | D3.18 | yes | tests/psy8.rs dry-bulb regression tests run in workspace suite; hardening range test passes. |
 | D3.19 | yes | tests/psy7.rs hot-humid regressions; oracle _wet_bulb_probe_above and system solver convention inspected. |
-| D3.20 | SKIPPED | F1: overflow/guard tests pass; full below/equal/above denominator matrix not mapped. |
-| D3.21 | SKIPPED | F1: zero-base regression exists in tests/psy7.rs; fresh exact threshold-neighbor O checks not generated. |
 | D3.22 | no | F2: public NoConvergence witness absent; only injected private solver test supplies this variant. |
 | D3.23 | yes | hardening::h1_every_error_names_an_input_of_the_function and nonfinite_arguments_name_the_public_input pass; error fixtures replay. |
-| D3.24 | SKIPPED | F1: f32_api::round_once passes existing format cases; independent O overflow/underflow/cancellation matrix absent. |
-| D3.25 | SKIPPED | F1/F2: private bisect cap test passes; no public failing-to-converge input identified. |
 | D4.1 | yes | fixtures_replay route I plus properties.rs SI/IP round trips pass in sampled admissible domains. |
-| D4.2 | SKIPPED | F1: clipped/floored cases occur in fixtures; no complete fresh projection-property matrix. |
 | D4.3 | yes | fixtures_replay route I reciprocal-pair checks use the spec bound. |
-| D4.4 | SKIPPED | F1: fresh density/volume outputs separately pass O; direct dry-air-mass-basis product assertion not added. |
-| D4.5 | SKIPPED | F1: independent specific-humidity outputs pass; explicit mass-fraction conservation probe not added. |
-| D4.6 | SKIPPED | F1: deficit fresh values pass O; explicit fresh pressure-sum property not added. |
 | D4.7 | yes | routes::route_c_composites_equal_the_combination_of_their_parts and route_l_known_limits pass. |
 | D4.8 | yes | routes::route_l_known_limits and properties SI/IP saturation round trips pass. |
 | D4.9 | yes | routes::route_p_dew_point_wet_bulb_dry_bulb_are_ordered passes with branch exclusions. |
@@ -66,13 +43,7 @@ No C/D/F finding was established, so no ignored failing regression is added. `ca
 | D4.12 | yes | properties.rs SI/IP moist_air_state_functions_are_monotonic passes. |
 | D4.13 | yes | properties.rs standard_atmosphere_falls_with_altitude and station_and_sea_level_pressure_are_inverse pass. |
 | D4.14 | yes | properties::si_and_ip_agree_for_random_inputs_inside_the_common_range; fixture U replay uses spec bounds. |
-| D5.1 | SKIPPED | F1: replay inventories read; host C/Go/Python checks available, actual wasm consumer unavailable without target. |
 | D5.2 | yes | C99 capi/tests/replay.c consumer compiled and replayed 10,404 f64 rows plus 86 f32 rows; every applicable export exercised. |
-| D5.3 | SKIPPED | F1/F2: C error-code tests cover names and packing, including synthetic code 3; public convergence witness absent. |
-| D5.4 | SKIPPED | F1: wasm metadata replay read, wasm target missing. |
-| D5.5 | SKIPPED | F1/F2: raw wasm execution unavailable; no public code-3 witness. |
-| D5.6 | SKIPPED | F1: bits/smoke/types scripts read; wasm target missing for consumer execution. |
-| D5.7 | SKIPPED | F1/F2: JS error tests inspected; execution unavailable, convergence witness absent. |
 | D5.8 | yes | go -C go test ./... passes pure Go inventory, fixtures, states and conversions. |
 | D5.9 | SKIPPED | F1/F2: Go tests include constructed NoConvergence errors and a private bisect witness, no public witness. |
 | D5.10 | yes | go -C go test ./... passes cgo calls for all function/unit/width cells and convenience calls. |
