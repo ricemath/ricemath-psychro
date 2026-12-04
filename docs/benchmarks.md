@@ -6,6 +6,12 @@ Rerun from the repository root:
 cargo bench --offline --locked --features simd --bench batch -- --write docs/benchmarks.md --note "$(rustc -V)"
 ```
 
+To measure the scalar-only default build, use:
+
+```sh
+cargo bench --offline --locked --bench batch -- --write docs/benchmarks.md --note "$(rustc -V)"
+```
+
 SIMD timings require `--features simd`; without it, both batch columns use scalar kernels.
 
 Measures the SI functions `moist_air_enthalpy`, `moist_air_volume` and `hum_ratio_from_vap_pres` using a scalar loop (one `si::` call per lane), batch with the scalar kernel, and batch with the SIMD kernel. The other functions outside the six-function batch API are not batched because they call the soft-float `libm` or a solver.
