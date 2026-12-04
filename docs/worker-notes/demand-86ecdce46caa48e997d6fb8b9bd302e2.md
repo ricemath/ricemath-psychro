@@ -6,3 +6,4 @@ Removed the exception provisionally: lint count passes, but compilation confirms
 Confirmed baseline.txt requires each new exception to add its line in the same change. Registered the existing SVERIF shared-helper exception; protected source and helpers remain unchanged. Focused tests passed (2 tests, 2.38 seconds).
 Lint standard, its self-test, workspace Clippy and formatting now pass in the full gate. Updated the report and follow-up text to record F5 as resolved; gate is progressing through binding checks.
 All lint stages passed; the full gate is compiling and running workspace tests. Confirmed all 134 checklist IDs remain in the report and the grade/footer is preserved.
+Workspace compilation completed; numerical bounds, fixture replays, f32 contracts, domain errors and early property suites pass. Waiting for remaining workspace and cross-target checks.
