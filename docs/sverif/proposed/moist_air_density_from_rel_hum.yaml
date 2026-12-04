@@ -1,0 +1,84 @@
+# Draft only; not generated production input and not fixture data.
+id: thermo.psychro.moist_air_density_from_rel_hum
+status: proposed
+summary: Total moist-air density from dry bulb, relative humidity and pressure.
+class: composite
+formula_tex: W=\operatorname{hum\_ratio\_from\_rel\_hum}(t,\phi,p);\quad y=\operatorname{moist\_air\_density}(t,W,p)
+depends_on: [hum_ratio_from_rel_hum, moist_air_density]
+variants:
+  si:
+    inputs:
+    - {name: t_dry_bulb, unit: degC, description: Dry-bulb temperature, range: {min: -100.0, max: 200.0}, range_source: 'ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)'}
+    - {name: rel_hum, unit: '1', description: 'Relative humidity, fraction', range: {min: 0.0, max: 1.0}, range_source: definition of relative humidity; checked by PsychroLib}
+    - {name: pressure, unit: Pa, description: Total (atmospheric) pressure, range: range not stated by the source, tested_range: {min: 1000, max: 1000000}, note: Proposed sampling envelope inherited from the parent spec; fresh coverage is not yet generated. Positive pressure required.}
+    outputs:
+    - {name: moist_air_density, unit: kg/m3, description: Density of moist air (mass of dry air plus water per volume)}
+    constants: []
+  ip:
+    inputs:
+    - {name: t_dry_bulb, unit: degF, description: Dry-bulb temperature, range: {min: -148.0, max: 392.0}, range_source: 'ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)'}
+    - {name: rel_hum, unit: '1', description: 'Relative humidity, fraction', range: {min: 0.0, max: 1.0}, range_source: definition of relative humidity; checked by PsychroLib}
+    - {name: pressure, unit: psi, description: Total (atmospheric) pressure, range: range not stated by the source, tested_range: {min: 0.145, max: 145}, note: Proposed sampling envelope inherited from the parent spec; fresh coverage is not yet generated. Positive pressure required.}
+    outputs:
+    - {name: moist_air_density, unit: lb/ft3, description: Density of moist air (mass of dry air plus water per volume)}
+    constants: []
+citations:
+- source: Repository psychrometric specifications; moist_air_density, hum_ratio_from_rel_hum
+  locator: formula_tex, variants, behaviour and upstream fields
+  read: direct
+  read_by: Codex agent session (PSYCHRO-SVERIF-3-EXPAND)
+  read_on: '2026-12-04'
+- source: PsychroLib 2.5.0 (MIT)
+  locator: src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13; constituent functions named by the cited specs upstream fields
+  read: via
+  via: Repository spec/psychro/moist_air_density.yaml and constituent specs; pinned source unavailable in this run.
+- source: ASHRAE Handbook - Fundamentals (2017), ch. 1
+  locator: missing
+  read: via
+  via: PsychroLib 3066345dc8cf91bf59134147cf917f982c1fce13 as carried by the cited repository specs; handbook not read.
+behaviour:
+  out_of_range: Check all inputs for finiteness first, then check own domains in signature order. Return out_of_range naming the original input; pressure must be positive. Preserve downstream error kind and input.
+  lower_bound: Floor nonnegative W to 1e-7 as specified by the constituent functions; never floor negative inputs into validity.
+  branch_points: Inherit the saturation triple-point branch from hum_ratio_from_rel_hum.
+  non_finite: Return non_finite naming the first non-finite input in signature order; no panic.
+  inconsistent_inputs: Inherit the pressure/vapour-pressure consistency guard from hum_ratio_from_rel_hum; preserve its error input.
+  additional_guard: Inherit humidity-ratio and output guards; finite overflow remains an error, not a successful infinity.
+accuracy:
+  numerical:
+    basis: Unmeasured proposed acceptance targets; independent fixtures must demonstrate these before promotion.
+    si: {rel: 1.0e-11, abs: 1.0e-11}
+    ip: {rel: 1.0e-11, abs: 1.0e-12}
+  model: {statement: not stated, note: Composition adds no independent model evidence.}
+  f32: {basis: 'Widen inputs, perform the entire composition in f64, round successful fields once; follow docs/spec-format.md.', ulps: 2}
+validation:
+- kind: O
+  shares_code: false
+  oracle: New independent mpmath evaluation at 50 digits of constituent equations, including humidity floors and saturation branches; no Rust or binding calls.
+  tolerance: 1.0e-11
+  tolerance_unit: Relative error with quantity floors from docs/spec-format.md.
+- kind: X
+  shares_code: false
+  partner: Pinned PsychroLib scalar composition; never calls this crate. Not yet run; compare only overlapping domains and account for upstream branch conventions.
+  tolerance: 1.0e-8
+  tolerance_unit: Relative error with quantity floors from docs/spec-format.md.
+- kind: P
+  shares_code: true
+  property: Per-field agreement with constituent Rust calls; finite valid outputs; repeatability. Never substitute this route for independent O.
+  tolerance: 0.0
+  tolerance_unit: Bit equality with the specified composition on the same inputs.
+edge_cases: [S01, S02, S03, S04, S06, S09, S11, S12, S13, S14, S05]
+edge_cases_excluded:
+  S07: No solver in this scalar composition.
+  S08: No inverse API proposed here; independent O and composition properties cover results.
+  S10: No new SI/IP tolerance inferred; enthalpy zeros and rounded unit-specific constants require separate O fixtures before any cross-unit bound is approved.
+notes:
+- No new coefficients; use the constants and numerical definitions in each depends_on spec. Expand constants into the production spec during generator work.
+- Examples remain empty until committed oracle scripts generate them; never type reference outputs. Proposed sampling envelopes are not measured coverage.
+- Before promotion, add Rust tests under tests/ for own-input errors, scalar/f32/no_std and mixed batch lanes, plus fixtures for every listed edge code; add binding tests per dod.md D5.
+- Numerical targets, including route X, require fresh independent measurement; parent tolerances are not proof for a new composition.
+examples: []
+upstream:
+  name: No same-name upstream function claimed; composition of hum_ratio_from_rel_hum, moist_air_density
+  file: src/python/psychrolib/__init__.py
+  commit: 3066345dc8cf91bf59134147cf917f982c1fce13
+tags: [psychrometrics, convenience, draft]
