@@ -14,3 +14,4 @@ The explicit offline workspace test run passed, including doctests. The full gat
 The gate's no_std test run is progressing without failures. Mutation analysis and implementation work are complete; remaining work is to record the full gate outcome and verify the final file scope.
 The gate passed no_std tests and Cortex-M core builds and is continuing through cross-target and integration checks. No further test or implementation changes have been necessary.
 The Cortex-M C static library and scalar batch checks passed. The gate passed aarch64 Clippy and no_std compilation and is running its qemu-user tests; awaiting completion.
+The aarch64 qemu unit and batch tests passed. The gate is continuing with doctests and subsequent documentation/integration checks; no failures have appeared since the corrected comment lint.
