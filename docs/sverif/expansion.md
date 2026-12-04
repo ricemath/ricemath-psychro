@@ -39,7 +39,7 @@ Ranked candidates (best first); each line states the decision needed before work
 
 1. **C2** — [moist_air_enthalpy_from_rel_hum.yaml](proposed/moist_air_enthalpy_from_rel_hum.yaml): approve the input error order and numerical targets.
 2. **C3** — [moist_air_density_from_rel_hum.yaml](proposed/moist_air_density_from_rel_hum.yaml): approve total-mass density naming and numerical targets.
-3. **C1** — [calc_from_hum_ratio.yaml](proposed/calc_from_hum_ratio.yaml): approve rejecting supersaturated W rather than projecting it, and adding rel_hum to the result type.
+3. **C1** — [calc_from_hum_ratio.yaml](proposed/calc_from_hum_ratio.yaml): approve rejecting supersaturated W rather than projecting it, and retaining the existing seven-field MoistAir result.
 4. **C4** — calc_from_specific_hum: approve the C1 dependency and q near-one domain policy.
 5. **A1** — moist_air_heat_capacity: choose mass basis and unit convention for temperature differences.
 6. **C5** — enthalpy_per_moist_mass: choose whether W flooring affects both numerator and denominator.
