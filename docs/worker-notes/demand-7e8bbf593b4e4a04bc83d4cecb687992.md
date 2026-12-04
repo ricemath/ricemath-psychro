@@ -6,4 +6,5 @@ The missed mutant deletes the `ErrorKind::NoConvergence` arm in `capi/src/lib.rs
 
 Next: write the test and the equivalence note, then run the new test, `cargo mutants`, and `tools/gate.sh`.
 Wrote `capi/tests/mutants_6_error_code.rs` and `docs/mutants/capi-6-error-code.md`. Running the new tests next.
+The 10 new tests passed in 0.00 s. Clippy on `ricemath-psychro-capi` is clean. Next: the offline cargo-mutants sweep of `capi/src/lib.rs`.
 - 2026-12-04T21:53:52Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: docs/worker-notes/demand-7e8bbf593b4e4a04bc83d4cecb687992.md.
