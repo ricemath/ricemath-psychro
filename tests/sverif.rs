@@ -37,7 +37,7 @@ fn fresh_oracle_points() {
         for (f, row) in &fixtures {
             if f == name && row["variant"] == unit {
                 let old = common::args_of(&row["inputs"]);
-                let rounded = if width == "f32" { common::replay32::rounded(&old) } else { old };
+                let rounded = if width == "f32" { common::replay32::round_inputs(&old) } else { old };
                 assert_ne!(args, rounded, "fixture overlap: {line}");
             }
         }
