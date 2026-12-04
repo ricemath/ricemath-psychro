@@ -9,3 +9,4 @@ The gate found a documentation lint in the new test's module comment; added the 
 - 2026-12-04T05:45:17Z launcher: no commit for 60 s; 244 s elapsed. Files changed so far: capi/tests/mutants_2_error_code.rs, docs/mutants/capi-2-error-code.md, docs/worker-notes/demand-d7b07b49c6b74901bc344bdced911dea.md.
 The second sweep again reports only the documented NoConvergence survivor so far. Workspace compilation and the restarted gate remain in progress; the focused boundary tests already passed, and formatting is clean.
 Both mutation sweeps completed: each caught 25 of 26 mutants, with only the documented equivalent arm missed and no timeouts or build failures. The restarted gate passed Clippy; workspace tests continue without failures so far.
+The explicit offline workspace test run passed, including doctests. The full gate has passed workspace tests and is now checking no_std and cross-target builds; awaiting its final result.
