@@ -193,8 +193,9 @@ with `Units`: `moist_air_enthalpy`, `t_dry_bulb_from_enthalpy_and_hum_ratio`,
 `hum_ratio_from_vap_pres`. Unequal slice lengths return `BatchError::LengthMismatch`.
 Results have the same bits as the scalar functions.
 
-Kernels use x86-64-v3 AVX2 chosen at run time, aarch64 NEON, or scalar operations
-elsewhere and in `no_std` without the target feature.
+The default build uses scalar kernels and forbids unsafe code. Enable SIMD with
+`cargo add ricemath-psychro --features simd`; only this opt-in feature compiles the
+unsafe SIMD code (x86-64-v3 AVX2 chosen at run time, aarch64 NEON, or scalar fallback).
 `RICEMATH_PSYCHRO_BATCH_KERNEL=scalar` forces the scalar kernel with `std`.
 See [measured batch benchmarks and rerun instructions](docs/benchmarks.md).
 
