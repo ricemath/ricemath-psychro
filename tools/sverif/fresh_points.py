@@ -26,7 +26,6 @@ def key(args, width):
     return tuple((n, sg.to_f32(float(v)) if width == "f32" else float(v))
                  for n, v in sorted(args.items()))
 
-
 def fixture_inputs():
     seen = set()
     for path in sorted((ROOT / "tests/fixtures").glob("*/*.jsonl")):
@@ -35,7 +34,6 @@ def fixture_inputs():
             for width in ("f64", "f32"):
                 seen.add((path.stem, row["variant"], width, key(row["inputs"], width)))
     return seen
-
 
 def candidates(f, unit, rng):
     base = gf.nominal_dict(f, unit)
@@ -61,7 +59,6 @@ def candidates(f, unit, rng):
                     yield f"{threshold}-{sign}", {**base, n: value}
     for i in range(100):
         yield f"interior-{i}", {n: v * rng.uniform(0.9, 1.1) for n, v in base.items()}
-
 
 def main():  # noqa: C901 -- bounded traversal of all function/unit/width/output cells
     parser = argparse.ArgumentParser(description=__doc__)
@@ -110,7 +107,6 @@ def main():  # noqa: C901 -- bounded traversal of all function/unit/width/output
     destination.write_text(header + "\n".join(rows) + "\n")
     # Importing the page module also checks the metadata dependency is available.
     print(f"{len(rows)} outputs; {page_text.tolerance_unit(fx.FUNCTIONS[0], 'O')}")
-
 
 if __name__ == "__main__":
     main()
