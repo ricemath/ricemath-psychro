@@ -1,18 +1,12 @@
-SVERIF audit, 2026-12-04. Base: 7607ba17dc981089eeffbbdbbf376f84b24ffc58. Provisional crate grade B: sampled numerical checks pass; verification is incomplete. No implementation fixes.
-
-Evidence: `cargo test --offline -j 4 --test sverif` passes both tests; cached-spec replay initially completed in 1.19 s total. Fresh TSV: 1,032 input tuples (six per unit/width), 1,464 outputs, mpmath 1.3.0 at 50 digits, 17 significant output digits. Columns: function, unit, width, case, up to three named input columns (`-` padding), output, O, X. Bundle outputs repeat the same input tuple. Candidate selection accepts six successful points; it does not ensure every requested range-note end and regime is selected. Expected values never call the crate. Existing O/X/T/M fixtures remain unchanged.
-
-Host evidence: focused fixtures/hardening/properties/routes/f32/batch/independent-data suites passed (61 tests). Workspace and binding outcomes are recorded below. Public API fallback: src/lib.rs pub exports and the si/ip/si32/ip32 declarations; 43 functions per unit module, 45 unique functions. `cargo public-api` and `cargo llvm-cov` are absent (`cargo --list`); coverage SKIPPED and never used as correctness proof. No network attempted under the session network restriction; local mpmath was copied into target/sverif-venv. No local pinned PsychroLib checkout was found in permitted inputs; fresh X SKIPPED.
-
+SVERIF audit, 2026-12-04. Base: 7607ba17dc981089eeffbbdbbf376f84b24ffc58. Provisional crate grade B: sampled numerical checks pass; verification is incomplete. No implementation fixes. The launcher-required worker note is the sixth new file, an explicit exception to the five deliverable files.
+Evidence: `cargo test --offline -j 4 --test sverif` passes both tests; final overlap-checking replay completed in 3.74 s total. Fresh TSV: 1,032 input tuples (six per unit/width), 1,464 outputs, mpmath 1.3.0 at 50 digits, 17 significant output digits. Columns: function, unit, width, case, up to three named input columns (`-` padding), output, O, X. Bundle outputs repeat the same input tuple. Candidate selection accepts six successful points; it does not ensure every requested range-note end and regime is selected. Expected values never call the crate. Existing O/X/T/M fixtures remain unchanged.
+Host evidence: focused fixtures/hardening/properties/routes/f32/batch/independent-data suites passed (61 tests). Workspace tests passed, including 199 core doctests. Go/cgo suites passed; ctypes 210 tests passed; pyo3 call/state/batch/full-replay subset 28 tests passed. C replay passed 10,404 f64 rows and 86 f32 smoke rows across 172 exports; its f32 table is not a full f32 fixture replay. Public API fallback: src/lib.rs pub exports and the si/ip/si32/ip32 declarations; 43 functions per unit module, 45 unique functions. `cargo public-api` and `cargo llvm-cov` are absent (`cargo --list`); coverage SKIPPED and never used as correctness proof. No network attempted under the session network restriction; local mpmath was copied into target/sverif-venv. No local pinned PsychroLib checkout was found in permitted inputs; fresh X SKIPPED.
 F1 (B), all SKIPPED statements below: missing tools/sources or incomplete exhaustive evidence. `rustup target list --installed` returns only x86_64-unknown-linux-gnu. The exact requested temporary/cache-isolated gate exits 1 with `ERROR: required Rust target 'thumbv7em-none-eabihf' is not installed; install it with rustup target add thumbv7em-none-eabihf`. wasm32 and aarch64 targets are also absent. This is not a green release assessment.
 F2 (B), D3.22 and convergence-dependent binding rows: no public NoConvergence witness. `src/system.rs::bisect` returns it after the iteration cap; `system::tests::bisect_ends_with_no_convergence_when_the_cap_is_too_small` injects a private cap. Go system_test.go likewise tests private bisect. C mutants_1_error_code.rs tests synthetic code 3 decoding. None establishes public reachability. This is a missing error-path proof, not an observed wrong public result.
 F3 (B), D6.4: blanket f64 widening in src/lib.rs:10–14 and si32/ip32 module docs conflicts with D45's caller-type general algorithms. Existing round-once tests prove the current documented widening behavior. Resolution requires an owner-consistent classification of coefficient formulas and general algorithms; no numerical defect asserted here.
 F4 (B), D6.6/D7.5: obsolete scope/exclusion text. PLAN.md Scope excludes Python from this repository despite both bindings being present; specgen.py still emits the old S13 exclusion. Current f32_api tests provide substitute f32 coverage, but do not make the exclusion wording accurate.
-
 Bindings read: capi/tests/{mutants_1_error_code.rs,replay.c,smoke.c,threads.c}; tools/wasm-replay/{bits.mjs,replay.js,f32-contract.js,smoke.mjs,check-types.mjs}; Go fixture/system/cgo tests; Python ctypes and pyo3 call/state/batch/full-replay tests. Full replay readers enumerate every applicable function; no missing binding function was demonstrated. All bindings lack a demonstrated public NoConvergence witness. Rust-bit replay alone is wrapper evidence; it is not an independent O route. Python sample tests are supplemented by test_replay.py full-stream tests. SIMD unsafe is explicitly allowed by src/lib.rs:64–71 (expect unsafe_code, architecture intrinsics); it is not a finding.
-
-No C/D/F finding was established, so no ignored failing regression is added. `cargo test --offline --test sverif -- --ignored` must run zero tests; it does not claim to reproduce a defect.
-
+No C/D/F finding was established, so no ignored failing regression is added. `cargo test --offline --test sverif -- --ignored` ran zero tests (0 passed, 0 failed, 2 filtered out); it does not claim to reproduce a defect.
 | Statement ID | Result | Evidence / limitation |
 |---|---|---|
 | D1.1, D1.2, D1.3, D1.4, D1.5, D1.6, D1.7, D1.8, D1.9, D1.10, D1.11, D1.12, D1.13, D1.14, D1.15, D1.16, D1.17, D1.18, D1.19, D1.20, D1.21, D1.22, D1.23, D1.24, D1.25, D1.26, D1.27, D1.28, D1.29, D1.30, D1.31, D1.32, D1.33, D1.34, D1.35, D1.36, D1.37, D1.38, D1.39, D1.40, D1.41, D1.42, D1.43, D1.44, D1.45 | yes | tests/sverif.rs::fresh_oracle_points; tests/f32_api.rs::public_inventory: all 45 names, 86 unit cells, both widths compile and execute. |
@@ -73,19 +67,19 @@ No C/D/F finding was established, so no ignored failing regression is added. `ca
 | D4.13 | yes | properties.rs standard_atmosphere_falls_with_altitude and station_and_sea_level_pressure_are_inverse pass. |
 | D4.14 | yes | properties::si_and_ip_agree_for_random_inputs_inside_the_common_range; fixture U replay uses spec bounds. |
 | D5.1 | SKIPPED | F1: replay inventories read; host C/Go/Python checks available, actual wasm consumer unavailable without target. |
-| D5.2 | SKIPPED | F1: exhaustive statement-specific evidence unavailable; see limits below. |
+| D5.2 | yes | C99 capi/tests/replay.c consumer compiled and replayed 10,404 f64 rows plus 86 f32 rows; every applicable export exercised. |
 | D5.3 | SKIPPED | F1/F2: C error-code tests cover names and packing, including synthetic code 3; public convergence witness absent. |
 | D5.4 | SKIPPED | F1: wasm metadata replay read, wasm target missing. |
 | D5.5 | SKIPPED | F1/F2: raw wasm execution unavailable; no public code-3 witness. |
 | D5.6 | SKIPPED | F1: bits/smoke/types scripts read; wasm target missing for consumer execution. |
 | D5.7 | SKIPPED | F1/F2: JS error tests inspected; execution unavailable, convergence witness absent. |
-| D5.8 | SKIPPED | F1: exhaustive statement-specific evidence unavailable; see limits below. |
+| D5.8 | yes | go -C go test ./... passes pure Go inventory, fixtures, states and conversions. |
 | D5.9 | SKIPPED | F1/F2: Go tests include constructed NoConvergence errors and a private bisect witness, no public witness. |
-| D5.10 | SKIPPED | F1: exhaustive statement-specific evidence unavailable; see limits below. |
-| D5.11 | SKIPPED | F1: exhaustive statement-specific evidence unavailable; see limits below. |
+| D5.10 | yes | go -C go test ./... passes cgo calls for all function/unit/width cells and convenience calls. |
+| D5.11 | yes | python/tests: 210 passed, including full fixture replay and state constructors. |
 | D5.12 | SKIPPED | F1/F2: ctypes full fixture replay covers reachable errors/selectors/loader; convergence witness absent. |
-| D5.13 | SKIPPED | F1: exhaustive statement-specific evidence unavailable; see limits below. |
-| D5.14 | SKIPPED | F1: exhaustive statement-specific evidence unavailable; see limits below. |
+| D5.13 | yes | pyo3 call/state/replay tests: part of 28 passing selected tests, all function/unit/width cells checked. |
+| D5.14 | yes | pyo3 test_batch.py and test_replay.py batch tests passed, including full streams and invalid-buffer checks. |
 | D5.15 | SKIPPED | F1/F2: pyo3 replay includes reachable fixture errors; no public convergence witness. |
 | D5.16 | SKIPPED | F1: existing full replay readers cover all names; wasm replay and independent fresh binding comparisons unavailable. |
 | D5.17 | SKIPPED | F1: existing same-bit replay is not independent fresh O evidence for every binding. |
@@ -105,5 +99,4 @@ No C/D/F finding was established, so no ignored failing regression is added. `ca
 | D7.7 | SKIPPED | F1: host batch scalar/AVX2 checks pass; aarch64 target absent, no cross-architecture comparison run. |
 | D7.8 | SKIPPED | F1: requested gate exits 1 at missing thumbv7em-none-eabihf prerequisite; no GATE GREEN. |
 | D7.9 | SKIPPED | F1: checklist has 134 unique IDs, 146 lines; historic SVERIF-1 path-only change not independently reconstructed. |
-
 SVERIF: B 2026-12-04 7607ba17dc981089eeffbbdbbf376f84b24ffc58
