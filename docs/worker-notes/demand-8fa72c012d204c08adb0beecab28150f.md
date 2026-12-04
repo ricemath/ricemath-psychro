@@ -10,3 +10,4 @@ C static analysis is still progressing through the existing replay program; no t
 The second sweep finished: 25 caught, one equivalent missed, no timeouts; recorded both sweeps in the report. C, JavaScript, Python and shell lint checks passed; workspace tests are building.
 Waiting on the workspace test build in the gate; no failure has appeared. All task edits are written and mutation validation is complete.
 Workspace tests and doctests passed, including the C API regression suites. The gate has started validation without default features; no implementation changes were needed.
+No-default-feature tests and Cortex-M core/C API builds passed. The gate is now checking the SIMD feature; awaiting its remaining cross-target and integration checks.
