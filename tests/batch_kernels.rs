@@ -54,7 +54,7 @@ fn verify(c: &Case, u: Units, [a, b, p]: [&[f64]; 3]) {
 }
 
 #[test]
-#[cfg(all(target_arch = "aarch64", target_feature = "neon"))]
+#[cfg(all(feature = "simd", target_arch = "aarch64", target_feature = "neon"))]
 fn neon_dispatch_matches_build_and_override() {
     // Given a NEON target, std alone permits the scalar environment override.
     let forced = cfg!(feature = "std")
@@ -67,15 +67,15 @@ fn neon_dispatch_matches_build_and_override() {
 #[test]
 fn dispatch_matches_scalar_functions() {
     writeln!(std::io::stdout(), "batch kernel: {}", batch::batch_kernel()).ok();
-    #[cfg(target_arch = "x86_64")]
+    #[cfg(all(feature = "simd", target_arch = "x86_64"))]
     let avx2 = std::env::var_os("RICEMATH_PSYCHRO_BATCH_KERNEL").is_none_or(|v| v != "scalar")
         && std::is_x86_feature_detected!("avx2")
         && std::is_x86_feature_detected!("fma");
-    #[cfg(not(target_arch = "x86_64"))]
+    #[cfg(not(all(feature = "simd", target_arch = "x86_64")))]
     let avx2 = false;
-    #[cfg(all(target_arch = "aarch64", target_feature = "neon"))]
+    #[cfg(all(feature = "simd", target_arch = "aarch64", target_feature = "neon"))]
     let neon = std::env::var_os("RICEMATH_PSYCHRO_BATCH_KERNEL").is_none_or(|v| v != "scalar");
-    #[cfg(not(all(target_arch = "aarch64", target_feature = "neon")))]
+    #[cfg(not(all(feature = "simd", target_arch = "aarch64", target_feature = "neon")))]
     let neon = false;
     // Without `std` the build target decides, not the host.
     if cfg!(feature = "std") {
@@ -135,4 +135,57 @@ fn special_values() {
     let [a, b, p] = [1, n, n * n]
         .map(|stride| -> Vec<f64> { (0..n * n * n).map(|i| values[i / stride % n]).collect() });
     each_case(|c, u| verify(c, u, [&a, &b, &p]));
+}
+
+#[cfg(all(feature = "simd", feature = "std"))]
+fn batch_bits() -> Vec<u8> {
+    let mut bits = Vec::new();
+    each_case(|c, u| {
+        // Include SIMD tails, chunk boundaries, floors, signed zero and lane errors.
+        for n in [0, 1, 3, 4, 17, 63, 64, 65, 129] {
+            let values = [-0.0, 0.0, 1e-8, 1e-7, 0.01, 20.0, f64::NAN];
+            let a: Vec<_> = (0..n).map(|i| values[i % values.len()]).collect();
+            let b: Vec<_> = (0..n).map(|i| values[(i + 3) % values.len()]).collect();
+            let p = vec![101_325.0; n];
+            let mut out = vec![Ok(0.0); n];
+            (c.batch)(u, [&a, &b, &p], &mut out);
+            for value in out {
+                writeln!(bits, "{:?}", value.map(f64::to_bits)).unwrap();
+            }
+        }
+    });
+    bits
+}
+
+#[test]
+#[cfg(all(feature = "simd", feature = "std"))]
+fn simd_and_forced_scalar_are_bit_equal() {
+    const CHILD: &str = "RICEMATH_PSYCHRO_BITS_CHILD";
+    if std::env::var_os(CHILD).is_some() {
+        if std::env::var_os("RICEMATH_PSYCHRO_BATCH_KERNEL").is_some() {
+            assert_eq!(batch::batch_kernel(), "scalar");
+        }
+        std::io::stdout().write_all(&batch_bits()).unwrap();
+        return;
+    }
+    // Given independent dispatch caches, when both paths run the same inputs,
+    // then every batch result (including errors) has identical bits.
+    let run = |scalar| {
+        let mut command = std::process::Command::new(std::env::current_exe().unwrap());
+        command.args(["--exact", "simd_and_forced_scalar_are_bit_equal", "--nocapture", "--quiet"]);
+        command.env(CHILD, "1");
+        if scalar {
+            command.env("RICEMATH_PSYCHRO_BATCH_KERNEL", "scalar");
+        } else {
+            command.env_remove("RICEMATH_PSYCHRO_BATCH_KERNEL");
+        }
+        let output = command.output().unwrap();
+        assert!(output.status.success(), "{output:?}");
+        String::from_utf8(output.stdout).unwrap().lines()
+            .filter(|line| line.starts_with("Ok(") || line.starts_with("Err("))
+            .map(str::to_owned).collect::<Vec<_>>()
+    };
+    let scalar = run(true);
+    assert!(!scalar.is_empty());
+    assert_eq!(scalar, run(false));
 }
