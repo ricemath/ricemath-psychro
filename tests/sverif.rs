@@ -21,6 +21,21 @@ fn inputs(c: &[&str]) -> Args {
         .collect()
 }
 
+fn check_inventory(coverage: &std::collections::BTreeSet<(&str, &str, &str)>) {
+    for name in common::spec_names() {
+        let spec = load_spec(&name);
+        for unit in ["si", "ip"] {
+            if spec.raw["variants"].get(unit).is_some() {
+                for width in ["f64", "f32"] {
+                    assert!(
+                        coverage.contains(&(name.as_str(), unit, width)),
+                        "missing {name} {unit} {width}"
+                    );
+                }
+            }
+        }
+    }
+}
 #[test]
 fn fresh_oracle_points() {
     let fixtures: Vec<_> = common::fixture_files()
@@ -99,19 +114,7 @@ fn fresh_oracle_points() {
             Err(error) => failures.push(format!("{line}: unexpected {error}")),
         }
     }
-    for name in common::spec_names() {
-        let spec = load_spec(&name);
-        for unit in ["si", "ip"] {
-            if spec.raw["variants"].get(unit).is_some() {
-                for width in ["f64", "f32"] {
-                    assert!(
-                        coverage.contains(&(name.as_str(), unit, width)),
-                        "missing {name} {unit} {width}"
-                    );
-                }
-            }
-        }
-    }
+    check_inventory(&coverage);
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
