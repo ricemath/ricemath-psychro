@@ -50,7 +50,8 @@
 //! capped, so the functions always end.
 
 #![cfg_attr(not(feature = "std"), no_std)]
-#![deny(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
 
 pub mod batch;
 mod error;
@@ -59,6 +60,7 @@ pub mod ip32;
 mod math;
 pub mod si;
 pub mod si32;
+#[cfg(feature = "simd")]
 #[cfg_attr(
     any(target_arch = "x86_64", target_arch = "aarch64"),
     expect(

@@ -6,6 +6,10 @@ the repository ricemath-thermo-python. The format follows
 [Semantic Versioning](https://semver.org/).
 Until 1.0, a change of the minor number may change the API.
 
+## Unreleased
+
+- Gate unsafe SIMD kernels behind the opt-in `simd` feature; default builds use scalar kernels and forbid unsafe code.
+
 ## [0.1.0] - unreleased
 
 Nothing of 0.1.0 is published yet. The owner does the first publish of each name
@@ -14,8 +18,8 @@ Nothing of 0.1.0 is published yet. The owner does the first publish of each name
 ### Added
 
 - Rust crate `ricemath-psychro`: 45 psychrometric functions, each with an SI and an IP variant
-  where the quantity exists in both (modules `si` and `ip`). No runtime dependency, no unsafe
-  code, no global state. Errors carry a kind (`out_of_range`, `inconsistent_inputs`,
+  where the quantity exists in both (modules `si` and `ip`). No unsafe code in default builds
+  and no global state. Errors carry a kind (`out_of_range`, `inconsistent_inputs`,
   `no_convergence`, `non_finite`) and the name of the input; no function panics on any input.
 - Specifications of the 45 functions (`spec/psychro/`), with the two accuracies kept apart:
   numerical accuracy (code against the formula) and model accuracy (formula against reference

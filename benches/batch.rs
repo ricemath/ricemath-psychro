@@ -11,7 +11,7 @@ type Fallible<T> = Result<T, Box<dyn StdError>>;
 type Value = Result<f64, Error>;
 const KERNEL_ENV: &str = "RICEMATH_PSYCHRO_BATCH_KERNEL";
 const HEADER: &str = "| function | lanes | scalar loop ns/lane | batch scalar kernel ns/lane | batch SIMD kernel ns/lane | SIMD speed-up |";
-const RERUN: &str = "cargo bench --offline --locked --bench batch -- --write docs/benchmarks.md --note \"$(rustc -V)\"";
+const RERUN: &str = "cargo bench --offline --locked --features simd --bench batch -- --write docs/benchmarks.md --note \"$(rustc -V)\"";
 
 #[derive(Clone, Copy)]
 enum Function {
@@ -180,6 +180,8 @@ fn report(quick: bool, note: &str) -> Fallible<String> {
     let mut text = format!(
         "# Benchmarks of the batch API\n\nRerun from the repository root:\n\n```sh\n{RERUN}\n```\n\n"
     );
+    text.push_str("To measure the scalar-only default build, use:\n\n```sh\ncargo bench --offline --locked --bench batch -- --write docs/benchmarks.md --note \"$(rustc -V)\"\n```\n\n");
+    text.push_str("SIMD timings require `--features simd`; without it, both batch columns use scalar kernels.\n\n");
     text.push_str("Measures the SI functions `moist_air_enthalpy`, `moist_air_volume` and `hum_ratio_from_vap_pres` using a scalar loop (one `si::` call per lane), batch with the scalar kernel, and batch with the SIMD kernel. The other functions outside the six-function batch API are not batched because they call the soft-float `libm` or a solver.\n\n");
     text.push_str("Lane k of n uses t_dry_bulb = -20 + 60 * k / n degC, hum_ratio = 0.001 + 0.02 * k / n, pressure = 101325 Pa, and vap_pres = 100 + 3000 * k / n Pa, with separate multiplies and adds. Inputs and output storage are allocated before timing. Each way checks every lane against the scalar loop bit for bit before timing. Batch kernels run in separate child processes because selection happens once per process.\n\n");
     writeln!(
