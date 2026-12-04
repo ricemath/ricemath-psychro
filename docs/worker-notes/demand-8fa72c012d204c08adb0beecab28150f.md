@@ -22,3 +22,4 @@ The cache-adjusted gate rerun passed initial checks and is repeating C static an
 The rerun passed workspace tests again and is progressing through no-default-feature and SIMD validation. Cache relocation is confined to process environment and ignored target artifacts.
 SIMD and forced-scalar checks passed on the cache-adjusted rerun; the gate has returned to aarch64 validation. The new tests and report are unchanged.
 The rerun passed ARM, spec, documentation and WebAssembly checks again and is finishing native C integration. Awaiting Go lint with the writable cache paths.
+Writable caches resolved the gate blocker: Go staticcheck and golangci-lint passed with zero issues. Go race tests and benchmarks are running; all prior gate stages passed.
