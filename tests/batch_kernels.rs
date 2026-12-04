@@ -171,7 +171,21 @@ fn simd_and_forced_scalar_are_bit_equal() {
     // Given independent dispatch caches, when both paths run the same inputs,
     // then every batch result (including errors) has identical bits.
     let run = |scalar| {
-        let mut command = std::process::Command::new(std::env::current_exe().unwrap());
+        let exe = std::env::current_exe().unwrap();
+        // Cross-target children need the same runner and sysroot as their parent.
+        let runner = if cfg!(target_arch = "aarch64") {
+            std::env::var("CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER").unwrap_or_default()
+        } else {
+            String::new()
+        };
+        let mut parts = runner.split_whitespace();
+        let mut command = if let Some(runner) = parts.next() {
+            let mut command = std::process::Command::new(runner);
+            command.args(parts).arg(exe);
+            command
+        } else {
+            std::process::Command::new(exe)
+        };
         command.args([
             "--exact",
             "simd_and_forced_scalar_are_bit_equal",
