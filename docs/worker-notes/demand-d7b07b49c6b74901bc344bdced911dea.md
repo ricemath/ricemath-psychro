@@ -17,3 +17,5 @@ The Cortex-M C static library and scalar batch checks passed. The gate passed aa
 The aarch64 qemu unit and batch tests passed. The gate is continuing with doctests and subsequent documentation/integration checks; no failures have appeared since the corrected comment lint.
 The aarch64 doctests and all 45 specs / 10,404 fixture rows passed. The gate regenerated STATUS.md as required and moved to documentation and integration checks; checking its final outcome next.
 The documentation checks and fresh validation report passed. STATUS.md has no diff, and the gate is building wasm for Node fixture replay; the worktree scope and whitespace checks remain clean.
+The native C fixture replay, 1.2 million thread calls, C examples, wasm fixture replay and JavaScript checks all passed. The gate is now checking Go and the remaining language bindings.
+The gate stopped at Go staticcheck because its default cache directory is read-only. Restarting the same gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/; this changes only process environment, not repository configuration.
