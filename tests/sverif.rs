@@ -120,12 +120,13 @@ fn fresh_oracle_points() {
 
 #[test]
 fn nonfinite_arguments_name_the_public_input() {
+    let mut seen = std::collections::BTreeSet::new();
     for line in include_str!("sverif/generated/fresh_points.tsv")
         .lines()
         .skip(1)
     {
         let c: Vec<_> = line.split('\t').collect();
-        if c[3] != "interior" {
+        if !seen.insert((c[0], c[1], c[2])) {
             continue;
         }
         let args = inputs(&c);
