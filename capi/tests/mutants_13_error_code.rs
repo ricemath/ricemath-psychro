@@ -57,7 +57,7 @@ macro_rules! solver_brackets {
                 }
             }
 
-            // Given the largest temperature bracket and humidity endpoints,
+            // Given the upper dry-bulb bound and humidity endpoints,
             // when C wet-bulb inversion runs, then it succeeds with core bits.
             let pressure = 2.0 * $core::sat_vap_pres($hi)?;
             let saturated = $core::sat_hum_ratio($hi, pressure)?;

@@ -2,7 +2,7 @@ Mutants missed before this row: 1; killed by this row: 0; equivalent: 1.
 
 | Location | Mutation | Reason |
 |---|---|---|
-| `capi/src/lib.rs:38:9`, `error_code` | Delete match arm `ErrorKind::NoConvergence => 3` | The only production error producer is `src/system.rs::bisect`, whose two callers use 200 iterations on finite temperature brackets at most 540 degrees wide, so the width or adjacent-float exit occurs before exhaustion and the C API never packs this kind. |
+| `capi/src/lib.rs:38:9`, `error_code` | Delete match arm `ErrorKind::NoConvergence => 3` | The only producer of `NoConvergence` is `src/system.rs::bisect`, whose two callers use 200 iterations on finite temperature brackets at most 540 degrees wide, so the width or adjacent-float exit occurs before exhaustion and the C API never packs this kind. |
 
 Equivalence applies to the current exported API, not to a hypothetical core error.
 Deleting the arm would encode a supplied `NoConvergence` as kind 4; however,
@@ -22,7 +22,7 @@ The f32 entry points delegate to these same f64 computations.
 In `capi/tests/mutants_13_error_code.rs`,
 `si_solver_brackets_match_core` and `ip_solver_brackets_match_core` compare C
 output bits to the core at the saturation-pressure endpoints, adjacent pressures
-around the triple point, and humidity endpoints over the largest wet-bulb bracket.
+around the triple point, and humidity endpoints at the upper dry-bulb bound.
 `all_kinds_decode_exactly_with_input_bits` checks the exported low-byte decoder
 and exact static names, including the final NUL, for every documented kind and
 an unknown kind. This API has no copied-text buffer or error-detail structure.
