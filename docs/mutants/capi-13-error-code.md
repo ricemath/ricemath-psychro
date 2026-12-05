@@ -26,3 +26,7 @@ around the triple point, and humidity endpoints at the upper dry-bulb bound.
 `all_kinds_decode_exactly_with_input_bits` checks the exported low-byte decoder
 and exact static names, including the final NUL, for every documented kind and
 an unknown kind. This API has no copied-text buffer or error-detail structure.
+
+Validation: both offline cargo-mutants 27.1.0 runs tested 26 mutants, caught 25,
+and missed only the equivalent arm above, with no timeouts (exit 2 for the miss).
+All three new tests passed in 0.00 seconds; workspace tests also passed.
