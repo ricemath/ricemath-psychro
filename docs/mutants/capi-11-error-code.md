@@ -26,3 +26,11 @@ core at temperature endpoints and near zero, including adjacent pressures
 outside the endpoints and preservation of output bits on error. These tests
 support the reachability analysis; they do not kill the equivalent mutant.
 There is no copied-text buffer, error-detail structure or callback in this C API.
+
+Validation: both requested offline sweeps with cargo-mutants 27.1.0 tested
+26 mutants, caught 25 and missed only the equivalent arm above, with no
+timeouts. All three new tests passed in 0.00 seconds; the offline workspace
+tests, workspace formatting check and C API Clippy with warnings denied
+passed. `tools/gate.sh` stops at its prerequisite check because the Rust
+target `aarch64-unknown-linux-gnu` is not installed, so `GATE GREEN` could
+not be verified in this environment.
