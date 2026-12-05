@@ -14,7 +14,10 @@ fn kind_three_decodes_to_the_core_name_with_and_without_input_bits() {
         assert!(!pointer.is_null());
         // SAFETY: the exported helper returns static NUL-terminated text.
         let text = unsafe { CStr::from_ptr(pointer) };
-        assert_eq!(text.to_bytes(), ErrorKind::NoConvergence.as_str().as_bytes());
+        assert_eq!(
+            text.to_bytes(),
+            ErrorKind::NoConvergence.as_str().as_bytes()
+        );
         assert_eq!(text.to_bytes(), b"no_convergence");
         assert_eq!(text.to_bytes_with_nul().last(), Some(&0));
     }
