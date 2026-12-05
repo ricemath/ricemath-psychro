@@ -26,3 +26,11 @@ on error. These tests support the reachability analysis; they do not kill
 the equivalent arm. Existing `mutants_1_error_code.rs` tests all documented
 kind names and numeric decoding, including kind 3 with input bits. This C API
 has no copied-text buffer, error-detail structure or callback export.
+
+Validation: cargo-mutants 27.1.0 completed both requested offline sweeps;
+each tested 26 mutants, caught 25 and missed only the equivalent arm above,
+with no timeouts. Both new tests passed in 0.00 seconds.
+`cargo test --offline --workspace -j 4`, workspace Clippy with warnings denied,
+and workspace formatting checks passed. `tools/gate.sh` stops at its
+prerequisite check because the `aarch64-unknown-linux-gnu` Rust target is not
+installed; a full `GATE GREEN` result could not be obtained here.
