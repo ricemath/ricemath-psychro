@@ -31,3 +31,7 @@ to the core results. These checks are in
 `ip_solvers_converge_around_triple_point`. They support the reachability analysis;
 they do not kill the equivalent mutation. Existing C API tests cover every
 documented kind name, packed input positions, invalid inputs and null outputs.
+
+Validation: both requested offline cargo-mutants 27.1.0 sweeps tested 26 mutants,
+caught 25, and missed only the equivalent deletion above, with no timeouts.
+The two new tests passed in 0.00 seconds in the focused run.
