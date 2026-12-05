@@ -37,3 +37,6 @@ structure or text-copy helper to test.
 Validation: both requested offline cargo-mutants 27.1.0 sweeps tested 26
 mutants, caught 25 and missed only the equivalent deletion above, with no
 timeouts. The two new tests passed in 0.00 seconds in the focused run.
+`cargo test --offline --workspace` passed as part of `tools/gate.sh`, which
+exited 0 with final line `GATE GREEN`. The gate used writable cache directories
+under `target/` through `XDG_CACHE_HOME` and `GOLANGCI_LINT_CACHE`.
