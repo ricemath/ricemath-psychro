@@ -34,25 +34,48 @@ macro_rules! solver_extremes {
         #[test]
         fn $test() -> Result<(), Error> {
             // Given both temperature bounds, when both solver exports run at
-            // saturation, then code zero and output bits match the core.
+            // saturation, then exact codes and output bits match the core,
+            // including range errors caused by rounding a boundary pressure.
+            let check =
+                |code: i32, output: $float, expected: Result<$float, Error>, input: &str| {
+                    let name = match expected {
+                        Ok(value) => {
+                            assert_eq!(code, 0);
+                            assert_eq!(output.to_bits(), value.to_bits());
+                            "ok"
+                        }
+                        Err(error) => {
+                            assert_eq!(error.kind(), ricemath_psychro::ErrorKind::OutOfRange);
+                            assert_eq!(error.input(), input);
+                            assert_eq!(code, 513);
+                            assert_eq!(output.to_bits(), <$float>::NAN.to_bits());
+                            error.kind().as_str()
+                        }
+                    };
+                    assert_eq!(capi::rm_psychro_error_kind(code), code & 255);
+                    let pointer = capi::rm_psychro_error_kind_name(code);
+                    assert!(!pointer.is_null());
+                    // SAFETY: the exported helper returns static NUL-terminated text.
+                    let actual = unsafe { CStr::from_ptr(pointer) };
+                    assert_eq!(actual.to_bytes(), name.as_bytes());
+                    assert_eq!(actual.to_bytes_with_nul().last(), Some(&0));
+                };
             for dry in [$lo, $hi] {
                 let vap_pres = ricemath_psychro::$core::sat_vap_pres(dry)?;
                 let pressure = vap_pres * 2.0;
                 let ratio = ricemath_psychro::$core::hum_ratio_from_vap_pres(vap_pres, pressure)?;
                 let expected_dew =
-                    ricemath_psychro::$core::t_dew_point_from_vap_pres(dry, vap_pres)?;
+                    ricemath_psychro::$core::t_dew_point_from_vap_pres(dry, vap_pres);
                 let expected_wet =
-                    ricemath_psychro::$core::t_wet_bulb_from_hum_ratio(dry, ratio, pressure)?;
+                    ricemath_psychro::$core::t_wet_bulb_from_hum_ratio(dry, ratio, pressure);
                 let mut dew: $float = <$float>::NAN;
                 let mut wet: $float = <$float>::NAN;
                 // SAFETY: dew is aligned, writable storage for one output.
                 let code = unsafe { capi::$dew(dry, vap_pres, &raw mut dew) };
-                assert_eq!(code, 0);
-                assert_eq!(dew.to_bits(), expected_dew.to_bits());
+                check(code, dew, expected_dew, "vap_pres");
                 // SAFETY: wet is aligned, writable storage for one output.
                 let code = unsafe { capi::$wet(dry, ratio, pressure, &raw mut wet) };
-                assert_eq!(code, 0);
-                assert_eq!(wet.to_bits(), expected_wet.to_bits());
+                check(code, wet, expected_wet, "hum_ratio");
 
                 // Given pressure zero, when the wet-bulb export runs, then the
                 // third-input error is code 769 and leaves output bits intact.
