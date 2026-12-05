@@ -35,3 +35,7 @@ documented kind name, packed input positions, invalid inputs and null outputs.
 Validation: both requested offline cargo-mutants 27.1.0 sweeps tested 26 mutants,
 caught 25, and missed only the equivalent deletion above, with no timeouts.
 The two new tests passed in 0.00 seconds in the focused run.
+`tools/gate.sh` exited 0 with final line `GATE GREEN` when cache directories
+were set to writable paths under `target/` using `XDG_CACHE_HOME` and
+`GOLANGCI_LINT_CACHE`; the initial attempt stopped at a read-only staticcheck
+cache outside the checkout.
