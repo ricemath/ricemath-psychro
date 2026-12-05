@@ -27,3 +27,12 @@ output handling, and inverse solves around zero and at the triple point in
 both unit systems against the core output bits. These checks support the
 reachable contract; they do not claim to kill the equivalent mutation.
 There is no text-copy or error-detail API in this C wrapper.
+
+Validation with cargo-mutants 27.1.0: both requested offline sweeps tested
+26 mutants, caught 25, and missed only the equivalent arm listed above;
+neither reported a timeout. `cargo test --offline --workspace -j 4` passed,
+including the four new tests in 0.00 seconds. Focused clippy with warnings
+as errors, `cargo fmt --all --check`, and the lint-standard checker passed.
+Both `tools/gate.sh` attempts stopped at the prerequisite check because the
+Rust target `aarch64-unknown-linux-gnu` is not installed; the full gate did
+not run to `GATE GREEN`.
