@@ -33,3 +33,7 @@ support the reachability analysis; they do not kill the equivalent mutation.
 The existing error-code tests cover all documented kind names, input packing,
 null output pointers and invalid input errors. This API has no error-detail
 structure or text-copy helper to test.
+
+Validation: both requested offline cargo-mutants 27.1.0 sweeps tested 26
+mutants, caught 25 and missed only the equivalent deletion above, with no
+timeouts. The two new tests passed in 0.00 seconds in the focused run.
