@@ -27,3 +27,10 @@ and IP exports, comparing exact success codes and output bits to the core
 for domain endpoints and temperatures near zero. These tests support the
 reachability analysis; they do not claim to kill the equivalent mutant.
 Existing C API tests already cover exact kind decoding and kind-name strings.
+
+Validation: both offline cargo-mutants 27.1.0 sweeps tested 26 mutants,
+caught 25, and missed only the equivalent arm above; neither reported a
+timeout. Both new tests passed in 0.00 seconds. Offline workspace tests,
+workspace Clippy with warnings denied, and `cargo fmt --all --check` passed.
+Both gate attempts stopped at the prerequisite check because the Rust target
+`aarch64-unknown-linux-gnu` is not installed; the full gate remains unverified.
