@@ -27,19 +27,16 @@ macro_rules! triple_point_probes {
                 f64::from_bits(triple.to_bits() + 1),
             ] {
                 let vapour = ricemath_psychro::$core::sat_vap_pres(temperature)?;
-                let expected =
-                    ricemath_psychro::$core::t_dew_point_from_vap_pres($dry, vapour)?;
+                let expected = ricemath_psychro::$core::t_dew_point_from_vap_pres($dry, vapour)?;
                 let mut output = f64::NAN;
                 // SAFETY: output is aligned, writable storage for one f64.
                 let code = unsafe { capi::$dew($dry, vapour, &raw mut output) };
                 assert_success(code);
                 assert_eq!(output.to_bits(), expected.to_bits());
 
-                let humidity =
-                    ricemath_psychro::$core::hum_ratio_from_vap_pres(vapour, $pressure)?;
-                let expected = ricemath_psychro::$core::t_wet_bulb_from_hum_ratio(
-                    $dry, humidity, $pressure,
-                )?;
+                let humidity = ricemath_psychro::$core::hum_ratio_from_vap_pres(vapour, $pressure)?;
+                let expected =
+                    ricemath_psychro::$core::t_wet_bulb_from_hum_ratio($dry, humidity, $pressure)?;
                 let mut output = f64::NAN;
                 // SAFETY: output is aligned, writable storage for one f64.
                 let code = unsafe { capi::$wet($dry, humidity, $pressure, &raw mut output) };
