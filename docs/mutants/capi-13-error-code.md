@@ -30,3 +30,6 @@ an unknown kind. This API has no copied-text buffer or error-detail structure.
 Validation: both offline cargo-mutants 27.1.0 runs tested 26 mutants, caught 25,
 and missed only the equivalent arm above, with no timeouts (exit 2 for the miss).
 All three new tests passed in 0.00 seconds; workspace tests also passed.
+The full `tools/gate.sh` run exited 0 with final line `GATE GREEN`, using
+`XDG_CACHE_HOME="$PWD/target/gate"` and
+`GOLANGCI_LINT_CACHE="$PWD/target/gate/golangci-cache"` for writable lint caches.
