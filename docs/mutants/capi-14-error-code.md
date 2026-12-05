@@ -22,8 +22,8 @@ The f32 wrappers widen inputs and use these same f64 solvers.
 
 `capi/tests/mutants_14_error_code.rs` supports this analysis by checking both
 solver exports at both domain endpoints, for SI/IP and f64/f32, against the
-core result codes and bits, including boundary rounding errors. It also checks exact code 769 for zero pressure on the
-third input and unchanged output bits, and decodes every documented kind
+core result codes and bits, including boundary rounding errors. It also checks
+exact code 769 for zero pressure on the third input and unchanged output bits, and decodes every documented kind
 with input bits through the exported helpers, including the exact trailing
 NUL. These tests do not claim to kill the equivalent mutation. There is no
 exported iteration limit, callback, copied-text buffer or error-detail struct
