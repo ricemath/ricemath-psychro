@@ -4,3 +4,4 @@ I will document whether the mutation is killed or equivalent, then run focused t
 Only authorized test, mutation-documentation, and worker-note paths will be changed.
 The initial mutation command needed target/ created; the full 26-mutant sweep is now running. Earlier rows identify the sole survivor as unreachable; I am checking the current bisection termination proof before classifying it.
 Verified the sole NoConvergence producer and both production bisection callers: the 200-iteration cap is unreachable on their bounded temperature brackets. Added SI/IP endpoint and near-zero solver comparisons and the equivalence report; focused tests are compiling. The gate stops at the missing aarch64 Rust target prerequisite.
+The first sweep reports the expected NoConvergence arm as MISSED so far. Focused and workspace builds are still running; the report explains why this mutation cannot be distinguished through the current C exports.
