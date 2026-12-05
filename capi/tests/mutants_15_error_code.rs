@@ -13,8 +13,7 @@ macro_rules! solver_brackets {
             let pressure = ricemath_psychro::$units::sat_vap_pres(dry)? * 2.0;
             for temperature in [$lo, -1.0e-12, 0.0, 1.0e-12, $hi] {
                 let vap_pres = ricemath_psychro::$units::sat_vap_pres(temperature)?;
-                let ratio =
-                    ricemath_psychro::$units::hum_ratio_from_vap_pres(vap_pres, pressure)?;
+                let ratio = ricemath_psychro::$units::hum_ratio_from_vap_pres(vap_pres, pressure)?;
                 let expected_dew =
                     ricemath_psychro::$units::t_dew_point_from_vap_pres(dry, vap_pres)?;
                 let expected_wet =
