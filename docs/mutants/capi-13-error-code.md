@@ -13,8 +13,10 @@ The dew-point bracket is `[t_min, t_max]`: SI is [-100, 200] and IP is
 [-148, 392]. The wet-bulb bracket is `[dew, t_dry_bulb]`, after temperature
 validation and clipping the dew point to the dry bulb. Both use
 `MAX_ITERATIONS = 200` and `BRACKET_WIDTH = 1e-14`. Even the largest bracket
-falls below that width after 56 halvings; floating-point adjacency also exits
-successfully, and a predicate error exits immediately rather than exhausting the loop; the wet-bulb probe has no path that constructs `NoConvergence`.
+in exact arithmetic falls below that width after 56 halvings; floating-point
+adjacency also exits successfully. A predicate error exits immediately rather
+than exhausting the loop; the wet-bulb probe has no path that constructs
+`NoConvergence`.
 The f32 entry points delegate to these same f64 computations.
 
 In `capi/tests/mutants_13_error_code.rs`,
