@@ -8,3 +8,4 @@ The first sweep reports the expected NoConvergence arm as MISSED so far. Focused
 Both new solver tests passed in 0.00 seconds. Corrected the rustfmt line wrap; workspace tests and Clippy remain in progress alongside the first mutation sweep.
 First sweep completed: 26 tested, 25 caught, 1 equivalent missed, no timeouts reported. Started the required second sweep with the finished tests; formatting passes and workspace compilation has completed.
 - 2026-12-05T17:52:33Z launcher: no commit for 60 s; 306 s elapsed. Files changed so far: capi/tests/mutants_15_error_code.rs, docs/mutants/capi-15-error-code.md, docs/worker-notes/demand-17565f0b8f5b49c8b1ac1ff1bea998a3.md.
+Validation is still running: workspace tests continue without failures; waiting for Clippy and the second mutation sweep to finish before finalizing the validation record.
