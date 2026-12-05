@@ -4,7 +4,13 @@ use core::ffi::CStr;
 use ricemath_psychro::{Error, ErrorKind};
 use ricemath_psychro_capi as capi;
 
-fn assert_solver_result(code: i32, output: f64, expected: Result<f64, Error>, sentinel: f64) {
+fn assert_solver_result(
+    code: i32,
+    output: f64,
+    expected: Result<f64, Error>,
+    sentinel: f64,
+    input: &str,
+) {
     let name = match expected {
         Ok(value) => {
             assert_eq!(code, 0);
@@ -13,7 +19,7 @@ fn assert_solver_result(code: i32, output: f64, expected: Result<f64, Error>, se
         }
         Err(error) => {
             assert_eq!(error.kind(), ErrorKind::OutOfRange);
-            assert_eq!(error.input(), "vap_pres");
+            assert_eq!(error.input(), input);
             assert_eq!(code, 513);
             assert_eq!(output.to_bits(), sentinel.to_bits());
             c"out_of_range"
@@ -51,23 +57,20 @@ macro_rules! solver_boundaries {
             for source in [lo, hi].into_iter().chain(adjacent_positive(triple)) {
                 let pw = ricemath_psychro::$core::sat_vap_pres(source)?;
                 for vap_pres in adjacent_positive(pw) {
-                    let expected =
-                        ricemath_psychro::$core::t_dew_point_from_vap_pres(hi, vap_pres);
+                    let expected = ricemath_psychro::$core::t_dew_point_from_vap_pres(hi, vap_pres);
                     let mut output = sentinel;
                     // SAFETY: output is aligned, writable storage for one f64.
                     let code = unsafe { capi::$dew(hi, vap_pres, &raw mut output) };
-                    assert_solver_result(code, output, expected, sentinel);
+                    assert_solver_result(code, output, expected, sentinel, "vap_pres");
                 }
-                let ratio =
-                    ricemath_psychro::$core::hum_ratio_from_t_dew_point(source, pressure)?;
+                let ratio = ricemath_psychro::$core::hum_ratio_from_t_dew_point(source, pressure)?;
                 for hum_ratio in adjacent_positive(ratio) {
-                    let expected = ricemath_psychro::$core::t_wet_bulb_from_hum_ratio(
-                        hi, hum_ratio, pressure,
-                    );
+                    let expected =
+                        ricemath_psychro::$core::t_wet_bulb_from_hum_ratio(hi, hum_ratio, pressure);
                     let mut output = sentinel;
                     // SAFETY: output is aligned, writable storage for one f64.
                     let code = unsafe { capi::$wet(hi, hum_ratio, pressure, &raw mut output) };
-                    assert_solver_result(code, output, expected, sentinel);
+                    assert_solver_result(code, output, expected, sentinel, "hum_ratio");
                 }
             }
             Ok(())
