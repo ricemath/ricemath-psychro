@@ -28,3 +28,11 @@ with input bits through the exported helpers, including the exact trailing
 NUL. These tests do not claim to kill the equivalent mutation. There is no
 exported iteration limit, callback, copied-text buffer or error-detail struct
 in this API.
+
+Validation: both offline cargo-mutants 27.1.0 sweeps tested 26 mutants,
+caught 25 and missed only the equivalent arm above, with no timeouts.
+The five new tests passed in 0.00 seconds. `cargo test --offline --workspace
+-j 4`, workspace Clippy with warnings denied, and `cargo fmt --all --check`
+passed. Both attempts to run `tools/gate.sh` exited 1 at the prerequisite
+check because the Rust target `aarch64-unknown-linux-gnu` is not installed;
+the full gate could not run in this environment.
