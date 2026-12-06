@@ -263,7 +263,8 @@ pub fn degree_of_saturation(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> R
 /// * [`moist_air_density`] — includes water vapour.
 /// * [`ip::dry_air_density`] — f64 calculation.
 pub fn dry_air_density(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
-    ip::dry_air_density(f64::from(t_dry_bulb), f64::from(pressure)).map(crate::single_precision::round_to_f32)
+    ip::dry_air_density(f64::from(t_dry_bulb), f64::from(pressure))
+        .map(crate::single_precision::round_to_f32)
 }
 
 /// Single-precision version of [`ip::dry_air_enthalpy`].
@@ -341,7 +342,8 @@ pub fn dry_air_enthalpy(t_dry_bulb: f32) -> Result<f32, Error> {
 /// * [`moist_air_volume`] — includes water vapour.
 /// * [`ip::dry_air_volume`] — f64 calculation.
 pub fn dry_air_volume(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
-    ip::dry_air_volume(f64::from(t_dry_bulb), f64::from(pressure)).map(crate::single_precision::round_to_f32)
+    ip::dry_air_volume(f64::from(t_dry_bulb), f64::from(pressure))
+        .map(crate::single_precision::round_to_f32)
 }
 
 /// Single-precision version of [`ip::hum_ratio_from_enthalpy_and_t_dry_bulb`].
@@ -473,7 +475,8 @@ pub fn hum_ratio_from_rel_hum(t_dry_bulb: f32, rel_hum: f32, pressure: f32) -> R
 /// * [`hum_ratio_from_rel_hum`] — convert relative humidity instead.
 /// * [`ip::hum_ratio_from_specific_hum`] — f64 calculation.
 pub fn hum_ratio_from_specific_hum(specific_hum: f32) -> Result<f32, Error> {
-    ip::hum_ratio_from_specific_hum(f64::from(specific_hum)).map(crate::single_precision::round_to_f32)
+    ip::hum_ratio_from_specific_hum(f64::from(specific_hum))
+        .map(crate::single_precision::round_to_f32)
 }
 
 /// Single-precision version of [`ip::hum_ratio_from_t_dew_point`].
@@ -612,7 +615,8 @@ pub fn hum_ratio_from_t_wet_bulb(
 /// * [`hum_ratio_from_rel_hum`] — use relative humidity instead.
 /// * [`ip::hum_ratio_from_vap_pres`] — f64 calculation.
 pub fn hum_ratio_from_vap_pres(vap_pres: f32, pressure: f32) -> Result<f32, Error> {
-    ip::hum_ratio_from_vap_pres(f64::from(vap_pres), f64::from(pressure)).map(crate::single_precision::round_to_f32)
+    ip::hum_ratio_from_vap_pres(f64::from(vap_pres), f64::from(pressure))
+        .map(crate::single_precision::round_to_f32)
 }
 
 /// Single-precision version of [`ip::moist_air_density`].
@@ -701,7 +705,8 @@ pub fn moist_air_density(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> Resu
 /// * [`t_dry_bulb_from_enthalpy_and_hum_ratio`] — recover dry bulb.
 /// * [`ip::moist_air_enthalpy`] — f64 calculation.
 pub fn moist_air_enthalpy(t_dry_bulb: f32, hum_ratio: f32) -> Result<f32, Error> {
-    ip::moist_air_enthalpy(f64::from(t_dry_bulb), f64::from(hum_ratio)).map(crate::single_precision::round_to_f32)
+    ip::moist_air_enthalpy(f64::from(t_dry_bulb), f64::from(hum_ratio))
+        .map(crate::single_precision::round_to_f32)
 }
 
 /// Single-precision version of [`ip::moist_air_volume`].
@@ -922,7 +927,8 @@ pub fn rel_hum_from_t_wet_bulb(
 /// * [`rel_hum_from_hum_ratio`] — uses a mass ratio.
 /// * [`ip::rel_hum_from_vap_pres`] — f64 calculation.
 pub fn rel_hum_from_vap_pres(t_dry_bulb: f32, vap_pres: f32) -> Result<f32, Error> {
-    ip::rel_hum_from_vap_pres(f64::from(t_dry_bulb), f64::from(vap_pres)).map(crate::single_precision::round_to_f32)
+    ip::rel_hum_from_vap_pres(f64::from(t_dry_bulb), f64::from(vap_pres))
+        .map(crate::single_precision::round_to_f32)
 }
 
 /// Single-precision version of [`ip::sat_air_enthalpy`].
@@ -963,7 +969,8 @@ pub fn rel_hum_from_vap_pres(t_dry_bulb: f32, vap_pres: f32) -> Result<f32, Erro
 /// * [`sat_hum_ratio`] — saturated moisture content.
 /// * [`ip::sat_air_enthalpy`] — f64 calculation.
 pub fn sat_air_enthalpy(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
-    ip::sat_air_enthalpy(f64::from(t_dry_bulb), f64::from(pressure)).map(crate::single_precision::round_to_f32)
+    ip::sat_air_enthalpy(f64::from(t_dry_bulb), f64::from(pressure))
+        .map(crate::single_precision::round_to_f32)
 }
 
 /// Single-precision version of [`ip::sat_hum_ratio`].
@@ -1003,7 +1010,8 @@ pub fn sat_air_enthalpy(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
 /// * [`sat_air_enthalpy`] — saturated enthalpy.
 /// * [`ip::sat_hum_ratio`] — f64 calculation.
 pub fn sat_hum_ratio(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
-    ip::sat_hum_ratio(f64::from(t_dry_bulb), f64::from(pressure)).map(crate::single_precision::round_to_f32)
+    ip::sat_hum_ratio(f64::from(t_dry_bulb), f64::from(pressure))
+        .map(crate::single_precision::round_to_f32)
 }
 
 /// Single-precision version of [`ip::sat_vap_pres`].
@@ -1590,7 +1598,8 @@ pub fn t_fahrenheit_from_t_rankine(t_rankine: f32) -> Result<f32, Error> {
 /// * [`t_fahrenheit_from_t_rankine`]: converts Rankine to Fahrenheit.
 /// * [`ip::t_rankine_from_t_fahrenheit`]: returns f64.
 pub fn t_rankine_from_t_fahrenheit(t_fahrenheit: f32) -> Result<f32, Error> {
-    ip::t_rankine_from_t_fahrenheit(f64::from(t_fahrenheit)).map(crate::single_precision::round_to_f32)
+    ip::t_rankine_from_t_fahrenheit(f64::from(t_fahrenheit))
+        .map(crate::single_precision::round_to_f32)
 }
 
 /// Single-precision version of [`ip::t_wet_bulb_from_hum_ratio`].
@@ -1778,7 +1787,8 @@ pub fn t_wet_bulb_from_t_dew_point(
 /// * [`vap_pres_from_t_dew_point`]: uses dew point.
 /// * [`ip::vap_pres_from_hum_ratio`]: returns f64.
 pub fn vap_pres_from_hum_ratio(hum_ratio: f32, pressure: f32) -> Result<f32, Error> {
-    ip::vap_pres_from_hum_ratio(f64::from(hum_ratio), f64::from(pressure)).map(crate::single_precision::round_to_f32)
+    ip::vap_pres_from_hum_ratio(f64::from(hum_ratio), f64::from(pressure))
+        .map(crate::single_precision::round_to_f32)
 }
 
 /// Single-precision version of [`ip::vap_pres_from_rel_hum`].
@@ -1816,7 +1826,8 @@ pub fn vap_pres_from_hum_ratio(hum_ratio: f32, pressure: f32) -> Result<f32, Err
 /// * [`vap_pres_from_hum_ratio`]: uses humidity ratio and total pressure.
 /// * [`ip::vap_pres_from_rel_hum`]: returns f64.
 pub fn vap_pres_from_rel_hum(t_dry_bulb: f32, rel_hum: f32) -> Result<f32, Error> {
-    ip::vap_pres_from_rel_hum(f64::from(t_dry_bulb), f64::from(rel_hum)).map(crate::single_precision::round_to_f32)
+    ip::vap_pres_from_rel_hum(f64::from(t_dry_bulb), f64::from(rel_hum))
+        .map(crate::single_precision::round_to_f32)
 }
 
 /// Single-precision version of [`ip::vap_pres_from_t_dew_point`].

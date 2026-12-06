@@ -8,6 +8,10 @@
 //! the specifications: first that each input is finite (in parameter order),
 //! then the ranges, then the relations between the inputs.
 
+#![expect(
+    clippy::unused_self,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 use crate::error::{Error, ErrorKind};
 use crate::math;
 
@@ -601,12 +605,10 @@ impl System {
         target: f64,
     ) -> Result<bool, Error> {
         let pws = self.pws(t_wet_bulb, "t_dry_bulb")?;
-        let w_sat = if pws > pressure {
-            MIN_HUM_RATIO
-        } else if pws == pressure {
-            return Ok(true);
-        } else {
-            Self::hum_ratio_from_pw(pws, pressure)?
+        let w_sat = match pws.partial_cmp(&pressure) {
+            Some(core::cmp::Ordering::Greater) => MIN_HUM_RATIO,
+            Some(core::cmp::Ordering::Equal) => return Ok(true),
+            _ => Self::hum_ratio_from_pw(pws, pressure)?,
         };
         Ok(self.wet_bulb_equation(t_dry_bulb, t_wet_bulb, w_sat)? > target)
     }
