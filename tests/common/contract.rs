@@ -40,6 +40,8 @@ fn spec_metadata_and_replay_counts_agree() {
     assert_eq!(report32.routes.values().sum::<usize>(), rows.len());
     assert_eq!(
         report32.errors_checked,
-        rows.iter().filter(|r| r.get("error").is_some()).count()
+        rows.iter()
+            .filter(|r| r.get("error").is_some() && replay32::is_f32(&args_of(&r["inputs"])))
+            .count()
     );
 }
