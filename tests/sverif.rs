@@ -1,8 +1,4 @@
 //! Independent fresh oracle probes, evaluated at the actual caller inputs.
-#[expect(
-    dead_code,
-    reason = "shared helpers include an unused private function"
-)]
 mod common;
 use common::{Args, load_spec};
 
@@ -21,6 +17,10 @@ fn check_inventory(coverage: &std::collections::BTreeSet<(&str, &str, &str)>) {
     for name in common::spec_names() {
         let spec = load_spec(&name);
         assert!(!spec.numerical.is_empty() && !spec.edge_cases.is_empty());
+        assert_eq!(
+            spec.edge_cases,
+            common::replay::strings(&spec.raw["edge_cases"])
+        );
         assert!(spec.solver_tolerance >= 0.0);
         for unit in ["si", "ip"] {
             if spec.raw["variants"].get(unit).is_some() {
