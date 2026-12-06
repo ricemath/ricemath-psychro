@@ -14,6 +14,122 @@ from collections.abc import Iterator
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+
+def check_bindings() -> None:
+    """Run consumers on stdin cases with independent values and spec-derived bounds."""
+    import ctypes
+    import os
+
+    cases = json.load(sys.stdin)
+    sys.path.insert(0, str(ROOT / "python"))
+    sys.path.insert(0, str(ROOT / "target/pyo3/site"))
+    library = ROOT / "target/release/libricemath_psychro_capi.so"
+    os.environ["RICEMATH_PSYCHRO_LIB"] = str(library)
+    native = ctypes.CDLL(str(library))
+    modules = [importlib.import_module(n) for n in
+               ("ricemath_psychro", "ricemath_psychro_pyo3")]
+    counts = {}
+
+    def verify(label: str, case: dict, outputs: dict, error: tuple | None) -> None:
+        """Check a numerical O/X value or an independently specified error."""
+        if "error" in case:
+            want = case["error"]
+            assert error == (want["kind"], want["input"]), (label, case, error)
+        else:
+            assert error is None, (label, case, error)
+            got = outputs[case["output"]]
+            assert math.isfinite(got) and abs(got - case["want"]) <= case["bound"], (
+                label, case, got)
+        kind = "error" if "error" in case else case["route"]
+        counter = counts.setdefault(label, {})
+        counter[kind] = counter.get(kind, 0) + 1
+
+    for case in cases:
+        args = [float(x) for x in case["args"]]
+        inputs = dict(zip(case["inputs"], args, strict=True))
+        scalar = ctypes.c_float if case["width"] == "f32" else ctypes.c_double
+        suffix = "_f32" if case["width"] == "f32" else ""
+        fn = getattr(native, f"rm_psychro_{case['name']}_{case['unit']}{suffix}")
+        fn.argtypes = [scalar] * len(args) + [ctypes.POINTER(scalar)] * len(case["outputs"])
+        fn.restype = ctypes.c_int32
+        values = [scalar() for _ in case["outputs"]]
+        status = fn(*args, *(ctypes.byref(v) for v in values))
+        error = None
+        if status:
+            kinds = {1: "out_of_range", 2: "inconsistent_inputs", 3: "no_convergence", 4: "non_finite"}
+            index = (status >> 8) - 1
+            error = (kinds[status & 255], case["inputs"][index] if index >= 0 else "")
+        verify("C ABI", case, dict(zip(case["outputs"], (v.value for v in values), strict=True)), error)
+        for module in modules:
+            outputs, error = {}, None
+            try:
+                outputs = getattr(module, "call32" if suffix else "call")(
+                    case["name"], case["unit"], inputs)
+            except module.PsychroError as exc:
+                error = (exc.kind, exc.input)
+            verify(module.__name__, case, outputs, error)
+    node = r'''import {readFileSync} from "node:fs";
+import {load} from "./wasm/js/psychro.js";
+const psy = await load(readFileSync("target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm"));
+const cases = JSON.parse(readFileSync(0, "utf8"));
+const results = cases.map(c => {
+  const inputs = Object.fromEntries(c.inputs.map((n,i) => [n, Number(c.args[i])]));
+  try {return {outputs: psy[c.width === "f32" ? "call32" : "call"](c.name,c.unit,inputs)};}
+  catch(e) {return {error:[e.kind,e.input]};}
+});
+process.stdout.write(JSON.stringify(results));
+'''
+    result = subprocess.run(["node", "--input-type=module", "-e", node],
+                            input=json.dumps(cases), text=True, capture_output=True, check=True,
+                            cwd=ROOT, timeout=45)
+    for case, actual in zip(cases, json.loads(result.stdout), strict=True):
+        verify("JavaScript/wasm", case, actual.get("outputs", {}),
+               tuple(actual["error"]) if "error" in actual else None)
+    # Go reflection calls the public methods; the input/output order is from the spec.
+    go = r'''package main
+import("encoding/json"; "os"; "reflect"; "strings"; "strconv";
+ p "github.com/ricemath/ricemath-psychro-rust/go";
+ c "github.com/ricemath/ricemath-psychro-rust/go/cgo")
+type Case struct {Name,Unit,Width string; Inputs,Outputs []string; Args []interface{}}
+func camel(s string) string {r:="";for _,v:=range strings.Split(s,"_"){r+=strings.ToUpper(v[:1])+v[1:]};return r}
+func main(){var cases []Case;if e:=json.NewDecoder(os.Stdin).Decode(&cases);e!=nil{panic(e)}
+ results:=[]interface{}{}
+ for _,q:=range cases { a:=[]float64{}; a32:=[]float32{}; for _,x:=range q.Args {
+ v,ok:=x.(float64);if !ok {var e error;v,e=strconv.ParseFloat(x.(string),64);if e!=nil{panic(e)}}
+ a=append(a,v);a32=append(a32,float32(v)) }
+ var sys interface{}=p.SI;if q.Unit=="ip"{sys=p.IP};if q.Width=="f32"{sys=p.SI32;if q.Unit=="ip"{sys=p.IP32}}
+ f:=reflect.ValueOf(sys).MethodByName(camel(q.Name))
+ if !f.IsValid(){switch q.Name {
+ case "t_kelvin_from_t_celsius": if q.Width=="f32"{f=reflect.ValueOf(p.TKelvinFromTCelsius32)}else{f=reflect.ValueOf(p.TKelvinFromTCelsius)}
+ case "t_celsius_from_t_kelvin": if q.Width=="f32"{f=reflect.ValueOf(p.TCelsiusFromTKelvin32)}else{f=reflect.ValueOf(p.TCelsiusFromTKelvin)}
+ case "t_rankine_from_t_fahrenheit": if q.Width=="f32"{f=reflect.ValueOf(p.TRankineFromTFahrenheit32)}else{f=reflect.ValueOf(p.TRankineFromTFahrenheit)}
+ case "t_fahrenheit_from_t_rankine": if q.Width=="f32"{f=reflect.ValueOf(p.TFahrenheitFromTRankine32)}else{f=reflect.ValueOf(p.TFahrenheitFromTRankine)}
+ }}
+ in:=[]reflect.Value{};for i,v:=range a{if q.Width=="f32"{in=append(in,reflect.ValueOf(a32[i]))}else{in=append(in,reflect.ValueOf(v))}}
+ out:=f.Call(in);values:=map[string]float64{};var err interface{}
+ if !out[1].IsNil(){e:=out[1].Interface().(*p.Error);err=[]string{e.Kind.String(),e.Input}}else{
+ for _,n:=range q.Outputs {v:=out[0];if v.Kind()==reflect.Struct{v=v.FieldByName(camel(n))};values[n]=v.Float()}}
+ var cv []float64;var ce error;if q.Width=="f32"{v,e:=c.Call32(q.Name,q.Unit,a32);ce=e;for _,x:=range v{cv=append(cv,float64(x))}}else{cv,ce=c.Call(q.Name,q.Unit,a)}
+ cvalues:=map[string]float64{};var cerr interface{};if ce!=nil{e:=ce.(*c.CallError);name:="";if e.InputIndex>=0{name=q.Inputs[e.InputIndex]};cerr=[]string{e.Kind.String(),name}}else{for i,n:=range q.Outputs{cvalues[n]=cv[i]}}
+ results=append(results,[]interface{}{map[string]interface{}{"outputs":values,"error":err},map[string]interface{}{"outputs":cvalues,"error":cerr}})
+ };if e:=json.NewEncoder(os.Stdout).Encode(results);e!=nil{panic(e)}}
+'''
+    destination = ROOT / "target/sverif-consumer/main.go"
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(go)
+    result = subprocess.run(["go", "run", str(destination)], input=json.dumps(cases),
+                            text=True, capture_output=True, cwd=ROOT / "go", timeout=45, check=True)
+    for case, actuals in zip(cases, json.loads(result.stdout), strict=True):
+        for label, actual in zip(("Go", "Go/cgo"), actuals, strict=True):
+            verify(label, case, actual["outputs"],
+                   tuple(actual["error"]) if actual["error"] else None)
+    print(f"fresh binding comparisons: {counts}")
+
+
+if __name__ == "__main__" and "--check-bindings" in sys.argv:
+    check_bindings()
+    raise SystemExit
+
 sys.path.insert(0, str(ROOT / "tools/oracle"))
 fx = importlib.import_module("functions")
 gf = importlib.import_module("gen_fixtures")
