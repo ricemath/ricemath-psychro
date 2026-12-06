@@ -17,20 +17,20 @@ Browse the [how-to guide index and function map](docs/guide/index.md), or choose
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-06 11:40:57 UTC
+Updated: 2026-12-06 17:44:07 UTC
 Development branch: `dev-001`
-Commits main..dev-001: 124
-Commits to the 500 close: 376
+Commits main..dev-001: 128
+Commits to the 500 close: 372
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 101 | 3 | 3 | 0 |
+| 105 | 1 | 1 | 1 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- None.
+- `PSYCHRO-REFACTORY-3-FIXTURE-TABLE-VALIDATION-REPORT-ROUTES`
 
 Last cycle close: none recorded.
 <!-- factory-progress:end -->
