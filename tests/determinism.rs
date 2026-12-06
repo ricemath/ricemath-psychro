@@ -1,13 +1,7 @@
 //! Guards the portable math boundary and the exact fixture output bits.
-#![expect(
-    clippy::unreadable_literal,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-#[expect(
-    dead_code,
-    reason = "lint standard v1 baseline: shared helpers are only partially used by each target"
-)]
 mod common;
+#[path = "common/contract.rs"]
+mod helper_contract;
 
 use std::{fs, path::Path};
 
@@ -57,14 +51,14 @@ impl Digest {
     fn field(&mut self, bytes: &[u8]) {
         for byte in (bytes.len() as u64).to_le_bytes().iter().chain(bytes) {
             self.0 ^= u64::from(*byte);
-            self.0 = self.0.wrapping_mul(0x100000001b3);
+            self.0 = self.0.wrapping_mul(0x0100_0000_01b3);
         }
     }
 }
 
 #[test]
 fn fixture_output_bits_match_committed_hash() {
-    let mut digest = Digest(0xcbf29ce484222325);
+    let mut digest = Digest(0xcbf2_9ce4_8422_2325);
     let mut rows = 0;
     for (kind, function, path) in common::fixture_files() {
         for row in common::read_rows(&path) {
@@ -107,7 +101,7 @@ fn fixture_output_bits_match_committed_hash() {
         digest.0
     );
     assert_eq!(
-        digest.0, 0x57de0053dc660d14,
+        digest.0, 0x57de_0053_dc66_0d14,
         "fixture output bits changed; investigate before updating the baseline"
     );
 }

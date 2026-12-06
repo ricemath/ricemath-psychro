@@ -1,9 +1,7 @@
 //! The active lane kernels give the bits of the scalar functions.
-#[expect(
-    dead_code,
-    reason = "shared fixture helpers are partially used by this target"
-)]
 mod common;
+#[path = "common/contract.rs"]
+mod helper_contract;
 use ricemath_psychro::batch::{self, Units};
 use ricemath_psychro::{Error, ip, si};
 use std::io::Write;

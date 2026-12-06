@@ -2,11 +2,9 @@
 //! spec) holds on every oracle row. `docs/accuracy-measured.md` is made from the same replay by
 //! `cargo run --example accuracy`.
 
-#[expect(
-    dead_code,
-    reason = "lint standard v1 baseline: shared helpers are only partially used by each target"
-)]
 mod common;
+#[path = "common/contract.rs"]
+mod helper_contract;
 
 use common::{load_spec, read_rows, replay::replay};
 

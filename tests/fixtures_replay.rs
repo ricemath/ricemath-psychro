@@ -1,15 +1,9 @@
 //! Replays every fixture file against the implementation, with the
 //! tolerance that the spec of the function gives for the route of each row.
 
-#![expect(
-    clippy::cast_possible_truncation,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-#[expect(
-    dead_code,
-    reason = "lint standard v1 baseline: shared helpers are only partially used by each target"
-)]
 mod common;
+#[path = "common/contract.rs"]
+mod helper_contract;
 
 use common::{fixture_files, load_spec, read_rows};
 
@@ -20,7 +14,9 @@ fn written_totals() -> (usize, usize) {
     let text = std::fs::read_to_string(common::fixture_dir().join("measurements.json"))
         .expect("measurements.json");
     let v: serde_json::Value = serde_json::from_str(&text).expect("json");
-    let n = |k: &str| v["totals"][k].as_u64().expect("total") as usize;
+    let n = |k: &str| {
+        usize::try_from(v["totals"][k].as_u64().expect("total")).expect("total fits usize")
+    };
     (n("files"), n("rows"))
 }
 
