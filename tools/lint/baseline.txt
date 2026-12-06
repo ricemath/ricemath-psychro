@@ -6,11 +6,8 @@ examples/accuracy.rs 4
 examples/ulp_accuracy.rs 4
 examples/validation_report.rs 7
 go/internal/fixture/fixture.go 1
-src/ip32.rs 1
 src/lib.rs 1
-src/si32.rs 1
 src/single_precision.rs 1
-src/system.rs 2
 tests/accuracy.rs 1
 tests/batch.rs 1
 tests/batch_kernels.rs 1
