@@ -19,15 +19,6 @@
         reason = "lint standard v1 baseline: refactory clears it"
     )
 )]
-#![expect(
-    clippy::neg_cmp_op_on_partial_ord,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::float_cmp,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 use std::collections::BTreeMap;
 
 use ricemath_psychro::{Error, MoistAir32, ip32, si32};
@@ -40,11 +31,28 @@ use super::{
 
 // ---- calling an f32 function by name -------------------------------------------------------------
 
+/// Rounds to the nearest binary32 value: the narrowing is the purpose of this module.
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "rounding an f64 input to binary32 is the operation under test"
+)]
+pub(crate) fn round32(v: f64) -> f32 {
+    v as f32
+}
+
+/// True when `e` is above `t` or the two are not comparable (NaN).
+fn exceeds(e: f64, t: f64) -> bool {
+    !matches!(
+        e.partial_cmp(&t),
+        Some(core::cmp::Ordering::Less | core::cmp::Ordering::Equal)
+    )
+}
+
 fn arg(a: &Args, name: &str) -> f32 {
     let v = *a
         .get(name)
         .unwrap_or_else(|| panic!("fixture row has no input `{name}`"));
-    v as f32
+    round32(v)
 }
 
 fn one(name: &str, r: Result<f32, Error>) -> Called {
@@ -110,7 +118,7 @@ pub(crate) fn call32(variant: &str, name: &str, args: &Args) -> Option<Called> {
 
 /// The spacing of binary32 numbers above |v| rounded to binary32 (infinite beyond the f32 range).
 pub(crate) fn ulp32(v: f64) -> f64 {
-    let x = (v as f32).abs();
+    let x = round32(v).abs();
     if !x.is_finite() {
         return f64::INFINITY;
     }
@@ -171,7 +179,7 @@ pub(crate) fn check_values32(
         let have = *got.get(name).ok_or_else(|| format!("no output `{name}`"))?;
         let e = measure(spec, variant, name, have, *want);
         let t = tol32(spec, variant, name, *want, f64_tol, ulps);
-        if !(e <= t) {
+        if exceeds(e, t) {
             return Err(format!(
                 "f32 `{name}` is {have:e}, expected {want:e}, error {e:e} above the f32 tolerance {t:e}"
             ));
@@ -234,7 +242,7 @@ fn check_round_trip32(
                 .ok_or_else(|| format!("no output `{out}` to pass on"))?,
             None => parse_f64(v),
         };
-        args.insert(k.clone(), f64::from(value as f32));
+        args.insert(k.clone(), f64::from(round32(value)));
     }
     let via_spec = super::load_spec(via);
     let second = call32(variant, via, &args).ok_or("no such f32 inverse function")?;
@@ -261,7 +269,7 @@ fn check_units32(spec: &Spec, row: &Value, inputs: &Args) -> Result<(), String> 
         } else {
             (d, tol.max(u))
         };
-        if !(e <= t) {
+        if exceeds(e, t) {
             return Err(format!(
                 "f32 `{name}`: SI gives {converted:e} in IP units, IP gives {ip_value:e}, difference {e:e} above {t:e}"
             ));
@@ -292,14 +300,14 @@ fn check_against_f64(
 
 fn narrow(args: &Args) -> Args {
     args.iter()
-        .map(|(k, v)| (k.clone(), f64::from(*v as f32)))
+        .map(|(k, v)| (k.clone(), f64::from(round32(*v))))
         .collect()
 }
 
 /// Each input is a binary32 value (NaN counts as one).
 pub(crate) fn is_f32(args: &Args) -> bool {
     args.values()
-        .all(|v| v.is_nan() || f64::from(*v as f32) == *v)
+        .all(|v| v.is_nan() || f64::from(round32(*v)).to_bits() == v.to_bits())
 }
 
 #[derive(Default)]

@@ -1,6 +1,5 @@
 //! Contracts for the f32 surface: exact final rounding and unchanged f64 errors.
 #![expect(
-    clippy::cast_possible_truncation,
     clippy::too_many_lines,
     reason = "lint standard v1 baseline: refactory clears it"
 )]
@@ -10,12 +9,13 @@
 )]
 mod common;
 
+use common::replay32::round32;
 use common::{Args, call};
 use ricemath_psychro::{Error, ip, ip32, si32};
 use std::collections::BTreeSet;
 
 fn call32(unit: &str, name: &str, args: &Args) -> Result<Vec<f32>, Error> {
-    let a = |name: &str| args[name] as f32;
+    let a = |name: &str| round32(args[name]);
     match (unit, name) {
         ("si", "calc_from_rel_hum") => {
             si32::calc_from_rel_hum(a("t_dry_bulb"), a("rel_hum"), a("pressure")).map(|value| {
@@ -399,7 +399,7 @@ fn call32(unit: &str, name: &str, args: &Args) -> Result<Vec<f32>, Error> {
 
 fn widened(args: &Args) -> Args {
     args.iter()
-        .map(|(k, v)| (k.clone(), f64::from(*v as f32)))
+        .map(|(k, v)| (k.clone(), f64::from(round32(*v))))
         .collect()
 }
 
@@ -409,7 +409,7 @@ fn assert_same(unit: &str, name: &str, args: &Args) -> bool {
     let expected = call(unit, name, &args).expect("existing f64 function");
     match (actual, expected) {
         (Ok(actual), Ok(expected)) => {
-            let expected: Vec<_> = expected.values().map(|v| (*v as f32).to_bits()).collect();
+            let expected: Vec<_> = expected.values().map(|v| round32(*v).to_bits()).collect();
             assert_eq!(
                 actual.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
                 expected,
@@ -490,7 +490,7 @@ fn round_once() {
 
     // The IP coefficient is inexact in f32: this case detects intermediate f32 arithmetic.
     let t = 1.5_f32;
-    let expected = ip::dry_air_enthalpy(f64::from(t)).unwrap() as f32;
+    let expected = round32(ip::dry_air_enthalpy(f64::from(t)).unwrap());
     assert_ne!(expected.to_bits(), (0.240_f32 * t).to_bits());
     assert_eq!(
         ip32::dry_air_enthalpy(t).unwrap().to_bits(),
