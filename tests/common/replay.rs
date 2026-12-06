@@ -70,7 +70,7 @@ pub(crate) struct Report {
     pub stats: BTreeMap<String, Stat>,
 }
 
-fn strings(v: &Value) -> Vec<String> {
+pub(crate) fn strings(v: &Value) -> Vec<String> {
     v.as_array()
         .map(|a| {
             a.iter()

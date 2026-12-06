@@ -5,15 +5,9 @@
 //! in this file are bounds of a property (a rounding bound, written next to the test); a bound
 //! that a spec states (route U) is read from the spec.
 
-#![expect(
-    clippy::cast_precision_loss,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-#[expect(
-    dead_code,
-    reason = "lint standard v1 baseline: shared helpers are only partially used by each target"
-)]
 mod common;
+#[path = "common/contract.rs"]
+mod helper_contract;
 
 use common::{Args, Dim, call, dim_of, load_spec, si_to_ip};
 use ricemath_psychro::si;
@@ -26,7 +20,11 @@ impl Lcg {
             .0
             .wrapping_mul(6_364_136_223_846_793_005)
             .wrapping_add(1_442_695_040_888_963_407);
-        (self.0 >> 11) as f64 / (1u64 << 53) as f64
+        // The top 53 bits are below 2^53, so the two 32-bit halves convert and join exactly.
+        let bits = self.0 >> 11;
+        let high = f64::from(u32::try_from(bits >> 32).expect("21 bits"));
+        let low = f64::from(u32::try_from(bits & 0xffff_ffff).expect("32 bits"));
+        (high * 4_294_967_296.0 + low) / 9_007_199_254_740_992.0
     }
     fn range(&mut self, lo: f64, hi: f64) -> f64 {
         lo + (hi - lo) * self.next()

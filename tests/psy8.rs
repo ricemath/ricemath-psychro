@@ -4,15 +4,9 @@
 //! The statements about `PsychroLib` in the comments come from a run of its Python source
 //! (commit in `PROVENANCE.md`), without pytest, on the same inputs.
 
-#![expect(
-    clippy::unnecessary_wraps,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-#[expect(
-    dead_code,
-    reason = "lint standard v1 baseline: shared helpers are only partially used by each target"
-)]
 mod common;
+#[path = "common/contract.rs"]
+mod helper_contract;
 
 use common::{Args, call, load_spec, spec_names};
 use ricemath_psychro::{ErrorKind, ip, si};
@@ -47,7 +41,7 @@ fn j1_dry_bulb_outside_the_range_is_out_of_range_for_the_dew_point_chain() {
             (14.696, 0.15, 0.005)
         };
         for outside in [next_up(hi), hi + 50.0, next_down(lo), lo - 50.0] {
-            let calls: Vec<(&str, Option<Args>)> = vec![
+            let calls: Vec<(&str, Args)> = vec![
                 (
                     "t_dew_point_from_vap_pres",
                     args(&[("t_dry_bulb", outside), ("vap_pres", vp)]),
@@ -86,7 +80,6 @@ fn j1_dry_bulb_outside_the_range_is_out_of_range_for_the_dew_point_chain() {
                 if below {
                     continue;
                 }
-                let a = a.expect("arguments");
                 let got = call(variant, f, &a).expect("function exists");
                 match got {
                     Err(e) => {
@@ -181,8 +174,8 @@ fn pool(variant: &str, input: &str) -> Vec<f64> {
     }
 }
 
-fn args(pairs: &[(&str, f64)]) -> Option<Args> {
-    Some(pairs.iter().map(|(k, v)| (k.to_string(), *v)).collect())
+fn args(pairs: &[(&str, f64)]) -> Args {
+    pairs.iter().map(|(k, v)| (k.to_string(), *v)).collect()
 }
 
 /// True if some input of the pool makes the function return `inconsistent_inputs`.

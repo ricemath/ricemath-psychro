@@ -1,8 +1,4 @@
 //! Print the native f64 and f32 results of every fixture input as bits, for `bits.mjs`.
-#[expect(
-    dead_code,
-    reason = "The shared dispatch table also contains wasm ABI metadata"
-)]
 #[path = "../src/table.rs"]
 mod table;
 
@@ -79,6 +75,9 @@ fn emit(
     inputs: &[f64],
 ) -> Result<()> {
     let ip = variant == "ip";
+    if entry.outputs.is_empty() {
+        return Err(format!("no outputs for {}", entry.name).into());
+    }
     let (run64, run32) = if ip {
         (entry.ip, entry.ip32)
     } else {
