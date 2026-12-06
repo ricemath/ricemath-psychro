@@ -293,9 +293,9 @@ def inconsistent_names(f):
     """The inputs that the oracle names in an inconsistent_inputs error, found by trying a small pool
     of SI values (J2 of docs/psy-8-review.md: the specs did not say where this error occurs).
     """
-    import psychro_model as pm
-
     import itertools
+
+    import psychro_model as pm
     names = [n for n, _ in f["inputs"]]
     if f.get("single") == "ip":
         return []
