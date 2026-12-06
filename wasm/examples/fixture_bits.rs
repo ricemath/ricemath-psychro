@@ -75,6 +75,9 @@ fn emit(
     inputs: &[f64],
 ) -> Result<()> {
     let ip = variant == "ip";
+    if entry.outputs.is_empty() {
+        return Err(format!("no outputs for {}", entry.name).into());
+    }
     let (run64, run32) = if ip {
         (entry.ip, entry.ip32)
     } else {
