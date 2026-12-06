@@ -1,8 +1,4 @@
 //! Independent fresh oracle probes, evaluated at the actual caller inputs.
-#[expect(
-    dead_code,
-    reason = "shared helpers include an unused private function"
-)]
 mod common;
 use common::{Args, load_spec};
 
