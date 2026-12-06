@@ -8,7 +8,6 @@
 
 #![expect(
     clippy::too_many_lines,
-    clippy::unreadable_literal,
     reason = "lint standard v1 baseline: refactory clears it"
 )]
 #[expect(

@@ -6,10 +6,8 @@
 //! physical statement itself (an ordering has no tolerance).
 
 #![expect(
-    clippy::cast_precision_loss,
     clippy::cognitive_complexity,
     clippy::too_many_lines,
-    trivial_casts,
     reason = "lint standard v1 baseline: refactory clears it"
 )]
 #[expect(
