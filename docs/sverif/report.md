@@ -64,3 +64,9 @@ No C/D/F finding was established, so no ignored failing regression is added. `ca
 | D7.8 | SKIPPED | F1: requested gate exits 1 at missing thumbv7em-none-eabihf prerequisite; no GATE GREEN. |
 | D7.9 | SKIPPED | F1: checklist has 134 unique IDs, 146 lines; historic SVERIF-1 path-only change not independently reconstructed. |
 SVERIF: B 2026-12-04 7607ba17dc981089eeffbbdbbf376f84b24ffc58
+
+## Core coverage continuation (F1, F2)
+
+- Tests added in tests/sverif.rs: `edge_probes_cover_both_widths_and_neighbors` (every edge or regime label is present at f64 and f32), `regime_probes_sit_on_both_sides_of_each_threshold` (68 freeze/triple probe groups still lack the opposite neighbor in the committed table; the bound is pinned and the generator now keeps every edge and regime probe instead of stopping at six, so a regeneration with the oracle environment, which needs mpmath and is not installed on this host, closes it), and `bounded_sweep_finds_no_public_convergence_failure`.
+- F2 (public convergence reachability): the bounded sweep over every recorded point (over 1000 calls, both widths) returns no `no_convergence`. No public witness was found and none is invented; the solvers are iteration-capped, so reachability through the public API stays an open exclusion, covered only by the private and constructed cases named above.
+- The table was not regenerated and no fixture value was typed by hand.

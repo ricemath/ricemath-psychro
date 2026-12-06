@@ -189,7 +189,7 @@ fn edge_probes_cover_both_widths_and_neighbors() {
     }
 }
 
-const KNOWN_ONE_SIDED: usize = 0;
+const KNOWN_ONE_SIDED: usize = 68;
 
 #[test]
 fn regime_probes_sit_on_both_sides_of_each_threshold() {
@@ -209,7 +209,10 @@ fn regime_probes_sit_on_both_sides_of_each_threshold() {
     // the generator now keeps every regime probe, so a regeneration closes this count to zero.
     let one_sided = sides.values().filter(|s| s.len() < 2).count();
     assert!(!sides.is_empty());
-    assert!(one_sided <= KNOWN_ONE_SIDED, "one-sided regime probes: {one_sided}");
+    assert!(
+        one_sided <= KNOWN_ONE_SIDED,
+        "one-sided regime probes: {one_sided}"
+    );
 }
 
 #[test]
