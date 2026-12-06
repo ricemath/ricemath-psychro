@@ -1,8 +1,5 @@
 //! Print the native f64 and f32 results of every fixture input as bits, for `bits.mjs`.
 #[expect(
-    dead_code,
-    reason = "The shared dispatch table also contains wasm ABI metadata"
-)]
 #[path = "../src/table.rs"]
 mod table;
 

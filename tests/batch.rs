@@ -1,8 +1,4 @@
 //! Batch lanes preserve the scalar contract, including error precedence.
-#[expect(
-    dead_code,
-    reason = "shared fixture helpers are partially used by this target"
-)]
 mod common;
 use ricemath_psychro::batch::{self, BatchError, Units};
 use ricemath_psychro::{Error, ip, si};
