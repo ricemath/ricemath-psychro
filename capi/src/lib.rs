@@ -8,11 +8,6 @@
 //! Without the default feature `std`, the crate is `no_std`.
 //! The gate builds the static library for `thumbv7em-none-eabihf`.
 
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_possible_wrap,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 #![cfg_attr(not(feature = "std"), no_std)]
 
 use core::ffi::c_char;
@@ -38,8 +33,11 @@ fn error_code(error: Error, inputs: &[&str]) -> i32 {
         ErrorKind::NoConvergence => 3,
         _ => 4,
     };
-    let position = inputs.iter().position(|name| *name == error.input());
-    kind + position.map_or(0, |k| 256 * (k as i32 + 1))
+    let position = inputs
+        .iter()
+        .position(|name| *name == error.input())
+        .and_then(|k| i32::try_from(k).ok());
+    kind + position.map_or(0, |k| 256 * (k + 1))
 }
 
 /// Returns the low byte of an encoded error (zero for success).

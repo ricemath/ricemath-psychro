@@ -16,12 +16,6 @@
 //!
 //! The module keeps its buffers in static memory and has no state besides them: call it from one
 //! thread, one call at a time (a WebAssembly instance is single threaded).
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-
 mod table;
 
 use core::cell::UnsafeCell;
@@ -79,19 +73,26 @@ fn entry(i: u32) -> Option<&'static Entry> {
     TABLE.get(i as usize)
 }
 
+// The wasm32 ABI uses 32-bit addresses. Keep the same low 32 bits when
+// native tools compile this crate on a host with wider pointers.
+fn address<T>(pointer: *const T) -> u32 {
+    let [a, b, c, d, ..] = (pointer as usize).to_le_bytes();
+    u32::from_le_bytes([a, b, c, d])
+}
+
 /// Pointer and length of a static string, for `psy_*_ptr/len` pairs.
 fn text(s: &'static str, want_len: bool) -> u32 {
     if want_len {
-        s.len() as u32
+        u32::try_from(s.len()).unwrap_or(0)
     } else {
-        s.as_ptr() as usize as u32
+        address(s.as_ptr())
     }
 }
 
 /// Number of exported functions.
 #[unsafe(no_mangle)]
 pub extern "C" fn psy_function_count() -> u32 {
-    TABLE.len() as u32
+    u32::try_from(TABLE.len()).unwrap_or(0)
 }
 
 /// Pointer to the UTF-8 name of function `i` (0 if there is none); the length is `psy_function_name_len`.
@@ -109,7 +110,7 @@ pub extern "C" fn psy_function_name_len(i: u32) -> u32 {
 /// Number of inputs of function `i`.
 #[unsafe(no_mangle)]
 pub extern "C" fn psy_input_count(i: u32) -> u32 {
-    entry(i).map_or(0, |e| e.inputs.len() as u32)
+    entry(i).map_or(0, |e| u32::try_from(e.inputs.len()).unwrap_or(0))
 }
 
 /// Pointer to the name of input `k` of function `i`.
@@ -131,7 +132,7 @@ pub extern "C" fn psy_input_name_len(i: u32, k: u32) -> u32 {
 /// Number of outputs of function `i`.
 #[unsafe(no_mangle)]
 pub extern "C" fn psy_output_count(i: u32) -> u32 {
-    entry(i).map_or(0, |e| e.outputs.len() as u32)
+    entry(i).map_or(0, |e| u32::try_from(e.outputs.len()).unwrap_or(0))
 }
 
 /// Pointer to the name of output `k` of function `i`.
@@ -163,13 +164,13 @@ pub extern "C" fn psy_has_variant(i: u32, variant: u32) -> u32 {
 /// Address of the input buffer (8 f64 values).
 #[unsafe(no_mangle)]
 pub extern "C" fn psy_args_ptr() -> u32 {
-    buf().args.as_ptr() as usize as u32
+    address(buf().args.as_ptr())
 }
 
 /// Address of the output buffer (8 f64 values).
 #[unsafe(no_mangle)]
 pub extern "C" fn psy_out_ptr() -> u32 {
-    buf().out.as_ptr() as usize as u32
+    address(buf().out.as_ptr())
 }
 
 /// Calls function `i` in the unit system `variant` (0 SI, 1 IP) on the input buffer.
@@ -188,7 +189,7 @@ pub extern "C" fn psy_call(i: u32, variant: u32) -> i32 {
     };
     let b = buf();
     let args = b.args;
-    finish(b, run(&args[..e.inputs.len()]), |b, v| b.out = v)
+    finish(b, run(&args), |b, v| b.out = v)
 }
 
 fn finish<T>(
@@ -244,13 +245,13 @@ pub extern "C" fn psy_error_input_len() -> u32 {
 /// Address of the single-precision input buffer (8 f32 values).
 #[unsafe(no_mangle)]
 pub extern "C" fn psy_args_ptr_f32() -> u32 {
-    buf().args32.as_ptr() as usize as u32
+    address(buf().args32.as_ptr())
 }
 
 /// Address of the single-precision output buffer (8 f32 values).
 #[unsafe(no_mangle)]
 pub extern "C" fn psy_out_ptr_f32() -> u32 {
-    buf().out32.as_ptr() as usize as u32
+    address(buf().out32.as_ptr())
 }
 
 /// Calls function `i` in the unit system `variant` (0 SI, 1 IP) on the f32 input buffer.
@@ -269,7 +270,7 @@ pub extern "C" fn psy_call_f32(i: u32, variant: u32) -> i32 {
     };
     let b = buf();
     let args = b.args32;
-    finish(b, run(&args[..e.inputs.len()]), |b, v| b.out32 = v)
+    finish(b, run(&args), |b, v| b.out32 = v)
 }
 
 // Named entry points follow the dispatcher table's names and indices.
