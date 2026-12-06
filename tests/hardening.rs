@@ -4,12 +4,6 @@
 //! Tolerances come from the specs through `common`, or are written next to the test with the
 //! reason (they are bounds of a property, not fixture values).
 
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_precision_loss,
-    clippy::cast_sign_loss,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 #[expect(
     dead_code,
     reason = "lint standard v1 baseline: shared helpers are only partially used by each target"
