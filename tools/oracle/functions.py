@@ -5,13 +5,13 @@ the fixture inputs (tools/oracle/gen_fixtures.py). Upstream = PsychroLib 2.5.0 a
 UPSTREAM_COMMIT. Facts in the table come from reading its Python file on 2026-11-28.
 
 Range kinds (the second item of each input):
-  T   temperature range of eqn 5 and 6, checked upstream (directly or through a call)
+  T   temperature range checked by PsychroLib GetSatVapPres (directly or through a call)
   N   no range stated by the source (the spec gives a tested range)
   RH  relative humidity in [0, 1]
   NN  zero or more (checked upstream)
   Q   specific humidity in [0, 1)
   PR  pressure: no range upstream; ricemath adds the physical limit pressure > 0
-  VP  vapour pressure between eqn 5 and 6 at the two ends of the temperature range (upstream check)
+  VP  vapour pressure from GetSatVapPres at the temperature-range endpoints (GetTDewPointFromVapPres check)
 """
 
 UPSTREAM_COMMIT = "3066345dc8cf91bf59134147cf917f982c1fce13"
@@ -126,24 +126,24 @@ FUNCTIONS = [
       "Convert a temperature from degrees Fahrenheit to degrees Rankine.",
       [("t_fahrenheit", N)], ["t_rankine"], ("ASHRAE", "ch. 1 section 3"),
       ["O", "X", "I:t_fahrenheit_from_t_rankine"], ["temperature", "conversion"],
-      single="ip", formula=r"T_R = T_F + 459.67", consts_ip=[("zero_fahrenheit_as_rankine", "459.67", "ASHRAE Handbook (2017) ch. 39, as cited by PsychroLib")]),
+      single="ip", formula=r"T_R = T_F + 459.67", consts_ip=[("zero_fahrenheit_as_rankine", "459.67", "PsychroLib temperature-conversion function and ZERO_CELSIUS_AS_KELVIN or ZERO_FAHRENHEIT_AS_RANKINE")]),
     F("t_fahrenheit_from_t_rankine", "GetTFahrenheitFromTRankine", "exact",
       "Convert a temperature from degrees Rankine to degrees Fahrenheit.",
       [("t_rankine", N)], ["t_fahrenheit"], ("ASHRAE", "ch. 1 section 3"),
       ["O", "X", "I:t_rankine_from_t_fahrenheit"], ["temperature", "conversion"],
       oracle_tolerance=1.7e-14, tolerance_note="F2: The oracle subtracts the exact decimal 459.67, while binary64 holds a nearby value; the measured route O bound is relative to |value| plus the temperature floor of 1.",
-      single="ip", formula=r"T_F = T_R - 459.67", consts_ip=[("zero_fahrenheit_as_rankine", "459.67", "ASHRAE Handbook (2017) ch. 39, as cited by PsychroLib")]),
+      single="ip", formula=r"T_F = T_R - 459.67", consts_ip=[("zero_fahrenheit_as_rankine", "459.67", "PsychroLib temperature-conversion function and ZERO_CELSIUS_AS_KELVIN or ZERO_FAHRENHEIT_AS_RANKINE")]),
     F("t_kelvin_from_t_celsius", "GetTKelvinFromTCelsius", "exact",
       "Convert a temperature from degrees Celsius to kelvin.",
       [("t_celsius", N)], ["t_kelvin"], ("ASHRAE", "ch. 1 section 3"),
       ["O", "X", "I:t_celsius_from_t_kelvin"], ["temperature", "conversion"],
-      single="si", formula=r"T_K = T_C + 273.15", consts_si=[("zero_celsius_as_kelvin", "273.15", "ASHRAE Handbook (2017) ch. 39, as cited by PsychroLib")]),
+      single="si", formula=r"T_K = T_C + 273.15", consts_si=[("zero_celsius_as_kelvin", "273.15", "PsychroLib temperature-conversion function and ZERO_CELSIUS_AS_KELVIN or ZERO_FAHRENHEIT_AS_RANKINE")]),
     F("t_celsius_from_t_kelvin", "GetTCelsiusFromTKelvin", "exact",
       "Convert a temperature from kelvin to degrees Celsius.",
       [("t_kelvin", N)], ["t_celsius"], ("ASHRAE", "ch. 1 section 3"),
       ["O", "X", "I:t_kelvin_from_t_celsius"], ["temperature", "conversion"],
       oracle_tolerance=2.3e-14, tolerance_note="F2: The oracle subtracts the exact decimal 273.15, while binary64 holds a nearby value; the measured route O bound is relative to |value| plus the temperature floor of 1.",
-      single="si", formula=r"T_C = T_K - 273.15", consts_si=[("zero_celsius_as_kelvin", "273.15", "ASHRAE Handbook (2017) ch. 39, as cited by PsychroLib")]),
+      single="si", formula=r"T_C = T_K - 273.15", consts_si=[("zero_celsius_as_kelvin", "273.15", "PsychroLib temperature-conversion function and ZERO_CELSIUS_AS_KELVIN or ZERO_FAHRENHEIT_AS_RANKINE")]),
     F("sat_vap_pres", "GetSatVapPres", "closed",
       "Saturation vapour pressure of water over ice or liquid water, from dry-bulb temperature.",
       [("t_dry_bulb", T)], ["sat_vap_pres"], ("ASHRAE", "eqn 5 and 6"),
