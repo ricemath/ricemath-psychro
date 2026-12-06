@@ -12,10 +12,7 @@
         reason = "lint standard v1 baseline: refactory clears it"
     )
 )]
-#![expect(
-    clippy::neg_cmp_op_on_partial_ord,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
+use core::cmp::Ordering;
 use std::collections::BTreeMap;
 
 use serde_json::Value;
@@ -114,7 +111,7 @@ fn check_values(
         let have = *got.get(name).ok_or_else(|| format!("no output `{name}`"))?;
         let e = measure(spec, variant, name, have, *want);
         *worst = worst.max(e);
-        if !(e <= tol) {
+        if !matches!(e.partial_cmp(&tol), Some(Ordering::Less | Ordering::Equal)) {
             return Err(format!(
                 "`{name}` is {have:e}, expected {want:e}, error {e:e} above {tol:e}"
             ));
@@ -227,7 +224,7 @@ fn check_units(spec: &Spec, row: &Value, inputs: &Args) -> Result<f64, String> {
             d
         };
         worst = worst.max(e);
-        if !(e <= tol) {
+        if !matches!(e.partial_cmp(&tol), Some(Ordering::Less | Ordering::Equal)) {
             return Err(format!(
                 "`{name}`: SI gives {converted:e} in IP units, IP gives {ip_value:e}, difference {e:e} above {tol:e}"
             ));
@@ -352,7 +349,10 @@ fn record(
             stat.max_ulp = stat.max_ulp.max(abs / ulp_spacing(*want));
         }
         if let Some((b_rel, b_abs)) = bound {
-            if !(abs <= b_abs + b_rel * want.abs()) {
+            if !matches!(
+                abs.partial_cmp(&(b_abs + b_rel * want.abs())),
+                Some(Ordering::Less | Ordering::Equal)
+            ) {
                 stat.over_bound.push((id.to_string(), abs));
             }
         }

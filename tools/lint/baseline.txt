@@ -8,13 +8,12 @@ go/internal/fixture/fixture.go 1
 src/lib.rs 1
 src/single_precision.rs 1
 tests/common/mod.rs 3
-tests/common/replay.rs 3
+tests/common/replay.rs 2
 tests/common/replay32.rs 3
 tests/f32_api.rs 2
 tests/hardening.rs 2
 tests/psy7.rs 2
 tests/routes.rs 5
-tests/sverif.rs 1
 tools/docsgen/src/main.rs 8
 tools/no-std-check/src/lib.rs 1
 tools/speccheck/src/lib.rs 5
