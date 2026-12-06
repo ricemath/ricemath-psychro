@@ -11,40 +11,19 @@ import importlib
 import json
 import math
 import os
-import shutil
 import subprocess
 import sys
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def check_bindings() -> None:  # noqa: PLR0915 -- Sequential consumer setup and checks.
-    """Run consumers on stdin cases with independent values and spec-derived bounds."""
-    cases = json.load(sys.stdin)
-    sys.path.insert(0, str(ROOT / "python"))
-    sys.path.insert(0, str(ROOT / "target/pyo3/site"))
+def native_consumers(cases: list, verify: Callable) -> None:
+    """Call the public C ABI and Python consumers on independently specified cases."""
     library = ROOT / "target/release/libricemath_psychro_capi.so"
-    os.environ["RICEMATH_PSYCHRO_LIB"] = str(library)
     native = ctypes.CDLL(str(library))
     modules = [importlib.import_module(n) for n in ("ricemath_psychro", "ricemath_psychro_pyo3")]
-    counts = {}
-
-    def verify(label: str, case: dict, outputs: dict, error: tuple | None) -> None:
-        """Check a numerical O/X value or an independently specified error."""
-        if "error" in case:
-            want = case["error"]
-            assert error == (want["kind"], want["input"]), (label, case, error)
-        else:
-            assert error is None, (label, case, error)
-            got = outputs[case["output"]]
-            assert math.isfinite(got), (label, case, got)
-            assert abs(got - case["want"]) <= case["bound"], (label, case, got)
-        kind = "error" if "error" in case else case["route"]
-        counter = counts.setdefault(label, {})
-        counter[kind] = counter.get(kind, 0) + 1
-
     for case in cases:
         args = [float(x) for x in case["args"]]
         inputs = dict(zip(case["inputs"], args, strict=True))
@@ -77,12 +56,38 @@ def check_bindings() -> None:  # noqa: PLR0915 -- Sequential consumer setup and 
             except module.PsychroError as exc:
                 error = (exc.kind, exc.input)
             verify(module.__name__, case, outputs, error)
+
+
+def check_bindings() -> None:
+    """Run consumers on stdin cases with independent values and spec-derived bounds."""
+    cases = json.load(sys.stdin)
+    sys.path.insert(0, str(ROOT / "python"))
+    sys.path.insert(0, str(ROOT / "target/pyo3/site"))
+    library = ROOT / "target/release/libricemath_psychro_capi.so"
+    os.environ["RICEMATH_PSYCHRO_LIB"] = str(library)
+    counts = {}
+
+    def verify(label: str, case: dict, outputs: dict, error: tuple | None) -> None:
+        """Check a numerical O/X value or an independently specified error."""
+        if "error" in case:
+            want = case["error"]
+            assert error == (want["kind"], want["input"]), (label, case, error)
+        else:
+            assert error is None, (label, case, error)
+            got = outputs[case["output"]]
+            assert math.isfinite(got), (label, case, got)
+            assert abs(got - case["want"]) <= case["bound"], (label, case, got)
+        kind = "error" if "error" in case else case["route"]
+        counter = counts.setdefault(label, {})
+        counter[kind] = counter.get(kind, 0) + 1
+
+    native_consumers(cases, verify)
     node = r"""import {readFileSync} from "node:fs";
 import {load} from "./wasm/js/psychro.js";
 const wasm = "target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm";
 const psy = await load(readFileSync(wasm));
 
-const cases = JSON.parse(readFileSync(0, "utf8"));
+const cases = FRESH_CASES;
 const results = cases.map(c => {
   const inputs = Object.fromEntries(c.inputs.map((n,i) => [n, Number(c.args[i])]));
   try {return {outputs: psy[c.width === "f32" ? "call32" : "call"](c.name,c.unit,inputs)};}
@@ -90,9 +95,9 @@ const results = cases.map(c => {
 });
 process.stdout.write(JSON.stringify(results));
 """
-    result = subprocess.run(  # noqa: S603 -- Runs committed consumer code, never input text.
-        [shutil.which("node") or "/usr/bin/node", "--input-type=module", "-e", node],
-        input=json.dumps(cases),
+    result = subprocess.run(
+        ["/usr/bin/env", "node", "--input-type=module"],
+        input=node.replace("FRESH_CASES", json.dumps(cases)),
         text=True,
         capture_output=True,
         check=True,
@@ -253,8 +258,8 @@ map[string]interface{}{"outputs": cvalues, "error": cerr},
     destination = ROOT / "target/sverif-consumer/main.go"
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(go)
-    result = subprocess.run(  # noqa: S603 -- Runs committed consumer code, never input text.
-        [shutil.which("go") or "/usr/bin/go", "run", str(destination)],
+    result = subprocess.run(
+        ["/usr/bin/env", "go", "run", "../target/sverif-consumer/main.go"],
         input=json.dumps(cases),
         text=True,
         capture_output=True,
@@ -398,8 +403,8 @@ def main() -> None:
             parser.error("upstream commit differs from PROVENANCE.md")
         # A correct HEAD alone does not pin an edited working-tree module.
         source = "src/python/psychrolib/__init__.py"
-        committed = subprocess.check_output(  # noqa: S603 -- Fixed git operation with verified commit.
-            ["/usr/bin/git", "show", f"{head}:{source}"],
+        committed = subprocess.check_output(
+            ["/usr/bin/git", "show", "HEAD:src/python/psychrolib/__init__.py"],
             cwd=options.upstream_src,
         )
         if (options.upstream_src / source).read_bytes() != committed:
