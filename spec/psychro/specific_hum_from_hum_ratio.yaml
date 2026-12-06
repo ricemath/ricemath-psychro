@@ -12,7 +12,7 @@ variants:
       description: Humidity ratio, mass of water per mass of dry air
       range:
         min: 0.0
-      range_source: a mass ratio or pressure cannot be negative; checked by PsychroLib
+      range_source: a mass ratio or pressure cannot be negative; checked by PsychroLib GetSpecificHumFromHumRatio
     outputs:
     - name: specific_hum
       unit: kg/kg
@@ -20,7 +20,7 @@ variants:
     constants:
     - name: min_hum_ratio
       value: 1.0e-07
-      source: PsychroLib MIN_HUM_RATIO; design point P4 of the ricemath plan
+      source: PsychroLib GetSpecificHumFromHumRatio, min_hum_ratio
   ip:
     inputs:
     - name: hum_ratio
@@ -28,7 +28,7 @@ variants:
       description: Humidity ratio, mass of water per mass of dry air
       range:
         min: 0.0
-      range_source: a mass ratio or pressure cannot be negative; checked by PsychroLib
+      range_source: a mass ratio or pressure cannot be negative; checked by PsychroLib GetSpecificHumFromHumRatio
     outputs:
     - name: specific_hum
       unit: lb/lb
@@ -36,17 +36,13 @@ variants:
     constants:
     - name: min_hum_ratio
       value: 1.0e-07
-      source: PsychroLib MIN_HUM_RATIO; design point P4 of the ricemath plan
+      source: PsychroLib GetSpecificHumFromHumRatio, min_hum_ratio
 citations:
 - source: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13
   locator: function GetSpecificHumFromHumRatio and its docstring
   read: direct
   read_by: Claude agent session (row PSY-1 author)
   read_on: '2026-11-28'
-- source: ASHRAE Handbook - Fundamentals (2017), ch. 1
-  locator: eqn 9b
-  read: via
-  via: as cited by PsychroLib in the docstring of GetSpecificHumFromHumRatio; the book was not read
 - source: 'Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate
     thermodynamic properties of air, Journal of Open Source Software 4(33), 1137'
   locator: Summary
@@ -167,7 +163,10 @@ edge_cases_excluded:
   S09: every input has a stated range; S01 covers its limits
   S13: 'an f32 path is not offered (plan file 24, open question 5, proposal: no)'
 notes: 'S12 (batch input) and S14 (same bits on x86-64 and ARM, debug and release) are tests of the implementation,
-  not fixture rows. Fixture row counts: si 15 oracle rows, ip 15 oracle rows.'
+  not fixture rows. Fixture row counts: si 15 oracle rows, ip 15 oracle rows.
+
+  See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.'
+
 examples:
 - variant: si
   inputs:
