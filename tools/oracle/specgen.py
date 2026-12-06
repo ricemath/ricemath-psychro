@@ -30,8 +30,8 @@ ASHRAE_BOOK = "ASHRAE Handbook - Fundamentals (2017), ch. 1"
 SOURCES = {
     "ASHRAE": (ASHRAE_BOOK, None),
     "ASHRAE2009": ("ASHRAE Handbook - Fundamentals (2009), ch. 1", None),
-    "OKE": ("Oke (1987), as named in the PsychroLib docstring of GetVaporPressureDeficit (title not given there)", None),
-    "HESS": ("Hess SL, Introduction to theoretical meteorology, Holt Rinehart and Winston, NY 1959, and Stull RB, Meteorology for scientists and engineers, 2nd edition, as named in the PsychroLib docstring", None),
+    "OKE": ("Oke, T. R., Boundary Layer Climates (1987)", None),
+    "HESS": ("Hess, Introduction to Theoretical Meteorology (1959); Stull, Meteorology for Scientists and Engineers, 2nd edition (2000)", None),
 }
 EDGE_REASON = {
     "S01": "no input has a range stated by the source; S09 covers the tested range",
@@ -138,25 +138,25 @@ def range_entry(f, name, kind, unit, vp):
     k = pm.CONSTANTS[unit]
     if kind in ("T", "TD"):
         d["range"] = {"min": float(k["t_min"]), "max": float(k["t_max"])}
-        d["range_source"] = "ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)"
+        d["range_source"] = "PsychroLib GetSatVapPres temperature checks"
         if kind == "TD":
             d["note"] = ("PsychroLib checks this dry bulb only through the dew point: its Newton iteration starts "
                          "at the dry bulb and calls GetSatVapPres there, which raises for a temperature outside "
                          "the range. Finding J1 of docs/psy-8-review.md.")
     elif kind == "RH":
         d["range"] = {"min": 0.0, "max": 1.0}
-        d["range_source"] = "definition of relative humidity; checked by PsychroLib"
+        d["range_source"] = f"PsychroLib {f['upstream']} relative-humidity checks"
     elif kind == "NN":
         d["range"] = {"min": 0.0}
-        d["range_source"] = "a mass ratio or pressure cannot be negative; checked by PsychroLib"
+        d["range_source"] = f"PsychroLib {f['upstream']} nonnegative-input checks"
     elif kind == "Q":
         d["range"] = {"min": 0.0, "max": 1.0, "max_exclusive": True}
-        d["range_source"] = "definition of specific humidity; checked by PsychroLib (0 <= q < 1)"
+        d["range_source"] = "PsychroLib GetHumRatioFromSpecificHum checks (0 <= q < 1)"
     elif kind == "VP":
         lo, hi = vp[unit]
         d["range"] = {"min": float(f"{lo:.6e}"), "max": float(f"{hi:.6e}")}
-        d["range_source"] = ("saturation pressure at the two ends of the temperature range (eqn 5 and 6), "
-                             "as checked by PsychroLib; the limits depend on the numeric values shown, in the unit of the variant")
+        d["range_source"] = ("PsychroLib GetSatVapPres at the two ends of its temperature range, "
+                             "as checked by GetTDewPointFromVapPres; the limits depend on the numeric values shown, in the unit of the variant")
     else:
         t = fx.TESTED[name]
         lo, hi = (t[0], t[1]) if unit == "si" else (t[2], t[3])
@@ -196,37 +196,37 @@ def constants_for(f, unit):
     k = pm.CONSTANTS[unit]
     out = []
     g = groups(name)
-    asrc = "ASHRAE Handbook (2017) ch. 1, as cited by PsychroLib; the number is the one in the PsychroLib source"
+    asrc = f"PsychroLib {f['upstream']}"
     if g["pws"]:
-        out.append({"name": "t_triple", "value": float(k["t_triple"]), "source": "PsychroLib TRIPLE_POINT_WATER; switch between eqn 5 and 6"})
-        out.append({"name": "ln_pws_coefficients_ice", "value": {str(a): b for a, b in k["ice"].items()}, "source": "eqn 5; " + asrc})
-        out.append({"name": "ln_pws_coefficients_water", "value": {str(a): b for a, b in k["water"].items()}, "source": "eqn 6; " + asrc})
+        out.append({"name": "t_triple", "value": float(k["t_triple"]), "source": "PsychroLib GetSatVapPres, TRIPLE_POINT_WATER; ice/liquid switch"})
+        out.append({"name": "ln_pws_coefficients_ice", "value": {str(a): b for a, b in k["ice"].items()}, "source": "PsychroLib GetSatVapPres ice coefficients"})
+        out.append({"name": "ln_pws_coefficients_water", "value": {str(a): b for a, b in k["water"].items()}, "source": "PsychroLib GetSatVapPres liquid-water coefficients"})
     if g["wb"]:
         keys = ["latent_heat_term", "ratio_term", "cp_air", "cp_vapour_term", "cp_liquid"]
-        out.append({"name": "wet_bulb_constants_above_freezing", "value": dict(zip(keys, k["wb_above"])), "source": "eqn 33; " + asrc})
-        out.append({"name": "wet_bulb_constants_below_freezing", "value": dict(zip(keys, k["wb_below"])), "source": "eqn 35; " + asrc})
-        out.append({"name": "t_freeze", "value": float(k["t_freeze"]), "source": "switch between eqn 33 and eqn 35"})
+        out.append({"name": "wet_bulb_constants_above_freezing", "value": dict(zip(keys, k["wb_above"])), "source": "PsychroLib GetHumRatioFromTWetBulb above-freezing coefficients"})
+        out.append({"name": "wet_bulb_constants_below_freezing", "value": dict(zip(keys, k["wb_below"])), "source": "PsychroLib GetHumRatioFromTWetBulb below-freezing coefficients"})
+        out.append({"name": "t_freeze", "value": float(k["t_freeze"]), "source": "PsychroLib GetHumRatioFromTWetBulb freezing-point switch"})
     if g["floor"]:
         out.append({"name": "min_hum_ratio", "value": 1e-7, "source": "PsychroLib MIN_HUM_RATIO; design point P4 of the ricemath plan"})
     if name in ("hum_ratio_from_vap_pres", "vap_pres_from_hum_ratio", "sat_hum_ratio", "hum_ratio_from_rel_hum",
                 "hum_ratio_from_t_dew_point", "t_dew_point_from_hum_ratio"):
-        out.append({"name": "mass_ratio_water_dry_air", "value": 0.621945, "source": "eqn 20; " + asrc})
+        out.append({"name": "mass_ratio_water_dry_air", "value": 0.621945, "source": asrc})
     if name in ("dry_air_density", "dry_air_volume", "moist_air_volume", "moist_air_density",
                 "t_dry_bulb_from_moist_air_volume_and_hum_ratio"):
         out.append({"name": "r_dry_air", "value": float(k["r_da"]), "source": "PsychroLib R_DA_" + unit.upper() + "; " + asrc})
     if name in ("moist_air_volume", "moist_air_density", "t_dry_bulb_from_moist_air_volume_and_hum_ratio"):
-        out.append({"name": "volume_factor", "value": 1.607858, "source": "eqn 26; " + asrc})
+        out.append({"name": "volume_factor", "value": 1.607858, "source": asrc})
     if name in ("dry_air_enthalpy", "moist_air_enthalpy", "t_dry_bulb_from_enthalpy_and_hum_ratio",
                 "hum_ratio_from_enthalpy_and_t_dry_bulb"):
-        out.append({"name": "cp_dry_air", "value": k["h_dry"], "source": "eqn 28 and 30; " + asrc})
+        out.append({"name": "cp_dry_air", "value": k["h_dry"], "source": asrc})
     if name.startswith("standard_atm"):
         for key in ("std_p0", "std_p_k", "std_p_exp", "std_t0", "std_t_k"):
             if name.endswith("pressure") or key.startswith("std_t"):
-                out.append({"name": key, "value": k[key], "source": "eqn 3 and 4; " + asrc})
+                out.append({"name": key, "value": k[key], "source": asrc})
     if name in ("sea_level_pressure", "station_pressure"):
         for key in ("lapse_half", "h_r", "h_g"):
             if k[key] is not None:
-                out.append({"name": key, "value": k[key], "source": "PsychroLib source (Hess; Stull), as named in its docstring"})
+                out.append({"name": key, "value": k[key], "source": "PsychroLib GetSeaLevelPressure"})
     for cname, val, src in f.get("consts_" + unit, []):
         out.append({"name": cname, "value": float(val), "source": src})
     return out
@@ -239,13 +239,6 @@ def citations(f):
         "locator": f"function {f['upstream']} and its docstring",
         "read": "direct", "read_by": fx.READ_BY, "read_on": fx.READ_ON,
     }]
-    key, loc = f["loc"]
-    if key != "NONE":
-        book, _ = SOURCES[key]
-        cites.append({
-            "source": book, "locator": loc, "read": "via",
-            "via": f"as cited by PsychroLib in the docstring of {f['upstream']}; the book was not read",
-        })
     cites.append({
         "source": "Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137",
         "locator": "Summary", "doi": "10.21105/joss.01137", "read": "direct", "read_by": fx.READ_BY,
@@ -328,7 +321,7 @@ def behaviour(f, edges, step):
                         "Inputs below it are raised to it, not rejected." if g["floor"] else "none")
     br = []
     if g["pws"]:
-        br.append("Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the triple point "
+        br.append("Following PsychroLib GetSatVapPres, saturation pressure switches from ice to liquid at the triple point "
                   "(0.01 degC, 32.018 degF); the two equations do not agree there. The triple point is the decimal number: "
                   "the binary64 value nearest to 0.01 (or 32.018) lies just above it and is on the liquid side, "
                   "where PsychroLib, which compares the binary64 value with <=, takes the ice equation (owner "
@@ -339,15 +332,15 @@ def behaviour(f, edges, step):
                       f"(relative {s['si']['relative']:.3e}); IP: {s['ip']['relative']:.3e}. The inverse takes the smallest "
                       "temperature whose saturation pressure is at least the given pressure.")
     if g["wb"]:
-        br.append("The wet-bulb equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0 degC, 32 degF).")
+        br.append("Following PsychroLib GetHumRatioFromTWetBulb, the wet-bulb equations switch between the above- and below-freezing branches at the freezing point (0 degC, 32 degF).")
     b["branch_points"] = " ".join(br) if br else "none"
     b["non_finite"] = "Return the error non_finite, naming the input, for NaN, +Inf or -Inf. Never panic (edge case S03)."
     if f.get("solver"):
         if f["solver"] == "dew":
-            b["solver"] = ("Dew point by root finding on eqn 5 and 6 (PsychroLib: Newton-Raphson, 0.001 K tolerance). "
+            b["solver"] = ("Dew point by root finding on PsychroLib GetSatVapPres (GetTDewPointFromVapPres: Newton-Raphson, 0.001 K tolerance). "
                            "ricemath may use any method that meets solver_tolerance and always ends.")
         else:
-            b["solver"] = ("Wet bulb by root finding on eqn 33 and 35 (PsychroLib: bisection, 0.001 K tolerance). "
+            b["solver"] = ("Wet bulb by root finding on PsychroLib GetHumRatioFromTWetBulb (GetTWetBulbFromHumRatio: bisection, 0.001 K tolerance). "
                            "ricemath may use any method that meets solver_tolerance and always ends.")
         b["solver_tolerance"] = 1e-9
         b["solver_tolerance_unit"] = "K (or degF multiplied by 5/9 in the IP variant)"
@@ -471,7 +464,7 @@ def validation_routes(f, m, orows, has, routes_present, meas, oracle_tolerance):
     if has["X"]:
         val.append(psychrolib_route(m["x"]))
     if has["T"]:
-        val.append({"kind": "T", "partner": "table values parsed from the PsychroLib tests (ASHRAE tables, as carried by PsychroLib)",
+        val.append({"kind": "T", "partner": "table values parsed from the PsychroLib tests",
                     "tolerance": "the tolerance written on each row (the one the PsychroLib test uses: relative or absolute)", "shares_code": False})
     if has["M"]:
         c = m["coolprop"]
@@ -565,6 +558,9 @@ def build_spec(f, m, fdir, vp, meas):
     spec["notes"] = ("S12 (batch input) and S14 (same bits on x86-64 and ARM, debug and release) are tests of the "
                      "implementation, not fixture rows. Fixture row counts: " +
                      ", ".join(f"{u} {m['rows'].get(u, 0)} oracle rows" for u in variants) + ".")
+    key, _ = f["loc"]
+    if key != "NONE":
+        spec["notes"] += "\nSee also: " + SOURCES[key][0] + ". Further reading only."
     spec["examples"] = examples(f, variants, orows, val[0]["tolerance"])
     spec["upstream"] = {"name": f["upstream"], "file": fx.UPSTREAM_FILE, "commit": fx.UPSTREAM_COMMIT}
     spec["tags"] = f["tags"]
