@@ -1,5 +1,7 @@
 //! Batch lanes preserve the scalar contract, including error precedence.
 mod common;
+#[path = "common/contract.rs"]
+mod helper_contract;
 use ricemath_psychro::batch::{self, BatchError, Units};
 use ricemath_psychro::{Error, ip, si};
 type Value = Result<f64, Error>;

@@ -5,6 +5,8 @@
 //! are also tested directly for every function, S12 and S14 are tests of the implementation.
 
 mod common;
+#[path = "common/contract.rs"]
+mod helper_contract;
 
 use common::{Args, args_of, call, load_spec, parse_f64, read_rows};
 use ricemath_psychro::{ErrorKind, si};

@@ -3,6 +3,8 @@
 //! `cargo run --example accuracy`.
 
 mod common;
+#[path = "common/contract.rs"]
+mod helper_contract;
 
 use common::{load_spec, read_rows, replay::replay};
 

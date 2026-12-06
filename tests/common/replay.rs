@@ -70,16 +70,6 @@ pub(crate) struct Report {
     pub stats: BTreeMap<String, Stat>,
 }
 
-fn strings(v: &Value) -> Vec<String> {
-    v.as_array()
-        .map(|a| {
-            a.iter()
-                .filter_map(|x| x.as_str().map(str::to_string))
-                .collect()
-        })
-        .unwrap_or_default()
-}
-
 /// Compares a result with the error of a fixture row.
 pub(crate) fn check_error(row: &Value, got: &Called) -> Result<(), String> {
     let kind = row["error"]["kind"].as_str().unwrap_or("?");
