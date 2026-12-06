@@ -31,19 +31,19 @@
 <legend>Inputs (SI)</legend>
 <div class="row"><label for="in-si-t_dry_bulb">Dry-bulb temperature (degC)</label>
 <input id="in-si-t_dry_bulb" type="number" step="any" inputmode="decimal" data-name="t_dry_bulb" value="-60" aria-describedby="in-si-t_dry_bulb-help">
-<span class="help" id="in-si-t_dry_bulb-help">Unit: degC. Valid range: -100 to 200 degC <span class="muted">(ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres))</span>.</span></div>
+<span class="help" id="in-si-t_dry_bulb-help">Unit: degC. Valid range: -100 to 200 degC <span class="muted">(PsychroLib GetSatVapPres temperature checks)</span>.</span></div>
 <div class="row"><label for="in-si-t_dew_point">Dew-point temperature (degC)</label>
 <input id="in-si-t_dew_point" type="number" step="any" inputmode="decimal" data-name="t_dew_point" value="-70" aria-describedby="in-si-t_dew_point-help">
-<span class="help" id="in-si-t_dew_point-help">Unit: degC. Valid range: -100 to 200 degC <span class="muted">(ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres))</span>.</span></div>
+<span class="help" id="in-si-t_dew_point-help">Unit: degC. Valid range: -100 to 200 degC <span class="muted">(PsychroLib GetSatVapPres temperature checks)</span>.</span></div>
 </fieldset>
 <fieldset data-variant="ip">
 <legend>Inputs (IP)</legend>
 <div class="row"><label for="in-ip-t_dry_bulb">Dry-bulb temperature (degF)</label>
 <input id="in-ip-t_dry_bulb" type="number" step="any" inputmode="decimal" data-name="t_dry_bulb" value="-76" aria-describedby="in-ip-t_dry_bulb-help">
-<span class="help" id="in-ip-t_dry_bulb-help">Unit: degF. Valid range: -148 to 392 degF <span class="muted">(ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres))</span>.</span></div>
+<span class="help" id="in-ip-t_dry_bulb-help">Unit: degF. Valid range: -148 to 392 degF <span class="muted">(PsychroLib GetSatVapPres temperature checks)</span>.</span></div>
 <div class="row"><label for="in-ip-t_dew_point">Dew-point temperature (degF)</label>
 <input id="in-ip-t_dew_point" type="number" step="any" inputmode="decimal" data-name="t_dew_point" value="-94" aria-describedby="in-ip-t_dew_point-help">
-<span class="help" id="in-ip-t_dew_point-help">Unit: degF. Valid range: -148 to 392 degF <span class="muted">(ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres))</span>.</span></div>
+<span class="help" id="in-ip-t_dew_point-help">Unit: degF. Valid range: -148 to 392 degF <span class="muted">(PsychroLib GetSatVapPres temperature checks)</span>.</span></div>
 </fieldset>
 <button type="submit">Calculate</button>
 </form>
@@ -71,8 +71,8 @@
 <caption class="muted">SI inputs</caption>
 <thead><tr><th scope="col">Name</th><th scope="col">Unit</th><th scope="col">Meaning</th><th scope="col">Valid range</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>t_dry_bulb</code></th><td>degC</td><td>Dry-bulb temperature</td><td>-100 to 200 degC <span class="muted">(ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres))</span></td></tr>
-<tr><th scope="row"><code>t_dew_point</code></th><td>degC</td><td>Dew-point temperature</td><td>-100 to 200 degC <span class="muted">(ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres))</span></td></tr>
+<tr><th scope="row"><code>t_dry_bulb</code></th><td>degC</td><td>Dry-bulb temperature</td><td>-100 to 200 degC <span class="muted">(PsychroLib GetSatVapPres temperature checks)</span></td></tr>
+<tr><th scope="row"><code>t_dew_point</code></th><td>degC</td><td>Dew-point temperature</td><td>-100 to 200 degC <span class="muted">(PsychroLib GetSatVapPres temperature checks)</span></td></tr>
 </tbody></table></div>
 <div class="table-wrap"><table>
 <caption class="muted">SI outputs</caption>
@@ -84,8 +84,8 @@
 <caption class="muted">IP inputs</caption>
 <thead><tr><th scope="col">Name</th><th scope="col">Unit</th><th scope="col">Meaning</th><th scope="col">Valid range</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>t_dry_bulb</code></th><td>degF</td><td>Dry-bulb temperature</td><td>-148 to 392 degF <span class="muted">(ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres))</span></td></tr>
-<tr><th scope="row"><code>t_dew_point</code></th><td>degF</td><td>Dew-point temperature</td><td>-148 to 392 degF <span class="muted">(ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres))</span></td></tr>
+<tr><th scope="row"><code>t_dry_bulb</code></th><td>degF</td><td>Dry-bulb temperature</td><td>-148 to 392 degF <span class="muted">(PsychroLib GetSatVapPres temperature checks)</span></td></tr>
+<tr><th scope="row"><code>t_dew_point</code></th><td>degF</td><td>Dew-point temperature</td><td>-148 to 392 degF <span class="muted">(PsychroLib GetSatVapPres temperature checks)</span></td></tr>
 </tbody></table></div>
 <div class="table-wrap"><table>
 <caption class="muted">IP outputs</caption>
@@ -97,7 +97,7 @@
 <dl>
 <dt>Input out of range</dt><dd>Returns the error out_of_range, naming the first input outside the stated range (PsychroLib raises ValueError for the same cases).</dd>
 <dt>Lower bound</dt><dd>none</dd>
-<dt>Branch points</dt><dd>Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just above it and is on the liquid side, where PsychroLib, which compares the binary64 value with &lt;=, takes the ice equation (owner point J5 of docs/psy-8-review.md).</dd>
+<dt>Branch points</dt><dd>Following PsychroLib GetSatVapPres, saturation pressure switches from ice to liquid at the triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple point is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just above it and is on the liquid side, where PsychroLib, which compares the binary64 value with &lt;=, takes the ice equation (owner point J5 of docs/psy-8-review.md).</dd>
 <dt>Not a number or infinite input</dt><dd>Returns the error non_finite, naming the input, for NaN, +Inf or -Inf. Does not panic (edge case S03).</dd>
 </dl>
 <h2>Constants</h2>
@@ -105,17 +105,17 @@
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Name</th><th scope="col">Value</th><th scope="col">Source, as the spec states it</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>t_triple</code></th><td>0.01</td><td>PsychroLib TRIPLE_POINT_WATER; switch between eqn 5 and 6</td></tr>
-<tr><th scope="row"><code>ln_pws_coefficients_ice</code></th><td>-1: -5.6745359E+03; 0: 6.3925247; 1: -9.677843E-03; 2: 6.2215701E-07; 3: 2.0747825E-09; 4: -9.484024E-13; ln: 4.1635019</td><td>eqn 5; ASHRAE Handbook (2017) ch. 1, as cited by PsychroLib; the number is the one in the PsychroLib source</td></tr>
-<tr><th scope="row"><code>ln_pws_coefficients_water</code></th><td>-1: -5.8002206E+03; 0: 1.3914993; 1: -4.8640239E-02; 2: 4.1764768E-05; 3: -1.4452093E-08; ln: 6.5459673</td><td>eqn 6; ASHRAE Handbook (2017) ch. 1, as cited by PsychroLib; the number is the one in the PsychroLib source</td></tr>
+<tr><th scope="row"><code>t_triple</code></th><td>0.01</td><td>PsychroLib GetSatVapPres, t_triple</td></tr>
+<tr><th scope="row"><code>ln_pws_coefficients_ice</code></th><td>-1: -5.6745359E+03; 0: 6.3925247; 1: -9.677843E-03; 2: 6.2215701E-07; 3: 2.0747825E-09; 4: -9.484024E-13; ln: 4.1635019</td><td>PsychroLib GetSatVapPres, ln_pws_coefficients_ice</td></tr>
+<tr><th scope="row"><code>ln_pws_coefficients_water</code></th><td>-1: -5.8002206E+03; 0: 1.3914993; 1: -4.8640239E-02; 2: 4.1764768E-05; 3: -1.4452093E-08; ln: 6.5459673</td><td>PsychroLib GetSatVapPres, ln_pws_coefficients_water</td></tr>
 </tbody></table></div></details>
 <details><summary>Constants of the IP variant</summary>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Name</th><th scope="col">Value</th><th scope="col">Source, as the spec states it</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>t_triple</code></th><td>32.018</td><td>PsychroLib TRIPLE_POINT_WATER; switch between eqn 5 and 6</td></tr>
-<tr><th scope="row"><code>ln_pws_coefficients_ice</code></th><td>-1: -1.0214165E+04; 0: -4.8932428; 1: -5.3765794E-03; 2: 1.9202377E-07; 3: 3.5575832E-10; 4: -9.0344688E-14; ln: 4.1635019</td><td>eqn 5; ASHRAE Handbook (2017) ch. 1, as cited by PsychroLib; the number is the one in the PsychroLib source</td></tr>
-<tr><th scope="row"><code>ln_pws_coefficients_water</code></th><td>-1: -1.0440397E+04; 0: -1.1294650E+01; 1: -2.7022355E-02; 2: 1.2890360E-05; 3: -2.4780681E-09; ln: 6.5459673</td><td>eqn 6; ASHRAE Handbook (2017) ch. 1, as cited by PsychroLib; the number is the one in the PsychroLib source</td></tr>
+<tr><th scope="row"><code>t_triple</code></th><td>32.018</td><td>PsychroLib GetSatVapPres, t_triple</td></tr>
+<tr><th scope="row"><code>ln_pws_coefficients_ice</code></th><td>-1: -1.0214165E+04; 0: -4.8932428; 1: -5.3765794E-03; 2: 1.9202377E-07; 3: 3.5575832E-10; 4: -9.0344688E-14; ln: 4.1635019</td><td>PsychroLib GetSatVapPres, ln_pws_coefficients_ice</td></tr>
+<tr><th scope="row"><code>ln_pws_coefficients_water</code></th><td>-1: -1.0440397E+04; 0: -1.1294650E+01; 1: -2.7022355E-02; 2: 1.2890360E-05; 3: -2.4780681E-09; ln: 6.5459673</td><td>PsychroLib GetSatVapPres, ln_pws_coefficients_water</td></tr>
 </tbody></table></div></details>
 <h2>Worked examples</h2>
 <p>States from the spec; each one is also a row of the oracle fixtures.</p>
@@ -152,11 +152,10 @@
 <h2 id="sources-h">Where this comes from</h2>
 <ul>
 <li><strong>PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13</strong>; locator: function GetRelHumFromTDewPoint and its docstring<br>read: <code>direct</code> read by Claude agent session (row PSY-1 author), on 2026-11-28</li>
-<li><strong>ASHRAE Handbook - Fundamentals (2017), ch. 1</strong>; locator: eqn 22<br>read: <code>via</code> <span class="tag">as cited by PsychroLib</span> <span class="muted">as cited by PsychroLib in the docstring of GetRelHumFromTDewPoint; the book was not read</span></li>
 <li><strong>Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137</strong>; locator: Summary; DOI 10.21105/joss.01137<br>read: <code>direct</code> read by Claude agent session (row PSY-1 author), on 2026-11-28<br><span class="muted">read as paper/paper.md of the PsychroLib repository at the commit above</span></li>
 </ul>
 <p class="muted">The function list and the code read for this spec: <code>GetRelHumFromTDewPoint</code> in <code>src/python/psychrolib/__init__.py</code> of PsychroLib at commit <code>3066345dc8cf91bf59134147cf917f982c1fce13</code>.</p>
-<p>Equation numbers of the ASHRAE Handbook are shown only as PsychroLib cites them. Nobody on this project has read the Handbook.</p>
+<p>Formula sources are the named PsychroLib functions and docstrings.</p>
 <h3>Notices</h3>
 <details open><summary>PsychroLib</summary>
 <pre>Repository:  https://github.com/psychrometrics/psychrolib
@@ -197,6 +196,7 @@ This repository does not copy handbook text, tables or figures. The table values
 fixtures are the ones that PsychroLib already publishes in its MIT-licensed tests. The name
 &quot;ASHRAE&quot; names a source only. It is not a product name and it does not mean approval.
 The ASHRAE Handbook was NOT read while writing these specs (see PROVENANCE.md).</pre></details>
+<p>See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.</p>
 </section>
 <section class="box" id="validation" aria-labelledby="validation-h">
 <h2 id="validation-h">How we know it is right</h2>

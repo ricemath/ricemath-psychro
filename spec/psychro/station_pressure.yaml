@@ -35,13 +35,13 @@ variants:
     constants:
     - name: lapse_half
       value: '0.0065'
-      source: PsychroLib source (Hess; Stull), as named in its docstring
+      source: PsychroLib GetStationPressure, lapse_half
     - name: h_r
       value: '287.055'
-      source: PsychroLib source (Hess; Stull), as named in its docstring
+      source: PsychroLib GetStationPressure, h_r
     - name: h_g
       value: '9.807'
-      source: PsychroLib source (Hess; Stull), as named in its docstring
+      source: PsychroLib GetStationPressure, h_g
   ip:
     inputs:
     - name: sea_level_pressure
@@ -72,21 +72,16 @@ variants:
     constants:
     - name: lapse_half
       value: '0.0036'
-      source: PsychroLib source (Hess; Stull), as named in its docstring
+      source: PsychroLib GetStationPressure, lapse_half
     - name: h_r
       value: '53.351'
-      source: PsychroLib source (Hess; Stull), as named in its docstring
+      source: PsychroLib GetStationPressure, h_r
 citations:
 - source: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13
   locator: function GetStationPressure and its docstring
   read: direct
   read_by: Claude agent session (row PSY-1 author)
   read_on: '2026-11-28'
-- source: Hess SL, Introduction to theoretical meteorology, Holt Rinehart and Winston, NY 1959, and Stull
-    RB, Meteorology for scientists and engineers, 2nd edition, as named in the PsychroLib docstring
-  locator: see GetSeaLevelPressure
-  read: via
-  via: as cited by PsychroLib in the docstring of GetStationPressure; the book was not read
 - source: 'Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate
     thermodynamic properties of air, Journal of Open Source Software 4(33), 1137'
   locator: Summary
@@ -208,7 +203,11 @@ edge_cases_excluded:
   S07: the function has no solver
   S13: 'an f32 path is not offered (plan file 24, open question 5, proposal: no)'
 notes: 'S12 (batch input) and S14 (same bits on x86-64 and ARM, debug and release) are tests of the implementation,
-  not fixture rows. Fixture row counts: si 77 oracle rows, ip 77 oracle rows.'
+  not fixture rows. Fixture row counts: si 77 oracle rows, ip 77 oracle rows.
+
+  See also: Hess, Introduction to Theoretical Meteorology (1959); Stull, Meteorology for Scientists and
+  Engineers, 2nd edition (2000). Further reading only.'
+
 examples:
 - variant: si
   inputs:

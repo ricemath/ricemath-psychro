@@ -21,14 +21,14 @@ variants:
       range:
         min: -100.0
         max: 200.0
-      range_source: ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)
+      range_source: PsychroLib GetSatVapPres temperature checks
     - name: rel_hum
       unit: '1'
       description: Relative humidity, fraction
       range:
         min: 0.0
         max: 1.0
-      range_source: definition of relative humidity; checked by PsychroLib
+      range_source: definition of relative humidity; checked by PsychroLib CalcPsychrometricsFromRelHum
     - name: pressure
       unit: Pa
       description: Total (atmospheric) pressure
@@ -63,7 +63,7 @@ variants:
     constants:
     - name: t_triple
       value: 0.01
-      source: PsychroLib TRIPLE_POINT_WATER; switch between eqn 5 and 6
+      source: PsychroLib GetSatVapPres, t_triple
     - name: ln_pws_coefficients_ice
       value:
         '-1': '-5.6745359E+03'
@@ -73,8 +73,7 @@ variants:
         '3': '2.0747825E-09'
         '4': '-9.484024E-13'
         ln: '4.1635019'
-      source: eqn 5; ASHRAE Handbook (2017) ch. 1, as cited by PsychroLib; the number is the one in the
-        PsychroLib source
+      source: PsychroLib GetSatVapPres, ln_pws_coefficients_ice
     - name: ln_pws_coefficients_water
       value:
         '-1': '-5.8002206E+03'
@@ -83,8 +82,7 @@ variants:
         '2': '4.1764768E-05'
         '3': '-1.4452093E-08'
         ln: '6.5459673'
-      source: eqn 6; ASHRAE Handbook (2017) ch. 1, as cited by PsychroLib; the number is the one in the
-        PsychroLib source
+      source: PsychroLib GetSatVapPres, ln_pws_coefficients_water
     - name: wet_bulb_constants_above_freezing
       value:
         latent_heat_term: '2501'
@@ -92,8 +90,7 @@ variants:
         cp_air: '1.006'
         cp_vapour_term: '1.86'
         cp_liquid: '4.186'
-      source: eqn 33; ASHRAE Handbook (2017) ch. 1, as cited by PsychroLib; the number is the one in the
-        PsychroLib source
+      source: PsychroLib GetHumRatioFromTWetBulb, wet_bulb_constants_above_freezing
     - name: wet_bulb_constants_below_freezing
       value:
         latent_heat_term: '2830'
@@ -101,14 +98,13 @@ variants:
         cp_air: '1.006'
         cp_vapour_term: '1.86'
         cp_liquid: '2.1'
-      source: eqn 35; ASHRAE Handbook (2017) ch. 1, as cited by PsychroLib; the number is the one in the
-        PsychroLib source
+      source: PsychroLib GetHumRatioFromTWetBulb, wet_bulb_constants_below_freezing
     - name: t_freeze
       value: 0.0
-      source: switch between eqn 33 and eqn 35
+      source: PsychroLib GetHumRatioFromTWetBulb, t_freeze
     - name: min_hum_ratio
       value: 1.0e-07
-      source: PsychroLib MIN_HUM_RATIO; design point P4 of the ricemath plan
+      source: PsychroLib CalcPsychrometricsFromRelHum, min_hum_ratio
   ip:
     inputs:
     - name: t_dry_bulb
@@ -117,14 +113,14 @@ variants:
       range:
         min: -148.0
         max: 392.0
-      range_source: ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)
+      range_source: PsychroLib GetSatVapPres temperature checks
     - name: rel_hum
       unit: '1'
       description: Relative humidity, fraction
       range:
         min: 0.0
         max: 1.0
-      range_source: definition of relative humidity; checked by PsychroLib
+      range_source: definition of relative humidity; checked by PsychroLib CalcPsychrometricsFromRelHum
     - name: pressure
       unit: psi
       description: Total (atmospheric) pressure
@@ -159,7 +155,7 @@ variants:
     constants:
     - name: t_triple
       value: 32.018
-      source: PsychroLib TRIPLE_POINT_WATER; switch between eqn 5 and 6
+      source: PsychroLib GetSatVapPres, t_triple
     - name: ln_pws_coefficients_ice
       value:
         '-1': '-1.0214165E+04'
@@ -169,8 +165,7 @@ variants:
         '3': '3.5575832E-10'
         '4': '-9.0344688E-14'
         ln: '4.1635019'
-      source: eqn 5; ASHRAE Handbook (2017) ch. 1, as cited by PsychroLib; the number is the one in the
-        PsychroLib source
+      source: PsychroLib GetSatVapPres, ln_pws_coefficients_ice
     - name: ln_pws_coefficients_water
       value:
         '-1': '-1.0440397E+04'
@@ -179,8 +174,7 @@ variants:
         '2': '1.2890360E-05'
         '3': '-2.4780681E-09'
         ln: '6.5459673'
-      source: eqn 6; ASHRAE Handbook (2017) ch. 1, as cited by PsychroLib; the number is the one in the
-        PsychroLib source
+      source: PsychroLib GetSatVapPres, ln_pws_coefficients_water
     - name: wet_bulb_constants_above_freezing
       value:
         latent_heat_term: '1093'
@@ -188,8 +182,7 @@ variants:
         cp_air: '0.240'
         cp_vapour_term: '0.444'
         cp_liquid: '1'
-      source: eqn 33; ASHRAE Handbook (2017) ch. 1, as cited by PsychroLib; the number is the one in the
-        PsychroLib source
+      source: PsychroLib GetHumRatioFromTWetBulb, wet_bulb_constants_above_freezing
     - name: wet_bulb_constants_below_freezing
       value:
         latent_heat_term: '1220'
@@ -197,14 +190,13 @@ variants:
         cp_air: '0.240'
         cp_vapour_term: '0.444'
         cp_liquid: '0.48'
-      source: eqn 35; ASHRAE Handbook (2017) ch. 1, as cited by PsychroLib; the number is the one in the
-        PsychroLib source
+      source: PsychroLib GetHumRatioFromTWetBulb, wet_bulb_constants_below_freezing
     - name: t_freeze
       value: 32.0
-      source: switch between eqn 33 and eqn 35
+      source: PsychroLib GetHumRatioFromTWetBulb, t_freeze
     - name: min_hum_ratio
       value: 1.0e-07
-      source: PsychroLib MIN_HUM_RATIO; design point P4 of the ricemath plan
+      source: PsychroLib CalcPsychrometricsFromRelHum, min_hum_ratio
 citations:
 - source: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13
   locator: function CalcPsychrometricsFromRelHum and its docstring
@@ -224,16 +216,17 @@ behaviour:
     raises ValueError for the same cases).
   lower_bound: The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib does. Inputs below
     it are raised to it, not rejected.
-  branch_points: 'Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the triple point
-    (0.01 degC, 32.018 degF); the two equations do not agree there. The triple point is the decimal number:
-    the binary64 value nearest to 0.01 (or 32.018) lies just above it and is on the liquid side, where
-    PsychroLib, which compares the binary64 value with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md).
-    The wet-bulb equations switch from eqn 33 (above) to eqn 35 (below) at the freezing point (0 degC,
-    32 degF).'
+  branch_points: 'Following PsychroLib GetSatVapPres, saturation pressure switches from ice to liquid
+    at the triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple point
+    is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just above it and is on
+    the liquid side, where PsychroLib, which compares the binary64 value with <=, takes the ice equation
+    (owner point J5 of docs/psy-8-review.md). Following PsychroLib GetHumRatioFromTWetBulb, the wet-bulb
+    equations switch between the above- and below-freezing branches at the freezing point (0 degC, 32
+    degF).'
   non_finite: Return the error non_finite, naming the input, for NaN, +Inf or -Inf. Never panic (edge
     case S03).
-  solver: 'Wet bulb by root finding on eqn 33 and 35 (PsychroLib: bisection, 0.001 K tolerance). ricemath
-    may use any method that meets solver_tolerance and always ends.'
+  solver: 'Wet bulb by root finding on PsychroLib GetHumRatioFromTWetBulb (GetTWetBulbFromHumRatio: bisection,
+    0.001 K tolerance). ricemath may use any method that meets solver_tolerance and always ends.'
   solver_tolerance: 1.0e-09
   solver_tolerance_unit: K (or degF multiplied by 5/9 in the IP variant)
   no_convergence: Return the error no_convergence if the solver ends without meeting the tolerance.
