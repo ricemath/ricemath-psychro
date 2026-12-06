@@ -8,11 +8,6 @@
 //! the specifications: first that each input is finite (in parameter order),
 //! then the ranges, then the relations between the inputs.
 
-#![expect(
-    clippy::float_cmp,
-    clippy::unused_self,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 use crate::error::{Error, ErrorKind};
 use crate::math;
 
