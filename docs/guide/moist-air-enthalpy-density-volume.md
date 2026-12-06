@@ -1,6 +1,6 @@
 # Compute moist-air enthalpy, density and volume
 
-Compute moist-air enthalpy (J/kg dry air), density (kg moist air/m³) and specific volume (m³/kg dry air) from temperature, humidity ratio and pressure. The SI functions use the ASHRAE Handbook, Fundamentals (2017), ideal-gas equations, as cited by PsychroLib.
+Compute moist-air enthalpy (J/kg dry air), density (kg moist air/m³) and specific volume (m³/kg dry air) from temperature, humidity ratio and pressure. The SI functions follow PsychroLib `GetMoistAirEnthalpy`, `GetMoistAirDensity` and `GetMoistAirVolume`.
 
 ## Compute properties and recover dry-bulb temperature
 
@@ -54,3 +54,5 @@ CoolProp model comparisons give maximum relative differences 0.00125808026722493
 
 - [Compute a complete state](moist-air-state.md) or [wet bulb](wet-bulb-from-relative-humidity.md).
 - Recover temperature from volume with [`t_dry_bulb_from_moist_air_volume_and_hum_ratio`](../../spec/psychro/t_dry_bulb_from_moist_air_volume_and_hum_ratio.yaml).
+
+See also: ASHRAE Handbook, Fundamentals (2017), ch. 1. Further reading only.

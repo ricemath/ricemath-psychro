@@ -1,6 +1,6 @@
 # Convert Celsius, kelvin, Fahrenheit and Rankine
 
-Convert Celsius temperature (degC) to kelvin (K), or Fahrenheit (degF) to Rankine (degR), and reverse either conversion with the public SI and IP functions. These additive temperature-scale conversions use the offsets recorded in the crate specs, with ASHRAE Handbook, Fundamentals (2017), as cited by PsychroLib.
+Convert Celsius temperature (degC) to kelvin (K), or Fahrenheit (degF) to Rankine (degR), and reverse either conversion with the public SI and IP functions. These additive temperature-scale conversions use the offsets recorded in the PsychroLib temperature-conversion functions.
 
 ## Convert an absolute temperature and reverse the conversion
 

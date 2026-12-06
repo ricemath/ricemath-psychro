@@ -1,6 +1,6 @@
 # Compute wet bulb from relative humidity
 
-Compute wet-bulb temperature in degC from dry-bulb temperature, relative humidity and total pressure with `si::t_wet_bulb_from_rel_hum`. The crate uses bisection on the ASHRAE Handbook, Fundamentals (2017), wet-bulb equations, as cited by PsychroLib.
+Compute wet-bulb temperature in degC from dry-bulb temperature, relative humidity and total pressure with `si::t_wet_bulb_from_rel_hum`. The crate uses bisection on the wet-bulb formulas implemented by PsychroLib `GetHumRatioFromTWetBulb`.
 
 ## Compute and print wet bulb
 
@@ -46,3 +46,5 @@ Near freezing, `t_wet_bulb_from_hum_ratio` can have both ice-side and liquid-sid
 
 - [Compute dew point](dew-point-from-relative-humidity.md) or [a complete state](moist-air-state.md).
 - Use [`t_wet_bulb_from_hum_ratio`](../../spec/psychro/t_wet_bulb_from_hum_ratio.yaml) or [`t_wet_bulb_from_t_dew_point`](../../spec/psychro/t_wet_bulb_from_t_dew_point.yaml) for other measurements.
+
+See also: ASHRAE Handbook, Fundamentals (2017), ch. 1. Further reading only.

@@ -1,6 +1,6 @@
 # ricemath-psychro
 
-Compute moist-air properties for engineering and science in Rust: dew point, wet bulb, humidity, enthalpy and pressure in SI and IP units, using the ASHRAE Handbook ideal-gas equations as cited by PsychroLib and bisection for temperature inversions.
+Compute moist-air properties for engineering and science in Rust: dew point, wet bulb, humidity, enthalpy and pressure in SI and IP units, using the ideal-gas equations implemented by PsychroLib and bisection for temperature inversions.
 
 ## What you can compute
 
@@ -214,9 +214,9 @@ A pure Go port of all 45 functions is in `go/` (package `psychro`, standard libr
 
 - PsychroLib 2.5.0 (MIT), `src/python/psychrolib/__init__.py`, the corresponding function and docstring at commit `3066345dc8cf91bf59134147cf917f982c1fce13`: `read: direct`, by the Claude agent session (PSY-1 author), 2026-11-28. The provenance file lists the test files used for table checks.
 - Meyer, D. and Thevenard, D. (2019), *PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air*, JOSS 4(33), 1137, Summary, DOI `10.21105/joss.01137`: `read: direct`, by the same author on 2026-11-28, as `paper/paper.md` at that commit.
-- ASHRAE Handbook, Fundamentals (2017), ch. 1: `read: via` PsychroLib at the file and commit above. Nobody here has read the handbook. For example, saturation pressure uses eqns 5 and 6, as cited by PsychroLib; see [the saturation-pressure spec](spec/psychro/sat_vap_pres.yaml).
-- ASHRAE Handbook, Fundamentals (2009), ch. 1, eqn 12: `read: via` PsychroLib's `GetDegreeOfSaturation` docstring at the file and commit above; see [the degree-of-saturation spec](spec/psychro/degree_of_saturation.yaml).
-- Oke (1987), eqn 2.13a: `read: via` PsychroLib's `GetVaporPressureDeficit` docstring at the file and commit above; see [the VPD spec](spec/psychro/vapor_pressure_deficit.yaml).
-- Hess (1959), ch. 6.5, and Stull, *Meteorology for Scientists and Engineers*, 2nd edition, ch. 1: `read: via` PsychroLib's `GetSeaLevelPressure` docstring at the file and commit above; see [the sea-level-pressure spec](spec/psychro/sea_level_pressure.yaml).
+See also: ASHRAE Handbook, Fundamentals (2017), ch. 1. Further reading only.
+See also: ASHRAE Handbook, Fundamentals (2009), ch. 1. Further reading only.
+See also: Oke, T. R., Boundary Layer Climates (1987). Further reading only.
+See also: Hess, Introduction to Theoretical Meteorology (1959); Stull, Meteorology for Scientists and Engineers, 2nd edition (2000). Further reading only.
 
 Licence: `MIT OR Apache-2.0`, as declared in [Cargo.toml](Cargo.toml); see [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).

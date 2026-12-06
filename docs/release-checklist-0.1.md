@@ -27,9 +27,7 @@ action in the last column.
 | 9 | **Brand check** (D34, control C10): trademark search for "ricemath" and the line "not connected with Rice University" before brand spending. | Not done | Do it before the repository and the first names are public. |
 | 10 | **Outreach** (D15, D28, D8): contacting the PsychroLib authors, announcements. Not approved yet. | None done | Nothing in the release needs it. A courtesy note to the PsychroLib authors is your call. |
 
-Smaller points the repository leaves to you: the ASHRAE citations stay "as cited by PsychroLib"
-(you do not have the handbook; if a person with the 2017 Handbook checks one, add `checked_by`
-and change it to `direct`, see `AGENTS.md` section 3); the wording rule C12 (never "certified",
+Smaller points the repository leaves to you: the wording rule C12 (never "certified",
 "guaranteed", "approved") was kept in README, CHANGELOG and the crate description; pinning
 GitHub Actions by commit hash (the workflows use major tags, because the hashes cannot be looked
 up offline).
@@ -153,3 +151,7 @@ Then:
 `check`: the tag must be `v` plus the version in `Cargo.toml`; the gate runs; a dry run of
 `cargo publish`. `publish-crate`: waits for you; asks crates.io for a short-lived token; runs
 `cargo publish`. The Python package is in the repository ricemath-thermo-python.
+
+Citations: every statement cites a public source (PsychroLib, JOSS 2019, Hyland and Wexler 1983); paid and print works are see-also only (owner decision 2026-12-04).
+
+See also: ASHRAE Handbook, Fundamentals (2017), ch. 1. Further reading only.

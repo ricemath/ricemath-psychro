@@ -38,10 +38,10 @@
 //!
 //! Each specification (`spec/psychro/*.yaml` in the repository) states two accuracies: how
 //! closely the code matches the cited formulas (measured in `docs/accuracy-measured.md`), and how
-//! closely the formulas match published tables. The formulas are the ideal-gas equations of the
-//! ASHRAE Handbook - Fundamentals (2017), chapter 1, as implemented by `PsychroLib`; the numbers of
-//! the equations are written "as cited by `PsychroLib`" because the handbook itself was not read
-//! (see `PROVENANCE.md`).
+//! closely the formulas match published tables. The formulas follow the named `PsychroLib`
+//! functions and docstrings cited in each specification (see `PROVENANCE.md`).
+//!
+//! See also: ASHRAE Handbook - Fundamentals (2017), chapter 1. Further reading only.
 //!
 //! # Solvers
 //!

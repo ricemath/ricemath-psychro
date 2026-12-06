@@ -1,6 +1,6 @@
 # Compute dew point from relative humidity
 
-Compute dew-point temperature in degC from dry-bulb temperature and relative humidity with `si::t_dew_point_from_rel_hum`. The crate uses bisection on the ASHRAE Handbook, Fundamentals (2017), saturation-pressure equations, as cited by PsychroLib.
+Compute dew-point temperature in degC from dry-bulb temperature and relative humidity with `si::t_dew_point_from_rel_hum`. The crate uses bisection on the saturation-pressure formulas implemented by PsychroLib `GetSatVapPres`.
 
 ## Compute and print dew point
 
@@ -39,3 +39,5 @@ The [validation report](../../validation-report.json), SI numerical `t_dew_point
 
 - [Compute wet bulb](wet-bulb-from-relative-humidity.md) or [a complete state](moist-air-state.md).
 - For other moisture inputs, see [`t_dew_point_from_hum_ratio`](../../spec/psychro/t_dew_point_from_hum_ratio.yaml) and [`t_dew_point_from_vap_pres`](../../spec/psychro/t_dew_point_from_vap_pres.yaml).
+
+See also: ASHRAE Handbook, Fundamentals (2017), ch. 1. Further reading only.
