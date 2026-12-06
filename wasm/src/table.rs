@@ -737,3 +737,23 @@ pub(crate) static TABLE: &[Entry] = &[
         }),
     },
 ];
+
+#[cfg(test)]
+mod tests {
+    use super::TABLE;
+    use ricemath_psychro::ErrorKind;
+
+    #[test]
+    fn missing_arguments_report_non_finite() {
+        // Given each supported function and unit system, when no arguments are
+        // supplied, then both precisions return the core non-finite input error.
+        for entry in TABLE {
+            for run in [entry.si, entry.ip].into_iter().flatten() {
+                assert!(matches!(run(&[]), Err(error) if error.kind() == ErrorKind::NonFinite));
+            }
+            for run in [entry.si32, entry.ip32].into_iter().flatten() {
+                assert!(matches!(run(&[]), Err(error) if error.kind() == ErrorKind::NonFinite));
+            }
+        }
+    }
+}
