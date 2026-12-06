@@ -1,9 +1,5 @@
 //! Single-precision moist-air state.
 
-#![expect(
-    clippy::cast_possible_truncation,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 /// A moist-air state returned by the single-precision bundle functions.
 ///
 /// Fields and units match [`crate::MoistAir`]. Each field is computed in f64
@@ -31,14 +27,24 @@ pub struct MoistAir32 {
 impl From<crate::MoistAir> for MoistAir32 {
     fn from(state: crate::MoistAir) -> Self {
         Self {
-            hum_ratio: state.hum_ratio as f32,
-            t_wet_bulb: state.t_wet_bulb as f32,
-            t_dew_point: state.t_dew_point as f32,
-            rel_hum: state.rel_hum as f32,
-            vap_pres: state.vap_pres as f32,
-            moist_air_enthalpy: state.moist_air_enthalpy as f32,
-            moist_air_volume: state.moist_air_volume as f32,
-            degree_of_saturation: state.degree_of_saturation as f32,
+            hum_ratio: round_to_f32(state.hum_ratio),
+            t_wet_bulb: round_to_f32(state.t_wet_bulb),
+            t_dew_point: round_to_f32(state.t_dew_point),
+            rel_hum: round_to_f32(state.rel_hum),
+            vap_pres: round_to_f32(state.vap_pres),
+            moist_air_enthalpy: round_to_f32(state.moist_air_enthalpy),
+            moist_air_volume: round_to_f32(state.moist_air_volume),
+            degree_of_saturation: round_to_f32(state.degree_of_saturation),
         }
     }
+}
+
+/// Round a completed f64 result once using the native f32 conversion.
+/// Overflow, subnormals and signed zero follow Rust's native cast semantics.
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "the f32 API intentionally rounds each completed f64 result once using the native cast"
+)]
+pub(crate) fn round_to_f32(value: f64) -> f32 {
+    value as f32
 }
