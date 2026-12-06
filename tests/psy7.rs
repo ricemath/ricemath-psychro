@@ -33,10 +33,10 @@ fn err<T: core::fmt::Debug>(r: Result<T, Error>) -> Error {
 fn h9_wet_bulb_from_hum_ratio_works_for_hot_humid_states() {
     // (dry bulb, humidity ratio, pressure, PsychroLib result)
     let si_cases = [
-        (200.0, 0.2, 101_325.0, 199.99974185010373),
-        (85.0, 0.004, 1000.0, 84.99950022981247),
-        (150.0, 0.2, 101_325.0, 149.99967443507074),
-        (100.0, 0.05, 101_325.0, 47.32612488172011),
+        (200.0, 0.2, 101_325.0, 199.999_741_850_103_73),
+        (85.0, 0.004, 1000.0, 84.999_500_229_812_47),
+        (150.0, 0.2, 101_325.0, 149.999_674_435_070_74),
+        (100.0, 0.05, 101_325.0, 47.326_124_881_720_11),
     ];
     for (t, w, p, want) in si_cases {
         let got =
@@ -47,8 +47,8 @@ fn h9_wet_bulb_from_hum_ratio_works_for_hot_humid_states() {
         );
     }
     let ip_cases = [
-        (392.0, 0.2, 14.696, 391.9995353304904),
-        (185.0, 0.004, 0.145, 184.99910039872583),
+        (392.0, 0.2, 14.696, 391.999_535_330_490_4),
+        (185.0, 0.004, 0.145, 184.999_100_398_725_83),
     ];
     for (t, w, p, want) in ip_cases {
         let got =
@@ -65,11 +65,11 @@ fn h9_wet_bulb_from_hum_ratio_works_for_hot_humid_states() {
 fn h9_the_functions_that_use_the_wet_bulb_solver_follow() {
     let by_rel_hum = si::t_wet_bulb_from_rel_hum(200.0, 0.01, 101_325.0).unwrap();
     assert!(
-        (by_rel_hum - 199.99972290358727).abs() < 0.002,
+        (by_rel_hum - 199.999_722_903_587_27).abs() < 0.002,
         "{by_rel_hum}"
     );
     let by_dew = si::t_wet_bulb_from_t_dew_point(200.0, 60.0, 101_325.0).unwrap();
-    assert!((by_dew - 199.9997329711914).abs() < 0.002, "{by_dew}");
+    assert!((by_dew - 199.999_732_971_191_4).abs() < 0.002, "{by_dew}");
     // The bundles also compute the saturated humidity ratio at the dry bulb, which is not defined
     // there (the pressure guard of the public functions), so they stay an error in this region.
     let e = err(si::calc_from_rel_hum(200.0, 0.01, 101_325.0));
@@ -126,7 +126,7 @@ fn h1_each_composite_and_bundle_names_one_of_its_own_inputs() {
     );
     assert_eq!(
         hr(err(si::calc_from_t_dew_point(
-            688356.0320251924,
+            688_356.032_025_192_4,
             5e-324,
             6e10
         ))),
@@ -159,7 +159,7 @@ fn h1_each_composite_and_bundle_names_one_of_its_own_inputs() {
     );
     assert_eq!(
         hr(err(si::t_wet_bulb_from_t_dew_point(
-            219227.62959332534,
+            219_227.629_593_325_34,
             -0.0,
             600_000.0
         ))),
@@ -167,9 +167,9 @@ fn h1_each_composite_and_bundle_names_one_of_its_own_inputs() {
     );
     assert_eq!(
         hr(err(ip::t_wet_bulb_from_t_dew_point(
-            565761.8018274601,
-            2.2250738585072014e-308,
-            167219.73581278874
+            565_761.801_827_460_1,
+            2.225_073_858_507_201_4e-308,
+            167_219.735_812_788_74
         ))),
         (oor, "t_dry_bulb")
     );
@@ -184,7 +184,7 @@ fn h1_each_composite_and_bundle_names_one_of_its_own_inputs() {
     );
     assert_eq!(
         hr(err(si::t_wet_bulb_from_hum_ratio(
-            471466.3692823516,
+            471_466.369_282_351_6,
             0.01,
             600_000.0
         ))),
@@ -216,11 +216,11 @@ fn h7_standard_atm_pressure_is_zero_where_the_base_is_zero() {
     };
     let a = zero_altitude(2.25577e-05);
     assert_eq!(si::standard_atm_pressure(a).unwrap(), 0.0);
-    let e = err(si::standard_atm_pressure(a * 1.000001));
+    let e = err(si::standard_atm_pressure(a * 1.000_001));
     assert_eq!((e.kind(), e.input()), (ErrorKind::OutOfRange, "altitude"));
     let a = zero_altitude(6.8754e-06);
     assert_eq!(ip::standard_atm_pressure(a).unwrap(), 0.0);
-    let e = err(ip::standard_atm_pressure(a * 1.000001));
+    let e = err(ip::standard_atm_pressure(a * 1.000_001));
     assert_eq!((e.kind(), e.input()), (ErrorKind::OutOfRange, "altitude"));
 }
 
