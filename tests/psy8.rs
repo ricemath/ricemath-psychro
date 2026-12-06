@@ -39,7 +39,7 @@ fn j1_dry_bulb_outside_the_range_is_out_of_range_for_the_dew_point_chain() {
             (14.696, 0.15, 0.005)
         };
         for outside in [next_up(hi), hi + 50.0, next_down(lo), lo - 50.0] {
-            let calls: Vec<(&str, Option<Args>)> = vec![
+            let calls: Vec<(&str, Args)> = vec![
                 (
                     "t_dew_point_from_vap_pres",
                     args(&[("t_dry_bulb", outside), ("vap_pres", vp)]),
@@ -78,7 +78,6 @@ fn j1_dry_bulb_outside_the_range_is_out_of_range_for_the_dew_point_chain() {
                 if below {
                     continue;
                 }
-                let a = a.expect("arguments");
                 let got = call(variant, f, &a).expect("function exists");
                 match got {
                     Err(e) => {
@@ -173,8 +172,8 @@ fn pool(variant: &str, input: &str) -> Vec<f64> {
     }
 }
 
-fn args(pairs: &[(&str, f64)]) -> Option<Args> {
-    Some(pairs.iter().map(|(k, v)| (k.to_string(), *v)).collect())
+fn args(pairs: &[(&str, f64)]) -> Args {
+    pairs.iter().map(|(k, v)| (k.to_string(), *v)).collect()
 }
 
 /// True if some input of the pool makes the function return `inconsistent_inputs`.

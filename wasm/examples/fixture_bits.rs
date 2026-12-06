@@ -32,6 +32,10 @@ fn inputs(entry: &table::Entry, obj: &Value) -> Result<Vec<f64>> {
         .collect()
 }
 
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "Replay must round each fixture input to binary32 exactly as the wasm caller does"
+)]
 fn round_input(value: f64) -> f32 {
     value as f32
 }
