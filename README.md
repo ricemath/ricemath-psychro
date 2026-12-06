@@ -17,14 +17,14 @@ Browse the [how-to guide index and function map](docs/guide/index.md), or choose
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-05 22:35:30 UTC
+Updated: 2026-12-06 05:28:41 UTC
 Development branch: `dev-001`
-Commits main..dev-001: 122
-Commits to the 500 close: 378
+Commits main..dev-001: 123
+Commits to the 500 close: 377
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 99 | 0 | 1 | 0 |
+| 100 | 0 | 1 | 0 |
 
 Last 10 merged tasks:
 - None recorded.
