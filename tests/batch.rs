@@ -1,4 +1,8 @@
 //! Batch lanes preserve the scalar contract, including error precedence.
+#[expect(
+    dead_code,
+    reason = "lint standard v1 baseline: shared helpers are only partially used by each target"
+)]
 mod common;
 use ricemath_psychro::batch::{self, BatchError, Units};
 use ricemath_psychro::{Error, ip, si};

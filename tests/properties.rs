@@ -5,6 +5,10 @@
 //! in this file are bounds of a property (a rounding bound, written next to the test); a bound
 //! that a spec states (route U) is read from the spec.
 
+#[expect(
+    dead_code,
+    reason = "lint standard v1 baseline: shared helpers are only partially used by each target"
+)]
 mod common;
 
 use common::{Args, Dim, call, dim_of, load_spec, si_to_ip};
