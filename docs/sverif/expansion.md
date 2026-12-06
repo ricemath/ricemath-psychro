@@ -9,7 +9,9 @@ SKIPPED: direct inspection of the pinned PsychroLib module, neighbouring module 
 Source shorthand used in every row:
 
 - **PL**: PsychroLib 2.5.0, `src/python/psychrolib/__init__.py`, commit `3066345dc8cf91bf59134147cf917f982c1fce13`, MIT, as recorded in PROVENANCE.md (licence checked there, not independently rechecked here).
-- **S(name)**: repository `spec/psychro/<name>.yaml`, especially `formula_tex`, `variants`, `behaviour`, `citations` and `upstream`; repository MIT/Apache-2.0 terms, with the PL attribution retained. LICENSE-MIT was read for this row. No ASHRAE Handbook was read. References to that book remain “ASHRAE Handbook, Fundamentals (2017), ch. 1, as cited by PsychroLib”, via the spec's citation, never direct.
+- **S(name)**: repository `spec/psychro/<name>.yaml`, especially `formula_tex`, `variants`, `behaviour`, `citations` and `upstream`; repository MIT/Apache-2.0 terms, with the PL attribution retained. LICENSE-MIT was read for this row. Public formula sources are the named PL functions; paid works are further reading only.
+
+See also: ASHRAE Handbook, Fundamentals (2017), ch. 1. Further reading only.
 - **O**: a new independent 50-digit mpmath equation evaluation; it calls neither Rust nor any binding. **X**: composition of pinned PL functions, never of this crate. **P**: a property check that shares implementation code and cannot alone validate a formula. These are proposed routes, not existing measurements.
 
 Signatures below are sketches, with `R = Result<f64, Error>` and `State = Result<MoistAir, Error>`; every scalar numeric argument is `f64`. SI/IP modules carry the unit choice without global state. Struct types for processes are proposals, not existing API.
