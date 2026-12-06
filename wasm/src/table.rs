@@ -1,19 +1,15 @@
 //! The table of exported functions: name, input names in the order of the Rust signature, output
 //! names, and the SI and IP entry points. Same list as the dispatcher in `tests/common/mod.rs`.
 
-#![expect(
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 use ricemath_psychro::{Error, MoistAir, MoistAir32, ip, ip32, si, si32};
 
 /// Largest number of outputs of one function (the bundles).
 pub(crate) const MAX_OUT: usize = 8;
 
 pub(crate) type Out = ([f64; MAX_OUT], usize);
-pub(crate) type Run32 = fn(&[f32]) -> Result<([f32; MAX_OUT], usize), Error>;
+pub(crate) type Run32 = fn(&[f32; 8]) -> Result<([f32; MAX_OUT], usize), Error>;
 
-pub(crate) type Run = fn(&[f64]) -> Result<Out, Error>;
+pub(crate) type Run = fn(&[f64; 8]) -> Result<Out, Error>;
 
 pub(crate) struct Entry {
     pub name: &'static str,
