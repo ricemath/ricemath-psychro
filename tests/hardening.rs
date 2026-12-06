@@ -16,25 +16,24 @@ use std::collections::{BTreeMap, BTreeSet};
 
 struct Lcg(u64);
 impl Lcg {
+    /// The next 53 random bits.
+    fn step(&mut self) -> u64 {
+        self.0 = self
+            .0
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        self.0 >> 11
+    }
     #[expect(
         clippy::cast_precision_loss,
         reason = "the value is below 2^53, and 2^53 is a power of two: both conversions are exact"
     )]
     fn next(&mut self) -> f64 {
-        self.0 = self
-            .0
-            .wrapping_mul(6_364_136_223_846_793_005)
-            .wrapping_add(1_442_695_040_888_963_407);
-        (self.0 >> 11) as f64 / (1u64 << 53) as f64
+        self.step() as f64 / (1u64 << 53) as f64
     }
-    #[expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        clippy::cast_precision_loss,
-        reason = "the product is in [0, len) and len is small: the index and the length convert exactly"
-    )]
     fn pick<'a, T>(&mut self, items: &'a [T]) -> &'a T {
-        let i = (self.next() * items.len() as f64) as usize;
+        let len = u128::try_from(items.len()).unwrap_or(1);
+        let i = usize::try_from((u128::from(self.step()) * len) >> 53).unwrap_or(0);
         &items[i.min(items.len() - 1)]
     }
     fn range(&mut self, lo: f64, hi: f64) -> f64 {
