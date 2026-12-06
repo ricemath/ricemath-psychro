@@ -14,7 +14,7 @@ variants:
       range:
         min: -100.0
         max: 200.0
-      range_source: ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)
+      range_source: PsychroLib GetSatVapPres temperature checks
     outputs:
     - name: sat_vap_pres
       unit: Pa
@@ -22,7 +22,7 @@ variants:
     constants:
     - name: t_triple
       value: 0.01
-      source: PsychroLib TRIPLE_POINT_WATER; switch between eqn 5 and 6
+      source: PsychroLib GetSatVapPres, t_triple
     - name: ln_pws_coefficients_ice
       value:
         '-1': '-5.6745359E+03'
@@ -32,8 +32,7 @@ variants:
         '3': '2.0747825E-09'
         '4': '-9.484024E-13'
         ln: '4.1635019'
-      source: eqn 5; ASHRAE Handbook (2017) ch. 1, as cited by PsychroLib; the number is the one in the
-        PsychroLib source
+      source: PsychroLib GetSatVapPres, ln_pws_coefficients_ice
     - name: ln_pws_coefficients_water
       value:
         '-1': '-5.8002206E+03'
@@ -42,8 +41,7 @@ variants:
         '2': '4.1764768E-05'
         '3': '-1.4452093E-08'
         ln: '6.5459673'
-      source: eqn 6; ASHRAE Handbook (2017) ch. 1, as cited by PsychroLib; the number is the one in the
-        PsychroLib source
+      source: PsychroLib GetSatVapPres, ln_pws_coefficients_water
   ip:
     inputs:
     - name: t_dry_bulb
@@ -52,7 +50,7 @@ variants:
       range:
         min: -148.0
         max: 392.0
-      range_source: ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)
+      range_source: PsychroLib GetSatVapPres temperature checks
     outputs:
     - name: sat_vap_pres
       unit: psi
@@ -60,7 +58,7 @@ variants:
     constants:
     - name: t_triple
       value: 32.018
-      source: PsychroLib TRIPLE_POINT_WATER; switch between eqn 5 and 6
+      source: PsychroLib GetSatVapPres, t_triple
     - name: ln_pws_coefficients_ice
       value:
         '-1': '-1.0214165E+04'
@@ -70,8 +68,7 @@ variants:
         '3': '3.5575832E-10'
         '4': '-9.0344688E-14'
         ln: '4.1635019'
-      source: eqn 5; ASHRAE Handbook (2017) ch. 1, as cited by PsychroLib; the number is the one in the
-        PsychroLib source
+      source: PsychroLib GetSatVapPres, ln_pws_coefficients_ice
     - name: ln_pws_coefficients_water
       value:
         '-1': '-1.0440397E+04'
@@ -80,18 +77,13 @@ variants:
         '2': '1.2890360E-05'
         '3': '-2.4780681E-09'
         ln: '6.5459673'
-      source: eqn 6; ASHRAE Handbook (2017) ch. 1, as cited by PsychroLib; the number is the one in the
-        PsychroLib source
+      source: PsychroLib GetSatVapPres, ln_pws_coefficients_water
 citations:
 - source: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13
   locator: function GetSatVapPres and its docstring
   read: direct
   read_by: Claude agent session (row PSY-1 author)
   read_on: '2026-11-28'
-- source: ASHRAE Handbook - Fundamentals (2017), ch. 1
-  locator: eqn 5 and 6
-  read: via
-  via: as cited by PsychroLib in the docstring of GetSatVapPres; the book was not read
 - source: 'Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate
     thermodynamic properties of air, Journal of Open Source Software 4(33), 1137'
   locator: Summary
@@ -104,13 +96,13 @@ behaviour:
   out_of_range: Return the error out_of_range, naming the first input outside the stated range (PsychroLib
     raises ValueError for the same cases).
   lower_bound: none
-  branch_points: 'Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid) at the triple point
-    (0.01 degC, 32.018 degF); the two equations do not agree there. The triple point is the decimal number:
-    the binary64 value nearest to 0.01 (or 32.018) lies just above it and is on the liquid side, where
-    PsychroLib, which compares the binary64 value with <=, takes the ice equation (owner point J5 of docs/psy-8-review.md).
-    Measured step in SI at the triple point: ice 611.65702439 Pa, water 611.65702793 Pa (relative 5.794e-09);
-    IP: 3.877e-07. The inverse takes the smallest temperature whose saturation pressure is at least the
-    given pressure.'
+  branch_points: 'Following PsychroLib GetSatVapPres, saturation pressure switches from ice to liquid
+    at the triple point (0.01 degC, 32.018 degF); the two equations do not agree there. The triple point
+    is the decimal number: the binary64 value nearest to 0.01 (or 32.018) lies just above it and is on
+    the liquid side, where PsychroLib, which compares the binary64 value with <=, takes the ice equation
+    (owner point J5 of docs/psy-8-review.md). Measured step in SI at the triple point: ice 611.65702439
+    Pa, water 611.65702793 Pa (relative 5.794e-09); IP: 3.877e-07. The inverse takes the smallest temperature
+    whose saturation pressure is at least the given pressure.'
   non_finite: Return the error non_finite, naming the input, for NaN, +Inf or -Inf. Never panic (edge
     case S03).
 accuracy:
@@ -145,7 +137,8 @@ accuracy:
     ulps: 2
 validation:
 - kind: O
-  tolerance_unit: "dimensionless: abs(got - reference) / (abs(reference) + quantity floor); floors in docs/spec-format.md"
+  tolerance_unit: 'dimensionless: abs(got - reference) / (abs(reference) + quantity floor); floors in
+    docs/spec-format.md'
   oracle: mpmath at 50 digits, tools/oracle/psychro_model.py (written from the cited equations; not PsychroLib
     code)
   tolerance: 1.0e-12
@@ -158,7 +151,8 @@ validation:
       f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
       floor of the quantity)'
 - kind: X
-  tolerance_unit: "dimensionless: abs(got - reference) / (abs(reference) + quantity floor); floors in docs/spec-format.md"
+  tolerance_unit: 'dimensionless: abs(got - reference) / (abs(reference) + quantity floor); floors in
+    docs/spec-format.md'
   partner: PsychroLib 2.5.0 (Python), called through tools/oracle/gen_fixtures.py
   tolerance: 8.0e-07
   shares_code: false
@@ -176,8 +170,8 @@ validation:
       f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
       floor of the quantity)'
 - kind: T
-  tolerance_unit: "per fixture row: dimensionless relative, or absolute in the output unit"
-  partner: table values parsed from the PsychroLib tests (ASHRAE tables, as carried by PsychroLib)
+  tolerance_unit: 'per fixture row: dimensionless relative, or absolute in the output unit'
+  partner: table values parsed from the PsychroLib tests
   tolerance: 'the tolerance written on each row (the one the PsychroLib test uses: relative or absolute)'
   shares_code: false
   f32_tolerance:
@@ -188,7 +182,8 @@ validation:
       f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
       floor of the quantity)'
 - kind: M
-  tolerance_unit: "dimensionless: abs(got - reference) / (abs(reference) + quantity floor); floors in docs/spec-format.md"
+  tolerance_unit: 'dimensionless: abs(got - reference) / (abs(reference) + quantity floor); floors in
+    docs/spec-format.md'
   partner: CoolProp 8.1.0 (HAPropsSI / PropsSI), a real-gas model, so only a loose check
   tolerance: 0.0005
   shares_code: false
@@ -202,7 +197,9 @@ validation:
       f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
       floor of the quantity)'
 - kind: I
-  tolerance_unit: "recovered input: K for dew/wet-bulb temperatures if either function has a solver; otherwise dimensionless: abs(got - reference) / (abs(reference) + quantity floor); floors in docs/spec-format.md; reciprocal pairs use abs(product - 1)"
+  tolerance_unit: 'recovered input: K for dew/wet-bulb temperatures if either function has a solver; otherwise
+    dimensionless: abs(got - reference) / (abs(reference) + quantity floor); floors in docs/spec-format.md;
+    reciprocal pairs use abs(product - 1)'
   partners:
   - t_dew_point_from_vap_pres
   tolerance: 1.0e-10
@@ -215,7 +212,8 @@ validation:
       f64 tolerance (K for a solver output, degF times 5/9 in IP; otherwise relative to |value| plus the
       floor of the quantity)'
 - kind: U
-  tolerance_unit: "K for temperatures (IP differences times 5/9); otherwise abs(converted_SI - IP) / abs(converted_SI), absolute if zero"
+  tolerance_unit: K for temperatures (IP differences times 5/9); otherwise abs(converted_SI - IP) / abs(converted_SI),
+    absolute if zero
   tolerance: 2.0e-06
   shares_code: true
   measured_max:
@@ -253,7 +251,10 @@ edge_cases_excluded:
   S09: every input has a stated range; S01 covers its limits
   S13: 'an f32 path is not offered (plan file 24, open question 5, proposal: no)'
 notes: 'S12 (batch input) and S14 (same bits on x86-64 and ARM, debug and release) are tests of the implementation,
-  not fixture rows. Fixture row counts: si 23 oracle rows, ip 23 oracle rows.'
+  not fixture rows. Fixture row counts: si 23 oracle rows, ip 23 oracle rows.
+
+  See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.'
+
 examples:
 - variant: si
   inputs:
