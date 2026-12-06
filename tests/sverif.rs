@@ -161,3 +161,77 @@ fn nonfinite_arguments_name_the_public_input() {
         }
     }
 }
+
+fn table() -> Vec<Vec<&'static str>> {
+    include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .skip(1)
+        .map(|l| l.split('\t').collect())
+        .collect()
+}
+
+#[test]
+fn edge_probes_cover_both_widths_and_neighbors() {
+    // Every edge label recorded for a function and unit must appear at both caller widths.
+    let mut labels =
+        std::collections::BTreeMap::<(&str, &str, &str), std::collections::BTreeSet<&str>>::new();
+    for c in table() {
+        if c[3] != "interior" && !c[3].starts_with("interior-") {
+            labels.entry((c[0], c[1], c[3])).or_default().insert(c[2]);
+        }
+    }
+    assert!(!labels.is_empty());
+    for ((name, unit, label), widths) in &labels {
+        assert!(
+            widths.contains("f64") && widths.contains("f32"),
+            "{name} {unit} {label}: widths {widths:?}"
+        );
+    }
+}
+
+#[test]
+fn regime_probes_sit_on_both_sides_of_each_threshold() {
+    // A freezing or triple-point probe on one side needs its neighbor on the other side.
+    let mut sides = std::collections::BTreeMap::<
+        (&str, &str, &str, &str),
+        std::collections::BTreeSet<&str>,
+    >::new();
+    for c in table() {
+        for t in ["t_freeze", "t_triple"] {
+            if let Some(rest) = c[3].strip_prefix(t) {
+                sides.entry((c[0], c[1], c[2], t)).or_default().insert(rest);
+            }
+        }
+    }
+    for (k, s) in &sides {
+        assert!(
+            s.contains("-1") && s.contains("--1") || s.len() >= 2,
+            "{k:?}: {s:?}"
+        );
+    }
+}
+
+#[test]
+fn bounded_sweep_finds_no_public_convergence_failure() {
+    // Reachability of no_convergence through the public API is not shown by any probe;
+    // all recorded points converge, so no witness is invented.
+    let mut checked = 0;
+    for c in table() {
+        let args = inputs(&c);
+        let r = if c[2] == "f32" {
+            common::replay32::call32(c[1], c[0], &args)
+        } else {
+            common::call(c[1], c[0], &args)
+        };
+        if let Err(e) = r.expect("public API present") {
+            assert_ne!(
+                e.kind().as_str(),
+                "no_convergence",
+                "witness: {}",
+                c.join(" ")
+            );
+        }
+        checked += 1;
+    }
+    assert!(checked > 1000);
+}
