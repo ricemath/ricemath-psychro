@@ -7,6 +7,7 @@ import argparse
 import datetime as dt
 import importlib
 import json
+import math
 import subprocess
 import sys
 from collections.abc import Iterator
@@ -85,7 +86,10 @@ def collect(upstream: object) -> list[str]:
                     other = gf.psy_call(upstream, unit, f, args) if upstream else None
                     inputs = [f"{n}={v!r}" for n, v in args.items()]
                     for output, value in result[1].items():
-                        x = "-" if other is None else format(other[output], ".17g")
+                        x = ("unavailable:no-upstream" if upstream is None else
+                             "unavailable:upstream-rejected" if other is None else
+                             "unavailable:upstream-nonfinite" if not math.isfinite(other[output]) else
+                             format(other[output], ".17g"))
                         rows.append("\t".join([f["name"], unit, width, label, *inputs,
                                                *(["-"] * (3 - len(inputs))), output,
                                                pm.fmt(value, 17), x]))
@@ -108,11 +112,18 @@ def main() -> None:
         ).strip()
         if head != fx.UPSTREAM_COMMIT:
             parser.error("upstream commit differs from PROVENANCE.md")
+        # A correct HEAD alone does not pin an edited working-tree module.
+        source = "src/python/psychrolib/__init__.py"
+        committed = subprocess.check_output(
+            ["/usr/bin/git", "show", f"{head}:{source}"], cwd=options.upstream_src,
+        )
+        if (options.upstream_src / source).read_bytes() != committed:
+            parser.error("upstream Python source differs from the pinned commit")
         upstream = gf.load_psychrolib(options.upstream_src)
     rows = collect(upstream)
     destination = ROOT / "tests/sverif/generated/fresh_points.tsv"
     version = fx.UPSTREAM_COMMIT if upstream else "none"
-    header = (f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date()} "
+    header = (f"# generator: tools/sverif/fresh_points.py v2 {dt.datetime.now(dt.UTC).date()} "
               f"mpmath {mpmath.__version__} upstream {version}; precision {pm.WORKING_DIGITS}\n")
     destination.write_text(header + "\n".join(rows) + "\n")
     # Importing the page module also checks the metadata dependency is available.
