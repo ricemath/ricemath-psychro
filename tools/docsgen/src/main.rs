@@ -694,8 +694,7 @@ fn sources_box(ctx: &Ctx, spec: &Value) -> String {
         esc(text(up, "commit"))
     );
     s.push_str(
-        "<p>Equation numbers of the ASHRAE Handbook are shown only as PsychroLib cites them. \
-         Nobody on this project has read the Handbook.</p>\n<h3>Notices</h3>\n",
+        "<p>Formula sources are the named PsychroLib functions and docstrings.</p>\n<h3>Notices</h3>\n",
     );
     for (title, body) in ctx
         .notices
@@ -708,6 +707,9 @@ fn sources_box(ctx: &Ctx, spec: &Value) -> String {
             esc(title),
             esc(body)
         );
+    }
+    if let Some((_, reading)) = text(spec, "notes").split_once("See also:") {
+        let _ = writeln!(s, "<p>See also: {}</p>", esc(reading.trim()));
     }
     s.push_str("</section>\n");
     s
@@ -1074,7 +1076,7 @@ fn accuracy_page(ctx: &Ctx) -> String {
          and with CoolProp, a different physical model (route M). The number is the largest deviation seen. It covers only the states in those references. \
          Where no reference row exists, the page says \"Not measured\" and shows no number.</p>\n\
          <h2>What the pages do not claim</h2>\n<p>Nothing here is certified, approved or guaranteed. The pages say what was tested and what the result was. \
-         The ASHRAE Handbook was not read by the authors; its equation numbers are shown only as PsychroLib cites them. \
+         Formula sources are the named PsychroLib functions and docstrings; paid and print works are further reading only. \
          The fixture oracle uses the same published coefficients as PsychroLib, so route O proves the code, not the coefficients.</p>\n\
          <h2>The checks</h2>\n<dl>\n",
     );

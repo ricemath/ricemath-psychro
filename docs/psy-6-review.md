@@ -22,7 +22,7 @@ The review is by one reader (a model, `claude-fable-5-2`). It is not the review 
 1. The 45 specs were read by a script that prints each input range, each `behaviour` field and each constant. The text of the specs was read for the findings below.
 2. The code of the crate is `src/system.rs` (the one implementation, 45 functions in two unit systems), `src/si.rs` and `src/ip.rs` (thin layers, one wrapper for each function; the two files differ only in the system constant and the four temperature conversions), `src/error.rs` and `src/lib.rs`.
 3. Every constant of every spec (988 numbers) was looked up as a literal in `src/system.rs`. All are there. The one exception is the SI constant 1006 of `dry_air_enthalpy`: the code computes `1000.0 * 1.006`, which is exactly 1006.0 in binary64.
-4. The equations and the order of the range checks were compared, function by function, with PsychroLib 2.5.0 at the commit of `PROVENANCE.md` (MIT, a code source this repository may read). The specs cite PsychroLib for every ASHRAE equation. The ASHRAE Handbook was not read (AGENTS.md section 3), so this review cannot say that an equation number is right. It can say that the code does what PsychroLib does and what the spec says.
+4. The equations and the order of the range checks were compared, function by function, with PsychroLib 2.5.0 at the commit of `PROVENANCE.md` (MIT, a code source this repository may read). The formula sources are the named PsychroLib functions and docstrings; the handbook is further reading only.
 5. A test calls every function with 600 inputs for each unit system, many of them extreme (zero, negative zero, 1e300, the largest float, subnormals). It looks for a panic, a hang, an `Ok` that holds a NaN or infinite number, `no_convergence`, and an error that names something that is not an input.
 6. The source has no `unwrap`, `expect`, `panic!`, indexing or integer cast outside test code. A float operation does not panic. So no input can panic. The extreme-input test confirms it.
 7. Termination of the solvers: both solvers use `bisect`. It runs at most 200 rounds and it also stops when no float lies between the two ends. A bracket of at most 300 degrees needs about 55 halvings to reach 1e-14. A larger bracket (dry bulb above 200) ends at once in an error of the first probe outside the range. So `no_convergence` cannot happen through the public functions (finding H11), and no loop can run for long.
@@ -836,7 +836,9 @@ The gate does not run the Python tests or the Python fixture replay on this box.
 - Python fixture replay and pytest: skipped, see the section above.
 - A fix for H1, H2, H3, H7 and H9 was not made. For H1 and H9 the fixtures (which this row must not change) fix the current behaviour. H2 and H3 are spec text. H7 has no clear spec sentence. Each needs a decision on the spec or the oracle.
 - No change to `spec/`, `tests/fixtures/` or the generators.
-- The ASHRAE Handbook was not read (not allowed by AGENTS.md section 3), so equation numbers are not checked against the Handbook. They are checked against PsychroLib.
+- Formula comparisons use PsychroLib; no comparison with a paid book was made.
+
+See also: ASHRAE Handbook, Fundamentals (2017), ch. 1. Further reading only.
 - Mutation run 1 ran on psy-5 and not on the final source, so the 57 unviable and 619 killed numbers refer to the psy-5 code. Run 2 covers the changed lines of the final source only.
 - No hand mutations were made: cargo-mutants is installed.
 - No remote, no push, no publish.
