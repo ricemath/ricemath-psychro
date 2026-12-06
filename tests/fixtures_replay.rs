@@ -1,14 +1,6 @@
 //! Replays every fixture file against the implementation, with the
 //! tolerance that the spec of the function gives for the route of each row.
 
-#![expect(
-    clippy::cast_possible_truncation,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-#[expect(
-    dead_code,
-    reason = "lint standard v1 baseline: shared helpers are only partially used by each target"
-)]
 mod common;
 
 use common::{fixture_files, load_spec, read_rows};

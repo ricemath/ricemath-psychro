@@ -4,14 +4,6 @@
 //! The statements about `PsychroLib` in the comments come from a run of its Python source
 //! (commit in `PROVENANCE.md`), without pytest, on the same inputs.
 
-#![expect(
-    clippy::unnecessary_wraps,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-#[expect(
-    dead_code,
-    reason = "lint standard v1 baseline: shared helpers are only partially used by each target"
-)]
 mod common;
 
 use common::{Args, call, load_spec, spec_names};
