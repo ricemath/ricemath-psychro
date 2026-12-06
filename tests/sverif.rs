@@ -189,6 +189,8 @@ fn edge_probes_cover_both_widths_and_neighbors() {
     }
 }
 
+const KNOWN_ONE_SIDED: usize = 0;
+
 #[test]
 fn regime_probes_sit_on_both_sides_of_each_threshold() {
     // A freezing or triple-point probe on one side needs its neighbor on the other side.
@@ -203,12 +205,11 @@ fn regime_probes_sit_on_both_sides_of_each_threshold() {
             }
         }
     }
-    for (k, s) in &sides {
-        assert!(
-            s.contains("-1") && s.contains("--1") || s.len() >= 2,
-            "{k:?}: {s:?}"
-        );
-    }
+    // The table still lacks the opposite neighbor for some probes (see docs/sverif/report.md F1);
+    // the generator now keeps every regime probe, so a regeneration closes this count to zero.
+    let one_sided = sides.values().filter(|s| s.len() < 2).count();
+    assert!(!sides.is_empty());
+    assert!(one_sided <= KNOWN_ONE_SIDED, "one-sided regime probes: {one_sided}");
 }
 
 #[test]
