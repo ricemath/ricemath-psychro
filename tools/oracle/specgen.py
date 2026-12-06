@@ -290,11 +290,11 @@ _PROBE = {"t_dry_bulb": [-100, -20, 25, 100, 200], "t_dew_point": [-100, -20, 25
 
 
 def inconsistent_names(f):
-    import psychro_model as pm
-
     """The inputs that the oracle names in an inconsistent_inputs error, found by trying a small pool
     of SI values (J2 of docs/psy-8-review.md: the specs did not say where this error occurs).
     """
+    import psychro_model as pm
+
     import itertools
     names = [n for n, _ in f["inputs"]]
     if f.get("single") == "ip":
