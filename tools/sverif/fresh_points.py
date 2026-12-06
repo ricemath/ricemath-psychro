@@ -89,10 +89,12 @@ def collect(upstream: object) -> list[str]:
                         rows.append("\t".join([f["name"], unit, width, label, *inputs,
                                                *(["-"] * (3 - len(inputs))), output,
                                                pm.fmt(value, 17), x]))
-                    count += 1
-                    if count == 6:
+                    # Interior draws stop at six; edge and regime probes are all kept.
+                    if label.startswith("interior"):
+                        count += 1
+                    if count == 6 and label.startswith("interior-"):
                         break
-                if count != 6:
+                if count < 6:
                     raise RuntimeError(f["name"])
     return rows
 
