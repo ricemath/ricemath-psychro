@@ -79,7 +79,8 @@ def check_bindings() -> None:  # noqa: PLR0915 -- Sequential consumer setup and 
             verify(module.__name__, case, outputs, error)
     node = r"""import {readFileSync} from "node:fs";
 import {load} from "./wasm/js/psychro.js";
-const psy = await load(readFileSync("target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm"));
+const wasm = "target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm";
+const psy = await load(readFileSync(wasm));
 
 const cases = JSON.parse(readFileSync(0, "utf8"));
 const results = cases.map(c => {
@@ -107,49 +108,144 @@ process.stdout.write(JSON.stringify(results));
         )
     # Go reflection calls the public methods; the input/output order is from the spec.
     go = r"""package main
-import("encoding/json"; "os"; "reflect"; "strings"; "strconv";
- p "github.com/ricemath/ricemath-psychro-rust/go";
- c "github.com/ricemath/ricemath-psychro-rust/go/cgo")
-type Case struct {Name,Unit,Width string; Inputs,Outputs []string; Args []interface{}}
-func camel(s string) string {r:="";
-for _,v:=range strings.Split(s,"_"){r+=strings.ToUpper(v[:1])+v[1:]};
-return r}
-func main(){var cases []Case;if e:=json.NewDecoder(os.Stdin).Decode(&cases);e!=nil{panic(e)}
- results:=[]interface{}{}
- for _,q:=range cases { a:=[]float64{}; a32:=[]float32{}; for _,x:=range q.Args {
- v,ok:=x.(float64);if !ok {var e error;v,e=strconv.ParseFloat(x.(string),64);if e!=nil{panic(e)}}
- a=append(a,v);a32=append(a32,float32(v)) }
- var sys interface{}=p.SI;
-if q.Unit=="ip"{sys=p.IP};
-if q.Width=="f32"{sys=p.SI32;
-if q.Unit=="ip"{sys=p.IP32}}
- f:=reflect.ValueOf(sys).MethodByName(camel(q.Name))
- if !f.IsValid(){switch q.Name {
- case "t_kelvin_from_t_celsius": if q.Width=="f32"{f=reflect.ValueOf(p.TKelvinFromTCelsius32)}else{f=reflect.ValueOf(p.TKelvinFromTCelsius)}
- case "t_celsius_from_t_kelvin": if q.Width=="f32"{f=reflect.ValueOf(p.TCelsiusFromTKelvin32)}else{f=reflect.ValueOf(p.TCelsiusFromTKelvin)}
- case "t_rankine_from_t_fahrenheit": if q.Width=="f32"{f=reflect.ValueOf(p.TRankineFromTFahrenheit32)}else{f=reflect.ValueOf(p.TRankineFromTFahrenheit)}
- case "t_fahrenheit_from_t_rankine": if q.Width=="f32"{f=reflect.ValueOf(p.TFahrenheitFromTRankine32)}else{f=reflect.ValueOf(p.TFahrenheitFromTRankine)}
- }}
- in:=[]reflect.Value{};
-for i,v:=range a{if q.Width=="f32"{in=append(in,reflect.ValueOf(a32[i]))}else{in=append(in,reflect.ValueOf(v))}}
- out:=f.Call(in);values:=map[string]float64{};var err interface{}
- if !out[1].IsNil(){e:=out[1].Interface().(*p.Error);err=[]string{e.Kind.String(),e.Input}}else{
- for _,n:=range q.Outputs {v:=out[0];
-if v.Kind()==reflect.Struct{v=v.FieldByName(camel(n))};
-values[n]=v.Float()}}
- var cv []float64;
-var ce error;
-if q.Width=="f32"{v,e:=c.Call32(q.Name,q.Unit,a32);
-ce=e;
-for _,x:=range v{cv=append(cv,float64(x))}}else{cv,ce=c.Call(q.Name,q.Unit,a)}
- cvalues:=map[string]float64{};
-var cerr interface{};
-if ce!=nil{e:=ce.(*c.CallError);
-name:="";
-if e.InputIndex>=0{name=q.Inputs[e.InputIndex]};
-cerr=[]string{e.Kind.String(),name}}else{for i,n:=range q.Outputs{cvalues[n]=cv[i]}}
- results=append(results,[]interface{}{map[string]interface{}{"outputs":values,"error":err},map[string]interface{}{"outputs":cvalues,"error":cerr}})
- };if e:=json.NewEncoder(os.Stdout).Encode(results);e!=nil{panic(e)}}
+
+import (
+	"encoding/json"
+	p "github.com/ricemath/ricemath-psychro-rust/go"
+	c "github.com/ricemath/ricemath-psychro-rust/go/cgo"
+	"os"
+	"reflect"
+	"strconv"
+	"strings"
+)
+
+type Case struct {
+	Name, Unit, Width string
+	Inputs, Outputs   []string
+	Args              []interface{}
+}
+
+func camel(s string) string {
+	r := ""
+	for _, v := range strings.Split(s, "_") {
+		r += strings.ToUpper(v[:1]) + v[1:]
+	}
+	return r
+}
+func main() {
+	var cases []Case
+	if e := json.NewDecoder(os.Stdin).Decode(&cases); e != nil {
+		panic(e)
+	}
+	results := []interface{}{}
+	for _, q := range cases {
+		a := []float64{}
+		a32 := []float32{}
+		for _, x := range q.Args {
+			v, ok := x.(float64)
+			if !ok {
+				var e error
+				v, e = strconv.ParseFloat(x.(string), 64)
+				if e != nil {
+					panic(e)
+				}
+			}
+			a = append(a, v)
+			a32 = append(a32, float32(v))
+		}
+		var sys interface{} = p.SI
+		if q.Unit == "ip" {
+			sys = p.IP
+		}
+		if q.Width == "f32" {
+			sys = p.SI32
+			if q.Unit == "ip" {
+				sys = p.IP32
+			}
+		}
+		f := reflect.ValueOf(sys).MethodByName(camel(q.Name))
+		if !f.IsValid() {
+			switch q.Name {
+			case "t_kelvin_from_t_celsius":
+				if q.Width == "f32" {
+					f = reflect.ValueOf(p.TKelvinFromTCelsius32)
+				} else {
+					f = reflect.ValueOf(p.TKelvinFromTCelsius)
+				}
+			case "t_celsius_from_t_kelvin":
+				if q.Width == "f32" {
+					f = reflect.ValueOf(p.TCelsiusFromTKelvin32)
+				} else {
+					f = reflect.ValueOf(p.TCelsiusFromTKelvin)
+				}
+			case "t_rankine_from_t_fahrenheit":
+				if q.Width == "f32" {
+					f = reflect.ValueOf(p.TRankineFromTFahrenheit32)
+				} else {
+					f = reflect.ValueOf(p.TRankineFromTFahrenheit)
+				}
+			case "t_fahrenheit_from_t_rankine":
+				if q.Width == "f32" {
+					f = reflect.ValueOf(p.TFahrenheitFromTRankine32)
+				} else {
+					f = reflect.ValueOf(p.TFahrenheitFromTRankine)
+				}
+			}
+		}
+		in := []reflect.Value{}
+		for i, v := range a {
+			if q.Width == "f32" {
+				in = append(in, reflect.ValueOf(a32[i]))
+			} else {
+				in = append(in, reflect.ValueOf(v))
+			}
+		}
+		out := f.Call(in)
+		values := map[string]float64{}
+		var err interface{}
+		if !out[1].IsNil() {
+			e := out[1].Interface().(*p.Error)
+			err = []string{e.Kind.String(), e.Input}
+		} else {
+			for _, n := range q.Outputs {
+				v := out[0]
+				if v.Kind() == reflect.Struct {
+					v = v.FieldByName(camel(n))
+				}
+				values[n] = v.Float()
+			}
+		}
+		var cv []float64
+		var ce error
+		if q.Width == "f32" {
+			v, e := c.Call32(q.Name, q.Unit, a32)
+			ce = e
+			for _, x := range v {
+				cv = append(cv, float64(x))
+			}
+		} else {
+			cv, ce = c.Call(q.Name, q.Unit, a)
+		}
+		cvalues := map[string]float64{}
+		var cerr interface{}
+		if ce != nil {
+			e := ce.(*c.CallError)
+			name := ""
+			if e.InputIndex >= 0 {
+				name = q.Inputs[e.InputIndex]
+			}
+			cerr = []string{e.Kind.String(), name}
+		} else {
+			for i, n := range q.Outputs {
+				cvalues[n] = cv[i]
+			}
+		}
+		results = append(results, []interface{}{map[string]interface{}{"outputs": values, "error": err}, map[string]interface{}{"outputs": cvalues, "error": cerr}})
+	}
+	if e := json.NewEncoder(os.Stdout).Encode(results); e != nil {
+		panic(e)
+	}
+}
 """
     destination = ROOT / "target/sverif-consumer/main.go"
     destination.parent.mkdir(parents=True, exist_ok=True)
