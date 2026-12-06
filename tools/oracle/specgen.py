@@ -5,12 +5,17 @@ Run after gen_fixtures.py, with the project virtual environment:
 
     .venv/bin/python -I tools/oracle/specgen.py --fixtures tests/fixtures --out spec/psychro
 
+To refresh citations while preserving later spec corrections and all numbers:
+
+    python3 -I tools/oracle/specgen.py --citations-only
+
 Facts that come from the code under test (tolerances, the measured step at the triple point, the
 edge codes that have rows, which routes have fixture files) are read from tests/fixtures. Words
 are written here and are reviewed by the owner (see docs/spec-format.md).
 """
 
 import argparse
+import copy
 import json
 import math
 import struct
@@ -131,6 +136,8 @@ def class_rel(cls):
 
 
 def range_entry(f, name, kind, unit, vp):
+    import psychro_model as pm
+
     q = fx.QTY[name]
     u = q[1] if unit == "ip" else q[0]
     d = {"name": name, "unit": u, "description": q[2]}
@@ -191,6 +198,8 @@ def groups(name):
 
 
 def constants_for(f, unit):
+    import psychro_model as pm
+
     name = f["name"]
     k = pm.CONSTANTS[unit]
     out = []
@@ -281,6 +290,8 @@ _PROBE = {"t_dry_bulb": [-100, -20, 25, 100, 200], "t_dew_point": [-100, -20, 25
 
 
 def inconsistent_names(f):
+    import psychro_model as pm
+
     """The inputs that the oracle names in an inconsistent_inputs error, found by trying a small pool
     of SI values (J2 of docs/psy-8-review.md: the specs did not say where this error occurs).
     """
@@ -570,8 +581,6 @@ def build_spec(f, m, fdir, vp, meas):
 def refresh_citations(text, f):
     """Refresh citation text only, retaining later spec corrections and all numbers."""
     original = yaml.safe_load(text)
-    import copy
-
     spec = copy.deepcopy(original)
     spec["citations"] = citations(f)
     for variant in spec["variants"].values():
@@ -581,7 +590,7 @@ def refresh_citations(text, f):
                 inp["range_source"] = (
                     "PsychroLib GetSatVapPres temperature checks" if "saturation pressure at" not in source
                     else "PsychroLib GetTDewPointFromVapPres checks using GetSatVapPres at the temperature-range endpoints")
-            elif "PsychroLib" in source and f["upstream"] not in source:
+            elif "PsychroLib" in source and "Get" not in source and "Calc" not in source:
                 inp["range_source"] = source.replace("PsychroLib", "PsychroLib " + f["upstream"])
         for constant in variant["constants"]:
             name = constant["name"]
@@ -603,9 +612,10 @@ def refresh_citations(text, f):
     }
     for key, value in spec["behaviour"].items():
         if isinstance(value, str):
+            updated = value
             for old, new in replacements.items():
-                value = value.replace(old, new)
-            spec["behaviour"][key] = value
+                updated = updated.replace(old, new)
+            spec["behaviour"][key] = updated
     for route in spec["validation"]:
         if route["kind"] == "T":
             route["partner"] = "table values parsed from the PsychroLib tests"
@@ -641,7 +651,6 @@ def main():
             path.write_text(refresh_citations(path.read_text(encoding="utf-8"), f), encoding="utf-8")
         print("refreshed citations in", len(fx.FUNCTIONS), "specs")
         return
-    global pm
     import psychro_model as pm
 
     meas = json.loads((fdir / "measurements.json").read_text(encoding="utf-8"))
