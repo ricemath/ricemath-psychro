@@ -86,6 +86,8 @@ def build():
                     comment.append(f'Output out_{o["name"]}: {o["description"]}; unit {o["unit"]}. {range_text(o)}')
                 for citation in spec["citations"]:
                     comment.append("Citation: " + cite_text(citation))
+                if "See also:" in spec["notes"]:
+                    comment.append("See also:" + spec["notes"].split("See also:", 1)[1])
                 header += ["/*"] + [" * " + line.replace("*/", "* /") for line in comment] + [" */"]
                 cargs = [f"{ctyp} {p}" for p in params]
                 cargs += [f'{ctyp} *out_{o["name"]}' for o in outputs]

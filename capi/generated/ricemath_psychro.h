@@ -23,8 +23,8 @@ const char *rm_psychro_version(void);
 /*
  * All main properties from dry-bulb temperature, relative humidity and pressure.
  * Units: SI; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib CalcPsychrometricsFromRelHum).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Range not stated by the source.
  * Output out_t_wet_bulb: Wet-bulb temperature; unit degC. Range not stated by the source.
@@ -41,8 +41,8 @@ int32_t rm_psychro_calc_from_rel_hum_si(double t_dry_bulb, double rel_hum, doubl
 /*
  * All main properties from dry-bulb temperature, relative humidity and pressure.
  * Units: SI; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib CalcPsychrometricsFromRelHum).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Range not stated by the source.
  * Output out_t_wet_bulb: Wet-bulb temperature; unit degC. Range not stated by the source.
@@ -59,8 +59,8 @@ int32_t rm_psychro_calc_from_rel_hum_si_f32(float t_dry_bulb, float rel_hum, flo
 /*
  * All main properties from dry-bulb temperature, relative humidity and pressure.
  * Units: IP; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib CalcPsychrometricsFromRelHum).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Range not stated by the source.
  * Output out_t_wet_bulb: Wet-bulb temperature; unit degF. Range not stated by the source.
@@ -77,8 +77,8 @@ int32_t rm_psychro_calc_from_rel_hum_ip(double t_dry_bulb, double rel_hum, doubl
 /*
  * All main properties from dry-bulb temperature, relative humidity and pressure.
  * Units: IP; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib CalcPsychrometricsFromRelHum).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Range not stated by the source.
  * Output out_t_wet_bulb: Wet-bulb temperature; unit degF. Range not stated by the source.
@@ -95,8 +95,8 @@ int32_t rm_psychro_calc_from_rel_hum_ip_f32(float t_dry_bulb, float rel_hum, flo
 /*
  * All main properties from dry-bulb temperature, dew-point temperature and pressure.
  * Units: SI; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input t_dew_point: Dew-point temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input t_dew_point: Dew-point temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Range not stated by the source.
  * Output out_t_wet_bulb: Wet-bulb temperature; unit degC. Range not stated by the source.
@@ -113,8 +113,8 @@ int32_t rm_psychro_calc_from_t_dew_point_si(double t_dry_bulb, double t_dew_poin
 /*
  * All main properties from dry-bulb temperature, dew-point temperature and pressure.
  * Units: SI; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input t_dew_point: Dew-point temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input t_dew_point: Dew-point temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Range not stated by the source.
  * Output out_t_wet_bulb: Wet-bulb temperature; unit degC. Range not stated by the source.
@@ -131,8 +131,8 @@ int32_t rm_psychro_calc_from_t_dew_point_si_f32(float t_dry_bulb, float t_dew_po
 /*
  * All main properties from dry-bulb temperature, dew-point temperature and pressure.
  * Units: IP; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input t_dew_point: Dew-point temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input t_dew_point: Dew-point temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Range not stated by the source.
  * Output out_t_wet_bulb: Wet-bulb temperature; unit degF. Range not stated by the source.
@@ -149,8 +149,8 @@ int32_t rm_psychro_calc_from_t_dew_point_ip(double t_dry_bulb, double t_dew_poin
 /*
  * All main properties from dry-bulb temperature, dew-point temperature and pressure.
  * Units: IP; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input t_dew_point: Dew-point temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input t_dew_point: Dew-point temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Range not stated by the source.
  * Output out_t_wet_bulb: Wet-bulb temperature; unit degF. Range not stated by the source.
@@ -167,8 +167,8 @@ int32_t rm_psychro_calc_from_t_dew_point_ip_f32(float t_dry_bulb, float t_dew_po
 /*
  * All main properties from dry-bulb temperature, wet-bulb temperature and pressure.
  * Units: SI; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input t_wet_bulb: Wet-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input t_wet_bulb: Wet-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Range not stated by the source.
  * Output out_t_dew_point: Dew-point temperature; unit degC. Range not stated by the source.
@@ -185,8 +185,8 @@ int32_t rm_psychro_calc_from_t_wet_bulb_si(double t_dry_bulb, double t_wet_bulb,
 /*
  * All main properties from dry-bulb temperature, wet-bulb temperature and pressure.
  * Units: SI; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input t_wet_bulb: Wet-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input t_wet_bulb: Wet-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Range not stated by the source.
  * Output out_t_dew_point: Dew-point temperature; unit degC. Range not stated by the source.
@@ -203,8 +203,8 @@ int32_t rm_psychro_calc_from_t_wet_bulb_si_f32(float t_dry_bulb, float t_wet_bul
 /*
  * All main properties from dry-bulb temperature, wet-bulb temperature and pressure.
  * Units: IP; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input t_wet_bulb: Wet-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input t_wet_bulb: Wet-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Range not stated by the source.
  * Output out_t_dew_point: Dew-point temperature; unit degF. Range not stated by the source.
@@ -221,8 +221,8 @@ int32_t rm_psychro_calc_from_t_wet_bulb_ip(double t_dry_bulb, double t_wet_bulb,
 /*
  * All main properties from dry-bulb temperature, wet-bulb temperature and pressure.
  * Units: IP; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input t_wet_bulb: Wet-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input t_wet_bulb: Wet-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Range not stated by the source.
  * Output out_t_dew_point: Dew-point temperature; unit degF. Range not stated by the source.
@@ -239,52 +239,52 @@ int32_t rm_psychro_calc_from_t_wet_bulb_ip_f32(float t_dry_bulb, float t_wet_bul
 /*
  * Degree of saturation: humidity ratio over the humidity ratio of saturated air at the same temperature and pressure.
  * Units: SI; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetDegreeOfSaturation).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_degree_of_saturation: Degree of saturation, humidity ratio over saturated humidity ratio; unit 1. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetDegreeOfSaturation and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2009), ch. 1, ch. 1 eqn 12. Read: via, as cited by PsychroLib in the docstring of GetDegreeOfSaturation; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2009), ch. 1. Further reading only.
  */
 int32_t rm_psychro_degree_of_saturation_si(double t_dry_bulb, double hum_ratio, double pressure, double *out_degree_of_saturation);
 
 /*
  * Degree of saturation: humidity ratio over the humidity ratio of saturated air at the same temperature and pressure.
  * Units: SI; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetDegreeOfSaturation).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_degree_of_saturation: Degree of saturation, humidity ratio over saturated humidity ratio; unit 1. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetDegreeOfSaturation and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2009), ch. 1, ch. 1 eqn 12. Read: via, as cited by PsychroLib in the docstring of GetDegreeOfSaturation; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2009), ch. 1. Further reading only.
  */
 int32_t rm_psychro_degree_of_saturation_si_f32(float t_dry_bulb, float hum_ratio, float pressure, float *out_degree_of_saturation);
 
 /*
  * Degree of saturation: humidity ratio over the humidity ratio of saturated air at the same temperature and pressure.
  * Units: IP; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetDegreeOfSaturation).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_degree_of_saturation: Degree of saturation, humidity ratio over saturated humidity ratio; unit 1. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetDegreeOfSaturation and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2009), ch. 1, ch. 1 eqn 12. Read: via, as cited by PsychroLib in the docstring of GetDegreeOfSaturation; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2009), ch. 1. Further reading only.
  */
 int32_t rm_psychro_degree_of_saturation_ip(double t_dry_bulb, double hum_ratio, double pressure, double *out_degree_of_saturation);
 
 /*
  * Degree of saturation: humidity ratio over the humidity ratio of saturated air at the same temperature and pressure.
  * Units: IP; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetDegreeOfSaturation).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_degree_of_saturation: Degree of saturation, humidity ratio over saturated humidity ratio; unit 1. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetDegreeOfSaturation and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2009), ch. 1, ch. 1 eqn 12. Read: via, as cited by PsychroLib in the docstring of GetDegreeOfSaturation; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2009), ch. 1. Further reading only.
  */
 int32_t rm_psychro_degree_of_saturation_ip_f32(float t_dry_bulb, float hum_ratio, float pressure, float *out_degree_of_saturation);
 
@@ -295,8 +295,8 @@ int32_t rm_psychro_degree_of_saturation_ip_f32(float t_dry_bulb, float hum_ratio
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_dry_air_density: Density of dry air; unit kg/m3. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetDryAirDensity and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, ch. 1 (notes eqn 14 and 1). Read: via, as cited by PsychroLib in the docstring of GetDryAirDensity; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_dry_air_density_si(double t_dry_bulb, double pressure, double *out_dry_air_density);
 
@@ -307,8 +307,8 @@ int32_t rm_psychro_dry_air_density_si(double t_dry_bulb, double pressure, double
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_dry_air_density: Density of dry air; unit kg/m3. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetDryAirDensity and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, ch. 1 (notes eqn 14 and 1). Read: via, as cited by PsychroLib in the docstring of GetDryAirDensity; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_dry_air_density_si_f32(float t_dry_bulb, float pressure, float *out_dry_air_density);
 
@@ -319,8 +319,8 @@ int32_t rm_psychro_dry_air_density_si_f32(float t_dry_bulb, float pressure, floa
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_dry_air_density: Density of dry air; unit lb/ft3. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetDryAirDensity and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, ch. 1 (notes eqn 14 and 1). Read: via, as cited by PsychroLib in the docstring of GetDryAirDensity; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_dry_air_density_ip(double t_dry_bulb, double pressure, double *out_dry_air_density);
 
@@ -331,8 +331,8 @@ int32_t rm_psychro_dry_air_density_ip(double t_dry_bulb, double pressure, double
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_dry_air_density: Density of dry air; unit lb/ft3. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetDryAirDensity and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, ch. 1 (notes eqn 14 and 1). Read: via, as cited by PsychroLib in the docstring of GetDryAirDensity; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_dry_air_density_ip_f32(float t_dry_bulb, float pressure, float *out_dry_air_density);
 
@@ -342,8 +342,8 @@ int32_t rm_psychro_dry_air_density_ip_f32(float t_dry_bulb, float pressure, floa
  * Input t_dry_bulb: Dry-bulb temperature; unit degC. Range not stated by the source; tested from -100 to 200.
  * Output out_dry_air_enthalpy: Enthalpy of dry air; unit J/kg. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetDryAirEnthalpy and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 28. Read: via, as cited by PsychroLib in the docstring of GetDryAirEnthalpy; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_dry_air_enthalpy_si(double t_dry_bulb, double *out_dry_air_enthalpy);
 
@@ -353,8 +353,8 @@ int32_t rm_psychro_dry_air_enthalpy_si(double t_dry_bulb, double *out_dry_air_en
  * Input t_dry_bulb: Dry-bulb temperature; unit degC. Range not stated by the source; tested from -100 to 200.
  * Output out_dry_air_enthalpy: Enthalpy of dry air; unit J/kg. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetDryAirEnthalpy and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 28. Read: via, as cited by PsychroLib in the docstring of GetDryAirEnthalpy; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_dry_air_enthalpy_si_f32(float t_dry_bulb, float *out_dry_air_enthalpy);
 
@@ -364,8 +364,8 @@ int32_t rm_psychro_dry_air_enthalpy_si_f32(float t_dry_bulb, float *out_dry_air_
  * Input t_dry_bulb: Dry-bulb temperature; unit degF. Range not stated by the source; tested from -148 to 392.
  * Output out_dry_air_enthalpy: Enthalpy of dry air; unit Btu/lb. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetDryAirEnthalpy and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 28. Read: via, as cited by PsychroLib in the docstring of GetDryAirEnthalpy; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_dry_air_enthalpy_ip(double t_dry_bulb, double *out_dry_air_enthalpy);
 
@@ -375,8 +375,8 @@ int32_t rm_psychro_dry_air_enthalpy_ip(double t_dry_bulb, double *out_dry_air_en
  * Input t_dry_bulb: Dry-bulb temperature; unit degF. Range not stated by the source; tested from -148 to 392.
  * Output out_dry_air_enthalpy: Enthalpy of dry air; unit Btu/lb. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetDryAirEnthalpy and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 28. Read: via, as cited by PsychroLib in the docstring of GetDryAirEnthalpy; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_dry_air_enthalpy_ip_f32(float t_dry_bulb, float *out_dry_air_enthalpy);
 
@@ -387,8 +387,8 @@ int32_t rm_psychro_dry_air_enthalpy_ip_f32(float t_dry_bulb, float *out_dry_air_
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_dry_air_volume: Specific volume of dry air; unit m3/kg. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetDryAirVolume and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, ch. 1 (notes eqn 14 and 1). Read: via, as cited by PsychroLib in the docstring of GetDryAirVolume; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_dry_air_volume_si(double t_dry_bulb, double pressure, double *out_dry_air_volume);
 
@@ -399,8 +399,8 @@ int32_t rm_psychro_dry_air_volume_si(double t_dry_bulb, double pressure, double 
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_dry_air_volume: Specific volume of dry air; unit m3/kg. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetDryAirVolume and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, ch. 1 (notes eqn 14 and 1). Read: via, as cited by PsychroLib in the docstring of GetDryAirVolume; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_dry_air_volume_si_f32(float t_dry_bulb, float pressure, float *out_dry_air_volume);
 
@@ -411,8 +411,8 @@ int32_t rm_psychro_dry_air_volume_si_f32(float t_dry_bulb, float pressure, float
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_dry_air_volume: Specific volume of dry air; unit ft3/lb. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetDryAirVolume and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, ch. 1 (notes eqn 14 and 1). Read: via, as cited by PsychroLib in the docstring of GetDryAirVolume; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_dry_air_volume_ip(double t_dry_bulb, double pressure, double *out_dry_air_volume);
 
@@ -423,8 +423,8 @@ int32_t rm_psychro_dry_air_volume_ip(double t_dry_bulb, double pressure, double 
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_dry_air_volume: Specific volume of dry air; unit ft3/lb. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetDryAirVolume and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, ch. 1 (notes eqn 14 and 1). Read: via, as cited by PsychroLib in the docstring of GetDryAirVolume; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_dry_air_volume_ip_f32(float t_dry_bulb, float pressure, float *out_dry_air_volume);
 
@@ -435,8 +435,8 @@ int32_t rm_psychro_dry_air_volume_ip_f32(float t_dry_bulb, float pressure, float
  * Input t_dry_bulb: Dry-bulb temperature; unit degC. Range not stated by the source; tested from -100 to 200.
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromEnthalpyAndTDryBulb and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 30 solved for humidity ratio. Read: via, as cited by PsychroLib in the docstring of GetHumRatioFromEnthalpyAndTDryBulb; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si(double enthalpy, double t_dry_bulb, double *out_hum_ratio);
 
@@ -447,8 +447,8 @@ int32_t rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si(double enthalpy, do
  * Input t_dry_bulb: Dry-bulb temperature; unit degC. Range not stated by the source; tested from -100 to 200.
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromEnthalpyAndTDryBulb and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 30 solved for humidity ratio. Read: via, as cited by PsychroLib in the docstring of GetHumRatioFromEnthalpyAndTDryBulb; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_f32(float enthalpy, float t_dry_bulb, float *out_hum_ratio);
 
@@ -459,8 +459,8 @@ int32_t rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_f32(float enthalpy,
  * Input t_dry_bulb: Dry-bulb temperature; unit degF. Range not stated by the source; tested from -148 to 392.
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromEnthalpyAndTDryBulb and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 30 solved for humidity ratio. Read: via, as cited by PsychroLib in the docstring of GetHumRatioFromEnthalpyAndTDryBulb; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip(double enthalpy, double t_dry_bulb, double *out_hum_ratio);
 
@@ -471,152 +471,152 @@ int32_t rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip(double enthalpy, do
  * Input t_dry_bulb: Dry-bulb temperature; unit degF. Range not stated by the source; tested from -148 to 392.
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromEnthalpyAndTDryBulb and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 30 solved for humidity ratio. Read: via, as cited by PsychroLib in the docstring of GetHumRatioFromEnthalpyAndTDryBulb; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_f32(float enthalpy, float t_dry_bulb, float *out_hum_ratio);
 
 /*
  * Humidity ratio from dry-bulb temperature, relative humidity and pressure.
  * Units: SI; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib GetHumRatioFromRelHum).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromRelHum and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetHumRatioFromRelHum; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_hum_ratio_from_rel_hum_si(double t_dry_bulb, double rel_hum, double pressure, double *out_hum_ratio);
 
 /*
  * Humidity ratio from dry-bulb temperature, relative humidity and pressure.
  * Units: SI; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib GetHumRatioFromRelHum).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromRelHum and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetHumRatioFromRelHum; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_hum_ratio_from_rel_hum_si_f32(float t_dry_bulb, float rel_hum, float pressure, float *out_hum_ratio);
 
 /*
  * Humidity ratio from dry-bulb temperature, relative humidity and pressure.
  * Units: IP; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib GetHumRatioFromRelHum).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromRelHum and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetHumRatioFromRelHum; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_hum_ratio_from_rel_hum_ip(double t_dry_bulb, double rel_hum, double pressure, double *out_hum_ratio);
 
 /*
  * Humidity ratio from dry-bulb temperature, relative humidity and pressure.
  * Units: IP; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib GetHumRatioFromRelHum).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromRelHum and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetHumRatioFromRelHum; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_hum_ratio_from_rel_hum_ip_f32(float t_dry_bulb, float rel_hum, float pressure, float *out_hum_ratio);
 
 /*
  * Humidity ratio from specific humidity.
  * Units: SI; precision: f64.
- * Input specific_hum: Specific humidity, mass of water per mass of moist air; unit kg/kg. Valid from 0 below 1 (definition of specific humidity; checked by PsychroLib (0 <= q < 1)).
+ * Input specific_hum: Specific humidity, mass of water per mass of moist air; unit kg/kg. Valid from 0 below 1 (definition of specific humidity; checked by PsychroLib GetHumRatioFromSpecificHum (0 <= q < 1)).
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromSpecificHum and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 9b solved for humidity ratio. Read: via, as cited by PsychroLib in the docstring of GetHumRatioFromSpecificHum; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_hum_ratio_from_specific_hum_si(double specific_hum, double *out_hum_ratio);
 
 /*
  * Humidity ratio from specific humidity.
  * Units: SI; precision: f32.
- * Input specific_hum: Specific humidity, mass of water per mass of moist air; unit kg/kg. Valid from 0 below 1 (definition of specific humidity; checked by PsychroLib (0 <= q < 1)).
+ * Input specific_hum: Specific humidity, mass of water per mass of moist air; unit kg/kg. Valid from 0 below 1 (definition of specific humidity; checked by PsychroLib GetHumRatioFromSpecificHum (0 <= q < 1)).
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromSpecificHum and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 9b solved for humidity ratio. Read: via, as cited by PsychroLib in the docstring of GetHumRatioFromSpecificHum; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_hum_ratio_from_specific_hum_si_f32(float specific_hum, float *out_hum_ratio);
 
 /*
  * Humidity ratio from specific humidity.
  * Units: IP; precision: f64.
- * Input specific_hum: Specific humidity, mass of water per mass of moist air; unit lb/lb. Valid from 0 below 1 (definition of specific humidity; checked by PsychroLib (0 <= q < 1)).
+ * Input specific_hum: Specific humidity, mass of water per mass of moist air; unit lb/lb. Valid from 0 below 1 (definition of specific humidity; checked by PsychroLib GetHumRatioFromSpecificHum (0 <= q < 1)).
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromSpecificHum and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 9b solved for humidity ratio. Read: via, as cited by PsychroLib in the docstring of GetHumRatioFromSpecificHum; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_hum_ratio_from_specific_hum_ip(double specific_hum, double *out_hum_ratio);
 
 /*
  * Humidity ratio from specific humidity.
  * Units: IP; precision: f32.
- * Input specific_hum: Specific humidity, mass of water per mass of moist air; unit lb/lb. Valid from 0 below 1 (definition of specific humidity; checked by PsychroLib (0 <= q < 1)).
+ * Input specific_hum: Specific humidity, mass of water per mass of moist air; unit lb/lb. Valid from 0 below 1 (definition of specific humidity; checked by PsychroLib GetHumRatioFromSpecificHum (0 <= q < 1)).
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromSpecificHum and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 9b solved for humidity ratio. Read: via, as cited by PsychroLib in the docstring of GetHumRatioFromSpecificHum; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_hum_ratio_from_specific_hum_ip_f32(float specific_hum, float *out_hum_ratio);
 
 /*
  * Humidity ratio from dew-point temperature and pressure.
  * Units: SI; precision: f64.
- * Input t_dew_point: Dew-point temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dew_point: Dew-point temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromTDewPoint and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 13. Read: via, as cited by PsychroLib in the docstring of GetHumRatioFromTDewPoint; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_hum_ratio_from_t_dew_point_si(double t_dew_point, double pressure, double *out_hum_ratio);
 
 /*
  * Humidity ratio from dew-point temperature and pressure.
  * Units: SI; precision: f32.
- * Input t_dew_point: Dew-point temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dew_point: Dew-point temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromTDewPoint and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 13. Read: via, as cited by PsychroLib in the docstring of GetHumRatioFromTDewPoint; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_hum_ratio_from_t_dew_point_si_f32(float t_dew_point, float pressure, float *out_hum_ratio);
 
 /*
  * Humidity ratio from dew-point temperature and pressure.
  * Units: IP; precision: f64.
- * Input t_dew_point: Dew-point temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dew_point: Dew-point temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromTDewPoint and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 13. Read: via, as cited by PsychroLib in the docstring of GetHumRatioFromTDewPoint; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_hum_ratio_from_t_dew_point_ip(double t_dew_point, double pressure, double *out_hum_ratio);
 
 /*
  * Humidity ratio from dew-point temperature and pressure.
  * Units: IP; precision: f32.
- * Input t_dew_point: Dew-point temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dew_point: Dew-point temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromTDewPoint and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 13. Read: via, as cited by PsychroLib in the docstring of GetHumRatioFromTDewPoint; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_hum_ratio_from_t_dew_point_ip_f32(float t_dew_point, float pressure, float *out_hum_ratio);
 
@@ -624,12 +624,12 @@ int32_t rm_psychro_hum_ratio_from_t_dew_point_ip_f32(float t_dew_point, float pr
  * Humidity ratio from dry-bulb and wet-bulb temperatures and pressure.
  * Units: SI; precision: f64.
  * Input t_dry_bulb: Dry-bulb temperature; unit degC. Range not stated by the source; tested from -100 to 200.
- * Input t_wet_bulb: Wet-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_wet_bulb: Wet-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromTWetBulb and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 33 and 35. Read: via, as cited by PsychroLib in the docstring of GetHumRatioFromTWetBulb; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_hum_ratio_from_t_wet_bulb_si(double t_dry_bulb, double t_wet_bulb, double pressure, double *out_hum_ratio);
 
@@ -637,12 +637,12 @@ int32_t rm_psychro_hum_ratio_from_t_wet_bulb_si(double t_dry_bulb, double t_wet_
  * Humidity ratio from dry-bulb and wet-bulb temperatures and pressure.
  * Units: SI; precision: f32.
  * Input t_dry_bulb: Dry-bulb temperature; unit degC. Range not stated by the source; tested from -100 to 200.
- * Input t_wet_bulb: Wet-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_wet_bulb: Wet-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromTWetBulb and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 33 and 35. Read: via, as cited by PsychroLib in the docstring of GetHumRatioFromTWetBulb; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_hum_ratio_from_t_wet_bulb_si_f32(float t_dry_bulb, float t_wet_bulb, float pressure, float *out_hum_ratio);
 
@@ -650,12 +650,12 @@ int32_t rm_psychro_hum_ratio_from_t_wet_bulb_si_f32(float t_dry_bulb, float t_we
  * Humidity ratio from dry-bulb and wet-bulb temperatures and pressure.
  * Units: IP; precision: f64.
  * Input t_dry_bulb: Dry-bulb temperature; unit degF. Range not stated by the source; tested from -148 to 392.
- * Input t_wet_bulb: Wet-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_wet_bulb: Wet-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromTWetBulb and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 33 and 35. Read: via, as cited by PsychroLib in the docstring of GetHumRatioFromTWetBulb; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_hum_ratio_from_t_wet_bulb_ip(double t_dry_bulb, double t_wet_bulb, double pressure, double *out_hum_ratio);
 
@@ -663,60 +663,60 @@ int32_t rm_psychro_hum_ratio_from_t_wet_bulb_ip(double t_dry_bulb, double t_wet_
  * Humidity ratio from dry-bulb and wet-bulb temperatures and pressure.
  * Units: IP; precision: f32.
  * Input t_dry_bulb: Dry-bulb temperature; unit degF. Range not stated by the source; tested from -148 to 392.
- * Input t_wet_bulb: Wet-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_wet_bulb: Wet-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromTWetBulb and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 33 and 35. Read: via, as cited by PsychroLib in the docstring of GetHumRatioFromTWetBulb; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_hum_ratio_from_t_wet_bulb_ip_f32(float t_dry_bulb, float t_wet_bulb, float pressure, float *out_hum_ratio);
 
 /*
  * Humidity ratio from vapour pressure and total pressure.
  * Units: SI; precision: f64.
- * Input vap_pres: Partial pressure of water vapour in moist air; unit Pa. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input vap_pres: Partial pressure of water vapour in moist air; unit Pa. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetHumRatioFromVapPres).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromVapPres and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 20. Read: via, as cited by PsychroLib in the docstring of GetHumRatioFromVapPres; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_hum_ratio_from_vap_pres_si(double vap_pres, double pressure, double *out_hum_ratio);
 
 /*
  * Humidity ratio from vapour pressure and total pressure.
  * Units: SI; precision: f32.
- * Input vap_pres: Partial pressure of water vapour in moist air; unit Pa. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input vap_pres: Partial pressure of water vapour in moist air; unit Pa. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetHumRatioFromVapPres).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromVapPres and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 20. Read: via, as cited by PsychroLib in the docstring of GetHumRatioFromVapPres; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_hum_ratio_from_vap_pres_si_f32(float vap_pres, float pressure, float *out_hum_ratio);
 
 /*
  * Humidity ratio from vapour pressure and total pressure.
  * Units: IP; precision: f64.
- * Input vap_pres: Partial pressure of water vapour in moist air; unit psi. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input vap_pres: Partial pressure of water vapour in moist air; unit psi. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetHumRatioFromVapPres).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromVapPres and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 20. Read: via, as cited by PsychroLib in the docstring of GetHumRatioFromVapPres; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_hum_ratio_from_vap_pres_ip(double vap_pres, double pressure, double *out_hum_ratio);
 
 /*
  * Humidity ratio from vapour pressure and total pressure.
  * Units: IP; precision: f32.
- * Input vap_pres: Partial pressure of water vapour in moist air; unit psi. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input vap_pres: Partial pressure of water vapour in moist air; unit psi. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetHumRatioFromVapPres).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromVapPres and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 20. Read: via, as cited by PsychroLib in the docstring of GetHumRatioFromVapPres; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_hum_ratio_from_vap_pres_ip_f32(float vap_pres, float pressure, float *out_hum_ratio);
 
@@ -724,12 +724,12 @@ int32_t rm_psychro_hum_ratio_from_vap_pres_ip_f32(float vap_pres, float pressure
  * Density of moist air: mass of dry air plus water per volume.
  * Units: SI; precision: f64.
  * Input t_dry_bulb: Dry-bulb temperature; unit degC. Range not stated by the source; tested from -100 to 200.
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetMoistAirDensity).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_moist_air_density: Density of moist air (mass of dry air plus water per volume); unit kg/m3. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetMoistAirDensity and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 11. Read: via, as cited by PsychroLib in the docstring of GetMoistAirDensity; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_moist_air_density_si(double t_dry_bulb, double hum_ratio, double pressure, double *out_moist_air_density);
 
@@ -737,12 +737,12 @@ int32_t rm_psychro_moist_air_density_si(double t_dry_bulb, double hum_ratio, dou
  * Density of moist air: mass of dry air plus water per volume.
  * Units: SI; precision: f32.
  * Input t_dry_bulb: Dry-bulb temperature; unit degC. Range not stated by the source; tested from -100 to 200.
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetMoistAirDensity).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_moist_air_density: Density of moist air (mass of dry air plus water per volume); unit kg/m3. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetMoistAirDensity and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 11. Read: via, as cited by PsychroLib in the docstring of GetMoistAirDensity; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_moist_air_density_si_f32(float t_dry_bulb, float hum_ratio, float pressure, float *out_moist_air_density);
 
@@ -750,12 +750,12 @@ int32_t rm_psychro_moist_air_density_si_f32(float t_dry_bulb, float hum_ratio, f
  * Density of moist air: mass of dry air plus water per volume.
  * Units: IP; precision: f64.
  * Input t_dry_bulb: Dry-bulb temperature; unit degF. Range not stated by the source; tested from -148 to 392.
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetMoistAirDensity).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_moist_air_density: Density of moist air (mass of dry air plus water per volume); unit lb/ft3. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetMoistAirDensity and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 11. Read: via, as cited by PsychroLib in the docstring of GetMoistAirDensity; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_moist_air_density_ip(double t_dry_bulb, double hum_ratio, double pressure, double *out_moist_air_density);
 
@@ -763,12 +763,12 @@ int32_t rm_psychro_moist_air_density_ip(double t_dry_bulb, double hum_ratio, dou
  * Density of moist air: mass of dry air plus water per volume.
  * Units: IP; precision: f32.
  * Input t_dry_bulb: Dry-bulb temperature; unit degF. Range not stated by the source; tested from -148 to 392.
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetMoistAirDensity).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_moist_air_density: Density of moist air (mass of dry air plus water per volume); unit lb/ft3. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetMoistAirDensity and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 11. Read: via, as cited by PsychroLib in the docstring of GetMoistAirDensity; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_moist_air_density_ip_f32(float t_dry_bulb, float hum_ratio, float pressure, float *out_moist_air_density);
 
@@ -776,11 +776,11 @@ int32_t rm_psychro_moist_air_density_ip_f32(float t_dry_bulb, float hum_ratio, f
  * Enthalpy of moist air per mass of dry air.
  * Units: SI; precision: f64.
  * Input t_dry_bulb: Dry-bulb temperature; unit degC. Range not stated by the source; tested from -100 to 200.
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetMoistAirEnthalpy).
  * Output out_moist_air_enthalpy: Enthalpy of moist air per mass of dry air; unit J/kg. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetMoistAirEnthalpy and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 30. Read: via, as cited by PsychroLib in the docstring of GetMoistAirEnthalpy; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_moist_air_enthalpy_si(double t_dry_bulb, double hum_ratio, double *out_moist_air_enthalpy);
 
@@ -788,11 +788,11 @@ int32_t rm_psychro_moist_air_enthalpy_si(double t_dry_bulb, double hum_ratio, do
  * Enthalpy of moist air per mass of dry air.
  * Units: SI; precision: f32.
  * Input t_dry_bulb: Dry-bulb temperature; unit degC. Range not stated by the source; tested from -100 to 200.
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetMoistAirEnthalpy).
  * Output out_moist_air_enthalpy: Enthalpy of moist air per mass of dry air; unit J/kg. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetMoistAirEnthalpy and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 30. Read: via, as cited by PsychroLib in the docstring of GetMoistAirEnthalpy; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_moist_air_enthalpy_si_f32(float t_dry_bulb, float hum_ratio, float *out_moist_air_enthalpy);
 
@@ -800,11 +800,11 @@ int32_t rm_psychro_moist_air_enthalpy_si_f32(float t_dry_bulb, float hum_ratio, 
  * Enthalpy of moist air per mass of dry air.
  * Units: IP; precision: f64.
  * Input t_dry_bulb: Dry-bulb temperature; unit degF. Range not stated by the source; tested from -148 to 392.
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetMoistAirEnthalpy).
  * Output out_moist_air_enthalpy: Enthalpy of moist air per mass of dry air; unit Btu/lb. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetMoistAirEnthalpy and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 30. Read: via, as cited by PsychroLib in the docstring of GetMoistAirEnthalpy; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_moist_air_enthalpy_ip(double t_dry_bulb, double hum_ratio, double *out_moist_air_enthalpy);
 
@@ -812,11 +812,11 @@ int32_t rm_psychro_moist_air_enthalpy_ip(double t_dry_bulb, double hum_ratio, do
  * Enthalpy of moist air per mass of dry air.
  * Units: IP; precision: f32.
  * Input t_dry_bulb: Dry-bulb temperature; unit degF. Range not stated by the source; tested from -148 to 392.
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetMoistAirEnthalpy).
  * Output out_moist_air_enthalpy: Enthalpy of moist air per mass of dry air; unit Btu/lb. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetMoistAirEnthalpy and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 30. Read: via, as cited by PsychroLib in the docstring of GetMoistAirEnthalpy; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_moist_air_enthalpy_ip_f32(float t_dry_bulb, float hum_ratio, float *out_moist_air_enthalpy);
 
@@ -824,12 +824,12 @@ int32_t rm_psychro_moist_air_enthalpy_ip_f32(float t_dry_bulb, float hum_ratio, 
  * Specific volume of moist air per mass of dry air.
  * Units: SI; precision: f64.
  * Input t_dry_bulb: Dry-bulb temperature; unit degC. Range not stated by the source; tested from -100 to 200.
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetMoistAirVolume).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_moist_air_volume: Specific volume of moist air per mass of dry air; unit m3/kg. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetMoistAirVolume and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 26. Read: via, as cited by PsychroLib in the docstring of GetMoistAirVolume; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_moist_air_volume_si(double t_dry_bulb, double hum_ratio, double pressure, double *out_moist_air_volume);
 
@@ -837,12 +837,12 @@ int32_t rm_psychro_moist_air_volume_si(double t_dry_bulb, double hum_ratio, doub
  * Specific volume of moist air per mass of dry air.
  * Units: SI; precision: f32.
  * Input t_dry_bulb: Dry-bulb temperature; unit degC. Range not stated by the source; tested from -100 to 200.
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetMoistAirVolume).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_moist_air_volume: Specific volume of moist air per mass of dry air; unit m3/kg. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetMoistAirVolume and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 26. Read: via, as cited by PsychroLib in the docstring of GetMoistAirVolume; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_moist_air_volume_si_f32(float t_dry_bulb, float hum_ratio, float pressure, float *out_moist_air_volume);
 
@@ -850,12 +850,12 @@ int32_t rm_psychro_moist_air_volume_si_f32(float t_dry_bulb, float hum_ratio, fl
  * Specific volume of moist air per mass of dry air.
  * Units: IP; precision: f64.
  * Input t_dry_bulb: Dry-bulb temperature; unit degF. Range not stated by the source; tested from -148 to 392.
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetMoistAirVolume).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_moist_air_volume: Specific volume of moist air per mass of dry air; unit ft3/lb. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetMoistAirVolume and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 26. Read: via, as cited by PsychroLib in the docstring of GetMoistAirVolume; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_moist_air_volume_ip(double t_dry_bulb, double hum_ratio, double pressure, double *out_moist_air_volume);
 
@@ -863,352 +863,352 @@ int32_t rm_psychro_moist_air_volume_ip(double t_dry_bulb, double hum_ratio, doub
  * Specific volume of moist air per mass of dry air.
  * Units: IP; precision: f32.
  * Input t_dry_bulb: Dry-bulb temperature; unit degF. Range not stated by the source; tested from -148 to 392.
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetMoistAirVolume).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_moist_air_volume: Specific volume of moist air per mass of dry air; unit ft3/lb. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetMoistAirVolume and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 26. Read: via, as cited by PsychroLib in the docstring of GetMoistAirVolume; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_moist_air_volume_ip_f32(float t_dry_bulb, float hum_ratio, float pressure, float *out_moist_air_volume);
 
 /*
  * Relative humidity from dry-bulb temperature, humidity ratio and pressure.
  * Units: SI; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetRelHumFromHumRatio).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_rel_hum: Relative humidity, fraction; unit 1. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromHumRatio and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetRelHumFromHumRatio; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_rel_hum_from_hum_ratio_si(double t_dry_bulb, double hum_ratio, double pressure, double *out_rel_hum);
 
 /*
  * Relative humidity from dry-bulb temperature, humidity ratio and pressure.
  * Units: SI; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetRelHumFromHumRatio).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_rel_hum: Relative humidity, fraction; unit 1. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromHumRatio and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetRelHumFromHumRatio; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_rel_hum_from_hum_ratio_si_f32(float t_dry_bulb, float hum_ratio, float pressure, float *out_rel_hum);
 
 /*
  * Relative humidity from dry-bulb temperature, humidity ratio and pressure.
  * Units: IP; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetRelHumFromHumRatio).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_rel_hum: Relative humidity, fraction; unit 1. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromHumRatio and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetRelHumFromHumRatio; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_rel_hum_from_hum_ratio_ip(double t_dry_bulb, double hum_ratio, double pressure, double *out_rel_hum);
 
 /*
  * Relative humidity from dry-bulb temperature, humidity ratio and pressure.
  * Units: IP; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetRelHumFromHumRatio).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_rel_hum: Relative humidity, fraction; unit 1. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromHumRatio and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetRelHumFromHumRatio; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_rel_hum_from_hum_ratio_ip_f32(float t_dry_bulb, float hum_ratio, float pressure, float *out_rel_hum);
 
 /*
  * Relative humidity from dry-bulb and dew-point temperatures.
  * Units: SI; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input t_dew_point: Dew-point temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input t_dew_point: Dew-point temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
  * Output out_rel_hum: Relative humidity, fraction; unit 1. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromTDewPoint and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 22. Read: via, as cited by PsychroLib in the docstring of GetRelHumFromTDewPoint; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_rel_hum_from_t_dew_point_si(double t_dry_bulb, double t_dew_point, double *out_rel_hum);
 
 /*
  * Relative humidity from dry-bulb and dew-point temperatures.
  * Units: SI; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input t_dew_point: Dew-point temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input t_dew_point: Dew-point temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
  * Output out_rel_hum: Relative humidity, fraction; unit 1. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromTDewPoint and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 22. Read: via, as cited by PsychroLib in the docstring of GetRelHumFromTDewPoint; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_rel_hum_from_t_dew_point_si_f32(float t_dry_bulb, float t_dew_point, float *out_rel_hum);
 
 /*
  * Relative humidity from dry-bulb and dew-point temperatures.
  * Units: IP; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input t_dew_point: Dew-point temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input t_dew_point: Dew-point temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
  * Output out_rel_hum: Relative humidity, fraction; unit 1. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromTDewPoint and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 22. Read: via, as cited by PsychroLib in the docstring of GetRelHumFromTDewPoint; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_rel_hum_from_t_dew_point_ip(double t_dry_bulb, double t_dew_point, double *out_rel_hum);
 
 /*
  * Relative humidity from dry-bulb and dew-point temperatures.
  * Units: IP; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input t_dew_point: Dew-point temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input t_dew_point: Dew-point temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
  * Output out_rel_hum: Relative humidity, fraction; unit 1. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromTDewPoint and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 22. Read: via, as cited by PsychroLib in the docstring of GetRelHumFromTDewPoint; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_rel_hum_from_t_dew_point_ip_f32(float t_dry_bulb, float t_dew_point, float *out_rel_hum);
 
 /*
  * Relative humidity from dry-bulb and wet-bulb temperatures and pressure.
  * Units: SI; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input t_wet_bulb: Wet-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input t_wet_bulb: Wet-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_rel_hum: Relative humidity, fraction; unit 1. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromTWetBulb and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetRelHumFromTWetBulb; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_rel_hum_from_t_wet_bulb_si(double t_dry_bulb, double t_wet_bulb, double pressure, double *out_rel_hum);
 
 /*
  * Relative humidity from dry-bulb and wet-bulb temperatures and pressure.
  * Units: SI; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input t_wet_bulb: Wet-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input t_wet_bulb: Wet-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_rel_hum: Relative humidity, fraction; unit 1. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromTWetBulb and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetRelHumFromTWetBulb; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_rel_hum_from_t_wet_bulb_si_f32(float t_dry_bulb, float t_wet_bulb, float pressure, float *out_rel_hum);
 
 /*
  * Relative humidity from dry-bulb and wet-bulb temperatures and pressure.
  * Units: IP; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input t_wet_bulb: Wet-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input t_wet_bulb: Wet-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_rel_hum: Relative humidity, fraction; unit 1. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromTWetBulb and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetRelHumFromTWetBulb; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_rel_hum_from_t_wet_bulb_ip(double t_dry_bulb, double t_wet_bulb, double pressure, double *out_rel_hum);
 
 /*
  * Relative humidity from dry-bulb and wet-bulb temperatures and pressure.
  * Units: IP; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input t_wet_bulb: Wet-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input t_wet_bulb: Wet-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_rel_hum: Relative humidity, fraction; unit 1. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromTWetBulb and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetRelHumFromTWetBulb; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_rel_hum_from_t_wet_bulb_ip_f32(float t_dry_bulb, float t_wet_bulb, float pressure, float *out_rel_hum);
 
 /*
  * Relative humidity from dry-bulb temperature and vapour pressure.
  * Units: SI; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input vap_pres: Partial pressure of water vapour in moist air; unit Pa. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input vap_pres: Partial pressure of water vapour in moist air; unit Pa. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetRelHumFromVapPres).
  * Output out_rel_hum: Relative humidity, fraction; unit 1. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromVapPres and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 12 and 22. Read: via, as cited by PsychroLib in the docstring of GetRelHumFromVapPres; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_rel_hum_from_vap_pres_si(double t_dry_bulb, double vap_pres, double *out_rel_hum);
 
 /*
  * Relative humidity from dry-bulb temperature and vapour pressure.
  * Units: SI; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input vap_pres: Partial pressure of water vapour in moist air; unit Pa. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input vap_pres: Partial pressure of water vapour in moist air; unit Pa. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetRelHumFromVapPres).
  * Output out_rel_hum: Relative humidity, fraction; unit 1. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromVapPres and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 12 and 22. Read: via, as cited by PsychroLib in the docstring of GetRelHumFromVapPres; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_rel_hum_from_vap_pres_si_f32(float t_dry_bulb, float vap_pres, float *out_rel_hum);
 
 /*
  * Relative humidity from dry-bulb temperature and vapour pressure.
  * Units: IP; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input vap_pres: Partial pressure of water vapour in moist air; unit psi. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input vap_pres: Partial pressure of water vapour in moist air; unit psi. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetRelHumFromVapPres).
  * Output out_rel_hum: Relative humidity, fraction; unit 1. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromVapPres and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 12 and 22. Read: via, as cited by PsychroLib in the docstring of GetRelHumFromVapPres; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_rel_hum_from_vap_pres_ip(double t_dry_bulb, double vap_pres, double *out_rel_hum);
 
 /*
  * Relative humidity from dry-bulb temperature and vapour pressure.
  * Units: IP; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input vap_pres: Partial pressure of water vapour in moist air; unit psi. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input vap_pres: Partial pressure of water vapour in moist air; unit psi. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetRelHumFromVapPres).
  * Output out_rel_hum: Relative humidity, fraction; unit 1. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromVapPres and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 12 and 22. Read: via, as cited by PsychroLib in the docstring of GetRelHumFromVapPres; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_rel_hum_from_vap_pres_ip_f32(float t_dry_bulb, float vap_pres, float *out_rel_hum);
 
 /*
  * Enthalpy of saturated air from dry-bulb temperature and pressure.
  * Units: SI; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_sat_air_enthalpy: Enthalpy of saturated air per mass of dry air; unit J/kg. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSatAirEnthalpy and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetSatAirEnthalpy; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_sat_air_enthalpy_si(double t_dry_bulb, double pressure, double *out_sat_air_enthalpy);
 
 /*
  * Enthalpy of saturated air from dry-bulb temperature and pressure.
  * Units: SI; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_sat_air_enthalpy: Enthalpy of saturated air per mass of dry air; unit J/kg. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSatAirEnthalpy and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetSatAirEnthalpy; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_sat_air_enthalpy_si_f32(float t_dry_bulb, float pressure, float *out_sat_air_enthalpy);
 
 /*
  * Enthalpy of saturated air from dry-bulb temperature and pressure.
  * Units: IP; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_sat_air_enthalpy: Enthalpy of saturated air per mass of dry air; unit Btu/lb. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSatAirEnthalpy and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetSatAirEnthalpy; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_sat_air_enthalpy_ip(double t_dry_bulb, double pressure, double *out_sat_air_enthalpy);
 
 /*
  * Enthalpy of saturated air from dry-bulb temperature and pressure.
  * Units: IP; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_sat_air_enthalpy: Enthalpy of saturated air per mass of dry air; unit Btu/lb. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSatAirEnthalpy and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetSatAirEnthalpy; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_sat_air_enthalpy_ip_f32(float t_dry_bulb, float pressure, float *out_sat_air_enthalpy);
 
 /*
  * Humidity ratio of saturated air from dry-bulb temperature and pressure.
  * Units: SI; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_sat_hum_ratio: Humidity ratio of saturated air; unit kg/kg. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSatHumRatio and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 36 solved for W. Read: via, as cited by PsychroLib in the docstring of GetSatHumRatio; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_sat_hum_ratio_si(double t_dry_bulb, double pressure, double *out_sat_hum_ratio);
 
 /*
  * Humidity ratio of saturated air from dry-bulb temperature and pressure.
  * Units: SI; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_sat_hum_ratio: Humidity ratio of saturated air; unit kg/kg. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSatHumRatio and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 36 solved for W. Read: via, as cited by PsychroLib in the docstring of GetSatHumRatio; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_sat_hum_ratio_si_f32(float t_dry_bulb, float pressure, float *out_sat_hum_ratio);
 
 /*
  * Humidity ratio of saturated air from dry-bulb temperature and pressure.
  * Units: IP; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_sat_hum_ratio: Humidity ratio of saturated air; unit lb/lb. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSatHumRatio and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 36 solved for W. Read: via, as cited by PsychroLib in the docstring of GetSatHumRatio; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_sat_hum_ratio_ip(double t_dry_bulb, double pressure, double *out_sat_hum_ratio);
 
 /*
  * Humidity ratio of saturated air from dry-bulb temperature and pressure.
  * Units: IP; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_sat_hum_ratio: Humidity ratio of saturated air; unit lb/lb. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSatHumRatio and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 36 solved for W. Read: via, as cited by PsychroLib in the docstring of GetSatHumRatio; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_sat_hum_ratio_ip_f32(float t_dry_bulb, float pressure, float *out_sat_hum_ratio);
 
 /*
  * Saturation vapour pressure of water over ice or liquid water, from dry-bulb temperature.
  * Units: SI; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
  * Output out_sat_vap_pres: Saturation vapour pressure; unit Pa. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSatVapPres and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 5 and 6. Read: via, as cited by PsychroLib in the docstring of GetSatVapPres; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_sat_vap_pres_si(double t_dry_bulb, double *out_sat_vap_pres);
 
 /*
  * Saturation vapour pressure of water over ice or liquid water, from dry-bulb temperature.
  * Units: SI; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
  * Output out_sat_vap_pres: Saturation vapour pressure; unit Pa. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSatVapPres and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 5 and 6. Read: via, as cited by PsychroLib in the docstring of GetSatVapPres; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_sat_vap_pres_si_f32(float t_dry_bulb, float *out_sat_vap_pres);
 
 /*
  * Saturation vapour pressure of water over ice or liquid water, from dry-bulb temperature.
  * Units: IP; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
  * Output out_sat_vap_pres: Saturation vapour pressure; unit psi. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSatVapPres and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 5 and 6. Read: via, as cited by PsychroLib in the docstring of GetSatVapPres; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_sat_vap_pres_ip(double t_dry_bulb, double *out_sat_vap_pres);
 
 /*
  * Saturation vapour pressure of water over ice or liquid water, from dry-bulb temperature.
  * Units: IP; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
  * Output out_sat_vap_pres: Saturation vapour pressure; unit psi. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSatVapPres and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 5 and 6. Read: via, as cited by PsychroLib in the docstring of GetSatVapPres; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_sat_vap_pres_ip_f32(float t_dry_bulb, float *out_sat_vap_pres);
 
@@ -1220,8 +1220,8 @@ int32_t rm_psychro_sat_vap_pres_ip_f32(float t_dry_bulb, float *out_sat_vap_pres
  * Input t_dry_bulb: Dry-bulb temperature; unit degC. Range not stated by the source; tested from -100 to 200.
  * Output out_sea_level_pressure: Pressure reduced to sea level; unit Pa. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSeaLevelPressure and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: Hess SL, Introduction to theoretical meteorology, Holt Rinehart and Winston, NY 1959, and Stull RB, Meteorology for scientists and engineers, 2nd edition, as named in the PsychroLib docstring, ch. 6.5; Stull ch. 1. Read: via, as cited by PsychroLib in the docstring of GetSeaLevelPressure; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: Hess, Introduction to Theoretical Meteorology (1959); Stull, Meteorology for Scientists and Engineers, 2nd edition (2000). Further reading only.
  */
 int32_t rm_psychro_sea_level_pressure_si(double station_pressure, double altitude, double t_dry_bulb, double *out_sea_level_pressure);
 
@@ -1233,8 +1233,8 @@ int32_t rm_psychro_sea_level_pressure_si(double station_pressure, double altitud
  * Input t_dry_bulb: Dry-bulb temperature; unit degC. Range not stated by the source; tested from -100 to 200.
  * Output out_sea_level_pressure: Pressure reduced to sea level; unit Pa. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSeaLevelPressure and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: Hess SL, Introduction to theoretical meteorology, Holt Rinehart and Winston, NY 1959, and Stull RB, Meteorology for scientists and engineers, 2nd edition, as named in the PsychroLib docstring, ch. 6.5; Stull ch. 1. Read: via, as cited by PsychroLib in the docstring of GetSeaLevelPressure; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: Hess, Introduction to Theoretical Meteorology (1959); Stull, Meteorology for Scientists and Engineers, 2nd edition (2000). Further reading only.
  */
 int32_t rm_psychro_sea_level_pressure_si_f32(float station_pressure, float altitude, float t_dry_bulb, float *out_sea_level_pressure);
 
@@ -1246,8 +1246,8 @@ int32_t rm_psychro_sea_level_pressure_si_f32(float station_pressure, float altit
  * Input t_dry_bulb: Dry-bulb temperature; unit degF. Range not stated by the source; tested from -148 to 392.
  * Output out_sea_level_pressure: Pressure reduced to sea level; unit psi. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSeaLevelPressure and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: Hess SL, Introduction to theoretical meteorology, Holt Rinehart and Winston, NY 1959, and Stull RB, Meteorology for scientists and engineers, 2nd edition, as named in the PsychroLib docstring, ch. 6.5; Stull ch. 1. Read: via, as cited by PsychroLib in the docstring of GetSeaLevelPressure; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: Hess, Introduction to Theoretical Meteorology (1959); Stull, Meteorology for Scientists and Engineers, 2nd edition (2000). Further reading only.
  */
 int32_t rm_psychro_sea_level_pressure_ip(double station_pressure, double altitude, double t_dry_bulb, double *out_sea_level_pressure);
 
@@ -1259,52 +1259,52 @@ int32_t rm_psychro_sea_level_pressure_ip(double station_pressure, double altitud
  * Input t_dry_bulb: Dry-bulb temperature; unit degF. Range not stated by the source; tested from -148 to 392.
  * Output out_sea_level_pressure: Pressure reduced to sea level; unit psi. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSeaLevelPressure and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: Hess SL, Introduction to theoretical meteorology, Holt Rinehart and Winston, NY 1959, and Stull RB, Meteorology for scientists and engineers, 2nd edition, as named in the PsychroLib docstring, ch. 6.5; Stull ch. 1. Read: via, as cited by PsychroLib in the docstring of GetSeaLevelPressure; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: Hess, Introduction to Theoretical Meteorology (1959); Stull, Meteorology for Scientists and Engineers, 2nd edition (2000). Further reading only.
  */
 int32_t rm_psychro_sea_level_pressure_ip_f32(float station_pressure, float altitude, float t_dry_bulb, float *out_sea_level_pressure);
 
 /*
  * Specific humidity (water per mass of moist air) from humidity ratio.
  * Units: SI; precision: f64.
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetSpecificHumFromHumRatio).
  * Output out_specific_hum: Specific humidity, mass of water per mass of moist air; unit kg/kg. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSpecificHumFromHumRatio and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 9b. Read: via, as cited by PsychroLib in the docstring of GetSpecificHumFromHumRatio; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_specific_hum_from_hum_ratio_si(double hum_ratio, double *out_specific_hum);
 
 /*
  * Specific humidity (water per mass of moist air) from humidity ratio.
  * Units: SI; precision: f32.
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetSpecificHumFromHumRatio).
  * Output out_specific_hum: Specific humidity, mass of water per mass of moist air; unit kg/kg. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSpecificHumFromHumRatio and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 9b. Read: via, as cited by PsychroLib in the docstring of GetSpecificHumFromHumRatio; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_specific_hum_from_hum_ratio_si_f32(float hum_ratio, float *out_specific_hum);
 
 /*
  * Specific humidity (water per mass of moist air) from humidity ratio.
  * Units: IP; precision: f64.
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetSpecificHumFromHumRatio).
  * Output out_specific_hum: Specific humidity, mass of water per mass of moist air; unit lb/lb. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSpecificHumFromHumRatio and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 9b. Read: via, as cited by PsychroLib in the docstring of GetSpecificHumFromHumRatio; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_specific_hum_from_hum_ratio_ip(double hum_ratio, double *out_specific_hum);
 
 /*
  * Specific humidity (water per mass of moist air) from humidity ratio.
  * Units: IP; precision: f32.
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetSpecificHumFromHumRatio).
  * Output out_specific_hum: Specific humidity, mass of water per mass of moist air; unit lb/lb. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSpecificHumFromHumRatio and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 9b. Read: via, as cited by PsychroLib in the docstring of GetSpecificHumFromHumRatio; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_specific_hum_from_hum_ratio_ip_f32(float hum_ratio, float *out_specific_hum);
 
@@ -1314,8 +1314,8 @@ int32_t rm_psychro_specific_hum_from_hum_ratio_ip_f32(float hum_ratio, float *ou
  * Input altitude: Altitude above sea level; unit m. Range not stated by the source; tested from -500 to 10000.
  * Output out_standard_atm_pressure: Pressure of the standard atmosphere at the altitude; unit Pa. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetStandardAtmPressure and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 3. Read: via, as cited by PsychroLib in the docstring of GetStandardAtmPressure; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_standard_atm_pressure_si(double altitude, double *out_standard_atm_pressure);
 
@@ -1325,8 +1325,8 @@ int32_t rm_psychro_standard_atm_pressure_si(double altitude, double *out_standar
  * Input altitude: Altitude above sea level; unit m. Range not stated by the source; tested from -500 to 10000.
  * Output out_standard_atm_pressure: Pressure of the standard atmosphere at the altitude; unit Pa. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetStandardAtmPressure and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 3. Read: via, as cited by PsychroLib in the docstring of GetStandardAtmPressure; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_standard_atm_pressure_si_f32(float altitude, float *out_standard_atm_pressure);
 
@@ -1336,8 +1336,8 @@ int32_t rm_psychro_standard_atm_pressure_si_f32(float altitude, float *out_stand
  * Input altitude: Altitude above sea level; unit ft. Range not stated by the source; tested from -1000 to 30000.
  * Output out_standard_atm_pressure: Pressure of the standard atmosphere at the altitude; unit psi. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetStandardAtmPressure and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 3. Read: via, as cited by PsychroLib in the docstring of GetStandardAtmPressure; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_standard_atm_pressure_ip(double altitude, double *out_standard_atm_pressure);
 
@@ -1347,8 +1347,8 @@ int32_t rm_psychro_standard_atm_pressure_ip(double altitude, double *out_standar
  * Input altitude: Altitude above sea level; unit ft. Range not stated by the source; tested from -1000 to 30000.
  * Output out_standard_atm_pressure: Pressure of the standard atmosphere at the altitude; unit psi. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetStandardAtmPressure and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 3. Read: via, as cited by PsychroLib in the docstring of GetStandardAtmPressure; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_standard_atm_pressure_ip_f32(float altitude, float *out_standard_atm_pressure);
 
@@ -1358,8 +1358,8 @@ int32_t rm_psychro_standard_atm_pressure_ip_f32(float altitude, float *out_stand
  * Input altitude: Altitude above sea level; unit m. Range not stated by the source; tested from -500 to 10000.
  * Output out_standard_atm_temperature: Temperature of the standard atmosphere at the altitude; unit degC. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetStandardAtmTemperature and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 4. Read: via, as cited by PsychroLib in the docstring of GetStandardAtmTemperature; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_standard_atm_temperature_si(double altitude, double *out_standard_atm_temperature);
 
@@ -1369,8 +1369,8 @@ int32_t rm_psychro_standard_atm_temperature_si(double altitude, double *out_stan
  * Input altitude: Altitude above sea level; unit m. Range not stated by the source; tested from -500 to 10000.
  * Output out_standard_atm_temperature: Temperature of the standard atmosphere at the altitude; unit degC. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetStandardAtmTemperature and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 4. Read: via, as cited by PsychroLib in the docstring of GetStandardAtmTemperature; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_standard_atm_temperature_si_f32(float altitude, float *out_standard_atm_temperature);
 
@@ -1380,8 +1380,8 @@ int32_t rm_psychro_standard_atm_temperature_si_f32(float altitude, float *out_st
  * Input altitude: Altitude above sea level; unit ft. Range not stated by the source; tested from -1000 to 30000.
  * Output out_standard_atm_temperature: Temperature of the standard atmosphere at the altitude; unit degF. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetStandardAtmTemperature and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 4. Read: via, as cited by PsychroLib in the docstring of GetStandardAtmTemperature; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_standard_atm_temperature_ip(double altitude, double *out_standard_atm_temperature);
 
@@ -1391,8 +1391,8 @@ int32_t rm_psychro_standard_atm_temperature_ip(double altitude, double *out_stan
  * Input altitude: Altitude above sea level; unit ft. Range not stated by the source; tested from -1000 to 30000.
  * Output out_standard_atm_temperature: Temperature of the standard atmosphere at the altitude; unit degF. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetStandardAtmTemperature and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 4. Read: via, as cited by PsychroLib in the docstring of GetStandardAtmTemperature; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_standard_atm_temperature_ip_f32(float altitude, float *out_standard_atm_temperature);
 
@@ -1404,8 +1404,8 @@ int32_t rm_psychro_standard_atm_temperature_ip_f32(float altitude, float *out_st
  * Input t_dry_bulb: Dry-bulb temperature; unit degC. Range not stated by the source; tested from -100 to 200.
  * Output out_station_pressure: Observed pressure at the station altitude; unit Pa. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetStationPressure and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: Hess SL, Introduction to theoretical meteorology, Holt Rinehart and Winston, NY 1959, and Stull RB, Meteorology for scientists and engineers, 2nd edition, as named in the PsychroLib docstring, see GetSeaLevelPressure. Read: via, as cited by PsychroLib in the docstring of GetStationPressure; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: Hess, Introduction to Theoretical Meteorology (1959); Stull, Meteorology for Scientists and Engineers, 2nd edition (2000). Further reading only.
  */
 int32_t rm_psychro_station_pressure_si(double sea_level_pressure, double altitude, double t_dry_bulb, double *out_station_pressure);
 
@@ -1417,8 +1417,8 @@ int32_t rm_psychro_station_pressure_si(double sea_level_pressure, double altitud
  * Input t_dry_bulb: Dry-bulb temperature; unit degC. Range not stated by the source; tested from -100 to 200.
  * Output out_station_pressure: Observed pressure at the station altitude; unit Pa. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetStationPressure and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: Hess SL, Introduction to theoretical meteorology, Holt Rinehart and Winston, NY 1959, and Stull RB, Meteorology for scientists and engineers, 2nd edition, as named in the PsychroLib docstring, see GetSeaLevelPressure. Read: via, as cited by PsychroLib in the docstring of GetStationPressure; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: Hess, Introduction to Theoretical Meteorology (1959); Stull, Meteorology for Scientists and Engineers, 2nd edition (2000). Further reading only.
  */
 int32_t rm_psychro_station_pressure_si_f32(float sea_level_pressure, float altitude, float t_dry_bulb, float *out_station_pressure);
 
@@ -1430,8 +1430,8 @@ int32_t rm_psychro_station_pressure_si_f32(float sea_level_pressure, float altit
  * Input t_dry_bulb: Dry-bulb temperature; unit degF. Range not stated by the source; tested from -148 to 392.
  * Output out_station_pressure: Observed pressure at the station altitude; unit psi. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetStationPressure and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: Hess SL, Introduction to theoretical meteorology, Holt Rinehart and Winston, NY 1959, and Stull RB, Meteorology for scientists and engineers, 2nd edition, as named in the PsychroLib docstring, see GetSeaLevelPressure. Read: via, as cited by PsychroLib in the docstring of GetStationPressure; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: Hess, Introduction to Theoretical Meteorology (1959); Stull, Meteorology for Scientists and Engineers, 2nd edition (2000). Further reading only.
  */
 int32_t rm_psychro_station_pressure_ip(double sea_level_pressure, double altitude, double t_dry_bulb, double *out_station_pressure);
 
@@ -1443,8 +1443,8 @@ int32_t rm_psychro_station_pressure_ip(double sea_level_pressure, double altitud
  * Input t_dry_bulb: Dry-bulb temperature; unit degF. Range not stated by the source; tested from -148 to 392.
  * Output out_station_pressure: Observed pressure at the station altitude; unit psi. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetStationPressure and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: Hess SL, Introduction to theoretical meteorology, Holt Rinehart and Winston, NY 1959, and Stull RB, Meteorology for scientists and engineers, 2nd edition, as named in the PsychroLib docstring, see GetSeaLevelPressure. Read: via, as cited by PsychroLib in the docstring of GetStationPressure; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: Hess, Introduction to Theoretical Meteorology (1959); Stull, Meteorology for Scientists and Engineers, 2nd edition (2000). Further reading only.
  */
 int32_t rm_psychro_station_pressure_ip_f32(float sea_level_pressure, float altitude, float t_dry_bulb, float *out_station_pressure);
 
@@ -1454,8 +1454,8 @@ int32_t rm_psychro_station_pressure_ip_f32(float sea_level_pressure, float altit
  * Input t_kelvin: Temperature in kelvin; unit K. Range not stated by the source; tested from 173.15 to 473.15.
  * Output out_t_celsius: Temperature in degrees Celsius; unit degC. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTCelsiusFromTKelvin and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, ch. 1 section 3. Read: via, as cited by PsychroLib in the docstring of GetTCelsiusFromTKelvin; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_celsius_from_t_kelvin_si(double t_kelvin, double *out_t_celsius);
 
@@ -1465,208 +1465,208 @@ int32_t rm_psychro_t_celsius_from_t_kelvin_si(double t_kelvin, double *out_t_cel
  * Input t_kelvin: Temperature in kelvin; unit K. Range not stated by the source; tested from 173.15 to 473.15.
  * Output out_t_celsius: Temperature in degrees Celsius; unit degC. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTCelsiusFromTKelvin and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, ch. 1 section 3. Read: via, as cited by PsychroLib in the docstring of GetTCelsiusFromTKelvin; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_celsius_from_t_kelvin_si_f32(float t_kelvin, float *out_t_celsius);
 
 /*
  * Dew-point temperature from dry-bulb temperature, humidity ratio and pressure.
  * Units: SI; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetTDewPointFromHumRatio).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_t_dew_point: Dew-point temperature; unit degC. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromHumRatio and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetTDewPointFromHumRatio; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_dew_point_from_hum_ratio_si(double t_dry_bulb, double hum_ratio, double pressure, double *out_t_dew_point);
 
 /*
  * Dew-point temperature from dry-bulb temperature, humidity ratio and pressure.
  * Units: SI; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetTDewPointFromHumRatio).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_t_dew_point: Dew-point temperature; unit degC. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromHumRatio and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetTDewPointFromHumRatio; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_dew_point_from_hum_ratio_si_f32(float t_dry_bulb, float hum_ratio, float pressure, float *out_t_dew_point);
 
 /*
  * Dew-point temperature from dry-bulb temperature, humidity ratio and pressure.
  * Units: IP; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetTDewPointFromHumRatio).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_t_dew_point: Dew-point temperature; unit degF. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromHumRatio and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetTDewPointFromHumRatio; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_dew_point_from_hum_ratio_ip(double t_dry_bulb, double hum_ratio, double pressure, double *out_t_dew_point);
 
 /*
  * Dew-point temperature from dry-bulb temperature, humidity ratio and pressure.
  * Units: IP; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetTDewPointFromHumRatio).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_t_dew_point: Dew-point temperature; unit degF. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromHumRatio and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetTDewPointFromHumRatio; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_dew_point_from_hum_ratio_ip_f32(float t_dry_bulb, float hum_ratio, float pressure, float *out_t_dew_point);
 
 /*
  * Dew-point temperature from dry-bulb temperature and relative humidity.
  * Units: SI; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib GetTDewPointFromRelHum).
  * Output out_t_dew_point: Dew-point temperature; unit degC. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromRelHum and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetTDewPointFromRelHum; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_dew_point_from_rel_hum_si(double t_dry_bulb, double rel_hum, double *out_t_dew_point);
 
 /*
  * Dew-point temperature from dry-bulb temperature and relative humidity.
  * Units: SI; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib GetTDewPointFromRelHum).
  * Output out_t_dew_point: Dew-point temperature; unit degC. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromRelHum and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetTDewPointFromRelHum; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_dew_point_from_rel_hum_si_f32(float t_dry_bulb, float rel_hum, float *out_t_dew_point);
 
 /*
  * Dew-point temperature from dry-bulb temperature and relative humidity.
  * Units: IP; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib GetTDewPointFromRelHum).
  * Output out_t_dew_point: Dew-point temperature; unit degF. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromRelHum and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetTDewPointFromRelHum; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_dew_point_from_rel_hum_ip(double t_dry_bulb, double rel_hum, double *out_t_dew_point);
 
 /*
  * Dew-point temperature from dry-bulb temperature and relative humidity.
  * Units: IP; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib GetTDewPointFromRelHum).
  * Output out_t_dew_point: Dew-point temperature; unit degF. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromRelHum and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetTDewPointFromRelHum; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_dew_point_from_rel_hum_ip_f32(float t_dry_bulb, float rel_hum, float *out_t_dew_point);
 
 /*
  * Dew-point temperature from dry-bulb and wet-bulb temperatures and pressure.
  * Units: SI; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input t_wet_bulb: Wet-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input t_wet_bulb: Wet-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_t_dew_point: Dew-point temperature; unit degC. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromTWetBulb and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetTDewPointFromTWetBulb; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_dew_point_from_t_wet_bulb_si(double t_dry_bulb, double t_wet_bulb, double pressure, double *out_t_dew_point);
 
 /*
  * Dew-point temperature from dry-bulb and wet-bulb temperatures and pressure.
  * Units: SI; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input t_wet_bulb: Wet-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input t_wet_bulb: Wet-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_t_dew_point: Dew-point temperature; unit degC. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromTWetBulb and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetTDewPointFromTWetBulb; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_dew_point_from_t_wet_bulb_si_f32(float t_dry_bulb, float t_wet_bulb, float pressure, float *out_t_dew_point);
 
 /*
  * Dew-point temperature from dry-bulb and wet-bulb temperatures and pressure.
  * Units: IP; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input t_wet_bulb: Wet-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input t_wet_bulb: Wet-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_t_dew_point: Dew-point temperature; unit degF. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromTWetBulb and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetTDewPointFromTWetBulb; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_dew_point_from_t_wet_bulb_ip(double t_dry_bulb, double t_wet_bulb, double pressure, double *out_t_dew_point);
 
 /*
  * Dew-point temperature from dry-bulb and wet-bulb temperatures and pressure.
  * Units: IP; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input t_wet_bulb: Wet-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input t_wet_bulb: Wet-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_t_dew_point: Dew-point temperature; unit degF. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromTWetBulb and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetTDewPointFromTWetBulb; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_dew_point_from_t_wet_bulb_ip_f32(float t_dry_bulb, float t_wet_bulb, float pressure, float *out_t_dew_point);
 
 /*
  * Dew-point temperature from vapour pressure, by inverting eqn 5 and 6.
  * Units: SI; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input vap_pres: Partial pressure of water vapour in moist air; unit Pa. Valid from 0.001405102 to 1555074 (saturation pressure at the two ends of the temperature range (eqn 5 and 6), as checked by PsychroLib; the limits depend on the numeric values shown, in the unit of the variant).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input vap_pres: Partial pressure of water vapour in moist air; unit Pa. Valid from 0.001405102 to 1555074 (PsychroLib GetTDewPointFromVapPres checks using GetSatVapPres at the temperature-range endpoints).
  * Output out_t_dew_point: Dew-point temperature; unit degC. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromVapPres and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 5 and 6 inverted. Read: via, as cited by PsychroLib in the docstring of GetTDewPointFromVapPres; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_dew_point_from_vap_pres_si(double t_dry_bulb, double vap_pres, double *out_t_dew_point);
 
 /*
  * Dew-point temperature from vapour pressure, by inverting eqn 5 and 6.
  * Units: SI; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input vap_pres: Partial pressure of water vapour in moist air; unit Pa. Valid from 0.001405102 to 1555074 (saturation pressure at the two ends of the temperature range (eqn 5 and 6), as checked by PsychroLib; the limits depend on the numeric values shown, in the unit of the variant).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input vap_pres: Partial pressure of water vapour in moist air; unit Pa. Valid from 0.001405102 to 1555074 (PsychroLib GetTDewPointFromVapPres checks using GetSatVapPres at the temperature-range endpoints).
  * Output out_t_dew_point: Dew-point temperature; unit degC. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromVapPres and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 5 and 6 inverted. Read: via, as cited by PsychroLib in the docstring of GetTDewPointFromVapPres; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_dew_point_from_vap_pres_si_f32(float t_dry_bulb, float vap_pres, float *out_t_dew_point);
 
 /*
  * Dew-point temperature from vapour pressure, by inverting eqn 5 and 6.
  * Units: IP; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input vap_pres: Partial pressure of water vapour in moist air; unit psi. Valid from 2.037926e-07 to 225.5442 (saturation pressure at the two ends of the temperature range (eqn 5 and 6), as checked by PsychroLib; the limits depend on the numeric values shown, in the unit of the variant).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input vap_pres: Partial pressure of water vapour in moist air; unit psi. Valid from 2.037926e-07 to 225.5442 (PsychroLib GetTDewPointFromVapPres checks using GetSatVapPres at the temperature-range endpoints).
  * Output out_t_dew_point: Dew-point temperature; unit degF. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromVapPres and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 5 and 6 inverted. Read: via, as cited by PsychroLib in the docstring of GetTDewPointFromVapPres; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_dew_point_from_vap_pres_ip(double t_dry_bulb, double vap_pres, double *out_t_dew_point);
 
 /*
  * Dew-point temperature from vapour pressure, by inverting eqn 5 and 6.
  * Units: IP; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input vap_pres: Partial pressure of water vapour in moist air; unit psi. Valid from 2.037926e-07 to 225.5442 (saturation pressure at the two ends of the temperature range (eqn 5 and 6), as checked by PsychroLib; the limits depend on the numeric values shown, in the unit of the variant).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input vap_pres: Partial pressure of water vapour in moist air; unit psi. Valid from 2.037926e-07 to 225.5442 (PsychroLib GetTDewPointFromVapPres checks using GetSatVapPres at the temperature-range endpoints).
  * Output out_t_dew_point: Dew-point temperature; unit degF. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromVapPres and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 5 and 6 inverted. Read: via, as cited by PsychroLib in the docstring of GetTDewPointFromVapPres; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_dew_point_from_vap_pres_ip_f32(float t_dry_bulb, float vap_pres, float *out_t_dew_point);
 
@@ -1674,11 +1674,11 @@ int32_t rm_psychro_t_dew_point_from_vap_pres_ip_f32(float t_dry_bulb, float vap_
  * Dry-bulb temperature from moist-air enthalpy and humidity ratio.
  * Units: SI; precision: f64.
  * Input enthalpy: Enthalpy of moist air per mass of dry air; unit J/kg. Range not stated by the source; tested from -60000 to 2400000.
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetTDryBulbFromEnthalpyAndHumRatio).
  * Output out_t_dry_bulb: Dry-bulb temperature; unit degC. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDryBulbFromEnthalpyAndHumRatio and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 30 solved for temperature. Read: via, as cited by PsychroLib in the docstring of GetTDryBulbFromEnthalpyAndHumRatio; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si(double enthalpy, double hum_ratio, double *out_t_dry_bulb);
 
@@ -1686,11 +1686,11 @@ int32_t rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si(double enthalpy, do
  * Dry-bulb temperature from moist-air enthalpy and humidity ratio.
  * Units: SI; precision: f32.
  * Input enthalpy: Enthalpy of moist air per mass of dry air; unit J/kg. Range not stated by the source; tested from -60000 to 2400000.
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetTDryBulbFromEnthalpyAndHumRatio).
  * Output out_t_dry_bulb: Dry-bulb temperature; unit degC. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDryBulbFromEnthalpyAndHumRatio and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 30 solved for temperature. Read: via, as cited by PsychroLib in the docstring of GetTDryBulbFromEnthalpyAndHumRatio; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32(float enthalpy, float hum_ratio, float *out_t_dry_bulb);
 
@@ -1698,11 +1698,11 @@ int32_t rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32(float enthalpy,
  * Dry-bulb temperature from moist-air enthalpy and humidity ratio.
  * Units: IP; precision: f64.
  * Input enthalpy: Enthalpy of moist air per mass of dry air; unit Btu/lb. Range not stated by the source; tested from -15 to 1010.
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetTDryBulbFromEnthalpyAndHumRatio).
  * Output out_t_dry_bulb: Dry-bulb temperature; unit degF. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDryBulbFromEnthalpyAndHumRatio and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 30 solved for temperature. Read: via, as cited by PsychroLib in the docstring of GetTDryBulbFromEnthalpyAndHumRatio; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip(double enthalpy, double hum_ratio, double *out_t_dry_bulb);
 
@@ -1710,11 +1710,11 @@ int32_t rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip(double enthalpy, do
  * Dry-bulb temperature from moist-air enthalpy and humidity ratio.
  * Units: IP; precision: f32.
  * Input enthalpy: Enthalpy of moist air per mass of dry air; unit Btu/lb. Range not stated by the source; tested from -15 to 1010.
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetTDryBulbFromEnthalpyAndHumRatio).
  * Output out_t_dry_bulb: Dry-bulb temperature; unit degF. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDryBulbFromEnthalpyAndHumRatio and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 30 solved for temperature. Read: via, as cited by PsychroLib in the docstring of GetTDryBulbFromEnthalpyAndHumRatio; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32(float enthalpy, float hum_ratio, float *out_t_dry_bulb);
 
@@ -1722,12 +1722,12 @@ int32_t rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32(float enthalpy,
  * Dry-bulb temperature from moist-air specific volume, humidity ratio and pressure.
  * Units: SI; precision: f64.
  * Input volume: Specific volume of moist air per mass of dry air; unit m3/kg. Range not stated by the source; tested from 0.5 to 1.5.
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetTDryBulbFromMoistAirVolumeAndHumRatio).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_t_dry_bulb: Dry-bulb temperature; unit degC. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDryBulbFromMoistAirVolumeAndHumRatio and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 26 solved for temperature. Read: via, as cited by PsychroLib in the docstring of GetTDryBulbFromMoistAirVolumeAndHumRatio; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si(double volume, double hum_ratio, double pressure, double *out_t_dry_bulb);
 
@@ -1735,12 +1735,12 @@ int32_t rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si(double volu
  * Dry-bulb temperature from moist-air specific volume, humidity ratio and pressure.
  * Units: SI; precision: f32.
  * Input volume: Specific volume of moist air per mass of dry air; unit m3/kg. Range not stated by the source; tested from 0.5 to 1.5.
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetTDryBulbFromMoistAirVolumeAndHumRatio).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_t_dry_bulb: Dry-bulb temperature; unit degC. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDryBulbFromMoistAirVolumeAndHumRatio and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 26 solved for temperature. Read: via, as cited by PsychroLib in the docstring of GetTDryBulbFromMoistAirVolumeAndHumRatio; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_f32(float volume, float hum_ratio, float pressure, float *out_t_dry_bulb);
 
@@ -1748,12 +1748,12 @@ int32_t rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_f32(float v
  * Dry-bulb temperature from moist-air specific volume, humidity ratio and pressure.
  * Units: IP; precision: f64.
  * Input volume: Specific volume of moist air per mass of dry air; unit ft3/lb. Range not stated by the source; tested from 8 to 25.
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetTDryBulbFromMoistAirVolumeAndHumRatio).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_t_dry_bulb: Dry-bulb temperature; unit degF. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDryBulbFromMoistAirVolumeAndHumRatio and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 26 solved for temperature. Read: via, as cited by PsychroLib in the docstring of GetTDryBulbFromMoistAirVolumeAndHumRatio; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip(double volume, double hum_ratio, double pressure, double *out_t_dry_bulb);
 
@@ -1761,12 +1761,12 @@ int32_t rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip(double volu
  * Dry-bulb temperature from moist-air specific volume, humidity ratio and pressure.
  * Units: IP; precision: f32.
  * Input volume: Specific volume of moist air per mass of dry air; unit ft3/lb. Range not stated by the source; tested from 8 to 25.
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetTDryBulbFromMoistAirVolumeAndHumRatio).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_t_dry_bulb: Dry-bulb temperature; unit degF. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDryBulbFromMoistAirVolumeAndHumRatio and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 26 solved for temperature. Read: via, as cited by PsychroLib in the docstring of GetTDryBulbFromMoistAirVolumeAndHumRatio; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_f32(float volume, float hum_ratio, float pressure, float *out_t_dry_bulb);
 
@@ -1776,8 +1776,8 @@ int32_t rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_f32(float v
  * Input t_rankine: Temperature in degrees Rankine; unit degR. Range not stated by the source; tested from 311.67 to 851.67.
  * Output out_t_fahrenheit: Temperature in degrees Fahrenheit; unit degF. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTFahrenheitFromTRankine and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, ch. 1 section 3. Read: via, as cited by PsychroLib in the docstring of GetTFahrenheitFromTRankine; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_fahrenheit_from_t_rankine_ip(double t_rankine, double *out_t_fahrenheit);
 
@@ -1787,8 +1787,8 @@ int32_t rm_psychro_t_fahrenheit_from_t_rankine_ip(double t_rankine, double *out_
  * Input t_rankine: Temperature in degrees Rankine; unit degR. Range not stated by the source; tested from 311.67 to 851.67.
  * Output out_t_fahrenheit: Temperature in degrees Fahrenheit; unit degF. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTFahrenheitFromTRankine and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, ch. 1 section 3. Read: via, as cited by PsychroLib in the docstring of GetTFahrenheitFromTRankine; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_fahrenheit_from_t_rankine_ip_f32(float t_rankine, float *out_t_fahrenheit);
 
@@ -1798,8 +1798,8 @@ int32_t rm_psychro_t_fahrenheit_from_t_rankine_ip_f32(float t_rankine, float *ou
  * Input t_celsius: Temperature in degrees Celsius; unit degC. Range not stated by the source; tested from -100 to 200.
  * Output out_t_kelvin: Temperature in kelvin; unit K. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTKelvinFromTCelsius and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, ch. 1 section 3. Read: via, as cited by PsychroLib in the docstring of GetTKelvinFromTCelsius; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_kelvin_from_t_celsius_si(double t_celsius, double *out_t_kelvin);
 
@@ -1809,8 +1809,8 @@ int32_t rm_psychro_t_kelvin_from_t_celsius_si(double t_celsius, double *out_t_ke
  * Input t_celsius: Temperature in degrees Celsius; unit degC. Range not stated by the source; tested from -100 to 200.
  * Output out_t_kelvin: Temperature in kelvin; unit K. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTKelvinFromTCelsius and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, ch. 1 section 3. Read: via, as cited by PsychroLib in the docstring of GetTKelvinFromTCelsius; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_kelvin_from_t_celsius_si_f32(float t_celsius, float *out_t_kelvin);
 
@@ -1820,8 +1820,8 @@ int32_t rm_psychro_t_kelvin_from_t_celsius_si_f32(float t_celsius, float *out_t_
  * Input t_fahrenheit: Temperature in degrees Fahrenheit; unit degF. Range not stated by the source; tested from -148 to 392.
  * Output out_t_rankine: Temperature in degrees Rankine; unit degR. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTRankineFromTFahrenheit and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, ch. 1 section 3. Read: via, as cited by PsychroLib in the docstring of GetTRankineFromTFahrenheit; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_rankine_from_t_fahrenheit_ip(double t_fahrenheit, double *out_t_rankine);
 
@@ -1831,356 +1831,356 @@ int32_t rm_psychro_t_rankine_from_t_fahrenheit_ip(double t_fahrenheit, double *o
  * Input t_fahrenheit: Temperature in degrees Fahrenheit; unit degF. Range not stated by the source; tested from -148 to 392.
  * Output out_t_rankine: Temperature in degrees Rankine; unit degR. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTRankineFromTFahrenheit and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, ch. 1 section 3. Read: via, as cited by PsychroLib in the docstring of GetTRankineFromTFahrenheit; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_rankine_from_t_fahrenheit_ip_f32(float t_fahrenheit, float *out_t_rankine);
 
 /*
  * Wet-bulb temperature from dry-bulb temperature, humidity ratio and pressure, by solving eqn 33 and 35.
  * Units: SI; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetTWetBulbFromHumRatio).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_t_wet_bulb: Wet-bulb temperature; unit degC. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromHumRatio and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 33 and 35 solved for t*. Read: via, as cited by PsychroLib in the docstring of GetTWetBulbFromHumRatio; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_wet_bulb_from_hum_ratio_si(double t_dry_bulb, double hum_ratio, double pressure, double *out_t_wet_bulb);
 
 /*
  * Wet-bulb temperature from dry-bulb temperature, humidity ratio and pressure, by solving eqn 33 and 35.
  * Units: SI; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetTWetBulbFromHumRatio).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_t_wet_bulb: Wet-bulb temperature; unit degC. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromHumRatio and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 33 and 35 solved for t*. Read: via, as cited by PsychroLib in the docstring of GetTWetBulbFromHumRatio; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_wet_bulb_from_hum_ratio_si_f32(float t_dry_bulb, float hum_ratio, float pressure, float *out_t_wet_bulb);
 
 /*
  * Wet-bulb temperature from dry-bulb temperature, humidity ratio and pressure, by solving eqn 33 and 35.
  * Units: IP; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetTWetBulbFromHumRatio).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_t_wet_bulb: Wet-bulb temperature; unit degF. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromHumRatio and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 33 and 35 solved for t*. Read: via, as cited by PsychroLib in the docstring of GetTWetBulbFromHumRatio; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_wet_bulb_from_hum_ratio_ip(double t_dry_bulb, double hum_ratio, double pressure, double *out_t_wet_bulb);
 
 /*
  * Wet-bulb temperature from dry-bulb temperature, humidity ratio and pressure, by solving eqn 33 and 35.
  * Units: IP; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetTWetBulbFromHumRatio).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_t_wet_bulb: Wet-bulb temperature; unit degF. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromHumRatio and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 33 and 35 solved for t*. Read: via, as cited by PsychroLib in the docstring of GetTWetBulbFromHumRatio; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_wet_bulb_from_hum_ratio_ip_f32(float t_dry_bulb, float hum_ratio, float pressure, float *out_t_wet_bulb);
 
 /*
  * Wet-bulb temperature from dry-bulb temperature, relative humidity and pressure.
  * Units: SI; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib GetTWetBulbFromRelHum).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_t_wet_bulb: Wet-bulb temperature; unit degC. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromRelHum and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetTWetBulbFromRelHum; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_wet_bulb_from_rel_hum_si(double t_dry_bulb, double rel_hum, double pressure, double *out_t_wet_bulb);
 
 /*
  * Wet-bulb temperature from dry-bulb temperature, relative humidity and pressure.
  * Units: SI; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib GetTWetBulbFromRelHum).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_t_wet_bulb: Wet-bulb temperature; unit degC. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromRelHum and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetTWetBulbFromRelHum; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_wet_bulb_from_rel_hum_si_f32(float t_dry_bulb, float rel_hum, float pressure, float *out_t_wet_bulb);
 
 /*
  * Wet-bulb temperature from dry-bulb temperature, relative humidity and pressure.
  * Units: IP; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib GetTWetBulbFromRelHum).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_t_wet_bulb: Wet-bulb temperature; unit degF. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromRelHum and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetTWetBulbFromRelHum; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_wet_bulb_from_rel_hum_ip(double t_dry_bulb, double rel_hum, double pressure, double *out_t_wet_bulb);
 
 /*
  * Wet-bulb temperature from dry-bulb temperature, relative humidity and pressure.
  * Units: IP; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib GetTWetBulbFromRelHum).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_t_wet_bulb: Wet-bulb temperature; unit degF. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromRelHum and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetTWetBulbFromRelHum; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_wet_bulb_from_rel_hum_ip_f32(float t_dry_bulb, float rel_hum, float pressure, float *out_t_wet_bulb);
 
 /*
  * Wet-bulb temperature from dry-bulb and dew-point temperatures and pressure.
  * Units: SI; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input t_dew_point: Dew-point temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input t_dew_point: Dew-point temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_t_wet_bulb: Wet-bulb temperature; unit degC. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromTDewPoint and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetTWetBulbFromTDewPoint; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_wet_bulb_from_t_dew_point_si(double t_dry_bulb, double t_dew_point, double pressure, double *out_t_wet_bulb);
 
 /*
  * Wet-bulb temperature from dry-bulb and dew-point temperatures and pressure.
  * Units: SI; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input t_dew_point: Dew-point temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input t_dew_point: Dew-point temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_t_wet_bulb: Wet-bulb temperature; unit degC. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromTDewPoint and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetTWetBulbFromTDewPoint; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_wet_bulb_from_t_dew_point_si_f32(float t_dry_bulb, float t_dew_point, float pressure, float *out_t_wet_bulb);
 
 /*
  * Wet-bulb temperature from dry-bulb and dew-point temperatures and pressure.
  * Units: IP; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input t_dew_point: Dew-point temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input t_dew_point: Dew-point temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_t_wet_bulb: Wet-bulb temperature; unit degF. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromTDewPoint and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetTWetBulbFromTDewPoint; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_wet_bulb_from_t_dew_point_ip(double t_dry_bulb, double t_dew_point, double pressure, double *out_t_wet_bulb);
 
 /*
  * Wet-bulb temperature from dry-bulb and dew-point temperatures and pressure.
  * Units: IP; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input t_dew_point: Dew-point temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input t_dew_point: Dew-point temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_t_wet_bulb: Wet-bulb temperature; unit degF. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromTDewPoint and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1. Read: via, as cited by PsychroLib in the docstring of GetTWetBulbFromTDewPoint; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_wet_bulb_from_t_dew_point_ip_f32(float t_dry_bulb, float t_dew_point, float pressure, float *out_t_wet_bulb);
 
 /*
  * Vapour pressure from humidity ratio and total pressure.
  * Units: SI; precision: f64.
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetVapPresFromHumRatio).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_vap_pres: Partial pressure of water vapour in moist air; unit Pa. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetVapPresFromHumRatio and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 20 solved for pw. Read: via, as cited by PsychroLib in the docstring of GetVapPresFromHumRatio; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_vap_pres_from_hum_ratio_si(double hum_ratio, double pressure, double *out_vap_pres);
 
 /*
  * Vapour pressure from humidity ratio and total pressure.
  * Units: SI; precision: f32.
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetVapPresFromHumRatio).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_vap_pres: Partial pressure of water vapour in moist air; unit Pa. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetVapPresFromHumRatio and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 20 solved for pw. Read: via, as cited by PsychroLib in the docstring of GetVapPresFromHumRatio; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_vap_pres_from_hum_ratio_si_f32(float hum_ratio, float pressure, float *out_vap_pres);
 
 /*
  * Vapour pressure from humidity ratio and total pressure.
  * Units: IP; precision: f64.
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetVapPresFromHumRatio).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_vap_pres: Partial pressure of water vapour in moist air; unit psi. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetVapPresFromHumRatio and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 20 solved for pw. Read: via, as cited by PsychroLib in the docstring of GetVapPresFromHumRatio; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_vap_pres_from_hum_ratio_ip(double hum_ratio, double pressure, double *out_vap_pres);
 
 /*
  * Vapour pressure from humidity ratio and total pressure.
  * Units: IP; precision: f32.
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetVapPresFromHumRatio).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_vap_pres: Partial pressure of water vapour in moist air; unit psi. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetVapPresFromHumRatio and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 20 solved for pw. Read: via, as cited by PsychroLib in the docstring of GetVapPresFromHumRatio; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_vap_pres_from_hum_ratio_ip_f32(float hum_ratio, float pressure, float *out_vap_pres);
 
 /*
  * Partial pressure of water vapour from dry-bulb temperature and relative humidity.
  * Units: SI; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib GetVapPresFromRelHum).
  * Output out_vap_pres: Partial pressure of water vapour in moist air; unit Pa. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetVapPresFromRelHum and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 12 and 22. Read: via, as cited by PsychroLib in the docstring of GetVapPresFromRelHum; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_vap_pres_from_rel_hum_si(double t_dry_bulb, double rel_hum, double *out_vap_pres);
 
 /*
  * Partial pressure of water vapour from dry-bulb temperature and relative humidity.
  * Units: SI; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib GetVapPresFromRelHum).
  * Output out_vap_pres: Partial pressure of water vapour in moist air; unit Pa. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetVapPresFromRelHum and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 12 and 22. Read: via, as cited by PsychroLib in the docstring of GetVapPresFromRelHum; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_vap_pres_from_rel_hum_si_f32(float t_dry_bulb, float rel_hum, float *out_vap_pres);
 
 /*
  * Partial pressure of water vapour from dry-bulb temperature and relative humidity.
  * Units: IP; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib GetVapPresFromRelHum).
  * Output out_vap_pres: Partial pressure of water vapour in moist air; unit psi. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetVapPresFromRelHum and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 12 and 22. Read: via, as cited by PsychroLib in the docstring of GetVapPresFromRelHum; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_vap_pres_from_rel_hum_ip(double t_dry_bulb, double rel_hum, double *out_vap_pres);
 
 /*
  * Partial pressure of water vapour from dry-bulb temperature and relative humidity.
  * Units: IP; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input rel_hum: Relative humidity, fraction; unit 1. Valid from 0 to 1 (definition of relative humidity; checked by PsychroLib GetVapPresFromRelHum).
  * Output out_vap_pres: Partial pressure of water vapour in moist air; unit psi. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetVapPresFromRelHum and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 12 and 22. Read: via, as cited by PsychroLib in the docstring of GetVapPresFromRelHum; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_vap_pres_from_rel_hum_ip_f32(float t_dry_bulb, float rel_hum, float *out_vap_pres);
 
 /*
  * Vapour pressure from dew-point temperature (the saturation pressure at the dew point).
  * Units: SI; precision: f64.
- * Input t_dew_point: Dew-point temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dew_point: Dew-point temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
  * Output out_vap_pres: Partial pressure of water vapour in moist air; unit Pa. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetVapPresFromTDewPoint and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 36. Read: via, as cited by PsychroLib in the docstring of GetVapPresFromTDewPoint; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_vap_pres_from_t_dew_point_si(double t_dew_point, double *out_vap_pres);
 
 /*
  * Vapour pressure from dew-point temperature (the saturation pressure at the dew point).
  * Units: SI; precision: f32.
- * Input t_dew_point: Dew-point temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dew_point: Dew-point temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
  * Output out_vap_pres: Partial pressure of water vapour in moist air; unit Pa. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetVapPresFromTDewPoint and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 36. Read: via, as cited by PsychroLib in the docstring of GetVapPresFromTDewPoint; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_vap_pres_from_t_dew_point_si_f32(float t_dew_point, float *out_vap_pres);
 
 /*
  * Vapour pressure from dew-point temperature (the saturation pressure at the dew point).
  * Units: IP; precision: f64.
- * Input t_dew_point: Dew-point temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dew_point: Dew-point temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
  * Output out_vap_pres: Partial pressure of water vapour in moist air; unit psi. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetVapPresFromTDewPoint and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 36. Read: via, as cited by PsychroLib in the docstring of GetVapPresFromTDewPoint; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_vap_pres_from_t_dew_point_ip(double t_dew_point, double *out_vap_pres);
 
 /*
  * Vapour pressure from dew-point temperature (the saturation pressure at the dew point).
  * Units: IP; precision: f32.
- * Input t_dew_point: Dew-point temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
+ * Input t_dew_point: Dew-point temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
  * Output out_vap_pres: Partial pressure of water vapour in moist air; unit psi. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetVapPresFromTDewPoint and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: ASHRAE Handbook - Fundamentals (2017), ch. 1, eqn 36. Read: via, as cited by PsychroLib in the docstring of GetVapPresFromTDewPoint; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_vap_pres_from_t_dew_point_ip_f32(float t_dew_point, float *out_vap_pres);
 
 /*
  * Vapour pressure deficit: saturation pressure minus actual vapour pressure.
  * Units: SI; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetVaporPressureDeficit).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_vapor_pressure_deficit: Vapour pressure deficit; unit Pa. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetVaporPressureDeficit and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: Oke (1987), as named in the PsychroLib docstring of GetVaporPressureDeficit (title not given there), eqn 2.13a. Read: via, as cited by PsychroLib in the docstring of GetVaporPressureDeficit; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: Oke, T. R., Boundary Layer Climates (1987). Further reading only.
  */
 int32_t rm_psychro_vapor_pressure_deficit_si(double t_dry_bulb, double hum_ratio, double pressure, double *out_vapor_pressure_deficit);
 
 /*
  * Vapour pressure deficit: saturation pressure minus actual vapour pressure.
  * Units: SI; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degC. Valid from -100 to 200 (PsychroLib GetSatVapPres temperature checks).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit kg/kg. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetVaporPressureDeficit).
  * Input pressure: Total (atmospheric) pressure; unit Pa. Range not stated by the source; tested from 1000 to 1000000. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_vapor_pressure_deficit: Vapour pressure deficit; unit Pa. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetVaporPressureDeficit and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: Oke (1987), as named in the PsychroLib docstring of GetVaporPressureDeficit (title not given there), eqn 2.13a. Read: via, as cited by PsychroLib in the docstring of GetVaporPressureDeficit; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: Oke, T. R., Boundary Layer Climates (1987). Further reading only.
  */
 int32_t rm_psychro_vapor_pressure_deficit_si_f32(float t_dry_bulb, float hum_ratio, float pressure, float *out_vapor_pressure_deficit);
 
 /*
  * Vapour pressure deficit: saturation pressure minus actual vapour pressure.
  * Units: IP; precision: f64.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetVaporPressureDeficit).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_vapor_pressure_deficit: Vapour pressure deficit; unit psi. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetVaporPressureDeficit and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: Oke (1987), as named in the PsychroLib docstring of GetVaporPressureDeficit (title not given there), eqn 2.13a. Read: via, as cited by PsychroLib in the docstring of GetVaporPressureDeficit; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: Oke, T. R., Boundary Layer Climates (1987). Further reading only.
  */
 int32_t rm_psychro_vapor_pressure_deficit_ip(double t_dry_bulb, double hum_ratio, double pressure, double *out_vapor_pressure_deficit);
 
 /*
  * Vapour pressure deficit: saturation pressure minus actual vapour pressure.
  * Units: IP; precision: f32.
- * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)).
- * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib).
+ * Input t_dry_bulb: Dry-bulb temperature; unit degF. Valid from -148 to 392 (PsychroLib GetSatVapPres temperature checks).
+ * Input hum_ratio: Humidity ratio, mass of water per mass of dry air; unit lb/lb. Valid from 0 upward (a mass ratio or pressure cannot be negative; checked by PsychroLib GetVaporPressureDeficit).
  * Input pressure: Total (atmospheric) pressure; unit psi. Range not stated by the source; tested from 0.145 to 145. PsychroLib does not check the pressure. ricemath returns out_of_range for a pressure that is zero or below, because the equations divide by it.
  * Output out_vapor_pressure_deficit: Vapour pressure deficit; unit psi. Range not stated by the source.
  * Citation: PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetVaporPressureDeficit and its docstring. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28).
- * Citation: Oke (1987), as named in the PsychroLib docstring of GetVaporPressureDeficit (title not given there), eqn 2.13a. Read: via, as cited by PsychroLib in the docstring of GetVaporPressureDeficit; the book was not read.
  * Citation: Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary, doi 10.21105/joss.01137. Read: direct (by Claude agent session (row PSY-1 author), on 2026-11-28). Note: read as paper/paper.md of the PsychroLib repository at the commit above.
+ * See also: Oke, T. R., Boundary Layer Climates (1987). Further reading only.
  */
 int32_t rm_psychro_vapor_pressure_deficit_ip_f32(float t_dry_bulb, float hum_ratio, float pressure, float *out_vapor_pressure_deficit);
 
