@@ -349,7 +349,8 @@ fn route_c_composites_equal_the_combination_of_their_parts() {
                 .expect("fixture row without error");
             let parts = composed(variant, &name, &args)
                 .unwrap_or_else(|| panic!("{}: no composition for {name}", row["id"]));
-            assert_ne!(parts, [] as [(String, f64); 0]);
+            let none: [(String, f64); 0] = [];
+            assert_ne!(parts, none);
             for (output, want) in parts {
                 let have = got[&output];
                 let e = measure(&spec, variant, &output, have, want);
@@ -505,6 +506,10 @@ fn route_l_known_limits() {
 /// A deterministic sequence in [0, 1): no external random crate, same numbers on every run.
 struct Lcg(u64);
 impl Lcg {
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "the value is below 2^53, and 2^53 is a power of two: both conversions are exact"
+    )]
     fn next(&mut self) -> f64 {
         self.0 = self
             .0
@@ -537,10 +542,12 @@ fn route_p_dew_point_wet_bulb_dry_bulb_are_ordered() {
 
 #[test]
 fn route_p_saturation_pressure_rises_with_temperature_across_the_triple_point() {
-    for (lo, hi, step, f) in [
-        (-100.0, 200.0, 0.01, si::sat_vap_pres as fn(f64) -> _),
+    type Pressure = fn(f64) -> Result<f64, ricemath_psychro::Error>;
+    let cases: [(f64, f64, f64, Pressure); 2] = [
+        (-100.0, 200.0, 0.01, si::sat_vap_pres),
         (-148.0, 392.0, 0.02, ip::sat_vap_pres),
-    ] {
+    ];
+    for (lo, hi, step, f) in cases {
         let mut previous = 0.0;
         let mut t = lo;
         while t <= hi {
