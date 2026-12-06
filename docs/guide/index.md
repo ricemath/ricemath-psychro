@@ -43,6 +43,6 @@ Function names below belong to `si` or `ip` unless the row names a module. Use `
 
 ## Check methods and validation
 
-The moist-air guides name the ASHRAE Handbook equations as cited by PsychroLib. The pressure guide also names the Hess and Stull sources for sea-level reduction. Numerical agreement with a formula and model agreement with reference data are separate checks; see the [validation report](../../validation-report.json) and [measured accuracy](../accuracy-measured.md).
+The moist-air guides name the corresponding PsychroLib functions as public formula sources. Numerical agreement with a formula and model agreement with reference data are separate checks; see the [validation report](../../validation-report.json) and [measured accuracy](../accuracy-measured.md).
 
 All task groups in the README have a page. No task pages remain to write.

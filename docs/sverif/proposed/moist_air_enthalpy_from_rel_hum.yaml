@@ -8,7 +8,7 @@ depends_on: [hum_ratio_from_rel_hum, moist_air_enthalpy]
 variants:
   si:
     inputs:
-    - {name: t_dry_bulb, unit: degC, description: Dry-bulb temperature, range: {min: -100.0, max: 200.0}, range_source: 'ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)'}
+    - {name: t_dry_bulb, unit: degC, description: Dry-bulb temperature, range: {min: -100.0, max: 200.0}, range_source: 'PsychroLib GetSatVapPres temperature checks'}
     - {name: rel_hum, unit: '1', description: 'Relative humidity, fraction', range: {min: 0.0, max: 1.0}, range_source: definition of relative humidity; checked by PsychroLib}
     - {name: pressure, unit: Pa, description: Total (atmospheric) pressure, range: range not stated by the source, tested_range: {min: 1000, max: 1000000}, note: Proposed sampling envelope inherited from the parent spec; fresh coverage is not yet generated. Positive pressure required.}
     outputs:
@@ -16,7 +16,7 @@ variants:
     constants: []
   ip:
     inputs:
-    - {name: t_dry_bulb, unit: degF, description: Dry-bulb temperature, range: {min: -148.0, max: 392.0}, range_source: 'ASHRAE eqn 5 and 6 limit, as checked by PsychroLib (inside GetSatVapPres)'}
+    - {name: t_dry_bulb, unit: degF, description: Dry-bulb temperature, range: {min: -148.0, max: 392.0}, range_source: 'PsychroLib GetSatVapPres temperature checks'}
     - {name: rel_hum, unit: '1', description: 'Relative humidity, fraction', range: {min: 0.0, max: 1.0}, range_source: definition of relative humidity; checked by PsychroLib}
     - {name: pressure, unit: psi, description: Total (atmospheric) pressure, range: range not stated by the source, tested_range: {min: 0.145, max: 145}, note: Proposed sampling envelope inherited from the parent spec; fresh coverage is not yet generated. Positive pressure required.}
     outputs:
@@ -32,10 +32,6 @@ citations:
   locator: src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13; constituent functions named by the cited specs upstream fields
   read: via
   via: Repository spec/psychro/moist_air_enthalpy.yaml and constituent specs; pinned source unavailable in this run.
-- source: ASHRAE Handbook - Fundamentals (2017), ch. 1
-  locator: missing
-  read: via
-  via: PsychroLib 3066345dc8cf91bf59134147cf917f982c1fce13 as carried by the cited repository specs; handbook not read.
 behaviour:
   out_of_range: Check all inputs for finiteness first, then check own domains in signature order. Return out_of_range naming the original input; pressure must be positive. Preserve downstream error kind and input.
   lower_bound: Floor nonnegative W to 1e-7 as specified by the constituent functions; never floor negative inputs into validity.
@@ -82,3 +78,5 @@ upstream:
   file: src/python/psychrolib/__init__.py
   commit: 3066345dc8cf91bf59134147cf917f982c1fce13
 tags: [psychrometrics, convenience, draft]
+
+# See also: ASHRAE Handbook, Fundamentals (2017), ch. 1. Further reading only.

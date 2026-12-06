@@ -1,6 +1,6 @@
 # Convert humidity and vapour pressure
 
-Convert relative humidity to humidity ratio (kg water/kg dry air), specific humidity (kg water/kg moist air) and vapour pressure (Pa) with the SI API. These are the ASHRAE Handbook, Fundamentals (2017), ideal-gas psychrometric equations, as cited by PsychroLib.
+Convert relative humidity to humidity ratio (kg water/kg dry air), specific humidity (kg water/kg moist air) and vapour pressure (Pa) with the SI API. These follow PsychroLib `GetHumRatioFromRelHum`, `GetSpecificHumFromHumRatio` and `GetVapPresFromRelHum`.
 
 ## Compute humidity ratio, specific humidity and VPD
 
@@ -57,3 +57,5 @@ For `hum_ratio_from_rel_hum`, the CoolProp model comparison has maximum relative
 
 - [Compute dew point](dew-point-from-relative-humidity.md) or [moist-air properties](moist-air-enthalpy-density-volume.md).
 - Invert with [`vap_pres_from_hum_ratio`](../../spec/psychro/vap_pres_from_hum_ratio.yaml) and [`hum_ratio_from_specific_hum`](../../spec/psychro/hum_ratio_from_specific_hum.yaml).
+
+See also: ASHRAE Handbook, Fundamentals (2017), ch. 1. Further reading only.

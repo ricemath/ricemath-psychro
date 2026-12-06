@@ -1,6 +1,6 @@
 # Compute a complete moist-air state
 
-Compute a complete psychrometric moist-air state from dry-bulb temperature (degC), pressure (Pa) and relative humidity with `si::calc_from_rel_hum`. The bundle uses ASHRAE Handbook, Fundamentals (2017), ideal-gas equations as cited by PsychroLib, with bisection for dew point and wet bulb.
+Compute a complete psychrometric moist-air state from dry-bulb temperature (degC), pressure (Pa) and relative humidity with `si::calc_from_rel_hum`. The bundle follows the ideal-gas formulas in PsychroLib `CalcPsychrometricsFromRelHum` and uses bisection for temperature inversions.
 
 ## Compute and print the state
 
@@ -55,3 +55,5 @@ No model comparison is recorded for this bundle. Numerical agreement with the or
 
 - [Compute dew point](dew-point-from-relative-humidity.md) or [wet bulb](wet-bulb-from-relative-humidity.md) alone.
 - [Convert humidity](humidity-and-vapour-pressure.md) or [compute enthalpy, density and volume](moist-air-enthalpy-density-volume.md).
+
+See also: ASHRAE Handbook, Fundamentals (2017), ch. 1. Further reading only.
