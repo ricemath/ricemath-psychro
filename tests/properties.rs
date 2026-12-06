@@ -18,7 +18,11 @@ impl Lcg {
             .0
             .wrapping_mul(6_364_136_223_846_793_005)
             .wrapping_add(1_442_695_040_888_963_407);
-        (self.0 >> 11) as f64 / (1u64 << 53) as f64
+        // The top 53 bits are below 2^53, so the two 32-bit halves convert and join exactly.
+        let bits = self.0 >> 11;
+        let high = f64::from(u32::try_from(bits >> 32).expect("21 bits"));
+        let low = f64::from(u32::try_from(bits & 0xffff_ffff).expect("32 bits"));
+        (high * 4_294_967_296.0 + low) / 9_007_199_254_740_992.0
     }
     fn range(&mut self, lo: f64, hi: f64) -> f64 {
         lo + (hi - lo) * self.next()

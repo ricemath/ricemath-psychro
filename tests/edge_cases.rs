@@ -175,7 +175,7 @@ fn s12_batch_input_has_one_result_per_element() {
         .into_iter()
         .map(si::sat_vap_pres)
         .collect();
-    assert_eq!(empty, [] as [Result<f64, ricemath_psychro::Error>; 0]);
+    assert!(empty.is_empty());
 
     let one = [si::sat_vap_pres(25.0)];
     assert_eq!(one[0].as_ref().ok().copied(), si::sat_vap_pres(25.0).ok());
