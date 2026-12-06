@@ -56,6 +56,8 @@ fn fresh_oracle_points() {
     let fixtures = sample_fixtures();
     let mut coverage = std::collections::BTreeSet::new();
     let mut failures = Vec::new();
+    let mut unavailable = std::collections::BTreeMap::new();
+    let mut compared = std::collections::BTreeMap::new();
     let specs: std::collections::BTreeMap<_, _> = common::spec_names()
         .into_iter()
         .map(|name| {
@@ -99,9 +101,13 @@ fn fresh_oracle_points() {
         match result {
             Ok(outputs) => {
                 for (route, text) in [("O", cells[8]), ("X", cells[9])] {
-                    if text == "-" {
+                    if text == "-" || text.starts_with("unavailable:") {
+                        assert_eq!(route, "X", "oracle reference must be present");
+                        let reason = if text == "-" { "legacy:no-upstream" } else { text };
+                        *unavailable.entry(reason).or_insert(0_usize) += 1;
                         continue;
                     }
+                    *compared.entry(route).or_insert(0_usize) += 1;
                     let want = text.parse().expect("reference float");
                     let got = outputs[cells[7]];
                     let bound = if width == "f32" {
@@ -128,6 +134,11 @@ fn fresh_oracle_points() {
         }
     }
     check_inventory(&coverage);
+    eprintln!("fresh references: compared {compared:?}; unavailable {unavailable:?}");
+    if include_str!("sverif/generated/fresh_points.tsv").lines().next().expect("header")
+        .contains("upstream 3066345dc8cf91bf59134147cf917f982c1fce13") {
+        assert!(compared.get("X").copied().unwrap_or(0) > 0, "pinned X has no comparisons");
+    }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
@@ -160,4 +171,99 @@ fn nonfinite_arguments_name_the_public_input() {
             }
         }
     }
+}
+
+/// Given fresh O/X references, when binding consumers execute, then spec bounds apply.
+#[test]
+fn fresh_binding_consumers() {
+    if std::env::var_os("RICEMATH_SVERIF_BINDINGS").is_none() {
+        eprintln!("binding consumers unavailable: set RICEMATH_SVERIF_BINDINGS=1 after builds");
+        return;
+    }
+    let mut cases = Vec::new();
+    for line in include_str!("sverif/generated/fresh_points.tsv").lines().skip(1) {
+        let c: Vec<_> = line.split('\t').collect();
+        let spec = load_spec(c[0]);
+        let variant = &spec.raw["variants"][c[1]];
+        let names: Vec<_> = variant["inputs"].as_array().expect("inputs").iter()
+            .map(|v| v["name"].as_str().expect("input name")).collect();
+        let outputs: Vec<_> = variant["outputs"].as_array().expect("outputs").iter()
+            .map(|v| v["name"].as_str().expect("output name")).collect();
+        let args = inputs(&c);
+        let ordered: Vec<_> = names.iter().map(|n| args[*n]).collect();
+        for (route, text) in [("O", c[8]), ("X", c[9])] {
+            if text == "-" || text.starts_with("unavailable:") { continue; }
+            let want: f64 = text.parse().expect("reference");
+            let bound = if c[2] == "f32" {
+                common::replay32::tol32(&spec, c[1], c[7], want, spec.tol[route],
+                    common::replay32::ulps_of(&spec, route))
+            } else { spec.tol[route] };
+            // Convert the spec's metric into an absolute bound for external consumers.
+            let factor = if common::is_solver_output(&spec, c[7]) {
+                if c[1] == "ip" { 1.8 } else { 1.0 }
+            } else { let d = want.abs() + common::scale_of(c[7]); if d > 0.0 { d } else { 1.0 } };
+            cases.push(serde_json::json!({"name":c[0], "unit":c[1], "width":c[2],
+                "inputs":names, "args":ordered, "outputs":outputs, "output":c[7],
+                "want":want, "bound":bound * factor, "route":route}));
+        }
+    }
+    // Fixture errors are independent oracle contracts, including every reachable kind.
+    // They supplement fresh numerical inputs without pretending to be fresh X evidence.
+    for (_, name, path) in common::fixture_files() {
+        if path.parent().expect("parent").file_name().expect("route") != "oracle" { continue; }
+        let spec = load_spec(&name);
+        for row in common::read_rows(&path) {
+            if row.get("error").is_none() { continue; }
+            let unit = row["variant"].as_str().expect("unit");
+            let variant = &spec.raw["variants"][unit];
+            let names: Vec<_> = variant["inputs"].as_array().expect("inputs").iter()
+                .map(|v| v["name"].as_str().expect("name")).collect();
+            let outputs: Vec<_> = variant["outputs"].as_array().expect("outputs").iter()
+                .map(|v| v["name"].as_str().expect("name")).collect();
+            let args = common::args_of(&row["inputs"]);
+            // Only exactly representable f32 inputs retain the independent error reference.
+            for width in ["f64", "f32"] {
+                if width == "f32" && args.values().any(|v| v.is_finite() &&
+                    f64::from(common::replay32::round32(*v)) != *v) { continue; }
+                let ordered: Vec<_> = names.iter().map(|n| args[*n].to_string()).collect();
+                cases.push(serde_json::json!({"name":name, "unit":unit, "width":width,
+                    "inputs":names, "args":ordered, "outputs":outputs, "error":row["error"]}));
+            }
+        }
+    }
+    let mut child = std::process::Command::new("python3")
+        .args(["-I", "tools/sverif/fresh_points.py", "--check-bindings"])
+        .stdin(std::process::Stdio::piped()).spawn().expect("consumer runner");
+    {
+        use std::io::Write;
+        child.stdin.take().expect("stdin").write_all(
+            serde_json::to_string(&cases).expect("cases").as_bytes()).expect("write cases");
+    }
+    assert!(child.wait().expect("consumers").success());
+}
+
+/// Given host and ARM builds, when these records match, then status and output bits agree.
+#[test]
+fn fresh_architecture_contract() {
+    let mut records = Vec::new();
+    for line in include_str!("sverif/generated/fresh_points.tsv").lines().skip(1) {
+        let c: Vec<_> = line.split('\t').collect();
+        let args = inputs(&c);
+        let result = if c[2] == "f32" { common::replay32::call32(c[1], c[0], &args) }
+            else { common::call(c[1], c[0], &args) }.expect("function");
+        let got = result.expect("fresh successful input")[c[7]];
+        records.push(format!("ARCH {} {} {} {} {} {:016x}", c[0], c[1], c[2], c[3], c[7], got.to_bits()));
+        for name in args.keys() {
+            let mut invalid = args.clone();
+            invalid.insert(name.clone(), f64::NAN);
+            let error = if c[2] == "f32" { common::replay32::call32(c[1], c[0], &invalid) }
+                else { common::call(c[1], c[0], &invalid) }.expect("function").expect_err("NaN");
+            assert_eq!(error.kind().as_str(), "non_finite");
+            assert_eq!(error.input(), name);
+            records.push(format!("ARCH {} {} {} {} {} {}", c[0], c[1], c[2], c[3], error.kind().as_str(), error.input()));
+        }
+    }
+    records.sort();
+    records.dedup();
+    for record in records { println!("{record}"); }
 }
