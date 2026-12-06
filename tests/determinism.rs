@@ -1,5 +1,7 @@
 //! Guards the portable math boundary and the exact fixture output bits.
 mod common;
+#[path = "common/contract.rs"]
+mod helper_contract;
 
 use std::{fs, path::Path};
 

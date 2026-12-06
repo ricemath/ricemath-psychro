@@ -2,6 +2,8 @@
 //! tolerance that the spec of the function gives for the route of each row.
 
 mod common;
+#[path = "common/contract.rs"]
+mod helper_contract;
 
 use common::{fixture_files, load_spec, read_rows};
 

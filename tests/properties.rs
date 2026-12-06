@@ -6,6 +6,8 @@
 //! that a spec states (route U) is read from the spec.
 
 mod common;
+#[path = "common/contract.rs"]
+mod helper_contract;
 
 use common::{Args, Dim, call, dim_of, load_spec, si_to_ip};
 use ricemath_psychro::si;

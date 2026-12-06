@@ -1,5 +1,7 @@
 //! The active lane kernels give the bits of the scalar functions.
 mod common;
+#[path = "common/contract.rs"]
+mod helper_contract;
 use ricemath_psychro::batch::{self, Units};
 use ricemath_psychro::{Error, ip, si};
 use std::io::Write;

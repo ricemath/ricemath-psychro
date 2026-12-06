@@ -5,6 +5,8 @@
 //! (commit in `PROVENANCE.md`), without pytest, on the same inputs.
 
 mod common;
+#[path = "common/contract.rs"]
+mod helper_contract;
 
 use common::{Args, call, load_spec, spec_names};
 use ricemath_psychro::{ErrorKind, ip, si};
