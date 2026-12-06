@@ -12,7 +12,9 @@ fn written_totals() -> (usize, usize) {
     let text = std::fs::read_to_string(common::fixture_dir().join("measurements.json"))
         .expect("measurements.json");
     let v: serde_json::Value = serde_json::from_str(&text).expect("json");
-    let n = |k: &str| usize::try_from(v["totals"][k].as_u64().expect("total")).expect("total fits usize");
+    let n = |k: &str| {
+        usize::try_from(v["totals"][k].as_u64().expect("total")).expect("total fits usize")
+    };
     (n("files"), n("rows"))
 }
 
