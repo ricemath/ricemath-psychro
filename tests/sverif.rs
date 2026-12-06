@@ -51,6 +51,34 @@ fn sample_fixtures() -> Vec<(String, serde_json::Value)> {
         })
         .collect()
 }
+fn reject_fixture_overlap(
+    fixtures: &[(String, serde_json::Value)],
+    name: &str,
+    unit: &str,
+    width: &str,
+    args: &Args,
+    line: &str,
+) {
+    for (f, row) in fixtures {
+        if f == name && row["variant"] == unit {
+            let old = common::args_of(&row["inputs"]);
+            let rounded = if width == "f32" {
+                old.into_iter()
+                    .map(|(k, v)| {
+                        (
+                            k,
+                            f64::from(v.to_string().parse::<f32>().expect("rounded fixture")),
+                        )
+                    })
+                    .collect()
+            } else {
+                old
+            };
+            assert_ne!(*args, rounded, "fixture overlap: {line}");
+        }
+    }
+}
+
 #[test]
 fn fresh_oracle_points() {
     let fixtures = sample_fixtures();
@@ -72,24 +100,7 @@ fn fresh_oracle_points() {
         let cells: Vec<_> = line.split('\t').collect();
         let (name, unit, width) = (cells[0], cells[1], cells[2]);
         let args = inputs(&cells);
-        for (f, row) in &fixtures {
-            if f == name && row["variant"] == unit {
-                let old = common::args_of(&row["inputs"]);
-                let rounded = if width == "f32" {
-                    old.into_iter()
-                        .map(|(k, v)| {
-                            (
-                                k,
-                                f64::from(v.to_string().parse::<f32>().expect("rounded fixture")),
-                            )
-                        })
-                        .collect()
-                } else {
-                    old
-                };
-                assert_ne!(args, rounded, "fixture overlap: {line}");
-            }
-        }
+        reject_fixture_overlap(&fixtures, name, unit, width, &args, line);
         let spec = &specs[name];
         let result = if width == "f32" {
             common::replay32::call32(unit, name, &args)
@@ -242,47 +253,7 @@ fn fresh_binding_consumers() {
                 "want":want, "bound":bound * factor, "route":route}));
         }
     }
-    // Fixture errors are independent oracle contracts, including every reachable kind.
-    // They supplement fresh numerical inputs without pretending to be fresh X evidence.
-    for (_, name, path) in common::fixture_files() {
-        if path.parent().expect("parent").file_name().expect("route") != "oracle" {
-            continue;
-        }
-        let spec = load_spec(&name);
-        for row in common::read_rows(&path) {
-            if row.get("error").is_none() {
-                continue;
-            }
-            let unit = row["variant"].as_str().expect("unit");
-            let variant = &spec.raw["variants"][unit];
-            let names: Vec<_> = variant["inputs"]
-                .as_array()
-                .expect("inputs")
-                .iter()
-                .map(|v| v["name"].as_str().expect("name"))
-                .collect();
-            let outputs: Vec<_> = variant["outputs"]
-                .as_array()
-                .expect("outputs")
-                .iter()
-                .map(|v| v["name"].as_str().expect("name"))
-                .collect();
-            let args = common::args_of(&row["inputs"]);
-            // Only exactly representable f32 inputs retain the independent error reference.
-            for width in ["f64", "f32"] {
-                if width == "f32"
-                    && args
-                        .values()
-                        .any(|v| v.is_finite() && f64::from(common::replay32::round32(*v)) != *v)
-                {
-                    continue;
-                }
-                let ordered: Vec<_> = names.iter().map(|n| args[*n].to_string()).collect();
-                cases.push(serde_json::json!({"name":name, "unit":unit, "width":width,
-                    "inputs":names, "args":ordered, "outputs":outputs, "error":row["error"]}));
-            }
-        }
-    }
+    append_error_contracts(&mut cases);
     let mut child = std::process::Command::new("python3")
         .args(["-I", "tools/sverif/fresh_points.py", "--check-bindings"])
         .stdin(std::process::Stdio::piped())
@@ -353,5 +324,50 @@ fn fresh_architecture_contract() {
     records.dedup();
     for record in records {
         println!("{record}");
+    }
+}
+
+fn append_error_contracts(cases: &mut Vec<serde_json::Value>) {
+    // Fixture errors are independent oracle contracts, including every reachable kind.
+    // They supplement fresh numerical inputs without pretending to be fresh X evidence.
+    for (_, name, path) in common::fixture_files() {
+        if path.parent().expect("parent").file_name().expect("route") != "oracle" {
+            continue;
+        }
+        let spec = load_spec(&name);
+        for row in common::read_rows(&path) {
+            if row.get("error").is_none() {
+                continue;
+            }
+            let unit = row["variant"].as_str().expect("unit");
+            let variant = &spec.raw["variants"][unit];
+            let names: Vec<_> = variant["inputs"]
+                .as_array()
+                .expect("inputs")
+                .iter()
+                .map(|v| v["name"].as_str().expect("name"))
+                .collect();
+            let outputs: Vec<_> = variant["outputs"]
+                .as_array()
+                .expect("outputs")
+                .iter()
+                .map(|v| v["name"].as_str().expect("name"))
+                .collect();
+            let args = common::args_of(&row["inputs"]);
+            // Only exactly representable f32 inputs retain the independent error reference.
+            for width in ["f64", "f32"] {
+                if width == "f32"
+                    && args.values().any(|v| {
+                        v.is_finite()
+                            && f64::from(common::replay32::round32(*v)).to_bits() != v.to_bits()
+                    })
+                {
+                    continue;
+                }
+                let ordered: Vec<_> = names.iter().map(|n| args[*n].to_string()).collect();
+                cases.push(serde_json::json!({"name":name, "unit":unit, "width":width,
+                    "inputs":names, "args":ordered, "outputs":outputs, "error":row["error"]}));
+            }
+        }
     }
 }
