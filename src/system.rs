@@ -8,11 +8,6 @@
 //! the specifications: first that each input is finite (in parameter order),
 //! then the ranges, then the relations between the inputs.
 
-#![expect(
-    clippy::float_cmp,
-    clippy::unused_self,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 use crate::error::{Error, ErrorKind};
 use crate::math;
 
@@ -460,14 +455,14 @@ impl System {
         }
     }
 
-    pub(crate) fn hum_ratio_from_vap_pres(&self, vap_pres: f64, pressure: f64) -> Value {
+    pub(crate) fn hum_ratio_from_vap_pres(vap_pres: f64, pressure: f64) -> Value {
         check_finite(&[("vap_pres", vap_pres), ("pressure", pressure)])?;
         check_not_negative("vap_pres", vap_pres)?;
         check_pressure(pressure)?;
         Self::hum_ratio_from_pw(vap_pres, pressure)
     }
 
-    pub(crate) fn vap_pres_from_hum_ratio(&self, hum_ratio: f64, pressure: f64) -> Value {
+    pub(crate) fn vap_pres_from_hum_ratio(hum_ratio: f64, pressure: f64) -> Value {
         check_finite(&[("hum_ratio", hum_ratio), ("pressure", pressure)])?;
         check_not_negative("hum_ratio", hum_ratio)?;
         check_pressure(pressure)?;
@@ -532,14 +527,14 @@ impl System {
         self.dew_point_from_pw(t_dry_bulb, pw, "hum_ratio")
     }
 
-    pub(crate) fn specific_hum_from_hum_ratio(&self, hum_ratio: f64) -> Value {
+    pub(crate) fn specific_hum_from_hum_ratio(hum_ratio: f64) -> Value {
         check_finite(&[("hum_ratio", hum_ratio)])?;
         check_not_negative("hum_ratio", hum_ratio)?;
         let w = floor_hum_ratio(hum_ratio);
         Ok(w / (1.0 + w))
     }
 
-    pub(crate) fn hum_ratio_from_specific_hum(&self, specific_hum: f64) -> Value {
+    pub(crate) fn hum_ratio_from_specific_hum(specific_hum: f64) -> Value {
         check_finite(&[("specific_hum", specific_hum)])?;
         if !(0.0..1.0).contains(&specific_hum) {
             return Err(err(ErrorKind::OutOfRange, "specific_hum"));
@@ -606,12 +601,10 @@ impl System {
         target: f64,
     ) -> Result<bool, Error> {
         let pws = self.pws(t_wet_bulb, "t_dry_bulb")?;
-        let w_sat = if pws > pressure {
-            MIN_HUM_RATIO
-        } else if pws == pressure {
-            return Ok(true);
-        } else {
-            Self::hum_ratio_from_pw(pws, pressure)?
+        let w_sat = match pws.partial_cmp(&pressure) {
+            Some(core::cmp::Ordering::Greater) => MIN_HUM_RATIO,
+            Some(core::cmp::Ordering::Equal) => return Ok(true),
+            _ => Self::hum_ratio_from_pw(pws, pressure)?,
         };
         Ok(self.wet_bulb_equation(t_dry_bulb, t_wet_bulb, w_sat)? > target)
     }
@@ -971,7 +964,7 @@ impl System {
     ) -> Result<(f64, f64, f64, f64), Error> {
         let tail = || -> Result<(f64, f64, f64, f64), Error> {
             Ok((
-                self.vap_pres_from_hum_ratio(w, pressure)?,
+                Self::vap_pres_from_hum_ratio(w, pressure)?,
                 self.moist_air_enthalpy(t_dry_bulb, w)?,
                 self.moist_air_volume(t_dry_bulb, w, pressure)?,
                 self.degree_of_saturation(t_dry_bulb, w, pressure)?,

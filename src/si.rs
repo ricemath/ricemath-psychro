@@ -782,7 +782,7 @@ pub fn hum_ratio_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> R
 ///   thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary (read:
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 pub fn hum_ratio_from_specific_hum(specific_hum: f64) -> Result<f64, Error> {
-    SYSTEM.hum_ratio_from_specific_hum(specific_hum)
+    crate::system::System::hum_ratio_from_specific_hum(specific_hum)
 }
 
 /// Humidity ratio from dew-point temperature and pressure.
@@ -1013,7 +1013,7 @@ pub fn hum_ratio_from_t_wet_bulb(
 ///   thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary (read:
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 pub fn hum_ratio_from_vap_pres(vap_pres: f64, pressure: f64) -> Result<f64, Error> {
-    SYSTEM.hum_ratio_from_vap_pres(vap_pres, pressure)
+    crate::system::System::hum_ratio_from_vap_pres(vap_pres, pressure)
 }
 
 /// Density of moist air: mass of dry air plus water per volume.
@@ -1807,7 +1807,7 @@ pub fn sea_level_pressure(
 ///   thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary (read:
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 pub fn specific_hum_from_hum_ratio(hum_ratio: f64) -> Result<f64, Error> {
-    SYSTEM.specific_hum_from_hum_ratio(hum_ratio)
+    crate::system::System::specific_hum_from_hum_ratio(hum_ratio)
 }
 
 /// Pressure of the standard atmosphere at an altitude.
@@ -2799,7 +2799,7 @@ pub fn t_wet_bulb_from_t_dew_point(
 ///   thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary (read:
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 pub fn vap_pres_from_hum_ratio(hum_ratio: f64, pressure: f64) -> Result<f64, Error> {
-    SYSTEM.vap_pres_from_hum_ratio(hum_ratio, pressure)
+    crate::system::System::vap_pres_from_hum_ratio(hum_ratio, pressure)
 }
 
 /// Partial pressure of water vapour from dry-bulb temperature and relative humidity.
