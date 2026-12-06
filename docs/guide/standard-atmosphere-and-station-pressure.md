@@ -1,6 +1,6 @@
 # Compute standard-atmosphere and station pressure
 
-Compute standard-atmosphere pressure (Pa), temperature (degC), and station or sea-level pressure from altitude (m) with the SI API. Standard-atmosphere calls use ASHRAE Handbook, Fundamentals (2017), ch. 1, eqns 3 and 4, as cited by PsychroLib. Sea-level reduction uses Hess (1959), ch. 6.5, and Stull, *Meteorology for Scientists and Engineers*, 2nd edition, ch. 1, as cited by PsychroLib. These books were not read here; the linked specs record the citations.
+Compute standard-atmosphere pressure (Pa), temperature (degC), and station or sea-level pressure from altitude (m) with the SI API. Standard-atmosphere calls follow PsychroLib `GetStandardAtmPressure` and `GetStandardAtmTemperature`; pressure reduction follows `GetSeaLevelPressure` and `GetStationPressure`.
 
 ## Compute pressure at altitude and reduce an observation to sea level
 
@@ -61,3 +61,7 @@ These measure agreement with the equations, not atmospheric variability or measu
 
 - [Compute a complete moist-air state](moist-air-state.md) using station pressure.
 - [Convert temperature units](temperature-conversions.md) or [choose another task](index.md).
+
+See also: ASHRAE Handbook, Fundamentals (2017), ch. 1. Further reading only.
+See also: Hess, Introduction to Theoretical Meteorology (1959). Further reading only.
+See also: Stull, Meteorology for Scientists and Engineers, 2nd edition (2000). Further reading only.

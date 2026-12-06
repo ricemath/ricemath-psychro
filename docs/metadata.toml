@@ -1,17 +1,17 @@
-description = "Rust psychrometrics for HVAC and atmospheric science: compute dew point, wet bulb, humidity ratio, vapour pressure, enthalpy, density, volume and standard atmosphere in SI and IP units using ASHRAE equations as cited by PsychroLib. Includes f64, f32, no_std, C, WebAssembly and Go APIs."
-topics = ["psychrometrics", "hvac", "moist-air", "humidity", "dew-point", "wet-bulb", "humidity-ratio", "vapour-pressure", "enthalpy", "standard-atmosphere", "ashrae", "psychrolib", "bisection", "thermodynamics", "atmospheric-science", "rust", "no-std", "embedded", "webassembly", "go"]
+description = "Rust psychrometrics for HVAC and atmospheric science: compute dew point, wet bulb, humidity ratio, vapour pressure, enthalpy, density, volume and standard atmosphere in SI and IP units using equations implemented by PsychroLib. Includes f64, f32, no_std, C, WebAssembly and Go APIs."
+topics = ["psychrometrics", "hvac", "moist-air", "humidity", "dew-point", "wet-bulb", "humidity-ratio", "vapour-pressure", "enthalpy", "standard-atmosphere", "psychrolib", "bisection", "thermodynamics", "atmospheric-science", "rust", "no-std", "embedded", "webassembly", "go"]
 search_phrases = [
     "rust psychrometrics library",
     "dew point from relative humidity",
     "wet bulb temperature calculator rust",
     "humidity ratio from dew point",
     "specific humidity to humidity ratio",
-    "saturation vapor pressure ASHRAE",
+    "saturation vapor pressure PsychroLib GetSatVapPres",
     "vapour pressure deficit VPD",
     "moist air enthalpy SI IP units",
     "moist air density and specific volume",
     "dry bulb temperature from enthalpy",
-    "ASHRAE psychrometric equations PsychroLib",
+    "psychrometric equations PsychroLib",
     "standard atmosphere pressure altitude",
     "station pressure to sea level pressure",
     "Celsius kelvin Fahrenheit Rankine conversion",

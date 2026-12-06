@@ -2261,7 +2261,7 @@ pub fn t_dew_point_from_t_wet_bulb(
     SYSTEM.t_dew_point_from_t_wet_bulb(t_dry_bulb, t_wet_bulb, pressure)
 }
 
-/// Dew-point temperature from vapour pressure, by inverting eqn 5 and 6.
+/// Dew-point temperature from vapour pressure, by inverting `PsychroLib` `GetSatVapPres`.
 ///
 /// Calculated dew-point and wet-bulb temperatures meet a solver tolerance of 1e-9 K.
 /// The calculation always terminates.
@@ -2509,7 +2509,7 @@ pub fn t_kelvin_from_t_celsius(t_celsius: f64) -> Result<f64, Error> {
     crate::system::shift("t_celsius", t_celsius, 273.15)
 }
 
-/// Wet-bulb temperature from dry-bulb temperature, humidity ratio and pressure, by solving eqn 33 and 35.
+/// Wet-bulb temperature from dry-bulb temperature, humidity ratio and pressure, by solving `PsychroLib` `GetHumRatioFromTWetBulb`.
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
