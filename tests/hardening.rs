@@ -16,6 +16,10 @@ use std::collections::{BTreeMap, BTreeSet};
 
 struct Lcg(u64);
 impl Lcg {
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "the value is below 2^53, and 2^53 is a power of two: both conversions are exact"
+    )]
     fn next(&mut self) -> f64 {
         self.0 = self
             .0
@@ -23,6 +27,12 @@ impl Lcg {
             .wrapping_add(1_442_695_040_888_963_407);
         (self.0 >> 11) as f64 / (1u64 << 53) as f64
     }
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        clippy::cast_precision_loss,
+        reason = "the product is in [0, len) and len is small: the index and the length convert exactly"
+    )]
     fn pick<'a, T>(&mut self, items: &'a [T]) -> &'a T {
         let i = (self.next() * items.len() as f64) as usize;
         &items[i.min(items.len() - 1)]
