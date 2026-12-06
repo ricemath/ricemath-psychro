@@ -22,7 +22,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import functions as fx
 import page_text
-import psychro_model as pm
 import yaml
 
 PSY = f"PsychroLib 2.5.0 (MIT) at commit {fx.UPSTREAM_COMMIT}"
@@ -568,13 +567,80 @@ def build_spec(f, m, fdir, vp, meas):
     return spec
 
 
+def refresh_citations(text, f):
+    """Refresh citation text only, retaining later spec corrections and all numbers."""
+    spec = yaml.safe_load(text)
+    spec["citations"] = citations(f)
+    for variant in spec["variants"].values():
+        for inp in variant["inputs"]:
+            source = inp.get("range_source", "")
+            if "eqn 5 and 6" in source:
+                inp["range_source"] = (
+                    "PsychroLib GetSatVapPres temperature checks" if "saturation pressure at" not in source
+                    else "PsychroLib GetTDewPointFromVapPres checks using GetSatVapPres at the temperature-range endpoints")
+            elif "PsychroLib" in source:
+                inp["range_source"] = source.replace("PsychroLib", "PsychroLib " + f["upstream"])
+        for constant in variant["constants"]:
+            name = constant["name"]
+            if name in ("t_triple", "ln_pws_coefficients_ice", "ln_pws_coefficients_water"):
+                constant["source"] = "PsychroLib GetSatVapPres, " + name
+            elif name in ("t_freeze", "wet_bulb_constants_above_freezing", "wet_bulb_constants_below_freezing"):
+                constant["source"] = "PsychroLib GetHumRatioFromTWetBulb, " + name
+            else:
+                constant["source"] = "PsychroLib " + f["upstream"] + ", " + name
+    replacements = {
+        "Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid)":
+            "Following PsychroLib GetSatVapPres, saturation pressure switches from ice to liquid",
+        "The wet-bulb equations switch from eqn 33 (above) to eqn 35 (below)":
+            "Following PsychroLib GetHumRatioFromTWetBulb, the wet-bulb equations switch between the above- and below-freezing branches",
+        "Dew point by root finding on eqn 5 and 6 (PsychroLib: Newton-Raphson,":
+            "Dew point by root finding on PsychroLib GetSatVapPres (GetTDewPointFromVapPres: Newton-Raphson,",
+        "Wet bulb by root finding on eqn 33 and 35 (PsychroLib: bisection,":
+            "Wet bulb by root finding on PsychroLib GetHumRatioFromTWetBulb (GetTWetBulbFromHumRatio: bisection,",
+    }
+    for key, value in spec["behaviour"].items():
+        if isinstance(value, str):
+            for old, new in replacements.items():
+                value = value.replace(old, new)
+            spec["behaviour"][key] = value
+    for route in spec["validation"]:
+        if route["kind"] == "T":
+            route["partner"] = "table values parsed from the PsychroLib tests"
+    key, _ = f["loc"]
+    if key != "NONE" and "See also:" not in spec["notes"]:
+        spec["notes"] += "\nSee also: " + SOURCES[key][0] + ". Further reading only."
+    # Replace only changed top-level fields, preserving scalar spelling elsewhere.
+    node = yaml.compose(text)
+    edits = []
+    for key_node, value_node in node.value:
+        key = key_node.value
+        if spec[key] != yaml.safe_load(text)[key]:
+            start = key_node.start_mark.index
+            end = value_node.end_mark.index
+            replacement = yaml.safe_dump({key: spec[key]}, sort_keys=False, width=100, allow_unicode=True)
+            edits.append((start, end, replacement))
+    for start, end, replacement in reversed(edits):
+        text = text[:start] + replacement + text[end:]
+    return text
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--fixtures", default="tests/fixtures")
     ap.add_argument("--out", default="spec/psychro")
+    ap.add_argument("--citations-only", action="store_true", help="refresh only source attributions in existing specs")
     a = ap.parse_args()
     fdir, out = Path(a.fixtures), Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
+    if a.citations_only:
+        for f in fx.FUNCTIONS:
+            path = out / (f["name"] + ".yaml")
+            path.write_text(refresh_citations(path.read_text(encoding="utf-8"), f), encoding="utf-8")
+        print("refreshed citations in", len(fx.FUNCTIONS), "specs")
+        return
+    global pm
+    import psychro_model as pm
+
     meas = json.loads((fdir / "measurements.json").read_text(encoding="utf-8"))
     vp = {u: pm.Model(u).vap_pres_range() for u in ("si", "ip")}
     vp = {u: (float(v[0]), float(v[1])) for u, v in vp.items()}
