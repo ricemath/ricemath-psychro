@@ -240,7 +240,10 @@ func main() {
 				cvalues[n] = cv[i]
 			}
 		}
-		results = append(results, []interface{}{map[string]interface{}{"outputs": values, "error": err}, map[string]interface{}{"outputs": cvalues, "error": cerr}})
+		results = append(results, []interface{}{
+map[string]interface{}{"outputs": values, "error": err},
+map[string]interface{}{"outputs": cvalues, "error": cerr},
+})
 	}
 	if e := json.NewEncoder(os.Stdout).Encode(results); e != nil {
 		panic(e)

@@ -88,10 +88,7 @@ fn fresh_oracle_points() {
     let mut compared = std::collections::BTreeMap::new();
     let specs: std::collections::BTreeMap<_, _> = common::spec_names()
         .into_iter()
-        .map(|name| {
-            let spec = load_spec(&name);
-            (name, spec)
-        })
+        .map(|name| (name.clone(), load_spec(&name)))
         .collect();
     for line in include_str!("sverif/generated/fresh_points.tsv")
         .lines()
