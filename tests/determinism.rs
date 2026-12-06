@@ -1,8 +1,4 @@
 //! Guards the portable math boundary and the exact fixture output bits.
-#[expect(
-    dead_code,
-    reason = "lint standard v1 baseline: shared helpers are only partially used by each target"
-)]
 mod common;
 
 use std::{fs, path::Path};
@@ -103,7 +99,7 @@ fn fixture_output_bits_match_committed_hash() {
         digest.0
     );
     assert_eq!(
-        digest.0, 0x57de0053dc660d14,
+        digest.0, 0x57de_0053_dc66_0d14,
         "fixture output bits changed; investigate before updating the baseline"
     );
 }

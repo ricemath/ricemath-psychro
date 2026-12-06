@@ -4,10 +4,6 @@
 //! them, and the first test below checks that each spec's list of codes has rows. S03 and S11
 //! are also tested directly for every function, S12 and S14 are tests of the implementation.
 
-#[expect(
-    dead_code,
-    reason = "lint standard v1 baseline: shared helpers are only partially used by each target"
-)]
 mod common;
 
 use common::{Args, args_of, call, load_spec, parse_f64, read_rows};
@@ -179,7 +175,7 @@ fn s12_batch_input_has_one_result_per_element() {
         .into_iter()
         .map(si::sat_vap_pres)
         .collect();
-    assert!(empty.is_empty());
+    assert_eq!(empty, []);
 
     let one = [si::sat_vap_pres(25.0)];
     assert_eq!(one[0].as_ref().ok().copied(), si::sat_vap_pres(25.0).ok());
