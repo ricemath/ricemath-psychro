@@ -7,15 +7,7 @@ fn spec_metadata_and_replay_counts_agree() {
     assert!(spec_names().iter().any(|n| n == name));
     let spec = load_spec(name);
     assert_eq!(spec.name, name);
-    assert_eq!(
-        spec.edge_cases,
-        spec.raw["edge_cases"]
-            .as_array()
-            .expect("edge cases")
-            .iter()
-            .map(|v| v.as_str().expect("edge code").to_string())
-            .collect::<Vec<_>>()
-    );
+    assert_eq!(spec.edge_cases, replay::strings(&spec.raw["edge_cases"]));
     assert_eq!(
         spec.solver,
         spec.raw["behaviour"].get("solver_tolerance").is_some()
