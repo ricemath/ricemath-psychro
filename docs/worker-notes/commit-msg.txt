@@ -1,0 +1,3 @@
+PSYCHRO-CAPI-MUTANTS-16-ERROR-CODE: solver error-code tests at extreme inputs
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
