@@ -44,7 +44,7 @@ def contract_sections(path: Path, text: str, heads: set[str]) -> list[str]:
     missing = []
     if path.name in {"si.rs", "ip.rs"}:
         missing.extend(
-            section for section in ["# Arguments", "# Returns", "# Sources"] if section not in heads
+            section for section in ("# Arguments", "# Returns", "# Sources") if section not in heads
         )
         if "read:" not in text or "commit" not in text:
             missing.append("source locator and read attribution")
