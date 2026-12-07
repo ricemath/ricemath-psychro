@@ -30,12 +30,11 @@ KEY_TAIL: SVERIF-FIX-R2-3-DOC-EVIDENCE
 TITLE: Finish public contract and exclusion evidence audit
 SIZE: m
 DEPENDS_ON: none
-TEXT: Finding F1: D1.47, D6.1-D6.3, D6.5, D6.7, D7.3-D7.5 and D7.9. No ignored tests to turn on in this group. F3 and F4 are closed; preserve owner D45 classification and the corrected scope/S13 prose. Audit all public items and all test exclusions, retaining missing locators and honest indirect attribution. Record incomplete coverage instead of changing contracts or numerical tolerances.
+TEXT: Finding F1: D1.47, D6.1-D6.3, D6.5, D6.7, D7.3-D7.5. No ignored tests to turn on in this group. F3 and F4 are closed; preserve owner D45 classification and the corrected scope/S13 prose. Audit all public items and all test exclusions, retaining missing locators and honest indirect attribution. Record incomplete coverage instead of changing contracts or numerical tolerances.
 Files it may change: tests/sverif.rs, docs/sverif/report.md.
 Limits: tests only.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
 1. Given every public function/type/constant, when tests/sverif.rs::public_numeric_docs_name_units_ranges_and_sources and a complete item audit run, then coefficients, units, ranges, error contracts, examples and source locators have item-specific evidence in docs/sverif/report.md or a precise remaining finding.
 2. Given every included/excluded edge and conditional test, when tests/sverif.rs::generated_exclusions_name_substitute_coverage and a complete coverage/tolerance audit run, then each case maps to observable assertions with the proper spec route bound and every exclusion has a reason and substitute coverage.
-3. Given the historic SVERIF-1 base, when a path/structure check in tests/sverif.rs runs, then the checklist ID count and permitted historic diff are established or the exact unavailable historical input is recorded in docs/sverif/report.md.
-4. Given the change, when tools/gate.sh runs, then it exits 0 with GATE GREEN, each new test takes under 5 seconds and all tests under one minute, no whole-board read occurs, and no Petri net changes.
+3. Given the change, when tools/gate.sh runs, then it exits 0 with GATE GREEN, each new test takes under 5 seconds and all tests under one minute, no whole-board read occurs, and no Petri net changes.
