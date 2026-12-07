@@ -771,7 +771,8 @@ fn c_replay_compares_every_fixture_row_at_f32() {
     let total = stdout.lines().find(|l| l.starts_with("total: ")).expect("total");
     eprintln!("C replay of every fixture row: {total}");
     assert!(run.status.success(), "{stdout}");
-    assert_eq!(total, format!("total: {rows} f64 rows, {rows} f32 rows, 0 failed, {} functions", total.rsplit(", ").next().unwrap().trim_end_matches(" functions")));
+    let want = format!("total: {rows} f64 rows, {rows} f32 rows, 0 failed,");
+    assert!(total.starts_with(&want), "{total}");
     let want = std::fs::read_to_string(common::fixture_dir().join("measurements.json"))
         .expect("measurements");
     let want: serde_json::Value = serde_json::from_str(&want).expect("json");
