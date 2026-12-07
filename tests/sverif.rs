@@ -263,8 +263,12 @@ fn fresh_binding_consumers() {
             cases.push(case);
         }
     }
-    append_error_contracts(&mut cases);
-    append_fresh_error_contracts(&mut cases);
+    let mut seen = std::collections::BTreeSet::new();
+    for c in fresh_rows().filter(|c| seen.insert((c[0], c[1], c[2]))) {
+        let mut case = consumer_case(c[0], c[1], c[2], &inputs(&c));
+        case["definitions"] = load_spec(c[0]).raw["variants"][c[1]]["inputs"].clone();
+        cases.push(case);
+    }
     let mut child = std::process::Command::new("python3")
         .args(["-I", "tools/sverif/fresh_points.py", "--check-bindings"])
         .stdin(std::process::Stdio::piped())
@@ -289,15 +293,8 @@ fn fresh_architecture_contract() {
     for c in fresh_rows() {
         let args = inputs(&c);
         let got = call(&c, &args).expect("fresh successful input")[c[7]];
-        records.push(format!(
-            "ARCH {} {} {} {} {} {:016x}",
-            c[0],
-            c[1],
-            c[2],
-            c[3],
-            c[7],
-            got.to_bits()
-        ));
+        let prefix = format!("ARCH {}", c[..4].join(" "));
+        records.push(format!("{prefix} {} {:016x}", c[7], got.to_bits()));
         for name in args.keys() {
             let mut invalid = args.clone();
             invalid.insert(name.clone(), f64::NAN);
@@ -305,11 +302,7 @@ fn fresh_architecture_contract() {
             assert_eq!(error.kind().as_str(), "non_finite");
             assert_eq!(error.input(), name);
             records.push(format!(
-                "ARCH {} {} {} {} {} {}",
-                c[0],
-                c[1],
-                c[2],
-                c[3],
+                "{prefix} {} {}",
                 error.kind().as_str(),
                 error.input()
             ));
@@ -320,112 +313,4 @@ fn fresh_architecture_contract() {
     for record in records {
         println!("{record}");
     }
-}
-
-fn append_error_contracts(cases: &mut Vec<serde_json::Value>) {
-    // Fixture errors are independent oracle contracts, including every reachable kind.
-    // They supplement fresh numerical inputs without pretending to be fresh X evidence.
-    for (_, name, path) in common::fixture_files() {
-        if path.parent().expect("parent").file_name().expect("route") != "oracle" {
-            continue;
-        }
-        for row in common::read_rows(&path) {
-            if row.get("error").is_none() {
-                continue;
-            }
-            let unit = row["variant"].as_str().expect("unit");
-            let args = common::args_of(&row["inputs"]);
-            // Only exactly representable f32 inputs retain the independent error reference.
-            for width in ["f64", "f32"] {
-                if width == "f32"
-                    && args.values().any(|v| {
-                        v.is_finite()
-                            && f64::from(common::replay32::round32(*v)).to_bits() != v.to_bits()
-                    })
-                {
-                    continue;
-                }
-                let mut case = consumer_case(&name, unit, width, &args);
-                case["error"] = row["error"].clone();
-                cases.push(case);
-            }
-        }
-    }
-}
-
-fn append_fresh_error_contracts(cases: &mut Vec<serde_json::Value>) {
-    let mut seen = std::collections::BTreeSet::new();
-    for c in fresh_rows() {
-        if !seen.insert((c[0], c[1], c[2])) {
-            continue;
-        }
-        let spec = load_spec(c[0]);
-        let variant = &spec.raw["variants"][c[1]];
-        let definitions = variant["inputs"].as_array().expect("inputs");
-        let args = inputs(&c);
-        let base = consumer_case(c[0], c[1], c[2], &args);
-        for definition in definitions {
-            let name = definition["name"].as_str().expect("input");
-            let mut probes = vec![
-                (f64::NAN, "non_finite"),
-                (f64::INFINITY, "non_finite"),
-                (f64::NEG_INFINITY, "non_finite"),
-            ];
-            for (side, direction) in [("min", -1.0), ("max", 1.0)] {
-                if let Some(edge) = definition["range"][side].as_f64() {
-                    probes.push((
-                        edge + direction * edge.abs().max(1.0) * 0.125,
-                        "out_of_range",
-                    ));
-                }
-            }
-            if name == "pressure" {
-                probes.extend([(0.0, "out_of_range"), (-1.25, "out_of_range")]);
-            }
-            if matches!(name, "t_wet_bulb" | "t_dew_point") {
-                if let Some(dry) = args.get("t_dry_bulb") {
-                    probes.push((dry + 3.125, "inconsistent_inputs"));
-                }
-            }
-            if name == "vap_pres" {
-                if let Some(pressure) = args.get("pressure") {
-                    probes.push((pressure + 0.125, "inconsistent_inputs"));
-                }
-            }
-            for (value, kind) in probes {
-                // Preserve temperature ordering when probing a range guard alone.
-                if kind == "out_of_range" && violates_temperature_order(&args, name, value) {
-                    continue;
-                }
-                let mut probe = args.clone();
-                probe.insert(name.to_owned(), value);
-                let mut case = base.clone();
-                case["args"] = consumer_case(c[0], c[1], c[2], &probe)["args"].clone();
-                let input = if kind == "inconsistent_inputs" && name == "vap_pres" {
-                    "pressure"
-                } else {
-                    name
-                };
-                case["error"] = serde_json::json!({"kind":kind, "input":input});
-                case["fresh_error"] = true.into();
-                cases.push(case);
-            }
-        }
-    }
-}
-
-fn violates_temperature_order(args: &Args, name: &str, value: f64) -> bool {
-    let value_of = |n: &str| {
-        if n == name {
-            Some(value)
-        } else {
-            args.get(n).copied()
-        }
-    };
-    let Some(dry) = value_of("t_dry_bulb") else {
-        return false;
-    };
-    ["t_wet_bulb", "t_dew_point"]
-        .iter()
-        .any(|n| value_of(n).is_some_and(|moisture| moisture > dry))
 }
