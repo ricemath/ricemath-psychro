@@ -2,7 +2,7 @@
 //!
 //! Under owner D45, every psychrometric family is a published-coefficient calculation:
 //! exact conversions, closed formulas, iterative solvers, composites and bundles.
-//! The solvers invert the published-coefficient ASHRAE/Hyland-Wexler formulas;
+//! The solvers invert the published-coefficient saturation and wet-bulb formulas;
 //! their callers follow the same f64 computation and final f32 rounding policy.
 //!
 //! The crate has two modules with the same function names: [`si`] (degC, Pa, kg, m, J) and
