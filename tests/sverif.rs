@@ -677,3 +677,103 @@ fn fresh_x_cells_are_numbers_or_explicit_reasons() {
         }
     }
 }
+
+#[expect(
+    dead_code,
+    reason = "the C replay test uses only the runners of the wasm table"
+)]
+#[path = "../wasm/src/table.rs"]
+mod table;
+
+/// The status code of the C ABI (`capi/src`) for a core error of the entry `e`.
+fn c_status(e: &table::Entry, error: &ricemath_psychro::Error) -> usize {
+    use ricemath_psychro::ErrorKind;
+    let kind = match error.kind() {
+        ErrorKind::OutOfRange => 1,
+        ErrorKind::InconsistentInputs => 2,
+        ErrorKind::NoConvergence => 3,
+        _ => 4,
+    };
+    let position = e.inputs.iter().position(|n| *n == error.input());
+    kind + position.map_or(0, |k| 256 * (k + 1))
+}
+
+/// One `V` or `E` line of `capi/tests/replay.c`, expecting the bits of the Rust API.
+fn c_replay_line(e: &table::Entry, id: &str, unit: &str, f32w: bool, a: &[f64]) -> String {
+    let outs: Vec<String> = load_spec(e.name).raw["variants"][unit]["outputs"]
+        .as_array()
+        .expect("spec outputs")
+        .iter()
+        .map(|o| o["name"].as_str().expect("name").to_string())
+        .collect();
+    let at = |q: &str| e.outputs.iter().position(|n| *n == q).expect("output");
+    let (width, text, result) = if f32w {
+        let a32: Vec<f32> = a.iter().map(|x| common::replay32::round32(*x)).collect();
+        let run = if unit == "si" { e.si32 } else { e.ip32 };
+        let r = run.expect("f32 runner")(&a32).map(|(o, _)| o.map(|x| format!("{x:.8e}")));
+        ("f32", a32.iter().map(|x| format!("{x:.8e}")).collect::<Vec<_>>(), r)
+    } else {
+        let run = if unit == "si" { e.si } else { e.ip };
+        let r = run.expect("f64 runner")(a).map(|(o, _)| o.map(|x| format!("{x:.16e}")));
+        ("f64", a.iter().map(|x| format!("{x:.16e}")).collect(), r)
+    };
+    let head = format!("{id} {} {unit} {width} {}", e.name, text.join(" "));
+    match result {
+        Err(error) => format!("E {head} {}", c_status(e, &error)),
+        Ok(out) => {
+            let mut l = format!("V {head} 0 {}", outs.len());
+            for (k, q) in outs.iter().enumerate() {
+                l += &format!(" {k} {} 0 1", out[at(q)]);
+            }
+            l
+        }
+    }
+}
+
+/// Given the C consumer, when the f32 replay runs, then every f32 fixture row is compared.
+/// Every fixture row is called at both widths through `capi/tests/replay.c`; the C results must
+/// equal the bits (or the error status) of the Rust API for the same arguments.
+#[test]
+fn c_replay_compares_every_fixture_row_at_f32() {
+    if std::env::var_os("RICEMATH_SVERIF_C_REPLAY").is_none() {
+        eprintln!("C replay unavailable: set RICEMATH_SVERIF_C_REPLAY=1 after the C API build");
+        return;
+    }
+    let (mut lines, mut rows) = (Vec::new(), 0_usize);
+    for (_, name, path) in common::fixture_files() {
+        let e = table::TABLE.iter().find(|e| e.name == name).expect("entry");
+        for row in common::read_rows(&path) {
+            let unit = row["variant"].as_str().expect("variant");
+            let a = common::args_of(&row["inputs"]);
+            let a: Vec<f64> = e.inputs.iter().map(|n| a[*n]).collect();
+            let id = row["id"].as_str().expect("id");
+            for f32w in [false, true] {
+                lines.push(c_replay_line(e, id, unit, f32w, &a));
+            }
+            rows += 1;
+        }
+    }
+    let dir = std::path::Path::new("target/sverif-c-replay");
+    std::fs::create_dir_all(dir).expect("output dir");
+    std::fs::write(dir.join("table.txt"), lines.join("\n") + "\n").expect("table");
+    let built = std::process::Command::new("cc")
+        .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I", "capi/generated"])
+        .args(["capi/tests/replay.c", "target/release/libricemath_psychro_capi.a"])
+        .args(["-ldl", "-lpthread", "-lm", "-o", "target/sverif-c-replay/replay"])
+        .status()
+        .expect("cc runs");
+    assert!(built.success(), "C replay build failed");
+    let run = std::process::Command::new("target/sverif-c-replay/replay")
+        .arg("target/sverif-c-replay/table.txt")
+        .output()
+        .expect("C replay runs");
+    let stdout = String::from_utf8(run.stdout).expect("utf8");
+    let total = stdout.lines().find(|l| l.starts_with("total: ")).expect("total");
+    eprintln!("C replay of every fixture row: {total}");
+    assert!(run.status.success(), "{stdout}");
+    assert_eq!(total, format!("total: {rows} f64 rows, {rows} f32 rows, 0 failed, {} functions", total.rsplit(", ").next().unwrap().trim_end_matches(" functions")));
+    let want = std::fs::read_to_string(common::fixture_dir().join("measurements.json"))
+        .expect("measurements");
+    let want: serde_json::Value = serde_json::from_str(&want).expect("json");
+    assert_eq!(want["totals"]["rows"].as_u64(), u64::try_from(rows).ok());
+}
