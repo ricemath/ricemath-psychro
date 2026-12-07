@@ -145,11 +145,11 @@ Every original statement is listed once below. SKIPPED means the stated exhausti
 | D5.15 | no | pyo3 tests cover reachable errors and selectors; public convergence witness remains a documented F2 exclusion. |
 | D5.16 | SKIPPED | F1: gate replay suites exercise all binding inventories, but the C f32 table has 86 smoke rows rather than full f32 fixture replay. Independent fresh O is separate from exhaustive route replay. |
 | D5.17 | yes | Gate fresh_binding_consumers passes 1,464 independent O outputs and 1,676 named errors per surface; wasm native bit replay and both-width fixture/state/rounding tests also pass. No unavailable X reference counts as evidence. |
-| D6.1 | SKIPPED | F1: function-doc lint passes; exhaustive item-by-item binding/type/constant units audit not completed. |
+| D6.1 | SKIPPED | F1: every_public_item_has_doc_and_f32_functions_have_examples checks all 180 public fn/const/type items in src/ (batch, error, single_precision, system, si, ip, si32, ip32) for a doc comment and an example on each f32 function; public_numeric_docs_name_units_ranges_and_sources checks units/ranges of the 86 f64 functions. Remaining: the 86 f32 functions have no Arguments or Sources blocks (they point to the f64 contract), and binding-language items are not audited. |
 | D6.2 | SKIPPED | F1: function-doc lint checks structure, not every range/guard claim; full semantic audit incomplete. |
 | D6.3 | SKIPPED | F1: inspected core Sources blocks use pinned PsychroLib attribution; exhaustive citation audit incomplete. |
 | D6.4 | yes | Owner D45 classifies every family as published-coefficient calculation; tests/f32_api.rs::documented_contract and round_once, plus fresh_oracle_points, check the widening/round-once policy. |
-| D6.5 | SKIPPED | F1: host Rust doctests run; all-items examples in all binding languages not established. |
+| D6.5 | SKIPPED | F1: host Rust doctests run, and all 86 f32 functions carry an example (checked by tests/sverif.rs). Remaining: examples for every item in the binding languages are not established. |
 | D6.6 | yes | documentation_describes_present_bindings passes against PLAN.md and generator prose; both Python implementations are in scope. |
 | D6.7 | SKIPPED | F1: independent_data test checks model labels; every public accuracy claim not exhaustively audited. |
 | D7.1 | SKIPPED | F1: read-only O digit replay retried with available mpmath; pinned PsychroLib source is absent from repository inputs, so original X generation cannot be independently reverified. |

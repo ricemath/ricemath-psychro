@@ -269,6 +269,59 @@ fn regime_probes_sit_on_both_sides_of_each_threshold() {
 }
 
 #[test]
+fn every_public_item_has_doc_and_f32_functions_have_examples() {
+    // Given each public item in the crate sources, when its preceding lines are read, then it has a doc comment.
+    let files = [
+        ("batch", include_str!("../src/batch.rs")),
+        ("error", include_str!("../src/error.rs")),
+        (
+            "single_precision",
+            include_str!("../src/single_precision.rs"),
+        ),
+        ("system", include_str!("../src/system.rs")),
+        ("si", include_str!("../src/si.rs")),
+        ("ip", include_str!("../src/ip.rs")),
+        ("si32", include_str!("../src/si32.rs")),
+        ("ip32", include_str!("../src/ip32.rs")),
+    ];
+    let mut audited = 0;
+    for (file, source) in files {
+        let lines: Vec<&str> = source.lines().collect();
+        for (i, line) in lines.iter().enumerate() {
+            let is_item = [
+                "pub fn ",
+                "pub const ",
+                "pub struct ",
+                "pub enum ",
+                "pub type ",
+            ]
+            .iter()
+            .any(|p| line.starts_with(p));
+            if !is_item {
+                continue;
+            }
+            audited += 1;
+            let mut j = i;
+            while j > 0 && lines[j - 1].starts_with("#[") {
+                j -= 1;
+            }
+            let mut has_doc = false;
+            let mut has_example = false;
+            while j > 0 && lines[j - 1].starts_with("///") {
+                j -= 1;
+                has_doc = true;
+                has_example |= lines[j].contains("# Examples");
+            }
+            assert!(has_doc, "{file}:{}: undocumented public item", i + 1);
+            if (file == "si32" || file == "ip32") && line.starts_with("pub fn ") {
+                assert!(has_example, "{file}:{}: no example", i + 1);
+            }
+        }
+    }
+    assert_eq!(audited, 4 + 2 + 1 + 1 + 4 * 43);
+}
+
+#[test]
 fn public_numeric_docs_name_units_ranges_and_sources() {
     // Given every numeric signature, when docs are checked against its spec, then inputs have units and ranges.
     for (unit, source) in [
