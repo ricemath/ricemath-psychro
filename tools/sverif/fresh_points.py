@@ -39,9 +39,8 @@ def native_consumers(cases: list, verify: Callable) -> None:
             kinds = ("", "out_of_range", "inconsistent_inputs", "no_convergence", "non_finite")
             index = (status >> 8) - 1
             error = (kinds[status & 255], case["inputs"][index] if index >= 0 else "")
-        verify(
-            "C ABI", case, dict(zip(case["outputs"], (v.value for v in values), strict=True)), error
-        )
+        outputs = dict(zip(case["outputs"], (v.value for v in values), strict=True))
+        verify("C ABI", case, outputs, error)
         for module in modules:
             outputs, error = {}, None
             try:
@@ -251,7 +250,6 @@ sys.path.insert(0, str(ROOT / "tools/oracle"))
 fx = importlib.import_module("functions")
 gf = importlib.import_module("gen_fixtures")
 mpmath = importlib.import_module("mpmath")
-page_text = importlib.import_module("page_text")
 pm = importlib.import_module("psychro_model")
 sg = importlib.import_module("specgen")
 
@@ -381,8 +379,7 @@ def main() -> None:
         f"mpmath {mpmath.__version__} upstream {version}; precision {pm.WORKING_DIGITS}\n"
     )
     destination.write_text(header + "\n".join(rows) + "\n")
-    # Importing the page module also checks the metadata dependency is available.
-    print(f"{len(rows)} outputs; {page_text.tolerance_unit(fx.FUNCTIONS[0], 'O')}")
+    print(f"{len(rows)} outputs")
 
 
 if __name__ == "__main__":

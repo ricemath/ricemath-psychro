@@ -246,22 +246,20 @@ fn fresh_binding_consumers() {
 /// Given host and ARM builds, when these records match, then status and output bits agree.
 #[test]
 fn fresh_architecture_contract() {
-    let mut records = Vec::new();
+    let mut records = std::collections::BTreeSet::new();
     for c in fresh_rows() {
         let args = inputs(&c);
         let got = call(&c, &args).expect("fresh successful input")[c[7]];
         let prefix = format!("ARCH {}", c[..4].join(" "));
-        records.push(format!("{prefix} {} {:016x}", c[7], got.to_bits()));
+        records.insert(format!("{prefix} {} {:016x}", c[7], got.to_bits()));
         for name in args.keys() {
             let mut invalid = args.clone();
             invalid.insert(name.clone(), f64::NAN);
             let error = call(&c, &invalid).expect_err("NaN");
             let (kind, input) = (error.kind().as_str(), error.input());
-            records.push(format!("{prefix} {kind} {input}"));
+            records.insert(format!("{prefix} {kind} {input}"));
         }
     }
-    records.sort();
-    records.dedup();
     for record in records {
         println!("{record}");
     }
