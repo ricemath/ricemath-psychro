@@ -466,7 +466,9 @@ def collect_matrix(f: dict, unit: str, width: str, fixtures: set) -> list[str]:
         # The key is bitwise: a negative zero is a different input from a positive zero.
         if label.endswith(ALT) and label.removesuffix(ALT) in done:
             continue
-        if label in done or is_seen(fixtures, f["name"], unit, args):
+        # Only the cell's own width can overlap a fixture (tests/sverif.rs reject_fixture_overlap):
+        # an f64 extreme that overflows to infinity at f32 is not a fixture's infinite input.
+        if label in done or (f["name"], unit, width, key(args, width)) in fixtures:
             continue
         done.add(label)
         if not all(math.isfinite(v) for v in args.values()):
