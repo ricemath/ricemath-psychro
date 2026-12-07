@@ -284,7 +284,8 @@ def run_native(blocks: list[Block]) -> None:  # noqa: C901
             cc = [
                 "cc", "-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic",
                 "-I", str(ROOT / "capi" / "generated"), str(src),
-                str(capi / "libricemath_psychro_capi.a"), "-ldl", "-lpthread", "-lm", "-o", str(exe),
+                str(capi / "libricemath_psychro_capi.a"),
+                "-ldl", "-lpthread", "-lm", "-o", str(exe),
             ]  # fmt: skip
             code, _, err = run(cc, d)
             res = run([str(exe)], d) if code == 0 else (code, "", f"cc failed: {first_line(err)}")
