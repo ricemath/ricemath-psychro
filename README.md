@@ -17,22 +17,20 @@ Browse the [how-to guide index and function map](docs/guide/index.md), or choose
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-07 05:56:52 UTC
+Updated: 2026-12-07 12:07:27 UTC
 Development branch: `dev-001`
-Commits main..dev-001: 141
-Commits to the 500 close: 359
+Commits main..dev-001: 147
+Commits to the 500 close: 353
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 118 | 1 | 1 | 3 |
+| 124 | 2 | 1 | 0 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- `PSYCHRO-SVERIF-FIX-R3-1-CORE-MATRICES`
-- `PSYCHRO-SVERIF-FIX-R3-2-UPSTREAM-BINDINGS`
-- `PSYCHRO-SVERIF-FIX-R3-3-DOC-AUDIT`
+- None.
 
 Last cycle close: none recorded.
 <!-- factory-progress:end -->
