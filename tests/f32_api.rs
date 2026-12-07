@@ -591,4 +591,50 @@ fn documented_contract() {
     assert!(format.contains("widen each f32 input exactly"));
     assert!(format.contains("round each successful numeric result to f32 once at the end"));
     assert!(format.contains("errors pass through unchanged"));
+    let dod = include_str!("../docs/sverif/dod.md");
+    let policy = dod
+        .lines()
+        .find(|line| line.starts_with("| D6.4 |"))
+        .unwrap();
+    for family in [
+        "exact conversions",
+        "closed formulas",
+        "iterative solvers",
+        "composites",
+        "bundles",
+    ] {
+        assert!(policy.contains(family), "D45 omits {family}");
+    }
+    assert!(policy.contains("compute in f64"));
+    assert!(policy.contains("once to f32"));
+    assert!(!policy.contains("general algorithms/types use the caller number type"));
+}
+
+#[test]
+fn every_f32_function_documents_round_once() {
+    // Given the f32 inventory, when rustdoc is read, then every function states its precision.
+    for source in [
+        include_str!("../src/si32.rs"),
+        include_str!("../src/ip32.rs"),
+    ] {
+        let mut docs = String::new();
+        let mut count = 0;
+        for line in source.lines() {
+            if let Some(doc) = line.strip_prefix("///") {
+                docs.push_str(doc);
+                docs.push('\n');
+            } else if line.starts_with("pub fn ") {
+                assert!(
+                    docs.contains("f64") && docs.contains("round") && docs.contains("once"),
+                    "{line}"
+                );
+                assert!(docs.contains("Single-precision version of"), "{line}");
+                count += 1;
+                docs.clear();
+            } else if !line.trim().is_empty() && !line.starts_with("#[") {
+                docs.clear();
+            }
+        }
+        assert_eq!(count, 43);
+    }
 }

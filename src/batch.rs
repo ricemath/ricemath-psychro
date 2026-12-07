@@ -9,7 +9,15 @@ use crate::system::{
 };
 use crate::{Error, ErrorKind};
 use core::fmt;
-/// Unit system used by a batch.
+/// Unit system used by a batch. This selector has no numeric range; each variant
+/// names its units. Values, ranges and source locators follow the corresponding
+/// [`crate::si`] or [`crate::ip`] function.
+///
+/// # Examples
+/// ```
+/// let units = ricemath_psychro::batch::Units::Si;
+/// assert_eq!(units, ricemath_psychro::batch::Units::Si);
+/// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Units {
@@ -18,9 +26,27 @@ pub enum Units {
     /// Fahrenheit, psi, pounds, feet and Btu.
     Ip,
 }
-/// Maximum number of lanes processed together on the stack.
+/// Maximum number of lanes processed together on the stack, in elements.
+/// This is a chunk size, not a limit on the input slice length; batch functions
+/// accept any equal slice lengths, including zero. No physical formula applies.
+///
+/// # Examples
+/// ```
+/// let scratch = [0.0_f64; ricemath_psychro::batch::BATCH_CHUNK];
+/// assert!(!scratch.is_empty());
+/// ```
 pub const BATCH_CHUNK: usize = 64;
 /// A batch shape error; no output is written when this error is returned.
+/// Lengths count elements, from zero to the slice length allowed by Rust;
+/// `argument` is a parameter name without units. No physical formula applies.
+///
+/// # Examples
+/// ```
+/// use ricemath_psychro::batch::{self, BatchError, Units};
+/// let mut out = [Ok(0.0)];
+/// let error = batch::dry_air_density(Units::Si, &[], &[], &mut out).unwrap_err();
+/// assert!(matches!(error, BatchError::LengthMismatch { .. }));
+/// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum BatchError {
@@ -219,6 +245,14 @@ macro_rules! api {
     (@example $p:ident) => { "&[101_325.0], " };
     ($op:ident => $name:ident($a:ident, $b:ident $(, $p:ident)?)) => {
         #[doc = concat!("Batch version of [`crate::si::", stringify!($name), "`] and [`crate::ip::", stringify!($name), "`].")]
+        ///
+        /// # Usage
+        /// Pass equal-length slices; empty slices succeed. Units, ranges, physical
+        /// guards and source locators follow the linked scalar function in the
+        /// selected unit system. Each lane uses the f64 scalar precision contract.
+        ///
+        /// # See also
+        /// [`Units`] selects the scalar unit system; [`BatchError`] describes shape errors.
         ///
         /// # Errors
         /// Returns [`BatchError`] on unequal lengths, checked in signature order before writing.

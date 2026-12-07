@@ -163,6 +163,63 @@ fn nonfinite_arguments_name_the_public_input() {
     }
 }
 
+#[test]
+fn generated_exclusions_name_substitute_coverage() {
+    // Given the generated specs, when exclusions are read, then each names substitute coverage.
+    for name in common::spec_names() {
+        let spec = load_spec(&name);
+        let exclusions = spec.raw["edge_cases_excluded"].as_object().unwrap();
+        for (code, reason) in exclusions {
+            let text = reason.as_str().unwrap();
+            assert!(
+                text.contains("substitute coverage:"),
+                "{name} {code}: {text}"
+            );
+            assert!(
+                !text.contains("an f32 path is not offered"),
+                "{name} {code}"
+            );
+        }
+        let s13 = exclusions["S13"].as_str().unwrap();
+        assert!(s13.contains("tests/f32_api.rs") && s13.contains("tests/fixtures_replay.rs"));
+        if spec.raw["depends_on"].as_array().is_some_and(|deps| {
+            deps.iter()
+                .any(|dep| load_spec(dep.as_str().unwrap()).solver_tolerance > 0.0)
+        }) && let Some(reason) = exclusions.get("S07")
+        {
+            assert!(
+                !reason.as_str().unwrap().contains("has no solver"),
+                "{name}"
+            );
+        }
+    }
+}
+
+#[test]
+fn documentation_describes_present_bindings() {
+    // Given current bindings, when scope docs are read, then both Python implementations are named.
+    let plan = include_str!("../PLAN.md");
+    assert!(plan.contains("ctypes (`python/`) and pyo3 (`python/pyo3/`)"));
+    assert!(!plan.contains("The Python package is in the repository ricemath-thermo-python."));
+    let generator = include_str!("../tools/oracle/specgen.py");
+    assert!(!generator.contains("an f32 path is not offered"));
+}
+
+#[test]
+fn generated_exclusion_documentation_is_current() {
+    // Given spec prose, when checked through its generator, then it is current without numeric edits.
+    let result = std::process::Command::new("python3")
+        .args(["-I", "tools/oracle/specgen.py", "--check-exclusions"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+}
+
 fn table() -> Vec<Vec<&'static str>> {
     include_str!("sverif/generated/fresh_points.tsv")
         .lines()
@@ -214,6 +271,68 @@ fn regime_probes_sit_on_both_sides_of_each_threshold() {
         one_sided <= KNOWN_ONE_SIDED,
         "one-sided regime probes: {one_sided}"
     );
+}
+
+#[test]
+fn public_numeric_docs_name_units_ranges_and_sources() {
+    // Given every numeric signature, when docs are checked against its spec, then inputs have units and ranges.
+    for (unit, source) in [
+        ("si", include_str!("../src/si.rs")),
+        ("ip", include_str!("../src/ip.rs")),
+    ] {
+        let mut docs = String::new();
+        for line in source.lines() {
+            if let Some(doc) = line.strip_prefix("///") {
+                docs.push_str(doc.trim());
+                docs.push(' ');
+            } else if let Some(signature) = line.strip_prefix("pub fn ") {
+                let name = signature.split('(').next().unwrap();
+                let spec = load_spec(name);
+                let arguments = docs
+                    .split("# Arguments")
+                    .nth(1)
+                    .unwrap()
+                    .split("# Returns")
+                    .next()
+                    .unwrap();
+                for input in spec.raw["variants"][unit]["inputs"].as_array().unwrap() {
+                    let arg = input["name"].as_str().unwrap();
+                    let entry = arguments
+                        .split(&format!("* `{arg}`:"))
+                        .nth(1)
+                        .unwrap()
+                        .split("* `")
+                        .next()
+                        .unwrap();
+                    assert!(
+                        entry.contains(input["unit"].as_str().unwrap()),
+                        "{unit} {name} {arg}: units"
+                    );
+                    let range = &input["range"];
+                    if range.is_object() {
+                        assert!(
+                            entry.contains("Valid") || entry.contains("exact ends"),
+                            "{unit} {name} {arg}: range"
+                        );
+                    } else {
+                        assert!(
+                            entry.contains("no range"),
+                            "{unit} {name} {arg}: unstated range"
+                        );
+                    }
+                }
+                assert!(
+                    docs.contains("# Sources")
+                        && docs.contains("3066345dc8cf91bf59134147cf917f982c1fce13"),
+                    "{unit} {name}: citation"
+                );
+                assert!(docs.contains("# Examples") && docs.contains("```"));
+                docs.clear();
+            } else if !line.trim().is_empty() && !line.starts_with("#[") {
+                docs.clear();
+            }
+        }
+    }
 }
 
 #[test]

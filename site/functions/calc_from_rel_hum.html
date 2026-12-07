@@ -197,10 +197,10 @@
 <p>Edge-case codes that the tests cover for this function: <code>S01</code>: Inputs at the limits of the stated range.; <code>S02</code>: Inputs just outside the stated range, including nonpositive pressure.; <code>S03</code>: Non-finite inputs: NaN and positive or negative infinity.; <code>S04</code>: Branch points and adjacent floating-point values, including triple and freezing points.; <code>S05</code>: Inconsistent pairs of inputs, such as dew point or wet bulb above dry bulb.; <code>S06</code>: Physical limits, such as zero humidity and saturation.; <code>S09</code>: Limits of the tested range where the source states no range.; <code>S11</code>: Negative zero inputs.; <code>S12</code>: Batch inputs with one independent result per element.; <code>S14</code>: Repeatability and cross-platform bit equality where the math contract promises it..</p>
 <p>Codes that do not apply, with the reason from the spec:</p>
 <dl>
-<dt><code>S07</code></dt><dd>Solver stress near bracket limits and branch points. Excluded: the function has no solver</dd>
-<dt><code>S08</code></dt><dd>Inverse-function round trips. Excluded: no inverse function with fixture rows for this function</dd>
-<dt><code>S10</code></dt><dd>Agreement between SI and IP after unit conversion. Excluded: the SI and IP numbers are not related by one factor (enthalpy has different zero points), so the generator does not make route U rows; the two variants have their own oracle rows</dd>
-<dt><code>S13</code></dt><dd>Single-precision API behavior, checked separately from the original f64 fixtures. Excluded: an f32 path is not offered (plan file 24, open question 5, proposal: no)</dd>
+<dt><code>S07</code></dt><dd>Solver stress near bracket limits and branch points. Excluded: solver stress is inherited through a dependency rather than separate S07 fixture rows; substitute coverage: tests/sverif.rs::fresh_oracle_points and tests/f32_api.rs::round_once</dd>
+<dt><code>S08</code></dt><dd>Inverse-function round trips. Excluded: no inverse function with fixture rows for this function; substitute coverage: applicable route O rows in tests/fixtures/oracle/ and tests/edge_cases.rs</dd>
+<dt><code>S10</code></dt><dd>Agreement between SI and IP after unit conversion. Excluded: the SI and IP numbers are not related by one factor (enthalpy has different zero points), so the generator does not make route U rows; the two variants have their own oracle rows; substitute coverage: applicable route O rows in tests/fixtures/oracle/ and tests/edge_cases.rs</dd>
+<dt><code>S13</code></dt><dd>Single-precision API behavior, checked separately from the original f64 fixtures. Excluded: original f64 fixture rows do not exercise the f32 API; substitute coverage: tests/f32_api.rs and tests/fixtures_replay.rs</dd>
 </dl>
 <h2>Related functions</h2>
 <p>Built from, or checked against (inverse and composition routes):</p>
