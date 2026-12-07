@@ -70,7 +70,7 @@ def error_cases(base: dict) -> Iterator[dict]:
         if name == "vap_pres" and "pressure" in args:
             probes.append((args["pressure"] + 0.125, "inconsistent_inputs"))
         for value, kind in probes:
-            probe = {**args, name: value}
+            probe = args | {name: value}
             if kind == "out_of_range" and any(
                 probe.get(n, -math.inf) > probe.get("t_dry_bulb", math.inf)
                 for n in ("t_wet_bulb", "t_dew_point")
@@ -79,8 +79,7 @@ def error_cases(base: dict) -> Iterator[dict]:
             error_input = (
                 "pressure" if (kind, name) == ("inconsistent_inputs", "vap_pres") else name
             )
-            yield {
-                **base,
+            yield base | {
                 "args": [str(probe[n]) for n in base["inputs"]],
                 "error": {"kind": kind, "input": error_input},
             }
