@@ -4,3 +4,4 @@ Run the focused verification tests and independent generator checks; record obse
 Keep production paths unchanged, update follow-ups to match remaining findings, then run the project gate.
 The existing report mixes historical findings with merged-fix evidence; focused SVERIF tests are building. I am checking current oracle/tool availability and will replace stale table entries with current results.
 Focused SVERIF: 14 passed in 4.00 s; binding execution was conditional and is not counted yet. All Rust targets are present and the full gate has started. Added a read-only oracle digit replay; changed the known missing-neighbor allowance into an explicit F1 ignored regression.
+Rewrote the report into one row per original statement, separating F1 remaining gaps from closed F2 bounded-solver, F3 precision and F4 prose findings. The isolated oracle environment lacks PyYAML, so replay now avoids importing spec-generation dependencies it does not use.
