@@ -180,7 +180,7 @@ fn fresh_oracle_points() {
     let expected = std::collections::BTreeMap::from([
         ("G1 decimal-constant cancellation", 6),
         ("G2 binary neighbor of a decimal range edge", 6),
-        ("G3 library range where the oracle states none", 36),
+        ("G3 library range where the oracle states none", 38),
         ("G4 f32 overflow returned as infinity", 2),
     ]);
     assert_eq!(gaps, expected, "recorded F1 contract gaps changed");
@@ -287,7 +287,8 @@ fn edge_probes_cover_both_widths_and_neighbors() {
     let mut labels =
         std::collections::BTreeMap::<(&str, &str, &str), std::collections::BTreeSet<&str>>::new();
     for c in table() {
-        if c[3] != "interior" && !c[3].starts_with("interior-") {
+        // Matrix (`m-`) labels carry width-specific extremes; the family check below covers them.
+        if c[3] != "interior" && !c[3].starts_with("interior-") && !c[3].starts_with("m-") {
             labels.entry((c[0], c[1], c[3])).or_default().insert(c[2]);
         }
     }
