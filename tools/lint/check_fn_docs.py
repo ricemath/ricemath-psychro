@@ -15,7 +15,10 @@ PUB_FN = re.compile(r"^\s*pub\s+(?:const\s+)?(?:unsafe\s+)?fn\s+(\$?\w+)")
 def doc_block(lines: list[str], idx: int) -> list[str]:
     """Return the `///` lines above lines[idx], skipping attributes."""
     i = idx - 1
-    while i >= 0 and lines[i].strip().startswith("#["):
+    # Attributes can span several lines (for example a lint reason).
+    while i >= 0 and lines[i].strip().endswith("]"):
+        while i >= 0 and not lines[i].strip().startswith("#["):
+            i -= 1
         i -= 1
     block = []
     while i >= 0 and lines[i].strip().startswith("///"):
@@ -49,6 +52,22 @@ def check_file(path: Path) -> list[str]:
         if len(sig) == 2 and re.match(r"\s*(?:\w+::)*Result\b", sig[1]):
             need.append("# Errors")
         missing = [n for n in need if n not in heads]
+        text = "\n".join(reversed(block))
+        if "```" not in text:
+            missing.append("executable example")
+        if path.name in {"si.rs", "ip.rs"}:
+            for section in ["# Arguments", "# Returns", "# Sources"]:
+                if section not in heads:
+                    missing.append(section)
+            if "read:" not in text or "commit" not in text:
+                missing.append("source locator and read attribution")
+            if "ASHRAE" in text and "as cited by" not in text:
+                missing.append("indirect ASHRAE attribution")
+        if path.name in {"si32.rs", "ip32.rs"}:
+            if "Single-precision version of" not in text:
+                missing.append("f64 sibling for units, ranges and sources")
+            if "Computed in f64 and rounded once" not in text:
+                missing.append("f32 precision policy")
         if missing:
             faults.append(f"{path}:{idx + 1}: {m.group(1)}: missing {', '.join(missing)}")
     return faults
