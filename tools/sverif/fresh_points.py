@@ -92,6 +92,14 @@ def error_cases(base: dict) -> Iterator[dict]:
             }
 
 
+def run_consumer(command: list[str], data: str, cwd: Path) -> list:
+    """Run a bounded JSON consumer and reject failures or malformed results."""
+    result = subprocess.run(
+        command, input=data, cwd=cwd, text=True, capture_output=True, check=True, timeout=45
+    )
+    return json.loads(result.stdout)
+
+
 def check_bindings() -> None:
     """Run consumers on stdin cases with independent values and spec-derived bounds."""
     cases = []
@@ -135,22 +143,34 @@ const results = cases.map(c => {
 });
 process.stdout.write(JSON.stringify(results));
 """
-    result = subprocess.run(
-        ["/usr/bin/env", "node", "--input-type=module"],
-        input=node.replace("FRESH_CASES", json.dumps(cases)),
-        text=True,
-        capture_output=True,
-        check=True,
-        cwd=ROOT,
-        timeout=45,
+    actuals = run_consumer(
+        ["node", "--input-type=module"], node.replace("FRESH_CASES", json.dumps(cases)), ROOT
     )
-    for case, actual in zip(cases, json.loads(result.stdout), strict=True):
+    for case, actual in zip(cases, actuals, strict=True):
         verify(
             "JavaScript/wasm",
             case,
             actual.get("outputs", {}),
             tuple(actual["error"]) if "error" in actual else None,
         )
+
+    go = go_consumer(cases)
+    destination = ROOT / "target/sverif-consumer/main.go"
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(go)
+    results = run_consumer(
+        ["go", "run", "../target/sverif-consumer/main.go"], json.dumps(cases), ROOT / "go"
+    )
+    for case, actuals in zip(cases, results, strict=True):
+        for label, actual in zip(("Go", "Go/cgo"), actuals, strict=True):
+            verify(
+                label, case, actual["outputs"], tuple(actual["error"]) if actual["error"] else None
+            )
+    print(f"fresh binding comparisons: {counts}")
+
+
+def go_consumer(cases: list) -> str:
+    """Generate typed public Go calls using the spec metadata."""
 
     # Generate typed calls from spec-ordered cases instead of maintaining a second call table.
     def camel(name: str) -> str:
@@ -172,7 +192,7 @@ process.stdout.write(JSON.stringify(results));
             f'case "{key}": v,e := {symbol}({",".join(args)}); '
             f"return []float64{{{','.join('float64(' + v + ')' for v in values)}}},e"
         )
-    go = r"""package main
+    return r"""package main
 import (
     "encoding/json"
     p "github.com/ricemath/ricemath-psychro-rust/go"
@@ -223,24 +243,6 @@ func main() {
     if e := json.NewEncoder(os.Stdout).Encode(results); e != nil { panic(e) }
 }
 """.replace("DISPATCH", "\n".join(dispatch.values()))
-    destination = ROOT / "target/sverif-consumer/main.go"
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    destination.write_text(go)
-    result = subprocess.run(
-        ["/usr/bin/env", "go", "run", "../target/sverif-consumer/main.go"],
-        input=json.dumps(cases),
-        text=True,
-        capture_output=True,
-        cwd=ROOT / "go",
-        timeout=45,
-        check=True,
-    )
-    for case, actuals in zip(cases, json.loads(result.stdout), strict=True):
-        for label, actual in zip(("Go", "Go/cgo"), actuals, strict=True):
-            verify(
-                label, case, actual["outputs"], tuple(actual["error"]) if actual["error"] else None
-            )
-    print(f"fresh binding comparisons: {counts}")
 
 
 if __name__ == "__main__" and "--check-bindings" in sys.argv:
