@@ -1,3 +1,4 @@
 # demand-7e99eb0fff4e4fccbe4b923dcc5eb3d5
 Plan: write tools/check_examples.py, gate step, docs/examples/README.md and calc_from_rel_hum.md (Rust, C, Python, JS, Go).
 Read AGENTS.md, gate.sh and bindings first, then write checker, then run examples to paste real output.
+- read bindings; writing checker now
