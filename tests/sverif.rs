@@ -615,7 +615,7 @@ fn read_pinned_upstream(root: &std::path::Path) -> String {
     String::from_utf8(disk).expect("utf8 source")
 }
 
-/// Given the pinned upstream checkout (RICEMATH_PSYCHROLIB_SRC), when public upstream
+/// Given the pinned upstream checkout (`RICEMATH_PSYCHROLIB_SRC`), when public upstream
 /// functions are compared with the spec mappings, then the set difference is complete.
 #[test]
 fn upstream_inventory_set_difference() {
