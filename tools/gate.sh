@@ -224,6 +224,10 @@ fi
 diff -u target/gate/wasm-example.expected target/gate/wasm-example.out
 echo "example output equals docs/wasm.md"
 
+step "wasm: npm package @ricemath/psychro from an npm pack tarball, load() with no argument"
+bash wasm/build-npm.sh --offline $J
+node --test wasm/tests/package.mjs
+
 step "native C API generated sources are current"
 python3 -I tools/gen_capi.py --check
 
