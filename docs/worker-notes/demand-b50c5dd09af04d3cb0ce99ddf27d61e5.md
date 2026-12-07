@@ -8,3 +8,4 @@ and cut function count from 15 to 12 or fewer by merging small helpers. Then run
 - 2026-12-07T16:49:01Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-b50c5dd09af04d3cb0ce99ddf27d61e5.md, tools/check_examples.py.
 - 2026-12-07T16:50:03Z launcher: no commit for 60 s; 273 s elapsed. Files changed so far: docs/worker-notes/demand-b50c5dd09af04d3cb0ce99ddf27d61e5.md, tools/check_examples.py.
 - 2026-12-07T16:51:04Z launcher: no commit for 60 s; 333 s elapsed. Files changed so far: docs/worker-notes/demand-b50c5dd09af04d3cb0ce99ddf27d61e5.md, tools/check_examples.py.
+- gate exits 0 with GATE GREEN; checker 10 blocks 0 failures; done.
