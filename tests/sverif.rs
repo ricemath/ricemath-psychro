@@ -99,12 +99,7 @@ fn fresh_oracle_points() {
         let args = inputs(&cells);
         reject_fixture_overlap(&fixtures, name, unit, width, &args, line);
         let spec = &specs[name];
-        let result = if width == "f32" {
-            common::replay32::call32(unit, name, &args)
-        } else {
-            common::call(unit, name, &args)
-        }
-        .expect("public API present");
+        let result = call(&cells, &args);
         coverage.insert((name, unit, width));
         match result {
             Ok(outputs) => {
@@ -153,27 +148,13 @@ fn fresh_oracle_points() {
 #[test]
 fn nonfinite_arguments_name_the_public_input() {
     let mut seen = std::collections::BTreeSet::new();
-    for line in include_str!("sverif/generated/fresh_points.tsv")
-        .lines()
-        .skip(1)
-    {
-        let c: Vec<_> = line.split('\t').collect();
-        if !seen.insert((c[0], c[1], c[2])) {
-            continue;
-        }
+    for c in fresh_rows().filter(|c| seen.insert((c[0], c[1], c[2]))) {
         let args = inputs(&c);
         for name in args.keys() {
             for invalid in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
                 let mut probe = args.clone();
                 probe.insert(name.clone(), invalid);
-                let result = if c[2] == "f32" {
-                    common::replay32::call32(c[1], c[0], &probe)
-                } else {
-                    common::call(c[1], c[0], &probe)
-                };
-                let error = result
-                    .expect("function")
-                    .expect_err("nonfinite input rejected");
+                let error = call(&c, &probe).expect_err("nonfinite input rejected");
                 assert_eq!(error.kind().as_str(), "non_finite", "{}", c[0]);
                 assert_eq!(error.input(), name, "{}", c[0]);
             }
