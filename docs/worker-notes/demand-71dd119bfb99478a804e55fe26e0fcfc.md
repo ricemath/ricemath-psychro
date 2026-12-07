@@ -12,3 +12,4 @@ Then run cargo mutants (if present) and tools/gate.sh.
 - 2026-12-07T12:52:36Z launcher: no commit for 60 s; 242 s elapsed. Files changed so far: docs/mutants/5-x86-64.md, docs/worker-notes/demand-71dd119bfb99478a804e55fe26e0fcfc.md.
 - 2026-12-07T12:53:37Z launcher: no commit for 60 s; 303 s elapsed. Files changed so far: docs/mutants/5-x86-64.md, docs/worker-notes/demand-71dd119bfb99478a804e55fe26e0fcfc.md.
 - 2026-12-07T12:54:42Z launcher: no commit for 61 s; 368 s elapsed. Files changed so far: docs/mutants/5-x86-64.md, docs/worker-notes/demand-71dd119bfb99478a804e55fe26e0fcfc.md.
+- Filled table (38 rows). Gate and row mutant run in background.
