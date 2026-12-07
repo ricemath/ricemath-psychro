@@ -383,7 +383,7 @@ fn report_table(heading: &str) -> std::collections::BTreeMap<String, Vec<Vec<Str
     let section = report.split(heading).nth(1).expect(heading);
     let mut rows = std::collections::BTreeMap::<String, Vec<Vec<String>>>::new();
     for line in section.lines().skip_while(|l| !l.starts_with('|')) {
-        if line.starts_with("## ") {
+        if !line.starts_with('|') {
             break;
         }
         if !line.starts_with("| ") {
