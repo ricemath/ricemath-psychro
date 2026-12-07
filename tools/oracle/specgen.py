@@ -669,11 +669,20 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--fixtures", default="tests/fixtures")
     ap.add_argument("--out", default="spec/psychro")
+    ap.add_argument("--check-exclusions", action="store_true", help="check exclusion prose without writing specs")
     ap.add_argument("--exclusions-only", action="store_true", help="refresh only exclusion documentation in existing specs")
     ap.add_argument("--citations-only", action="store_true", help="refresh only source attributions in existing specs")
     a = ap.parse_args()
     fdir, out = Path(a.fixtures), Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
+    if a.check_exclusions:
+        for f in fx.FUNCTIONS:
+            path = out / (f["name"] + ".yaml")
+            text = path.read_text(encoding="utf-8")
+            if refresh_exclusions(text, f) != text:
+                sys.exit(f"stale exclusions: {path}")
+        print("exclusion documentation is current")
+        return
     if a.exclusions_only:
         for f in fx.FUNCTIONS:
             path = out / (f["name"] + ".yaml")

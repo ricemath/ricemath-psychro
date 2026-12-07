@@ -203,3 +203,80 @@ fn documentation_describes_present_bindings() {
     let generator = include_str!("../tools/oracle/specgen.py");
     assert!(!generator.contains("an f32 path is not offered"));
 }
+
+#[test]
+fn generated_exclusion_documentation_is_current() {
+    // Given spec prose, when checked through its generator, then it is current without numeric edits.
+    let result = std::process::Command::new("python3")
+        .args(["-I", "tools/oracle/specgen.py", "--check-exclusions"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+}
+
+#[test]
+fn public_numeric_docs_name_units_ranges_and_sources() {
+    // Given every numeric signature, when docs are checked against its spec, then inputs have units and ranges.
+    for (unit, source) in [
+        ("si", include_str!("../src/si.rs")),
+        ("ip", include_str!("../src/ip.rs")),
+    ] {
+        let mut docs = String::new();
+        for line in source.lines() {
+            if let Some(doc) = line.strip_prefix("///") {
+                docs.push_str(doc);
+                docs.push(' ');
+            } else if let Some(signature) = line.strip_prefix("pub fn ") {
+                let name = signature.split('(').next().unwrap();
+                let spec = load_spec(name);
+                let arguments = docs
+                    .split("# Arguments")
+                    .nth(1)
+                    .unwrap()
+                    .split("# Returns")
+                    .next()
+                    .unwrap();
+                for input in spec.raw["variants"][unit]["inputs"].as_array().unwrap() {
+                    let arg = input["name"].as_str().unwrap();
+                    let entry = arguments
+                        .split(&format!("* `{arg}`:"))
+                        .nth(1)
+                        .unwrap()
+                        .split("* `")
+                        .next()
+                        .unwrap();
+                    assert!(
+                        entry.contains(input["unit"].as_str().unwrap()),
+                        "{unit} {name} {arg}: units"
+                    );
+                    let range = &input["range"];
+                    if range.is_object() {
+                        assert!(
+                            entry.contains("Valid") || entry.contains("exact ends"),
+                            "{unit} {name} {arg}: range"
+                        );
+                    } else {
+                        assert!(
+                            entry.contains("no range"),
+                            "{unit} {name} {arg}: unstated range"
+                        );
+                    }
+                }
+                assert!(
+                    docs.contains("# Sources")
+                        && docs.contains("3066345dc8cf91bf59134147cf917f982c1fce13"),
+                    "{unit} {name}: citation"
+                );
+                assert!(docs.contains("# Examples") && docs.contains("```"));
+                docs.clear();
+            } else if !line.trim().is_empty() && !line.starts_with("#[") {
+                docs.clear();
+            }
+        }
+    }
+}
