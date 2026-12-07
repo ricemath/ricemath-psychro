@@ -190,8 +190,14 @@ behaviour:
     degF).'
   non_finite: Return the error non_finite, naming the input, for NaN, +Inf or -Inf. Never panic (edge
     case S03).
-  solver: 'Dew point by root finding on PsychroLib GetSatVapPres (GetTDewPointFromVapPres: Newton-Raphson,
-    0.001 K tolerance). ricemath may use any method that meets solver_tolerance and always ends.'
+  solver: 'The dew point is found by bisection on the saturation pressure, between the lowest and the highest
+    temperature of the range. The result is within solver_tolerance of the exact dew point. The function
+    always returns: a value, or the error no_convergence if the bisection ends after its cap of 200 halvings
+    without meeting the tolerance. Near 0 degC: the saturation pressure is over ice below the triple point
+    (0.01 degC, 32.018 degF) and over water at and above it, so a dew point below the triple point is the
+    frost point (over ice). A vapour pressure in the small gap between the two equations at the triple point
+    gives the triple point. The result is never above the dry bulb. (PsychroLib GetTDewPointFromVapPres
+    uses Newton-Raphson with a 0.001 K tolerance.)'
   solver_tolerance: 1.0e-09
   solver_tolerance_unit: K (or degF multiplied by 5/9 in the IP variant)
   no_convergence: Return the error no_convergence if the solver ends without meeting the tolerance.
