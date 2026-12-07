@@ -16,8 +16,9 @@ Evidence commands and current results:
 - No pinned PsychroLib checkout exists among repository inputs (`rg --files --hidden -g '!.git' -g '*psychrolib*'`: no matches). Network retrieval is outside scope. X remains SKIPPED; the recorded table has 1,464 unavailable X references, never counted as comparisons.
 - The focused test checks 1,464 independent O outputs from 1,032 tuples, all 45 functions / 86 unit cells / both widths, with spec route-specific bounds and fixture-overlap rejection. Shared coefficients are not independent model evidence.
 - Read-only O replay: 1,464 recorded O outputs reproduced with mpmath 1.4.1 and independently repeated with 1.3.0; oracle working precision is 50 digits. The isolated environment lacks PyYAML; the replay avoids unnecessary spec-generator imports.
-- Final focused SVERIF run: 13 passed, 0 failed, 1 ignored, 5.19 s total. `--include-ignored` reproduces F1 (68 versus zero; 13 others pass); this intentional failure is coverage evidence. The isolated F1 test is measured separately below.
+- Final focused SVERIF run: 13 passed, 0 failed, 1 ignored, 5.19 s total. `--include-ignored` reproduces F1 (68 versus zero; 13 others pass); this intentional failure is coverage evidence. The isolated F1 test reproduces the failure in 0.01 s.
 - f32_api: all five tests pass (2.47 s). Strict Ruff check/format and lint standard pass after replay additions.
+- `cargo llvm-cov --offline -j 4 --test sverif --summary-only`: exits 0; total line coverage 90.67%, system.rs 95.62%; the four unit API modules show 100% lines. This SVERIF-only diagnostic excludes batch execution and is not correctness proof. `cargo public-api` remains unavailable.
 - Full gate, explicit binding consumers, architecture comparison and final scope validation: results appended below when complete.
 
 Every original statement is listed once below. SKIPPED means the stated exhaustive proof remains unavailable after rechecking the current tests and available sources. A passing sample is not promoted to exhaustive coverage.
