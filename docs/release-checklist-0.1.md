@@ -155,3 +155,11 @@ Then:
 Citations: every statement cites a public source (PsychroLib, JOSS 2019, Hyland and Wexler 1983); paid and print works are see-also only (owner decision 2026-12-04).
 
 See also: ASHRAE Handbook, Fundamentals (2017), ch. 1. Further reading only.
+
+## crates.io package
+
+Gate step output (tools/gate.sh, crate package list):
+
+```text
+crate package list: 213 files, archive 560383 bytes
+```
