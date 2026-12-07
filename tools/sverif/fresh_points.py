@@ -297,6 +297,11 @@ def candidates(f: dict, unit: str) -> Iterator[tuple[str, dict]]:
                 if n in ("t_dry_bulb", "t_wet_bulb", "t_dew_point"):
                     value = float(pm.CONSTANTS[unit][threshold]) + sign * 0.000031
                     yield f"{threshold}-{sign}", {**base, n: value}
+            # Fallback: all temperatures on one side, so ordering rules still hold.
+            temps = [n for n, _ in f["inputs"] if n in ("t_dry_bulb", "t_wet_bulb", "t_dew_point")]
+            if len(temps) > 1:
+                value = float(pm.CONSTANTS[unit][threshold]) + sign * 0.000031
+                yield f"{threshold}-{sign}", {**base, **dict.fromkeys(temps, value)}
     for i in range(100):
         yield f"interior-{i}", {n: v * (0.91 + i * 0.0017) for n, v in base.items()}
 
@@ -329,8 +334,10 @@ def output_rows(
 def collect_one(f: dict, unit: str, width: str, seen: set, upstream: object) -> list[str]:
     """Collect probes for one function, unit and width."""
     sg = importlib.import_module("specgen")
-    rows, count = [], 0
+    rows, count, done = [], 0, set()
     for label, candidate in candidates(f, unit):
+        if label in done:
+            continue
         args = {n: sg.to_f32(v) if width == "f32" else v for n, v in candidate.items()}
         if is_seen(seen, f["name"], unit, args):
             continue
@@ -338,6 +345,8 @@ def collect_one(f: dict, unit: str, width: str, seen: set, upstream: object) -> 
         if result[0] != "ok":
             continue
         seen.add((f["name"], unit, width, key(args, width)))
+        if label.startswith("t_"):
+            done.add(label)
         other = gf.psy_call(upstream, unit, f, args) if upstream else None
         inputs = [f"{n}={v!r}" for n, v in args.items()]
         prefix = [f["name"], unit, width, label, *inputs, *(["-"] * (3 - len(inputs)))]
