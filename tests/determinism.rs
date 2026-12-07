@@ -3,12 +3,8 @@ mod common;
 #[path = "common/contract.rs"]
 mod helper_contract;
 
-use std::{
-    fs,
-    path::Path,
-    sync::atomic::{AtomicUsize, Ordering},
-    thread,
-};
+use core::sync::atomic::{AtomicUsize, Ordering};
+use std::{fs, path::Path, thread};
 
 fn forbidden_math(source: &str) -> bool {
     let compact: String = source.chars().filter(|c| !c.is_whitespace()).collect();
@@ -145,9 +141,9 @@ fn fixture_output_bits_match_committed_hash() {
     let files = common::fixture_files();
     let next = AtomicUsize::new(0);
     let workers = thread::available_parallelism()
-        .map_or(1, |n| n.get())
+        .map_or(1, core::num::NonZero::get)
         .min(files.len().max(1));
-    let mut framed: Vec<Option<(usize, Frames)>> = (0..files.len()).map(|_| None).collect();
+    let mut per_file: Vec<Option<(usize, Frames)>> = (0..files.len()).map(|_| None).collect();
     thread::scope(|scope| {
         let handles: Vec<_> = (0..workers)
             .map(|_| {
@@ -167,13 +163,13 @@ fn fixture_output_bits_match_committed_hash() {
             .collect();
         for handle in handles {
             for (index, rows, frames) in handle.join().expect("replay thread") {
-                framed[index] = Some((rows, frames));
+                per_file[index] = Some((rows, frames));
             }
         }
     });
     let mut digest = Digest(0xcbf2_9ce4_8422_2325);
     let mut rows = 0;
-    for entry in framed {
+    for entry in per_file {
         let (file_rows, frames) = entry.expect("every fixture file is replayed");
         rows += file_rows;
         digest.bytes(&frames.0);
