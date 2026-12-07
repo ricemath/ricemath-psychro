@@ -57,6 +57,20 @@ impl Digest {
 }
 
 #[test]
+fn probe_timing() {
+    let t = std::time::Instant::now();
+    let mut all = Vec::new();
+    for (_k, f, path) in common::fixture_files() { for row in common::read_rows(&path) { all.push((f.clone(), row)); } }
+    println!("parse {:?}", t.elapsed());
+    let t = std::time::Instant::now();
+    for (f, row) in &all { let a = common::args_of(&row["inputs"]); let _ = common::call(row["variant"].as_str().unwrap(), f, &a); }
+    println!("f64 {:?}", t.elapsed());
+    let t = std::time::Instant::now();
+    for (f, row) in &all { let a = common::args_of(&row["inputs"]); let _ = common::replay32::call32(row["variant"].as_str().unwrap(), f, &a); }
+    println!("f32 {:?}", t.elapsed());
+}
+
+#[test]
 fn fixture_output_bits_match_committed_hash() {
     let mut digest = Digest(0xcbf2_9ce4_8422_2325);
     let mut rows = 0;
