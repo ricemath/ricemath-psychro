@@ -346,7 +346,11 @@ fn fresh_architecture_contract() {
 fn value(c: &[&str], name: &str, args: &Args) -> f64 {
     let mut probe = c.to_vec();
     probe[0] = name;
-    call(&probe, args).expect("admissible property input")[name]
+    call(&probe, args)
+        .expect("admissible property input")
+        .into_values()
+        .next()
+        .expect("single output")
 }
 
 fn property_bound(c: &[&str], name: &str, want: f64) -> f64 {
