@@ -624,7 +624,10 @@ fn every_f32_function_documents_round_once() {
                 docs.push_str(doc);
                 docs.push('\n');
             } else if line.starts_with("pub fn ") {
-                assert!(docs.contains("f64") && docs.contains("round") && docs.contains("once"), "{line}");
+                assert!(
+                    docs.contains("f64") && docs.contains("round") && docs.contains("once"),
+                    "{line}"
+                );
                 assert!(docs.contains("Single-precision version of"), "{line}");
                 count += 1;
                 docs.clear();
