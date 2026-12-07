@@ -370,10 +370,12 @@ def check_existing() -> None:
         args = {name: float(value) for name, value in args.items()}
         result = pm.evaluate(cells[1], cells[0], args)
         if result[0] != "ok":
-            raise ValueError(f"oracle rejected recorded input: {row}")
+            message = f"oracle rejected recorded input: {row}"
+            raise ValueError(message)
         expected = float(pm.fmt(result[1][cells[7]], 17))
         if expected != float(cells[8]):
-            raise ValueError(f"oracle digits changed: {row}; reevaluated {expected!r}")
+            message = f"oracle digits changed: {row}; reevaluated {expected!r}"
+            raise ValueError(message)
     print(f"{len(rows)} recorded O outputs reproduced; mpmath {mpmath.__version__}")
 
 
