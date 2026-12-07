@@ -1,0 +1,8 @@
+# Worker notes: PSYCHRO-MUTANTS-5-X86-64
+
+Plan: read src/simd/x86_64.rs, see which of the 38 missed mutants are in real code and which are
+in the `#[cfg(test)]` helpers (tests::columns, tests::compare). Kill real-code mutants with tests in
+tests/mutants_5_x86_64.rs; write the rest in docs/mutants/5-x86-64.md with a one-sentence reason.
+Then run cargo mutants (if present) and tools/gate.sh.
+
+- Found: same 38 mutants as row 3 (docs/mutants/3-x86-64.md); all in #[cfg(test)] of a file gated by feature simd. Running the row command to confirm.
