@@ -323,6 +323,11 @@ step "Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests"
       PYTHONPATH="$PWD/target/pyo3/site:$PWD/python" PYTHONDONTWRITEBYTECODE=1 RICEMATH_PSYCHRO_LIB="$PWD/target/release/libricemath_psychro_capi.so" RICEMATH_PSYCHRO_FIXTURE_BITS="$PWD/target/python/fixture_bits.txt" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
   )
 
+step "site examples: every run block of docs/examples gives its output block (and the checker self test)"
+mkdir -p target/examples-check/tmp
+TMPDIR="$PWD/target/examples-check/tmp" python3 -I tools/check_examples.py --self-test
+TMPDIR="$PWD/target/examples-check/tmp" python3 -I tools/check_examples.py
+
 step "SVERIF: independent fresh O/X values and reachable errors through every binding"
 RICEMATH_SVERIF_BINDINGS=1 cargo test --offline --locked $J -p ricemath-psychro \
   --test sverif fresh_binding_consumers -- --nocapture

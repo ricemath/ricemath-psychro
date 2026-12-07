@@ -24,7 +24,10 @@ fn main() -> Result<(), ricemath_psychro::Error> {
 ```
 
 ```text output
-PENDING
+humidity ratio: 0.007262 kg/kg
+wet-bulb temperature: 13.784 degC
+dew-point temperature: 9.272 degC
+enthalpy: 38551.7 J/kg
 ```
 
 ### Read an error
@@ -46,7 +49,8 @@ fn main() {
 ```
 
 ```text output
-PENDING
+Err: Error { kind: OutOfRange, input: "rel_hum" }
+kind: out_of_range, input: rel_hum
 ```
 
 ## C
@@ -78,7 +82,10 @@ int main(void)
 ```
 
 ```text output
-PENDING
+humidity ratio: 0.007262 kg/kg
+wet-bulb temperature: 13.784 degC
+dew-point temperature: 9.272 degC
+enthalpy: 38551.7 J/kg
 ```
 
 ### Read an error
@@ -107,7 +114,9 @@ int main(void)
 ```
 
 ```text output
-PENDING
+status code: 513
+kind: out_of_range
+input: 1 (rel_hum)
 ```
 
 ## Python
@@ -128,7 +137,10 @@ print(f"enthalpy: {state.moist_air_enthalpy:.1f} J/kg")
 ```
 
 ```text output
-PENDING
+humidity ratio: 0.007262 kg/kg
+wet-bulb temperature: 13.784 degC
+dew-point temperature: 9.272 degC
+enthalpy: 38551.7 J/kg
 ```
 
 ### Read an error
@@ -147,7 +159,8 @@ except psy.PsychroError as e:
 ```
 
 ```text output
-PENDING
+exception: OutOfRangeError
+kind: out_of_range, input: rel_hum, status: 513, code: 1
 ```
 
 ## JavaScript
@@ -170,7 +183,10 @@ console.log(`enthalpy: ${state.moist_air_enthalpy.toFixed(1)} J/kg`);
 ```
 
 ```text output
-PENDING
+humidity ratio: 0.007262 kg/kg
+wet-bulb temperature: 13.784 degC
+dew-point temperature: 9.272 degC
+enthalpy: 38551.7 J/kg
 ```
 
 ### Read an error
@@ -193,7 +209,8 @@ try {
 ```
 
 ```text output
-PENDING
+error: PsychroError
+kind: out_of_range, input: rel_hum, code: 1
 ```
 
 ## Go
@@ -225,7 +242,10 @@ func main() {
 ```
 
 ```text output
-PENDING
+humidity ratio: 0.007262 kg/kg
+wet-bulb temperature: 13.784 degC
+dew-point temperature: 9.272 degC
+enthalpy: 38551.7 J/kg
 ```
 
 ### Read an error
@@ -253,5 +273,6 @@ func main() {
 ```
 
 ```text output
-PENDING
+error: input `rel_hum` is out of range
+kind: out_of_range, input: rel_hum
 ```
