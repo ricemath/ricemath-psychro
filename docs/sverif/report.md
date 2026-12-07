@@ -1,3 +1,5 @@
+Recheck 2 (2026-12-06, base cfd69532): `cargo test --offline --test sverif` gives 17 passed, 0 ignored, 5.03 s. The F1 regime test lost its ignore in the fix rows and passes, so its part of F1 is closed (D2.6). The other F1 statements stay SKIPPED: they need exhaustive matrices or audits that no test in this row proves, and no code defect was found. Grade stays B. Follow-ups: docs/sverif/followups.md (SVERIF-FIX-R3).
+
 SVERIF recheck 1, 2026-12-06. Base: 3a823eb5b458b3412d6ddb6afbd0d8258cbd0a13. Grade B: independent sampled results pass, but F1 verification coverage remains incomplete. This report supersedes the historical 2026-12-04 assessment and the three fix-row continuations. No implementation defect or implementation change is asserted.
 
 F1 (B), open: independent boundary/adjacent-neighbor, extreme/cancellation and projection matrices, fresh X, exhaustive public-item documentation and exclusion audits remain incomplete. `regime_probes_sit_on_both_sides_of_each_threshold` is now ignored with an F1 reason and requires zero one-sided groups rather than allowing 68. Its explicit run reproduces the missing coverage. No fixture or generated table is edited in this recheck.
@@ -82,7 +84,7 @@ Every original statement is listed once below. SKIPPED means the stated exhausti
 | D2.3 | SKIPPED | F1: fresh conversion results pass, but dedicated fresh cancellation probes not generated. |
 | D2.4 | yes | fresh_oracle_points: SI/IP sat_vap_pres over ice/water and near range ends. |
 | D2.5 | yes | fresh_oracle_points: humidity/specification conversions, O formula values. |
-| D2.6 | SKIPPED | F1: current table still has one-sided freeze/triple groups; the generator now keeps all regimes, but recorded references have not been regenerated. |
+| D2.6 | yes | Recheck 2: tests/sverif.rs::regime_probes_sit_on_both_sides_of_each_threshold has no ignore and passes in `cargo test --offline --test sverif` (17 passed, 0 ignored): no one-sided freeze/triple group remains. |
 | D2.7 | yes | fresh_oracle_points solver outputs use common::measure K metric and spec O bounds. |
 | D2.8 | yes | fresh_oracle_points: all enthalpy, density, volume and inverse functions, both unit systems. |
 | D2.9 | yes | fresh_oracle_points: standard atmosphere and station/sea-level pressure, both units. |
@@ -162,4 +164,4 @@ Every original statement is listed once below. SKIPPED means the stated exhausti
 | D7.8 | yes | TMPDIR and XDG_CACHE_HOME set to run-local target directories; nice -n 10 bash tools/gate.sh exits 0 and its final line is GATE GREEN. |
 | D7.9 | yes | Direct git show at 05dd8601dd1d01d3964a752f22d162b80a742eb2: 134 unique IDs, 146 lines. git diff from 4862a4b463ae2de9385b3d529b191ce8eb6213f9 changes only docs/sverif/dod.md and its required worker note; no implementation/spec/fixture/generator changes. |
 
-SVERIF: B 2026-12-06 3a823eb5b458b3412d6ddb6afbd0d8258cbd0a13
+SVERIF: B 2026-12-06 cfd69532
