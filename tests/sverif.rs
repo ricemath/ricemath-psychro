@@ -122,18 +122,7 @@ fn fresh_oracle_points() {
                     *compared.entry(route).or_insert(0_usize) += 1;
                     let want = text.parse().expect("reference float");
                     let got = outputs[cells[7]];
-                    let bound = if width == "f32" {
-                        common::replay32::tol32(
-                            spec,
-                            unit,
-                            cells[7],
-                            want,
-                            spec.tol[route],
-                            common::replay32::ulps_of(spec, route),
-                        )
-                    } else {
-                        spec.tol[route]
-                    };
+                    let bound = tolerance(spec, &cells, route, want);
                     let error = common::measure(spec, unit, cells[7], got, want);
                     if error > bound || !error.is_finite() {
                         failures.push(format!(
@@ -192,6 +181,53 @@ fn nonfinite_arguments_name_the_public_input() {
     }
 }
 
+fn fresh_rows() -> impl Iterator<Item = Vec<&'static str>> {
+    include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .skip(1)
+        .map(|line| line.split('\t').collect())
+}
+
+fn call(c: &[&str], args: &Args) -> common::Called {
+    if c[2] == "f32" {
+        common::replay32::call32(c[1], c[0], args)
+    } else {
+        common::call(c[1], c[0], args)
+    }
+    .expect("public API present")
+}
+
+fn consumer_case(name: &str, unit: &str, width: &str, args: &Args) -> serde_json::Value {
+    let spec = load_spec(name);
+    let names = |field: &str| -> Vec<String> {
+        spec.raw["variants"][unit][field]
+            .as_array()
+            .expect("fields")
+            .iter()
+            .map(|v| v["name"].as_str().expect("name").to_owned())
+            .collect()
+    };
+    let inputs = names("inputs");
+    let ordered: Vec<_> = inputs.iter().map(|n| args[n].to_string()).collect();
+    serde_json::json!({"name":name, "unit":unit, "width":width,
+        "inputs":inputs, "args":ordered, "outputs":names("outputs")})
+}
+
+fn tolerance(spec: &common::Spec, c: &[&str], route: &str, want: f64) -> f64 {
+    if c[2] == "f32" {
+        common::replay32::tol32(
+            spec,
+            c[1],
+            c[7],
+            want,
+            spec.tol[route],
+            common::replay32::ulps_of(spec, route),
+        )
+    } else {
+        spec.tol[route]
+    }
+}
+
 /// Given fresh O/X references, when binding consumers execute, then spec bounds apply.
 #[test]
 fn fresh_binding_consumers() {
@@ -200,44 +236,15 @@ fn fresh_binding_consumers() {
         return;
     }
     let mut cases = Vec::new();
-    for line in include_str!("sverif/generated/fresh_points.tsv")
-        .lines()
-        .skip(1)
-    {
-        let c: Vec<_> = line.split('\t').collect();
+    for c in fresh_rows() {
         let spec = load_spec(c[0]);
-        let variant = &spec.raw["variants"][c[1]];
-        let names: Vec<_> = variant["inputs"]
-            .as_array()
-            .expect("inputs")
-            .iter()
-            .map(|v| v["name"].as_str().expect("input name"))
-            .collect();
-        let outputs: Vec<_> = variant["outputs"]
-            .as_array()
-            .expect("outputs")
-            .iter()
-            .map(|v| v["name"].as_str().expect("output name"))
-            .collect();
-        let args = inputs(&c);
-        let ordered: Vec<_> = names.iter().map(|n| args[*n]).collect();
+        let base = consumer_case(c[0], c[1], c[2], &inputs(&c));
         for (route, text) in [("O", c[8]), ("X", c[9])] {
             if text == "-" || text.starts_with("unavailable:") {
                 continue;
             }
             let want: f64 = text.parse().expect("reference");
-            let bound = if c[2] == "f32" {
-                common::replay32::tol32(
-                    &spec,
-                    c[1],
-                    c[7],
-                    want,
-                    spec.tol[route],
-                    common::replay32::ulps_of(&spec, route),
-                )
-            } else {
-                spec.tol[route]
-            };
+            let bound = tolerance(&spec, &c, route, want);
             // Convert the spec's metric into an absolute bound for external consumers.
             let factor = if common::is_solver_output(&spec, c[7]) {
                 if c[1] == "ip" { 1.8 } else { 1.0 }
@@ -245,9 +252,15 @@ fn fresh_binding_consumers() {
                 let d = want.abs() + common::scale_of(c[7]);
                 if d > 0.0 { d } else { 1.0 }
             };
-            cases.push(serde_json::json!({"name":c[0], "unit":c[1], "width":c[2],
-                "inputs":names, "args":ordered, "outputs":outputs, "output":c[7],
-                "want":want, "bound":bound * factor, "route":route}));
+            let mut case = base.clone();
+            case.as_object_mut().expect("case").extend(
+                serde_json::json!({"output":c[7], "want":want, "bound":bound * factor,
+                    "route":route})
+                .as_object()
+                .expect("reference")
+                .clone(),
+            );
+            cases.push(case);
         }
     }
     append_error_contracts(&mut cases);
@@ -273,19 +286,9 @@ fn fresh_binding_consumers() {
 #[test]
 fn fresh_architecture_contract() {
     let mut records = Vec::new();
-    for line in include_str!("sverif/generated/fresh_points.tsv")
-        .lines()
-        .skip(1)
-    {
-        let c: Vec<_> = line.split('\t').collect();
+    for c in fresh_rows() {
         let args = inputs(&c);
-        let result = if c[2] == "f32" {
-            common::replay32::call32(c[1], c[0], &args)
-        } else {
-            common::call(c[1], c[0], &args)
-        }
-        .expect("function");
-        let got = result.expect("fresh successful input")[c[7]];
+        let got = call(&c, &args).expect("fresh successful input")[c[7]];
         records.push(format!(
             "ARCH {} {} {} {} {} {:016x}",
             c[0],
@@ -298,13 +301,7 @@ fn fresh_architecture_contract() {
         for name in args.keys() {
             let mut invalid = args.clone();
             invalid.insert(name.clone(), f64::NAN);
-            let error = if c[2] == "f32" {
-                common::replay32::call32(c[1], c[0], &invalid)
-            } else {
-                common::call(c[1], c[0], &invalid)
-            }
-            .expect("function")
-            .expect_err("NaN");
+            let error = call(&c, &invalid).expect_err("NaN");
             assert_eq!(error.kind().as_str(), "non_finite");
             assert_eq!(error.input(), name);
             records.push(format!(
@@ -332,25 +329,11 @@ fn append_error_contracts(cases: &mut Vec<serde_json::Value>) {
         if path.parent().expect("parent").file_name().expect("route") != "oracle" {
             continue;
         }
-        let spec = load_spec(&name);
         for row in common::read_rows(&path) {
             if row.get("error").is_none() {
                 continue;
             }
             let unit = row["variant"].as_str().expect("unit");
-            let variant = &spec.raw["variants"][unit];
-            let names: Vec<_> = variant["inputs"]
-                .as_array()
-                .expect("inputs")
-                .iter()
-                .map(|v| v["name"].as_str().expect("name"))
-                .collect();
-            let outputs: Vec<_> = variant["outputs"]
-                .as_array()
-                .expect("outputs")
-                .iter()
-                .map(|v| v["name"].as_str().expect("name"))
-                .collect();
             let args = common::args_of(&row["inputs"]);
             // Only exactly representable f32 inputs retain the independent error reference.
             for width in ["f64", "f32"] {
@@ -362,9 +345,9 @@ fn append_error_contracts(cases: &mut Vec<serde_json::Value>) {
                 {
                     continue;
                 }
-                let ordered: Vec<_> = names.iter().map(|n| args[*n].to_string()).collect();
-                cases.push(serde_json::json!({"name":name, "unit":unit, "width":width,
-                    "inputs":names, "args":ordered, "outputs":outputs, "error":row["error"]}));
+                let mut case = consumer_case(&name, unit, width, &args);
+                case["error"] = row["error"].clone();
+                cases.push(case);
             }
         }
     }
@@ -372,28 +355,15 @@ fn append_error_contracts(cases: &mut Vec<serde_json::Value>) {
 
 fn append_fresh_error_contracts(cases: &mut Vec<serde_json::Value>) {
     let mut seen = std::collections::BTreeSet::new();
-    for line in include_str!("sverif/generated/fresh_points.tsv")
-        .lines()
-        .skip(1)
-    {
-        let c: Vec<_> = line.split('\t').collect();
+    for c in fresh_rows() {
         if !seen.insert((c[0], c[1], c[2])) {
             continue;
         }
         let spec = load_spec(c[0]);
         let variant = &spec.raw["variants"][c[1]];
         let definitions = variant["inputs"].as_array().expect("inputs");
-        let names: Vec<_> = definitions
-            .iter()
-            .map(|v| v["name"].as_str().expect("name"))
-            .collect();
-        let outputs: Vec<_> = variant["outputs"]
-            .as_array()
-            .expect("outputs")
-            .iter()
-            .map(|v| v["name"].as_str().expect("name"))
-            .collect();
         let args = inputs(&c);
+        let base = consumer_case(c[0], c[1], c[2], &args);
         for definition in definitions {
             let name = definition["name"].as_str().expect("input");
             let mut probes = vec![
@@ -427,13 +397,18 @@ fn append_fresh_error_contracts(cases: &mut Vec<serde_json::Value>) {
                 if kind == "out_of_range" && violates_temperature_order(&args, name, value) {
                     continue;
                 }
-                let ordered: Vec<_> = names
-                    .iter()
-                    .map(|n| (if *n == name { value } else { args[*n] }).to_string())
-                    .collect();
-                cases.push(serde_json::json!({"name":c[0], "unit":c[1], "width":c[2],
-                    "inputs":names, "args":ordered, "outputs":outputs,
-                    "error":{"kind":kind,"input":if kind == "inconsistent_inputs" && name == "vap_pres" { "pressure" } else { name }}, "fresh_error":true}));
+                let mut probe = args.clone();
+                probe.insert(name.to_owned(), value);
+                let mut case = base.clone();
+                case["args"] = consumer_case(c[0], c[1], c[2], &probe)["args"].clone();
+                let input = if kind == "inconsistent_inputs" && name == "vap_pres" {
+                    "pressure"
+                } else {
+                    name
+                };
+                case["error"] = serde_json::json!({"kind":kind, "input":input});
+                case["fresh_error"] = true.into();
+                cases.push(case);
             }
         }
     }

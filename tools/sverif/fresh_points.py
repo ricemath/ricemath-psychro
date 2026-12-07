@@ -306,10 +306,21 @@ def collect_cell(f: dict, unit: str, width: str, upstream: object, seen: set) ->
         other = gf.psy_call(upstream, unit, f, args) if upstream else None
         inputs = [f"{n}={v!r}" for n, v in args.items()]
         for output, value in result[1].items():
-            rows.append("\t".join([
-                f["name"], unit, width, label, *inputs, *(["-"] * (3 - len(inputs))),
-                output, pm.fmt(value, 17), upstream_value(upstream, other, output),
-            ]))
+            rows.append(
+                "\t".join(
+                    [
+                        f["name"],
+                        unit,
+                        width,
+                        label,
+                        *inputs,
+                        *(["-"] * (3 - len(inputs))),
+                        output,
+                        pm.fmt(value, 17),
+                        upstream_value(upstream, other, output),
+                    ]
+                )
+            )
         count += 1
         if count == 6:
             return rows
@@ -319,8 +330,13 @@ def collect_cell(f: dict, unit: str, width: str, upstream: object, seen: set) ->
 def collect(upstream: object) -> list[str]:
     """Collect six successful probes per function, units and width."""
     seen = fixture_inputs()
-    return [row for f in fx.FUNCTIONS for unit in gf.variants_of(f)
-            for width in ("f64", "f32") for row in collect_cell(f, unit, width, upstream, seen)]
+    return [
+        row
+        for f in fx.FUNCTIONS
+        for unit in gf.variants_of(f)
+        for width in ("f64", "f32")
+        for row in collect_cell(f, unit, width, upstream, seen)
+    ]
 
 
 def main() -> None:
