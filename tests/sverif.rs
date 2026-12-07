@@ -1,6 +1,10 @@
 //! Independent fresh oracle probes, evaluated at the actual caller inputs.
 mod common;
+use common::replay32::{tol32, ulps_of};
 use common::{Args, load_spec};
+use std::io::Write;
+
+const FRESH: &str = include_str!("sverif/generated/fresh_points.tsv");
 
 fn inputs(c: &[&str]) -> Args {
     c[4..7]
@@ -51,71 +55,70 @@ fn sample_fixtures() -> Vec<(String, serde_json::Value)> {
         })
         .collect()
 }
+fn reject_fixture_overlap(
+    fixtures: &[(String, serde_json::Value)],
+    name: &str,
+    unit: &str,
+    width: &str,
+    args: &Args,
+    line: &str,
+) {
+    for (f, row) in fixtures {
+        if f == name && row["variant"] == unit {
+            let old = common::args_of(&row["inputs"]);
+            let rounded = if width == "f32" {
+                old.into_iter()
+                    .map(|(k, v)| {
+                        (
+                            k,
+                            f64::from(v.to_string().parse::<f32>().expect("rounded fixture")),
+                        )
+                    })
+                    .collect()
+            } else {
+                old
+            };
+            assert_ne!(*args, rounded, "fixture overlap: {line}");
+        }
+    }
+}
+
 #[test]
 fn fresh_oracle_points() {
     let fixtures = sample_fixtures();
     let mut coverage = std::collections::BTreeSet::new();
     let mut failures = Vec::new();
+    let mut unavailable = std::collections::BTreeMap::new();
+    let mut compared = std::collections::BTreeMap::new();
     let specs: std::collections::BTreeMap<_, _> = common::spec_names()
         .into_iter()
-        .map(|name| {
-            let spec = load_spec(&name);
-            (name, spec)
-        })
+        .map(|name| (name.clone(), load_spec(&name)))
         .collect();
-    for line in include_str!("sverif/generated/fresh_points.tsv")
-        .lines()
-        .skip(1)
-    {
+    for line in FRESH.lines().skip(1) {
         let cells: Vec<_> = line.split('\t').collect();
         let (name, unit, width) = (cells[0], cells[1], cells[2]);
         let args = inputs(&cells);
-        for (f, row) in &fixtures {
-            if f == name && row["variant"] == unit {
-                let old = common::args_of(&row["inputs"]);
-                let rounded = if width == "f32" {
-                    old.into_iter()
-                        .map(|(k, v)| {
-                            (
-                                k,
-                                f64::from(v.to_string().parse::<f32>().expect("rounded fixture")),
-                            )
-                        })
-                        .collect()
-                } else {
-                    old
-                };
-                assert_ne!(args, rounded, "fixture overlap: {line}");
-            }
-        }
+        reject_fixture_overlap(&fixtures, name, unit, width, &args, line);
         let spec = &specs[name];
-        let result = if width == "f32" {
-            common::replay32::call32(unit, name, &args)
-        } else {
-            common::call(unit, name, &args)
-        }
-        .expect("public API present");
+        let result = call(&cells, &args);
         coverage.insert((name, unit, width));
         match result {
             Ok(outputs) => {
                 for (route, text) in [("O", cells[8]), ("X", cells[9])] {
-                    if text == "-" {
+                    if text == "-" || text.starts_with("unavailable:") {
+                        assert_eq!(route, "X", "oracle reference must be present");
+                        let reason = if text == "-" {
+                            "legacy:no-upstream"
+                        } else {
+                            text
+                        };
+                        *unavailable.entry(reason).or_insert(0_usize) += 1;
                         continue;
                     }
+                    *compared.entry(route).or_insert(0_usize) += 1;
                     let want = text.parse().expect("reference float");
                     let got = outputs[cells[7]];
-                    let bound = if width == "f32" {
-                        common::replay32::tol32(
-                            spec,
-                            unit,
-                            cells[7],
-                            want,
-                            spec.tol[route],
-                            common::replay32::ulps_of(spec, route),
-                        )
-                    } else {
-                        spec.tol[route]
-                    };
+                    let bound = tolerance(spec, &cells, route, want);
                     let error = common::measure(spec, unit, cells[7], got, want);
                     if error > bound || !error.is_finite() {
                         failures.push(format!(
@@ -128,33 +131,31 @@ fn fresh_oracle_points() {
         }
     }
     check_inventory(&coverage);
+    eprintln!("fresh references: compared {compared:?}; unavailable {unavailable:?}");
+    if FRESH
+        .lines()
+        .next()
+        .expect("header")
+        .contains("upstream 3066345dc8cf91bf59134147cf917f982c1fce13")
+    {
+        assert!(
+            compared.get("X").is_some_and(|n| *n > 0),
+            "pinned X has no comparisons"
+        );
+    }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
 #[test]
 fn nonfinite_arguments_name_the_public_input() {
     let mut seen = std::collections::BTreeSet::new();
-    for line in include_str!("sverif/generated/fresh_points.tsv")
-        .lines()
-        .skip(1)
-    {
-        let c: Vec<_> = line.split('\t').collect();
-        if !seen.insert((c[0], c[1], c[2])) {
-            continue;
-        }
+    for c in fresh_rows().filter(|c| seen.insert((c[0], c[1], c[2]))) {
         let args = inputs(&c);
         for name in args.keys() {
             for invalid in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
                 let mut probe = args.clone();
                 probe.insert(name.clone(), invalid);
-                let result = if c[2] == "f32" {
-                    common::replay32::call32(c[1], c[0], &probe)
-                } else {
-                    common::call(c[1], c[0], &probe)
-                };
-                let error = result
-                    .expect("function")
-                    .expect_err("nonfinite input rejected");
+                let error = call(&c, &probe).expect_err("nonfinite input rejected");
                 assert_eq!(error.kind().as_str(), "non_finite", "{}", c[0]);
                 assert_eq!(error.input(), name, "{}", c[0]);
             }
@@ -162,6 +163,7 @@ fn nonfinite_arguments_name_the_public_input() {
     }
 }
 
+<<<<<<< HEAD
 fn table() -> Vec<Vec<&'static str>> {
     include_str!("sverif/generated/fresh_points.tsv")
         .lines()
@@ -238,4 +240,106 @@ fn bounded_sweep_finds_no_public_convergence_failure() {
         checked += 1;
     }
     assert!(checked > 1000);
+=======
+fn fresh_rows() -> impl Iterator<Item = Vec<&'static str>> {
+    FRESH.lines().skip(1).map(|line| line.split('\t').collect())
+}
+
+fn call(c: &[&str], args: &Args) -> common::Called {
+    if c[2] == "f32" {
+        common::replay32::call32(c[1], c[0], args)
+    } else {
+        common::call(c[1], c[0], args)
+    }
+    .expect("public API present")
+}
+
+fn tolerance(spec: &common::Spec, c: &[&str], route: &str, want: f64) -> f64 {
+    if c[2] == "f32" {
+        tol32(
+            spec,
+            c[1],
+            c[7],
+            want,
+            spec.tol[route],
+            ulps_of(spec, route),
+        )
+    } else {
+        spec.tol[route]
+    }
+}
+
+/// Given fresh O/X references, when binding consumers execute, then spec bounds apply.
+#[test]
+fn fresh_binding_consumers() {
+    if std::env::var_os("RICEMATH_SVERIF_BINDINGS").is_none() {
+        eprintln!("binding consumers unavailable: set RICEMATH_SVERIF_BINDINGS=1 after builds");
+        return;
+    }
+    let mut cases = Vec::new();
+    let mut seen = std::collections::BTreeSet::new();
+    for c in fresh_rows() {
+        let spec = load_spec(c[0]);
+        let base = serde_json::json!({"name":c[0], "unit":c[1], "width":c[2],
+            "named_args":inputs(&c), "variant":spec.raw["variants"][c[1]]});
+        if seen.insert((c[0], c[1], c[2])) {
+            cases.push(base.clone());
+        }
+        for (route, text) in [("O", c[8]), ("X", c[9])] {
+            if text == "-" || text.starts_with("unavailable:") {
+                continue;
+            }
+            let want: f64 = text.parse().expect("reference");
+            let bound = tolerance(&spec, &c, route, want);
+            // Convert the spec's metric into an absolute bound for external consumers.
+            let factor = if common::is_solver_output(&spec, c[7]) {
+                if c[1] == "ip" { 1.8 } else { 1.0 }
+            } else {
+                let d = want.abs() + common::scale_of(c[7]);
+                if d > 0.0 { d } else { 1.0 }
+            };
+            let mut case = base.clone();
+            case["output"] = c[7].into();
+            case["want"] = want.into();
+            case["bound"] = (bound * factor).into();
+            case["route"] = route.into();
+            cases.push(case);
+        }
+    }
+    let mut child = std::process::Command::new("python3")
+        .args(["-I", "tools/sverif/fresh_points.py", "--check-bindings"])
+        .stdin(std::process::Stdio::piped())
+        .spawn()
+        .expect("consumer runner");
+    child
+        .stdin
+        .as_mut()
+        .expect("stdin")
+        .write_all(serde_json::to_string(&cases).expect("cases").as_bytes())
+        .expect("write cases");
+    drop(child.stdin.take());
+    assert!(child.wait().expect("consumers").success());
+}
+
+/// Given host and ARM builds, when these records match, then status and output bits agree.
+#[test]
+fn fresh_architecture_contract() {
+    let mut records = std::collections::BTreeSet::new();
+    for c in fresh_rows() {
+        let args = inputs(&c);
+        let got = call(&c, &args).expect("fresh successful input")[c[7]];
+        let prefix = format!("ARCH {}", c[..4].join(" "));
+        records.insert(format!("{prefix} {} {:016x}", c[7], got.to_bits()));
+        for name in args.keys() {
+            let mut invalid = args.clone();
+            invalid.insert(name.clone(), f64::NAN);
+            let error = call(&c, &invalid).expect_err("NaN");
+            let (kind, input) = (error.kind().as_str(), error.input());
+            records.insert(format!("{prefix} {kind} {input}"));
+        }
+    }
+    for record in records {
+        println!("{record}");
+    }
+>>>>>>> 3286935558a13e43fbe00250038733e6dc012930
 }
