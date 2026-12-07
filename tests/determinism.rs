@@ -83,7 +83,6 @@ fn fixture_output_bits_match_committed_hash() {
                         digest.field(b"ok");
                         for (name, value) in outputs {
                             digest.field(name.as_bytes());
-                            if value.is_nan() || value == 0.0 && value.is_sign_negative() { println!("PROBE {kind} {function} {variant} {precision} {name} {:016x}", value.to_bits()); }
                             // f32 outputs are widened exactly by call32, preserving every bit.
                             digest.field(&value.to_bits().to_le_bytes());
                         }
