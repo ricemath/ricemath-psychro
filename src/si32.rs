@@ -1,5 +1,10 @@
 //! Single-precision SI API, with the units and domains of [`crate::si`].
 //!
+//! Under owner D45, every psychrometric family is a published-coefficient calculation:
+//! exact conversions, closed formulas, iterative solvers, composites and bundles.
+//! The solvers invert the published-coefficient ASHRAE/Hyland-Wexler formulas;
+//! their callers follow the same f64 computation and final f32 rounding policy.
+//!
 //! Inputs are widened to `f64`; the complete calculation uses the f64 API.
 //! Each successful scalar or state field is rounded to `f32` once at the end,
 //! unless its specification states a precision exception. Errors are unchanged.

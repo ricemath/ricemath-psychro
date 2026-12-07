@@ -1,5 +1,10 @@
 //! Verified psychrometric functions (properties of moist air).
 //!
+//! Under owner D45, every psychrometric family is a published-coefficient calculation:
+//! exact conversions, closed formulas, iterative solvers, composites and bundles.
+//! The solvers invert the published-coefficient ASHRAE/Hyland-Wexler formulas;
+//! their callers follow the same f64 computation and final f32 rounding policy.
+//!
 //! The crate has two modules with the same function names: [`si`] (degC, Pa, kg, m, J) and
 //! [`ip`] (degF, psi, lb, ft, Btu). There is no global unit state: you pick the module, not a
 //! setting. The f64 functions take `f64` values, return `Result<f64, Error>` (or a
