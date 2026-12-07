@@ -52,7 +52,7 @@ EDGE_REASON = {
     "S09": "every input has a stated range; S01 covers its limits",
     "S10": "see the note in `notes`",
     "S11": "no input where negative zero can differ from zero",
-    "S13": "original f64 fixture rows do not exercise the f32 API; substitute coverage: tests/f32_api.rs and tests/f32_fixtures.rs",
+    "S13": "original f64 fixture rows do not exercise the f32 API; substitute coverage: tests/f32_api.rs and tests/fixtures_replay.rs",
 }
 LATER = {"S12", "S14"}  # listed: tests of the implementation, not fixture rows
 

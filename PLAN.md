@@ -64,7 +64,7 @@ spec files, in `tools/oracle/`. The gate checks their output but does not run th
    f64 API, and each successful output rounds once to f32 unless its spec states otherwise.
    Under owner D45, every family (exact, closed, iterative, composite and bundle) is a
    published-coefficient calculation, including the solvers and their callers. S13 is
-   checked separately by tests/f32_api.rs and tests/f32_fixtures.rs; exclusions describe
+   checked separately by tests/f32_api.rs and tests/fixtures_replay.rs; exclusions describe
    only the original f64 fixture coverage. Fixtures and numerical contracts are unchanged.
 
 ## Deviations from the plan, with reasons

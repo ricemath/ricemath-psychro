@@ -161,3 +161,45 @@ fn nonfinite_arguments_name_the_public_input() {
         }
     }
 }
+
+#[test]
+fn generated_exclusions_name_substitute_coverage() {
+    // Given the generated specs, when exclusions are read, then each names substitute coverage.
+    for name in common::spec_names() {
+        let spec = load_spec(&name);
+        let exclusions = spec.raw["edge_cases_excluded"].as_object().unwrap();
+        for (code, reason) in exclusions {
+            let text = reason.as_str().unwrap();
+            assert!(
+                text.contains("substitute coverage:"),
+                "{name} {code}: {text}"
+            );
+            assert!(
+                !text.contains("an f32 path is not offered"),
+                "{name} {code}"
+            );
+        }
+        let s13 = exclusions["S13"].as_str().unwrap();
+        assert!(s13.contains("tests/f32_api.rs") && s13.contains("tests/fixtures_replay.rs"));
+        if spec.raw["depends_on"].as_array().is_some_and(|deps| {
+            deps.iter()
+                .any(|dep| load_spec(dep.as_str().unwrap()).solver_tolerance > 0.0)
+        }) && let Some(reason) = exclusions.get("S07")
+        {
+            assert!(
+                !reason.as_str().unwrap().contains("has no solver"),
+                "{name}"
+            );
+        }
+    }
+}
+
+#[test]
+fn documentation_describes_present_bindings() {
+    // Given current bindings, when scope docs are read, then both Python implementations are named.
+    let plan = include_str!("../PLAN.md");
+    assert!(plan.contains("ctypes (`python/`) and pyo3 (`python/pyo3/`)"));
+    assert!(!plan.contains("The Python package is in the repository ricemath-thermo-python."));
+    let generator = include_str!("../tools/oracle/specgen.py");
+    assert!(!generator.contains("an f32 path is not offered"));
+}
