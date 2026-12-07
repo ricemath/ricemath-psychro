@@ -317,26 +317,11 @@ def is_seen(seen: set, name: str, unit: str, args: dict) -> bool:
 
 
 def output_rows(
-    f: dict, unit: str, width: str, label: str, args: dict, *, result: tuple, upstream: object
+    prefix: list[str], result: tuple, upstream: object, other: dict | None
 ) -> list[str]:
     """Format one successful probe as table rows."""
-    other = gf.psy_call(upstream, unit, f, args) if upstream else None
-    inputs = [f"{n}={v!r}" for n, v in args.items()]
-    pad = ["-"] * (3 - len(inputs))
     return [
-        "\t".join(
-            [
-                f["name"],
-                unit,
-                width,
-                label,
-                *inputs,
-                *pad,
-                output,
-                pm.fmt(value, 17),
-                upstream_value(upstream, other, output),
-            ]
-        )
+        "\t".join([*prefix, output, pm.fmt(value, 17), upstream_value(upstream, other, output)])
         for output, value in result[1].items()
     ]
 
@@ -352,7 +337,10 @@ def collect_one(f: dict, unit: str, width: str, seen: set, upstream: object) -> 
         if result[0] != "ok":
             continue
         seen.add((f["name"], unit, width, key(args, width)))
-        rows += output_rows(f, unit, width, label, args, result=result, upstream=upstream)
+        other = gf.psy_call(upstream, unit, f, args) if upstream else None
+        inputs = [f"{n}={v!r}" for n, v in args.items()]
+        prefix = [f["name"], unit, width, label, *inputs, *(["-"] * (3 - len(inputs)))]
+        rows += output_rows(prefix, result, upstream, other)
         # Interior draws stop at six; edge and regime probes are all kept.
         count += label.startswith("interior")
         if count == 6 and label.startswith("interior-"):
