@@ -259,7 +259,7 @@ edge_cases_excluded:
   S07: 'the function has no solver; substitute coverage: applicable route O rows in tests/fixtures/oracle/
     and tests/edge_cases.rs'
   S13: 'original f64 fixture rows do not exercise the f32 API; substitute coverage: tests/f32_api.rs and
-    tests/f32_fixtures.rs'
+    tests/fixtures_replay.rs'
 notes: 'S12 (batch input) and S14 (same bits on x86-64 and ARM, debug and release) are tests of the implementation,
   not fixture rows. Fixture row counts: si 60 oracle rows, ip 60 oracle rows.
 

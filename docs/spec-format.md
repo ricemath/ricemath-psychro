@@ -68,7 +68,7 @@ Under owner D45, exact conversions, closed formulas, iterative solvers, composit
 are published-coefficient calculations. The solvers invert the published-coefficient
 ASHRAE/Hyland-Wexler formulas; their callers inherit the same classification.
 S13 exclusions describe only the original f64 fixture coverage. Substitute coverage is
-`tests/f32_api.rs` (rounding and errors) and `tests/f32_fixtures.rs` (spec f32 bounds).
+`tests/f32_api.rs` (rounding and errors) and `tests/fixtures_replay.rs` (spec f32 bounds).
 
 ## Reproducible output bits
 

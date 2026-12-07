@@ -207,7 +207,7 @@ edge_cases_excluded:
   S08: 'no inverse function with fixture rows for this function; substitute coverage: applicable route
     O rows in tests/fixtures/oracle/ and tests/edge_cases.rs'
   S13: 'original f64 fixture rows do not exercise the f32 API; substitute coverage: tests/f32_api.rs and
-    tests/f32_fixtures.rs'
+    tests/fixtures_replay.rs'
 notes: 'S12 (batch input) and S14 (same bits on x86-64 and ARM, debug and release) are tests of the implementation,
   not fixture rows. Fixture row counts: si 12 oracle rows, ip 12 oracle rows.
 
