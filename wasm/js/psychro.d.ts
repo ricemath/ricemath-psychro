@@ -18,7 +18,8 @@ export declare class PsychroError extends Error {
   constructor(code: number, kind: string, input: string, fn: string, variant: string);
 }
 
-export declare function load(source: BufferSource | WebAssembly.Module): Promise<Psychro>;
+/** With no argument, loads the psychro.wasm file packaged next to psychro.js. */
+export declare function load(source?: BufferSource | WebAssembly.Module): Promise<Psychro>;
 
 export type Variant = "si" | "ip";
 
