@@ -423,6 +423,10 @@ fn append_fresh_error_contracts(cases: &mut Vec<serde_json::Value>) {
                 }
             }
             for (value, kind) in probes {
+                // Preserve temperature ordering when probing a range guard alone.
+                if kind == "out_of_range" && violates_temperature_order(&args, name, value) {
+                    continue;
+                }
                 let ordered: Vec<_> = names
                     .iter()
                     .map(|n| (if *n == name { value } else { args[*n] }).to_string())
@@ -433,4 +437,20 @@ fn append_fresh_error_contracts(cases: &mut Vec<serde_json::Value>) {
             }
         }
     }
+}
+
+fn violates_temperature_order(args: &Args, name: &str, value: f64) -> bool {
+    let value_of = |n: &str| {
+        if n == name {
+            Some(value)
+        } else {
+            args.get(n).copied()
+        }
+    };
+    let Some(dry) = value_of("t_dry_bulb") else {
+        return false;
+    };
+    ["t_wet_bulb", "t_dew_point"]
+        .iter()
+        .any(|n| value_of(n).is_some_and(|moisture| moisture > dry))
 }
