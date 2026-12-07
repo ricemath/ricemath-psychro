@@ -109,7 +109,7 @@ fn record_gap(
         None
     };
     match gap {
-        Some(gap) => { if gap.starts_with("G3") { eprintln!("G3CELL {}", cells[..4].join(" ")); } *gaps.entry(gap).or_insert(0) += 1 }
+        Some(gap) => *gaps.entry(gap).or_insert(0) += 1,
         None => failures.push(message),
     }
 }
