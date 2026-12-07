@@ -354,7 +354,12 @@ fn value(c: &[&str], name: &str, args: &Args) -> f64 {
 }
 
 fn property_bound(c: &[&str], name: &str, want: f64) -> f64 {
-    tolerance(&load_spec(name), c, "O", want)
+    let spec = load_spec(name);
+    let mut probe = c.to_vec();
+    probe[7] = spec.raw["variants"][c[1]]["outputs"][0]["name"]
+        .as_str()
+        .expect("output name");
+    tolerance(&spec, &probe, "O", want)
 }
 
 /// Given fresh states, when density and volume are multiplied, then total mass is conserved.
@@ -406,11 +411,17 @@ fn fresh_vapor_pressure_deficit_balances_saturation_pressure() {
         let args = inputs(&c);
         let t = Args::from([("t_dry_bulb".to_string(), args["t_dry_bulb"])]);
         let want = value(&c, "sat_vap_pres", &t);
-        let got = value(&c, c[0], &args) + value(&c, "vap_pres_from_hum_ratio", &args);
-        let bound = property_bound(&c, c[0], want)
-            + property_bound(&c, "vap_pres_from_hum_ratio", want)
-            + property_bound(&c, "sat_vap_pres", want);
-        assert!((got - want).abs() / want <= bound, "{}", c.join(" "));
+        let deficit = value(&c, c[0], &args);
+        let vapor = value(&c, "vap_pres_from_hum_ratio", &args);
+        let got = deficit + vapor;
+        // Sum absolute component bounds: cold supersaturated states can cancel strongly.
+        let bound = property_bound(&c, c[0], deficit)
+            * (deficit.abs() + common::scale_of("vapor_pressure_deficit"))
+            + property_bound(&c, "vap_pres_from_hum_ratio", vapor)
+                * (vapor.abs() + common::scale_of("vap_pres"))
+            + property_bound(&c, "sat_vap_pres", want)
+                * (want.abs() + common::scale_of("sat_vap_pres"));
+        assert!((got - want).abs() <= bound, "{}", c.join(" "));
         cells.insert((c[1], c[2]));
     }
     assert_eq!(cells.len(), 4);
