@@ -367,7 +367,7 @@ def collect_one(f: dict, unit: str, width: str, seen: set, upstream: object) -> 
 
 
 def next_in(x: float, width: str, direction: float) -> float:
-    """The adjacent representable value of the caller width."""
+    """Return the adjacent representable value of the caller width."""
     if width == "f64":
         return math.nextafter(x, direction)
     bits = struct.unpack("<I", struct.pack("<f", x))[0]
@@ -381,7 +381,7 @@ def next_in(x: float, width: str, direction: float) -> float:
 
 
 def neighbors(label: str, edge: float, width: str) -> Iterator[tuple[str, float]]:
-    """An edge at the caller width with the value below and above it."""
+    """Yield an edge at the caller width with the value below and above it."""
     sg = importlib.import_module("specgen")
     at = sg.to_f32(edge) if width == "f32" else edge
     yield f"{label}-below", next_in(at, width, -math.inf)
@@ -390,7 +390,7 @@ def neighbors(label: str, edge: float, width: str) -> Iterator[tuple[str, float]
 
 
 def cancellation_root(f: dict, unit: str) -> float | None:
-    """The input of an affine one-input conversion where the output cancels to zero."""
+    """Return the input of an affine one-input conversion where the output cancels to zero."""
     name = f["name"]
     if len(f["inputs"]) != 1 or not name.startswith("t_") or "_from_t_" not in name:
         return None
@@ -399,35 +399,44 @@ def cancellation_root(f: dict, unit: str) -> float | None:
     return float(-y0 / (y1 - y0))
 
 
+def generic_probes(f: dict, inp: tuple, unit: str, width: str, base: dict) -> Iterator[tuple[str, dict]]:
+    """Yield the signed-zero, extreme and stated-edge cells of one input."""
+    n, kind = inp
+    big, tiny = (1e300, 1e-300) if width == "f64" else (1e30, 1e-30)
+    for value, tag in ((0.0, "zero+"), (-0.0, "zero-")):
+        yield f"m-{tag}-{n}", {**base, n: value}
+    for value in (big, -big, tiny, -tiny):
+        yield f"m-extreme-{n}-{value:g}", {**base, n: value}
+    bounds = gf.stated_range(f, n, kind, unit)
+    for side in (0, 1):
+        if bounds is not None and bounds[side] is not None:
+            for label, value in neighbors(f"m-edge-{n}-{side}", bounds[side], width):
+                yield label, {**base, n: value}
+
+
+def threshold_probes(f: dict, n: str, unit: str, width: str, base: dict) -> Iterator[tuple[str, dict]]:
+    """Yield the freezing, triple-point, saturation, floor and unity neighbors of one input."""
+    k = pm.CONSTANTS[unit]
+    temp_names = ("t_dry_bulb", "t_wet_bulb", "t_dew_point")
+    if n in temp_names:
+        temps = [m for m, _ in f["inputs"] if m in temp_names]
+        for threshold in ("t_freeze", "t_triple"):
+            for label, value in neighbors(f"m-{threshold}-{n}", float(k[threshold]), width):
+                yield label, {**base, n: value}
+                yield label + "-chain", {**base, **dict.fromkeys(temps, value)}
+    edges = {"hum_ratio": ("m-floor", float(pm.MIN_HUM_RATIO)), "rel_hum": ("m-one", 1.0)}
+    if n == "vap_pres" and "pressure" in base:
+        edges[n] = ("m-saturation", base["pressure"])
+    if n in edges:
+        for label, value in neighbors(*edges[n], width):
+            yield label, {**base, n: value}
+
+
 def matrix_probes(f: dict, unit: str, width: str, base: dict) -> Iterator[tuple[str, dict]]:
     """Signed-zero, extreme, adjacent-neighbor, threshold, cancellation and projection cells."""
-    big, tiny = (1e300, 1e-300) if width == "f64" else (1e30, 1e-30)
-    k = pm.CONSTANTS[unit]
     for n, kind in f["inputs"]:
-        for value, tag in ((0.0, "zero+"), (-0.0, "zero-")):
-            yield f"m-{tag}-{n}", {**base, n: value}
-        for value in (big, -big, tiny, -tiny):
-            yield f"m-extreme-{n}-{value:g}", {**base, n: value}
-        bounds = gf.stated_range(f, n, kind, unit)
-        for side in (0, 1):
-            if bounds is not None and bounds[side] is not None:
-                for label, value in neighbors(f"m-edge-{n}-{side}", bounds[side], width):
-                    yield label, {**base, n: value}
-        if n in ("t_dry_bulb", "t_wet_bulb", "t_dew_point"):
-            temps = [m for m, _ in f["inputs"] if m in ("t_dry_bulb", "t_wet_bulb", "t_dew_point")]
-            for threshold in ("t_freeze", "t_triple"):
-                for label, value in neighbors(f"m-{threshold}-{n}", float(k[threshold]), width):
-                    yield label, {**base, n: value}
-                    yield label + "-chain", {**base, **dict.fromkeys(temps, value)}
-        if n == "vap_pres" and "pressure" in base:
-            for label, value in neighbors("m-saturation", base["pressure"], width):
-                yield label, {**base, n: value}
-        if n == "hum_ratio":
-            for label, value in neighbors("m-floor", float(pm.MIN_HUM_RATIO), width):
-                yield label, {**base, n: value}
-        if n == "rel_hum":
-            for label, value in neighbors("m-one", 1.0, width):
-                yield label, {**base, n: value}
+        yield from generic_probes(f, (n, kind), unit, width, base)
+        yield from threshold_probes(f, n, unit, width, base)
     root = cancellation_root(f, unit)
     if root is not None:
         for label, value in neighbors("m-cancel", root, width):
