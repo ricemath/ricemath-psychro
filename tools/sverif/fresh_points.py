@@ -93,7 +93,7 @@ const psy = await load(readFileSync(wasm));
 
 const cases = FRESH_CASES;
 const results = cases.map(c => {
-  const inputs = Object.fromEntries(c.inputs.map((n,i) => [n, Number(c.args[i])]));
+  const inputs = Object.fromEntries(c.inputs.map((n,i) => [n, (c.args[i] === "inf" ? Infinity : c.args[i] === "-inf" ? -Infinity : Number(c.args[i]))]));
   try {return {outputs: psy[c.width === "f32" ? "call32" : "call"](c.name,c.unit,inputs)};}
   catch(e) {return {error:[e.kind,e.input]};}
 });

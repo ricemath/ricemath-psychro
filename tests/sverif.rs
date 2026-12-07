@@ -412,6 +412,16 @@ fn append_fresh_error_contracts(cases: &mut Vec<serde_json::Value>) {
             if name == "pressure" {
                 probes.extend([(0.0, "out_of_range"), (-1.25, "out_of_range")]);
             }
+            if matches!(name, "t_wet_bulb" | "t_dew_point") {
+                if let Some(dry) = args.get("t_dry_bulb") {
+                    probes.push((dry + 3.125, "inconsistent_inputs"));
+                }
+            }
+            if name == "vap_pres" {
+                if let Some(pressure) = args.get("pressure") {
+                    probes.push((pressure + 0.125, "inconsistent_inputs"));
+                }
+            }
             for (value, kind) in probes {
                 let ordered: Vec<_> = names
                     .iter()
