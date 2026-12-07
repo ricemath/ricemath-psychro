@@ -37,6 +37,29 @@ def signature(lines: list[str], idx: int) -> str:
     return text
 
 
+def contract_sections(path: Path, text: str, heads: set[str]) -> list[str]:
+    """Check precision and source sections on scalar numeric functions."""
+    missing = []
+    if path.name in {"si.rs", "ip.rs"}:
+        missing.extend(
+            section for section in ["# Arguments", "# Returns", "# Sources"] if section not in heads
+        )
+        if "read:" not in text or "commit" not in text:
+            missing.append("source locator and read attribution")
+        if (
+            "ASHRAE" in text
+            and "Further reading only" not in text
+            and "as cited by" not in text
+        ):
+            missing.append("indirect ASHRAE attribution")
+    if path.name in {"si32.rs", "ip32.rs"}:
+        if "Single-precision version of" not in text:
+            missing.append("f64 sibling for units, ranges and sources")
+        if "Computed in f64 and rounded once" not in text:
+            missing.append("f32 precision policy")
+    return missing
+
+
 def check_file(path: Path) -> list[str]:
     """Return one fault line per public function with missing sections."""
     faults = []
@@ -55,19 +78,7 @@ def check_file(path: Path) -> list[str]:
         text = "\n".join(reversed(block))
         if "```" not in text:
             missing.append("executable example")
-        if path.name in {"si.rs", "ip.rs"}:
-            for section in ["# Arguments", "# Returns", "# Sources"]:
-                if section not in heads:
-                    missing.append(section)
-            if "read:" not in text or "commit" not in text:
-                missing.append("source locator and read attribution")
-            if "ASHRAE" in text and "Further reading only" not in text and "as cited by" not in text:
-                missing.append("indirect ASHRAE attribution")
-        if path.name in {"si32.rs", "ip32.rs"}:
-            if "Single-precision version of" not in text:
-                missing.append("f64 sibling for units, ranges and sources")
-            if "Computed in f64 and rounded once" not in text:
-                missing.append("f32 precision policy")
+        missing.extend(contract_sections(path, text, heads))
         if missing:
             faults.append(f"{path}:{idx + 1}: {m.group(1)}: missing {', '.join(missing)}")
     return faults
