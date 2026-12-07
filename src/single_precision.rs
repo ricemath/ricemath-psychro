@@ -3,7 +3,17 @@
 /// A moist-air state returned by the single-precision bundle functions.
 ///
 /// Fields and units match [`crate::MoistAir`]. Each field is computed in f64
-/// and rounded once to f32 after the complete bundle succeeds.
+/// and rounded once to f32 after the complete bundle succeeds. Valid ranges and
+/// source locators are inherited from the constructing function, for example
+/// [`crate::si32::calc_from_rel_hum`] and its linked f64 specification.
+///
+/// # Examples
+///
+/// ```
+/// let state = ricemath_psychro::si32::calc_from_rel_hum(25.0, 0.5, 101_325.0)?;
+/// assert_eq!(state.rel_hum, 0.5);
+/// # Ok::<(), ricemath_psychro::Error>(())
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct MoistAir32 {
     /// Humidity ratio (kg/kg in SI, lb/lb in IP).
