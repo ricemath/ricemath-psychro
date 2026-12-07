@@ -95,7 +95,13 @@ def error_cases(base: dict) -> Iterator[dict]:
 def run_consumer(command: list[str], data: str, cwd: Path) -> list:
     """Run a bounded JSON consumer and reject failures or malformed results."""
     result = subprocess.run(
-        command, input=data, cwd=cwd, text=True, capture_output=True, check=True, timeout=45
+        ["/usr/bin/env", *command],
+        input=data,
+        cwd=cwd,
+        text=True,
+        capture_output=True,
+        check=True,
+        timeout=45,
     )
     return json.loads(result.stdout)
 
@@ -154,10 +160,9 @@ process.stdout.write(JSON.stringify(results));
             tuple(actual["error"]) if "error" in actual else None,
         )
 
-    go = go_consumer(cases)
     destination = ROOT / "target/sverif-consumer/main.go"
     destination.parent.mkdir(parents=True, exist_ok=True)
-    destination.write_text(go)
+    destination.write_text(go_consumer(cases))
     results = run_consumer(
         ["go", "run", "../target/sverif-consumer/main.go"], json.dumps(cases), ROOT / "go"
     )
