@@ -16,7 +16,7 @@ KEY_TAIL: SVERIF-FIX-R2-2-UPSTREAM-AND-BINDINGS
 TITLE: Complete pinned upstream and binding verification evidence
 SIZE: m
 DEPENDS_ON: none
-TEXT: Finding F1: D1.48, D2.2, D5.3, D5.7, D5.9, D5.12, D5.15-D5.17 and D7.1. No ignored tests to turn on in this group. Use only the PsychroLib commit in PROVENANCE.md; verify source bytes before running X. Distinguish the documented unreachable public NoConvergence case from missing reachable-error evidence. Complete any binding or architecture requirements still marked SKIPPED by the recheck without repeating completed evidence.
+TEXT: Finding F1: D1.48, D2.2, D5.16 and D7.1. No ignored tests to turn on in this group. Use only the PsychroLib commit in PROVENANCE.md; verify source bytes before running X. Distinguish the documented unreachable public NoConvergence case from missing reachable-error evidence. Complete full C f32 fixture replay; preserve executed independent binding/architecture evidence and the explicit convergence exclusions.
 Files it may change: tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md.
 Limits: tests only.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
