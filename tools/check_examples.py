@@ -91,7 +91,7 @@ def sentences(text: str) -> int:
     return len(re.findall(r"[.!?](?:\s|$)", text.strip()))
 
 
-def parse(path: Path, report: Report) -> list[Block]:  # noqa: C901, PLR0912, PLR0915
+def parse(path: Path, report: Report) -> list[Block]:
     """Read one examples file, check its format and return its run blocks."""
     lines = path.read_text(encoding="utf-8").splitlines()
     errors: list[str] = []
@@ -199,7 +199,7 @@ def parse(path: Path, report: Report) -> list[Block]:  # noqa: C901, PLR0912, PL
 def run(cmd: list[str], cwd: Path, env: dict[str, str] | None = None) -> tuple[int, str, str]:
     """Run a command; return the exit code, standard output and standard error."""
     try:
-        p = subprocess.run(  # noqa: S603
+        p = subprocess.run(
             cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=TIMEOUT, check=False
         )
     except (OSError, subprocess.TimeoutExpired) as exc:
@@ -243,7 +243,7 @@ def rust_crate(blocks: list[tuple[Block, str]]) -> dict[int, tuple[int, str, str
     return results
 
 
-def run_native(blocks: list[Block]) -> None:  # noqa: C901
+def run_native(blocks: list[Block]) -> None:
     """Run the blocks of the languages that the gate has."""
     capi = ROOT / "target" / "release"
     wasm = ROOT / "target" / "wasm32-unknown-unknown" / "release" / "ricemath_psychro_wasm.wasm"
@@ -451,7 +451,7 @@ def self_test() -> int:
             Path(tmp, "demo.md").write_text(
                 SELF_TEST_FILE.format(output=output, error_output=error_output), encoding="utf-8"
             )
-            p = subprocess.run(  # noqa: S603
+            p = subprocess.run(
                 [sys.executable, "-I", __file__, "--dir", tmp],
                 capture_output=True, text=True, timeout=TIMEOUT, check=False,
             )  # fmt: skip
