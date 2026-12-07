@@ -163,7 +163,6 @@ fn nonfinite_arguments_name_the_public_input() {
     }
 }
 
-<<<<<<< HEAD
 #[test]
 fn generated_exclusions_name_substitute_coverage() {
     // Given the generated specs, when exclusions are read, then each names substitute coverage.
@@ -218,7 +217,9 @@ fn generated_exclusion_documentation_is_current() {
         result.status.success(),
         "{}",
         String::from_utf8_lossy(&result.stderr)
-=======
+    );
+}
+
 fn table() -> Vec<Vec<&'static str>> {
     include_str!("sverif/generated/fresh_points.tsv")
         .lines()
@@ -269,12 +270,10 @@ fn regime_probes_sit_on_both_sides_of_each_threshold() {
     assert!(
         one_sided <= KNOWN_ONE_SIDED,
         "one-sided regime probes: {one_sided}"
->>>>>>> origin/dev-001
     );
 }
 
 #[test]
-<<<<<<< HEAD
 fn public_numeric_docs_name_units_ranges_and_sources() {
     // Given every numeric signature, when docs are checked against its spec, then inputs have units and ranges.
     for (unit, source) in [
@@ -335,7 +334,8 @@ fn public_numeric_docs_name_units_ranges_and_sources() {
         }
     }
 }
-=======
+
+#[test]
 fn bounded_sweep_finds_no_public_convergence_failure() {
     // Reachability of no_convergence through the public API is not shown by any probe;
     // all recorded points converge, so no witness is invented.
@@ -545,4 +545,3 @@ fn fresh_vapor_pressure_deficit_balances_saturation_pressure() {
     }
     assert_eq!(cells.len(), 4);
 }
->>>>>>> origin/dev-001
