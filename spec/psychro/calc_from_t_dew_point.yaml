@@ -352,12 +352,17 @@ edge_cases:
 - S12
 - S14
 edge_cases_excluded:
-  S06: the function has no physical limit apart from its range
-  S07: the function has no solver
-  S08: no inverse function with fixture rows for this function
-  S10: the SI and IP numbers are not related by one factor (enthalpy has different zero points), so the
-    generator does not make route U rows; the two variants have their own oracle rows
-  S13: 'an f32 path is not offered (plan file 24, open question 5, proposal: no)'
+  S06: 'the function has no physical limit apart from its range; substitute coverage: applicable route
+    O rows in tests/fixtures/oracle/ and tests/edge_cases.rs'
+  S07: 'solver stress is inherited through a dependency rather than separate S07 fixture rows; substitute
+    coverage: tests/sverif.rs::fresh_oracle_points and tests/f32_api.rs::round_once'
+  S08: 'no inverse function with fixture rows for this function; substitute coverage: applicable route
+    O rows in tests/fixtures/oracle/ and tests/edge_cases.rs'
+  S10: 'the SI and IP numbers are not related by one factor (enthalpy has different zero points), so the
+    generator does not make route U rows; the two variants have their own oracle rows; substitute coverage:
+    applicable route O rows in tests/fixtures/oracle/ and tests/edge_cases.rs'
+  S13: 'original f64 fixture rows do not exercise the f32 API; substitute coverage: tests/f32_api.rs and
+    tests/f32_fixtures.rs'
 notes: 'S12 (batch input) and S14 (same bits on x86-64 and ARM, debug and release) are tests of the implementation,
   not fixture rows. Fixture row counts: si 67 oracle rows, ip 67 oracle rows.'
 examples:

@@ -6,7 +6,7 @@ then 24, then 19).
 
 ## Scope
 
-A verified psychrometrics library: a Rust core (SI and IP variants of each function, no global state), later docs and a release. The Python package is in the repository ricemath-thermo-python. Source of the function list: PsychroLib 2.5.0 (MIT) at commit
+A verified psychrometrics library: a Rust core (SI and IP variants of each function, no global state), later docs and a release. The historical `ricemath-thermo` package is maintained in ricemath-thermo-python; this checkout includes ctypes (`python/`) and pyo3 (`python/pyo3/`) bindings. Source of the function list: PsychroLib 2.5.0 (MIT) at commit
 `3066345dc8cf91bf59134147cf917f982c1fce13`. ricemath reads equations and checks against it; it copies no
 non-MIT file and no code.
 
@@ -62,8 +62,10 @@ spec files, in `tools/oracle/`. The gate checks their output but does not run th
    modules. They preserve the existing unit-specific function inventory and error type; bundle
    functions return `MoistAir32`. Inputs widen to f64, the entire computation uses the existing
    f64 API, and each successful output rounds once to f32 unless its spec states otherwise.
-   The generated specs still exclude S13 from their original f64 fixture coverage; the new
-   f32 contract is checked separately without changing specs or fixtures.
+   Under owner D45, every family (exact, closed, iterative, composite and bundle) is a
+   published-coefficient calculation, including the solvers and their callers. S13 is
+   checked separately by tests/f32_api.rs and tests/f32_fixtures.rs; exclusions describe
+   only the original f64 fixture coverage. Fixtures and numerical contracts are unchanged.
 
 ## Deviations from the plan, with reasons
 

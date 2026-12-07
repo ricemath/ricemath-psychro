@@ -64,7 +64,11 @@ Final rounding uses Rust's f64-to-f32 cast: nearest representable f32 with ties 
 overflow can produce infinity and underflow can produce subnormals or signed zero. A successful
 finite f64 result that overflows f32 remains a successful result. The existing numerical accuracy
 bounds describe the f64 computation before this additional rounding; they are not f32 error bounds.
-The original generated S13 exclusions describe f64 fixture coverage, not availability of this API.
+Under owner D45, exact conversions, closed formulas, iterative solvers, composites and bundles
+are published-coefficient calculations. The solvers invert the published-coefficient
+ASHRAE/Hyland-Wexler formulas; their callers inherit the same classification.
+S13 exclusions describe only the original f64 fixture coverage. Substitute coverage is
+`tests/f32_api.rs` (rounding and errors) and `tests/f32_fixtures.rs` (spec f32 bounds).
 
 ## Reproducible output bits
 
