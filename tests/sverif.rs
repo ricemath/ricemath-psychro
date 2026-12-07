@@ -163,7 +163,6 @@ fn nonfinite_arguments_name_the_public_input() {
     }
 }
 
-<<<<<<< HEAD
 fn table() -> Vec<Vec<&'static str>> {
     include_str!("sverif/generated/fresh_points.tsv")
         .lines()
@@ -240,7 +239,8 @@ fn bounded_sweep_finds_no_public_convergence_failure() {
         checked += 1;
     }
     assert!(checked > 1000);
-=======
+}
+
 fn fresh_rows() -> impl Iterator<Item = Vec<&'static str>> {
     FRESH.lines().skip(1).map(|line| line.split('\t').collect())
 }
@@ -341,5 +341,4 @@ fn fresh_architecture_contract() {
     for record in records {
         println!("{record}");
     }
->>>>>>> 3286935558a13e43fbe00250038733e6dc012930
 }

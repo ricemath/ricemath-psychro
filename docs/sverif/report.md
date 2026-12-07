@@ -65,13 +65,12 @@ No C/D/F finding was established, so no ignored failing regression is added. `ca
 | D7.9 | SKIPPED | F1: checklist has 134 unique IDs, 146 lines; historic SVERIF-1 path-only change not independently reconstructed. |
 SVERIF: B 2026-12-04 7607ba17dc981089eeffbbdbbf376f84b24ffc58
 
-<<<<<<< HEAD
 ## Core coverage continuation (F1, F2)
 
 - Tests added in tests/sverif.rs: `edge_probes_cover_both_widths_and_neighbors` (every edge or regime label is present at f64 and f32), `regime_probes_sit_on_both_sides_of_each_threshold` (68 freeze/triple probe groups still lack the opposite neighbor in the committed table; the bound is pinned and the generator now keeps every edge and regime probe instead of stopping at six, so a regeneration with the oracle environment, which needs mpmath and is not installed on this host, closes it), and `bounded_sweep_finds_no_public_convergence_failure`.
 - F2 (public convergence reachability): the bounded sweep over every recorded point (over 1000 calls, both widths) returns no `no_convergence`. No public witness was found and none is invented; the solvers are iteration-capped, so reachability through the public API stays an open exclusion, covered only by the private and constructed cases named above.
 - The table was not regenerated and no fixture value was typed by hand.
-=======
+
 Binding-evidence continuation, 2026-12-06 (PSYCHRO-SVERIF-FIX-2-BINDING-EVIDENCE). These results supersede earlier unavailable-binding statements for this scope. F1 remains open for fresh X and executed ARM comparison. Implementation, specs and generated fixtures are unchanged.
 `tests/sverif.rs::fresh_binding_consumers`, with `RICEMATH_SVERIF_BINDINGS=1`: PASS, 9.90 s. Each of C ABI, JavaScript/wasm, Go, Go/cgo, Python ctypes and pyo3 checks 1,464 independent fresh O outputs and 1,676 fresh named errors: all 45 functions, 86 function/unit cells, both widths, every argument. Spec-derived probes cover nonfinite, outside-range, pressure and inconsistent-input guards. No public NoConvergence witness is known (F2).
 Existing full replay suites, earlier measured PASS: C 10,404 f64 rows and 86 f32 smoke rows / 172 exports; wasm 103 files / 10,404 route rows and 10,758 calls per width against native bits; pure Go 4.468 s, cgo 1.103 s, portable math 0.269 s; ctypes 210 tests / 9.46 s; pyo3 32 tests / 3.38 s. These suites supply fixture-error replay; the new consumer test focuses on fresh probes. Native-bit equality remains wrapper evidence, separate from independent numerical evidence.
@@ -80,4 +79,3 @@ Post-check refactor reuses Rust `tol32`, `ulps_of`, `measure`, spec loading and 
 `nice -n 10 tools/gate.sh`: BLOCKED, exit 1 at missing `aarch64-unknown-linux-gnu`; no GATE GREEN. No prerequisite was weakened. Fresh-X regeneration is also unavailable: pinned upstream checkout and oracle Python environment are absent. After supplying prerequisites, regenerate with `tools/sverif/fresh_points.py --upstream-src` using the provenance checkout and oracle Python environment, then run `nice -n 10 tools/gate.sh`. The gate builds consumers, runs full replay and fresh binding tests, and compares host/ARM records. These are test and gate changes only; no whole-board reads or Petri changes.
 
 Post-check lint repair, 2026-12-06: replaced the two dictionary unpackings in `fresh_points.py::error_cases` with dictionary unions. Refurb, Ruff lint and Ruff formatting with the project configuration pass. The four sverif tests pass in 3.73 s; the explicitly enabled fresh binding consumer test passes in 11.07 s, checking 1,464 O outputs and 1,676 named errors for each of six consumers. The gate still stops at the missing `aarch64-unknown-linux-gnu` prerequisite; no GATE GREEN is claimed.
->>>>>>> 3286935558a13e43fbe00250038733e6dc012930

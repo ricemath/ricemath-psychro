@@ -300,29 +300,6 @@ def candidates(f: dict, unit: str) -> Iterator[tuple[str, dict]]:
     for i in range(100):
         yield f"interior-{i}", {n: v * (0.91 + i * 0.0017) for n, v in base.items()}
 
-<<<<<<< HEAD
-def is_seen(seen: set, name: str, unit: str, args: dict) -> bool:
-    """Check a candidate against fixtures at both caller widths."""
-    return any((name, unit, w, key(args, w)) in seen for w in ("f64", "f32"))
-
-def output_rows(f: dict, unit: str, width: str, label: str,
-                args: dict, result: tuple, upstream: object) -> list[str]:
-    """Format one successful probe as table rows."""
-    other = gf.psy_call(upstream, unit, f, args) if upstream else None
-    inputs = [f"{n}={v!r}" for n, v in args.items()]
-    pad = ["-"] * (3 - len(inputs))
-    return ["\t".join([f["name"], unit, width, label, *inputs, *pad, output,
-                       pm.fmt(value, 17),
-                       "-" if other is None else format(other[output], ".17g")])
-            for output, value in result[1].items()]
-
-def collect_one(f: dict, unit: str, width: str, seen: set, upstream: object) -> list[str]:
-    """Collect probes for one function, unit and width."""
-    rows, count = [], 0
-    for label, candidate in candidates(f, unit):
-        args = {n: sg.to_f32(v) if width == "f32" else v for n, v in candidate.items()}
-        if is_seen(seen, f["name"], unit, args):
-=======
 
 def upstream_value(upstream: object, other: dict | None, output: str) -> str:
     """Keep unavailable X references distinct from numerical comparisons."""
@@ -334,20 +311,48 @@ def upstream_value(upstream: object, other: dict | None, output: str) -> str:
     return format(value, ".17g") if math.isfinite(value) else "unavailable:upstream-nonfinite"
 
 
-def collect_cell(f: dict, unit: str, width: str, upstream: object, seen: set) -> list[str]:
-    """Collect six admissible, non-overlapping input tuples for one API cell."""
+def is_seen(seen: set, name: str, unit: str, args: dict) -> bool:
+    """Check a candidate against fixtures at both caller widths."""
+    return any((name, unit, w, key(args, w)) in seen for w in ("f64", "f32"))
+
+
+def output_rows(
+    f: dict, unit: str, width: str, label: str, args: dict, *, result: tuple, upstream: object
+) -> list[str]:
+    """Format one successful probe as table rows."""
+    other = gf.psy_call(upstream, unit, f, args) if upstream else None
+    inputs = [f"{n}={v!r}" for n, v in args.items()]
+    pad = ["-"] * (3 - len(inputs))
+    return [
+        "\t".join(
+            [
+                f["name"],
+                unit,
+                width,
+                label,
+                *inputs,
+                *pad,
+                output,
+                pm.fmt(value, 17),
+                upstream_value(upstream, other, output),
+            ]
+        )
+        for output, value in result[1].items()
+    ]
+
+
+def collect_one(f: dict, unit: str, width: str, seen: set, upstream: object) -> list[str]:
+    """Collect probes for one function, unit and width."""
     rows, count = [], 0
     for label, candidate in candidates(f, unit):
         args = {n: sg.to_f32(v) if width == "f32" else v for n, v in candidate.items()}
-        if any((f["name"], unit, w, key(args, w)) in seen for w in ("f64", "f32")):
->>>>>>> 3286935558a13e43fbe00250038733e6dc012930
+        if is_seen(seen, f["name"], unit, args):
             continue
         result = pm.evaluate(unit, f["name"], args)
         if result[0] != "ok":
             continue
         seen.add((f["name"], unit, width, key(args, width)))
-<<<<<<< HEAD
-        rows += output_rows(f, unit, width, label, args, result, upstream)
+        rows += output_rows(f, unit, width, label, args, result=result, upstream=upstream)
         # Interior draws stop at six; edge and regime probes are all kept.
         count += label.startswith("interior")
         if count == 6 and label.startswith("interior-"):
@@ -355,6 +360,7 @@ def collect_cell(f: dict, unit: str, width: str, upstream: object, seen: set) ->
     if count < 6:
         raise RuntimeError(f["name"])
     return rows
+
 
 def collect(upstream: object) -> list[str]:
     """Collect six successful probes per function, units and width."""
@@ -364,32 +370,7 @@ def collect(upstream: object) -> list[str]:
             for width in ("f64", "f32"):
                 rows += collect_one(f, unit, width, seen, upstream)
     return rows
-=======
-        other = gf.psy_call(upstream, unit, f, args) if upstream else None
-        inputs = [f"{n}={v!r}" for n, v in args.items()]
-        prefix = [f["name"], unit, width, label, *inputs, *(["-"] * (3 - len(inputs)))]
-        rows.extend(
-            "\t".join([*prefix, output, pm.fmt(value, 17), upstream_value(upstream, other, output)])
-            for output, value in result[1].items()
-        )
-        count += 1
-        if count == 6:
-            return rows
-    raise RuntimeError(f["name"])
 
-
-def collect(upstream: object) -> list[str]:
-    """Collect six successful probes per function, units and width."""
-    seen = fixture_inputs()
-    return [
-        row
-        for f in fx.FUNCTIONS
-        for unit in gf.variants_of(f)
-        for width in ("f64", "f32")
-        for row in collect_cell(f, unit, width, upstream, seen)
-    ]
-
->>>>>>> 3286935558a13e43fbe00250038733e6dc012930
 
 def main() -> None:
     """Write the fresh oracle output table."""
