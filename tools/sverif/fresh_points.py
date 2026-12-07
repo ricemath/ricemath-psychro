@@ -77,7 +77,11 @@ def check_bindings() -> None:
             got = outputs[case["output"]]
             assert math.isfinite(got), (label, case, got)
             assert abs(got - case["want"]) <= case["bound"], (label, case, got)
-        kind = "error" if "error" in case else case["route"]
+        kind = (
+            ("fresh_error" if case.get("fresh_error") else "error")
+            if "error" in case
+            else case["route"]
+        )
         counter = counts.setdefault(label, {})
         counter[kind] = counter.get(kind, 0) + 1
 
