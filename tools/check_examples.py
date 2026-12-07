@@ -393,6 +393,9 @@ def run_via_rust(blocks: list[Block]) -> None:
         name = m.group(1).rsplit(".", 1)[-1].lower()
         name = re.sub(r"^(?:rm_psychro_|psychro_|psy_)", "", name)
         parts = re.fullmatch(r"(.*?)(?:_(ip|si)(_f32)?)?", name)
+        if parts is None:
+            b.result, b.detail = "FAIL", "the formula name does not parse"
+            continue
         name = parts.group(1)
         module = (parts.group(2) or "si") + ("32" if parts.group(3) else "")
         args = [a.strip() for a in m.group(2).split(",") if a.strip()]
