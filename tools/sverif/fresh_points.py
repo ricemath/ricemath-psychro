@@ -149,89 +149,75 @@ process.stdout.write(JSON.stringify(results));
             actual.get("outputs", {}),
             tuple(actual["error"]) if "error" in actual else None,
         )
-    # Go reflection calls the public methods; the input/output order is from the spec.
+    # Generate typed calls from spec-ordered cases instead of maintaining a second call table.
+    camel = lambda name: "".join(part[0].upper() + part[1:] for part in name.split("_"))
+    dispatch = {}
+    for case in cases:
+        name, unit, width = (case[n] for n in ("name", "unit", "width"))
+        symbol = "p." + (unit.upper() + ("32" if width == "f32" else "") + ".")
+        if name.startswith(("t_kelvin_", "t_celsius_", "t_rankine_", "t_fahrenheit_")):
+            symbol = "p."
+        symbol += camel(name) + ("32" if symbol == "p." and width == "f32" else "")
+        args = [f"a[{i}]" for i in range(len(case["inputs"]))]
+        if width == "f32":
+            args = [f"float32({v})" for v in args]
+        values = ["v." + camel(n) if name.startswith("calc_") else "v" for n in case["outputs"]]
+        key = f"{unit}:{width}:{name}"
+        dispatch[key] = (
+            f'case "{key}": v,e := {symbol}({",".join(args)}); '
+            f"return []float64{{{','.join('float64(' + v + ')' for v in values)}}},e"
+        )
     go = r"""package main
 import (
     "encoding/json"
     p "github.com/ricemath/ricemath-psychro-rust/go"
     c "github.com/ricemath/ricemath-psychro-rust/go/cgo"
     "os"
-    "reflect"
     "strconv"
-    "strings"
 )
-type Case struct {
-    Name, Unit, Width string
-    Inputs, Outputs []string
-    Args []interface{}
+type Case struct { Name, Unit, Width string; Inputs, Outputs, Args []string }
+func call(q Case, a []float64) ([]float64,error) {
+    switch q.Unit+":"+q.Width+":"+q.Name { DISPATCH }
+    panic("missing API cell")
 }
-func camel(s string) string {
-    parts := strings.Split(s, "_")
-    for i, v := range parts { parts[i] = strings.ToUpper(v[:1]) + v[1:] }
-    return strings.Join(parts, "")
+func result(q Case, values []float64, err error) map[string]interface{} {
+    outputs := map[string]float64{}
+    var failure interface{}
+    switch e := err.(type) {
+    case *p.Error: failure = []string{e.Kind.String(),e.Input}
+    case *c.CallError:
+        name := ""
+        if e.InputIndex >= 0 { name = q.Inputs[e.InputIndex] }
+        failure = []string{e.Kind.String(),name}
+    case nil:
+        for i,n := range q.Outputs { outputs[n] = values[i] }
+    default: panic(err)
+    }
+    return map[string]interface{}{"outputs":outputs,"error":failure}
 }
 func main() {
     var cases []Case
     if e := json.NewDecoder(os.Stdin).Decode(&cases); e != nil { panic(e) }
-    conversions := map[string][]interface{}{
-        "t_kelvin_from_t_celsius": {p.TKelvinFromTCelsius, p.TKelvinFromTCelsius32},
-        "t_celsius_from_t_kelvin": {p.TCelsiusFromTKelvin, p.TCelsiusFromTKelvin32},
-        "t_rankine_from_t_fahrenheit": {p.TRankineFromTFahrenheit, p.TRankineFromTFahrenheit32},
-        "t_fahrenheit_from_t_rankine": {p.TFahrenheitFromTRankine, p.TFahrenheitFromTRankine32},
-    }
     results := []interface{}{}
-    for _, q := range cases {
-        a, a32 := []float64{}, []float32{}
-        for _, x := range q.Args {
-            v, e := strconv.ParseFloat(x.(string), 64)
+    for _,q := range cases {
+        a,a32 := []float64{},[]float32{}
+        for _,x := range q.Args {
+            v,e := strconv.ParseFloat(x,64)
             if e != nil { panic(e) }
-            a, a32 = append(a, v), append(a32, float32(v))
+            a,a32 = append(a,v),append(a32,float32(v))
         }
-        systems := map[string][]interface{}{"si": {p.SI, p.SI32}, "ip": {p.IP, p.IP32}}
-        width := 0
-        if q.Width == "f32" { width = 1 }
-        f := reflect.ValueOf(systems[q.Unit][width]).MethodByName(camel(q.Name))
-        if !f.IsValid() { f = reflect.ValueOf(conversions[q.Name][width]) }
-        in := []reflect.Value{}
-        for i, v := range a { in = append(in, reflect.ValueOf(v).Convert(f.Type().In(i))) }
-        out := f.Call(in)
-        values := map[string]float64{}
-        var err interface{}
-        if !out[1].IsNil() {
-            e := out[1].Interface().(*p.Error)
-            err = []string{e.Kind.String(), e.Input}
-        } else {
-            for _, n := range q.Outputs {
-                v := out[0]
-                if v.Kind() == reflect.Struct { v = v.FieldByName(camel(n)) }
-                values[n] = v.Float()
-            }
-        }
-        var cv []float64
-        var ce error
-        if width == 1 {
-            v, e := c.Call32(q.Name, q.Unit, a32)
-            ce = e
-            for _, x := range v { cv = append(cv, float64(x)) }
-        } else { cv, ce = c.Call(q.Name, q.Unit, a) }
-        cvalues := map[string]float64{}
-        var cerr interface{}
-        if ce != nil {
-            e := ce.(*c.CallError)
-            name := ""
-            if e.InputIndex >= 0 { name = q.Inputs[e.InputIndex] }
-            cerr = []string{e.Kind.String(), name}
-        } else {
-            for i, n := range q.Outputs { cvalues[n] = cv[i] }
-        }
-        results = append(results, []interface{}{
-            map[string]interface{}{"outputs": values, "error": err},
-            map[string]interface{}{"outputs": cvalues, "error": cerr},
-        })
+        v,e := call(q,a)
+        native := result(q,v,e)
+        if q.Width == "f32" {
+            narrowed,err := c.Call32(q.Name,q.Unit,a32)
+            v,e = nil,err
+            for _,x := range narrowed { v = append(v,float64(x)) }
+        } else { v,e = c.Call(q.Name,q.Unit,a) }
+        results = append(results,[]interface{}{native,result(q,v,e)})
     }
     if e := json.NewEncoder(os.Stdout).Encode(results); e != nil { panic(e) }
 }
-"""
+""".replace("DISPATCH", "\n".join(dispatch.values()))
     destination = ROOT / "target/sverif-consumer/main.go"
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(go)
