@@ -534,7 +534,7 @@ def self_test() -> int:
 
 def main() -> int:
     """Parse the arguments and run the check or the self test."""
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0] if __doc__ else None)
     parser.add_argument("--dir", type=Path, default=ROOT / "docs" / "examples")
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
