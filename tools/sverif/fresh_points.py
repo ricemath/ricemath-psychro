@@ -36,12 +36,7 @@ def native_consumers(cases: list, verify: Callable) -> None:
         status = fn(*args, *(ctypes.byref(v) for v in values))
         error = None
         if status:
-            kinds = {
-                1: "out_of_range",
-                2: "inconsistent_inputs",
-                3: "no_convergence",
-                4: "non_finite",
-            }
+            kinds = ("", "out_of_range", "inconsistent_inputs", "no_convergence", "non_finite")
             index = (status >> 8) - 1
             error = (kinds[status & 255], case["inputs"][index] if index >= 0 else "")
         verify(
@@ -92,17 +87,14 @@ def error_cases(base: dict) -> Iterator[dict]:
             }
 
 
-def run_consumer(command: list[str], data: str, cwd: Path) -> list:
+def run_consumer(data: str, *, go: bool = False) -> list:
     """Run a bounded JSON consumer and reject failures or malformed results."""
-    result = subprocess.run(
-        ["/usr/bin/env", *command],
-        input=data,
-        cwd=cwd,
-        text=True,
-        capture_output=True,
-        check=True,
-        timeout=45,
-    )
+    options = {"input": data, "text": True, "capture_output": True, "check": True, "timeout": 45}
+    if go:
+        result = subprocess.run(["/usr/bin/env", "go", "run", "../target/sverif-consumer/main.go"],
+                                cwd=ROOT / "go", **options)
+    else:
+        result = subprocess.run(["/usr/bin/env", "node", "--input-type=module"], cwd=ROOT, **options)
     return json.loads(result.stdout)
 
 
@@ -149,9 +141,7 @@ const results = cases.map(c => {
 });
 process.stdout.write(JSON.stringify(results));
 """
-    actuals = run_consumer(
-        ["node", "--input-type=module"], node.replace("FRESH_CASES", json.dumps(cases)), ROOT
-    )
+    actuals = run_consumer(node.replace("FRESH_CASES", json.dumps(cases)))
     for case, actual in zip(cases, actuals, strict=True):
         verify(
             "JavaScript/wasm",
@@ -163,9 +153,7 @@ process.stdout.write(JSON.stringify(results));
     destination = ROOT / "target/sverif-consumer/main.go"
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(go_consumer(cases))
-    results = run_consumer(
-        ["go", "run", "../target/sverif-consumer/main.go"], json.dumps(cases), ROOT / "go"
-    )
+    results = run_consumer(json.dumps(cases), go=True)
     for case, actuals in zip(cases, results, strict=True):
         for label, actual in zip(("Go", "Go/cgo"), actuals, strict=True):
             verify(
