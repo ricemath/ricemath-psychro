@@ -1,7 +1,8 @@
 """Check that every public function in src/**/*.rs has its rustdoc sections.
 
 Required: `# Usage`, `# Examples`, `# See also`, and `# Errors` when the function
-returns a `Result`. Prints `file:line: name: missing ...` and exits 1 on any fault.
+returns a `Result`. Numeric APIs also need source locators or a linked f64 sibling
+and an explicit f32 precision policy. Examples contain a code block. Prints `file:line: name: missing ...` and exits 1 on any fault.
 Macro-generated functions (name starting with `$`) are skipped.
 """
 
