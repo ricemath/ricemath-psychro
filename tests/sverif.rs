@@ -78,7 +78,13 @@ fn reject_fixture_overlap(
             } else {
                 old
             };
-            assert_ne!(*args, rounded, "fixture overlap: {line}");
+            // Bitwise: a negative zero is a different input from a fixture's positive zero.
+            let bits = |a: &Args| {
+                a.iter()
+                    .map(|(k, v)| (k.clone(), v.to_bits()))
+                    .collect::<Vec<_>>()
+            };
+            assert_ne!(bits(args), bits(&rounded), "fixture overlap: {line}");
         }
     }
 }
@@ -93,8 +99,6 @@ fn record_gap(
     let label = cells[3];
     let gap = if label.starts_with("m-cancel-") {
         Some("G1 decimal-constant cancellation")
-    } else if label.starts_with("m-edge-") && cells.contains(&"vap_pres") {
-        Some("G2 binary neighbor of a decimal range edge")
     } else if label.starts_with("m-edge-vap_pres-") {
         Some("G2 binary neighbor of a decimal range edge")
     } else if label.starts_with("m-extreme-") && message.ends_with("is out of range") {

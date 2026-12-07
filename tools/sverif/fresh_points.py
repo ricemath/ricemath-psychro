@@ -443,7 +443,9 @@ def collect_matrix(f: dict, unit: str, width: str, fixtures: set) -> list[str]:
     rows, done = [], set()
     for label, candidate in matrix_probes(f, unit, width, base):
         args = {n: sg.to_f32(v) if width == "f32" else v for n, v in candidate.items()}
-        if label in done or is_seen(fixtures, f["name"], unit, args):
+        # A negative zero is a different input from a fixture's positive zero.
+        signed = any(math.copysign(1, v) < 0 for v in args.values() if v == 0)
+        if label in done or (not signed and is_seen(fixtures, f["name"], unit, args)):
             continue
         done.add(label)
         if not all(math.isfinite(v) for v in args.values()):
