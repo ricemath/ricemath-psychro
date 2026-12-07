@@ -403,7 +403,7 @@ fn fresh_specific_humidity_conserves_water_mass() {
     assert_eq!(cells.len(), 4);
 }
 
-/// Given fresh unsaturated states, when deficit and vapour pressure are summed, then pressure balances.
+/// Given fresh states, when deficit and vapour pressure are summed, then pressure balances.
 #[test]
 fn fresh_vapor_pressure_deficit_balances_saturation_pressure() {
     let mut cells = std::collections::BTreeSet::new();
