@@ -20,8 +20,8 @@ const EXTREMES: [f64; 12] = [
 ];
 
 /// Checks one C result against the core result for the same inputs.
-fn check(code: i32, out: f64, core: Result<f64, Error>) {
-    match core {
+fn check(code: i32, out: f64, expected: Result<f64, Error>) {
+    match expected {
         Ok(value) => {
             assert_eq!(code, 0);
             assert_eq!(out.to_bits(), value.to_bits());
