@@ -156,8 +156,8 @@ Every original statement is listed once below. SKIPPED means the stated exhausti
 | D7.4 | SKIPPED | F1: generated exclusion reasons/substitute paths pass checks; exhaustive test-exclusion mapping remains incomplete. The only ignored SVERIF test now names F1. |
 | D7.5 | SKIPPED | F4 obsolete S13/no-solver prose is closed: generated_exclusions_name_substitute_coverage and generated_exclusion_documentation_is_current pass. F1: exhaustive included-edge-to-assertion mapping remains incomplete. |
 | D7.6 | yes | fresh_points.py fixture_inputs checks both caller widths; tests/sverif.rs also rejects matching fixture tuples. |
-| D7.7 | SKIPPED | F1: host scalar/AVX2 and AArch64 NEON batch tests under QEMU pass; a direct cross-architecture output-bit comparison is still unverified. |
+| D7.7 | yes | Gate scalar/SIMD batch suites and ARM batch/doctests pass; fresh_architecture_contract host/ARM comparison reports 169 matching output/error records, including nonfinite names. |
 | D7.8 | SKIPPED | Full gate running with run-local temporary/cache directories; final result is recorded below. |
-| D7.9 | SKIPPED | Checklist has 134 unique IDs and 146 lines; the historic SVERIF-1 path-only diff has not been reconstructed. Current recheck path limits are checked separately. |
+| D7.9 | yes | Direct git show at 05dd8601dd1d01d3964a752f22d162b80a742eb2: 134 unique IDs, 146 lines. git diff from 4862a4b463ae2de9385b3d529b191ce8eb6213f9 changes only docs/sverif/dod.md and its required worker note; no implementation/spec/fixture/generator changes. |
 
 SVERIF: B 2026-12-06 3a823eb5b458b3412d6ddb6afbd0d8258cbd0a13
