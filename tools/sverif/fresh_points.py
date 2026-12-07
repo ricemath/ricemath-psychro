@@ -399,7 +399,9 @@ def cancellation_root(f: dict, unit: str) -> float | None:
     return float(-y0 / (y1 - y0))
 
 
-def generic_probes(f: dict, inp: tuple, unit: str, width: str, base: dict) -> Iterator[tuple[str, dict]]:
+def generic_probes(
+    f: dict, inp: tuple, unit: str, width: str, base: dict,
+) -> Iterator[tuple[str, dict]]:
     """Yield the signed-zero, extreme and stated-edge cells of one input."""
     n, kind = inp
     big, tiny = (1e300, 1e-300) if width == "f64" else (1e30, 1e-30)
@@ -414,7 +416,9 @@ def generic_probes(f: dict, inp: tuple, unit: str, width: str, base: dict) -> It
                 yield label, {**base, n: value}
 
 
-def threshold_probes(f: dict, n: str, unit: str, width: str, base: dict) -> Iterator[tuple[str, dict]]:
+def threshold_probes(
+    f: dict, n: str, unit: str, width: str, base: dict,
+) -> Iterator[tuple[str, dict]]:
     """Yield the freezing, triple-point, saturation, floor and unity neighbors of one input."""
     k = pm.CONSTANTS[unit]
     temp_names = ("t_dry_bulb", "t_wet_bulb", "t_dew_point")
