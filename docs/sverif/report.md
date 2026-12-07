@@ -2,7 +2,7 @@ SVERIF recheck 1, 2026-12-06. Base: 3a823eb5b458b3412d6ddb6afbd0d8258cbd0a13. Gr
 
 F1 (B), open: independent boundary/adjacent-neighbor, extreme/cancellation and projection matrices, fresh X, exhaustive public-item documentation and exclusion audits remain incomplete. `regime_probes_sit_on_both_sides_of_each_threshold` is now ignored with an F1 reason and requires zero one-sided groups rather than allowing 68. Its explicit run reproduces the missing coverage. No fixture or generated table is edited in this recheck.
 
-F2 (closed with exclusion): `bounded_sweep_finds_no_public_convergence_failure` passes across recorded public inputs in both widths. Both solvers call `src/system.rs::bisect` with 200 iterations. Dew-point brackets are [-100, 200] SI or [-148, 392] IP; wet-bulb brackets are bounded by dew point and checked dry bulb, at most 540 wide. In exact arithmetic 56 halvings reduce 540 below 1e-14; binary64 eventually also meets the width or midpoint-equals-endpoint stop. Finite endpoint sums cannot overflow at these bounds. Predicate errors propagate separately. f32 widens to this solver. This source-based argument and the private `bisect_ends_with_no_convergence_when_the_cap_is_too_small` regression satisfy the fix row's bounded-argument alternative, without claiming a public witness or a machine-checked floating-point proof. D3.22 remains literally no; convergence-specific binding requirements retain this explicit exclusion.
+F2 (closed with exclusion): `bounded_sweep_finds_no_public_convergence_failure` passes across recorded public inputs in both widths. Both solvers call `src/system.rs::bisect` with 200 iterations. Dew-point brackets are [-100, 200] SI or [-148, 392] IP; wet-bulb brackets are bounded by dew point and checked dry bulb, at most 540 wide. In exact arithmetic 56 halvings reduce 540 below 1e-14; binary64 eventually also meets the width or midpoint-equals-endpoint stop. Finite endpoint sums cannot overflow at these bounds. Predicate errors propagate separately. f32 widens to this solver. These closed findings retain literal no results for convergence-witness requirements; they are documented design exclusions, not unverified reachable errors. This source-based argument and the private `bisect_ends_with_no_convergence_when_the_cap_is_too_small` regression satisfy the fix row's bounded-argument alternative, without claiming a public witness or a machine-checked floating-point proof. D3.22 remains literally no; convergence-specific binding requirements retain this explicit exclusion.
 
 F3 (closed): owner D45 now explicitly classifies exact, closed, iterative, composite and bundle families as published-coefficient calculations. `tests/f32_api.rs::documented_contract`, `round_once` and independent `fresh_oracle_points` check the resulting policy. No precision-policy conflict remains.
 
@@ -128,20 +128,20 @@ Every original statement is listed once below. SKIPPED means the stated exhausti
 | D4.14 | yes | properties::si_and_ip_agree_for_random_inputs_inside_the_common_range; fixture U replay uses spec bounds. |
 | D5.1 | SKIPPED | F1: replay inventories read; host C/Go/Python checks available, actual wasm consumer unavailable without target. |
 | D5.2 | yes | C99 capi/tests/replay.c consumer compiled and replayed 10,404 f64 rows plus 86 f32 rows; every applicable export exercised. |
-| D5.3 | SKIPPED | F1/F2: C error-code tests cover names and packing, including synthetic code 3; public convergence witness absent. |
-| D5.4 | SKIPPED | F1: wasm metadata replay read, wasm target missing. |
-| D5.5 | SKIPPED | F1/F2: raw wasm execution unavailable; no public code-3 witness. |
-| D5.6 | SKIPPED | F1: bits/smoke/types scripts read; wasm target missing for consumer execution. |
-| D5.7 | SKIPPED | F1/F2: JS error tests inspected; execution unavailable, convergence witness absent. |
+| D5.3 | no | Gate C status/accessor/replay tests pass for reachable errors; public NoConvergence witness is excluded by the F2 bounded-solver argument, so the literal all-kinds witness requirement is unmet. |
+| D5.4 | yes | Gate raw wasm replay enumerates metadata and passes 103 fixture files / 10,404 rows; static metadata checks also pass. |
+| D5.5 | no | Gate wasm fixture/bit replay passes for both widths, metadata and reachable core/selector errors; public code 3 has no witness (F2 documented exclusion). |
+| D5.6 | yes | Gate JavaScript smoke passes 236 checks; TypeScript consumer, wasm examples and native/wasm f64/f32 bit replay pass. |
+| D5.7 | no | Gate JS smoke and fixture replay cover reachable errors/selectors; convergence-specific public witness is unavailable by F2 documented exclusion. |
 | D5.8 | yes | go -C go test ./... passes pure Go inventory, fixtures, states and conversions. |
-| D5.9 | SKIPPED | F1/F2: Go tests include constructed NoConvergence errors and a private bisect witness, no public witness. |
+| D5.9 | no | Go tests cover constructed NoConvergence and reachable kinds; no public NoConvergence witness exists under the F2 bounded-solver argument. |
 | D5.10 | yes | go -C go test ./... passes cgo calls for all function/unit/width cells and convenience calls. |
 | D5.11 | yes | python/tests: 210 passed, including full fixture replay and state constructors. |
-| D5.12 | SKIPPED | F1/F2: ctypes full fixture replay covers reachable errors/selectors/loader; convergence witness absent. |
+| D5.12 | no | ctypes replay covers reachable errors/selectors/loader; public convergence witness remains a documented F2 exclusion. |
 | D5.13 | yes | pyo3 call/state/replay tests: part of 28 passing selected tests, all function/unit/width cells checked. |
 | D5.14 | yes | pyo3 test_batch.py and test_replay.py batch tests passed, including full streams and invalid-buffer checks. |
-| D5.15 | SKIPPED | F1/F2: pyo3 replay includes reachable fixture errors; no public convergence witness. |
-| D5.16 | SKIPPED | F1: existing full replay readers cover all names; wasm replay and independent fresh binding comparisons unavailable. |
+| D5.15 | no | pyo3 tests cover reachable errors and selectors; public convergence witness remains a documented F2 exclusion. |
+| D5.16 | SKIPPED | F1: gate replay suites exercise all binding inventories, but the C f32 table has 86 smoke rows rather than full f32 fixture replay. Independent fresh O is separate from exhaustive route replay. |
 | D5.17 | SKIPPED | F1: existing same-bit replay is not independent fresh O evidence for every binding. |
 | D6.1 | SKIPPED | F1: function-doc lint passes; exhaustive item-by-item binding/type/constant units audit not completed. |
 | D6.2 | SKIPPED | F1: function-doc lint checks structure, not every range/guard claim; full semantic audit incomplete. |
