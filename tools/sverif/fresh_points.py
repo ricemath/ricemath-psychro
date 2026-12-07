@@ -250,11 +250,11 @@ fx = importlib.import_module("functions")
 gf = importlib.import_module("gen_fixtures")
 mpmath = importlib.import_module("mpmath")
 pm = importlib.import_module("psychro_model")
-sg = importlib.import_module("specgen")
 
 
 def key(args: dict, width: str) -> tuple:
     """Normalize a tuple to its caller precision."""
+    sg = importlib.import_module("specgen")
     return tuple(
         (n, sg.to_f32(float(v)) if width == "f32" else float(v)) for n, v in sorted(args.items())
     )
@@ -328,6 +328,7 @@ def output_rows(
 
 def collect_one(f: dict, unit: str, width: str, seen: set, upstream: object) -> list[str]:
     """Collect probes for one function, unit and width."""
+    sg = importlib.import_module("specgen")
     rows, count = [], 0
     for label, candidate in candidates(f, unit):
         args = {n: sg.to_f32(v) if width == "f32" else v for n, v in candidate.items()}
@@ -360,11 +361,31 @@ def collect(upstream: object) -> list[str]:
     return rows
 
 
+def check_existing() -> None:
+    """Reevaluate recorded O digits without writing the generated table."""
+    rows = (ROOT / "tests/sverif/generated/fresh_points.tsv").read_text().splitlines()[1:]
+    for row in rows:
+        cells = row.split("\t")
+        args = dict(item.split("=", 1) for item in cells[4:7] if item != "-")
+        args = {name: float(value) for name, value in args.items()}
+        result = pm.evaluate(cells[1], cells[0], args)
+        if result[0] != "ok":
+            raise ValueError(f"oracle rejected recorded input: {row}")
+        expected = float(pm.fmt(result[1][cells[7]], 17))
+        if expected != float(cells[8]):
+            raise ValueError(f"oracle digits changed: {row}; reevaluated {expected!r}")
+    print(f"{len(rows)} recorded O outputs reproduced; mpmath {mpmath.__version__}")
+
+
 def main() -> None:
     """Write the fresh oracle output table."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--upstream-src", type=Path)
+    parser.add_argument("--check-existing", action="store_true")
     options = parser.parse_args()
+    if options.check_existing:
+        check_existing()
+        return
     upstream = None
     if options.upstream_src:
         head = subprocess.check_output(
