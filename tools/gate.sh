@@ -113,6 +113,15 @@ CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
   CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$QEMU -L /usr/aarch64-linux-gnu" \
   cargo test --offline --locked $J -p ricemath-psychro --features simd --target aarch64-unknown-linux-gnu --doc
 
+step "SVERIF: fresh host/ARM output bits and nonfinite error contracts agree"
+host_records=$(cargo test --offline --locked $J -p ricemath-psychro --test sverif fresh_architecture_contract -- --nocapture | grep '^ARCH ')
+arm_records=$(CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$QEMU -L /usr/aarch64-linux-gnu" \
+  cargo test --offline --locked $J -p ricemath-psychro --target aarch64-unknown-linux-gnu \
+  --test sverif fresh_architecture_contract -- --nocapture | grep '^ARCH ')
+[ "$host_records" = "$arm_records" ] || fail "fresh host/ARM status or output bits differ"
+printf 'fresh host/ARM: %s matching records\n' "$(wc -l <<< "$host_records")"
+
 step "spec checker on spec/psychro and tests/fixtures (45 specs expected)"
 cargo run --offline $J --quiet -p speccheck -- --spec-dir spec/psychro --fixtures tests/fixtures --expect-count 45
 
@@ -310,4 +319,8 @@ step "Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests"
       PYTHONPATH="$PWD/target/pyo3/site:$PWD/python" PYTHONDONTWRITEBYTECODE=1 RICEMATH_PSYCHRO_LIB="$PWD/target/release/libricemath_psychro_capi.so" RICEMATH_PSYCHRO_FIXTURE_BITS="$PWD/target/python/fixture_bits.txt" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
   )
 
-printf '\nGATE GREEN\n'
+step "SVERIF: independent fresh O/X values and reachable errors through every binding"
+RICEMATH_SVERIF_BINDINGS=1 cargo test --offline --locked $J -p ricemath-psychro \
+  --test sverif fresh_binding_consumers -- --nocapture
+
+printf '\nGATE GREEN\n' 
