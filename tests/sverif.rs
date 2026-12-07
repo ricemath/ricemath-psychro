@@ -320,9 +320,70 @@ fn every_public_item_has_doc_and_f32_functions_have_examples() {
     assert_eq!(audited, 4 + 2 + 1 + 1 + 4 * 43);
 }
 
+/// Rows of the markdown table that follows `heading` in docs/sverif/report.md, keyed by first cell.
+fn report_table(heading: &str) -> std::collections::BTreeMap<String, Vec<Vec<String>>> {
+    let report = include_str!("../docs/sverif/report.md");
+    let section = report.split(heading).nth(1).expect(heading);
+    let mut rows = std::collections::BTreeMap::<String, Vec<Vec<String>>>::new();
+    for line in section.lines().skip_while(|l| !l.starts_with('|')) {
+        if line.starts_with("## ") {
+            break;
+        }
+        if !line.starts_with("| ") {
+            continue;
+        }
+        let cells: Vec<String> = line
+            .trim_matches('|')
+            .split(" | ")
+            .map(|c| c.trim().to_owned())
+            .collect();
+        rows.entry(cells[0].clone()).or_default().push(cells);
+    }
+    rows
+}
+
+fn without_ticks(text: &str) -> String {
+    text.replace('`', "")
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+fn doc_comment_items(
+    file: &str,
+    source: &str,
+) -> Vec<(String, String, String)> {
+    let lines: Vec<&str> = source.lines().collect();
+    let mut found = Vec::new();
+    for (i, line) in lines.iter().enumerate() {
+        let Some(rest) = line.strip_prefix("pub ") else {
+            continue;
+        };
+        let mut words = rest.split(|c: char| !(c.is_alphanumeric() || c == '_'));
+        let kind = words.next().unwrap();
+        if !["fn", "const", "struct", "enum", "type"].contains(&kind) {
+            continue;
+        }
+        let name = words.find(|w| !w.is_empty()).unwrap();
+        let mut j = i;
+        while j > 0 && lines[j - 1].starts_with("#[") {
+            j -= 1;
+        }
+        let mut k = j;
+        while k > 0 && lines[k - 1].starts_with("///") {
+            k -= 1;
+        }
+        let first = without_ticks(lines[k].trim_start_matches("///"));
+        found.push((format!("{file}::{name}"), kind.to_owned(), first));
+    }
+    found
+}
+
 #[test]
 fn public_numeric_docs_name_units_ranges_and_sources() {
     // Given every numeric signature, when docs are checked against its spec, then inputs have units and ranges.
+    let audit = report_table("## Public item audit (R3-3)");
+    let mut errors = std::collections::BTreeMap::<String, std::collections::BTreeSet<String>>::new();
     for (unit, source) in [
         ("si", include_str!("../src/si.rs")),
         ("ip", include_str!("../src/ip.rs")),
@@ -374,6 +435,48 @@ fn public_numeric_docs_name_units_ranges_and_sources() {
                     "{unit} {name}: citation"
                 );
                 assert!(docs.contains("# Examples") && docs.contains("```"));
+                // Item-specific report evidence: units, ranges, errors and locators per function.
+                let row = &audit.get(name).unwrap_or_else(|| panic!("{name}: no audit row"))[0];
+                let inputs = row[1]
+                    .split(" / ")
+                    .find_map(|v| v.strip_prefix(&format!("{unit}: ")))
+                    .unwrap_or_else(|| panic!("{unit} {name}: no input cell"));
+                let expected: Vec<String> = spec.raw["variants"][unit]["inputs"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|input| {
+                        let range = if input["range"].is_object() { "range" } else { "no range" };
+                        format!("{} {} {range}", input["name"].as_str().unwrap(), input["unit"].as_str().unwrap())
+                    })
+                    .collect();
+                assert_eq!(inputs, expected.join(", "), "{unit} {name}: report inputs");
+                let kinds = docs
+                    .split("# Errors")
+                    .nth(1)
+                    .unwrap_or_else(|| panic!("{unit} {name}: no Errors section"))
+                    .split("# Examples")
+                    .next()
+                    .unwrap();
+                let set = errors.entry(name.to_owned()).or_default();
+                for item in kinds.split("* `").skip(1) {
+                    set.insert(item.split('`').next().unwrap().to_owned());
+                }
+                assert!(set.contains("non_finite"), "{unit} {name}: non_finite");
+                if expected.iter().any(|e| e.ends_with(" range") && !e.ends_with("no range")) {
+                    assert!(set.contains("out_of_range"), "{unit} {name}: out_of_range");
+                }
+                let sources = without_ticks(docs.split("# Sources").nth(1).unwrap());
+                let upstream = spec.raw["upstream"]["name"].as_str().unwrap();
+                assert!(row[4].starts_with(&format!("{upstream}: ")), "{name}: upstream");
+                for citation in spec.raw["citations"].as_array().unwrap() {
+                    let locator = without_ticks(citation["locator"].as_str().unwrap());
+                    let read = citation["read"].as_str().unwrap();
+                    assert!(row[4].contains(&format!("{locator} (read: {read})")), "{name}: {locator}");
+                    if locator != "missing" {
+                        assert!(sources.contains(&locator), "{unit} {name}: doc locator {locator}");
+                    }
+                }
                 docs.clear();
             } else if !line.trim().is_empty() && !line.starts_with("#[") {
                 docs.clear();
