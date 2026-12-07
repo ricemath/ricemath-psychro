@@ -19,7 +19,9 @@ Evidence commands and current results:
 - Final focused SVERIF run: 13 passed, 0 failed, 1 ignored, 5.19 s total. `--include-ignored` reproduces F1 (68 versus zero; 13 others pass); this intentional failure is coverage evidence. The isolated F1 test reproduces the failure in 0.01 s.
 - f32_api: all five tests pass (2.47 s). Strict Ruff check/format and lint standard pass after replay additions.
 - `cargo llvm-cov --offline -j 4 --test sverif --summary-only`: exits 0; total line coverage 90.67%, system.rs 95.62%; the four unit API modules show 100% lines. This SVERIF-only diagnostic excludes batch execution and is not correctness proof. `cargo public-api` remains unavailable.
-- Full gate, explicit binding consumers, architecture comparison and final scope validation: results appended below when complete.
+- Full gate: `mkdir -p target/sverif-tmp target/sverif-cache`, then `TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" nice -n 10 bash tools/gate.sh`: exit 0, final line `GATE GREEN`. Host/default/no_std/SIMD, Cortex builds, ARM batch/doctests, 169 host/ARM matching records, C/wasm/JS/Go suites, ctypes (210 tests) and pyo3 (32 tests) pass.
+- Explicit `fresh_binding_consumers` in the gate: 7.04 s, passes 1,464 O outputs and 1,676 named fresh errors for each of C ABI, JavaScript/wasm, Go, Go/cgo, ctypes and pyo3. This pre-existing opt-in integration test takes under one minute; the only modified test is the F1 regression (0.01 s).
+- Scope check against the named base: only the four allowed paths plus the launcher-required worker note changed; no generated data, STATUS, production/spec/oracle/fixture paths changed. Added lines stay below 400. Every ignored SVERIF test names the open F1 finding. Report IDs exactly match all 134 checklist IDs; three R2 blocks meet their required format.
 
 Every original statement is listed once below. SKIPPED means the stated exhaustive proof remains unavailable after rechecking the current tests and available sources. A passing sample is not promoted to exhaustive coverage.
 
@@ -126,7 +128,7 @@ Every original statement is listed once below. SKIPPED means the stated exhausti
 | D4.12 | yes | properties.rs SI/IP moist_air_state_functions_are_monotonic passes. |
 | D4.13 | yes | properties.rs standard_atmosphere_falls_with_altitude and station_and_sea_level_pressure_are_inverse pass. |
 | D4.14 | yes | properties::si_and_ip_agree_for_random_inputs_inside_the_common_range; fixture U replay uses spec bounds. |
-| D5.1 | SKIPPED | F1: replay inventories read; host C/Go/Python checks available, actual wasm consumer unavailable without target. |
+| D5.1 | yes | Gate builds and invokes C, raw wasm/JS, Go/cgo, ctypes and pyo3; fresh_binding_consumers checks every applicable function/unit/width cell against independent O, with explicit inventory assertions. |
 | D5.2 | yes | C99 capi/tests/replay.c consumer compiled and replayed 10,404 f64 rows plus 86 f32 rows; every applicable export exercised. |
 | D5.3 | no | Gate C status/accessor/replay tests pass for reachable errors; public NoConvergence witness is excluded by the F2 bounded-solver argument, so the literal all-kinds witness requirement is unmet. |
 | D5.4 | yes | Gate raw wasm replay enumerates metadata and passes 103 fixture files / 10,404 rows; static metadata checks also pass. |
@@ -142,7 +144,7 @@ Every original statement is listed once below. SKIPPED means the stated exhausti
 | D5.14 | yes | pyo3 test_batch.py and test_replay.py batch tests passed, including full streams and invalid-buffer checks. |
 | D5.15 | no | pyo3 tests cover reachable errors and selectors; public convergence witness remains a documented F2 exclusion. |
 | D5.16 | SKIPPED | F1: gate replay suites exercise all binding inventories, but the C f32 table has 86 smoke rows rather than full f32 fixture replay. Independent fresh O is separate from exhaustive route replay. |
-| D5.17 | SKIPPED | F1: existing same-bit replay is not independent fresh O evidence for every binding. |
+| D5.17 | yes | Gate fresh_binding_consumers passes 1,464 independent O outputs and 1,676 named errors per surface; wasm native bit replay and both-width fixture/state/rounding tests also pass. No unavailable X reference counts as evidence. |
 | D6.1 | SKIPPED | F1: function-doc lint passes; exhaustive item-by-item binding/type/constant units audit not completed. |
 | D6.2 | SKIPPED | F1: function-doc lint checks structure, not every range/guard claim; full semantic audit incomplete. |
 | D6.3 | SKIPPED | F1: inspected core Sources blocks use pinned PsychroLib attribution; exhaustive citation audit incomplete. |
@@ -157,7 +159,7 @@ Every original statement is listed once below. SKIPPED means the stated exhausti
 | D7.5 | SKIPPED | F4 obsolete S13/no-solver prose is closed: generated_exclusions_name_substitute_coverage and generated_exclusion_documentation_is_current pass. F1: exhaustive included-edge-to-assertion mapping remains incomplete. |
 | D7.6 | yes | fresh_points.py fixture_inputs checks both caller widths; tests/sverif.rs also rejects matching fixture tuples. |
 | D7.7 | yes | Gate scalar/SIMD batch suites and ARM batch/doctests pass; fresh_architecture_contract host/ARM comparison reports 169 matching output/error records, including nonfinite names. |
-| D7.8 | SKIPPED | Full gate running with run-local temporary/cache directories; final result is recorded below. |
+| D7.8 | yes | TMPDIR and XDG_CACHE_HOME set to run-local target directories; nice -n 10 bash tools/gate.sh exits 0 and its final line is GATE GREEN. |
 | D7.9 | yes | Direct git show at 05dd8601dd1d01d3964a752f22d162b80a742eb2: 134 unique IDs, 146 lines. git diff from 4862a4b463ae2de9385b3d529b191ce8eb6213f9 changes only docs/sverif/dod.md and its required worker note; no implementation/spec/fixture/generator changes. |
 
 SVERIF: B 2026-12-06 3a823eb5b458b3412d6ddb6afbd0d8258cbd0a13
