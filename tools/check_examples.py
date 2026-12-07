@@ -303,7 +303,9 @@ def build_prerequisites(tags: set[str]) -> dict[str, str]:
     prereq: dict[str, str] = {}
     builds = [
         ({"c", "python"}, ["--release", "-p", "ricemath-psychro-capi"]),
-        ({"js"}, ["--release", "--target", "wasm32-unknown-unknown", "-p", "ricemath-psychro-wasm"]),
+        ({"js"}, [
+            "--release", "--target", "wasm32-unknown-unknown",
+            "-p", "ricemath-psychro-wasm"]),
     ]
     for langs, args in builds:
         if tags & langs:
@@ -389,13 +391,10 @@ def run_via_rust(blocks: list[Block]) -> None:
             b.result, b.detail = "FAIL", "no formula =NAME(inputs) found in the run block"
             continue
         name = m.group(1).rsplit(".", 1)[-1].lower()
-        for prefix in ("rm_psychro_", "psychro_", "psy_"):
-            name = name.removeprefix(prefix)
-        module = "si"
-        for suffix, mod in (("_ip_f32", "ip32"), ("_si_f32", "si32"), ("_ip", "ip"), ("_si", "si")):
-            if name.endswith(suffix):
-                name, module = name[: -len(suffix)], mod
-                break
+        name = re.sub(r"^(?:rm_psychro_|psychro_|psy_)", "", name)
+        parts = re.fullmatch(r"(.*?)(?:_(ip|si)(_f32)?)?", name)
+        name = parts.group(1)
+        module = (parts.group(2) or "si") + ("32" if parts.group(3) else "")
         args = [a.strip() for a in m.group(2).split(",") if a.strip()]
         if not all(NUMBER.fullmatch(a) for a in args):
             b.result, b.detail = "FAIL", "a formula input is not a number"
