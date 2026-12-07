@@ -248,7 +248,6 @@ fn edge_probes_cover_both_widths_and_neighbors() {
 }
 
 #[test]
-#[ignore = "F1: recorded freeze/triple probes lack opposite-side neighbors"]
 fn regime_probes_sit_on_both_sides_of_each_threshold() {
     // A freezing or triple-point probe on one side needs its neighbor on the other side.
     let mut sides = std::collections::BTreeMap::<
