@@ -16,9 +16,10 @@ import argparse
 import os
 import re
 import shutil
-import subprocess
+import signal
 import sys
 import tempfile
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -91,120 +92,196 @@ def sentences(text: str) -> int:
     return len(re.findall(r"[.!?](?:\s|$)", text.strip()))
 
 
-def parse(path: Path, report: Report) -> list[Block]:
-    """Read one examples file, check its format and return its run blocks."""
-    lines = path.read_text(encoding="utf-8").splitlines()
-    errors: list[str] = []
-    blocks: list[Block] = []
-    name = path.stem
-    if not lines or lines[0] != f"# {name}":
-        errors.append(f"line 1 is not '# {name}'")
-    # The introduction: the text before the first language heading.
-    intro_end = next((i for i, x in enumerate(lines) if x.startswith("## ")), len(lines))
-    intro = " ".join(x for x in lines[1:intro_end] if x.strip())
-    if not 2 <= sentences(intro) <= 4:
-        errors.append("the introduction does not have two to four sentences")
-    order = [h for h, _ in LANGUAGES]
-    last_lang = -1
-    language = None
-    subsection = None
-    seen: dict[str, list[str]] = {}
-    sub_state: dict[tuple[str, str], int] = {}
-    sub_text: dict[tuple[str, str], bool] = {}
-    i = intro_end
-    while i < len(lines):
-        line = lines[i]
+class Parser:
+    """Read one examples file line by line and collect its run blocks and format errors."""
+
+    def __init__(self, path: Path) -> None:
+        """Read the file."""
+        self.path = path
+        self.lines = path.read_text(encoding="utf-8").splitlines()
+        self.errors: list[str] = []
+        self.blocks: list[Block] = []
+        self.last_lang = -1
+        self.language: str | None = None
+        self.subsection: str | None = None
+        self.seen: dict[str, list[str]] = {}
+        self.has_run: set[tuple[str, str]] = set()
+        self.has_text: set[tuple[str, str]] = set()
+
+    def intro(self) -> int:
+        """Check the title and the introduction; return the line of the first section."""
+        name = self.path.stem
+        if not self.lines or self.lines[0] != f"# {name}":
+            self.errors.append(f"line 1 is not '# {name}'")
+        end = next((i for i, x in enumerate(self.lines) if x.startswith("## ")), len(self.lines))
+        text = " ".join(x for x in self.lines[1:end] if x.strip())
+        if not 2 <= sentences(text) <= 4:
+            self.errors.append("the introduction does not have two to four sentences")
+        return end
+
+    def language_heading(self, i: int, line: str) -> None:
+        """Handle a '## <Language>' line."""
+        order = [h for h, _ in LANGUAGES]
+        self.language = line[3:].strip()
+        self.subsection = None
+        if self.language not in order:
+            self.errors.append(f"line {i + 1}: unknown language section '{self.language}'")
+            self.language = None
+        elif order.index(self.language) <= self.last_lang:
+            self.errors.append(
+                f"line {i + 1}: section '{self.language}' is out of order or repeated"
+            )
+        else:
+            self.last_lang = order.index(self.language)
+            self.seen[self.language] = []
+
+    def sub_heading(self, i: int, line: str) -> None:
+        """Handle a '### <Subsection>' line."""
+        self.subsection = line[4:].strip()
+        if self.language is None:
+            self.errors.append(f"line {i + 1}: '{line}' is outside a language section")
+            return
+        if self.subsection not in SUBSECTIONS:
+            self.errors.append(f"line {i + 1}: unknown subsection '{self.subsection}'")
+            self.subsection = None
+            return
+        done = self.seen[self.language]
+        rank = SUBSECTIONS.index(self.subsection)
+        if self.subsection in done or any(SUBSECTIONS.index(s) > rank for s in done):
+            self.errors.append(f"line {i + 1}: subsection '{self.subsection}' is out of order")
+        done.append(self.subsection)
+
+    def fence_end(self, start: int) -> int | None:
+        """Return the line of the closing fence after a start line, or None."""
+        return next((j for j in range(start + 1, len(self.lines)) if self.lines[j] == "```"), None)
+
+    def output_after(self, end: int) -> tuple[str | None, int]:
+        """Return the text output block right after a run block and the line where it ends."""
+        k = end + 1
+        while k < len(self.lines) and not self.lines[k].strip():
+            k += 1
+        if k < len(self.lines) and self.lines[k] == "```text output":
+            oend = self.fence_end(k)
+            if oend is not None:
+                return "\n".join(self.lines[k + 1 : oend]) + "\n", oend
+        return None, end
+
+    def run_block(self, i: int, info: str, end: int) -> int:
+        """Handle a run block; return the line where it (and its output block) ends."""
+        tag = info[: -len(" run")]
+        if self.language is None or self.subsection is None:
+            self.errors.append(f"line {i + 1}: run block is outside a subsection")
+        elif TAG_OF[self.language] != tag:
+            self.errors.append(f"line {i + 1}: run block '{info}' in section {self.language}")
+        key = (self.language or "?", self.subsection or "?")
+        if key in self.has_run:
+            self.errors.append(f"line {i + 1}: second run block in {key[0]} / {key[1]}")
+        self.has_run.add(key)
+        body = "\n".join(self.lines[i + 1 : end]) + "\n"
+        expected, last = self.output_after(end)
+        self.blocks.append(Block(self.path, key[0], tag, key[1], i + 1, body, expected))
+        return last
+
+    def fenced(self, i: int, info: str) -> int | None:
+        """Handle a fenced block; return its last line, or None when it has no end."""
+        end = self.fence_end(i)
+        if end is None:
+            self.errors.append(f"line {i + 1}: fenced block has no end")
+            return None
+        if info.endswith(" run"):
+            return self.run_block(i, info, end)
+        if info == "text output":
+            self.errors.append(f"line {i + 1}: output block without a run block before it")
+        return end
+
+    def step(self, i: int) -> int | None:
+        """Handle the line i; return the last line it used, or None to stop."""
+        line = self.lines[i]
         fence = FENCE.match(line)
         if line.startswith("## "):
-            language = line[3:].strip()
-            subsection = None
-            if language not in order:
-                errors.append(f"line {i + 1}: unknown language section '{language}'")
-                language = None
-            elif order.index(language) <= last_lang:
-                errors.append(f"line {i + 1}: section '{language}' is out of order or repeated")
-            else:
-                last_lang = order.index(language)
-                seen[language] = []
+            self.language_heading(i, line)
         elif line.startswith("### "):
-            subsection = line[4:].strip()
-            if language is None:
-                errors.append(f"line {i + 1}: '{line}' is outside a language section")
-            elif subsection not in SUBSECTIONS:
-                errors.append(f"line {i + 1}: unknown subsection '{subsection}'")
-                subsection = None
-            else:
-                done = seen[language]
-                if subsection in done or any(
-                    SUBSECTIONS.index(s) > SUBSECTIONS.index(subsection) for s in done
-                ):
-                    errors.append(f"line {i + 1}: subsection '{subsection}' is out of order")
-                done.append(subsection)
+            self.sub_heading(i, line)
         elif fence:
-            info = fence.group(1).strip()
-            end = next((j for j in range(i + 1, len(lines)) if lines[j] == "```"), None)
-            if end is None:
-                errors.append(f"line {i + 1}: fenced block has no end")
-                break
-            body = "\n".join(lines[i + 1 : end]) + "\n"
-            if info.endswith(" run"):
-                tag = info[: -len(" run")]
-                if language is None or subsection is None:
-                    errors.append(f"line {i + 1}: run block is outside a subsection")
-                elif TAG_OF[language] != tag:
-                    errors.append(f"line {i + 1}: run block '{info}' in section {language}")
-                key = (language or "?", subsection or "?")
-                if sub_state.get(key):
-                    errors.append(f"line {i + 1}: second run block in {key[0]} / {key[1]}")
-                sub_state[key] = 1
-                # The output block must come right after (blank lines allowed).
-                k = end + 1
-                while k < len(lines) and not lines[k].strip():
-                    k += 1
-                expected = None
-                if k < len(lines) and lines[k] == "```text output":
-                    oend = next((j for j in range(k + 1, len(lines)) if lines[j] == "```"), None)
-                    if oend is not None:
-                        expected = "\n".join(lines[k + 1 : oend]) + "\n"
-                        end = oend
-                blocks.append(
-                    Block(path, language or "?", tag, subsection or "?", i + 1, body, expected)
-                )
-            elif info == "text output":
-                errors.append(f"line {i + 1}: output block without a run block before it")
-            i = end
-        elif line.strip() and language and subsection:
-            sub_text[(language, subsection)] = True
-        i += 1
-    if not seen:
-        errors.append("the file has no language section")
-    for lang, done in seen.items():
-        errors.extend(
-            f"section {lang} has no '### {need}'"
-            for need in REQUIRED_SUBSECTIONS
-            if need not in done
-        )
-        for sub in done:
-            if not sub_state.get((lang, sub)):
-                errors.append(f"{lang} / {sub} has no run block")
-            if not sub_text.get((lang, sub)):
-                errors.append(f"{lang} / {sub} has no sentence before its run block")
-    for e in errors:
+            return self.fenced(i, fence.group(1).strip())
+        elif line.strip() and self.language and self.subsection:
+            self.has_text.add((self.language, self.subsection))
+        return i
+
+    def completeness(self) -> None:
+        """Check that each section has its subsections, sentences and run blocks."""
+        if not self.seen:
+            self.errors.append("the file has no language section")
+        for lang, done in self.seen.items():
+            self.errors.extend(
+                f"section {lang} has no '### {need}'"
+                for need in REQUIRED_SUBSECTIONS
+                if need not in done
+            )
+            for sub in done:
+                if (lang, sub) not in self.has_run:
+                    self.errors.append(f"{lang} / {sub} has no run block")
+                if (lang, sub) not in self.has_text:
+                    self.errors.append(f"{lang} / {sub} has no sentence before its run block")
+
+    def parse(self) -> list[Block]:
+        """Read the whole file and return its run blocks."""
+        i: int | None = self.intro()
+        while i is not None and i < len(self.lines):
+            i = self.step(i)
+            if i is not None:
+                i += 1
+        self.completeness()
+        for n, b in enumerate(self.blocks, 1):
+            b.index = n
+        return self.blocks
+
+
+def parse(path: Path, report: Report) -> list[Block]:
+    """Read one examples file, check its format and return its run blocks."""
+    parser = Parser(path)
+    blocks = parser.parse()
+    for e in parser.errors:
         report.add(f"{rel(path)}: FORMAT FAIL: {e}", ok=False)
-    for n, b in enumerate(blocks, 1):
-        b.index = n
     return blocks
 
 
 def run(cmd: list[str], cwd: Path, env: dict[str, str] | None = None) -> tuple[int, str, str]:
-    """Run a command; return the exit code, standard output and standard error."""
-    try:
-        p = subprocess.run(
-            cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=TIMEOUT, check=False
-        )
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        return 127, "", str(exc)
-    return p.returncode, p.stdout, p.stderr
+    """Run a command without a shell; return the exit code, standard output and error."""
+    exe = shutil.which(cmd[0])
+    if exe is None:
+        return 127, "", f"{cmd[0]}: command not found"
+    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+        acts = [(os.POSIX_SPAWN_DUP2, out.fileno(), 1), (os.POSIX_SPAWN_DUP2, err.fileno(), 2)]
+        old = Path.cwd()
+        os.chdir(cwd)
+        try:
+            pid = os.posix_spawn(exe, cmd, env or dict(os.environ), file_actions=acts)
+        except OSError as exc:
+            return 127, "", str(exc)
+        finally:
+            os.chdir(old)
+        code = wait(pid)
+        out.seek(0)
+        err.seek(0)
+        stdout = out.read().decode("utf-8", "replace")
+        stderr = err.read().decode("utf-8", "replace")
+    if code is None:
+        return 124, stdout, f"timeout after {TIMEOUT} s"
+    return code, stdout, stderr
+
+
+def wait(pid: int) -> int | None:
+    """Wait for a child at most TIMEOUT seconds; return its exit code, or None on timeout."""
+    deadline = time.monotonic() + TIMEOUT
+    while time.monotonic() < deadline:
+        done, status = os.waitpid(pid, os.WNOHANG)
+        if done:
+            return os.waitstatus_to_exitcode(status)
+        time.sleep(0.02)
+    os.kill(pid, signal.SIGKILL)
+    os.waitpid(pid, 0)
+    return None
 
 
 def first_line(text: str) -> str:
@@ -243,32 +320,43 @@ def rust_crate(blocks: list[tuple[Block, str]]) -> dict[int, tuple[int, str, str
     return results
 
 
-def run_native(blocks: list[Block]) -> None:
-    """Run the blocks of the languages that the gate has."""
-    capi = ROOT / "target" / "release"
-    wasm = ROOT / "target" / "wasm32-unknown-unknown" / "release" / "ricemath_psychro_wasm.wasm"
-    tags = {b.tag for b in blocks}
-    prereq = {}
+def build_prerequisites(tags: set[str]) -> dict[str, str]:
+    """Build the libraries that the blocks need; return an error text for each language."""
+    prereq: dict[str, str] = {}
     if tags & {"c", "python"}:
         prereq["c"] = prereq["python"] = cargo_build(["--release", "-p", "ricemath-psychro-capi"])
     if "js" in tags:
         prereq["js"] = cargo_build(
             ["--release", "--target", "wasm32-unknown-unknown", "-p", "ricemath-psychro-wasm"]
         )
+    return prereq
+
+
+def go_module(gomod: Path) -> None:
+    """Make a temporary Go module that uses the in-repository Go package."""
+    shutil.rmtree(gomod, ignore_errors=True)
+    gomod.mkdir(parents=True)
+    (gomod / "go.mod").write_text(
+        "module examplescheck\n\ngo 1.24\n\n"
+        "require github.com/ricemath/ricemath-psychro-rust/go v0.0.0\n\n"
+        "replace github.com/ricemath/ricemath-psychro-rust/go => "
+        f"{(ROOT / 'go').as_posix()}\n",
+        encoding="utf-8",
+    )
+
+
+def run_native(blocks: list[Block]) -> None:
+    """Run the blocks of the languages that the gate has."""
+    capi = ROOT / "target" / "release"
+    wasm = ROOT / "target" / "wasm32-unknown-unknown" / "release" / "ricemath_psychro_wasm.wasm"
+    tags = {b.tag for b in blocks}
+    prereq = build_prerequisites(tags)
     rust = [b for b in blocks if b.tag == "rust"]
     for b, res in zip(rust, rust_crate([(b, b.code) for b in rust]).values(), strict=True):
         compare(b, res)
     gomod = WORK / "go"
     if "go" in tags:
-        shutil.rmtree(gomod, ignore_errors=True)
-        gomod.mkdir(parents=True)
-        (gomod / "go.mod").write_text(
-            "module examplescheck\n\ngo 1.24\n\n"
-            "require github.com/ricemath/ricemath-psychro-rust/go v0.0.0\n\n"
-            "replace github.com/ricemath/ricemath-psychro-rust/go => "
-            f"{(ROOT / 'go').as_posix()}\n",
-            encoding="utf-8",
-        )
+        go_module(gomod)
     for n, b in enumerate(blocks):
         if b.tag == "rust":
             continue
@@ -451,16 +539,13 @@ def self_test() -> int:
             Path(tmp, "demo.md").write_text(
                 SELF_TEST_FILE.format(output=output, error_output=error_output), encoding="utf-8"
             )
-            p = subprocess.run(
-                [sys.executable, "-I", __file__, "--dir", tmp],
-                capture_output=True, text=True, timeout=TIMEOUT, check=False,
-            )  # fmt: skip
-            ok = p.returncode == want_code and want_text in p.stdout
+            code, out, err = run([sys.executable, "-I", __file__, "--dir", tmp], ROOT)
+            ok = code == want_code and want_text in out
             if want_code:
-                ok = ok and "demo.md: Python block" in p.stdout
-            print(f"self test {label}: {'PASS' if ok else 'FAIL'} (exit {p.returncode})")
+                ok = ok and "demo.md: Python block" in out
+            print(f"self test {label}: {'PASS' if ok else 'FAIL'} (exit {code})")
             if not ok:
-                print(p.stdout + p.stderr)
+                print(out + err)
                 failed += 1
     return 1 if failed else 0
 
