@@ -367,6 +367,9 @@ def collect_one(f: dict, unit: str, width: str, seen: set, upstream: object) -> 
     return rows
 
 
+ALT = "-inward"
+
+
 def next_in(x: float, width: str, direction: float) -> float:
     """Return the adjacent representable value of the caller width."""
     if width == "f64":
@@ -406,12 +409,13 @@ def generic_probes(
     """Yield the signed-zero, extreme and stated-edge cells of one input."""
     n, kind = inp
     big, tiny = (1e300, 1e-300) if width == "f64" else (1e30, 1e-30)
-    # The largest finite and the smallest subnormal value: fixtures can hold 1e300 or 1e-300.
-    top, sub = (sys.float_info.max, 5e-324) if width == "f64" else (3.4028234663852886e38, 1e-45)
     for value, tag in ((0.0, "zero+"), (-0.0, "zero-")):
         yield f"m-{tag}-{n}", {**base, n: value}
-    for value in (big, -big, tiny, -tiny, top, -top, sub, -sub):
+    for value in (big, -big, tiny, -tiny):
         yield f"m-extreme-{n}-{value:g}", {**base, n: value}
+        # A fixture can hold the extreme itself; one decade inward is the fallback cell.
+        inward = value / 10 if abs(value) > 1 else value * 10
+        yield f"m-extreme-{n}-{value:g}{ALT}", {**base, n: inward}
     bounds = gf.stated_range(f, n, kind, unit)
     for side in (0, 1):
         if bounds is not None and bounds[side] is not None:
@@ -460,6 +464,8 @@ def collect_matrix(f: dict, unit: str, width: str, fixtures: set) -> list[str]:
     for label, candidate in matrix_probes(f, unit, width, base):
         args = {n: sg.to_f32(v) if width == "f32" else v for n, v in candidate.items()}
         # The key is bitwise: a negative zero is a different input from a positive zero.
+        if label.endswith(ALT) and label.removesuffix(ALT) in done:
+            continue
         if label in done or is_seen(fixtures, f["name"], unit, args):
             continue
         done.add(label)

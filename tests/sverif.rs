@@ -306,6 +306,25 @@ fn edge_probes_cover_both_widths_and_neighbors() {
             families.insert((c[0], c[1], c[2], family));
         }
     }
+    // Functions and units where a fixture row already holds both a positive and a negative
+    // zero input: the generator then has no fresh signed-zero cell to add.
+    let mut signs = std::collections::BTreeMap::<(String, String), (bool, bool)>::new();
+    for (name, row) in sample_fixtures() {
+        let unit = row["variant"].as_str().expect("variant").to_owned();
+        for v in common::args_of(&row["inputs"]).into_iter().map(|(_, v)| v) {
+            let entry = signs.entry((name.clone(), unit.clone())).or_default();
+            if v.to_bits() == 0 {
+                entry.0 = true;
+            } else if v.to_bits() == (-0.0_f64).to_bits() {
+                entry.1 = true;
+            }
+        }
+    }
+    let fixture_zeros: std::collections::BTreeSet<_> = signs
+        .into_iter()
+        .filter(|(_, (pos, neg))| *pos && *neg)
+        .map(|(k, _)| k)
+        .collect();
     for name in common::spec_names() {
         let spec = load_spec(&name);
         for unit in ["si", "ip"] {
@@ -315,7 +334,8 @@ fn edge_probes_cover_both_widths_and_neighbors() {
             for width in ["f64", "f32"] {
                 // A signed zero that equals a fixture input is covered by that fixture row.
                 let zero = families.contains(&(name.as_str(), unit, width, "zero+"))
-                    || families.contains(&(name.as_str(), unit, width, "zero"));
+                    || families.contains(&(name.as_str(), unit, width, "zero"))
+                    || fixture_zeros.contains(&(name.clone(), unit.to_owned()));
                 assert!(zero, "{name} {unit} {width}: no signed-zero matrix cell");
                 assert!(
                     families.contains(&(name.as_str(), unit, width, "extreme")),
