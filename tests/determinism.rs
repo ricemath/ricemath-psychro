@@ -3,7 +3,12 @@ mod common;
 #[path = "common/contract.rs"]
 mod helper_contract;
 
-use std::{fs, path::Path};
+use std::{
+    fs,
+    path::Path,
+    sync::atomic::{AtomicUsize, Ordering},
+    thread,
+};
 
 fn forbidden_math(source: &str) -> bool {
     let compact: String = source.chars().filter(|c| !c.is_whitespace()).collect();
@@ -63,7 +68,8 @@ impl Digest {
 struct Frames(Vec<u8>);
 impl Frames {
     fn field(&mut self, bytes: &[u8]) {
-        self.0.extend_from_slice(&(bytes.len() as u64).to_le_bytes());
+        self.0
+            .extend_from_slice(&(bytes.len() as u64).to_le_bytes());
         self.0.extend_from_slice(bytes);
     }
 }
@@ -92,18 +98,18 @@ fn framed_stream_digest_equals_per_field_digest() {
 /// Replays one fixture file at f64 and f32 and frames every result; returns the row count.
 fn frame_file(kind: &str, function: &str, path: &Path, digest: &mut Frames) -> usize {
     let mut rows = 0;
-    {
-        for row in common::read_rows(path) {
-            rows += 1;
+    for row in common::read_rows(path) {
+        rows += 1;
+        {
             let variant = row["variant"].as_str().expect("variant");
             let args = common::args_of(&row["inputs"]);
             for (precision, result) in [
-                ("f64", common::call(variant, &function, &args)),
-                ("f32", common::replay32::call32(variant, &function, &args)),
+                ("f64", common::call(variant, function, &args)),
+                ("f32", common::replay32::call32(variant, function, &args)),
             ] {
                 for field in [
-                    kind.as_str(),
-                    function.as_str(),
+                    kind,
+                    function,
                     variant,
                     row["id"].as_str().expect("id"),
                     precision,
@@ -138,7 +144,9 @@ fn frame_file(kind: &str, function: &str, path: &Path, digest: &mut Frames) -> u
 fn fixture_output_bits_match_committed_hash() {
     let files = common::fixture_files();
     let next = AtomicUsize::new(0);
-    let workers = thread::available_parallelism().map_or(1, |n| n.get()).min(files.len().max(1));
+    let workers = thread::available_parallelism()
+        .map_or(1, |n| n.get())
+        .min(files.len().max(1));
     let mut framed: Vec<Option<(usize, Frames)>> = (0..files.len()).map(|_| None).collect();
     thread::scope(|scope| {
         let handles: Vec<_> = (0..workers)
