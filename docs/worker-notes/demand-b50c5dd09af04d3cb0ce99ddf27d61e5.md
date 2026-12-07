@@ -6,3 +6,4 @@ Plan: remove noqa comments (refactor if lint then complains), rerun gate.
 - 2026-12-07T16:27:06Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-b50c5dd09af04d3cb0ce99ddf27d61e5.md, tools/check_examples.py.
 - 2026-12-07T16:28:07Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: docs/worker-notes/demand-b50c5dd09af04d3cb0ce99ddf27d61e5.md, tools/check_examples.py.
 - 2026-12-07T16:29:07Z launcher: no commit for 60 s; 332 s elapsed. Files changed so far: docs/worker-notes/demand-b50c5dd09af04d3cb0ce99ddf27d61e5.md, tools/check_examples.py.
+- 2026-12-07T16:30:08Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: docs/worker-notes/demand-b50c5dd09af04d3cb0ce99ddf27d61e5.md, tools/check_examples.py.
