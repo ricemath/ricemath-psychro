@@ -166,6 +166,8 @@ fn nonfinite_arguments_name_the_public_input() {
 #[test]
 fn generated_exclusions_name_substitute_coverage() {
     // Given the generated specs, when exclusions are read, then each names substitute coverage.
+    let map = report_table("## Exclusion map (R3-3)");
+    let mut counts = std::collections::BTreeMap::<(String, String), usize>::new();
     for name in common::spec_names() {
         let spec = load_spec(&name);
         let exclusions = spec.raw["edge_cases_excluded"].as_object().unwrap();
@@ -175,6 +177,52 @@ fn generated_exclusions_name_substitute_coverage() {
                 text.contains("substitute coverage:"),
                 "{name} {code}: {text}"
             );
+            let (why, substitute) = text.split_once("substitute coverage:").unwrap();
+            assert!(
+                why.trim().trim_end_matches(';').len() > 10,
+                "{name} {code}: reason"
+            );
+            let substitute = substitute.trim();
+            *counts
+                .entry((code.clone(), substitute.to_owned()))
+                .or_default() += 1;
+            let row = map
+                .get(code.as_str())
+                .and_then(|rows| rows.iter().find(|r| r[1] == substitute))
+                .unwrap_or_else(|| panic!("{name} {code}: no exclusion map row"));
+            for assertion in row[3].split("; ") {
+                let (file, test) = assertion.split_once("::").unwrap();
+                let body =
+                    std::fs::read_to_string(format!("{}/{file}", env!("CARGO_MANIFEST_DIR")))
+                        .unwrap();
+                assert!(
+                    body.contains(&format!("fn {test}()")),
+                    "{code}: {assertion} missing"
+                );
+            }
+            for file in substitute.split_whitespace().filter(|w| w.ends_with(".rs")) {
+                let file = file.split("::").next().unwrap();
+                assert!(row[3].contains(file), "{code}: {file} not mapped");
+            }
+            for route in ["O", "X"] {
+                if !row[4].contains(&format!("route {route}")) {
+                    continue;
+                }
+                let validation = spec.raw["validation"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .find(|v| v["kind"] == route)
+                    .unwrap_or_else(|| panic!("{name} {code}: no route {route}"));
+                assert!(
+                    validation["tolerance"].is_number(),
+                    "{name} {code}: {route} tolerance"
+                );
+                assert!(
+                    validation["f32_tolerance"]["f32_ulps"].is_number(),
+                    "{name} {code}: {route} f32_ulps"
+                );
+            }
             assert!(
                 !text.contains("an f32 path is not offered"),
                 "{name} {code}"
@@ -192,6 +240,15 @@ fn generated_exclusions_name_substitute_coverage() {
                 "{name}"
             );
         }
+    }
+    let rows: usize = map.values().map(Vec::len).sum::<usize>() - 1;
+    assert_eq!(rows, counts.len(), "one exclusion map row for each pair");
+    for ((code, substitute), count) in counts {
+        let row = map[code.as_str()]
+            .iter()
+            .find(|r| r[1] == substitute)
+            .unwrap();
+        assert_eq!(row[2], count.to_string(), "{code}: spec count");
     }
 }
 
@@ -349,10 +406,7 @@ fn without_ticks(text: &str) -> String {
         .join(" ")
 }
 
-fn doc_comment_items(
-    file: &str,
-    source: &str,
-) -> Vec<(String, String, String)> {
+fn doc_comment_items(file: &str, source: &str) -> Vec<(String, String, String)> {
     let lines: Vec<&str> = source.lines().collect();
     let mut found = Vec::new();
     for (i, line) in lines.iter().enumerate() {
@@ -383,7 +437,8 @@ fn doc_comment_items(
 fn public_numeric_docs_name_units_ranges_and_sources() {
     // Given every numeric signature, when docs are checked against its spec, then inputs have units and ranges.
     let audit = report_table("## Public item audit (R3-3)");
-    let mut errors = std::collections::BTreeMap::<String, std::collections::BTreeSet<String>>::new();
+    let mut errors =
+        std::collections::BTreeMap::<String, std::collections::BTreeSet<String>>::new();
     for (unit, source) in [
         ("si", include_str!("../src/si.rs")),
         ("ip", include_str!("../src/ip.rs")),
@@ -436,7 +491,9 @@ fn public_numeric_docs_name_units_ranges_and_sources() {
                 );
                 assert!(docs.contains("# Examples") && docs.contains("```"));
                 // Item-specific report evidence: units, ranges, errors and locators per function.
-                let row = &audit.get(name).unwrap_or_else(|| panic!("{name}: no audit row"))[0];
+                let row = &audit
+                    .get(name)
+                    .unwrap_or_else(|| panic!("{name}: no audit row"))[0];
                 let inputs = row[1]
                     .split(" / ")
                     .find_map(|v| v.strip_prefix(&format!("{unit}: ")))
@@ -446,8 +503,16 @@ fn public_numeric_docs_name_units_ranges_and_sources() {
                     .unwrap()
                     .iter()
                     .map(|input| {
-                        let range = if input["range"].is_object() { "range" } else { "no range" };
-                        format!("{} {} {range}", input["name"].as_str().unwrap(), input["unit"].as_str().unwrap())
+                        let range = if input["range"].is_object() {
+                            "range"
+                        } else {
+                            "no range"
+                        };
+                        format!(
+                            "{} {} {range}",
+                            input["name"].as_str().unwrap(),
+                            input["unit"].as_str().unwrap()
+                        )
                     })
                     .collect();
                 assert_eq!(inputs, expected.join(", "), "{unit} {name}: report inputs");
@@ -463,18 +528,30 @@ fn public_numeric_docs_name_units_ranges_and_sources() {
                     set.insert(item.split('`').next().unwrap().to_owned());
                 }
                 assert!(set.contains("non_finite"), "{unit} {name}: non_finite");
-                if expected.iter().any(|e| e.ends_with(" range") && !e.ends_with("no range")) {
+                if expected
+                    .iter()
+                    .any(|e| e.ends_with(" range") && !e.ends_with("no range"))
+                {
                     assert!(set.contains("out_of_range"), "{unit} {name}: out_of_range");
                 }
                 let sources = without_ticks(docs.split("# Sources").nth(1).unwrap());
                 let upstream = spec.raw["upstream"]["name"].as_str().unwrap();
-                assert!(row[4].starts_with(&format!("{upstream}: ")), "{name}: upstream");
+                assert!(
+                    row[4].starts_with(&format!("{upstream}: ")),
+                    "{name}: upstream"
+                );
                 for citation in spec.raw["citations"].as_array().unwrap() {
                     let locator = without_ticks(citation["locator"].as_str().unwrap());
                     let read = citation["read"].as_str().unwrap();
-                    assert!(row[4].contains(&format!("{locator} (read: {read})")), "{name}: {locator}");
+                    assert!(
+                        row[4].contains(&format!("{locator} (read: {read})")),
+                        "{name}: {locator}"
+                    );
                     if locator != "missing" {
-                        assert!(sources.contains(&locator), "{unit} {name}: doc locator {locator}");
+                        assert!(
+                            sources.contains(&locator),
+                            "{unit} {name}: doc locator {locator}"
+                        );
                     }
                 }
                 docs.clear();
@@ -483,6 +560,49 @@ fn public_numeric_docs_name_units_ranges_and_sources() {
             }
         }
     }
+    let modules = [
+        ("si", include_str!("../src/si.rs")),
+        ("ip", include_str!("../src/ip.rs")),
+        ("si32", include_str!("../src/si32.rs")),
+        ("ip32", include_str!("../src/ip32.rs")),
+    ];
+    let names = common::spec_names();
+    for name in &names {
+        let row = &audit[name.as_str()][0];
+        let kinds: Vec<&str> = errors[name.as_str()].iter().map(String::as_str).collect();
+        assert_eq!(row[2], kinds.join(", "), "{name}: report errors");
+        let exported: Vec<&str> = modules
+            .iter()
+            .filter(|(_, source)| source.contains(&format!("\npub fn {name}(")))
+            .map(|(module, _)| *module)
+            .collect();
+        assert_eq!(row[3], exported.join(", "), "{name}: report modules");
+    }
+    let other = report_table("The eight other public items");
+    let mut items = 0;
+    for (file, source) in [
+        ("batch", include_str!("../src/batch.rs")),
+        ("error", include_str!("../src/error.rs")),
+        (
+            "single_precision",
+            include_str!("../src/single_precision.rs"),
+        ),
+        ("system", include_str!("../src/system.rs")),
+    ] {
+        for (item, kind, first) in doc_comment_items(file, source) {
+            let row = &other
+                .get(&item)
+                .unwrap_or_else(|| panic!("{item}: no audit row"))[0];
+            assert_eq!((&row[1], &row[2]), (&kind, &first), "{item}");
+            items += 1;
+        }
+    }
+    assert_eq!(
+        audit.len() - 1,
+        names.len(),
+        "one audit row for each function"
+    );
+    assert_eq!(other.len() - 1, items, "one audit row for each other item");
 }
 
 #[test]
