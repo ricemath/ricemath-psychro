@@ -15,6 +15,9 @@ Evidence commands and current results:
 - `python3 -I -c 'import mpmath'`: succeeds (1.3.0). The isolated verification environment also supplies mpmath 1.4.1. Read-only `tools/sverif/fresh_points.py --check-existing` reevaluates recorded O digits at oracle precision without calling the library under test or writing reference data.
 - No pinned PsychroLib checkout exists among repository inputs (`rg --files --hidden -g '!.git' -g '*psychrolib*'`: no matches). Network retrieval is outside scope. X remains SKIPPED; the recorded table has 1,464 unavailable X references, never counted as comparisons.
 - The focused test checks 1,464 independent O outputs from 1,032 tuples, all 45 functions / 86 unit cells / both widths, with spec route-specific bounds and fixture-overlap rejection. Shared coefficients are not independent model evidence.
+- Read-only O replay: 1,464 recorded O outputs reproduced with mpmath 1.4.1 and independently repeated with 1.3.0; oracle working precision is 50 digits. The isolated environment lacks PyYAML; the replay avoids unnecessary spec-generator imports.
+- Final focused SVERIF run: 13 passed, 0 failed, 1 ignored, 5.19 s total. `--include-ignored` reproduces F1 (68 versus zero; 13 others pass); this intentional failure is coverage evidence. The isolated F1 test is measured separately below.
+- f32_api: all five tests pass (2.47 s). Strict Ruff check/format and lint standard pass after replay additions.
 - Full gate, explicit binding consumers, architecture comparison and final scope validation: results appended below when complete.
 
 Every original statement is listed once below. SKIPPED means the stated exhaustive proof remains unavailable after rechecking the current tests and available sources. A passing sample is not promoted to exhaustive coverage.
@@ -67,8 +70,8 @@ Every original statement is listed once below. SKIPPED means the stated exhausti
 | D1.44 | yes | tests/sverif.rs::fresh_oracle_points; tests/f32_api.rs::public_inventory: all 45 names, 86 unit cells, both widths compile and execute. |
 | D1.45 | yes | tests/sverif.rs::fresh_oracle_points; tests/f32_api.rs::public_inventory: all 45 names, 86 unit cells, both widths compile and execute. |
 | D1.46 | yes | src/lib.rs:56–76 exports; tests/batch.rs and tests/f32_api.rs compile state fields and modules. |
-| D1.47 | SKIPPED | F1: exhaustive statement-specific evidence unavailable; see limits below. |
-| D1.48 | SKIPPED | F1: exhaustive statement-specific evidence unavailable; see limits below. |
+| D1.47 | SKIPPED | F1: coefficient-use comparison and extra public constant/type/function inventory are not exhaustively mapped. |
+| D1.48 | SKIPPED | F1: pinned PsychroLib module absent from permitted repository inputs; complete upstream set difference unavailable. |
 | D1.49 | SKIPPED | F1: existing thread tests read, but no concurrent fresh SI/IP probe run. |
 | D1.50 | yes | rg -n 'todo! |
 | D2.1 | yes | fresh_oracle_points: 1,464 independent O output comparisons, spec route O bounds; sampled domain only. |
