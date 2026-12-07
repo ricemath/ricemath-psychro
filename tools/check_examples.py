@@ -102,7 +102,7 @@ def parse(path: Path, report: Report) -> list[Block]:  # noqa: C901, PLR0912, PL
     # The introduction: the text before the first language heading.
     intro_end = next((i for i, x in enumerate(lines) if x.startswith("## ")), len(lines))
     intro = " ".join(x for x in lines[1:intro_end] if x.strip())
-    if not 2 <= sentences(intro) <= 4:  # noqa: PLR2004
+    if not 2 <= sentences(intro) <= 4:
         errors.append("the introduction does not have two to four sentences")
     order = [h for h, _ in LANGUAGES]
     last_lang = -1
@@ -180,7 +180,9 @@ def parse(path: Path, report: Report) -> list[Block]:  # noqa: C901, PLR0912, PL
         errors.append("the file has no language section")
     for lang, done in seen.items():
         errors.extend(
-            f"section {lang} has no '### {need}'" for need in REQUIRED_SUBSECTIONS if need not in done
+            f"section {lang} has no '### {need}'"
+            for need in REQUIRED_SUBSECTIONS
+            if need not in done
         )
         for sub in done:
             if not sub_state.get((lang, sub)):
@@ -206,7 +208,7 @@ def run(cmd: list[str], cwd: Path, env: dict[str, str] | None = None) -> tuple[i
 
 
 def first_line(text: str) -> str:
-    """The first line of a text that is not empty."""
+    """Return the first line of a text that is not empty."""
     return next((x.strip() for x in text.splitlines() if x.strip()), "(no text)")
 
 
@@ -263,7 +265,8 @@ def run_native(blocks: list[Block]) -> None:  # noqa: C901
         (gomod / "go.mod").write_text(
             "module examplescheck\n\ngo 1.24\n\n"
             "require github.com/ricemath/ricemath-psychro-rust/go v0.0.0\n\n"
-            f"replace github.com/ricemath/ricemath-psychro-rust/go => {(ROOT / 'go').as_posix()}\n",
+            "replace github.com/ricemath/ricemath-psychro-rust/go => "
+            f"{(ROOT / 'go').as_posix()}\n",
             encoding="utf-8",
         )
     for n, b in enumerate(blocks):
@@ -284,7 +287,8 @@ def run_native(blocks: list[Block]) -> None:  # noqa: C901
                 str(capi / "libricemath_psychro_capi.a"), "-ldl", "-lpthread", "-lm", "-o", str(exe),
             ]  # fmt: skip
             code, _, err = run(cc, d)
-            compare(b, run([str(exe)], d) if code == 0 else (code, "", f"cc failed: {first_line(err)}"))
+            res = run([str(exe)], d) if code == 0 else (code, "", f"cc failed: {first_line(err)}")
+            compare(b, res)
         elif b.tag == "python":
             (d / "main.py").write_text(b.code, encoding="utf-8")
             env = dict(
@@ -329,7 +333,8 @@ def run_via_rust(blocks: list[Block]) -> None:
         if not all(NUMBER.fullmatch(a) for a in args):
             b.result, b.detail = "FAIL", "a formula input is not a number"
             continue
-        call = f"ricemath_psychro::{module}::{name}({', '.join(a + '_f64' if '32' not in module else a + '_f32' for a in args)})"
+        suffix = "_f32" if "32" in module else "_f64"
+        call = f"ricemath_psychro::{module}::{name}({', '.join(a + suffix for a in args)})"
         programs.append((b, f'fn main() {{\n    println!("{{:?}}", {call});\n}}\n'))
     if not programs:
         return
@@ -352,7 +357,8 @@ def numbers_match(b: Block, rust_out: str) -> tuple[str, str]:
             exp = int(text.lower().split("e")[1]) if "e" in text.lower() else 0
             step = 10.0 ** (exp - decimals)
             if not any(abs(v - shown) <= step / 2 * (1 + 1e-9) for v in known):
-                return "FAIL", f"output line {k}: {line.strip()!r} (Rust gives {first_line(rust_out)})"
+                rust = first_line(rust_out)
+                return "FAIL", f"output line {k}: {line.strip()!r} (Rust gives {rust})"
     return "PASS", ""
 
 
