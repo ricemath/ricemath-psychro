@@ -251,6 +251,7 @@ fn fresh_binding_consumers() {
         }
     }
     append_error_contracts(&mut cases);
+    append_fresh_error_contracts(&mut cases);
     let mut child = std::process::Command::new("python3")
         .args(["-I", "tools/sverif/fresh_points.py", "--check-bindings"])
         .stdin(std::process::Stdio::piped())
@@ -364,6 +365,61 @@ fn append_error_contracts(cases: &mut Vec<serde_json::Value>) {
                 let ordered: Vec<_> = names.iter().map(|n| args[*n].to_string()).collect();
                 cases.push(serde_json::json!({"name":name, "unit":unit, "width":width,
                     "inputs":names, "args":ordered, "outputs":outputs, "error":row["error"]}));
+            }
+        }
+    }
+}
+
+fn append_fresh_error_contracts(cases: &mut Vec<serde_json::Value>) {
+    let mut seen = std::collections::BTreeSet::new();
+    for line in include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .skip(1)
+    {
+        let c: Vec<_> = line.split('\t').collect();
+        if !seen.insert((c[0], c[1], c[2])) {
+            continue;
+        }
+        let spec = load_spec(c[0]);
+        let variant = &spec.raw["variants"][c[1]];
+        let definitions = variant["inputs"].as_array().expect("inputs");
+        let names: Vec<_> = definitions
+            .iter()
+            .map(|v| v["name"].as_str().expect("name"))
+            .collect();
+        let outputs: Vec<_> = variant["outputs"]
+            .as_array()
+            .expect("outputs")
+            .iter()
+            .map(|v| v["name"].as_str().expect("name"))
+            .collect();
+        let args = inputs(&c);
+        for definition in definitions {
+            let name = definition["name"].as_str().expect("input");
+            let mut probes = vec![
+                (f64::NAN, "non_finite"),
+                (f64::INFINITY, "non_finite"),
+                (f64::NEG_INFINITY, "non_finite"),
+            ];
+            for (side, direction) in [("min", -1.0), ("max", 1.0)] {
+                if let Some(edge) = definition["range"][side].as_f64() {
+                    probes.push((
+                        edge + direction * edge.abs().max(1.0) * 0.125,
+                        "out_of_range",
+                    ));
+                }
+            }
+            if name == "pressure" {
+                probes.extend([(0.0, "out_of_range"), (-1.25, "out_of_range")]);
+            }
+            for (value, kind) in probes {
+                let ordered: Vec<_> = names
+                    .iter()
+                    .map(|n| (if *n == name { value } else { args[*n] }).to_string())
+                    .collect();
+                cases.push(serde_json::json!({"name":c[0], "unit":c[1], "width":c[2],
+                    "inputs":names, "args":ordered, "outputs":outputs,
+                    "error":{"kind":kind,"input":name}, "fresh_error":true}));
             }
         }
     }
