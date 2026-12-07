@@ -1,5 +1,6 @@
 /* ES module over the ricemath-psychro WebAssembly exports.
- * Pass the module bytes to load. This file does not fetch them.
+ * Pass the module bytes to load, or call load() with no argument to load the
+ * psychro.wasm file packaged next to this file (npm package @ricemath/psychro).
  * The calculator pages keep tools/docsgen/assets/psychro.js.
  */
 "use strict";
@@ -161,13 +162,31 @@ function wrap(instance) {
   });
 }
 
+// Bytes of the psychro.wasm file packaged next to this file.
+// Node reads the file; a browser fetches it.
+async function packagedBytes() {
+  const url = new URL(WASM_FILE, import.meta.url);
+  if (url.protocol === "file:" && typeof process === "object" && process.versions && process.versions.node) {
+    const { readFile } = await import("node:fs/promises");
+    const { fileURLToPath } = await import("node:url");
+    return readFile(fileURLToPath(url));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("cannot fetch " + url.href + ": HTTP " + response.status);
+  return response.arrayBuffer();
+}
+
+const WASM_FILE = "./psychro.wasm";
+
 /**
  * Instantiate `source` with an empty import object.
  * `source` is an `ArrayBuffer`, a typed array, or a `WebAssembly.Module`.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * With no argument, load the psychro.wasm file packaged next to this file.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  * @returns {Promise<object>} Frozen `{ exports, names, functions, has, call, call32 }`.
  */
 export async function load(source) {
+  if (source === undefined) source = await packagedBytes();
   const compiled = source instanceof WebAssembly.Module;
   const instantiated = await WebAssembly.instantiate(source, {});
   const instance = compiled ? instantiated : instantiated.instance;
