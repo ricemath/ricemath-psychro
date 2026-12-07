@@ -40,6 +40,7 @@ before(() => {
     assert.ok(existsSync(path.join(pkgDir, f)), "wasm/js/" + f + " is missing: run wasm/build-npm.sh first");
   }
   const packDir = path.join(temp, "pack");
+  mkdirSync(packDir);
   const out = npm(["pack", "--json", "--pack-destination", packDir], pkgDir);
   packed = JSON.parse(out)[0];
   const app = path.join(temp, "app");
