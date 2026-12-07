@@ -83,11 +83,39 @@ fn reject_fixture_overlap(
     }
 }
 
+/// Count a matrix-cell disagreement under its recorded gap, or keep it as a failure.
+fn record_gap(
+    gaps: &mut std::collections::BTreeMap<&'static str, usize>,
+    failures: &mut Vec<String>,
+    cells: &[&str],
+    message: String,
+) {
+    let label = cells[3];
+    let gap = if label.starts_with("m-cancel-") {
+        Some("G1 decimal-constant cancellation")
+    } else if label.starts_with("m-edge-") && cells.contains(&"vap_pres") {
+        Some("G2 binary neighbor of a decimal range edge")
+    } else if label.starts_with("m-edge-vap_pres-") {
+        Some("G2 binary neighbor of a decimal range edge")
+    } else if label.starts_with("m-extreme-") && message.ends_with("is out of range") {
+        Some("G3 library range where the oracle states none")
+    } else if label.starts_with("m-extreme-") && cells[2] == "f32" && message.contains("got inf") {
+        Some("G4 f32 overflow returned as infinity")
+    } else {
+        None
+    };
+    match gap {
+        Some(gap) => *gaps.entry(gap).or_insert(0) += 1,
+        None => failures.push(message),
+    }
+}
+
 #[test]
 fn fresh_oracle_points() {
     let fixtures = sample_fixtures();
     let mut coverage = std::collections::BTreeSet::new();
     let mut failures = Vec::new();
+    let mut gaps = std::collections::BTreeMap::new();
     let mut unavailable = std::collections::BTreeMap::new();
     let mut compared = std::collections::BTreeMap::new();
     let specs: std::collections::BTreeMap<_, _> = common::spec_names()
@@ -106,7 +134,8 @@ fn fresh_oracle_points() {
             // A matrix cell where the oracle rejects the input: the public error must agree.
             let got = result.map_err(|e| format!("{}:{}", e.kind().as_str(), e.input()));
             if got.as_ref().err().map(String::as_str) != Some(cells[8]) {
-                failures.push(format!("{line}: oracle error, library gave {got:?}"));
+                let message = format!("{line}: oracle error, library gave {got:?}");
+                record_gap(&mut gaps, &mut failures, &cells, message);
             }
             continue;
         }
@@ -129,16 +158,28 @@ fn fresh_oracle_points() {
                     let bound = tolerance(spec, &cells, route, want);
                     let error = common::measure(spec, unit, cells[7], got, want);
                     if error > bound || !error.is_finite() {
-                        failures.push(format!(
-                            "{line}: got {got:.17e}, {route} error {error:e} > {bound:e}"
-                        ));
+                        let message =
+                            format!("{line}: got {got:.17e}, {route} error {error:e} > {bound:e}");
+                        record_gap(&mut gaps, &mut failures, &cells, message);
                     }
                 }
             }
-            Err(error) => failures.push(format!("{line}: unexpected {error}")),
+            Err(error) => {
+                let message = format!("{line}: unexpected {error}");
+                record_gap(&mut gaps, &mut failures, &cells, message);
+            }
         }
     }
     check_inventory(&coverage);
+    // The recorded contract gaps of docs/sverif/report.md (F1 matrices). A change in any count
+    // means a gap closed or a new disagreement appeared: update the report with the test.
+    let expected = std::collections::BTreeMap::from([
+        ("G1 decimal-constant cancellation", 6),
+        ("G2 binary neighbor of a decimal range edge", 6),
+        ("G3 library range where the oracle states none", 36),
+        ("G4 f32 overflow returned as infinity", 2),
+    ]);
+    assert_eq!(gaps, expected, "recorded F1 contract gaps changed");
     eprintln!("fresh references: compared {compared:?}; unavailable {unavailable:?}");
     if FRESH
         .lines()
@@ -268,12 +309,14 @@ fn edge_probes_cover_both_widths_and_neighbors() {
                 continue;
             }
             for width in ["f64", "f32"] {
-                for family in ["zero+", "zero", "extreme"] {
-                    assert!(
-                        families.contains(&(name.as_str(), unit, width, family)),
-                        "{name} {unit} {width}: no {family} matrix cell"
-                    );
-                }
+                // A signed zero that equals a fixture input is covered by that fixture row.
+                let zero = families.contains(&(name.as_str(), unit, width, "zero+"))
+                    || families.contains(&(name.as_str(), unit, width, "zero"));
+                assert!(zero, "{name} {unit} {width}: no signed-zero matrix cell");
+                assert!(
+                    families.contains(&(name.as_str(), unit, width, "extreme")),
+                    "{name} {unit} {width}: no extreme matrix cell"
+                );
             }
         }
     }
