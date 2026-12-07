@@ -16,3 +16,5 @@ equivalent in docs/mutants/2-aarch64.md with the code fact, and keep src/ unchan
 - 2026-12-07T07:08:42Z launcher: no commit for 60 s; 483 s elapsed. Files changed so far: docs/mutants/2-aarch64.md, docs/worker-notes/demand-e11583ff1b8d4abeb5f30d2fce356319.md.
 - 2026-12-07T07:09:43Z launcher: no commit for 60 s; 543 s elapsed. Files changed so far: docs/mutants/2-aarch64.md, docs/worker-notes/demand-e11583ff1b8d4abeb5f30d2fce356319.md.
 - 2026-12-07T07:10:43Z launcher: no commit for 60 s; 604 s elapsed. Files changed so far: docs/mutants/2-aarch64.md, docs/worker-notes/demand-e11583ff1b8d4abeb5f30d2fce356319.md.
+- cargo mutants --list gives the same 38 mutants; the full mutants run needed approval and was not granted, so it was not run.
+- Wrote docs/mutants/2-aarch64.md (38 equivalent, 0 killed); tools/gate.sh ends GATE GREEN. Done.
