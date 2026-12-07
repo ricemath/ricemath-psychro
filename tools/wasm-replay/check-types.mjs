@@ -126,7 +126,7 @@ async function main() {
     fail("CODE of the .d.ts != CODE of the module: " + JSON.stringify(declaredCode) + " != " + JSON.stringify(runtimeCode));
   }
   const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
-  if (pkg.private !== true) fail("package.json private is not true");
+  if (Object.hasOwn(pkg, "private")) fail("package.json has a private key; the package is published to npm");
   if (pkg.name !== "@ricemath/psychro") fail("package.json name is " + JSON.stringify(pkg.name));
   if (pkg.type !== "module") fail("package.json type is " + JSON.stringify(pkg.type));
   if (Object.hasOwn(pkg, "dependencies")) fail("package.json has a dependencies field");

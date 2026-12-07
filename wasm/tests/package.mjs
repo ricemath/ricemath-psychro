@@ -1,0 +1,94 @@
+/* Test of the npm package @ricemath/psychro from an `npm pack` tarball.
+ * Run wasm/build-npm.sh first, then: node --test wasm/tests/package.mjs
+ * Node standard library and the npm command only; no network (npm install --offline).
+ */
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { after, before, test } from "node:test";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+const pkgDir = path.join(root, "wasm", "js");
+const pkg = JSON.parse(readFileSync(path.join(pkgDir, "package.json"), "utf8"));
+const temp = mkdtempSync(path.join(tmpdir(), "psychro-npm-"));
+const npmEnv = { ...process.env, npm_config_cache: path.join(temp, "npm-cache"), npm_config_update_notifier: "false" };
+let packed;
+let installed;
+
+function npm(args, cwd) {
+  return execFileSync("npm", args, { cwd, env: npmEnv, encoding: "utf8", timeout: 50000 });
+}
+
+// First good SI row of the oracle fixture of t_kelvin_from_t_celsius with input 0.0:
+// 0 + 273.15 is exact in binary64, so the recorded f64 value is compared bit for bit.
+function fixtureRow() {
+  const file = path.join(root, "tests", "fixtures", "oracle", "t_kelvin_from_t_celsius.jsonl");
+  for (const line of readFileSync(file, "utf8").split("\n")) {
+    if (!line.trim()) continue;
+    const row = JSON.parse(line);
+    if (row.header || row.variant !== "si" || Object.hasOwn(row, "error")) continue;
+    if (Number(row.inputs.t_celsius) === 0) return row;
+  }
+  throw new Error("no si row with t_celsius 0.0 in the oracle fixture");
+}
+
+before(() => {
+  for (const f of ["psychro.wasm", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]) {
+    assert.ok(existsSync(path.join(pkgDir, f)), "wasm/js/" + f + " is missing: run wasm/build-npm.sh first");
+  }
+  const packDir = path.join(temp, "pack");
+  mkdirSync(packDir);
+  const out = npm(["pack", "--json", "--pack-destination", packDir], pkgDir);
+  packed = JSON.parse(out)[0];
+  const app = path.join(temp, "app");
+  mkdirSync(app, { recursive: true });
+  writeFileSync(path.join(app, "package.json"), JSON.stringify({ name: "psychro-npm-test", private: true, type: "module" }));
+  npm(["install", "--offline", "--no-audit", "--no-fund", "--no-package-lock", path.join(packDir, packed.filename)], app);
+  installed = path.join(app, "node_modules", "@ricemath", "psychro");
+});
+
+after(() => rmSync(temp, { recursive: true, force: true }));
+
+test("package.json: no private key, version of the root Cargo.toml, files list", () => {
+  assert.equal(Object.hasOwn(pkg, "private"), false);
+  const cargo = readFileSync(path.join(root, "Cargo.toml"), "utf8").match(/^version\s*=\s*"([^"]+)"/m);
+  assert.ok(cargo, "root Cargo.toml has a version line");
+  assert.equal(pkg.version, cargo[1]);
+  for (const f of ["psychro.js", "psychro.d.ts", "psychro.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]) {
+    assert.ok(pkg.files.includes(f), "files lists " + f);
+  }
+  assert.equal(pkg.name, "@ricemath/psychro");
+  assert.deepEqual(pkg.publishConfig, { access: "public" });
+});
+
+test("tarball holds the .wasm file and nothing outside the files list", () => {
+  const names = packed.files.map((f) => f.path).sort();
+  assert.ok(names.includes("psychro.wasm"), "tarball lists psychro.wasm");
+  // npm always adds package.json.
+  const allowed = new Set([...pkg.files, "package.json"]);
+  for (const name of names) assert.ok(allowed.has(name), "file outside the files list: " + name);
+  assert.deepEqual(names, [...allowed].sort());
+});
+
+test("load() with no argument and load(bytes) from the installed package", async () => {
+  const mod = await import(pathToFileURL(path.join(installed, "psychro.js")).href);
+  const row = fixtureRow();
+  const inputs = { t_celsius: Number(row.inputs.t_celsius) };
+  const fromFile = await mod.load();
+  const got = fromFile.call("t_kelvin_from_t_celsius", "si", inputs);
+  assert.ok(Object.is(got.t_kelvin, row.expected_f64.t_kelvin), "load() value equals the fixture");
+  const fromBytes = await mod.load(readFileSync(path.join(installed, "psychro.wasm")));
+  const again = fromBytes.call("t_kelvin_from_t_celsius", "si", inputs);
+  assert.ok(Object.is(again.t_kelvin, row.expected_f64.t_kelvin), "load(bytes) value equals the fixture");
+  assert.deepEqual([...fromFile.names], [...fromBytes.names]);
+});
+
+test("the package is importable by its name", async () => {
+  const probe = path.join(installed, "..", "..", "..", "probe.mjs");
+  writeFileSync(probe, 'import { load } from "@ricemath/psychro";\nconst p = await load();\nconsole.log(p.names.length);\n');
+  const out = execFileSync(process.execPath, [probe], { encoding: "utf8", timeout: 20000 });
+  assert.equal(out.trim(), "45");
+});
