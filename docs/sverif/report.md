@@ -66,7 +66,6 @@ No C/D/F finding was established, so no ignored failing regression is added. `ca
 SVERIF: B 2026-12-04 7607ba17dc981089eeffbbdbbf376f84b24ffc58
 
 Binding-evidence continuation, 2026-12-06 (PSYCHRO-SVERIF-FIX-2-BINDING-EVIDENCE). These results supersede earlier unavailable-binding statements for this scope. F1 remains open for fresh X and executed ARM comparison. Implementation, specs and generated fixtures are unchanged.
-
 | Evidence | Result and measured scope |
 |---|---|
 | `tests/sverif.rs::fresh_binding_consumers`, `RICEMATH_SVERIF_BINDINGS=1` | PASS, 11.52 s. Each of C ABI, JavaScript/wasm, Go, Go/cgo, Python ctypes and pyo3 checks 1,464 independent fresh O outputs and 1,676 fresh named errors: all 45 functions, 86 function/unit cells, both widths, every argument. Spec-derived probes cover nonfinite, outside-range, pressure and inconsistent-input guards. No public NoConvergence witness is known (F2). |
@@ -75,5 +74,4 @@ Binding-evidence continuation, 2026-12-06 (PSYCHRO-SVERIF-FIX-2-BINDING-EVIDENCE
 | `fresh_architecture_contract` | Host PASS: 3,768 sorted records of fresh output bits and named nonfinite errors. Gate requires identical host/AArch64-QEMU records; ARM execution remains unavailable because its Rust target is absent. |
 | Post-check refactor | Reuses Rust `tol32`, `ulps_of`, `measure`, spec loading and public dispatch; moves fresh error probes beside consumer checks; derives typed Go calls from spec order. Collection is split into API-cell sampling and explicit upstream availability handling. Existing full replay supplies fixture errors without duplicating that stream in the fresh test. |
 | `nice -n 10 tools/gate.sh` | BLOCKED, exit 1 at missing `aarch64-unknown-linux-gnu`; no GATE GREEN. No prerequisite was weakened. Fresh-X regeneration is also unavailable: pinned upstream checkout and oracle Python environment are absent. |
-
 After supplying prerequisites, regenerate with `tools/sverif/fresh_points.py --upstream-src` using the provenance checkout and oracle Python environment, then run `nice -n 10 tools/gate.sh`. The gate builds consumers, runs full replay and fresh binding tests, and compares host/ARM records. These are test and gate changes only; no whole-board reads or Petri changes.

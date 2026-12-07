@@ -89,13 +89,18 @@ def error_cases(base: dict) -> Iterator[dict]:
 
 def run_consumer(data: str, *, go: bool = False) -> list:
     """Run a bounded JSON consumer and reject failures or malformed results."""
-    options = {"input": data, "text": True, "capture_output": True, "check": True, "timeout": 45}
+    options = {"input": data, "text": True, "timeout": 45}
     if go:
-        result = subprocess.run(["/usr/bin/env", "go", "run", "../target/sverif-consumer/main.go"],
-                                cwd=ROOT / "go", **options)
+        result = subprocess.check_output(
+            ["/usr/bin/env", "go", "run", "../target/sverif-consumer/main.go"],
+            cwd=ROOT / "go",
+            **options,
+        )
     else:
-        result = subprocess.run(["/usr/bin/env", "node", "--input-type=module"], cwd=ROOT, **options)
-    return json.loads(result.stdout)
+        result = subprocess.check_output(
+            ["/usr/bin/env", "node", "--input-type=module"], cwd=ROOT, **options
+        )
+    return json.loads(result)
 
 
 def check_bindings() -> None:
