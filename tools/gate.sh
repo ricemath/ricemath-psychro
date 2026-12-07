@@ -133,7 +133,7 @@ python3 -I tools/status.py --check
 step "cargo doc, warnings are errors"
 RUSTDOCFLAGS="-D warnings" cargo doc --offline $J --workspace --no-deps
 
-step "core crate has no pyo3 in its dependency tree (the Python package is in ricemath-thermo-python)"
+step "core crate has no pyo3 in its dependency tree (bindings live in python/ and python/pyo3/)"
 # The tree is read into a variable first (finding J7 of docs/psy-8-review.md): in a pipe with
 # `grep -q`, grep ends at the first match, cargo can die of SIGPIPE, and a failing `cargo tree`
 # gave no match either, so the check could pass without having looked.

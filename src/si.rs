@@ -199,8 +199,8 @@ pub fn calc_from_t_dew_point(
 ///
 /// # Arguments
 ///
-/// * `t_dry_bulb`: Dry-bulb temperature, in degC. The source states no range. Tested from -100 to
-///   200.
+/// * `t_dry_bulb`: Dry-bulb temperature, in degC. Valid from -100 to 200,
+///   checked through the saturation-pressure calls in the solver chain.
 /// * `t_wet_bulb`: Wet-bulb temperature, in degC. Valid from -100 to 200.
 /// * `pressure`: Total (atmospheric) pressure, in Pa. The source states no range. Tested from
 ///   1000 to 1000000. A pressure of zero or below is out of range (an addition of this crate: the
@@ -216,7 +216,7 @@ pub fn calc_from_t_dew_point(
 ///
 /// Use it with psychrometer readings (dry bulb and wet bulb) when you want the whole state. With a
 /// relative humidity or dew point, use the sibling `calc_from_*` function.
-/// Inputs: degC (wet bulb -100 to 200; dry bulb tested over the same span), Pa (tested 1000 to
+/// Inputs: degC (wet bulb -100 to 200; dry bulb valid over the same span), Pa (tested 1000 to
 /// 1000000). Common mistakes: swapping the temperatures, or a wet bulb so far below the dry bulb
 /// that the humidity ratio is silently floored at 1e-7. [`crate::si32`] takes `f32`, computes in
 /// f64 and rounds each result once; keep f64 if you need more than `f32` digits.
@@ -2053,8 +2053,8 @@ pub fn t_celsius_from_t_kelvin(t_kelvin: f64) -> Result<f64, Error> {
 ///
 /// # Arguments
 ///
-/// * `t_dry_bulb`: Dry-bulb temperature, in degC. The source states no range. Tested from -100 to
-///   200.
+/// * `t_dry_bulb`: Dry-bulb temperature, in degC. Valid from -100 to 200,
+///   checked through the saturation-pressure calls in the solver chain.
 /// * `hum_ratio`: Humidity ratio, mass of water per mass of dry air, in kg/kg. Valid from 0
 ///   upward.
 /// * `pressure`: Total (atmospheric) pressure, in Pa. The source states no range. Tested from
@@ -2200,8 +2200,8 @@ pub fn t_dew_point_from_rel_hum(t_dry_bulb: f64, rel_hum: f64) -> Result<f64, Er
 ///
 /// # Arguments
 ///
-/// * `t_dry_bulb`: Dry-bulb temperature, in degC. The source states no range. Tested from -100 to
-///   200.
+/// * `t_dry_bulb`: Dry-bulb temperature, in degC. Valid from -100 to 200,
+///   checked through the saturation-pressure calls in the solver chain.
 /// * `t_wet_bulb`: Wet-bulb temperature, in degC. Valid from -100 to 200.
 /// * `pressure`: Total (atmospheric) pressure, in Pa. The source states no range. Tested from
 ///   1000 to 1000000. A pressure of zero or below is out of range (an addition of this crate: the
@@ -2276,8 +2276,8 @@ pub fn t_dew_point_from_t_wet_bulb(
 ///
 /// # Arguments
 ///
-/// * `t_dry_bulb`: Dry-bulb temperature, in degC. The source states no range. Tested from -100 to
-///   200.
+/// * `t_dry_bulb`: Dry-bulb temperature, in degC. Valid from -100 to 200,
+///   checked through the saturation-pressure calls in the solver chain.
 /// * `vap_pres`: Partial pressure of water vapour in moist air, in Pa. Valid from 0.0014051 to
 ///   1555074.
 ///
@@ -2526,8 +2526,8 @@ pub fn t_kelvin_from_t_celsius(t_celsius: f64) -> Result<f64, Error> {
 ///
 /// # Arguments
 ///
-/// * `t_dry_bulb`: Dry-bulb temperature, in degC. The source states no range. Tested from -100 to
-///   200.
+/// * `t_dry_bulb`: Dry-bulb temperature, in degC. Valid from -100 to 200,
+///   checked through the saturation-pressure calls in the solver chain.
 /// * `hum_ratio`: Humidity ratio, mass of water per mass of dry air, in kg/kg. Valid from 0
 ///   upward.
 /// * `pressure`: Total (atmospheric) pressure, in Pa. The source states no range. Tested from
@@ -2672,8 +2672,8 @@ pub fn t_wet_bulb_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> 
 ///
 /// # Arguments
 ///
-/// * `t_dry_bulb`: Dry-bulb temperature, in degC. The source states no range. Tested from -100 to
-///   200.
+/// * `t_dry_bulb`: Dry-bulb temperature, in degC. Valid from -100 to 200,
+///   checked through the saturation-pressure calls in the solver chain.
 /// * `t_dew_point`: Dew-point temperature, in degC. Valid from -100 to 200.
 /// * `pressure`: Total (atmospheric) pressure, in Pa. The source states no range. Tested from
 ///   1000 to 1000000. A pressure of zero or below is out of range (an addition of this crate: the

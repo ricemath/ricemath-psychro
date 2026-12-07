@@ -48,7 +48,7 @@ EDGE_REASON = {
     "S09": "every input has a stated range; S01 covers its limits",
     "S10": "see the note in `notes`",
     "S11": "no input where negative zero can differ from zero",
-    "S13": "an f32 path is not offered (plan file 24, open question 5, proposal: no)",
+    "S13": "original f64 fixture rows do not exercise the f32 API; substitute coverage: tests/f32_api.rs and tests/fixtures_replay.rs",
 }
 LATER = {"S12", "S14"}  # listed: tests of the implementation, not fixture rows
 
@@ -498,6 +498,12 @@ def validation_routes(f, m, orows, has, routes_present, meas, oracle_tolerance):
     return val
 
 
+def calls_solver(f):
+    """Whether this family or a transitive dependency uses a solver."""
+    by_name = {entry["name"]: entry for entry in fx.FUNCTIONS}
+    return bool(f.get("solver")) or any(calls_solver(by_name[name]) for name in f.get("depends", []))
+
+
 def excluded_edges(f, listed):
     excl = {}
     for code in ("S01", "S02", "S03", "S04", "S05", "S06", "S07", "S08", "S09", "S10", "S11", "S13"):
@@ -506,10 +512,15 @@ def excluded_edges(f, listed):
         r = EDGE_REASON.get(code, "not applicable")
         if code == "S10":
             if f.get("single"):
-                r = "the quantity exists in one unit system only"
+                r = "the quantity exists in one unit system only; substitute coverage: its route O rows in tests/fixtures/oracle/"
             else:
                 r = ("the SI and IP numbers are not related by one factor (enthalpy has different zero points), "
                      "so the generator does not make route U rows; the two variants have their own oracle rows")
+        if code == "S07" and calls_solver(f):
+            r = ("solver stress is inherited through a dependency rather than separate S07 fixture rows; "
+                 "substitute coverage: tests/sverif.rs::fresh_oracle_points and tests/f32_api.rs::round_once")
+        if "substitute coverage:" not in r:
+            r += "; substitute coverage: applicable route O rows in tests/fixtures/oracle/ and tests/edge_cases.rs"
         excl[code] = r
     return excl
 
@@ -637,14 +648,41 @@ def refresh_citations(text, f):
     return text
 
 
+def refresh_exclusions(text, f):
+    """Replace only exclusion prose; preserve every other field and scalar spelling."""
+    spec = yaml.safe_load(text)
+    node = yaml.compose(text)
+    for key_node, value_node in node.value:
+        if key_node.value == "edge_cases_excluded":
+            replacement = yaml.safe_dump(
+                {"edge_cases_excluded": excluded_edges(f, spec["edge_cases"])},
+                sort_keys=False, width=1000, allow_unicode=True)
+            return text[:key_node.start_mark.index] + replacement + text[value_node.end_mark.index:]
+    return text
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--fixtures", default="tests/fixtures")
     ap.add_argument("--out", default="spec/psychro")
+    ap.add_argument("--check-exclusions", action="store_true", help="check exclusion prose without writing specs")
+    ap.add_argument("--exclusions-only", action="store_true", help="refresh only exclusion documentation in existing specs")
     ap.add_argument("--citations-only", action="store_true", help="refresh only source attributions in existing specs")
     a = ap.parse_args()
     fdir, out = Path(a.fixtures), Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
+    if a.check_exclusions:
+        for f in fx.FUNCTIONS:
+            path = out / (f["name"] + ".yaml")
+            text = path.read_text(encoding="utf-8")
+            if refresh_exclusions(text, f) != text:
+                sys.exit(f"stale exclusions: {path}")
+        return
+    if a.exclusions_only:
+        for f in fx.FUNCTIONS:
+            path = out / (f["name"] + ".yaml")
+            path.write_text(refresh_exclusions(path.read_text(encoding="utf-8"), f), encoding="utf-8")
+        return
     if a.citations_only:
         for f in fx.FUNCTIONS:
             path = out / (f["name"] + ".yaml")

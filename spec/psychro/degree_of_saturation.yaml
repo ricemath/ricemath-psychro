@@ -257,9 +257,9 @@ edge_cases:
 - S12
 - S14
 edge_cases_excluded:
-  S07: the function has no solver
-  S08: no inverse function with fixture rows for this function
-  S13: 'an f32 path is not offered (plan file 24, open question 5, proposal: no)'
+  S07: 'the function has no solver; substitute coverage: applicable route O rows in tests/fixtures/oracle/ and tests/edge_cases.rs'
+  S08: 'no inverse function with fixture rows for this function; substitute coverage: applicable route O rows in tests/fixtures/oracle/ and tests/edge_cases.rs'
+  S13: 'original f64 fixture rows do not exercise the f32 API; substitute coverage: tests/f32_api.rs and tests/fixtures_replay.rs'
 notes: 'S12 (batch input) and S14 (same bits on x86-64 and ARM, debug and release) are tests of the implementation,
   not fixture rows. Fixture row counts: si 64 oracle rows, ip 64 oracle rows.
 
