@@ -102,6 +102,14 @@ fn fresh_oracle_points() {
         let spec = &specs[name];
         let result = call(&cells, &args);
         coverage.insert((name, unit, width));
+        if cells[7] == "!error" {
+            // A matrix cell where the oracle rejects the input: the public error must agree.
+            let got = result.map_err(|e| format!("{}:{}", e.kind().as_str(), e.input()));
+            if got.as_ref().err().map(String::as_str) != Some(cells[8]) {
+                failures.push(format!("{line}: oracle error, library gave {got:?}"));
+            }
+            continue;
+        }
         match result {
             Ok(outputs) => {
                 for (route, text) in [("O", cells[8]), ("X", cells[9])] {
@@ -239,6 +247,36 @@ fn edge_probes_cover_both_widths_and_neighbors() {
         }
     }
     assert!(!labels.is_empty());
+    // Matrix cells: every input of every function, unit and width has a signed-zero and an
+    // extreme cell with an oracle result or an oracle error.
+    let mut families = std::collections::BTreeSet::new();
+    for c in table() {
+        if let Some(rest) = c[3].strip_prefix("m-") {
+            assert!(
+                c[7] == "!error" && c[8].contains(':') || c[8].parse::<f64>().is_ok(),
+                "matrix cell without oracle result or error: {}",
+                c.join(" ")
+            );
+            let family = rest.split('-').next().expect("family");
+            families.insert((c[0], c[1], c[2], family));
+        }
+    }
+    for name in common::spec_names() {
+        let spec = load_spec(&name);
+        for unit in ["si", "ip"] {
+            if spec.raw["variants"].get(unit).is_none() {
+                continue;
+            }
+            for width in ["f64", "f32"] {
+                for family in ["zero+", "zero", "extreme"] {
+                    assert!(
+                        families.contains(&(name.as_str(), unit, width, family)),
+                        "{name} {unit} {width}: no {family} matrix cell"
+                    );
+                }
+            }
+        }
+    }
     for ((name, unit, label), widths) in &labels {
         assert!(
             widths.contains("f64") && widths.contains("f32"),
@@ -407,8 +445,57 @@ fn bounded_sweep_finds_no_public_convergence_failure() {
     assert!(checked > 1000);
 }
 
+/// Sampled rows only; the `m-` matrix cells are checked by `fresh_oracle_points`.
 fn fresh_rows() -> impl Iterator<Item = Vec<&'static str>> {
-    FRESH.lines().skip(1).map(|line| line.split('\t').collect())
+    FRESH
+        .lines()
+        .skip(1)
+        .map(|line| line.split('\t').collect::<Vec<_>>())
+        .filter(|c| !c[3].starts_with("m-"))
+}
+
+/// Status and output bits of one table row, in a form that compares across threads.
+fn outcome(c: &[&str]) -> String {
+    match call(c, &inputs(c)) {
+        Ok(outputs) => outputs
+            .iter()
+            .map(|(k, v)| format!("{k}={:016x}", v.to_bits()))
+            .collect::<Vec<_>>()
+            .join(","),
+        Err(e) => format!("{}:{}", e.kind().as_str(), e.input()),
+    }
+}
+
+/// Given fresh SI and IP calls on threads, when they run at the same time, then output bits
+/// and error names equal the isolated calls (D1.49).
+#[test]
+fn concurrent_si_ip_calls_equal_isolated_calls() {
+    let rows = table();
+    let isolated: Vec<String> = rows.iter().map(|c| outcome(c)).collect();
+    std::thread::scope(|scope| {
+        let handles: Vec<_> = (0..4)
+            .map(|t| {
+                let (rows, isolated) = (&rows, &isolated);
+                scope.spawn(move || {
+                    // Threads 0 and 2 run SI rows, 1 and 3 run IP rows, in opposite orders.
+                    let unit = if t % 2 == 0 { "si" } else { "ip" };
+                    let mut order: Vec<usize> =
+                        (0..rows.len()).filter(|&i| rows[i][1] == unit).collect();
+                    if t >= 2 {
+                        order.reverse();
+                    }
+                    let mut checked = 0_usize;
+                    for i in order {
+                        assert_eq!(outcome(&rows[i]), isolated[i], "{}", rows[i].join(" "));
+                        checked += 1;
+                    }
+                    checked
+                })
+            })
+            .collect();
+        let total: usize = handles.into_iter().map(|h| h.join().expect("thread")).sum();
+        assert_eq!(total, 2 * rows.len());
+    });
 }
 
 fn call(c: &[&str], args: &Args) -> common::Called {
