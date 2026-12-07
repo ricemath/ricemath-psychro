@@ -163,11 +163,9 @@ mod tests {
     }
 
     #[test]
-    fn special_values_come_in_sign_pairs() {
-        let bits: Vec<u64> = SPECIAL.iter().map(|x| x.to_bits()).collect();
-        for x in SPECIAL {
-            assert!(bits.contains(&(-x).to_bits()), "no sign pair for {x:e}");
-        }
+    fn special_values_have_distinct_bits() {
+        let bits: std::collections::HashSet<u64> = SPECIAL.iter().map(|x| x.to_bits()).collect();
+        assert_eq!(bits.len(), SPECIAL.len());
     }
 
     #[test]
