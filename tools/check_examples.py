@@ -87,11 +87,6 @@ def rel(path: Path) -> str:
         return str(path)
 
 
-def sentences(text: str) -> int:
-    """Count the sentences of a paragraph (a full stop at a word end)."""
-    return len(re.findall(r"[.!?](?:\s|$)", text.strip()))
-
-
 class Parser:
     """Read one examples file line by line and collect its run blocks and format errors."""
 
@@ -115,7 +110,7 @@ class Parser:
             self.errors.append(f"line 1 is not '# {name}'")
         end = next((i for i, x in enumerate(self.lines) if x.startswith("## ")), len(self.lines))
         text = " ".join(x for x in self.lines[1:end] if x.strip())
-        if not 2 <= sentences(text) <= 4:
+        if not 2 <= len(re.findall(r"[.!?](?:\s|$)", text.strip())) <= 4:
             self.errors.append("the introduction does not have two to four sentences")
         return end
 
@@ -237,18 +232,9 @@ class Parser:
         return self.blocks
 
 
-def parse(path: Path, report: Report) -> list[Block]:
-    """Read one examples file, check its format and return its run blocks."""
-    parser = Parser(path)
-    blocks = parser.parse()
-    for e in parser.errors:
-        report.add(f"{rel(path)}: FORMAT FAIL: {e}", ok=False)
-    return blocks
-
-
 def run(cmd: list[str], cwd: Path, env: dict[str, str] | None = None) -> tuple[int, str, str]:
     """Run a command without a shell; return the exit code, standard output and error."""
-    env = env or dict(os.environ)
+    env = env or os.environ.copy()
     exe = shutil.which(cmd[0], path=env.get("PATH"))
     if exe is None:
         return 127, "", f"{cmd[0]}: command not found"
@@ -262,7 +248,17 @@ def run(cmd: list[str], cwd: Path, env: dict[str, str] | None = None) -> tuple[i
             return 127, "", str(exc)
         finally:
             os.chdir(old)
-        code = wait(pid)
+        code: int | None = None
+        deadline = time.monotonic() + TIMEOUT
+        while code is None and time.monotonic() < deadline:
+            done, status = os.waitpid(pid, os.WNOHANG)
+            if done:
+                code = os.waitstatus_to_exitcode(status)
+            else:
+                time.sleep(0.02)
+        if code is None:
+            os.kill(pid, signal.SIGKILL)
+            os.waitpid(pid, 0)
         out.seek(0)
         err.seek(0)
         stdout = out.read().decode("utf-8", "replace")
@@ -272,28 +268,9 @@ def run(cmd: list[str], cwd: Path, env: dict[str, str] | None = None) -> tuple[i
     return code, stdout, stderr
 
 
-def wait(pid: int) -> int | None:
-    """Wait for a child at most TIMEOUT seconds; return its exit code, or None on timeout."""
-    deadline = time.monotonic() + TIMEOUT
-    while time.monotonic() < deadline:
-        done, status = os.waitpid(pid, os.WNOHANG)
-        if done:
-            return os.waitstatus_to_exitcode(status)
-        time.sleep(0.02)
-    os.kill(pid, signal.SIGKILL)
-    os.waitpid(pid, 0)
-    return None
-
-
 def first_line(text: str) -> str:
     """Return the first line of a text that is not empty."""
     return next((x.strip() for x in text.splitlines() if x.strip()), "(no text)")
-
-
-def cargo_build(args: list[str]) -> str:
-    """Build a part of the workspace; return an error text or an empty text."""
-    code, _, err = run(["cargo", "build", "--offline", "--quiet", "-j", "2", *args], ROOT)
-    return "" if code == 0 else f"cargo build {' '.join(args)} failed: {first_line(err)}"
 
 
 def rust_crate(blocks: list[tuple[Block, str]]) -> dict[int, tuple[int, str, str]]:
@@ -324,26 +301,24 @@ def rust_crate(blocks: list[tuple[Block, str]]) -> dict[int, tuple[int, str, str
 def build_prerequisites(tags: set[str]) -> dict[str, str]:
     """Build the libraries that the blocks need; return an error text for each language."""
     prereq: dict[str, str] = {}
-    if tags & {"c", "python"}:
-        prereq["c"] = prereq["python"] = cargo_build(["--release", "-p", "ricemath-psychro-capi"])
-    if "js" in tags:
-        prereq["js"] = cargo_build(
-            ["--release", "--target", "wasm32-unknown-unknown", "-p", "ricemath-psychro-wasm"]
-        )
+    builds = [
+        ({"c", "python"}, ["--release", "-p", "ricemath-psychro-capi"]),
+        ({"js"}, ["--release", "--target", "wasm32-unknown-unknown", "-p", "ricemath-psychro-wasm"]),
+    ]
+    for langs, args in builds:
+        if tags & langs:
+            code, _, err = run(["cargo", "build", "--offline", "--quiet", "-j", "2", *args], ROOT)
+            text = "" if code == 0 else f"cargo build {' '.join(args)} failed: {first_line(err)}"
+            prereq.update(dict.fromkeys(langs, text))
     return prereq
 
 
-def go_module(gomod: Path) -> None:
-    """Make a temporary Go module that uses the in-repository Go package."""
-    shutil.rmtree(gomod, ignore_errors=True)
-    gomod.mkdir(parents=True)
-    (gomod / "go.mod").write_text(
+GO_MOD = (
         "module examplescheck\n\ngo 1.24\n\n"
         "require github.com/ricemath/ricemath-psychro-rust/go v0.0.0\n\n"
         "replace github.com/ricemath/ricemath-psychro-rust/go => "
-        f"{(ROOT / 'go').as_posix()}\n",
-        encoding="utf-8",
-    )
+    f"{(ROOT / 'go').as_posix()}\n"
+)
 
 
 def run_native(blocks: list[Block]) -> None:
@@ -357,7 +332,9 @@ def run_native(blocks: list[Block]) -> None:
         compare(b, res)
     gomod = WORK / "go"
     if "go" in tags:
-        go_module(gomod)
+        shutil.rmtree(gomod, ignore_errors=True)
+        gomod.mkdir(parents=True)
+        (gomod / "go.mod").write_text(GO_MOD, encoding="utf-8")
     for n, b in enumerate(blocks):
         if b.tag == "rust":
             continue
@@ -432,24 +409,22 @@ def run_via_rust(blocks: list[Block]) -> None:
         if code != 0:
             b.result, b.detail = "FAIL", f"Rust call failed: {first_line(err)}"
             continue
-        b.result, b.detail = numbers_match(b, out)
-
-
-def numbers_match(b: Block, rust_out: str) -> tuple[str, str]:
-    """Each number of the output block must equal a Rust value or an input, at its digits."""
-    known = [float(x) for x in NUMBER.findall(rust_out)]
-    known += [float(x) for x in NUMBER.findall(b.code)]
-    for k, line in enumerate((b.expected or "").splitlines(), 1):
-        for text in NUMBER.findall(line):
-            shown = float(text)
-            mant = text.lower().split("e")[0]
+        # Each number of the output block must equal a Rust value or an input, at its digits.
+        known = [float(x) for x in NUMBER.findall(out) + NUMBER.findall(b.code)]
+        b.result, b.detail = "PASS", ""
+        shown = [
+            (k, line, text)
+            for k, line in enumerate((b.expected or "").splitlines(), 1)
+            for text in NUMBER.findall(line)
+        ]
+        for k, line, text in shown:
+            mant, _, exp = text.lower().partition("e")
             decimals = len(mant.split(".")[1]) if "." in mant else 0
-            exp = int(text.lower().split("e")[1]) if "e" in text.lower() else 0
-            step = 10.0 ** (exp - decimals)
-            if not any(abs(v - shown) <= step / 2 * (1 + 1e-9) for v in known):
-                rust = first_line(rust_out)
-                return "FAIL", f"output line {k}: {line.strip()!r} (Rust gives {rust})"
-    return "PASS", ""
+            step = 10.0 ** (int(exp or 0) - decimals)
+            if not any(abs(v - float(text)) <= step / 2 * (1 + 1e-9) for v in known):
+                b.result = "FAIL"
+                b.detail = f"output line {k}: {line.strip()!r} (Rust gives {first_line(out)})"
+                break
 
 
 def compare(b: Block, res: tuple[int, str, str]) -> None:
@@ -479,7 +454,11 @@ def check(directory: Path) -> int:
         report.add(f"{rel(directory)}: FAIL: no examples file", ok=False)
     blocks: list[Block] = []
     for path in files:
-        for b in parse(path, report):
+        parser = Parser(path)
+        file_blocks = parser.parse()
+        for e in parser.errors:
+            report.add(f"{rel(path)}: FORMAT FAIL: {e}", ok=False)
+        for b in file_blocks:
             if b.expected is None:
                 b.result, b.detail = "FAIL", "the run block has no text output block after it"
             blocks.append(b)
