@@ -724,7 +724,7 @@ fn c_replay_line(
         Ok(out) => {
             let mut l = format!("V {head} 0 {}", outs.len());
             for (k, q) in outs.iter().enumerate() {
-                l += &format!(" {k} {} 0 1", out[at(q)]);
+                let _ = std::fmt::Write::write_fmt(&mut l, format_args!(" {k} {} 0 1", out[at(q)]));
             }
             l
         }
