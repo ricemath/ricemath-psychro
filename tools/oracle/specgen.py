@@ -9,8 +9,6 @@ To refresh citations while preserving later spec corrections and all numbers:
 
     python3 -I tools/oracle/specgen.py --citations-only
 
-Exclusion prose only (all numeric contracts retained): run with --exclusions-only.
-
 Facts that come from the code under test (tolerances, the measured step at the triple point, the
 edge codes that have rows, which routes have fixture files) are read from tests/fixtures. Words
 are written here and are reviewed by the owner (see docs/spec-format.md).
