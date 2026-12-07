@@ -13,3 +13,4 @@ tools/wasm-replay/check-types.mjs asserts private === true; it must change to ke
 - no wasm/tests replay exists; npm.yml runs tools/wasm-replay/replay.js instead.
 - setup-node sha 49933ea5288caeca8642d1e84afbd3f7d6820020 (v4.4.0) written from memory, not checked online: owner to verify.
 - running the full gate; next: final commit.
+- 2026-12-07T23:11:27Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: .github/workflows/npm.yml, .gitignore, docs/wasm.md, docs/worker-notes/demand-1a72ae3c02b04349a1ab3bcd6c4d228a.md, tools/gate.sh, tools/wasm-replay/check-types.mjs, wasm/build-npm.sh, wasm/js/README.md, wasm/js/package.json, wasm/js/psychro.d.ts, wasm/js/psychro.js, wasm/tests/package.mjs.
