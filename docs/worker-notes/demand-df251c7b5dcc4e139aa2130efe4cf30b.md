@@ -3,3 +3,4 @@
 Plan: reproduce tests/determinism.rs on riscv64gc under qemu-riscv64 and get its output and runtime.
 The report shows "Running tests/determinism.rs" with no result line, so the binary was likely killed or crashed.
 Fix the cause in tests/determinism.rs (allowed scope) and keep tools/gate.sh green.
+- 2026-12-07T20:28:12Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-df251c7b5dcc4e139aa2130efe4cf30b.md.
