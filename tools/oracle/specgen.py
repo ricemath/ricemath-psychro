@@ -9,9 +9,7 @@ To refresh citations while preserving later spec corrections and all numbers:
 
     python3 -I tools/oracle/specgen.py --citations-only
 
-To refresh exclusion documentation only, preserving all numeric contracts:
-
-    python3 -I tools/oracle/specgen.py --exclusions-only
+Exclusion prose only (all numeric contracts retained): run with --exclusions-only.
 
 Facts that come from the code under test (tolerances, the measured step at the triple point, the
 edge codes that have rows, which routes have fixture files) are read from tests/fixtures. Words
@@ -681,13 +679,11 @@ def main():
             text = path.read_text(encoding="utf-8")
             if refresh_exclusions(text, f) != text:
                 sys.exit(f"stale exclusions: {path}")
-        print("exclusion documentation is current")
         return
     if a.exclusions_only:
         for f in fx.FUNCTIONS:
             path = out / (f["name"] + ".yaml")
             path.write_text(refresh_exclusions(path.read_text(encoding="utf-8"), f), encoding="utf-8")
-        print("refreshed exclusions in", len(fx.FUNCTIONS), "specs")
         return
     if a.citations_only:
         for f in fx.FUNCTIONS:
