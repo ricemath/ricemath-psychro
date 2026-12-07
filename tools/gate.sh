@@ -222,6 +222,10 @@ cargo run --offline $J --quiet -p ricemath-psychro-capi --example fixture_table 
     target/release/libricemath_psychro_capi.a -ldl -lpthread -lm -o target/gate/capi-replay
   target/gate/capi-replay target/gate/capi-replay-table.txt
 
+step "native C API: every fixture row replayed in C99 at f32 and f64, bits equal to the Rust API"
+RICEMATH_SVERIF_C_REPLAY=1 cargo test --offline --locked $J -p ricemath-psychro \
+  --test sverif c_replay_compares_every_fixture_row_at_f32 -- --nocapture
+
 step "native C API: thread test (4 threads, 3 functions, results bit-equal to one thread)"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -pthread -I capi/generated capi/tests/threads.c \
   target/release/libricemath_psychro_capi.a -ldl -lm -o target/gate/capi-threads
