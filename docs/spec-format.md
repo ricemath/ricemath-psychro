@@ -66,7 +66,7 @@ finite f64 result that overflows f32 remains a successful result. The existing n
 bounds describe the f64 computation before this additional rounding; they are not f32 error bounds.
 Under owner D45, exact conversions, closed formulas, iterative solvers, composites and bundles
 are published-coefficient calculations. The solvers invert the published-coefficient
-ASHRAE/Hyland-Wexler formulas; their callers inherit the same classification.
+saturation and wet-bulb formulas; their callers inherit the same classification.
 S13 exclusions describe only the original f64 fixture coverage. Substitute coverage is
 `tests/f32_api.rs` (rounding and errors) and `tests/fixtures_replay.rs` (spec f32 bounds).
 
