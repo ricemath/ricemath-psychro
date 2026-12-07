@@ -229,7 +229,7 @@ fn public_numeric_docs_name_units_ranges_and_sources() {
         let mut docs = String::new();
         for line in source.lines() {
             if let Some(doc) = line.strip_prefix("///") {
-                docs.push_str(doc);
+                docs.push_str(doc.trim());
                 docs.push(' ');
             } else if let Some(signature) = line.strip_prefix("pub fn ") {
                 let name = signature.split('(').next().unwrap();
