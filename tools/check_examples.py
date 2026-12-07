@@ -248,7 +248,8 @@ def parse(path: Path, report: Report) -> list[Block]:
 
 def run(cmd: list[str], cwd: Path, env: dict[str, str] | None = None) -> tuple[int, str, str]:
     """Run a command without a shell; return the exit code, standard output and error."""
-    exe = shutil.which(cmd[0])
+    env = env or dict(os.environ)
+    exe = shutil.which(cmd[0], path=env.get("PATH"))
     if exe is None:
         return 127, "", f"{cmd[0]}: command not found"
     with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
@@ -256,7 +257,7 @@ def run(cmd: list[str], cwd: Path, env: dict[str, str] | None = None) -> tuple[i
         old = Path.cwd()
         os.chdir(cwd)
         try:
-            pid = os.posix_spawn(exe, cmd, env or dict(os.environ), file_actions=acts)
+            pid = os.posix_spawn(exe, cmd, env, file_actions=acts)
         except OSError as exc:
             return 127, "", str(exc)
         finally:
