@@ -1,6 +1,8 @@
 //! Independent fresh oracle probes, evaluated at the actual caller inputs.
 mod common;
+use common::replay32::{tol32, ulps_of};
 use common::{Args, load_spec};
+use std::io::Write;
 
 const FRESH: &str = include_str!("sverif/generated/fresh_points.tsv");
 
@@ -137,7 +139,7 @@ fn fresh_oracle_points() {
         .contains("upstream 3066345dc8cf91bf59134147cf917f982c1fce13")
     {
         assert!(
-            compared.get("X").copied().unwrap_or(0) > 0,
+            compared.get("X").is_some_and(|n| *n > 0),
             "pinned X has no comparisons"
         );
     }
@@ -176,13 +178,13 @@ fn call(c: &[&str], args: &Args) -> common::Called {
 
 fn tolerance(spec: &common::Spec, c: &[&str], route: &str, want: f64) -> f64 {
     if c[2] == "f32" {
-        common::replay32::tol32(
+        tol32(
             spec,
             c[1],
             c[7],
             want,
             spec.tol[route],
-            common::replay32::ulps_of(spec, route),
+            ulps_of(spec, route),
         )
     } else {
         spec.tol[route]
@@ -219,13 +221,10 @@ fn fresh_binding_consumers() {
                 if d > 0.0 { d } else { 1.0 }
             };
             let mut case = base.clone();
-            case.as_object_mut().expect("case").extend(
-                serde_json::json!({"output":c[7], "want":want, "bound":bound * factor,
-                    "route":route})
-                .as_object()
-                .expect("reference")
-                .clone(),
-            );
+            case["output"] = c[7].into();
+            case["want"] = want.into();
+            case["bound"] = (bound * factor).into();
+            case["route"] = route.into();
             cases.push(case);
         }
     }
@@ -234,15 +233,13 @@ fn fresh_binding_consumers() {
         .stdin(std::process::Stdio::piped())
         .spawn()
         .expect("consumer runner");
-    {
-        use std::io::Write;
-        child
-            .stdin
-            .take()
-            .expect("stdin")
-            .write_all(serde_json::to_string(&cases).expect("cases").as_bytes())
-            .expect("write cases");
-    }
+    child
+        .stdin
+        .as_mut()
+        .expect("stdin")
+        .write_all(serde_json::to_string(&cases).expect("cases").as_bytes())
+        .expect("write cases");
+    drop(child.stdin.take());
     assert!(child.wait().expect("consumers").success());
 }
 
@@ -259,13 +256,8 @@ fn fresh_architecture_contract() {
             let mut invalid = args.clone();
             invalid.insert(name.clone(), f64::NAN);
             let error = call(&c, &invalid).expect_err("NaN");
-            assert_eq!(error.kind().as_str(), "non_finite");
-            assert_eq!(error.input(), name);
-            records.push(format!(
-                "{prefix} {} {}",
-                error.kind().as_str(),
-                error.input()
-            ));
+            let (kind, input) = (error.kind().as_str(), error.input());
+            records.push(format!("{prefix} {kind} {input}"));
         }
     }
     records.sort();
