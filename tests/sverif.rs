@@ -311,7 +311,7 @@ fn edge_probes_cover_both_widths_and_neighbors() {
     let mut signs = std::collections::BTreeMap::<(String, String), (bool, bool)>::new();
     for (name, row) in sample_fixtures() {
         let unit = row["variant"].as_str().expect("variant").to_owned();
-        for v in common::args_of(&row["inputs"]).into_iter().map(|(_, v)| v) {
+        for v in common::args_of(&row["inputs"]).into_values() {
             let entry = signs.entry((name.clone(), unit.clone())).or_default();
             if v.to_bits() == 0 {
                 entry.0 = true;
