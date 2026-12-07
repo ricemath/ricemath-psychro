@@ -74,11 +74,11 @@ Every original statement is listed once below. SKIPPED means the stated exhausti
 | D1.45 | yes | tests/sverif.rs::fresh_oracle_points; tests/f32_api.rs::public_inventory: all 45 names, 86 unit cells, both widths compile and execute. |
 | D1.46 | yes | src/lib.rs:56–76 exports; tests/batch.rs and tests/f32_api.rs compile state fields and modules. |
 | D1.47 | SKIPPED | F1: coefficient-use comparison and extra public constant/type/function inventory are not exhaustively mapped. |
-| D1.48 | SKIPPED | F1: pinned PsychroLib module absent from permitted repository inputs; complete upstream set difference unavailable. |
+| D1.48 | SKIPPED | F1: pinned PsychroLib module still absent from the repository inputs. tests/sverif.rs::upstream_inventory_set_difference now checks pinned commit and source bytes, then prints the set difference of public upstream functions against spec mappings when RICEMATH_PSYCHROLIB_SRC points at the checkout; without it the test reports unavailable. The difference is not yet recorded. |
 | D1.49 | SKIPPED | F1: existing thread tests read, but no concurrent fresh SI/IP probe run. |
 | D1.50 | yes | rg -n 'todo! |
 | D2.1 | yes | fresh_oracle_points: 1,464 independent O output comparisons, spec route O bounds; sampled domain only. |
-| D2.2 | SKIPPED | F1: pinned upstream checkout absent; X column is -, never counted as a comparison. |
+| D2.2 | SKIPPED | F1: pinned upstream checkout absent; X column is -, never counted as a comparison. tests/sverif.rs::fresh_x_cells_are_numbers_or_explicit_reasons now fails if an X cell is neither a finite number nor a named unavailable reason, and fails if X is a number while the header names no pin. Regeneration needs tools/sverif/fresh_points.py --upstream-src with the pinned checkout. |
 | D2.3 | SKIPPED | F1: fresh conversion results pass, but dedicated fresh cancellation probes not generated. |
 | D2.4 | yes | fresh_oracle_points: SI/IP sat_vap_pres over ice/water and near range ends. |
 | D2.5 | yes | fresh_oracle_points: humidity/specification conversions, O formula values. |
