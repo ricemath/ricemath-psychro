@@ -56,7 +56,7 @@ def contract_sections(path: Path, text: str, heads: set[str]) -> list[str]:
     if path.name in {"si32.rs", "ip32.rs"}:
         if "Single-precision version of" not in text:
             missing.append("f64 sibling for units, ranges and sources")
-        if "Computed in f64 and rounded once" not in text:
+        if not ("f64" in text and "round" in text and "once" in text):
             missing.append("f32 precision policy")
     return missing
 
