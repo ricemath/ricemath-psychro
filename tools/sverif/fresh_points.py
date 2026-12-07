@@ -64,37 +64,48 @@ def candidates(f: dict, unit: str) -> Iterator[tuple[str, dict]]:
     for i in range(100):
         yield f"interior-{i}", {n: v * (0.91 + i * 0.0017) for n, v in base.items()}
 
+def is_seen(seen: set, name: str, unit: str, args: dict) -> bool:
+    """Check a candidate against fixtures at both caller widths."""
+    return any((name, unit, w, key(args, w)) in seen for w in ("f64", "f32"))
+
+def output_rows(f: dict, unit: str, width: str, label: str,
+                args: dict, result: tuple, upstream: object) -> list[str]:
+    """Format one successful probe as table rows."""
+    other = gf.psy_call(upstream, unit, f, args) if upstream else None
+    inputs = [f"{n}={v!r}" for n, v in args.items()]
+    pad = ["-"] * (3 - len(inputs))
+    return ["\t".join([f["name"], unit, width, label, *inputs, *pad, output,
+                       pm.fmt(value, 17),
+                       "-" if other is None else format(other[output], ".17g")])
+            for output, value in result[1].items()]
+
+def collect_one(f: dict, unit: str, width: str, seen: set, upstream: object) -> list[str]:
+    """Collect probes for one function, unit and width."""
+    rows, count = [], 0
+    for label, candidate in candidates(f, unit):
+        args = {n: sg.to_f32(v) if width == "f32" else v for n, v in candidate.items()}
+        if is_seen(seen, f["name"], unit, args):
+            continue
+        result = pm.evaluate(unit, f["name"], args)
+        if result[0] != "ok":
+            continue
+        seen.add((f["name"], unit, width, key(args, width)))
+        rows += output_rows(f, unit, width, label, args, result, upstream)
+        # Interior draws stop at six; edge and regime probes are all kept.
+        count += label.startswith("interior")
+        if count == 6 and label.startswith("interior-"):
+            break
+    if count < 6:
+        raise RuntimeError(f["name"])
+    return rows
+
 def collect(upstream: object) -> list[str]:
     """Collect six successful probes per function, units and width."""
     seen, rows = fixture_inputs(), []
     for f in fx.FUNCTIONS:
         for unit in gf.variants_of(f):
             for width in ("f64", "f32"):
-                count = 0
-                for label, candidate in candidates(f, unit):
-                    args = {n: sg.to_f32(v) if width == "f32" else v
-                            for n, v in candidate.items()}
-                    identity = (f["name"], unit, width, key(args, width))
-                    if any((f["name"], unit, w, key(args, w)) in seen
-                           for w in ("f64", "f32")):
-                        continue
-                    result = pm.evaluate(unit, f["name"], args)
-                    if result[0] != "ok":
-                        continue
-                    seen.add(identity)
-                    other = gf.psy_call(upstream, unit, f, args) if upstream else None
-                    inputs = [f"{n}={v!r}" for n, v in args.items()]
-                    for output, value in result[1].items():
-                        x = "-" if other is None else format(other[output], ".17g")
-                        rows.append("\t".join([f["name"], unit, width, label, *inputs,
-                                               *(["-"] * (3 - len(inputs))), output,
-                                               pm.fmt(value, 17), x]))
-                    # Interior draws stop at six; edge and regime probes are all kept.
-                    count += label.startswith("interior")
-                    if count == 6 and label.startswith("interior-"):
-                        break
-                if count < 6:
-                    raise RuntimeError(f["name"])
+                rows += collect_one(f, unit, width, seen, upstream)
     return rows
 
 def main() -> None:
