@@ -161,5 +161,5 @@ See also: ASHRAE Handbook, Fundamentals (2017), ch. 1. Further reading only.
 Gate step output (tools/gate.sh, crate package list):
 
 ```text
-crate package list: 213 files, archive 560383 bytes
+crate package list: 213 files, archive 560385 bytes
 ```

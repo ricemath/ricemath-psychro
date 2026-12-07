@@ -171,12 +171,13 @@ while IFS= read -r listed; do
 done <<< "$pkg"
 archive=$(mktemp)
 read -r pkg_files pkg_bytes < <(printf '%s\n' "$pkg" | python3 -I -c '
-import os, sys, tarfile
+import gzip, os, sys, tarfile
 out = sys.argv[1]
 files = [l for l in sys.stdin.read().split("\n") if l and os.path.isfile(l)]
-with tarfile.open(out, "w:gz") as tar:
-    for f in files:
-        tar.add(f)
+with open(out, "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as gz:
+    with tarfile.open(fileobj=gz, mode="w") as tar:
+        for f in files:
+            tar.add(f)
 print(len(files), os.path.getsize(out))
 ' "$archive")
 rm -f "$archive"
