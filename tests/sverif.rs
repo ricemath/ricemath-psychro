@@ -747,8 +747,8 @@ fn c_replay_compares_every_fixture_row_at_f32() {
         let outs = |unit: &str| -> Vec<String> {
             spec.raw["variants"][unit]["outputs"]
                 .as_array()
-                .expect("spec outputs")
-                .iter()
+                .into_iter()
+                .flatten()
                 .map(|o| o["name"].as_str().expect("name").to_string())
                 .collect()
         };
