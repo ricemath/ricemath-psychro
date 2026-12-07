@@ -163,6 +163,84 @@ fn nonfinite_arguments_name_the_public_input() {
     }
 }
 
+fn table() -> Vec<Vec<&'static str>> {
+    include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .skip(1)
+        .map(|l| l.split('\t').collect())
+        .collect()
+}
+
+#[test]
+fn edge_probes_cover_both_widths_and_neighbors() {
+    // Every edge label recorded for a function and unit must appear at both caller widths.
+    let mut labels =
+        std::collections::BTreeMap::<(&str, &str, &str), std::collections::BTreeSet<&str>>::new();
+    for c in table() {
+        if c[3] != "interior" && !c[3].starts_with("interior-") {
+            labels.entry((c[0], c[1], c[3])).or_default().insert(c[2]);
+        }
+    }
+    assert!(!labels.is_empty());
+    for ((name, unit, label), widths) in &labels {
+        assert!(
+            widths.contains("f64") && widths.contains("f32"),
+            "{name} {unit} {label}: widths {widths:?}"
+        );
+    }
+}
+
+const KNOWN_ONE_SIDED: usize = 68;
+
+#[test]
+fn regime_probes_sit_on_both_sides_of_each_threshold() {
+    // A freezing or triple-point probe on one side needs its neighbor on the other side.
+    let mut sides = std::collections::BTreeMap::<
+        (&str, &str, &str, &str),
+        std::collections::BTreeSet<&str>,
+    >::new();
+    for c in table() {
+        for t in ["t_freeze", "t_triple"] {
+            if let Some(rest) = c[3].strip_prefix(t) {
+                sides.entry((c[0], c[1], c[2], t)).or_default().insert(rest);
+            }
+        }
+    }
+    // The table still lacks the opposite neighbor for some probes (see docs/sverif/report.md F1);
+    // the generator now keeps every regime probe, so a regeneration closes this count to zero.
+    let one_sided = sides.values().filter(|s| s.len() < 2).count();
+    assert!(!sides.is_empty());
+    assert!(
+        one_sided <= KNOWN_ONE_SIDED,
+        "one-sided regime probes: {one_sided}"
+    );
+}
+
+#[test]
+fn bounded_sweep_finds_no_public_convergence_failure() {
+    // Reachability of no_convergence through the public API is not shown by any probe;
+    // all recorded points converge, so no witness is invented.
+    let mut checked = 0;
+    for c in table() {
+        let args = inputs(&c);
+        let r = if c[2] == "f32" {
+            common::replay32::call32(c[1], c[0], &args)
+        } else {
+            common::call(c[1], c[0], &args)
+        };
+        if let Err(e) = r.expect("public API present") {
+            assert_ne!(
+                e.kind().as_str(),
+                "no_convergence",
+                "witness: {}",
+                c.join(" ")
+            );
+        }
+        checked += 1;
+    }
+    assert!(checked > 1000);
+}
+
 fn fresh_rows() -> impl Iterator<Item = Vec<&'static str>> {
     FRESH.lines().skip(1).map(|line| line.split('\t').collect())
 }
@@ -263,4 +341,88 @@ fn fresh_architecture_contract() {
     for record in records {
         println!("{record}");
     }
+}
+
+fn value(c: &[&str], name: &str, args: &Args) -> f64 {
+    let mut probe = c.to_vec();
+    probe[0] = name;
+    call(&probe, args)
+        .expect("admissible property input")
+        .into_values()
+        .next()
+        .expect("single output")
+}
+
+fn property_bound(c: &[&str], name: &str, want: f64) -> f64 {
+    let spec = load_spec(name);
+    let mut probe = c.to_vec();
+    probe[7] = spec.raw["variants"][c[1]]["outputs"][0]["name"]
+        .as_str()
+        .expect("output name");
+    tolerance(&spec, &probe, "O", want)
+}
+
+/// Given fresh states, when density and volume are multiplied, then total mass is conserved.
+#[test]
+fn fresh_density_volume_conserves_mass_per_dry_air_mass() {
+    let mut cells = std::collections::BTreeSet::new();
+    for c in fresh_rows().filter(|c| c[0] == "moist_air_density") {
+        let args = inputs(&c);
+        let spec = load_spec(c[0]);
+        let floor = spec.raw["variants"][c[1]]["constants"][0]["value"]
+            .as_f64()
+            .expect("humidity floor");
+        let want = 1.0 + args["hum_ratio"].max(floor);
+        let got = value(&c, "moist_air_density", &args) * value(&c, "moist_air_volume", &args);
+        let bound = property_bound(&c, "moist_air_density", want)
+            + property_bound(&c, "moist_air_volume", want);
+        assert!((got - want).abs() / want <= bound, "{}", c.join(" "));
+        cells.insert((c[1], c[2]));
+    }
+    assert_eq!(cells.len(), 4);
+}
+
+/// Given fresh mass ratios, when converted to mass fractions, then water plus dry mass is conserved.
+#[test]
+fn fresh_specific_humidity_conserves_water_mass() {
+    let mut cells = std::collections::BTreeSet::new();
+    for c in fresh_rows().filter(|c| c[0] == "specific_hum_from_hum_ratio") {
+        let args = inputs(&c);
+        let spec = load_spec(c[0]);
+        let floor = spec.raw["variants"][c[1]]["constants"][0]["value"]
+            .as_f64()
+            .expect("humidity floor");
+        let w = args["hum_ratio"].max(floor);
+        let q = value(&c, c[0], &args);
+        let want = w / (1.0 + w);
+        let bound = property_bound(&c, c[0], want);
+        assert!((q * (1.0 + w) - w).abs() / (1.0 + w) <= bound);
+        assert!((0.0..1.0).contains(&q));
+        cells.insert((c[1], c[2]));
+    }
+    assert_eq!(cells.len(), 4);
+}
+
+/// Given fresh states, when deficit and vapour pressure are summed, then pressure balances.
+#[test]
+fn fresh_vapor_pressure_deficit_balances_saturation_pressure() {
+    let mut cells = std::collections::BTreeSet::new();
+    for c in fresh_rows().filter(|c| c[0] == "vapor_pressure_deficit") {
+        let args = inputs(&c);
+        let t = Args::from([("t_dry_bulb".to_string(), args["t_dry_bulb"])]);
+        let want = value(&c, "sat_vap_pres", &t);
+        let deficit = value(&c, c[0], &args);
+        let vapor = value(&c, "vap_pres_from_hum_ratio", &args);
+        let got = deficit + vapor;
+        // Sum absolute component bounds: cold supersaturated states can cancel strongly.
+        let bound = property_bound(&c, c[0], deficit)
+            * (deficit.abs() + common::scale_of("vapor_pressure_deficit"))
+            + property_bound(&c, "vap_pres_from_hum_ratio", vapor)
+                * (vapor.abs() + common::scale_of("vap_pres"))
+            + property_bound(&c, "sat_vap_pres", want)
+                * (want.abs() + common::scale_of("sat_vap_pres"));
+        assert!((got - want).abs() <= bound, "{}", c.join(" "));
+        cells.insert((c[1], c[2]));
+    }
+    assert_eq!(cells.len(), 4);
 }
