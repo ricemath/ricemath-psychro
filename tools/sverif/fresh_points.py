@@ -58,11 +58,46 @@ def native_consumers(cases: list, verify: Callable) -> None:
             verify(module.__name__, case, outputs, error)
 
 
+def error_cases(base: dict) -> Iterator[dict]:
+    """Probe each spec range and public error contract at otherwise fresh inputs."""
+    args = dict(zip(base["inputs"], map(float, base["args"]), strict=True))
+    for definition in base["definitions"]:
+        name = definition["name"]
+        probes = [(v, "non_finite") for v in (math.nan, math.inf, -math.inf)]
+        for side, direction in (("min", -1), ("max", 1)):
+            edge = definition.get("range", {}).get(side)
+            if edge is not None:
+                probes.append((edge + direction * max(abs(edge), 1) * 0.125, "out_of_range"))
+        if name == "pressure":
+            probes.extend(((0, "out_of_range"), (-1.25, "out_of_range")))
+        if name in ("t_wet_bulb", "t_dew_point") and "t_dry_bulb" in args:
+            probes.append((args["t_dry_bulb"] + 3.125, "inconsistent_inputs"))
+        if name == "vap_pres" and "pressure" in args:
+            probes.append((args["pressure"] + 0.125, "inconsistent_inputs"))
+        for value, kind in probes:
+            probe = {**args, name: value}
+            if kind == "out_of_range" and any(
+                probe.get(n, -math.inf) > probe.get("t_dry_bulb", math.inf)
+                for n in ("t_wet_bulb", "t_dew_point")
+            ):
+                continue
+            error_input = (
+                "pressure" if (kind, name) == ("inconsistent_inputs", "vap_pres") else name
+            )
+            yield {
+                **base,
+                "args": [str(probe[n]) for n in base["inputs"]],
+                "error": {"kind": kind, "input": error_input},
+            }
+
+
 def check_bindings() -> None:
     """Run consumers on stdin cases with independent values and spec-derived bounds."""
-    cases = json.load(sys.stdin)
-    for case in cases:
-        case["args"] = [str(v) for v in case["args"]]
+    cases = [
+        probe
+        for case in json.load(sys.stdin)
+        for probe in (error_cases(case) if "definitions" in case else [case])
+    ]
     sys.path.insert(0, str(ROOT / "python"))
     sys.path.insert(0, str(ROOT / "target/pyo3/site"))
     library = ROOT / "target/release/libricemath_psychro_capi.so"
@@ -79,11 +114,7 @@ def check_bindings() -> None:
             got = outputs[case["output"]]
             assert math.isfinite(got), (label, case, got)
             assert abs(got - case["want"]) <= case["bound"], (label, case, got)
-        kind = (
-            ("fresh_error" if case.get("fresh_error") else "error")
-            if "error" in case
-            else case["route"]
-        )
+        kind = "fresh_error" if "error" in case else case["route"]
         counter = counts.setdefault(label, {})
         counter[kind] = counter.get(kind, 0) + 1
 
