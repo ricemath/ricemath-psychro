@@ -61,11 +61,12 @@ def native_consumers(cases: list, verify: Callable) -> None:
 def error_cases(base: dict) -> Iterator[dict]:
     """Probe each spec range and public error contract at otherwise fresh inputs."""
     args = dict(zip(base["inputs"], map(float, base["args"]), strict=True))
-    for definition in base["definitions"]:
+    for definition in base["variant"]["inputs"]:
         name = definition["name"]
         probes = [(v, "non_finite") for v in (math.nan, math.inf, -math.inf)]
         for side, direction in (("min", -1), ("max", 1)):
-            edge = definition.get("range", {}).get(side)
+            bounds = definition.get("range")
+            edge = bounds.get(side) if isinstance(bounds, dict) else None
             if edge is not None:
                 probes.append((edge + direction * max(abs(edge), 1) * 0.125, "out_of_range"))
         if name == "pressure":
@@ -93,11 +94,12 @@ def error_cases(base: dict) -> Iterator[dict]:
 
 def check_bindings() -> None:
     """Run consumers on stdin cases with independent values and spec-derived bounds."""
-    cases = [
-        probe
-        for case in json.load(sys.stdin)
-        for probe in (error_cases(case) if "definitions" in case else [case])
-    ]
+    cases = []
+    for case in json.load(sys.stdin):
+        for field in ("inputs", "outputs"):
+            case[field] = [v["name"] for v in case["variant"][field]]
+        case["args"] = [str(case["named_args"][n]) for n in case["inputs"]]
+        cases.extend([case] if "route" in case else error_cases(case))
     sys.path.insert(0, str(ROOT / "python"))
     sys.path.insert(0, str(ROOT / "target/pyo3/site"))
     library = ROOT / "target/release/libricemath_psychro_capi.so"
@@ -149,8 +151,11 @@ process.stdout.write(JSON.stringify(results));
             actual.get("outputs", {}),
             tuple(actual["error"]) if "error" in actual else None,
         )
+
     # Generate typed calls from spec-ordered cases instead of maintaining a second call table.
-    camel = lambda name: "".join(part[0].upper() + part[1:] for part in name.split("_"))
+    def camel(name: str) -> str:
+        return "".join(part[0].upper() + part[1:] for part in name.split("_"))
+
     dispatch = {}
     for case in cases:
         name, unit, width = (case[n] for n in ("name", "unit", "width"))
@@ -322,22 +327,11 @@ def collect_cell(f: dict, unit: str, width: str, upstream: object, seen: set) ->
         seen.add((f["name"], unit, width, key(args, width)))
         other = gf.psy_call(upstream, unit, f, args) if upstream else None
         inputs = [f"{n}={v!r}" for n, v in args.items()]
-        for output, value in result[1].items():
-            rows.append(
-                "\t".join(
-                    [
-                        f["name"],
-                        unit,
-                        width,
-                        label,
-                        *inputs,
-                        *(["-"] * (3 - len(inputs))),
-                        output,
-                        pm.fmt(value, 17),
-                        upstream_value(upstream, other, output),
-                    ]
-                )
-            )
+        prefix = [f["name"], unit, width, label, *inputs, *(["-"] * (3 - len(inputs)))]
+        rows.extend(
+            "\t".join([*prefix, output, pm.fmt(value, 17), upstream_value(upstream, other, output)])
+            for output, value in result[1].items()
+        )
         count += 1
         if count == 6:
             return rows

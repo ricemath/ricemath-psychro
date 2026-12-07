@@ -197,22 +197,6 @@ fn call(c: &[&str], args: &Args) -> common::Called {
     .expect("public API present")
 }
 
-fn consumer_case(name: &str, unit: &str, width: &str, args: &Args) -> serde_json::Value {
-    let spec = load_spec(name);
-    let names = |field: &str| -> Vec<String> {
-        spec.raw["variants"][unit][field]
-            .as_array()
-            .expect("fields")
-            .iter()
-            .map(|v| v["name"].as_str().expect("name").to_owned())
-            .collect()
-    };
-    let inputs = names("inputs");
-    let ordered: Vec<_> = inputs.iter().map(|n| args[n].to_string()).collect();
-    serde_json::json!({"name":name, "unit":unit, "width":width,
-        "inputs":inputs, "args":ordered, "outputs":names("outputs")})
-}
-
 fn tolerance(spec: &common::Spec, c: &[&str], route: &str, want: f64) -> f64 {
     if c[2] == "f32" {
         common::replay32::tol32(
@@ -236,9 +220,14 @@ fn fresh_binding_consumers() {
         return;
     }
     let mut cases = Vec::new();
+    let mut seen = std::collections::BTreeSet::new();
     for c in fresh_rows() {
         let spec = load_spec(c[0]);
-        let base = consumer_case(c[0], c[1], c[2], &inputs(&c));
+        let base = serde_json::json!({"name":c[0], "unit":c[1], "width":c[2],
+            "named_args":inputs(&c), "variant":spec.raw["variants"][c[1]]});
+        if seen.insert((c[0], c[1], c[2])) {
+            cases.push(base.clone());
+        }
         for (route, text) in [("O", c[8]), ("X", c[9])] {
             if text == "-" || text.starts_with("unavailable:") {
                 continue;
@@ -262,12 +251,6 @@ fn fresh_binding_consumers() {
             );
             cases.push(case);
         }
-    }
-    let mut seen = std::collections::BTreeSet::new();
-    for c in fresh_rows().filter(|c| seen.insert((c[0], c[1], c[2]))) {
-        let mut case = consumer_case(c[0], c[1], c[2], &inputs(&c));
-        case["definitions"] = load_spec(c[0]).raw["variants"][c[1]]["inputs"].clone();
-        cases.push(case);
     }
     let mut child = std::process::Command::new("python3")
         .args(["-I", "tools/sverif/fresh_points.py", "--check-bindings"])
