@@ -163,6 +163,96 @@ mod tests {
     }
 
     #[test]
+    fn special_values_have_distinct_bits() {
+        let bits: std::collections::HashSet<u64> = SPECIAL.iter().map(|x| x.to_bits()).collect();
+        assert_eq!(bits.len(), SPECIAL.len());
+    }
+
+    #[test]
+    fn columns_hold_every_special_triple_then_spread_lanes() {
+        let n = SPECIAL.len();
+        let cols = columns();
+        let special: Vec<u64> = SPECIAL.iter().map(|x| x.to_bits()).collect();
+        let mut triples = std::collections::HashSet::new();
+        for i in 0..n * n * n {
+            let t = cols.each_ref().map(|c| c[i].to_bits());
+            assert!(
+                t.iter().all(|b| special.contains(b)),
+                "lane {i} is not special"
+            );
+            triples.insert(t);
+        }
+        assert_eq!(triples.len(), n * n * n);
+        let mut tails = Vec::new();
+        for (col, scale) in cols.iter().zip([200.0, 2.0, 200_000.0]) {
+            assert_eq!(col.len(), n * n * n + 100_000);
+            let tail = &col[n * n * n..];
+            let (lo, hi) = tail
+                .iter()
+                .fold((f64::MAX, f64::MIN), |(l, h), &x| (l.min(x), h.max(x)));
+            assert!(
+                lo >= -0.25 * scale && lo < -0.249 * scale,
+                "low {lo} for {scale}"
+            );
+            assert!(
+                hi <= 0.75 * scale && hi > 0.749 * scale,
+                "high {hi} for {scale}"
+            );
+            let mean = tail.iter().sum::<f64>() / 100_000.0 / scale;
+            assert!((mean - 0.25).abs() < 0.01, "mean {mean} for {scale}");
+            let distinct: std::collections::HashSet<u64> =
+                tail.iter().map(|x| (x / scale).to_bits()).collect();
+            assert!(distinct.len() > 99_000, "{} distinct lanes", distinct.len());
+            tails.push(distinct);
+        }
+        assert!(tails[0].intersection(&tails[1]).count() < 100);
+        assert!(tails[1].intersection(&tails[2]).count() < 100);
+    }
+
+    #[test]
+    fn compare_feeds_whole_column_then_adjacent_windows() {
+        let calls = core::cell::RefCell::new(Vec::new());
+        let record = |c: [&[f64]; 3], out: &mut [f64]| {
+            assert!(c.iter().all(|col| col.len() == out.len()));
+            out.copy_from_slice(c[1]);
+            calls.borrow_mut().push(c[1].to_vec());
+        };
+        compare(&record, &record);
+        let calls = calls.into_inner();
+        assert_eq!(calls.len(), 2 * (1 + 17 * 200));
+        let whole = &calls[0];
+        assert_eq!(whole, &columns()[1]);
+        for (k, n) in (1..=17).enumerate() {
+            let first = 2 + k * 400;
+            let joined: Vec<f64> = calls[first..first + 400]
+                .iter()
+                .step_by(2)
+                .flatten()
+                .copied()
+                .collect();
+            assert_eq!(joined.len(), 200 * n);
+            assert!(
+                joined
+                    .iter()
+                    .zip(whole)
+                    .all(|(a, b)| a.to_bits() == b.to_bits()),
+                "windows of {n}"
+            );
+        }
+    }
+
+    #[test]
+    #[should_panic(expected = "lane 0 of 1 at 0")]
+    fn compare_reports_a_lane_whose_bits_differ() {
+        compare(&|c, out| out.copy_from_slice(c[0]), &|c, out| {
+            out.copy_from_slice(c[0]);
+            if out.len() == 1 {
+                out[0] = -out[0];
+            }
+        });
+    }
+
+    #[test]
     fn avx2_kernels_equal_scalar_kernels() {
         if !std::is_x86_feature_detected!("avx2") {
             std::io::stdout().write_all(b"SKIPPED: no avx2\n").ok();
