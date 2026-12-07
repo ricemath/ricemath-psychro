@@ -61,6 +61,8 @@ def native_consumers(cases: list, verify: Callable) -> None:
 def check_bindings() -> None:
     """Run consumers on stdin cases with independent values and spec-derived bounds."""
     cases = json.load(sys.stdin)
+    for case in cases:
+        case["args"] = [str(v) for v in case["args"]]
     sys.path.insert(0, str(ROOT / "python"))
     sys.path.insert(0, str(ROOT / "target/pyo3/site"))
     library = ROOT / "target/release/libricemath_psychro_capi.so"
@@ -118,146 +120,85 @@ process.stdout.write(JSON.stringify(results));
         )
     # Go reflection calls the public methods; the input/output order is from the spec.
     go = r"""package main
-
 import (
-	"encoding/json"
-	p "github.com/ricemath/ricemath-psychro-rust/go"
-	c "github.com/ricemath/ricemath-psychro-rust/go/cgo"
-	"os"
-	"reflect"
-	"strconv"
-	"strings"
+    "encoding/json"
+    p "github.com/ricemath/ricemath-psychro-rust/go"
+    c "github.com/ricemath/ricemath-psychro-rust/go/cgo"
+    "os"
+    "reflect"
+    "strconv"
+    "strings"
 )
-
 type Case struct {
-	Name, Unit, Width string
-	Inputs, Outputs   []string
-	Args              []interface{}
+    Name, Unit, Width string
+    Inputs, Outputs []string
+    Args []interface{}
 }
-
 func camel(s string) string {
-	r := ""
-	for _, v := range strings.Split(s, "_") {
-		r += strings.ToUpper(v[:1]) + v[1:]
-	}
-	return r
+    parts := strings.Split(s, "_")
+    for i, v := range parts { parts[i] = strings.ToUpper(v[:1]) + v[1:] }
+    return strings.Join(parts, "")
 }
 func main() {
-	var cases []Case
-	if e := json.NewDecoder(os.Stdin).Decode(&cases); e != nil {
-		panic(e)
-	}
-	results := []interface{}{}
-	for _, q := range cases {
-		a := []float64{}
-		a32 := []float32{}
-		for _, x := range q.Args {
-			v, ok := x.(float64)
-			if !ok {
-				var e error
-				v, e = strconv.ParseFloat(x.(string), 64)
-				if e != nil {
-					panic(e)
-				}
-			}
-			a = append(a, v)
-			a32 = append(a32, float32(v))
-		}
-		var sys interface{} = p.SI
-		if q.Unit == "ip" {
-			sys = p.IP
-		}
-		if q.Width == "f32" {
-			sys = p.SI32
-			if q.Unit == "ip" {
-				sys = p.IP32
-			}
-		}
-		f := reflect.ValueOf(sys).MethodByName(camel(q.Name))
-		if !f.IsValid() {
-			switch q.Name {
-			case "t_kelvin_from_t_celsius":
-				if q.Width == "f32" {
-					f = reflect.ValueOf(p.TKelvinFromTCelsius32)
-				} else {
-					f = reflect.ValueOf(p.TKelvinFromTCelsius)
-				}
-			case "t_celsius_from_t_kelvin":
-				if q.Width == "f32" {
-					f = reflect.ValueOf(p.TCelsiusFromTKelvin32)
-				} else {
-					f = reflect.ValueOf(p.TCelsiusFromTKelvin)
-				}
-			case "t_rankine_from_t_fahrenheit":
-				if q.Width == "f32" {
-					f = reflect.ValueOf(p.TRankineFromTFahrenheit32)
-				} else {
-					f = reflect.ValueOf(p.TRankineFromTFahrenheit)
-				}
-			case "t_fahrenheit_from_t_rankine":
-				if q.Width == "f32" {
-					f = reflect.ValueOf(p.TFahrenheitFromTRankine32)
-				} else {
-					f = reflect.ValueOf(p.TFahrenheitFromTRankine)
-				}
-			}
-		}
-		in := []reflect.Value{}
-		for i, v := range a {
-			if q.Width == "f32" {
-				in = append(in, reflect.ValueOf(a32[i]))
-			} else {
-				in = append(in, reflect.ValueOf(v))
-			}
-		}
-		out := f.Call(in)
-		values := map[string]float64{}
-		var err interface{}
-		if !out[1].IsNil() {
-			e := out[1].Interface().(*p.Error)
-			err = []string{e.Kind.String(), e.Input}
-		} else {
-			for _, n := range q.Outputs {
-				v := out[0]
-				if v.Kind() == reflect.Struct {
-					v = v.FieldByName(camel(n))
-				}
-				values[n] = v.Float()
-			}
-		}
-		var cv []float64
-		var ce error
-		if q.Width == "f32" {
-			v, e := c.Call32(q.Name, q.Unit, a32)
-			ce = e
-			for _, x := range v {
-				cv = append(cv, float64(x))
-			}
-		} else {
-			cv, ce = c.Call(q.Name, q.Unit, a)
-		}
-		cvalues := map[string]float64{}
-		var cerr interface{}
-		if ce != nil {
-			e := ce.(*c.CallError)
-			name := ""
-			if e.InputIndex >= 0 {
-				name = q.Inputs[e.InputIndex]
-			}
-			cerr = []string{e.Kind.String(), name}
-		} else {
-			for i, n := range q.Outputs {
-				cvalues[n] = cv[i]
-			}
-		}
-		results = append(results, []interface{}{
-map[string]interface{}{"outputs": values, "error": err},
-map[string]interface{}{"outputs": cvalues, "error": cerr},
-})
-	}
-	if e := json.NewEncoder(os.Stdout).Encode(results); e != nil {
-		panic(e)
-	}
+    var cases []Case
+    if e := json.NewDecoder(os.Stdin).Decode(&cases); e != nil { panic(e) }
+    conversions := map[string][]interface{}{
+        "t_kelvin_from_t_celsius": {p.TKelvinFromTCelsius, p.TKelvinFromTCelsius32},
+        "t_celsius_from_t_kelvin": {p.TCelsiusFromTKelvin, p.TCelsiusFromTKelvin32},
+        "t_rankine_from_t_fahrenheit": {p.TRankineFromTFahrenheit, p.TRankineFromTFahrenheit32},
+        "t_fahrenheit_from_t_rankine": {p.TFahrenheitFromTRankine, p.TFahrenheitFromTRankine32},
+    }
+    results := []interface{}{}
+    for _, q := range cases {
+        a, a32 := []float64{}, []float32{}
+        for _, x := range q.Args {
+            v, e := strconv.ParseFloat(x.(string), 64)
+            if e != nil { panic(e) }
+            a, a32 = append(a, v), append(a32, float32(v))
+        }
+        systems := map[string][]interface{}{"si": {p.SI, p.SI32}, "ip": {p.IP, p.IP32}}
+        width := 0
+        if q.Width == "f32" { width = 1 }
+        f := reflect.ValueOf(systems[q.Unit][width]).MethodByName(camel(q.Name))
+        if !f.IsValid() { f = reflect.ValueOf(conversions[q.Name][width]) }
+        in := []reflect.Value{}
+        for i, v := range a { in = append(in, reflect.ValueOf(v).Convert(f.Type().In(i))) }
+        out := f.Call(in)
+        values := map[string]float64{}
+        var err interface{}
+        if !out[1].IsNil() {
+            e := out[1].Interface().(*p.Error)
+            err = []string{e.Kind.String(), e.Input}
+        } else {
+            for _, n := range q.Outputs {
+                v := out[0]
+                if v.Kind() == reflect.Struct { v = v.FieldByName(camel(n)) }
+                values[n] = v.Float()
+            }
+        }
+        var cv []float64
+        var ce error
+        if width == 1 {
+            v, e := c.Call32(q.Name, q.Unit, a32)
+            ce = e
+            for _, x := range v { cv = append(cv, float64(x)) }
+        } else { cv, ce = c.Call(q.Name, q.Unit, a) }
+        cvalues := map[string]float64{}
+        var cerr interface{}
+        if ce != nil {
+            e := ce.(*c.CallError)
+            name := ""
+            if e.InputIndex >= 0 { name = q.Inputs[e.InputIndex] }
+            cerr = []string{e.Kind.String(), name}
+        } else {
+            for i, n := range q.Outputs { cvalues[n] = cv[i] }
+        }
+        results = append(results, []interface{}{
+            map[string]interface{}{"outputs": values, "error": err},
+            map[string]interface{}{"outputs": cvalues, "error": cerr},
+        })
+    }
+    if e := json.NewEncoder(os.Stdout).Encode(results); e != nil { panic(e) }
 }
 """
     destination = ROOT / "target/sverif-consumer/main.go"
@@ -341,55 +282,45 @@ def candidates(f: dict, unit: str) -> Iterator[tuple[str, dict]]:
         yield f"interior-{i}", {n: v * (0.91 + i * 0.0017) for n, v in base.items()}
 
 
+def upstream_value(upstream: object, other: dict | None, output: str) -> str:
+    """Keep unavailable X references distinct from numerical comparisons."""
+    if upstream is None:
+        return "unavailable:no-upstream"
+    if other is None:
+        return "unavailable:upstream-rejected"
+    value = other[output]
+    return format(value, ".17g") if math.isfinite(value) else "unavailable:upstream-nonfinite"
+
+
+def collect_cell(f: dict, unit: str, width: str, upstream: object, seen: set) -> list[str]:
+    """Collect six admissible, non-overlapping input tuples for one API cell."""
+    rows, count = [], 0
+    for label, candidate in candidates(f, unit):
+        args = {n: sg.to_f32(v) if width == "f32" else v for n, v in candidate.items()}
+        if any((f["name"], unit, w, key(args, w)) in seen for w in ("f64", "f32")):
+            continue
+        result = pm.evaluate(unit, f["name"], args)
+        if result[0] != "ok":
+            continue
+        seen.add((f["name"], unit, width, key(args, width)))
+        other = gf.psy_call(upstream, unit, f, args) if upstream else None
+        inputs = [f"{n}={v!r}" for n, v in args.items()]
+        for output, value in result[1].items():
+            rows.append("\t".join([
+                f["name"], unit, width, label, *inputs, *(["-"] * (3 - len(inputs))),
+                output, pm.fmt(value, 17), upstream_value(upstream, other, output),
+            ]))
+        count += 1
+        if count == 6:
+            return rows
+    raise RuntimeError(f["name"])
+
+
 def collect(upstream: object) -> list[str]:
     """Collect six successful probes per function, units and width."""
-    seen, rows = fixture_inputs(), []
-    for f in fx.FUNCTIONS:
-        for unit in gf.variants_of(f):
-            for width in ("f64", "f32"):
-                count = 0
-                for label, candidate in candidates(f, unit):
-                    args = {n: sg.to_f32(v) if width == "f32" else v for n, v in candidate.items()}
-                    identity = (f["name"], unit, width, key(args, width))
-                    if any((f["name"], unit, w, key(args, w)) in seen for w in ("f64", "f32")):
-                        continue
-                    result = pm.evaluate(unit, f["name"], args)
-                    if result[0] != "ok":
-                        continue
-                    seen.add(identity)
-                    other = gf.psy_call(upstream, unit, f, args) if upstream else None
-                    inputs = [f"{n}={v!r}" for n, v in args.items()]
-                    for output, value in result[1].items():
-                        x = (
-                            "unavailable:no-upstream"
-                            if upstream is None
-                            else "unavailable:upstream-rejected"
-                            if other is None
-                            else "unavailable:upstream-nonfinite"
-                            if not math.isfinite(other[output])
-                            else format(other[output], ".17g")
-                        )
-                        rows.append(
-                            "\t".join(
-                                [
-                                    f["name"],
-                                    unit,
-                                    width,
-                                    label,
-                                    *inputs,
-                                    *(["-"] * (3 - len(inputs))),
-                                    output,
-                                    pm.fmt(value, 17),
-                                    x,
-                                ]
-                            )
-                        )
-                    count += 1
-                    if count == 6:
-                        break
-                if count != 6:
-                    raise RuntimeError(f["name"])
-    return rows
+    seen = fixture_inputs()
+    return [row for f in fx.FUNCTIONS for unit in gf.variants_of(f)
+            for width in ("f64", "f32") for row in collect_cell(f, unit, width, upstream, seen)]
 
 
 def main() -> None:
