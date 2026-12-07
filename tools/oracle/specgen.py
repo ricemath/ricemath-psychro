@@ -660,7 +660,7 @@ def refresh_exclusions(text, f):
         if key_node.value == "edge_cases_excluded":
             replacement = yaml.safe_dump(
                 {"edge_cases_excluded": excluded_edges(f, spec["edge_cases"])},
-                sort_keys=False, width=100, allow_unicode=True)
+                sort_keys=False, width=300, allow_unicode=True)
             return text[:key_node.start_mark.index] + replacement + text[value_node.end_mark.index:]
     return text
 

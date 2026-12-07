@@ -199,7 +199,18 @@ pub(crate) const IP: System = System {
 ///
 /// Every field has the name and the unit of the output of the function with
 /// the same name. The field that was an input of the `calc_from_*` function
-/// holds that input unchanged.
+/// holds that input unchanged. Ranges and guards are those of the constructing
+/// [`crate::si::calc_from_rel_hum`] or its SI/IP siblings, whose Sources sections
+/// give the specification locators. Humidity ratio uses dry-air mass; relative
+/// humidity and degree of saturation are dimensionless fractions.
+///
+/// # Examples
+///
+/// ```
+/// let state = ricemath_psychro::si::calc_from_rel_hum(25.0, 0.5, 101_325.0)?;
+/// assert_eq!(state.rel_hum, 0.5);
+/// # Ok::<(), ricemath_psychro::Error>(())
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[non_exhaustive]
 pub struct MoistAir {

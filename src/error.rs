@@ -6,7 +6,16 @@ use core::fmt;
 ///
 /// The four kinds are the ones named in the function specifications
 /// (`spec/psychro/*.yaml`). The enum is `#[non_exhaustive]`: match it with a
-/// wildcard arm so that a later kind does not break your code.
+/// wildcard arm so that a later kind does not break your code. Units and numeric
+/// ranges do not apply to error categories; the constructing function documents
+/// the input units and guards. See its Sources section for formula locators.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_psychro::ErrorKind;
+/// assert_eq!(ErrorKind::NonFinite.as_str(), "non_finite");
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum ErrorKind {
@@ -62,7 +71,9 @@ impl fmt::Display for ErrorKind {
 ///
 /// It holds the [`ErrorKind`] and the name of the input that caused it. The
 /// name is the parameter name used in the function signature and in the
-/// specification, for example `"t_dry_bulb"`.
+/// specification, for example `"t_dry_bulb"`. Units and numeric ranges do not
+/// apply to this diagnostic type; consult the constructing function for its
+/// input units, guards and Sources section.
 ///
 /// # Examples
 ///

@@ -205,18 +205,12 @@ edge_cases:
 - S12
 - S14
 edge_cases_excluded:
-  S01: 'no input has a range stated by the source; S09 covers the tested range; substitute coverage: applicable
-    route O rows in tests/fixtures/oracle/ and tests/edge_cases.rs'
-  S04: 'the function has no branch point; substitute coverage: applicable route O rows in tests/fixtures/oracle/
-    and tests/edge_cases.rs'
-  S05: 'no pair of inputs can be inconsistent; substitute coverage: applicable route O rows in tests/fixtures/oracle/
-    and tests/edge_cases.rs'
-  S06: 'the function has no physical limit apart from its range; substitute coverage: applicable route
-    O rows in tests/fixtures/oracle/ and tests/edge_cases.rs'
-  S07: 'the function has no solver; substitute coverage: applicable route O rows in tests/fixtures/oracle/
-    and tests/edge_cases.rs'
-  S13: 'original f64 fixture rows do not exercise the f32 API; substitute coverage: tests/f32_api.rs and
-    tests/fixtures_replay.rs'
+  S01: 'no input has a range stated by the source; S09 covers the tested range; substitute coverage: applicable route O rows in tests/fixtures/oracle/ and tests/edge_cases.rs'
+  S04: 'the function has no branch point; substitute coverage: applicable route O rows in tests/fixtures/oracle/ and tests/edge_cases.rs'
+  S05: 'no pair of inputs can be inconsistent; substitute coverage: applicable route O rows in tests/fixtures/oracle/ and tests/edge_cases.rs'
+  S06: 'the function has no physical limit apart from its range; substitute coverage: applicable route O rows in tests/fixtures/oracle/ and tests/edge_cases.rs'
+  S07: 'the function has no solver; substitute coverage: applicable route O rows in tests/fixtures/oracle/ and tests/edge_cases.rs'
+  S13: 'original f64 fixture rows do not exercise the f32 API; substitute coverage: tests/f32_api.rs and tests/fixtures_replay.rs'
 notes: 'S12 (batch input) and S14 (same bits on x86-64 and ARM, debug and release) are tests of the implementation,
   not fixture rows. Fixture row counts: si 61 oracle rows, ip 61 oracle rows.
 

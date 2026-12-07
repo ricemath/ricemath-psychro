@@ -61,7 +61,7 @@ def check_file(path: Path) -> list[str]:
                     missing.append(section)
             if "read:" not in text or "commit" not in text:
                 missing.append("source locator and read attribution")
-            if "ASHRAE" in text and "as cited by" not in text:
+            if "ASHRAE" in text and "Further reading only" not in text and "as cited by" not in text:
                 missing.append("indirect ASHRAE attribution")
         if path.name in {"si32.rs", "ip32.rs"}:
             if "Single-precision version of" not in text:

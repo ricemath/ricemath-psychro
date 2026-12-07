@@ -15,6 +15,8 @@
 use crate::{Error, MoistAir32, si};
 
 /// Single-precision version of [`si::calc_from_rel_hum`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// # Usage
 ///
@@ -61,6 +63,8 @@ pub fn calc_from_rel_hum(
 }
 
 /// Single-precision version of [`si::calc_from_t_dew_point`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// # Usage
 ///
@@ -108,6 +112,8 @@ pub fn calc_from_t_dew_point(
 }
 
 /// Single-precision version of [`si::calc_from_t_wet_bulb`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// # Usage
 ///
@@ -156,6 +162,8 @@ pub fn calc_from_t_wet_bulb(
 }
 
 /// Single-precision version of [`si::degree_of_saturation`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// # Usage
 ///
@@ -199,6 +207,8 @@ pub fn degree_of_saturation(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> R
 }
 
 /// Single-precision version of [`si::dry_air_density`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// # Usage
 ///
@@ -236,6 +246,8 @@ pub fn dry_air_density(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
 }
 
 /// Single-precision version of [`si::dry_air_enthalpy`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// # Usage
 ///
@@ -268,6 +280,8 @@ pub fn dry_air_enthalpy(t_dry_bulb: f32) -> Result<f32, Error> {
 }
 
 /// Single-precision version of [`si::dry_air_volume`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// # Usage
 ///
@@ -305,6 +319,8 @@ pub fn dry_air_volume(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
 }
 
 /// Single-precision version of [`si::hum_ratio_from_enthalpy_and_t_dry_bulb`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// # Usage
 ///
@@ -344,6 +360,8 @@ pub fn hum_ratio_from_enthalpy_and_t_dry_bulb(
 }
 
 /// Single-precision version of [`si::hum_ratio_from_rel_hum`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// # Usage
 ///
@@ -387,6 +405,8 @@ pub fn hum_ratio_from_rel_hum(t_dry_bulb: f32, rel_hum: f32, pressure: f32) -> R
 }
 
 /// Single-precision version of [`si::hum_ratio_from_specific_hum`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// # Usage
 ///
@@ -422,6 +442,8 @@ pub fn hum_ratio_from_specific_hum(specific_hum: f32) -> Result<f32, Error> {
 }
 
 /// Single-precision version of [`si::hum_ratio_from_t_dew_point`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// # Usage
 ///
@@ -460,6 +482,8 @@ pub fn hum_ratio_from_t_dew_point(t_dew_point: f32, pressure: f32) -> Result<f32
 }
 
 /// Single-precision version of [`si::hum_ratio_from_t_wet_bulb`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// # Usage
 ///
@@ -510,6 +534,8 @@ pub fn hum_ratio_from_t_wet_bulb(
 }
 
 /// Single-precision version of [`si::hum_ratio_from_vap_pres`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// # Usage
 ///
@@ -549,6 +575,8 @@ pub fn hum_ratio_from_vap_pres(vap_pres: f32, pressure: f32) -> Result<f32, Erro
 }
 
 /// Single-precision version of [`si::moist_air_density`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// # Usage
 ///
@@ -592,6 +620,8 @@ pub fn moist_air_density(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> Resu
 }
 
 /// Single-precision version of [`si::moist_air_enthalpy`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// # Usage
 ///
@@ -630,6 +660,8 @@ pub fn moist_air_enthalpy(t_dry_bulb: f32, hum_ratio: f32) -> Result<f32, Error>
 }
 
 /// Single-precision version of [`si::moist_air_volume`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// See the f64 function for units, domains, formulas, validation routes,
 /// and errors. Inputs are widened and each successful output is rounded once.
@@ -673,6 +705,8 @@ pub fn moist_air_volume(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> Resul
 }
 
 /// Single-precision version of [`si::rel_hum_from_hum_ratio`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// See the f64 function for units, domains, formulas, validation routes,
 /// and errors. Inputs are widened and each successful output is rounded once.
@@ -720,6 +754,8 @@ pub fn rel_hum_from_hum_ratio(
 }
 
 /// Single-precision version of [`si::rel_hum_from_t_dew_point`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// See the f64 function for units, domains, formulas, validation routes,
 /// and errors. Inputs are widened and each successful output is rounded once.
@@ -759,6 +795,8 @@ pub fn rel_hum_from_t_dew_point(t_dry_bulb: f32, t_dew_point: f32) -> Result<f32
 }
 
 /// Single-precision version of [`si::rel_hum_from_t_wet_bulb`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// See the f64 function for units, domains, formulas, validation routes,
 /// and errors. Inputs are widened and each successful output is rounded once.
@@ -807,6 +845,8 @@ pub fn rel_hum_from_t_wet_bulb(
 }
 
 /// Single-precision version of [`si::rel_hum_from_vap_pres`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// See the f64 function for units, domains, formulas, validation routes,
 /// and errors. Inputs are widened and each successful output is rounded once.
@@ -845,6 +885,8 @@ pub fn rel_hum_from_vap_pres(t_dry_bulb: f32, vap_pres: f32) -> Result<f32, Erro
 }
 
 /// Single-precision version of [`si::sat_air_enthalpy`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// See the f64 function for units, domains, formulas, validation routes,
 /// and errors. Inputs are widened and each successful output is rounded once.
@@ -884,6 +926,8 @@ pub fn sat_air_enthalpy(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
 }
 
 /// Single-precision version of [`si::sat_hum_ratio`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// See the f64 function for units, domains, formulas, validation routes,
 /// and errors. Inputs are widened and each successful output is rounded once.
@@ -923,6 +967,8 @@ pub fn sat_hum_ratio(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
 }
 
 /// Single-precision version of [`si::sat_vap_pres`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// See the f64 function for units, domains, formulas, validation routes,
 /// and errors. Inputs are widened and each successful output is rounded once.
@@ -958,6 +1004,8 @@ pub fn sat_vap_pres(t_dry_bulb: f32) -> Result<f32, Error> {
 }
 
 /// Single-precision version of [`si::sea_level_pressure`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// See the f64 function for units, domains, formulas, validation routes,
 /// and errors. Inputs are widened and each successful output is rounded once.
@@ -1004,6 +1052,8 @@ pub fn sea_level_pressure(
 }
 
 /// Single-precision version of [`si::specific_hum_from_hum_ratio`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// See the f64 function for units, domains, formulas, validation routes,
 /// and errors. Inputs are widened and each successful output is rounded once.
@@ -1038,6 +1088,8 @@ pub fn specific_hum_from_hum_ratio(hum_ratio: f32) -> Result<f32, Error> {
 }
 
 /// Single-precision version of [`si::standard_atm_pressure`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// See the f64 function for units, domains, formulas, validation routes,
 /// and errors. Inputs are widened and each successful output is rounded once.
@@ -1074,6 +1126,8 @@ pub fn standard_atm_pressure(altitude: f32) -> Result<f32, Error> {
 }
 
 /// Single-precision version of [`si::standard_atm_temperature`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// See the f64 function for units, domains, formulas, validation routes,
 /// and errors. Inputs are widened and each successful output is rounded once.
@@ -1106,6 +1160,8 @@ pub fn standard_atm_temperature(altitude: f32) -> Result<f32, Error> {
 }
 
 /// Single-precision version of [`si::station_pressure`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// See the f64 function for units, domains, formulas, validation routes,
 /// and errors. Inputs are widened and each successful output is rounded once.
@@ -1152,6 +1208,8 @@ pub fn station_pressure(
 }
 
 /// Single-precision version of [`si::t_celsius_from_t_kelvin`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// See the f64 function for units, domains, formulas, validation routes,
 /// and errors. Inputs are widened and each successful output is rounded once.
@@ -1184,6 +1242,8 @@ pub fn t_celsius_from_t_kelvin(t_kelvin: f32) -> Result<f32, Error> {
 }
 
 /// Single-precision version of [`si::t_dew_point_from_hum_ratio`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// See the f64 function for units, domains, formulas, validation routes,
 /// and errors. Inputs are widened and each successful output is rounded once.
@@ -1233,6 +1293,8 @@ pub fn t_dew_point_from_hum_ratio(
 }
 
 /// Single-precision version of [`si::t_dew_point_from_rel_hum`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// # Usage
 ///
@@ -1273,6 +1335,8 @@ pub fn t_dew_point_from_rel_hum(t_dry_bulb: f32, rel_hum: f32) -> Result<f32, Er
 }
 
 /// Single-precision version of [`si::t_dew_point_from_t_wet_bulb`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// # Usage
 ///
@@ -1323,6 +1387,8 @@ pub fn t_dew_point_from_t_wet_bulb(
 }
 
 /// Single-precision version of [`si::t_dew_point_from_vap_pres`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// # Usage
 ///
@@ -1363,6 +1429,8 @@ pub fn t_dew_point_from_vap_pres(t_dry_bulb: f32, vap_pres: f32) -> Result<f32, 
 }
 
 /// Single-precision version of [`si::t_dry_bulb_from_enthalpy_and_hum_ratio`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// # Usage
 ///
@@ -1400,6 +1468,8 @@ pub fn t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy: f32, hum_ratio: f32) -> 
 }
 
 /// Single-precision version of [`si::t_dry_bulb_from_moist_air_volume_and_hum_ratio`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// # Usage
 ///
@@ -1447,6 +1517,8 @@ pub fn t_dry_bulb_from_moist_air_volume_and_hum_ratio(
 }
 
 /// Single-precision version of [`si::t_kelvin_from_t_celsius`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// # Usage
 ///
@@ -1480,6 +1552,8 @@ pub fn t_kelvin_from_t_celsius(t_celsius: f32) -> Result<f32, Error> {
 }
 
 /// Single-precision version of [`si::t_wet_bulb_from_hum_ratio`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// # Usage
 ///
@@ -1530,6 +1604,8 @@ pub fn t_wet_bulb_from_hum_ratio(
 }
 
 /// Single-precision version of [`si::t_wet_bulb_from_rel_hum`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// # Usage
 ///
@@ -1576,6 +1652,8 @@ pub fn t_wet_bulb_from_rel_hum(t_dry_bulb: f32, rel_hum: f32, pressure: f32) -> 
 }
 
 /// Single-precision version of [`si::t_wet_bulb_from_t_dew_point`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// # Usage
 ///
@@ -1627,6 +1705,8 @@ pub fn t_wet_bulb_from_t_dew_point(
 }
 
 /// Single-precision version of [`si::vap_pres_from_hum_ratio`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// # Usage
 ///
@@ -1664,6 +1744,8 @@ pub fn vap_pres_from_hum_ratio(hum_ratio: f32, pressure: f32) -> Result<f32, Err
 }
 
 /// Single-precision version of [`si::vap_pres_from_rel_hum`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// # Usage
 ///
@@ -1702,6 +1784,8 @@ pub fn vap_pres_from_rel_hum(t_dry_bulb: f32, rel_hum: f32) -> Result<f32, Error
 }
 
 /// Single-precision version of [`si::vap_pres_from_t_dew_point`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// # Usage
 ///
@@ -1739,6 +1823,8 @@ pub fn vap_pres_from_t_dew_point(t_dew_point: f32) -> Result<f32, Error> {
 }
 
 /// Single-precision version of [`si::vapor_pressure_deficit`].
+/// Computed in f64 and rounded once to f32, including solvers and bundle fields.
+/// Units, valid ranges and source locators are those of the linked f64 function.
 ///
 /// # Usage
 ///
