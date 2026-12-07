@@ -2,6 +2,8 @@
 mod common;
 use common::{Args, load_spec};
 
+const FRESH: &str = include_str!("sverif/generated/fresh_points.tsv");
+
 fn inputs(c: &[&str]) -> Args {
     c[4..7]
         .iter()
@@ -90,10 +92,7 @@ fn fresh_oracle_points() {
         .into_iter()
         .map(|name| (name.clone(), load_spec(&name)))
         .collect();
-    for line in include_str!("sverif/generated/fresh_points.tsv")
-        .lines()
-        .skip(1)
-    {
+    for line in FRESH.lines().skip(1) {
         let cells: Vec<_> = line.split('\t').collect();
         let (name, unit, width) = (cells[0], cells[1], cells[2]);
         let args = inputs(&cells);
@@ -131,7 +130,7 @@ fn fresh_oracle_points() {
     }
     check_inventory(&coverage);
     eprintln!("fresh references: compared {compared:?}; unavailable {unavailable:?}");
-    if include_str!("sverif/generated/fresh_points.tsv")
+    if FRESH
         .lines()
         .next()
         .expect("header")
@@ -163,10 +162,7 @@ fn nonfinite_arguments_name_the_public_input() {
 }
 
 fn fresh_rows() -> impl Iterator<Item = Vec<&'static str>> {
-    include_str!("sverif/generated/fresh_points.tsv")
-        .lines()
-        .skip(1)
-        .map(|line| line.split('\t').collect())
+    FRESH.lines().skip(1).map(|line| line.split('\t').collect())
 }
 
 fn call(c: &[&str], args: &Args) -> common::Called {
