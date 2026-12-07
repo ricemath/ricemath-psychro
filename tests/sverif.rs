@@ -2,6 +2,7 @@
 mod common;
 use common::replay32::{tol32, ulps_of};
 use common::{Args, load_spec};
+use core::fmt::Write as _;
 use std::io::Write;
 
 const FRESH: &str = include_str!("sverif/generated/fresh_points.tsv");
@@ -724,7 +725,7 @@ fn c_replay_line(
         Ok(out) => {
             let mut l = format!("V {head} 0 {}", outs.len());
             for (k, q) in outs.iter().enumerate() {
-                let _ = std::fmt::Write::write_fmt(&mut l, format_args!(" {k} {} 0 1", out[at(q)]));
+                let _ = write!(l, " {k} {} 0 1", out[at(q)]);
             }
             l
         }
