@@ -25,7 +25,10 @@ fn given_solver_specs_when_read_then_the_note_tells_users_what_the_function_does
         };
         solvers += 1;
         let name = path.display();
-        assert!(!note.to_lowercase().contains(&implementer_phrase()), "{name}");
+        assert!(
+            !note.to_lowercase().contains(&implementer_phrase()),
+            "{name}"
+        );
         // Method, tolerance, how it ends, and the branch near 0 degC.
         for needed in [
             "bisection",
@@ -36,7 +39,10 @@ fn given_solver_specs_when_read_then_the_note_tells_users_what_the_function_does
             "over ice below the triple point",
             "over water at and above it",
         ] {
-            assert!(note.contains(needed), "{name}: solver note lacks {needed:?}");
+            assert!(
+                note.contains(needed),
+                "{name}: solver note lacks {needed:?}"
+            );
         }
     }
     assert_eq!(solvers, 10);
