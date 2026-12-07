@@ -6,3 +6,4 @@ tests/mutants_5_x86_64.rs; write the rest in docs/mutants/5-x86-64.md with a one
 Then run cargo mutants (if present) and tools/gate.sh.
 
 - Found: same 38 mutants as row 3 (docs/mutants/3-x86-64.md); all in #[cfg(test)] of a file gated by feature simd. Running the row command to confirm.
+- Started both mutant runs in background (row command, then with --features simd). Drafting docs/mutants/5-x86-64.md.
