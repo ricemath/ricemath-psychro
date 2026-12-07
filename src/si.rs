@@ -361,8 +361,8 @@ pub fn degree_of_saturation(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> R
 ///
 /// # Arguments
 ///
-/// * `t_dry_bulb`: Dry-bulb temperature, in degC. Valid from -100 to 200,
-///   checked through the saturation-pressure calls in the solver chain.
+/// * `t_dry_bulb`: Dry-bulb temperature, in degC. The source states no range. Tested from -100 to
+///   200.
 /// * `pressure`: Total (atmospheric) pressure, in Pa. The source states no range. Tested from
 ///   1000 to 1000000. A pressure of zero or below is out of range (an addition of this crate: the
 ///   source does not check it).
@@ -432,8 +432,8 @@ pub fn dry_air_density(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
 ///
 /// # Arguments
 ///
-/// * `t_dry_bulb`: Dry-bulb temperature, in degC. Valid from -100 to 200,
-///   checked through the saturation-pressure calls in the solver chain.
+/// * `t_dry_bulb`: Dry-bulb temperature, in degC. The source states no range. Tested from -100 to
+///   200.
 ///
 /// # Returns
 ///
@@ -498,8 +498,8 @@ pub fn dry_air_enthalpy(t_dry_bulb: f64) -> Result<f64, Error> {
 ///
 /// # Arguments
 ///
-/// * `t_dry_bulb`: Dry-bulb temperature, in degC. Valid from -100 to 200,
-///   checked through the saturation-pressure calls in the solver chain.
+/// * `t_dry_bulb`: Dry-bulb temperature, in degC. The source states no range. Tested from -100 to
+///   200.
 /// * `pressure`: Total (atmospheric) pressure, in Pa. The source states no range. Tested from
 ///   1000 to 1000000. A pressure of zero or below is out of range (an addition of this crate: the
 ///   source does not check it).
@@ -571,8 +571,8 @@ pub fn dry_air_volume(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
 ///
 /// * `enthalpy`: Enthalpy of moist air per mass of dry air, in J/kg. The source states no range.
 ///   Tested from -60000 to 2400000.
-/// * `t_dry_bulb`: Dry-bulb temperature, in degC. Valid from -100 to 200,
-///   checked through the saturation-pressure calls in the solver chain.
+/// * `t_dry_bulb`: Dry-bulb temperature, in degC. The source states no range. Tested from -100 to
+///   200.
 ///
 /// # Returns
 ///
@@ -864,8 +864,8 @@ pub fn hum_ratio_from_t_dew_point(t_dew_point: f64, pressure: f64) -> Result<f64
 ///
 /// # Arguments
 ///
-/// * `t_dry_bulb`: Dry-bulb temperature, in degC. Valid from -100 to 200,
-///   checked through the saturation-pressure calls in the solver chain.
+/// * `t_dry_bulb`: Dry-bulb temperature, in degC. The source states no range. Tested from -100 to
+///   200.
 /// * `t_wet_bulb`: Wet-bulb temperature, in degC. Valid from -100 to 200.
 /// * `pressure`: Total (atmospheric) pressure, in Pa. The source states no range. Tested from
 ///   1000 to 1000000. A pressure of zero or below is out of range (an addition of this crate: the
@@ -878,7 +878,7 @@ pub fn hum_ratio_from_t_dew_point(t_dew_point: f64, pressure: f64) -> Result<f64
 /// # Usage
 ///
 /// Use it with psychrometer readings; for the whole state use [`calc_from_t_wet_bulb`].
-/// Inputs: degC (wet bulb -100 to 200; dry bulb valid over the same span), Pa (tested 1000 to
+/// Inputs: degC (wet bulb -100 to 200; dry bulb tested over the same span), Pa (tested 1000 to
 /// 1000000). Common mistakes: swapping the temperatures, or kPa for Pa. A wet bulb far below the
 /// dry bulb is not an error: the result is floored at 1e-7. The equations change at 0 degC wet
 /// bulb. [`crate::si32`] takes `f32`, computes in f64 and rounds the result once.
@@ -1020,8 +1020,8 @@ pub fn hum_ratio_from_vap_pres(vap_pres: f64, pressure: f64) -> Result<f64, Erro
 ///
 /// # Arguments
 ///
-/// * `t_dry_bulb`: Dry-bulb temperature, in degC. Valid from -100 to 200,
-///   checked through the saturation-pressure calls in the solver chain.
+/// * `t_dry_bulb`: Dry-bulb temperature, in degC. The source states no range. Tested from -100 to
+///   200.
 /// * `hum_ratio`: Humidity ratio, mass of water per mass of dry air, in kg/kg. Valid from 0
 ///   upward.
 /// * `pressure`: Total (atmospheric) pressure, in Pa. The source states no range. Tested from
@@ -1097,8 +1097,8 @@ pub fn moist_air_density(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Resu
 ///
 /// # Arguments
 ///
-/// * `t_dry_bulb`: Dry-bulb temperature, in degC. Valid from -100 to 200,
-///   checked through the saturation-pressure calls in the solver chain.
+/// * `t_dry_bulb`: Dry-bulb temperature, in degC. The source states no range. Tested from -100 to
+///   200.
 /// * `hum_ratio`: Humidity ratio, mass of water per mass of dry air, in kg/kg. Valid from 0
 ///   upward.
 ///
@@ -1169,8 +1169,8 @@ pub fn moist_air_enthalpy(t_dry_bulb: f64, hum_ratio: f64) -> Result<f64, Error>
 ///
 /// # Arguments
 ///
-/// * `t_dry_bulb`: Dry-bulb temperature, in degC. Valid from -100 to 200,
-///   checked through the saturation-pressure calls in the solver chain.
+/// * `t_dry_bulb`: Dry-bulb temperature, in degC. The source states no range. Tested from -100 to
+///   200.
 /// * `hum_ratio`: Humidity ratio, mass of water per mass of dry air, in kg/kg. Valid from 0
 ///   upward.
 /// * `pressure`: Total (atmospheric) pressure, in Pa. The source states no range. Tested from
@@ -1687,8 +1687,8 @@ pub fn sat_vap_pres(t_dry_bulb: f64) -> Result<f64, Error> {
 ///   range. Tested from 30000 to 110000.
 /// * `altitude`: Altitude above sea level, in m. The source states no range. Tested from -500 to
 ///   10000.
-/// * `t_dry_bulb`: Dry-bulb temperature, in degC. Valid from -100 to 200,
-///   checked through the saturation-pressure calls in the solver chain.
+/// * `t_dry_bulb`: Dry-bulb temperature, in degC. The source states no range. Tested from -100 to
+///   200.
 ///
 /// # Returns
 ///
@@ -1930,8 +1930,8 @@ pub fn standard_atm_temperature(altitude: f64) -> Result<f64, Error> {
 ///   Tested from 30000 to 110000.
 /// * `altitude`: Altitude above sea level, in m. The source states no range. Tested from -500 to
 ///   10000.
-/// * `t_dry_bulb`: Dry-bulb temperature, in degC. Valid from -100 to 200,
-///   checked through the saturation-pressure calls in the solver chain.
+/// * `t_dry_bulb`: Dry-bulb temperature, in degC. The source states no range. Tested from -100 to
+///   200.
 ///
 /// # Returns
 ///
