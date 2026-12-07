@@ -1,30 +1,40 @@
-KEY_TAIL: SVERIF-FIX-1-CORE-COVERAGE
-TITLE: Complete independent core edge and property verification
+KEY_TAIL: SVERIF-FIX-R2-1-CORE-EDGES
+TITLE: Finish independent core boundary and regime coverage
 SIZE: m
 DEPENDS_ON: none
-TEXT: Findings F1 and F2. F5 was resolved by registering the existing shared-helper exception in the lint baseline. No ignored tests to enable. May change tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, tools/lint/baseline.txt and docs/sverif/report.md. Complete the missing endpoint, regime, cancellation, projection and conservation checks recorded there; document public convergence reachability without inventing a witness. Limits: tests only.
+TEXT: Finding F1: D1.49, D2.3, D2.6, D3.2-D3.5, D3.7-D3.8, D3.11, D3.13-D3.15, D3.20-D3.21, D3.24 and D4.2. Turn on tests/sverif.rs::regime_probes_sit_on_both_sides_of_each_threshold after generated references supply every missing neighbor. Preserve F2's bounded-solver exclusion; do not invent a public NoConvergence witness. Use independent oracle evaluation and spec bounds, with input-overlap rejection at both widths.
+Files it may change: tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md.
+Limits: tests only.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given each core SKIPPED edge/property statement, when tests/sverif.rs::fresh_oracle_points and new named edge/property tests run, then independent expected values cover both widths, every requested neighbor and each regime, with no fixture overlap.
-2. Given F2, when a convergence-reachability test in tests/sverif.rs runs, then a public witness is reproduced or a bounded-solver argument and remaining exclusion are recorded in docs/sverif/report.md.
-3. Given the changes, when tools/gate.sh runs, then it exits 0 with GATE GREEN, each new test takes under 5 seconds, no whole-board read occurs, and no Petri net changes.
-KEY_TAIL: SVERIF-FIX-2-BINDING-EVIDENCE
-TITLE: Complete fresh independent binding and architecture checks
+1. Given each recorded freeze/triple regime, when tests/sverif.rs::regime_probes_sit_on_both_sides_of_each_threshold runs without ignore, then no one-sided group remains at either width or unit system.
+2. Given the listed boundary, extreme, cancellation and projection requirements, when named tests in tests/sverif.rs and fresh_oracle_points run, then each matrix cell has an independent spec-derived result/error or an explicit contract gap recorded in docs/sverif/report.md.
+3. Given fresh SI/IP calls, when a concurrent/interleaved regression in tests/sverif.rs runs, then output bits and error names equal isolated calls and supported binding surfaces have corresponding evidence.
+4. Given the change, when tools/gate.sh runs, then it exits 0 with GATE GREEN, each new test takes under 5 seconds and all tests under one minute, no whole-board read occurs, and no Petri net changes.
+
+KEY_TAIL: SVERIF-FIX-R2-2-UPSTREAM-AND-BINDINGS
+TITLE: Complete pinned upstream and binding verification evidence
 SIZE: m
 DEPENDS_ON: none
-TEXT: Finding F1. No ignored tests to enable. May change tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv and docs/sverif/report.md. Use the pinned upstream source for X and installed supported targets for binding consumers and architecture comparisons; preserve numerical versus wrapper evidence. Limits: tests only.
+TEXT: Finding F1: D1.48, D2.2, D5.16 and D7.1. No ignored tests to turn on in this group. Use only the PsychroLib commit in PROVENANCE.md; verify source bytes before running X. Distinguish the documented unreachable public NoConvergence case from missing reachable-error evidence. Complete full C f32 fixture replay; preserve executed independent binding/architecture evidence and the explicit convergence exclusions.
+Files it may change: tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md.
+Limits: tests only.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given a provenance-pinned upstream checkout, when tools/sverif/fresh_points.py runs with --upstream-src, then tests/sverif.rs::fresh_oracle_points compares fresh X outputs at the spec X bounds and reports unavailable inputs explicitly.
-2. Given all binding toolchains, when their full replay and new fresh consumer tests run, then every function/unit/width and reachable error is checked against independent fresh references, with counts recorded in docs/sverif/report.md.
-3. Given supported host and ARM runs, when architecture comparisons and tools/gate.sh run, then statuses and bits meet their contracts, the gate ends GATE GREEN, tests take under one minute, no whole-board read occurs, and no Petri net changes.
-KEY_TAIL: SVERIF-FIX-3-DOC-CONTRACTS
-TITLE: Reconcile precision scope and validation documentation
+1. Given a provenance-pinned upstream checkout, when tools/sverif/fresh_points.py runs with --upstream-src and tests/sverif.rs::fresh_oracle_points runs, then fresh X comparisons use the spec X bounds and unavailable/rejected/nonfinite cases remain explicit.
+2. Given that source, when an inventory check in tests/sverif.rs compares public upstream functions with spec mappings and exclusions, then the complete set difference and fixture generation provenance are recorded in docs/sverif/report.md.
+3. Given each binding, when tests/sverif.rs::fresh_binding_consumers and existing binding error/replay tests run, then reachable errors and all function/unit/width cells have independent fresh evidence, declared bit comparisons and explicit convergence exclusions.
+4. Given the change, when tools/gate.sh runs, then it exits 0 with GATE GREEN, each new test takes under 5 seconds and all tests under one minute, no whole-board read occurs, and no Petri net changes.
+
+KEY_TAIL: SVERIF-FIX-R2-3-DOC-EVIDENCE
+TITLE: Finish public contract and exclusion evidence audit
 SIZE: m
 DEPENDS_ON: none
-TEXT: Findings F1, F3 and F4. No ignored tests to enable. May change function/binding documentation under src/, docs/, PLAN.md, tools/oracle/specgen.py and generated spec documentation through its generator. Preserve fixtures and numeric tolerances; resolve D45 classification with the owner before changing a precision contract. Finish public-item units, ranges, citations and examples audit.
+TEXT: Finding F1: D1.47, D6.1-D6.3, D6.5, D6.7, D7.3-D7.5. No ignored tests to turn on in this group. F3 and F4 are closed; preserve owner D45 classification and the corrected scope/S13 prose. Audit all public items and all test exclusions, retaining missing locators and honest indirect attribution. Record incomplete coverage instead of changing contracts or numerical tolerances.
+Files it may change: tests/sverif.rs, docs/sverif/report.md.
+Limits: tests only.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given D45 and all f32 public items, when tests/f32_api.rs::documented_contract and tests/sverif.rs run, then each precision policy is explicit and consistent with the owner-approved algorithm classification.
-2. Given present bindings and f32 APIs, when documentation and generated exclusion checks in tests/sverif.rs run, then obsolete Python-scope and S13 claims are absent and every remaining exclusion names substitute coverage.
-3. Given all public docs, when tools/lint/check_fn_docs.py, examples and tools/gate.sh run, then units, ranges and honest source locators are verified, the gate ends GATE GREEN, tests take under one minute, no whole-board read occurs, and no Petri net changes.
+1. Given every public function/type/constant, when tests/sverif.rs::public_numeric_docs_name_units_ranges_and_sources and a complete item audit run, then coefficients, units, ranges, error contracts, examples and source locators have item-specific evidence in docs/sverif/report.md or a precise remaining finding.
+2. Given every included/excluded edge and conditional test, when tests/sverif.rs::generated_exclusions_name_substitute_coverage and a complete coverage/tolerance audit run, then each case maps to observable assertions with the proper spec route bound and every exclusion has a reason and substitute coverage.
+3. Given the change, when tools/gate.sh runs, then it exits 0 with GATE GREEN, each new test takes under 5 seconds and all tests under one minute, no whole-board read occurs, and no Petri net changes.
