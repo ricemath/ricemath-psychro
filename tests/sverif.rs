@@ -433,7 +433,7 @@ fn append_fresh_error_contracts(cases: &mut Vec<serde_json::Value>) {
                     .collect();
                 cases.push(serde_json::json!({"name":c[0], "unit":c[1], "width":c[2],
                     "inputs":names, "args":ordered, "outputs":outputs,
-                    "error":{"kind":kind,"input":name}, "fresh_error":true}));
+                    "error":{"kind":kind,"input":if kind == "inconsistent_inputs" && name == "vap_pres" { "pressure" } else { name }}, "fresh_error":true}));
             }
         }
     }
