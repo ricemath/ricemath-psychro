@@ -8,3 +8,4 @@ docs/mutants/capi-18-error-code.md, run cargo mutants and tools/gate.sh.
 - Checked: `Error::new` is still pub(crate); `bisect` in src/system.rs is the only producer; si32/ip32 have no own solver.
 - Wrote capi/tests/mutants_18_error_code.rs (2 tests, pass in 0.00 s) and the mutant document.
 - Next: cargo mutants on capi/src/lib.rs, then tools/gate.sh.
+- 2026-12-08T09:57:44Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: capi/tests/mutants_18_error_code.rs, docs/mutants/capi-18-error-code.md, docs/worker-notes/demand-cafcc3bff69a4ee985c4704073c51e1c.md.
