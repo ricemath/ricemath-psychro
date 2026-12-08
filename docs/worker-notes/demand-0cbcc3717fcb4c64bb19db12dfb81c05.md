@@ -1,2 +1,3 @@
 Plan: previous attempt is lint-clean but bloat-budget says funcs 18 over 12 in tests/test_bdd_f32_fixture_replay.py. Find the base, then merge helpers/steps so function count is <= 12 with lint still clean and checks unchanged.
 Rewrote file: 12 funcs (was 18); target_fixture replaces context; two negative Then steps share one function. Next: BDD run.
+- 2026-12-08T21:03:29Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-0cbcc3717fcb4c64bb19db12dfb81c05.md, tests/test_bdd_f32_fixture_replay.py, tools/lint/ruff-baseline.toml.
