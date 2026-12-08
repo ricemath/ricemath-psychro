@@ -1,51 +1,37 @@
 # ricemath-psychro
 
-Compute moist-air properties for engineering and science in Rust: dew point, wet bulb, humidity, enthalpy and pressure in SI and IP units, using the ideal-gas equations implemented by PsychroLib and bisection for temperature inversions.
+This Rust crate calculates the properties of moist air: dew point, wet bulb, humidity, enthalpy and pressure.
+It is for engineers and scientists who work with HVAC or the atmosphere.
+It uses the ideal-gas equations that PsychroLib implements.
+It uses bisection to find temperatures from other properties.
 
-## What you can compute
+- SI and IP units, with no global unit setting.
+- `f64` and `f32` modules.
+- `no_std` operation with no allocation.
+- No unsafe code in the default build.
+- Bit-identical results on every IEEE 754 platform for the same input bits (see [the conditions](docs/spec-format.md#reproducible-output-bits)).
+- One dependency: a pinned version of `libm`.
 
-Browse the [how-to guide index and function map](docs/guide/index.md), or choose a task below.
+## Install
 
-- [Compute dew point from relative humidity](docs/guide/dew-point-from-relative-humidity.md), humidity ratio or vapour pressure.
-- [Compute wet bulb from relative humidity](docs/guide/wet-bulb-from-relative-humidity.md), humidity ratio or dew point.
-- [Convert humidity and vapour pressure](docs/guide/humidity-and-vapour-pressure.md), including specific humidity, saturation and vapour pressure deficit (VPD).
-- [Compute moist-air enthalpy, density and volume](docs/guide/moist-air-enthalpy-density-volume.md), or recover dry-bulb temperature.
-- [Compute a complete moist-air state](docs/guide/moist-air-state.md) from dry bulb, pressure and one humidity measurement.
-- [Compute standard-atmosphere and station pressure](docs/guide/standard-atmosphere-and-station-pressure.md), including sea-level reduction.
-- [Convert Celsius, kelvin, Fahrenheit and Rankine](docs/guide/temperature-conversions.md).
+Run this command in your project:
 
-<!-- factory-progress:start -->
-## Factory progress
-
-Updated: 2026-12-07 18:17:16 UTC
-Development branch: `dev-001`
-Commits main..dev-001: 151
-Commits to the 500 close: 349
-
-| Done | Ready | Blocked | In work |
-| ---: | ---: | ---: | ---: |
-| 128 | 2 | 1 | 0 |
-
-Last 10 merged tasks:
-- None recorded.
-
-In work now:
-- None.
-
-Last cycle close: none recorded.
-<!-- factory-progress:end -->
-
-## Install and compute dew point from relative humidity
-
-The package version is `0.1.0`; it has not been published. For a local checkout, use:
-
-```toml
-[dependencies]
-ricemath-psychro = { path = "../ricemath-psychro" }
+```sh
+cargo add ricemath-psychro
 ```
 
-Replace the path with your checkout location. After the owner publishes the crate, the registry dependency line will be `ricemath-psychro = "0.1"`.
-Rust 1.85 or later is required (see [Cargo.toml](Cargo.toml)). This quick start uses air at 25 degC, relative humidity 0.5 and pressure 101,325 Pa, as in the [crate example](src/lib.rs):
+As an alternative, add this line below `[dependencies]` in your `Cargo.toml`:
+
+```toml
+ricemath-psychro = "0.1"
+```
+
+The crate needs Rust 1.85 or later.
+For `no_std`, set `default-features = false` on the dependency.
+
+## Example
+
+This example uses air at 25 degC, relative humidity 0.5 and pressure 101,325 Pa.
 
 ```rust
 use ricemath_psychro::si;
@@ -60,14 +46,38 @@ assert!(air.hum_ratio > 0.0); // kg water / kg dry air
 Ok::<(), ricemath_psychro::Error>(())
 ```
 
-Each Rust block is run by [tests/doc_examples.rs](tests/doc_examples.rs). Scalar calls return a `Result`; use `?` inside a function returning `Result`.
+Scalar calls return a `Result`. Use `?` inside a function that returns `Result`.
+[tests/doc_examples.rs](tests/doc_examples.rs) runs each Rust example on this page.
 
-## Find a function and its units
+<a id="what-you-can-compute"></a>
 
-The inventory follows the public modules in [src/lib.rs](src/lib.rs): `si`, `ip`, `si32`, `ip32` and `batch`. There are no free functions directly at the crate root. Choose a module explicitly; there is no global unit setting.
-`si` and `ip` take and return `f64`; `si32` and `ip32` use `f32` with the same names and unit availability.
+## What you can calculate
 
-Units in each pair below are SI / IP. `1` means dimensionless; relative humidity is a fraction, not percent. Humidity ratio is water mass / dry-air mass; specific humidity is water mass / moist-air mass. Enthalpy and specific volume use dry-air mass as their denominator. Density uses total moist-air mass except for `dry_air_density`.
+See the [how-to guide index and function map](docs/guide/index.md), or select a task below.
+
+- [Calculate dew point from relative humidity](docs/guide/dew-point-from-relative-humidity.md), humidity ratio or vapour pressure.
+- [Calculate wet bulb from relative humidity](docs/guide/wet-bulb-from-relative-humidity.md), humidity ratio or dew point.
+- [Convert humidity and vapour pressure](docs/guide/humidity-and-vapour-pressure.md), including specific humidity, saturation and vapour pressure deficit (VPD).
+- [Calculate moist-air enthalpy, density and volume](docs/guide/moist-air-enthalpy-density-volume.md), or calculate dry-bulb temperature.
+- [Calculate a complete moist-air state](docs/guide/moist-air-state.md) from dry bulb, pressure and one humidity measurement.
+- [Calculate standard-atmosphere and station pressure](docs/guide/standard-atmosphere-and-station-pressure.md), including sea-level reduction.
+- [Convert Celsius, kelvin, Fahrenheit and Rankine](docs/guide/temperature-conversions.md).
+
+## Functions and units
+
+The public modules are `si`, `ip`, `si32`, `ip32` and `batch` (see [src/lib.rs](src/lib.rs)).
+The crate root has no free functions.
+Select a module for your units.
+The `si` and `ip` modules take and return `f64`.
+The `si32` and `ip32` modules use `f32`, with the same function names and units.
+
+Each pair of units below is SI / IP.
+`1` means dimensionless.
+Relative humidity is a fraction, not a percentage.
+Humidity ratio is water mass / dry-air mass.
+Specific humidity is water mass / moist-air mass.
+Enthalpy and specific volume are per dry-air mass.
+Density uses the total moist-air mass, but `dry_air_density` uses dry air.
 
 | Function | Returns (units) | Main inputs in parameter order (units) | Note and availability |
 |---|---|---|---|
@@ -117,9 +127,23 @@ Units in each pair below are SI / IP. `1` means dimensionless; relative humidity
 | `vap_pres_from_t_dew_point` | vapour pressure (Pa / psi) | `t_dew_point` (degC / degF) | Vapour pressure from dew-point temperature (the saturation pressure at the dew point). Available in all scalar modules. |
 | `vapor_pressure_deficit` | vapor pressure deficit (Pa / psi) | `t_dry_bulb` (degC / degF), `hum_ratio` (kg/kg / lb/lb), `pressure` (Pa / psi) | Vapour pressure deficit: saturation pressure minus actual vapour pressure. Available in all scalar modules. |
 
-The bundle states `MoistAir` and `MoistAir32` contain `hum_ratio` (kg/kg / lb/lb), `t_wet_bulb` and `t_dew_point` (degC / degF), `rel_hum` (1), `vap_pres` (Pa / psi), `moist_air_enthalpy` (J/kg / Btu/lb), `moist_air_volume` (m³/kg / ft³/lb) and `degree_of_saturation` (1).
+`MoistAir` and `MoistAir32` contain these fields:
 
-The allocation-free `batch` module accepts `Units::Si` or `Units::Ip`, input slices of `f64`, and a caller-owned output slice of `Result<f64, Error>`. It returns `Result<(), BatchError>` for slice shape; numerical results and errors are written per lane. Units follow the scalar functions above.
+- `hum_ratio` (kg/kg / lb/lb)
+- `t_wet_bulb` and `t_dew_point` (degC / degF)
+- `rel_hum` (1)
+- `vap_pres` (Pa / psi)
+- `moist_air_enthalpy` (J/kg / Btu/lb)
+- `moist_air_volume` (m³/kg / ft³/lb)
+- `degree_of_saturation` (1)
+
+## Batch functions and SIMD
+
+The `batch` module calculates six functions over slices, with no allocation.
+Select the units with `Units::Si` or `Units::Ip`.
+Give input slices of `f64` and your own output slice of `Result<f64, Error>`.
+The units are the same as for the scalar functions.
+The results have the same bits as the scalar results.
 
 | Batch function | Returns or writes (units) | Main inputs (units) | Note |
 |---|---|---|---|
@@ -131,9 +155,32 @@ The allocation-free `batch` module accepts `Units::Si` or `Units::Ip`, input sli
 | `batch::dry_air_density` | Density lanes (kg/m³ / lb/ft³) | Units, dry bulb (degC / degF), pressure (Pa / psi), output | Dry-air mass per volume. |
 | `batch::hum_ratio_from_vap_pres` | Humidity-ratio lanes (kg/kg / lb/lb) | Units, vapour pressure (Pa / psi), total pressure (Pa / psi), output | Converts partial pressure per lane. |
 
-## Handle errors and choose precision or no_std
+Each batch function returns `Result<(), BatchError>` for the shape of the slices.
+All slice lengths must be equal.
+If they are not equal, the function returns `BatchError::LengthMismatch` and writes no output.
+Each output element receives its own result or scalar `Error`.
 
-Scalar functions return `Result<f64, Error>` or `Result<f32, Error>`; bundles return `Result<MoistAir, Error>` or `Result<MoistAir32, Error>`. `Error::kind()` identifies the failure and `Error::input()` names the responsible parameter. Match the non-exhaustive `ErrorKind` with a wildcard arm.
+The default build uses scalar kernels and forbids unsafe code.
+To enable SIMD, run this command:
+
+```sh
+cargo add ricemath-psychro --features simd
+```
+
+Only the `simd` feature compiles the unsafe SIMD code.
+At run time, x86-64 selects the x86-64-v3 AVX2 kernel when the processor supports it.
+The aarch64 target uses NEON.
+Other cases use the scalar kernel.
+With `std`, `RICEMATH_PSYCHRO_BATCH_KERNEL=scalar` forces the scalar kernel.
+See [the batch benchmarks and the steps to run them](docs/benchmarks.md).
+
+## Errors
+
+Scalar functions return `Result<f64, Error>` or `Result<f32, Error>`.
+The state functions return `Result<MoistAir, Error>` or `Result<MoistAir32, Error>`.
+`Error::kind()` identifies the failure.
+`Error::input()` gives the name of the incorrect parameter.
+`ErrorKind` is non-exhaustive, so add a wildcard arm to each `match`.
 
 | Error kind | Trigger |
 |---|---|
@@ -141,8 +188,6 @@ Scalar functions return `Result<f64, Error>` or `Result<f32, Error>`; bundles re
 | `OutOfRange` | An input violates its function's domain: for example relative humidity outside 0–1, negative humidity ratio or vapour pressure, or total pressure at or below zero. |
 | `InconsistentInputs` | Individually valid inputs cannot form the required state, such as wet bulb above dry bulb or vapour pressure at or above total pressure. |
 | `NoConvergence` | A capped temperature solver cannot meet its stopping condition. |
-
-Read the individual [specifications](spec/psychro/) and module rustdoc for exact domains. Saturation pressure and its dependent calls require temperatures from −100 to 200 degC (−148 to 392 degF); other temperature functions have their own rules. A dew-point inversion can reject zero or very low humidity even inside the humidity input's stated range, because the dew point lies below the supported saturation-pressure range. Negative humidity ratios are rejected; applicable calculations raise nonnegative values below `1e-7` to that floor. Specific humidity must be below 1. These rules and the individual exceptions are recorded in the specs.
 
 ```rust
 use ricemath_psychro::{ErrorKind, si};
@@ -154,7 +199,23 @@ assert_eq!(error.kind(), ErrorKind::OutOfRange);
 assert_eq!(error.input(), "rel_hum");
 ```
 
-The `f32` modules widen inputs to `f64`, compute in `f64`, then round each successful output once to `f32`, unless a specification states an exception. Final rounding can produce infinity, subnormals or signed zero. The f64 computation still runs in software on controllers with only single-precision hardware.
+Read the [specifications](spec/psychro/) and the module rustdoc for the exact domains.
+Saturation pressure needs a temperature from −100 to 200 degC (−148 to 392 degF).
+The calls that depend on saturation pressure have the same limit.
+Other temperature functions have their own rules.
+A dew-point calculation can reject zero or very low humidity, although the humidity is in its range.
+The cause is a dew point below the supported saturation-pressure range.
+The crate rejects negative humidity ratios.
+Applicable calculations raise nonnegative humidity ratios below `1e-7` to `1e-7`.
+Specific humidity must be below 1.
+The specs record these rules and the exceptions.
+
+## Number types and `no_std`
+
+The `f32` modules widen the inputs to `f64` and calculate in `f64`.
+Then they round each successful output once to `f32`, unless a specification states an exception.
+This last rounding can give infinity, subnormals or signed zero.
+On a controller with only single-precision hardware, the `f64` calculation runs in software.
 
 ```rust
 use ricemath_psychro::si32;
@@ -164,59 +225,66 @@ assert!(air.t_dew_point <= air.t_wet_bulb);
 Ok::<(), ricemath_psychro::Error>(())
 ```
 
-For allocation-free `no_std`, set `default-features = false` on the dependency. All numerical APIs remain available through `core` and the pinned `libm` backend. `Error` implements `Display` in both modes and `std::error::Error` with the default `std` feature. Firmware supplies its entry point and panic handler; [tools/no-std-check](tools/no-std-check/) demonstrates use without an allocator.
+All numerical functions are available in `no_std` through `core` and the pinned `libm`.
+`Error` implements `Display` with and without `std`.
+It implements `std::error::Error` only with the default `std` feature.
+Your firmware must supply the entry point and the panic handler.
+[tools/no-std-check](tools/no-std-check/) shows use without an allocator.
 
-Batch slice lengths must agree. `BatchError::LengthMismatch` reports a shape error before any output is written; individual lane failures use the scalar `Error` type.
+## Accuracy and validation
 
-## Python
+The [validation report](validation-report.json), dated 2026-11-29, records these results for the `f64` fixtures:
 
-The `ricemath_psychro` package in `python/` binds the C library with ctypes using only
-the Python standard library. Every function is available in its supported SI and IP
-variants, with f64 and f32 results replayed bit for bit against the fixtures. This
-package is not published; the user wheel remains `ricemath-thermo`. See the
-[Python guide and checked example](docs/python.md).
+- 10,404 fixture rows, all passing, zero failures, 103 fixture files and 45 scalar functions.
+- Route O: 4,492 rows from an independent 50-digit oracle of the same formulas.
+- Route X: 4,486 rows from PsychroLib, a separate implementation.
+- Routes I (884 inverse rows), L (38 limit rows) and U (354 SI/IP rows) check relationships with oracle expected values.
+- Routes T (74 table rows) and M (76 CoolProp rows) compare reference data or another model, where available.
 
-## Assess accuracy and validation
+The counts for routes T and M are report rows. They do not show general coverage of the model.
 
-- 10,404 fixture rows, all passing, zero failures, 103 fixture files and 45 scalar functions are recorded in the committed [validation report](validation-report.json), dated 2026-11-29.
-- Route O has 4,492 rows from an independent 50-digit oracle of the same formulas; X has 4,486 rows from PsychroLib, a separate implementation.
-- Routes I (884 inverse), L (38 limit) and U (354 SI/IP) check relationships; these rows use oracle expected values.
-- Routes T (74 table) and M (76 CoolProp) compare reference data or another model where available; these counts describe the report's replayed rows, not general model coverage.
-- Numerical accuracy measures agreement with formulas, while model accuracy measures agreement with reference data; the oracle shares the published coefficients and does not validate them.
-- See [measured numerical errors](docs/accuracy-measured.md) and the [specs](spec/psychro/) for per-function bounds and exceptions; this report describes the f64 fixture replay.
+Numerical accuracy is the agreement with the formulas.
+Model accuracy is the agreement with reference data.
+The oracle uses the same published coefficients, so it does not validate them.
+See the [measured numerical errors](docs/accuracy-measured.md) and the [specs](spec/psychro/) for the limits of each function.
 
-## Batch API and SIMD
+## Other languages
 
-The `batch` module computes six functions over slices in SI or IP units, selected
-with `Units`: `moist_air_enthalpy`, `t_dry_bulb_from_enthalpy_and_hum_ratio`,
-`moist_air_volume`, `moist_air_density`, `dry_air_density` and
-`hum_ratio_from_vap_pres`. Unequal slice lengths return `BatchError::LengthMismatch`.
-Results have the same bits as the scalar functions.
+### Python
 
-The default build uses scalar kernels and forbids unsafe code. Enable SIMD with
-`cargo add ricemath-psychro --features simd`; only this opt-in feature compiles the
-unsafe SIMD code (x86-64-v3 AVX2 chosen at run time, aarch64 NEON, or scalar fallback).
-`RICEMATH_PSYCHRO_BATCH_KERNEL=scalar` forces the scalar kernel with `std`.
-See [measured batch benchmarks and rerun instructions](docs/benchmarks.md).
+The repository of this crate also contains a binding over the C library for Python.
+Status: complete, not yet published.
+See [docs/python.md](docs/python.md).
 
-## Use other languages
+### C
 
-- C: [capi/](capi/) provides static and shared libraries and a generated header; see [the C API guide](docs/c-api.md).
-- JavaScript and TypeScript: [wasm/](wasm/) provides WebAssembly and an ES module with declarations; see [the WebAssembly guide](docs/wasm.md).
+The repository of this crate also contains a binding over this crate for C.
+Status: complete, not yet published.
+See [docs/c-api.md](docs/c-api.md).
 
-A pure Go port of all 45 functions is in `go/` (package `psychro`, standard library only, SI and IP, float64 and float32); see [docs/go.md](docs/go.md).
+### WebAssembly and JavaScript
 
-- Go: [go/](go/) contains the Go module and its public API.
+The repository of this crate also contains a binding over this crate for WebAssembly and JavaScript.
+Status: complete, not yet published.
+See [docs/wasm.md](docs/wasm.md).
 
-## Check citations and licence
+### Go
 
-[PROVENANCE.md](PROVENANCE.md) records source access, and each [spec](spec/psychro/) records its locators and read state. The following states are the recorded states of the original spec author, not claims of new source access:
+The repository of this crate also contains a complete port for Go.
+Status: complete, not yet published.
+See [docs/go.md](docs/go.md).
 
-- PsychroLib 2.5.0 (MIT), `src/python/psychrolib/__init__.py`, the corresponding function and docstring at commit `3066345dc8cf91bf59134147cf917f982c1fce13`: `read: direct`, by the Claude agent session (PSY-1 author), 2026-11-28. The provenance file lists the test files used for table checks.
-- Meyer, D. and Thevenard, D. (2019), *PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air*, JOSS 4(33), 1137, Summary, DOI `10.21105/joss.01137`: `read: direct`, by the same author on 2026-11-28, as `paper/paper.md` at that commit.
+## Citations and licence
+
+[PROVENANCE.md](PROVENANCE.md) records the access to the sources.
+Each [spec](spec/psychro/) records its locators and read state.
+The states below are those that the author of the specs recorded. They do not claim new access to a source.
+
+- PsychroLib 2.5.0 (MIT), `src/python/psychrolib/__init__.py`, the corresponding function and docstring at commit `3066345dc8cf91bf59134147cf917f982c1fce13`: `read: direct`, by the Claude agent session that wrote the specs, 2026-11-28. The provenance file lists the test files for the table checks.
+- Meyer, D. and Thevenard, D. (2019), *PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air*, JOSS 4(33), 1137, Summary, DOI `10.21105/joss.01137`: `read: direct`, by the same session on 2026-11-28, as `paper/paper.md` at that commit.
 See also: ASHRAE Handbook, Fundamentals (2017), ch. 1. Further reading only.
 See also: ASHRAE Handbook, Fundamentals (2009), ch. 1. Further reading only.
 See also: Oke, T. R., Boundary Layer Climates (1987). Further reading only.
 See also: Hess, Introduction to Theoretical Meteorology (1959); Stull, Meteorology for Scientists and Engineers, 2nd edition (2000). Further reading only.
 
-Licence: `MIT OR Apache-2.0`, as declared in [Cargo.toml](Cargo.toml); see [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
+Licence: `MIT OR Apache-2.0`. See [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
