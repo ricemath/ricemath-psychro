@@ -11,3 +11,4 @@ tools/lint/baseline.txt has no entry for this Python file (it counts only non-Py
 - 2026-12-08T20:57:12Z launcher: no commit for 60 s; 573 s elapsed. Files changed so far: docs/worker-notes/demand-0cbcc3717fcb4c64bb19db12dfb81c05.md, tests/test_bdd_f32_fixture_replay.py, tools/lint/ruff-baseline.toml.
 - 2026-12-08T20:58:13Z launcher: no commit for 60 s; 634 s elapsed. Files changed so far: docs/worker-notes/demand-0cbcc3717fcb4c64bb19db12dfb81c05.md, tests/test_bdd_f32_fixture_replay.py, tools/lint/ruff-baseline.toml.
 - 2026-12-08T20:59:13Z launcher: no commit for 60 s; 694 s elapsed. Files changed so far: docs/worker-notes/demand-0cbcc3717fcb4c64bb19db12dfb81c05.md, tests/test_bdd_f32_fixture_replay.py, tools/lint/ruff-baseline.toml.
+- steps ran with a pytest_bdd stand-in: all ok except two checks on files this change does not touch (specgen output vs spec/psychro; README lacks 'bit-identical'). Gate running in background.
