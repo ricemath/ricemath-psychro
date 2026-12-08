@@ -10,3 +10,4 @@ count for psychro.js in tools/lint/baseline.txt and run tools/gate.sh.
 - done: JSDoc types, typedefs, @override, process via globalThis, Node module names as constants;
   tsc on the file alone with the lint flags: no errors. Next: tools/gate.sh.
 - 2026-12-08T21:22:54Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-e97815a2dfc4408cafedab4789b31e92.md.
+- 2026-12-08T21:24:56Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: docs/worker-notes/demand-e97815a2dfc4408cafedab4789b31e92.md, wasm/js/psychro.js.
