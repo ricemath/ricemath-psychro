@@ -1,0 +1,1 @@
+Plan: previous attempt is lint-clean but bloat-budget says funcs 18 over 12 in tests/test_bdd_f32_fixture_replay.py. Find the base, then merge helpers/steps so function count is <= 12 with lint still clean and checks unchanged.
