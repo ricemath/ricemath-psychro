@@ -81,7 +81,7 @@ spec files, in `tools/oracle/`. The gate checks their output but does not run th
 10. **Pressure has no upstream range**, so ricemath's pressure error (at or below zero) is an addition that PsychroLib does not have.
 11. **Fixture layout**: the oracle file of a function also holds the rows of routes I, L and U (they have the oracle as their expected value); route X has its own file with `of` naming the oracle row it answers.
 12. **Generators live in `tools/oracle/`** (the plan said `tools/`), to keep the Python in one place.
-13. **The CI file is not run anywhere**: the repository is local. It mirrors `tools/gate.sh`. The MSRV build (rust 1.85) is not in the gate because only the stable toolchain is installed on jeltz.
+13. **The CI file is not run anywhere**: the repository is local. It mirrors `tools/gate.sh`. The MSRV build (rust 1.85) is not in the gate because only the stable toolchain is installed on the build machine.
 14. **Float text**: inputs are written as the shortest text that gives the exact binary64 value; oracle results as 30 digits. The oracle works at 50 digits and the bisection to 1e-36.
 
 ## Rules
