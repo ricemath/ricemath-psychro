@@ -6,7 +6,7 @@ copy: `docs/pilot-cost-record.json` (same numbers). Date of all rows: 2026-11-28
 
 ## What this record does and does not prove
 
-All five rows were authored **by hand subtasks on jeltz, not by the SkyBuild factory**. Factory box
+All five rows were authored **by hand subtasks on the build machine, not by the SkyBuild factory**. Factory box
 hours are 0. There was no factory review, no factory gate and no factory merge. So this record
 does **not** show what these rows would cost in the factory. It shows what the same work cost when
 a coordinating session briefed one hand subtask for each row.
@@ -37,9 +37,9 @@ measure its own transcript). They are not in the sum line, which covers PSY-1 to
 |---|---|---|---|---|---|---|
 | PSY-1 | 0 | none | 1 | none | 0 | 14 plan deviations (`PLAN.md`) |
 | PSY-2 | 0 | none | 1 | none | 0 | F1 to F9 (`docs/psy-2-spec-findings.md`) |
-| PSY-3 | 0 | box wonko: wheel build, pytest, mypy; a few minutes at nice 10, not measured | 1 | none | 0 | 3 findings (`python/README.md`) |
+| PSY-3 | 0 | box the build machine: wheel build, pytest, mypy; a few minutes at nice 10, not measured | 1 | none | 0 | 3 findings (`python/README.md`) |
 | PSY-4 | 0 | none | 1 | none | 0 | G1 to G5 as counted for the row; the file lists G1 to G7 (`docs/psy-4-findings.md`) |
-| PSY-5 | 0 | box wonko: one sdist check, a few minutes at nice 10, scratch folder removed | 1 | one change by the coordinator after the row ended: the publish guard `publish = false` was put back and checklist steps 1 and 5 were changed | 1 | see `docs/release-checklist-0.1.md` |
+| PSY-5 | 0 | box the build machine: one sdist check, a few minutes at nice 10, scratch folder removed | 1 | one change by the coordinator after the row ended: the publish guard `publish = false` was put back and checklist steps 1 and 5 were changed | 1 | see `docs/release-checklist-0.1.md` |
 
 Result of each row: authored by hand and committed on a local branch (PSY-1 on `main`, PSY-2 to PSY-5
 on `psy-2` to `psy-5`). Not merged by the factory. Not published: no release exists, so released
@@ -78,6 +78,6 @@ functions = 0.
   tested in a scratch folder, passed all its tests (`cargo test --offline`).
 - Python: `maturin sdist` in the development form fails ("File ... LICENSE-MIT was already
   added"). In the release form (core crate from crates.io, no path) the sdist has 24 files and
-  about 50 KB (tested on wonko with a stand-in registry crate; the real release form needs the
+  about 50 KB (tested on the build machine with a stand-in registry crate; the real release form needs the
   published crate). The wheel build and pytest were not repeated (PSY-3 proved the wheel; no
-  pytest on jeltz).
+  pytest on the build machine).
