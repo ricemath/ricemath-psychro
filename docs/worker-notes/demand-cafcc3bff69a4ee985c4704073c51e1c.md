@@ -11,3 +11,4 @@ docs/mutants/capi-18-error-code.md, run cargo mutants and tools/gate.sh.
 - 2026-12-08T09:57:44Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: capi/tests/mutants_18_error_code.rs, docs/mutants/capi-18-error-code.md, docs/worker-notes/demand-cafcc3bff69a4ee985c4704073c51e1c.md.
 - 2026-12-08T09:58:45Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: capi/tests/mutants_18_error_code.rs, docs/mutants/capi-18-error-code.md, docs/worker-notes/demand-cafcc3bff69a4ee985c4704073c51e1c.md.
 - 2026-12-08T09:59:45Z launcher: no commit for 60 s; 240 s elapsed. Files changed so far: capi/tests/mutants_18_error_code.rs, docs/mutants/capi-18-error-code.md, docs/worker-notes/demand-cafcc3bff69a4ee985c4704073c51e1c.md.
+- 2026-12-08T10:00:46Z launcher: no commit for 60 s; 301 s elapsed. Files changed so far: capi/tests/mutants_18_error_code.rs, docs/mutants/capi-18-error-code.md, docs/worker-notes/demand-cafcc3bff69a4ee985c4704073c51e1c.md.
