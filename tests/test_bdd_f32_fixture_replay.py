@@ -188,10 +188,13 @@ def f64_and_inventory(context: dict[str, Any]) -> None:
 
 
 # New step: runs the two Rust checks that feed the f32 replay a mismatched row and an error row.
-when(
+@when(
     "f32 replay checks a row with a numeric mismatch beyond its f32 tolerance "
     "and a row with an expected error",
-)(partial(replay, only="f32_replay_"))
+)
+def negative(context: dict[str, Any]) -> None:
+    """Run the Rust negative checks of the f32 replay."""
+    replay(context, "f32_replay_")
 
 
 # New step: reports the mismatch and expected-error checks of the Rust tests as BDD outcomes.
