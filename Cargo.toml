@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-psychro"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Psychrometrics for HVAC and atmospheric science: dew point, wet bulb, humidity, enthalpy and pressure in SI/IP units using ASHRAE equations via PsychroLib; f64, f32 and no_std."
