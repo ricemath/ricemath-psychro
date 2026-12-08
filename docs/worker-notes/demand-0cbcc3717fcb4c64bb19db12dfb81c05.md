@@ -7,3 +7,4 @@ Harness (stub pytest_bdd): scenarios 2,3 and greater pass; has_f32 spec==specgen
 - 2026-12-08T21:07:00Z launcher: no commit for 60 s; 361 s elapsed. Files changed so far: docs/worker-notes/demand-0cbcc3717fcb4c64bb19db12dfb81c05.md, tests/test_bdd_f32_fixture_replay.py, tools/lint/ruff-baseline.toml.
 - 2026-12-08T21:08:01Z launcher: no commit for 60 s; 422 s elapsed. Files changed so far: docs/worker-notes/demand-0cbcc3717fcb4c64bb19db12dfb81c05.md, tests/test_bdd_f32_fixture_replay.py, tools/lint/ruff-baseline.toml.
 - 2026-12-08T21:09:01Z launcher: no commit for 60 s; 482 s elapsed. Files changed so far: docs/worker-notes/demand-0cbcc3717fcb4c64bb19db12dfb81c05.md, tests/test_bdd_f32_fixture_replay.py, tools/lint/ruff-baseline.toml.
+Last: tools/gate.sh GATE GREEN, ruff clean, 12 funcs. pytest-bdd run not done (not installed). Stopping.
