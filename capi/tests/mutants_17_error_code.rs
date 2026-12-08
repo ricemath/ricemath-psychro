@@ -98,6 +98,9 @@ fn kind_three_decodes_to_no_convergence_with_any_input_position() {
         assert_eq!(capi::rm_psychro_error_kind(code), 3);
         // SAFETY: the function returns a static, NUL-terminated string.
         let name = unsafe { CStr::from_ptr(capi::rm_psychro_error_kind_name(code)) };
-        assert_eq!(name.to_bytes(), ErrorKind::NoConvergence.as_str().as_bytes());
+        assert_eq!(
+            name.to_bytes(),
+            ErrorKind::NoConvergence.as_str().as_bytes()
+        );
     }
 }
