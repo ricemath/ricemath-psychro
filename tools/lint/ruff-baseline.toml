@@ -1,7 +1,6 @@
 extend = "ruff.toml"
 
 [lint.extend-per-file-ignores]
-"tests/test_bdd_f32_fixture_replay.py" = ["ANN001", "ANN002", "ANN201", "D103", "E402", "E501", "PLC0415", "PLW1510", "S603", "S607"]
 "tests/test_bdd_f32_wasm_status.py" = ["ANN001", "ANN201", "D103", "E501", "PT018"]
 "tests/test_bdd_no_std.py" = ["ANN001", "ANN201", "D103"]
 "tests/test_bdd_portable_math.py" = ["ANN001", "ANN201", "D103", "E501"]
