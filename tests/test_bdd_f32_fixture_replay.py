@@ -16,6 +16,7 @@ from functools import partial
 from pathlib import Path
 from typing import Any
 
+import pytest
 import yaml
 from pytest_bdd import given, scenarios, then, when
 
@@ -27,6 +28,12 @@ fx = importlib.import_module("functions")
 run = partial(subprocess.run, cwd=ROOT, text=True, capture_output=True, timeout=55)
 
 scenarios("features/f32_fixture_replay.feature")
+
+
+@pytest.fixture
+def context() -> dict[str, Any]:
+    """Share values between steps, also with tests/test_bdd_portable_math.py."""
+    return {}
 
 
 def ulp_term(
@@ -46,19 +53,6 @@ def ulp_term(
         return d * 5.0 / 9.0 if unit == "ip" else d
     den = abs(value) + fx.QTY[quantity][4]
     return d / den if den > 0 else d
-
-
-def cargo_test(*args: str) -> str:
-    """Run the Rust fixture replay tests and return their standard output."""
-    result = run(
-        [
-            "nice", "-n", "10", "cargo", "test", "--offline", "-j", "4",
-            "--test", "fixtures_replay", *args, "--", "--nocapture",
-        ],
-        check=False,
-    )
-    assert result.returncode == 0, result.stdout + result.stderr
-    return result.stdout
 
 
 # New step: no existing step reads the committed specs and sorts their reference values
@@ -146,59 +140,65 @@ def greater(generated: dict[str, Any]) -> None:
 
 
 # New step: no existing step reads the fixture inventory that the generator recorded.
-@given("the existing fixture inventory", target_fixture="files")
-def inventory() -> list[str]:
-    """Return the fixture files after a check of their count against the measurements."""
+@given("the existing fixture inventory")
+def inventory(context: dict[str, Any]) -> None:
+    """Record the fixture files after a check of their count against the measurements."""
     measurements = ROOT / "tests" / "fixtures" / "measurements.json"
     totals = json.loads(measurements.read_text(encoding="utf-8"))["totals"]
     paths = (ROOT / "tests" / "fixtures").glob("*/*.jsonl")
-    files = sorted(p.relative_to(ROOT).as_posix() for p in paths)
-    assert len(files) == totals["files"]
-    return files
+    context["files"] = sorted(p.relative_to(ROOT).as_posix() for p in paths)
+    assert len(context["files"]) == totals["files"]
 
 
 # New step: runs the f64 and the f32 replay of the existing Rust replay test file.
-@when("fixture replay runs", target_fixture="out")
-def replay() -> str:
-    """Run the whole fixture replay."""
-    return cargo_test()
+@when("fixture replay runs")
+def replay(context: dict[str, Any], only: str = "") -> None:
+    """Run the Rust fixture replay tests: all, or those whose name contains `only`."""
+    result = run(
+        [
+            "nice", "-n", "10", "cargo", "test", "--offline", "-j", "4",
+            "--test", "fixtures_replay", "--", "--nocapture", only,
+        ],
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    context["out"] = result.stdout
 
 
 # New step: reads the f32 replay result that the Rust test prints.
 @then("every row exercises its f32 function at its spec f32 tolerance")
-def f32_replayed(out: str) -> None:
+def f32_replayed(context: dict[str, Any]) -> None:
     """Check that the f32 replay passed and reported its rows."""
+    out = context["out"]
     assert "test every_fixture_row_passes_in_f32_at_the_spec_f32_tolerance ... ok" in out, out
     assert "f32 rows replayed: " in out, out
 
 
 # New step: the f64 replay and the unchanged fixture files are two separate observable outcomes.
 @then("the f64 replay still runs and the fixture file inventory is unchanged")
-def f64_and_inventory(out: str, files: list[str]) -> None:
+def f64_and_inventory(context: dict[str, Any]) -> None:
     """Check that the f64 replay passed and the fixture files did not change."""
+    out = context["out"]
     assert "test every_fixture_row_passes_at_the_spec_tolerance ... ok" in out, out
     paths = (ROOT / "tests" / "fixtures").glob("*/*.jsonl")
-    assert sorted(p.relative_to(ROOT).as_posix() for p in paths) == files
+    assert sorted(p.relative_to(ROOT).as_posix() for p in paths) == context["files"]
     git = shutil.which("git") or "git"
     status = run([git, "status", "--porcelain", "--", "tests/fixtures"], check=True)
     assert status.stdout == "", status.stdout
 
 
 # New step: runs the two Rust checks that feed the f32 replay a mismatched row and an error row.
-@when(
+when(
     "f32 replay checks a row with a numeric mismatch beyond its f32 tolerance "
     "and a row with an expected error",
-    target_fixture="out",
-)
-def negative() -> str:
-    """Run the Rust negative checks of the f32 replay."""
-    return cargo_test("f32_replay_")
+)(partial(replay, only="f32_replay_"))
 
 
 # New step: reports the mismatch and expected-error checks of the Rust tests as BDD outcomes.
 @then("replay reports a failure for the mismatched row")
 @then("replay checks the returned error against the expectation")
-def negative_checks_passed(out: str) -> None:
+def error_checked(context: dict[str, Any]) -> None:
     """Check that the mismatched-row test and the expected-error test passed."""
+    out = context["out"]
     assert "test f32_replay_reports_a_row_beyond_its_f32_tolerance ... ok" in out, out
     assert "test f32_replay_checks_expected_errors ... ok" in out, out
