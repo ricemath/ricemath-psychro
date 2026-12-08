@@ -1,0 +1,7 @@
+PSYCHRO-MUTANTS-10-X86-64: list the 38 test-module mutants of src/simd/x86_64.rs
+
+The row command builds without the feature simd, so mod simd (src/lib.rs:68) is not
+compiled and no test can kill these mutants under it. With --features simd the tests
+already in the module kill them. No test added, no src change.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
