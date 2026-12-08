@@ -2,3 +2,4 @@ Plan: fix the vulture finding on negative_checks_passed; restore the `context` i
 tests/test_bdd_portable_math.py imports (broken by the earlier cleanup); keep <= 12 functions.
 - 2026-12-08T21:14:20Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-0cbcc3717fcb4c64bb19db12dfb81c05.md, tests/test_bdd_f32_fixture_replay.py, tools/lint/ruff-baseline.toml.
 - 2026-12-08T21:15:21Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/worker-notes/demand-0cbcc3717fcb4c64bb19db12dfb81c05.md, tests/test_bdd_f32_fixture_replay.py, tools/lint/ruff-baseline.toml.
+- 2026-12-08T21:16:21Z launcher: no commit for 60 s; 331 s elapsed. Files changed so far: docs/worker-notes/demand-0cbcc3717fcb4c64bb19db12dfb81c05.md, tests/test_bdd_f32_fixture_replay.py, tools/lint/ruff-baseline.toml.
