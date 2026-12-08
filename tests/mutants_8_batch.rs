@@ -20,7 +20,7 @@ fn length_mismatch_display_at_zero_lengths_is_not_empty() {
         found: 1,
     };
     let text = format!("{error}");
-    assert!(!text.is_empty());
+    assert_ne!(text, "");
     assert_eq!(text, "length of `out` is 1, expected 0");
 }
 
