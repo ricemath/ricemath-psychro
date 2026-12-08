@@ -30,8 +30,6 @@ include = [
 # Guard: this line refuses `cargo publish` (also a publish typed by mistake on a machine that
 # holds a crates.io login). The owner removes it for the first publish of the name:
 # docs/release-checklist-0.1.md, step 5 (decision D8). `cargo package` works with the guard on.
-publish = false
-
 [features]
 default = ["std"]
 std = []
