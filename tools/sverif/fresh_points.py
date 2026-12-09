@@ -11,6 +11,7 @@ import importlib
 import json
 import math
 import os
+import struct
 import subprocess
 import sys
 from collections.abc import Callable, Iterator
@@ -253,10 +254,11 @@ pm = importlib.import_module("psychro_model")
 
 
 def key(args: dict, width: str) -> tuple:
-    """Normalize a tuple to its caller precision."""
+    """Normalize a tuple to its caller precision, bitwise so that a negative zero is distinct."""
     sg = importlib.import_module("specgen")
     return tuple(
-        (n, sg.to_f32(float(v)) if width == "f32" else float(v)) for n, v in sorted(args.items())
+        (n, struct.pack("<d", sg.to_f32(float(v)) if width == "f32" else float(v)))
+        for n, v in sorted(args.items())
     )
 
 
@@ -365,13 +367,131 @@ def collect_one(f: dict, unit: str, width: str, seen: set, upstream: object) -> 
     return rows
 
 
+ALT = "-inward"
+
+
+def next_in(x: float, width: str, direction: float) -> float:
+    """Return the adjacent representable value of the caller width."""
+    if width == "f64":
+        return math.nextafter(x, direction)
+    bits = struct.unpack("<I", struct.pack("<f", x))[0]
+    if x == 0:
+        bits = 1 if direction > 0 else 0x80000001
+    elif (x > 0) == (direction > 0):
+        bits += 1
+    else:
+        bits -= 1
+    return struct.unpack("<f", struct.pack("<I", bits))[0]
+
+
+def neighbors(label: str, edge: float, width: str) -> Iterator[tuple[str, float]]:
+    """Yield an edge at the caller width with the value below and above it."""
+    sg = importlib.import_module("specgen")
+    at = sg.to_f32(edge) if width == "f32" else edge
+    yield f"{label}-below", next_in(at, width, -math.inf)
+    yield f"{label}-at", at
+    yield f"{label}-above", next_in(at, width, math.inf)
+
+
+def cancellation_root(f: dict, unit: str) -> float | None:
+    """Return the input of an affine one-input conversion where the output cancels to zero."""
+    name = f["name"]
+    if len(f["inputs"]) != 1 or not name.startswith("t_") or "_from_t_" not in name:
+        return None
+    n = f["inputs"][0][0]
+    y0, y1 = (next(iter(pm.evaluate(unit, name, {n: x})[1].values())) for x in (0.0, 1.0))
+    return float(-y0 / (y1 - y0))
+
+
+def generic_probes(
+    f: dict, inp: tuple, unit: str, width: str, base: dict,
+) -> Iterator[tuple[str, dict]]:
+    """Yield the signed-zero, extreme and stated-edge cells of one input."""
+    n, kind = inp
+    big, tiny = (1e300, 1e-300) if width == "f64" else (1e30, 1e-30)
+    for value, tag in ((0.0, "zero+"), (-0.0, "zero-")):
+        yield f"m-{tag}-{n}", {**base, n: value}
+    for value in (big, -big, tiny, -tiny):
+        yield f"m-extreme-{n}-{value:g}", {**base, n: value}
+        # A fixture can hold the extreme itself; one decade inward is the fallback cell.
+        inward = value / 10 if abs(value) > 1 else value * 10
+        yield f"m-extreme-{n}-{value:g}{ALT}", {**base, n: inward}
+    bounds = gf.stated_range(f, n, kind, unit)
+    for side in (0, 1):
+        if bounds is not None and bounds[side] is not None:
+            for label, value in neighbors(f"m-edge-{n}-{side}", bounds[side], width):
+                yield label, {**base, n: value}
+
+
+def threshold_probes(
+    f: dict, n: str, unit: str, width: str, base: dict,
+) -> Iterator[tuple[str, dict]]:
+    """Yield the freezing, triple-point, saturation, floor and unity neighbors of one input."""
+    k = pm.CONSTANTS[unit]
+    temp_names = ("t_dry_bulb", "t_wet_bulb", "t_dew_point")
+    if n in temp_names:
+        temps = [m for m, _ in f["inputs"] if m in temp_names]
+        for threshold in ("t_freeze", "t_triple"):
+            for label, value in neighbors(f"m-{threshold}-{n}", float(k[threshold]), width):
+                yield label, {**base, n: value}
+                yield label + "-chain", {**base, **dict.fromkeys(temps, value)}
+    edges = {"hum_ratio": ("m-floor", float(pm.MIN_HUM_RATIO)), "rel_hum": ("m-one", 1.0)}
+    if n == "vap_pres" and "pressure" in base:
+        edges[n] = ("m-saturation", base["pressure"])
+    if n in edges:
+        for label, value in neighbors(*edges[n], width):
+            yield label, {**base, n: value}
+
+
+def matrix_probes(f: dict, unit: str, width: str, base: dict) -> Iterator[tuple[str, dict]]:
+    """Signed-zero, extreme, adjacent-neighbor, threshold, cancellation and projection cells."""
+    for n, kind in f["inputs"]:
+        yield from generic_probes(f, (n, kind), unit, width, base)
+        yield from threshold_probes(f, n, unit, width, base)
+    root = cancellation_root(f, unit)
+    if root is not None:
+        for label, value in neighbors("m-cancel", root, width):
+            yield label, {f["inputs"][0][0]: value}
+
+
+def collect_matrix(f: dict, unit: str, width: str, fixtures: set) -> list[str]:
+    """Record the oracle result or the oracle error of every matrix cell."""
+    sg = importlib.import_module("specgen")
+    base = gf.nominal_dict(f, unit)
+    shift = 0.002 + 0.000017 * fx.FUNCTIONS.index(f)
+    base = {n: v * (1 + shift) + 0.000231 for n, v in base.items()}
+    rows, done = [], set()
+    for label, candidate in matrix_probes(f, unit, width, base):
+        args = {n: sg.to_f32(v) if width == "f32" else v for n, v in candidate.items()}
+        # The key is bitwise: a negative zero is a different input from a positive zero.
+        if label.endswith(ALT) and label.removesuffix(ALT) in done:
+            continue
+        # Only the cell's own width can overlap a fixture (tests/sverif.rs reject_fixture_overlap):
+        # an f64 extreme that overflows to infinity at f32 is not a fixture's infinite input.
+        if label in done or (f["name"], unit, width, key(args, width)) in fixtures:
+            continue
+        done.add(label)
+        if not all(math.isfinite(v) for v in args.values()):
+            continue
+        result = pm.evaluate(unit, f["name"], args)
+        inputs = [f"{n}={v!r}" for n, v in args.items()]
+        prefix = [f["name"], unit, width, label, *inputs, *(["-"] * (3 - len(inputs)))]
+        if result[0] == "ok":
+            rows += output_rows(prefix, result, None, None)
+        else:
+            rows.append("\t".join([*prefix, "!error", f"{result[1]}:{result[2]}", "-"]))
+    return rows
+
+
 def collect(upstream: object) -> list[str]:
     """Collect six successful probes per function, units and width."""
     seen, rows = fixture_inputs(), []
+    fixtures = set(seen)
     for f in fx.FUNCTIONS:
         for unit in gf.variants_of(f):
             for width in ("f64", "f32"):
                 rows += collect_one(f, unit, width, seen, upstream)
+                rows += collect_matrix(f, unit, width, fixtures)
     return rows
 
 
@@ -383,6 +503,11 @@ def check_existing() -> None:
         args = dict(item.split("=", 1) for item in cells[4:7] if item != "-")
         args = {name: float(value) for name, value in args.items()}
         result = pm.evaluate(cells[1], cells[0], args)
+        if cells[7] == "!error":
+            if result[0] != "error" or f"{result[1]}:{result[2]}" != cells[8]:
+                message = f"oracle error changed: {row}; reevaluated {result!r}"
+                raise ValueError(message)
+            continue
         if result[0] != "ok":
             message = f"oracle rejected recorded input: {row}"
             raise ValueError(message)
@@ -424,7 +549,7 @@ def main() -> None:
     destination = ROOT / "tests/sverif/generated/fresh_points.tsv"
     version = fx.UPSTREAM_COMMIT if upstream else "none"
     header = (
-        f"# generator: tools/sverif/fresh_points.py v2 {dt.datetime.now(dt.UTC).date()} "
+        f"# generator: tools/sverif/fresh_points.py v3 {dt.datetime.now(dt.UTC).date()} "
         f"mpmath {mpmath.__version__} upstream {version}; precision {pm.WORKING_DIGITS}\n"
     )
     destination.write_text(header + "\n".join(rows) + "\n")
