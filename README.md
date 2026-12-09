@@ -265,7 +265,7 @@ See [docs/c-api.md](docs/c-api.md).
 ### WebAssembly and JavaScript
 
 The repository of this crate also contains a binding over this crate for WebAssembly and JavaScript.
-Status: complete, not yet published.
+Install it from npm with `npm install @ricemath/psychro`.
 See [docs/wasm.md](docs/wasm.md).
 
 ### Go

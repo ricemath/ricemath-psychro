@@ -11,7 +11,16 @@ The WebAssembly module is a thin layer over the core crate. It has no formula of
 | 3 | fixture replay with the bits of the native build | done |
 | 4 | document, Node example, README | done |
 
-## Build
+## Install from npm
+
+```sh
+npm install @ricemath/psychro
+```
+
+Use Node 22 or later.
+The npm page is https://www.npmjs.com/package/@ricemath/psychro.
+
+## Build from source
 
 The target is an owner or toolchain step. The gate does not install it:
 
