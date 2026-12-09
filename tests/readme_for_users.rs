@@ -68,6 +68,7 @@ fn given_each_language_when_read_then_it_has_a_header_a_status_and_a_document() 
         assert_eq!(section.lines().next(), Some(name));
         assert!(
             section.contains("Status: complete, not yet published.")
+                || section.contains("Status: complete, published on npm.")
                 || section.contains("Status: partial."),
             "{name}: no status"
         );
