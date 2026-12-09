@@ -30,7 +30,6 @@ fn error_code(error: Error, inputs: &[&str]) -> i32 {
     let kind = match error.kind() {
         ErrorKind::OutOfRange => 1,
         ErrorKind::InconsistentInputs => 2,
-        ErrorKind::NoConvergence => 3,
         _ => 4,
     };
     let position = inputs
