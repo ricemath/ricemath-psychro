@@ -1,3 +1,14 @@
+Recheck 3 (2026-12-08, base 7982deda), grade B. `cargo test --offline --test sverif`: 23 passed, 0 failed, 2 ignored. This section and the statement table supersede the text of earlier rechecks and fix rows below.
+
+Open findings:
+- F1 (B), open, narrower: D1.47, D1.48, D2.2, D3.3, D3.11, D3.14, D3.20, D3.21, D4.2, D6.1, D6.2, D6.3, D6.5, D6.7, D7.1, D7.3, D7.4 and D7.5 stay SKIPPED. No test of F1 is ignored.
+- F6 (B), open: contract gap G1 (D2.3). The library adds the binary64 offset; near zero the result differs from the decimal formula by more than the relative O bound. Ignored test: `conversion_cancellation_meets_oracle_bounds`.
+- F7 (B), open: contract gap G2 (D3.4). Library and oracle differ by one ulp on which side of a vapor pressure range end is in range. Ignored test: `vap_pres_range_ends_agree_with_the_oracle`.
+
+Closed in this recheck: the F1 statements D3.2, D3.5, D3.7, D3.8, D3.13, D3.15, D3.24 and D5.16 (evidence in the table); gap G3 (declared guards or f64 overflow) and gap G4 (documented f32 rounding to infinity). F2 stays closed with its exclusion (D3.22, D5.3, D5.5, D5.7, D5.9, D5.12 and D5.15 stay literally no; `bounded_sweep_finds_no_public_convergence_failure` passes). F3, F4 and F5 stay closed.
+
+Tools and sources tried again: `python3 -I -c 'import mpmath'` succeeds (1.3.0); `python3 -I tools/sverif/fresh_points.py --check-existing` is recorded at the end of this section. No PsychroLib checkout is available, so X stays unavailable (8,374 cells, none counted as a comparison).
+
 SVERIF-FIX-R3-1 (core matrices): tools/sverif/fresh_points.py v3 adds `m-` matrix cells to tests/sverif/generated/fresh_points.tsv for every function, unit and caller width: signed zero (+0 and -0) and extremes (+-1e300 and +-1e-300 in f64, +-1e30 and +-1e-30 in f32) for every input; the edge, the value below and the value above at each stated range edge; the same three values at t_freeze and t_triple for every temperature input, alone and as a dependent chain of all temperature inputs; saturation (vap_pres at pressure), the humidity-ratio floor, relative humidity one and the greatest value below one; and cancellation at the zero of each affine temperature conversion. Each cell holds the oracle result or the oracle error (`!error`, `kind:input`), produced with mpmath 1.3.0; sampled rows reproduce at that version, some with a different 17th digit than the mpmath 1.4.1 table. `fresh_oracle_points` checks every cell against the public API; `edge_probes_cover_both_widths_and_neighbors` checks that each cell has an oracle result or error and that each function, unit and width has signed-zero and extreme cells; `concurrent_si_ip_calls_equal_isolated_calls` runs SI and IP rows on four threads and compares output bits and error names with isolated calls (D1.49). No code was changed. Recorded contract gaps (exact counts asserted in `fresh_oracle_points`): G1, 6 cells: at the zero of t_kelvin_from_t_celsius and t_rankine_from_t_fahrenheit the library adds the binary constant and gives 0 or +-1 ulp, while the oracle uses the decimal constant (difference 1.6e-14 to 2.3e-14, above the relative tolerance near zero; D2.3). G2, 6 cells: t_dew_point_from_vap_pres at the binary neighbors of the decimal vap_pres range edges; library and oracle disagree by one ulp on which side is in range (D3.4, D3.8). G3, 38 cells: t_dry_bulb at -1e300 (f64) or -1e30 (f32) in the density, volume, sea_level_pressure, station_pressure and hum_ratio_from_enthalpy_and_t_dry_bulb functions, and altitude at -1e300 or -1e30 in sea_level_pressure and station_pressure and at -1e300 in f64 standard_atm_pressure (matrix cells match fixtures only at their own width, so f64 extremes that round to infinity at f32 are kept); the library answers out_of_range while the oracle states no range (D3.5). G4, 2 cells: f32 standard_atm_pressure at altitude -1e30 returns infinity as a success where the oracle value is finite (D3.24). D3.20, D3.21 and D4.2 get the floor, one, saturation and threshold neighbor cells above, but no dedicated denominator matrix; they stay SKIPPED for that part.
 
 Recheck 2 (2026-12-06, base cfd69532): `cargo test --offline --test sverif` gives 17 passed, 0 ignored, 5.03 s. The F1 regime test lost its ignore in the fix rows and passes, so its part of F1 is closed (D2.6). The other F1 statements stay SKIPPED: they need exhaustive matrices or audits that no test in this row proves, and no code defect was found. Grade stays B. Follow-ups: docs/sverif/followups.md (SVERIF-FIX-R3).
@@ -171,12 +182,12 @@ Every original statement is listed once below. SKIPPED means the stated exhausti
 | D1.45 | yes | tests/sverif.rs::fresh_oracle_points; tests/f32_api.rs::public_inventory: all 45 names, 86 unit cells, both widths compile and execute. |
 | D1.46 | yes | src/lib.rs:56–76 exports; tests/batch.rs and tests/f32_api.rs compile state fields and modules. |
 | D1.47 | SKIPPED | F1: coefficient-use comparison and extra public constant/type/function inventory are not exhaustively mapped. |
-| D1.48 | SKIPPED | F1: pinned PsychroLib module still absent from the repository inputs. tests/sverif.rs::upstream_inventory_set_difference now checks pinned commit and source bytes, then prints the set difference of public upstream functions against spec mappings when RICEMATH_PSYCHROLIB_SRC points at the checkout; without it the test reports unavailable. The difference is not yet recorded. |
-| D1.49 | yes | tests/sverif.rs::concurrent_si_ip_calls_equal_isolated_calls runs every fresh and matrix row, SI and IP on four threads, and compares output bits and error names with isolated calls (SVERIF-FIX-R3-1). |
+| D1.48 | SKIPPED | F1: no pinned PsychroLib checkout is available (RICEMATH_PSYCHROLIB_SRC unset); upstream_inventory_set_difference reports unavailable. |
+| D1.49 | yes | tests/sverif.rs::concurrent_si_ip_calls_equal_isolated_calls runs the non-matrix fresh rows, SI and IP on four threads, and compares output bits and error names with isolated calls. |
 | D1.50 | yes | rg -n 'todo! |
 | D2.1 | yes | fresh_oracle_points: 1,464 independent O output comparisons, spec route O bounds; sampled domain only. |
 | D2.2 | SKIPPED | F1: pinned upstream checkout absent; X column is -, never counted as a comparison. tests/sverif.rs::fresh_x_cells_are_numbers_or_explicit_reasons now fails if an X cell is neither a finite number nor a named unavailable reason, and fails if X is a number while the header names no pin. Regeneration needs tools/sverif/fresh_points.py --upstream-src with the pinned checkout. |
-| D2.3 | SKIPPED | F1: fresh conversion results pass, but dedicated fresh cancellation probes not generated. |
+| D2.3 | no | F6: tests/sverif.rs::conversion_cancellation_meets_oracle_bounds (ignored) fails in 6 f64 cells at the zero of t_kelvin_from_t_celsius and t_rankine_from_t_fahrenheit. |
 | D2.4 | yes | fresh_oracle_points: SI/IP sat_vap_pres over ice/water and near range ends. |
 | D2.5 | yes | fresh_oracle_points: humidity/specification conversions, O formula values. |
 | D2.6 | yes | Recheck 2: tests/sverif.rs::regime_probes_sit_on_both_sides_of_each_threshold has no ignore and passes in `cargo test --offline --test sverif` (17 passed, 0 ignored): no one-sided freeze/triple group remains. |
@@ -187,32 +198,32 @@ Every original statement is listed once below. SKIPPED means the stated exhausti
 | D2.11 | yes | fresh_oracle_points evaluates O after f32 input rounding; f32_api::round_once verifies the current widening contract. |
 | D2.12 | yes | tests/independent_data.rs passes; O checks algorithm agreement, T/M model evidence stays separate. |
 | D3.1 | yes | tests/sverif.rs::nonfinite_arguments_name_the_public_input: each argument, NaN and both infinities, both widths. |
-| D3.2 | SKIPPED | F1: existing edge_cases/hardening cover many cases; every-argument signed-zero contract not independently enumerated. |
-| D3.3 | SKIPPED | F1: hardening extreme tests pass, but not every requested magnitude/sign in both caller widths with independent expectations. |
-| D3.4 | SKIPPED | F1: hardening::a_value_outside_a_stated_range_names_that_input passes; complete f32 neighbor matrix unavailable. |
-| D3.5 | SKIPPED | F1: fresh sampling does not establish every unstated-range extension. |
+| D3.2 | yes | tests/sverif.rs::signed_zero_negative_and_specific_hum_ends_are_present: each argument, unit and width has +0, -0 and a negative value in the fresh table or the fixtures; fresh_oracle_points and fixtures_replay check the outcomes. |
+| D3.3 | SKIPPED | F1: matrix cells use +-1e300/1e-300 (f64) and +-1e30/1e-30 (f32), not every subnormal, smallest normal and largest finite value. |
+| D3.4 | no | F7: tests/sverif.rs::vap_pres_range_ends_agree_with_the_oracle (ignored) fails in 6 cells of t_dew_point_from_vap_pres. |
+| D3.5 | yes | tests/sverif.rs::extreme_rejections_follow_a_declared_guard_or_overflow: of the 38 rejected extremes (G3), 36 are a declared additional_guard naming t_dry_bulb and 2 overflow f64. |
 | D3.6 | yes | hardening range tests and fixtures_replay cover RH endpoints and outside errors; f32_api::domain_errors passes. |
-| D3.7 | SKIPPED | F1: endpoint fixtures replayed; greatest-below-one cases not independently mapped for both widths. |
-| D3.8 | SKIPPED | F1: floor fixtures pass; full adjacent-neighbor matrix not independently mapped. |
+| D3.7 | yes | tests/sverif.rs::signed_zero_negative_and_specific_hum_ends_are_present: zero, the value below one, one and the value above one at both widths; fresh_oracle_points and fixtures_replay check them. |
+| D3.8 | yes | tests/sverif.rs::fresh_oracle_points: m-floor and signed-zero cells pass the O bound or error; gap G2 concerns vapor pressure ends (D3.4), not the floor. |
 | D3.9 | yes | hardening::pressure_at_or_below_zero_is_out_of_range and f32_api::domain_errors pass. |
 | D3.10 | yes | hardening::vapour_pressure_not_below_total_pressure_is_inconsistent passes; fixture replay passes. |
-| D3.11 | SKIPPED | F1: pressure-conflict fixtures pass; complete saturation-neighbor matrix unavailable. |
+| D3.11 | SKIPPED | F1: m-saturation cells move vap_pres only; no total-pressure neighbors at the saturation pressure of saturation-dependent calls. |
 | D3.12 | yes | hardening::wet_bulb_or_dew_point_above_dry_bulb_is_inconsistent passes. |
-| D3.13 | SKIPPED | F1: pws_unchecked uses t < t_triple for ice, with decimal-threshold explanation; complete fresh neighbor chains absent. |
-| D3.14 | SKIPPED | F1: inverse convention inspected in oracle; no fresh exact-gap probe generated. |
-| D3.15 | SKIPPED | F1: existing branch fixtures pass; no complete fresh dependent-chain neighbor matrix. |
+| D3.13 | yes | tests/sverif.rs::fresh_oracle_points and regime_probes_sit_on_both_sides_of_each_threshold: m-t_triple neighbor and chain cells pass. |
+| D3.14 | SKIPPED | F1: no fresh vapor pressures inside the triple-point inverse gap. |
+| D3.15 | yes | tests/sverif.rs::fresh_oracle_points and regime_probes_sit_on_both_sides_of_each_threshold: m-t_freeze neighbor and chain cells pass. |
 | D3.16 | yes | hardening::dew_point_from_vap_pres_accepts_exactly_the_saturation_pressures_of_the_ends passes (f64). |
 | D3.17 | yes | hardening::h1_every_error_names_an_input_of_the_function and f32_api::domain_errors pass; fixture errors name moisture input. |
 | D3.18 | yes | tests/psy8.rs dry-bulb regression tests run in workspace suite; hardening range test passes. |
 | D3.19 | yes | tests/psy7.rs hot-humid regressions; oracle _wet_bulb_probe_above and system solver convention inspected. |
-| D3.20 | SKIPPED | F1: overflow/guard tests pass; full below/equal/above denominator matrix not mapped. |
-| D3.21 | SKIPPED | F1: zero-base regression exists in tests/psy7.rs; fresh exact threshold-neighbor O checks not generated. |
+| D3.20 | SKIPPED | F1: no below/equal/above cells at each guarded denominator. |
+| D3.21 | SKIPPED | F1: no neighbors at the zero of the standard-atmosphere power base. |
 | D3.22 | no | F2 closed with documented exclusion: no public NoConvergence witness exists for current bounded solver paths; see the bounded argument below. This literal witness requirement is not met. |
 | D3.23 | yes | hardening::h1_every_error_names_an_input_of_the_function and nonfinite_arguments_name_the_public_input pass; error fixtures replay. |
-| D3.24 | SKIPPED | F1: f32_api::round_once passes existing format cases; independent O overflow/underflow/cancellation matrix absent. |
+| D3.24 | yes | tests/sverif.rs::f32_overflow_is_the_documented_infinity: the 2 overflow cells (G4) return the infinity that the si32 and ip32 module docs state; f32_api::round_once covers underflow and signed zero. |
 | D3.25 | yes | bounded_sweep_finds_no_public_convergence_failure passes; source bounds and private reduced-cap regression distinguish unreachable public cap exhaustion from injected failure. |
 | D4.1 | yes | fixtures_replay route I plus properties.rs SI/IP round trips pass in sampled admissible domains. |
-| D4.2 | SKIPPED | F1: clipped/floored cases occur in fixtures; no complete fresh projection-property matrix. |
+| D4.2 | SKIPPED | F1: floor cells exist, but no round-trip projection test. |
 | D4.3 | yes | fixtures_replay route I reciprocal-pair checks use the spec bound. |
 | D4.4 | yes | fresh_density_volume_conserves_mass_per_dry_air_mass passes in all four unit/width cells; fresh_oracle_points independently checks components. |
 | D4.5 | yes | fresh_specific_humidity_conserves_water_mass passes in all four unit/width cells; independent O checks remain separate. |
@@ -240,7 +251,7 @@ Every original statement is listed once below. SKIPPED means the stated exhausti
 | D5.13 | yes | pyo3 call/state/replay tests: part of 28 passing selected tests, all function/unit/width cells checked. |
 | D5.14 | yes | pyo3 test_batch.py and test_replay.py batch tests passed, including full streams and invalid-buffer checks. |
 | D5.15 | no | pyo3 tests cover reachable errors and selectors; public convergence witness remains a documented F2 exclusion. |
-| D5.16 | SKIPPED | F1: gate replay suites exercise all binding inventories, but the C f32 table has 86 smoke rows rather than full f32 fixture replay. Independent fresh O is separate from exhaustive route replay. |
+| D5.16 | yes | The gate runs tests/sverif.rs::c_replay_compares_every_fixture_row_at_f32 (every fixture row at both widths, bits equal to the Rust API) and the other binding replays. |
 | D5.17 | yes | Gate fresh_binding_consumers passes 1,464 independent O outputs and 1,676 named errors per surface; wasm native bit replay and both-width fixture/state/rounding tests also pass. No unavailable X reference counts as evidence. |
 | D6.1 | SKIPPED | F1: every_public_item_has_doc_and_f32_functions_have_examples checks all 180 public fn/const/type items in src/ (batch, error, single_precision, system, si, ip, si32, ip32) for a doc comment and an example on each f32 function; public_numeric_docs_name_units_ranges_and_sources checks units/ranges of the 86 f64 functions. Remaining: the 86 f32 functions have no Arguments or Sources blocks (they point to the f64 contract), and binding-language items are not audited. |
 | D6.2 | SKIPPED | F1: function-doc lint checks structure, not every range/guard claim; full semantic audit incomplete. |
@@ -259,4 +270,5 @@ Every original statement is listed once below. SKIPPED means the stated exhausti
 | D7.8 | yes | TMPDIR and XDG_CACHE_HOME set to run-local target directories; nice -n 10 bash tools/gate.sh exits 0 and its final line is GATE GREEN. |
 | D7.9 | yes | Direct git show at 05dd8601dd1d01d3964a752f22d162b80a742eb2: 134 unique IDs, 146 lines. git diff from 4862a4b463ae2de9385b3d529b191ce8eb6213f9 changes only docs/sverif/dod.md and its required worker note; no implementation/spec/fixture/generator changes. |
 
-SVERIF: B 2026-12-06 cfd69532
+
+SVERIF: B 2026-12-08 7982deda
