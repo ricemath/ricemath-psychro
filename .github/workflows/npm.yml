@@ -1,5 +1,6 @@
 name: npm
 # Publishes the npm package @ricemath/psychro (wasm/js/) with npm trusted publishing (OIDC).
+# A tag npm-v<version> publishes, from the GitHub environment npm. A manual run is a dry run only.
 # No token secret: npm exchanges the GitHub OIDC token (id-token: write) for a publish credential.
 on:
   push:
@@ -7,9 +8,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  id-token: write
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -21,8 +21,46 @@ jobs:
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
-      - name: npm 11 (trusted publishing needs npm 11.5.1 or later)
-        run: npm install -g npm@11
+      - name: npm 11.5.1 (trusted publishing needs npm 11.5.1 or later)
+        run: npm install -g npm@11.5.1
+      - name: Tag must be npm-v plus the version in wasm/js/package.json
+        if: github.ref_type == 'tag'
+        run: |
+          want="npm-v$(node -p "require('./wasm/js/package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$want" ]; then
+            echo "ERROR: tag $GITHUB_REF_NAME does not equal $want" >&2
+            exit 1
+          fi
+      - name: Build the package contents
+        run: wasm/build-npm.sh --locked
+      - name: Replay every fixture row through the wasm module
+        run: node tools/wasm-replay/replay.js target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm
+      - name: Package test (npm pack, install, load() with no argument)
+        run: node --test wasm/tests/package.mjs
+      - name: Dry run of the publish (manual run only, publishes nothing)
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: wasm/js
+        run: npm publish --dry-run --access public
+  publish:
+    needs: build
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')
+    runs-on: ubuntu-24.04
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Rust with the wasm32-unknown-unknown target
+        run: |
+          rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
+          rustup default stable
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: npm 11.5.1 (trusted publishing needs npm 11.5.1 or later)
+        run: npm install -g npm@11.5.1
       - name: Build the package contents
         run: wasm/build-npm.sh --locked
       - name: Replay every fixture row through the wasm module
@@ -31,4 +69,4 @@ jobs:
         run: node --test wasm/tests/package.mjs
       - name: Publish
         working-directory: wasm/js
-        run: npm publish --access public
+        run: npm publish --provenance --access public
