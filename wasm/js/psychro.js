@@ -1,10 +1,49 @@
 /* ES module over the ricemath-psychro WebAssembly exports.
- * Pass the module bytes to load. This file does not fetch them.
+ * Pass the module bytes to load, or call load() with no argument to load the
+ * psychro.wasm file packaged next to this file (npm package @ricemath/psychro).
  * The calculator pages keep tools/docsgen/assets/psychro.js.
  */
 "use strict";
 
 const textDecoder = new TextDecoder();
+
+/**
+ * The exports of psychro.wasm that this wrapper calls. A named f32 export
+ * `<name>_f32` is read through the string index.
+ * @typedef {{
+ *   memory: WebAssembly.Memory,
+ *   psy_function_count: () => number,
+ *   psy_function_name: (i: number) => number,
+ *   psy_function_name_len: (i: number) => number,
+ *   psy_input_count: (i: number) => number,
+ *   psy_input_name: (i: number, k: number) => number,
+ *   psy_input_name_len: (i: number, k: number) => number,
+ *   psy_output_count: (i: number) => number,
+ *   psy_output_name: (i: number, k: number) => number,
+ *   psy_output_name_len: (i: number, k: number) => number,
+ *   psy_has_variant: (i: number, variant: number) => number,
+ *   psy_error_kind: () => number,
+ *   psy_error_kind_len: () => number,
+ *   psy_error_input: () => number,
+ *   psy_error_input_len: () => number,
+ *   psy_args_ptr: () => number,
+ *   psy_args_ptr_f32: () => number,
+ *   psy_out_ptr: () => number,
+ *   psy_out_ptr_f32: () => number,
+ *   psy_call: (index: number, variant: number) => number,
+ * } & Record<string, unknown>} PsyExports
+ */
+
+/**
+ * One function of the module, as `describe` reads it.
+ * @typedef {{
+ *   index: number,
+ *   name: string,
+ *   inputs: readonly string[],
+ *   outputs: readonly string[],
+ *   variants: readonly string[],
+ * }} FunctionInfo
+ */
 
 /**
  * Result codes of `psy_call` and the named f32 exports.
@@ -26,6 +65,7 @@ export const CODE = Object.freeze({
  * `unknown_function` for 100, and `unknown_variant` for 101.
  */
 export class PsychroError extends Error {
+  /** @override */
   name = "PsychroError";
 
   /**
@@ -48,26 +88,41 @@ export class PsychroError extends Error {
   }
 }
 
+/**
+ * @param {ArrayBuffer} buffer
+ * @param {number} ptr
+ * @param {number} len
+ * @returns {string}
+ */
 function utf8(buffer, ptr, len) {
   return textDecoder.decode(new Uint8Array(buffer, ptr, len));
 }
 
+/**
+ * @param {PsyExports} exports
+ * @returns {{ names: readonly string[], functions: Readonly<Record<string, FunctionInfo>> }}
+ */
 function describe(exports) {
   const count = exports.psy_function_count();
+  /** @type {string[]} */
   const names = [];
+  /** @type {Record<string, FunctionInfo>} */
   const functions = {};
   for (let i = 0; i < count; i++) {
     const name = utf8(exports.memory.buffer, exports.psy_function_name(i), exports.psy_function_name_len(i));
+    /** @type {string[]} */
     const inputs = [];
     const inputCount = exports.psy_input_count(i);
     for (let k = 0; k < inputCount; k++) {
       inputs.push(utf8(exports.memory.buffer, exports.psy_input_name(i, k), exports.psy_input_name_len(i, k)));
     }
+    /** @type {string[]} */
     const outputs = [];
     const outputCount = exports.psy_output_count(i);
     for (let k = 0; k < outputCount; k++) {
       outputs.push(utf8(exports.memory.buffer, exports.psy_output_name(i, k), exports.psy_output_name_len(i, k)));
     }
+    /** @type {string[]} */
     const variants = [];
     if (exports.psy_has_variant(i, 0) !== 0) variants.push("si");
     if (exports.psy_has_variant(i, 1) !== 0) variants.push("ip");
@@ -85,29 +140,47 @@ function describe(exports) {
 
 // Throws TypeError before any export: unknown name, a variant other than "si" or "ip",
 // a missing input, an extra input name, or a value that is not a number.
+/**
+ * @param {Readonly<Record<string, FunctionInfo>>} functions
+ * @param {string} name
+ * @param {string} variant
+ * @param {unknown} inputs
+ * @returns {{ info: FunctionInfo, variantCode: number, values: number[] }}
+ */
 function resolve(functions, name, variant, inputs) {
   const info = functions[name];
   if (info === undefined) throw new TypeError("unknown function " + name);
   if (variant !== "si" && variant !== "ip") throw new TypeError('variant must be "si" or "ip"');
   if (inputs === null || typeof inputs !== "object") throw new TypeError("inputs must be an object");
+  const record = /** @type {Record<string, unknown>} */ (inputs);
   for (let k = 0; k < info.inputs.length; k++) {
-    if (!Object.hasOwn(inputs, info.inputs[k])) throw new TypeError("missing input " + info.inputs[k]);
+    if (!Object.hasOwn(record, info.inputs[k])) throw new TypeError("missing input " + info.inputs[k]);
   }
-  const keys = Object.keys(inputs);
+  const keys = Object.keys(record);
   for (let k = 0; k < keys.length; k++) {
     if (info.inputs.indexOf(keys[k]) < 0) throw new TypeError("unknown input " + keys[k]);
   }
+  /** @type {number[]} */
   const values = [];
   for (let k = 0; k < info.inputs.length; k++) {
-    const value = inputs[info.inputs[k]];
+    const value = record[info.inputs[k]];
     if (typeof value !== "number") throw new TypeError("input " + info.inputs[k] + " is not a number");
     values.push(value);
   }
   return { info: info, variantCode: variant === "ip" ? 1 : 0, values: values };
 }
 
+/**
+ * @param {PsyExports} exports
+ * @param {number} code
+ * @param {string} name
+ * @param {string} variant
+ * @returns {never}
+ */
 function fail(exports, code, name, variant) {
+  /** @type {string} */
   let kind;
+  /** @type {string} */
   let input;
   if (code === CODE.UNKNOWN_FUNCTION) {
     kind = "unknown_function";
@@ -124,52 +197,114 @@ function fail(exports, code, name, variant) {
 
 // A new typed-array view each call: the instance can grow `memory`.
 // A Float32Array store rounds each input the way `Math.fround` does.
+/**
+ * @param {PsyExports} exports
+ * @param {Readonly<Record<string, FunctionInfo>>} functions
+ * @param {string} name
+ * @param {string} variant
+ * @param {unknown} inputs
+ * @param {boolean} f32
+ * @returns {Readonly<Record<string, number>>}
+ */
 function invoke(exports, functions, name, variant, inputs, f32) {
   const ready = resolve(functions, name, variant, inputs);
+  /** @type {Float32ArrayConstructor | Float64ArrayConstructor} */
   const FloatArray = f32 ? Float32Array : Float64Array;
   const argsPtr = f32 ? exports.psy_args_ptr_f32() : exports.psy_args_ptr();
   const args = new FloatArray(exports.memory.buffer, argsPtr, 8);
   for (let k = 0; k < ready.values.length; k++) args[k] = ready.values[k];
   const code = f32
-    ? exports[name + "_f32"](ready.variantCode)
+    ? /** @type {(variant: number) => number} */ (exports[name + "_f32"])(ready.variantCode)
     : exports.psy_call(ready.info.index, ready.variantCode);
   if (code !== CODE.OK) fail(exports, code, name, variant);
   const outPtr = f32 ? exports.psy_out_ptr_f32() : exports.psy_out_ptr();
   const out = new FloatArray(exports.memory.buffer, outPtr, 8);
+  /** @type {Record<string, number>} */
   const result = {};
   for (let k = 0; k < ready.info.outputs.length; k++) result[ready.info.outputs[k]] = out[k];
   return Object.freeze(result);
 }
 
+/**
+ * @param {WebAssembly.Instance} instance
+ * @returns {object}
+ */
 function wrap(instance) {
-  const exports = instance.exports;
+  const exports = /** @type {PsyExports} */ (/** @type {unknown} */ (instance.exports));
   const described = describe(exports);
   return Object.freeze({
     exports: exports,
     names: described.names,
     functions: described.functions,
+    /**
+     * @param {string} name
+     * @param {string} variant
+     * @returns {boolean}
+     */
     has: function (name, variant) {
       const info = described.functions[name];
       return info !== undefined && info.variants.indexOf(variant) !== -1;
     },
+    /**
+     * @param {string} name
+     * @param {string} variant
+     * @param {unknown} inputs
+     * @returns {Readonly<Record<string, number>>}
+     */
     call: function (name, variant, inputs) {
       return invoke(exports, described.functions, name, variant, inputs, false);
     },
+    /**
+     * @param {string} name
+     * @param {string} variant
+     * @param {unknown} inputs
+     * @returns {Readonly<Record<string, number>>}
+     */
     call32: function (name, variant, inputs) {
       return invoke(exports, described.functions, name, variant, inputs, true);
     },
   });
 }
 
+// Bytes of the psychro.wasm file packaged next to this file.
+// Node reads the file; a browser fetches it.
+/** @returns {Promise<BufferSource>} */
+async function packagedBytes() {
+  const url = new URL(WASM_FILE, import.meta.url);
+  const nodeProcess = /** @type {{ versions?: { node?: string } } | undefined} */ (
+    Reflect.get(globalThis, "process")
+  );
+  if (url.protocol === "file:" && typeof nodeProcess === "object" && nodeProcess.versions && nodeProcess.versions.node) {
+    const { readFile } = /** @type {{ readFile: (path: string) => Promise<Uint8Array<ArrayBuffer>> }} */ (
+      await import(NODE_FS_PROMISES)
+    );
+    const { fileURLToPath } = /** @type {{ fileURLToPath: (url: URL) => string }} */ (
+      await import(NODE_URL)
+    );
+    return readFile(fileURLToPath(url));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("cannot fetch " + url.href + ": HTTP " + response.status);
+  return response.arrayBuffer();
+}
+
+const WASM_FILE = "./psychro.wasm";
+// Node built-in modules, imported only under Node. The names are constants so the
+// type check needs no Node type declarations.
+const NODE_FS_PROMISES = "node:fs/promises";
+const NODE_URL = "node:url";
+
 /**
  * Instantiate `source` with an empty import object.
  * `source` is an `ArrayBuffer`, a typed array, or a `WebAssembly.Module`.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * With no argument, load the psychro.wasm file packaged next to this file.
+ * @param {BufferSource | WebAssembly.Module} [source]
  * @returns {Promise<object>} Frozen `{ exports, names, functions, has, call, call32 }`.
  */
 export async function load(source) {
-  const compiled = source instanceof WebAssembly.Module;
-  const instantiated = await WebAssembly.instantiate(source, {});
-  const instance = compiled ? instantiated : instantiated.instance;
+  if (source === undefined) source = await packagedBytes();
+  const instance = source instanceof WebAssembly.Module
+    ? await WebAssembly.instantiate(source, {})
+    : (await WebAssembly.instantiate(source, {})).instance;
   return wrap(instance);
 }

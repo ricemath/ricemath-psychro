@@ -24,7 +24,7 @@ Nothing of 0.1.0 is published yet. The owner does the first publish of each name
 - Specifications of the 45 functions (`spec/psychro/`), with the two accuracies kept apart:
   numerical accuracy (code against the formula) and model accuracy (formula against reference
   data).
-- Validation, as measured by the repository's own gate at the commit of the tag: 10,300 fixture
+- Validation, as measured by the repository's own gate at the commit of the tag: 10,404 fixture
   rows over 45 functions, all passed at the tolerances of the specs (`validation-report.json`).
   The routes are a 50-digit oracle (O), PsychroLib values (X), table values of the PsychroLib tests
   (T), CoolProp values (M, five functions, SI), inverse (I), limit (L) and SI against IP (U).

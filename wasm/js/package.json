@@ -1,9 +1,13 @@
 {
   "name": "@ricemath/psychro",
   "version": "0.1.0",
-  "private": true,
-  "description": "JavaScript module of the ricemath-psychro WebAssembly build. Not published.",
+  "description": "Psychrometric functions of ricemath-psychro as a WebAssembly module with an ES module wrapper.",
   "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-psychro-rust.git",
+    "directory": "wasm/js"
+  },
   "type": "module",
   "main": "./psychro.js",
   "types": "./psychro.d.ts",
@@ -12,5 +16,20 @@
       "types": "./psychro.d.ts",
       "default": "./psychro.js"
     }
+  },
+  "files": [
+    "psychro.js",
+    "psychro.d.ts",
+    "psychro.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

@@ -1,5 +1,6 @@
 # Cargo build output
 /target
+target/
 **/*.rs.bk
 # Python virtual environments and caches (fixture generator, local only)
 /.venv
@@ -9,4 +10,10 @@ __pycache__/
 .DS_Store
 *.swp
 /site/assets/psychro-wasm.js
+# Copied by wasm/build-npm.sh into the npm package folder; never committed
+/wasm/js/psychro.wasm
+/wasm/js/LICENSE-MIT
+/wasm/js/LICENSE-APACHE
+/wasm/js/NOTICE
+/wasm/js/*.tgz
 .codegraph/

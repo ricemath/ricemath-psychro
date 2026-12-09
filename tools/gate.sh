@@ -149,13 +149,42 @@ fi
 
 step "crate package list holds spec/psychro/sat_vap_pres.yaml and src/si.rs (the Python repository reads them from the crate source)"
 # The list is read into a variable first, as for the pyo3 check above: no pipe from cargo into grep -q.
-pkg=$(cargo package --offline --allow-dirty --list 2>/dev/null)
-for need in spec/psychro/sat_vap_pres.yaml src/si.rs; do
+pkg_err=$(mktemp)
+if ! pkg=$(cargo package --offline --allow-dirty --list 2>"$pkg_err"); then
+    cat "$pkg_err" >&2
+    rm -f "$pkg_err"
+    fail "cargo package --list failed (error text above)"
+fi
+rm -f "$pkg_err"
+for need in spec/psychro/sat_vap_pres.yaml src/si.rs Cargo.toml README.md LICENSE-MIT LICENSE-APACHE src/lib.rs; do
     if ! printf '%s\n' "$pkg" | grep -qx "$need"; then
         echo "cargo package --list does not hold $need (check the include list in Cargo.toml)" >&2
         exit 1
     fi
 done
+while IFS= read -r listed; do
+    case "$listed" in
+        tools/*|site/*|python/*|go/*|perl/*|ada/*|matlab/*|capi/*|wasm/*)
+            echo "cargo package --list holds a path that must stay out of the crate: $listed" >&2
+            exit 1 ;;
+    esac
+done <<< "$pkg"
+archive=$(mktemp)
+read -r pkg_files pkg_bytes < <(printf '%s\n' "$pkg" | python3 -I -c '
+import gzip, os, sys, tarfile
+out = sys.argv[1]
+files = [l for l in sys.stdin.read().split("\n") if l and os.path.isfile(l)]
+with open(out, "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as gz:
+    with tarfile.open(fileobj=gz, mode="w") as tar:
+        for f in files:
+            tar.add(f)
+print(len(files), os.path.getsize(out))
+' "$archive")
+rm -f "$archive"
+if [ "$pkg_bytes" -gt 5000000 ]; then
+    fail "crate archive is $pkg_bytes bytes; the crates.io limit is 5000000 for this gate"
+fi
+printf 'crate package list: %s files, archive %s bytes\n' "$pkg_files" "$pkg_bytes"
 
 step "validation-report.json and the replay config match a fresh run"
 mkdir -p target/gate
@@ -194,6 +223,10 @@ if [ ! -s target/gate/wasm-example.expected ]; then
 fi
 diff -u target/gate/wasm-example.expected target/gate/wasm-example.out
 echo "example output equals docs/wasm.md"
+
+step "wasm: npm package @ricemath/psychro from an npm pack tarball, load() with no argument"
+bash wasm/build-npm.sh --offline $J
+node --test wasm/tests/package.mjs
 
 step "native C API generated sources are current"
 python3 -I tools/gen_capi.py --check
@@ -322,6 +355,11 @@ step "Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests"
     python3 -I -m zipfile -e target/pyo3/wheels/*.whl target/pyo3/site
       PYTHONPATH="$PWD/target/pyo3/site:$PWD/python" PYTHONDONTWRITEBYTECODE=1 RICEMATH_PSYCHRO_LIB="$PWD/target/release/libricemath_psychro_capi.so" RICEMATH_PSYCHRO_FIXTURE_BITS="$PWD/target/python/fixture_bits.txt" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
   )
+
+step "site examples: every run block of docs/examples gives its output block (and the checker self test)"
+mkdir -p target/examples-check/tmp
+TMPDIR="$PWD/target/examples-check/tmp" python3 -I tools/check_examples.py --self-test
+TMPDIR="$PWD/target/examples-check/tmp" python3 -I tools/check_examples.py
 
 step "SVERIF: independent fresh O/X values and reachable errors through every binding"
 RICEMATH_SVERIF_BINDINGS=1 cargo test --offline --locked $J -p ricemath-psychro \

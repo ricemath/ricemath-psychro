@@ -189,8 +189,13 @@ behaviour:
     degF).'
   non_finite: Return the error non_finite, naming the input, for NaN, +Inf or -Inf. Never panic (edge
     case S03).
-  solver: 'Wet bulb by root finding on PsychroLib GetHumRatioFromTWetBulb (GetTWetBulbFromHumRatio: bisection,
-    0.001 K tolerance). ricemath may use any method that meets solver_tolerance and always ends.'
+  solver: 'The wet bulb is found by bisection on the wet-bulb equation of PsychroLib GetHumRatioFromTWetBulb,
+    between the dew point and the dry bulb. The result is within solver_tolerance of the exact wet bulb.
+    The function always returns: a value, or the error no_convergence if the bisection ends after its cap
+    of 200 halvings without meeting the tolerance. Near 0 degC: the wet-bulb equation uses the over-ice
+    coefficients below the freezing point (0 degC, 32 degF) and the over-water coefficients at and above
+    it; the saturation pressure at the wet bulb is over ice below the triple point (0.01 degC, 32.018 degF)
+    and over water at and above it. (PsychroLib GetTWetBulbFromHumRatio uses bisection with a 0.001 K tolerance.)'
   solver_tolerance: 1.0e-09
   solver_tolerance_unit: K (or degF multiplied by 5/9 in the IP variant)
   no_convergence: Return the error no_convergence if the solver ends without meeting the tolerance.

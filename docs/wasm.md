@@ -116,14 +116,14 @@ const air = psychro.call("calc_from_rel_hum", "si", {
 });
 ```
 
-The `.wasm` file is not in this folder: the caller gives its bytes to `load`. The package `@ricemath/psychro` is private. The calculator pages keep the classic script `tools/docsgen/assets/psychro.js`, so that they work from a local folder.
+In the repository, the `.wasm` file is not in this folder: the caller gives its bytes to `load`. The npm package `@ricemath/psychro` (`npm install @ricemath/psychro`) ships the module as `psychro.wasm` next to `psychro.js`, and `load()` with no argument loads it (Node reads the file; a browser fetches it). `wasm/build-npm.sh` builds the module and copies it and the licence files into `wasm/js/`; these copies are git-ignored. The calculator pages keep the classic script `tools/docsgen/assets/psychro.js`, so that they work from a local folder.
 
 ## Rules
 
 - One instance is for one thread and one call at a time.
 - `call` copies the outputs out of the module memory.
 - f32 inputs are rounded as `Math.fround` rounds them. The result is computed in f64 and rounded once (README, `## Embedded use`).
-- `@ricemath/psychro` in `wasm/js/package.json` is private and not published.
+- `@ricemath/psychro` is published only by `.github/workflows/npm.yml` (tags `npm-v*`, npm trusted publishing, no token secret). The owner does the first publish.
 - The calculator pages keep the classic script `tools/docsgen/assets/psychro.js`.
 
 ## Example
