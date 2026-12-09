@@ -64,6 +64,37 @@ test("package.json: no private key, version of the root Cargo.toml, files list",
   assert.deepEqual(pkg.publishConfig, { access: "public" });
 });
 
+function rootCargoField(field) {
+  const cargo = readFileSync(path.join(root, "Cargo.toml"), "utf8");
+  const m = cargo.match(new RegExp("^" + field + '\\s*=\\s*"([^"]+)"', "m"));
+  assert.ok(m, "root Cargo.toml has a " + field + " line");
+  return m[1];
+}
+
+test("package.json repository.url is git+ and the root Cargo.toml repository with .git", () => {
+  const repo = rootCargoField("repository");
+  assert.equal(pkg.repository?.url, "git+" + repo + ".git", "field repository.url must be git+" + repo + ".git");
+  assert.equal(pkg.repository?.directory, "wasm/js", "field repository.directory must be wasm/js");
+});
+
+test("package.json homepage and bugs.url start with the root Cargo.toml repository", () => {
+  const repo = rootCargoField("repository");
+  assert.ok(typeof pkg.homepage === "string" && pkg.homepage.startsWith(repo), "field homepage must start with " + repo);
+  assert.ok(typeof pkg.bugs?.url === "string" && pkg.bugs.url.startsWith(repo), "field bugs.url must start with " + repo);
+});
+
+test("package.json version equals the root Cargo.toml version and keywords are present", () => {
+  assert.equal(pkg.version, rootCargoField("version"), "field version must equal the root Cargo.toml version");
+  assert.ok(Array.isArray(pkg.keywords) && pkg.keywords.length > 0, "field keywords must be a non-empty list");
+});
+
+test("no file of the installed package names ricemath-psychro-rust", () => {
+  for (const name of packed.files.map((f) => f.path)) {
+    const text = readFileSync(path.join(installed, name), "utf8");
+    assert.ok(!text.includes("ricemath-psychro-rust"), "file " + name + " must not name ricemath-psychro-rust");
+  }
+});
+
 test("tarball holds the .wasm file and nothing outside the files list", () => {
   const names = packed.files.map((f) => f.path).sort();
   assert.ok(names.includes("psychro.wasm"), "tarball lists psychro.wasm");

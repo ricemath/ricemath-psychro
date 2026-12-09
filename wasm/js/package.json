@@ -3,9 +3,22 @@
   "version": "0.1.0",
   "description": "Psychrometric functions of ricemath-psychro as a WebAssembly module with an ES module wrapper.",
   "license": "MIT OR Apache-2.0",
+  "keywords": [
+    "psychrometrics",
+    "hvac",
+    "humidity",
+    "thermodynamics",
+    "ashrae",
+    "webassembly",
+    "wasm"
+  ],
+  "homepage": "https://github.com/ricemath/ricemath-psychro/blob/HEAD/docs/wasm.md",
+  "bugs": {
+    "url": "https://github.com/ricemath/ricemath-psychro/issues"
+  },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-psychro-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-psychro.git",
     "directory": "wasm/js"
   },
   "type": "module",
