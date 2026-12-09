@@ -26,7 +26,7 @@ try {
 browser, `load()` fetches `psychro.wasm` next to `psychro.js`.
 
 Functions, units, variants (`"si"`, `"ip"`), the f32 calls (`call32`) and the error codes:
-[docs/wasm.md](https://github.com/ricemath/ricemath-psychro-rust/blob/HEAD/docs/wasm.md).
+[docs/wasm.md](https://github.com/ricemath/ricemath-psychro/blob/HEAD/docs/wasm.md).
 
 ## Licence
 
