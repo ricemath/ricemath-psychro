@@ -1234,3 +1234,136 @@ fn c_replay_compares_every_fixture_row_at_f32() {
     let want: serde_json::Value = serde_json::from_str(&want).expect("json");
     assert_eq!(want["totals"]["rows"].as_u64(), u64::try_from(rows).ok());
 }
+
+/// The cells of one matrix family where the library disagrees with the oracle result or error.
+fn matrix_disagreements(family: &str) -> Vec<(Vec<&'static str>, common::Called)> {
+    let mut found = Vec::new();
+    for c in table().into_iter().filter(|c| c[3].starts_with(family)) {
+        let spec = load_spec(c[0]);
+        let result = call(&c, &inputs(&c));
+        let agrees = match &result {
+            Err(e) => c[7] == "!error" && c[8] == format!("{}:{}", e.kind().as_str(), e.input()),
+            Ok(out) if c[7] != "!error" => {
+                let want = c[8].parse().expect("reference float");
+                let error = common::measure(&spec, c[1], c[7], out[c[7]], want);
+                error.is_finite() && error <= tolerance(&spec, &c, "O", want)
+            }
+            Ok(_) => false,
+        };
+        if !agrees {
+            found.push((c, result));
+        }
+    }
+    found
+}
+
+/// Given the zero of each temperature conversion, when its neighbors run, then O bounds hold.
+#[test]
+#[ignore = "F6 open: the binary offset differs from the decimal offset near zero (D2.3)"]
+fn conversion_cancellation_meets_oracle_bounds() {
+    let found = matrix_disagreements("m-cancel-");
+    assert!(found.is_empty(), "F6: {} cells {found:?}", found.len());
+}
+
+/// Given the vapor pressure range ends, when their neighbors run, then the inclusion agrees.
+#[test]
+#[ignore = "F7 open: one-ulp disagreement at the vapor pressure range ends (D3.4)"]
+fn vap_pres_range_ends_agree_with_the_oracle() {
+    let found = matrix_disagreements("m-edge-vap_pres-");
+    assert!(found.is_empty(), "F7: {} cells {found:?}", found.len());
+}
+
+/// Given an extreme the oracle accepts, when the library rejects it, then a declared guard
+/// or the overflow policy applies.
+#[test]
+fn extreme_rejections_follow_a_declared_guard_or_overflow() {
+    let (mut guarded, mut overflow) = (0, 0);
+    for (c, result) in matrix_disagreements("m-extreme-") {
+        let Err(error) = result else { continue };
+        let want: f64 = c[8].parse().expect("oracle value");
+        if want.is_infinite() {
+            overflow += 1;
+        } else {
+            let spec = load_spec(c[0]);
+            let guard = spec.raw["behaviour"]["additional_guard"].as_str();
+            assert!(guard.is_some_and(|g| g.contains("t_dry_bulb")), "{c:?}");
+            assert_eq!(error.input(), "t_dry_bulb", "{c:?}");
+            let args = inputs(&c);
+            let low = ["t_dry_bulb", "altitude"];
+            assert!(
+                low.iter().any(|n| args.get(*n).is_some_and(|v| *v < -1e29)),
+                "{c:?}"
+            );
+            guarded += 1;
+        }
+        assert_eq!(error.kind().as_str(), "out_of_range", "{c:?}");
+    }
+    assert_eq!(
+        guarded + overflow,
+        38,
+        "{guarded} guarded, {overflow} overflow"
+    );
+    eprintln!("G3: {guarded} declared guard, {overflow} overflow");
+}
+
+/// Given an f64 result above the f32 range, when the f32 call runs, then it returns the
+/// documented infinity.
+#[test]
+fn f32_overflow_is_the_documented_infinity() {
+    for docs in [
+        include_str!("../src/si32.rs"),
+        include_str!("../src/ip32.rs"),
+    ] {
+        assert!(docs.contains("outside the f32 range rounds to infinity"));
+    }
+    let mut count = 0;
+    for (c, result) in matrix_disagreements("m-extreme-") {
+        let Ok(out) = result else { continue };
+        let want: f64 = c[8].parse().expect("oracle value");
+        assert!(c[2] == "f32" && want > f64::from(f32::MAX), "{c:?}");
+        assert!(out[c[7]].is_infinite() && out[c[7]] > 0.0, "{c:?}");
+        count += 1;
+    }
+    assert_eq!(count, 2);
+}
+
+/// Given every argument, when the table and fixtures are read, then both signed zeros, a
+/// negative value and the specific humidity ends are present at both widths.
+#[test]
+fn signed_zero_negative_and_specific_hum_ends_are_present() {
+    let mut seen = std::collections::BTreeMap::<String, Vec<f64>>::new();
+    for c in table() {
+        for (n, v) in inputs(&c) {
+            let key = format!("{} {} {} {n}", c[0], c[1], c[2]);
+            seen.entry(key).or_default().push(v);
+        }
+    }
+    for (name, row) in sample_fixtures() {
+        let unit = row["variant"].as_str().expect("variant");
+        for (n, v) in common::args_of(&row["inputs"]) {
+            let narrow = f64::from(common::replay32::round32(v));
+            for (width, v) in [("f64", v), ("f32", narrow)] {
+                let key = format!("{name} {unit} {width} {n}");
+                seen.entry(key).or_default().push(v);
+            }
+        }
+    }
+    let mut missing = Vec::new();
+    for (key, values) in &seen {
+        let has = |want: f64| values.iter().any(|v| v.to_bits() == want.to_bits());
+        let mut ok = has(0.0) && has(-0.0) && values.iter().any(|v| *v < 0.0);
+        if key.ends_with(" specific_hum") {
+            let (below, above) = if key.contains(" f32 ") {
+                let one = |v: f32| f64::from(v);
+                (one(1.0_f32.next_down()), one(1.0_f32.next_up()))
+            } else {
+                (1.0_f64.next_down(), 1.0_f64.next_up())
+            };
+            ok = ok && has(below) && has(1.0) && has(above);
+        }
+        if !ok {
+            missing.push(key.clone());
+        }
+    }
+    assert!(missing.is_empty(), "{}", missing.join("\n"));
+}
