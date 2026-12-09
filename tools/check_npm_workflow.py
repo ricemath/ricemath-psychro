@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check .github/workflows/npm.yml: npm publishes only from a tag npm-v<version>.
 
 Rules (each failure names the file, the line and the rule):
@@ -14,6 +13,7 @@ Usage:
   check_npm_workflow.py FILE
   check_npm_workflow.py --self-test
 """
+
 import re
 import sys
 import tempfile
@@ -21,20 +21,23 @@ from pathlib import Path
 
 PUBLISH_RE = re.compile(r"\bnpm\s+publish\b")
 JOB_RE = re.compile(r"^  ([A-Za-z0-9_-]+):\s*$")
-JOB_KEY_RE = re.compile(r"^    (if|environment):\s*(.*?)\s*$")
+JOB_ENV_RE = re.compile(r"^    environment:\s*(.*?)\s*$")
+JOB_IF_RE = re.compile(r"^    if:\s*(.*?)\s*$")
 STEP_IF_RE = re.compile(r"^        if:\s*(.*?)\s*$")
 TAGS_RE = re.compile(r"^\s+tags:\s*\[(.*)\]\s*$")
 USES_RE = re.compile(r"^\s*(?:-\s+)?uses:\s*(\S+)")
 SHA_RE = re.compile(r"@[0-9a-f]{40}$")
 TAG_CONDITION = "github.ref_type == 'tag'"
 
+Error = tuple[int, str, str]
 
-def parse_jobs(lines):
-    """Return the jobs as dicts with the job lines and the steps (lists of (line, text))."""
-    jobs = []
+
+def parse_jobs(lines: list[str]) -> list[dict]:
+    """Return the jobs with their job-level lines and their steps (lists of (line, text))."""
+    jobs: list[dict] = []
     in_jobs = False
-    job = None
-    step = None
+    job: dict | None = None
+    step: list[tuple[int, str]] | None = None
     for number, text in enumerate(lines, 1):
         if text.rstrip() == "jobs:":
             in_jobs = True
@@ -60,73 +63,83 @@ def parse_jobs(lines):
     return jobs
 
 
-def job_value(job, pattern):
-    for number, text in job["lines"]:
+def last_match(lines: list[tuple[int, str]], pattern: re.Pattern[str]) -> str | None:
+    """Return the first group of the last line that matches the pattern, or None."""
+    value = None
+    for _number, text in lines:
         match = pattern.match(text)
         if match:
-            return number, match.group(2)
-    return None
+            value = match.group(1)
+    return value
 
 
-def check_text(text):
-    """Return a list of (line, rule, message) for the workflow text."""
-    lines = text.split("\n")
-    errors = []
-    jobs = parse_jobs(lines)
-
+def publish_errors(jobs: list[dict]) -> list[Error]:
+    """Return the errors of every npm publish without --dry-run."""
+    errors: list[Error] = []
     for job in jobs:
-        job_if = job_value(job, JOB_KEY_RE) if False else None
-        job_if = None
-        environment = None
-        for number, line in job["lines"]:
-            match = re.match(r"^    if:\s*(.*?)\s*$", line)
-            if match:
-                job_if = match.group(1)
-            match = JOB_KEY_RE.match(line)
-            if match and match.group(1) == "environment":
-                environment = match.group(2)
+        job_if = last_match(job["lines"], JOB_IF_RE)
+        environment = last_match(job["lines"], JOB_ENV_RE)
         for step in job["steps"]:
-            step_if = None
-            for number, line in step:
-                match = STEP_IF_RE.match(line)
-                if match:
-                    step_if = match.group(1)
-            for number, line in step:
-                if not PUBLISH_RE.search(line) or "--dry-run" in line:
+            step_if = last_match(step, STEP_IF_RE)
+            condition = " ".join(part for part in (job_if, step_if) if part)
+            for number, text in step:
+                if not PUBLISH_RE.search(text) or "--dry-run" in text:
                     continue
-                condition = " ".join(part for part in (job_if, step_if) if part)
                 if TAG_CONDITION not in condition:
-                    errors.append((number, "publish-dispatch",
-                                   "npm publish without --dry-run can run on workflow_dispatch; "
-                                   "require github.ref_type == 'tag'"))
+                    message = ("npm publish without --dry-run can run on workflow_dispatch; "
+                               "require github.ref_type == 'tag'")
+                    errors.append((number, "publish-dispatch", message))
                 if environment != "npm":
-                    errors.append((number, "publish-environment",
-                                   "npm publish without --dry-run is not in a job with environment: npm"))
+                    message = ("npm publish without --dry-run is not in a job "
+                               "with environment: npm")
+                    errors.append((number, "publish-environment", message))
+    return errors
 
-    tag_lines = [(n, t) for n, t in ((i, l) for i, l in enumerate(lines, 1)) if TAGS_RE.match(t)]
+
+def tag_pattern_errors(lines: list[str]) -> list[Error]:
+    """Return the errors of the push tag patterns."""
+    tag_lines = [(number, text) for number, text in enumerate(lines, 1) if TAGS_RE.match(text)]
     if not tag_lines:
-        errors.append((1, "tag-pattern", "no push tag pattern found; it must be npm-v*"))
-    for number, line in tag_lines:
-        items = [item.strip().strip("'\"") for item in TAGS_RE.match(line).group(1).split(",")]
+        return [(1, "tag-pattern", "no push tag pattern found; it must be npm-v*")]
+    errors: list[Error] = []
+    for number, text in tag_lines:
+        match = TAGS_RE.match(text)
+        items = []
+        if match is not None:
+            items = [item.strip().strip("'\"") for item in match.group(1).split(",")]
         if items != ["npm-v*"]:
             errors.append((number, "tag-pattern", "tag pattern is not npm-v*"))
+    return errors
 
-    has_tag_check = False
+
+def tag_check_errors(jobs: list[dict]) -> list[Error]:
+    """Return an error when no step checks the tag against npm-v plus the package.json version."""
     for job in jobs:
         for step in job["steps"]:
-            body = "\n".join(text for _, text in step)
+            body = "\n".join(text for _number, text in step)
             if "npm-v" in body and "package.json" in body:
-                has_tag_check = True
-    if not has_tag_check:
-        errors.append((1, "tag-version-check",
-                       "no step checks the tag against npm-v plus the package.json version"))
+                return []
+    return [(1, "tag-version-check",
+             "no step checks the tag against npm-v plus the package.json version")]
 
-    for number, line in enumerate(lines, 1):
-        match = USES_RE.match(line)
+
+def pin_errors(lines: list[str]) -> list[Error]:
+    """Return the errors of every uses: line that is not pinned by a 40-character sha."""
+    errors: list[Error] = []
+    for number, text in enumerate(lines, 1):
+        match = USES_RE.match(text)
         if match and not SHA_RE.search(match.group(1)):
             errors.append((number, "action-pin",
                            "action is not pinned by a 40-character sha: " + match.group(1)))
     return errors
+
+
+def check_text(text: str) -> list[Error]:
+    """Return the (line, rule, message) errors of the workflow text."""
+    lines = text.split("\n")
+    jobs = parse_jobs(lines)
+    return (publish_errors(jobs) + tag_pattern_errors(lines)
+            + tag_check_errors(jobs) + pin_errors(lines))
 
 
 GOOD = """name: npm
@@ -165,17 +178,19 @@ jobs:
         run: npm publish --provenance --access public
 """
 
+PUBLISH_IF = "    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n"
 
-def self_test():
+
+def self_test() -> int:
+    """Run each failure case and the good file; return 0 when all cases behave."""
     cases = {
         "good": (GOOD, None),
-        "dispatch-publish": (
-            GOOD.replace("    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n", ""),
-            "publish-dispatch"),
+        "dispatch-publish": (GOOD.replace(PUBLISH_IF, ""), "publish-dispatch"),
         "no-environment": (GOOD.replace("    environment: npm\n", ""), "publish-environment"),
         "tag-pattern": (GOOD.replace("tags: ['npm-v*']", "tags: ['v*']"), "tag-pattern"),
         "no-tag-check": (GOOD.replace("package.json", "pkg.json"), "tag-version-check"),
-        "unpinned-action": (re.sub(r"(actions/checkout@)[0-9a-f]{40}", r"\1v4", GOOD), "action-pin"),
+        "unpinned-action": (re.sub(r"(actions/checkout@)[0-9a-f]{40}", r"\1v4", GOOD),
+                            "action-pin"),
     }
     failed = 0
     with tempfile.TemporaryDirectory() as tmp:
@@ -186,22 +201,23 @@ def self_test():
             if rule is None:
                 if errors:
                     failed += 1
-                    print("self-test FAILED: %s should pass: %r" % (name, errors))
+                    print(f"self-test FAILED: {name} should pass: {errors!r}")
                 continue
-            hits = [e for e in errors if e[1] == rule]
+            hits = [error for error in errors if error[1] == rule]
             if not hits:
                 failed += 1
-                print("self-test FAILED: %s should fail with %s: %r" % (name, rule, errors))
-            elif not all(isinstance(e[0], int) and e[0] >= 1 for e in hits):
+                print(f"self-test FAILED: {name} should fail with {rule}: {errors!r}")
+            elif not all(error[0] >= 1 for error in hits):
                 failed += 1
-                print("self-test FAILED: %s has no line number" % name)
+                print(f"self-test FAILED: {name} has no line number")
     if failed:
         return 1
-    print("self-test OK: %d cases" % len(cases))
+    print(f"self-test OK: {len(cases)} cases")
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Check the file named in argv, or run the self-test; return the exit status."""
     if len(argv) == 2 and argv[1] == "--self-test":
         return self_test()
     if len(argv) != 2:
@@ -210,10 +226,10 @@ def main(argv):
     path = argv[1]
     errors = check_text(Path(path).read_text(encoding="utf-8"))
     for number, rule, message in errors:
-        print("%s:%d: %s: %s" % (path, number, rule, message), file=sys.stderr)
+        print(f"{path}:{number}: {rule}: {message}", file=sys.stderr)
     if errors:
         return 1
-    print("npm workflow check OK: %s" % path)
+    print(f"npm workflow check OK: {path}")
     return 0
 
 
