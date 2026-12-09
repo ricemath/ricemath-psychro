@@ -295,6 +295,10 @@ python3 -I tools/check_release_files.py target/gate/package-list.txt
 step "workflows: every uses: line is pinned by a 40-hex commit with a tag comment"
 python3 -I tools/check_action_pins.py .github/workflows
 
+step "npm workflow: publish only from tag npm-v<version> in environment npm; manual run is a dry run (self-test, then the file)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "platform table: .github/workflows/cross.yml and docs/platforms.md name the same targets"
 python3 -I tools/check_platforms.py
 
