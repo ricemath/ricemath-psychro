@@ -10,7 +10,7 @@ keywords = ["psychrometrics", "hvac", "humidity", "thermodynamics", "ashrae"]
 categories = ["science", "mathematics", "no-std"]
 # Repository URL: the name the plan gives (decisions D2 and D25, GitHub org `ricemath`). The owner
 # confirms it when the repository is created (docs/release-checklist-0.1.md, step 3).
-repository = "https://github.com/ricemath/ricemath-psychro-rust"
+repository = "https://github.com/ricemath/ricemath-psychro"
 # What goes into the crate file. The tests of the crate replay the fixtures and read the specs, so
 # those two folders go in; the site, the tools, the Python package, the wasm build, the reports and
 # the workflows stay out. `cargo package --list` shows the result.
