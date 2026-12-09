@@ -1,6 +1,3 @@
-sverif: regenerate fresh_points.tsv to remove merge conflict markers
-
-The merged table held both the v3 (matrix) and the v2 (base) halves between
-conflict markers. Regenerated with tools/sverif/fresh_points.py v3.
+worker notes: gate green after fresh_points.tsv regeneration
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
