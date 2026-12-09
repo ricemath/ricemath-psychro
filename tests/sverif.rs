@@ -1238,7 +1238,7 @@ fn c_replay_compares_every_fixture_row_at_f32() {
 /// The cells of one matrix family where the library disagrees with the oracle result or error.
 fn matrix_disagreements(family: &str) -> Vec<(Vec<&'static str>, common::Called)> {
     let mut found = Vec::new();
-    for c in fresh_rows().filter(|c| c[3].starts_with(family)) {
+    for c in table().into_iter().filter(|c| c[3].starts_with(family)) {
         let spec = load_spec(c[0]);
         let result = call(&c, &inputs(&c));
         let agrees = match &result {
@@ -1246,7 +1246,7 @@ fn matrix_disagreements(family: &str) -> Vec<(Vec<&'static str>, common::Called)
             Ok(out) if c[7] != "!error" => {
                 let want = c[8].parse().expect("reference float");
                 let error = common::measure(&spec, c[1], c[7], out[c[7]], want);
-                error <= tolerance(&spec, &c, "O", want)
+                error.is_finite() && error <= tolerance(&spec, &c, "O", want)
             }
             Ok(_) => false,
         };
@@ -1298,7 +1298,11 @@ fn extreme_rejections_follow_a_declared_guard_or_overflow() {
         }
         assert_eq!(error.kind().as_str(), "out_of_range", "{c:?}");
     }
-    assert_eq!(guarded + overflow, 38, "{guarded} guarded, {overflow} overflow");
+    assert_eq!(
+        guarded + overflow,
+        38,
+        "{guarded} guarded, {overflow} overflow"
+    );
     eprintln!("G3: {guarded} declared guard, {overflow} overflow");
 }
 
@@ -1328,7 +1332,7 @@ fn f32_overflow_is_the_documented_infinity() {
 #[test]
 fn signed_zero_negative_and_specific_hum_ends_are_present() {
     let mut seen = std::collections::BTreeMap::<String, Vec<f64>>::new();
-    for c in fresh_rows() {
+    for c in table() {
         for (n, v) in inputs(&c) {
             let key = format!("{} {} {} {n}", c[0], c[1], c[2]);
             seen.entry(key).or_default().push(v);
