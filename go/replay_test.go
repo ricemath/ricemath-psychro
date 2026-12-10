@@ -285,10 +285,9 @@ func decodeRow(t *testing.T, raw map[string]any) (row replayRow) {
 func replay(t *testing.T, table map[string]entry) *replayer {
 	t.Helper()
 	r := &replayer{t: t, table: table, routes: map[string]int{}, checked: map[string]int{}}
-	data, err := os.ReadFile("../wasm/replay-config.json")
-	requireSystemSuccess(t, err)
+	data := repoFile(t, "wasm/replay-config.json")
 	requireSystemSuccess(t, json.Unmarshal(data, &r.config))
-	files, err := fixture.Files("../tests/fixtures")
+	files, err :=fixture.Files("testdata/fixtures")
 	requireSystemSuccess(t, err)
 	for _, path := range files {
 		name := strings.TrimSuffix(filepath.Base(path), ".jsonl")
@@ -315,7 +314,7 @@ func replay(t *testing.T, table map[string]entry) *replayer {
 func TestReplayEveryRow(t *testing.T) {
 	r := replay(t, calls)
 	t.Logf("rows checked per route: %v", r.routes)
-	data, err := os.ReadFile("../tests/fixtures/measurements.json")
+	data, err := os.ReadFile("testdata/fixtures/measurements.json")
 	requireSystemSuccess(t, err)
 	var measurements struct{ Totals struct{ Files, Rows int } }
 	requireSystemSuccess(t, json.Unmarshal(data, &measurements))
@@ -335,7 +334,7 @@ func TestReplayEveryRow(t *testing.T) {
 
 func TestReplayNamesTheWrongRow(t *testing.T) {
 	const name = "sat_vap_pres"
-	_, rows, err := fixture.ReadJSONL("../tests/fixtures/oracle/" + name + ".jsonl")
+	_, rows, err := fixture.ReadJSONL("testdata/fixtures/oracle/" + name + ".jsonl")
 	requireSystemSuccess(t, err)
 	row := decodeRow(t, rows[0])
 	input := (&replayer{t: t}).num(row.Inputs["t_dry_bulb"])

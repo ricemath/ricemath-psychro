@@ -22,10 +22,7 @@ type decl struct{ inputs, outputs []string }
 var declPattern = regexp.MustCompile(`(?m)^int32_t rm_psychro_(\w+?)_(si|ip)(_f32)?\(([^)]*)\);`)
 
 func readDecls(t *testing.T) map[string]decl {
-	text, err := os.ReadFile("../../capi/generated/ricemath_psychro.h")
-	if err != nil {
-		t.Fatal(err)
-	}
+	text := repoFile(t, "capi/generated/ricemath_psychro.h")
 	decls := map[string]decl{}
 	for _, m := range declPattern.FindAllStringSubmatch(string(text), -1) {
 		precision := map[bool]string{false: "f64", true: "f32"}[m[3] != ""]
@@ -148,7 +145,7 @@ func compareErrors(d decl, goErr, cErr error) string {
 
 func TestPureGoHasTheRustBits(t *testing.T) {
 	decls := readDecls(t)
-	files, err := fixture.Files("../../tests/fixtures")
+	files, err := fixture.Files("../testdata/fixtures")
 	if err != nil {
 		t.Fatal(err)
 	}
