@@ -2,7 +2,6 @@ package psychro
 
 import (
 	"math"
-	"os"
 	"regexp"
 	"strings"
 	"testing"
