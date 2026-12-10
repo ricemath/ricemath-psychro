@@ -1,0 +1,51 @@
+ricemath-psychro
+Copyright (c) 2026 Kevin J. Rice
+Licensed under MIT OR Apache-2.0 (see LICENSE-MIT and LICENSE-APACHE).
+
+This repository holds function specifications and test fixtures that were made with the help
+of the following third-party material. Their notices are kept here as their licences require.
+
+1. PsychroLib
+   Repository:  https://github.com/psychrometrics/psychrolib
+   Commit:      3066345dc8cf91bf59134147cf917f982c1fce13 (2023-01-06, latest on master when read)
+   Licence:     MIT (file LICENSE.txt at that commit)
+   Used for:    function names and signatures, constants, equation locators (as cited by the
+                source code), the test values in tests/test_psychrolib_si.py and
+                tests/test_psychrolib_ip.py (fixture route T), and its computed values
+                (fixture route X). No PsychroLib source file is copied into this repository.
+   The notice of PsychroLib, quoted as the licence requires:
+
+     The MIT License (MIT)
+
+     Copyright (c) 2018-2020 The PsychroLib Contributors.
+
+     Permission is hereby granted, free of charge, to any person obtaining a copy
+     of this software and associated documentation files (the "Software"), to deal
+     in the Software without restriction, including without limitation the rights
+     to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+     copies of the Software, and to permit persons to whom the Software is
+     furnished to do so, subject to the following conditions:
+
+     The above copyright notice and this permission notice shall be included in
+     all copies or substantial portions of the Software.
+
+     THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+     IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+     FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+     AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+     LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+     THE SOFTWARE.
+
+2. ASHRAE Handbook - Fundamentals
+   PsychroLib states in its module header and README:
+     "Copyright (c) 2017 ASHRAE Handbook - Fundamentals for ASHRAE equations and coefficients."
+   The equations and coefficients used here come from that handbook, through PsychroLib.
+   This repository does not copy handbook text, tables or figures. The table values in the
+   fixtures are the ones that PsychroLib already publishes in its MIT-licensed tests. The name
+   "ASHRAE" names a source only. It is not a product name and it does not mean approval.
+   The ASHRAE Handbook was NOT read while writing these specs (see PROVENANCE.md).
+
+3. CoolProp (fixture route M, only if the fixtures in tests/fixtures/coolprop exist)
+   https://github.com/CoolProp/CoolProp, MIT licence. Used as a program that produced
+   reference numbers. No CoolProp source is copied here.
