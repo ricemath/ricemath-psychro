@@ -1,6 +1,7 @@
 package psychro
 
 import (
+	"io/fs"
 	"math"
 	"os"
 	"reflect"
@@ -103,7 +104,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 
 func goFile(t *testing.T, name string) string {
 	t.Helper()
-	data, err := os.ReadFile(name)
+	data, err := fs.ReadFile(os.DirFS("."), name)
 	if err != nil {
 		t.Fatal(err)
 	}
