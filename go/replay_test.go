@@ -287,7 +287,7 @@ func replay(t *testing.T, table map[string]entry) *replayer {
 	r := &replayer{t: t, table: table, routes: map[string]int{}, checked: map[string]int{}}
 	data := repoFile(t, "wasm/replay-config.json")
 	requireSystemSuccess(t, json.Unmarshal(data, &r.config))
-	files, err :=fixture.Files("testdata/fixtures")
+	files, err := fixture.Files("testdata/fixtures")
 	requireSystemSuccess(t, err)
 	for _, path := range files {
 		name := strings.TrimSuffix(filepath.Base(path), ".jsonl")
