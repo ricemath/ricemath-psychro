@@ -1,5 +1,3 @@
-// Package psychro provides moist-air properties, porting this repository's Rust
-// crate. SI uses degC, Pa, kg, m and J; IP uses degF, psi, lb, ft and Btu.
 package psychro
 
 // Version is the version shared with the Rust crate.
