@@ -273,6 +273,9 @@ See [docs/wasm.md](docs/wasm.md).
 
 The repository of this crate also contains a complete port for Go.
 Status: complete, not yet published.
+Install it with `go get ricemath.com/psychro@latest`.
+The package page is https://pkg.go.dev/ricemath.com/psychro.
+
 See [docs/go.md](docs/go.md).
 
 ## Citations and licence
