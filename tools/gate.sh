@@ -303,14 +303,23 @@ python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 step "platform table: .github/workflows/cross.yml and docs/platforms.md name the same targets"
 python3 -I tools/check_platforms.py
 
-export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
+export RICEMATH_REPO_TESTS=1
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod || exit 1
+# Each fixture copy in go/testdata/fixtures/ must equal the file in tests/fixtures/.
+while IFS= read -r copy; do
+    orig="tests/fixtures/${copy#go/testdata/fixtures/}"
+    if ! cmp -s "$copy" "$orig"; then
+        echo "fixture copy differs: $copy and $orig" >&2
+        exit 1
+    fi
+done < <(find go/testdata/fixtures -type f | sort)
 (cd go
  go build ./...
- go vet ./...)
+ go vet -tags ricemath_capi ./...)
 
 step "Go: gofumpt -l and goimports -l print nothing"
 for tool in gofumpt goimports; do
@@ -320,14 +329,14 @@ done
 
 step "Go: staticcheck and golangci-lint"
 for tool in staticcheck golangci-lint; do
-    if [ "$tool" = staticcheck ]; then (cd go && staticcheck ./...);
-    else (cd go && golangci-lint run ./...); fi
+    if [ "$tool" = staticcheck ]; then (cd go && staticcheck -tags ricemath_capi ./...);
+    else (cd go && golangci-lint run --build-tags ricemath_capi ./...); fi
 done
 
 step "Go: tests with the race detector, benchmarks once"
 (cd go
- CGO_ENABLED=1 go test -race -count=1 ./...
- CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+ CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./...
+ CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
 
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
 for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
@@ -335,6 +344,19 @@ for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
   (cd go && CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build ./...)
 done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
+
+step "Go: the module alone (a copy of go/ outside the repository)"
+tmp=$(mktemp -d)
+git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+(cd "$tmp/go"
+ unset RICEMATH_REPO_TESTS
+ export CGO_ENABLED=0
+ test "$(go list -m)" = ricemath.com/psychro
+ go build ./...
+ go vet ./...
+ go test -count=1 ./...
+ go mod tidy -diff)
+rm -r "$tmp"
 
 step "Python: generated function table is current"
 python3 -I tools/gen_pytable.py --check
