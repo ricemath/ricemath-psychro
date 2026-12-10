@@ -73,8 +73,7 @@ func TestSingleIsWidenedAndRoundedOnce(t *testing.T) {
 func TestDocsGoHoldsTheExample(t *testing.T) {
 	source, err := os.ReadFile("example_test.go")
 	requireSystemSuccess(t, err)
-	doc, err := os.ReadFile("../docs/go.md")
-	requireSystemSuccess(t, err)
+	doc := repoFile(t, "docs/go.md")
 	marked := regexp.MustCompile(`(?s)// docs:start\n(.*?)\t// docs:end.*?// Output:\n(.*?)\n}`).FindAllStringSubmatch(string(source), -1)
 	if len(marked) != 2 {
 		t.Fatalf("marked examples: %d, want 2", len(marked))

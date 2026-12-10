@@ -2,17 +2,14 @@ package psychro
 
 import (
 	"math"
-	"os"
 	"regexp"
 	"strings"
 	"testing"
 )
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
-	siSource, err := os.ReadFile("../src/si.rs")
-	requireSystemSuccess(t, err)
-	ipSource, err := os.ReadFile("../src/ip.rs")
-	requireSystemSuccess(t, err)
+	siSource := repoFile(t, "src/si.rs")
+	ipSource := repoFile(t, "src/ip.rs")
 	for unit, source := range map[string][]byte{"si": siSource, "ip": ipSource} {
 		names := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)\(`).FindAllSubmatch(source, -1)
 		own := map[string]bool{}

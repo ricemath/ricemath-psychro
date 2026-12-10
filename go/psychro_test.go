@@ -12,14 +12,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-psychro-rust/go/internal/fixture"
+	"ricemath.com/psychro/internal/fixture"
 )
 
 func TestVersion(t *testing.T) {
-	data, err := os.ReadFile("../Cargo.toml")
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := repoFile(t, "Cargo.toml")
 	if !strings.Contains(string(data), "\nversion = \""+Version+"\"\n") {
 		t.Fatal("version differs from Cargo.toml")
 	}
@@ -81,7 +78,7 @@ func TestTo32(t *testing.T) {
 }
 
 func TestFixtures(t *testing.T) {
-	data, err := os.ReadFile("../tests/fixtures/measurements.json")
+	data, err := os.ReadFile("testdata/fixtures/measurements.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -89,7 +86,7 @@ func TestFixtures(t *testing.T) {
 	if err := json.Unmarshal(data, &measurements); err != nil {
 		t.Fatal(err)
 	}
-	files, err := fixture.Files("../tests/fixtures")
+	files, err := fixture.Files("testdata/fixtures")
 	if err != nil {
 		t.Fatal(err)
 	}
