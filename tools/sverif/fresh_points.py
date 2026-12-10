@@ -192,8 +192,8 @@ def go_consumer(cases: list) -> str:
     return r"""package main
 import (
     "encoding/json"
-    p "github.com/ricemath/ricemath-psychro-rust/go"
-    c "github.com/ricemath/ricemath-psychro-rust/go/cgo"
+    p "ricemath.com/psychro"
+    c "ricemath.com/psychro/cgo"
     "os"
     "strconv"
 )

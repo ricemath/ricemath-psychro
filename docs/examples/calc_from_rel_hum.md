@@ -225,7 +225,7 @@ package main
 import (
 	"fmt"
 
-	psychro "github.com/ricemath/ricemath-psychro-rust/go"
+	psychro "ricemath.com/psychro"
 )
 
 func main() {
@@ -259,7 +259,7 @@ import (
 	"errors"
 	"fmt"
 
-	psychro "github.com/ricemath/ricemath-psychro-rust/go"
+	psychro "ricemath.com/psychro"
 )
 
 func main() {
