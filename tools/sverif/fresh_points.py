@@ -91,7 +91,10 @@ def run_consumer(data: str, *, go: bool = False) -> list:
     options = {"input": data, "text": True, "timeout": 45}
     if go:
         result = subprocess.check_output(
-            ["/usr/bin/env", "go", "run", "../target/sverif-consumer/main.go"],
+            [
+                "/usr/bin/env", "go", "run", "-tags", "ricemath_capi",
+                "../target/sverif-consumer/main.go",
+            ],
             cwd=ROOT / "go",
             **options,
         )
@@ -192,8 +195,8 @@ def go_consumer(cases: list) -> str:
     return r"""package main
 import (
     "encoding/json"
-    p "github.com/ricemath/ricemath-psychro-rust/go"
-    c "github.com/ricemath/ricemath-psychro-rust/go/cgo"
+    p "ricemath.com/psychro"
+    c "ricemath.com/psychro/cgo"
     "os"
     "strconv"
 )

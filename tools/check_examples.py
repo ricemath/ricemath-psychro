@@ -317,8 +317,8 @@ def build_prerequisites(tags: set[str]) -> dict[str, str]:
 
 GO_MOD = (
         "module examplescheck\n\ngo 1.24\n\n"
-        "require github.com/ricemath/ricemath-psychro-rust/go v0.0.0\n\n"
-        "replace github.com/ricemath/ricemath-psychro-rust/go => "
+        "require ricemath.com/psychro v0.0.0\n\n"
+        "replace ricemath.com/psychro => "
     f"{(ROOT / 'go').as_posix()}\n"
 )
 

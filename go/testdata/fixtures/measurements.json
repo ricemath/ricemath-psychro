@@ -1,0 +1,1904 @@
+{
+ "coolprop": "8.1.0",
+ "date": "2026-11-28",
+ "functions": {
+  "calc_from_rel_hum": {
+   "coolprop": {},
+   "edge_codes": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S09",
+    "S11"
+   ],
+   "rows": {
+    "ip": 67,
+    "si": 67
+   },
+   "step": {},
+   "table": {},
+   "u": {},
+   "x": {
+    "ip/degree_of_saturation": {
+     "kind": "rel",
+     "max": 3.9286839518145064e-10,
+     "n": 51
+    },
+    "ip/hum_ratio": {
+     "kind": "rel",
+     "max": 3.888967490564864e-07,
+     "n": 51
+    },
+    "ip/moist_air_enthalpy": {
+     "kind": "rel",
+     "max": 7.352507701860743e-08,
+     "n": 51
+    },
+    "ip/moist_air_volume": {
+     "kind": "rel",
+     "max": 1.173861301059197e-09,
+     "n": 51
+    },
+    "ip/t_dew_point": {
+     "kind": "abs_K",
+     "max": 4.429679485835601e-06,
+     "n": 51
+    },
+    "ip/t_wet_bulb": {
+     "kind": "abs_K",
+     "max": 0.0004491913895536022,
+     "n": 51
+    },
+    "ip/vap_pres": {
+     "kind": "rel",
+     "max": 3.8774354174084946e-07,
+     "n": 51
+    },
+    "si/degree_of_saturation": {
+     "kind": "rel",
+     "max": 5.8703177933286784e-12,
+     "n": 51
+    },
+    "si/hum_ratio": {
+     "kind": "rel",
+     "max": 5.810961795225357e-09,
+     "n": 51
+    },
+    "si/moist_air_enthalpy": {
+     "kind": "rel",
+     "max": 5.797654049290353e-09,
+     "n": 51
+    },
+    "si/moist_air_volume": {
+     "kind": "rel",
+     "max": 1.75402818078606e-11,
+     "n": 51
+    },
+    "si/t_dew_point": {
+     "kind": "abs_K",
+     "max": 6.641344370163738e-08,
+     "n": 51
+    },
+    "si/t_wet_bulb": {
+     "kind": "abs_K",
+     "max": 0.00047130483086403174,
+     "n": 51
+    },
+    "si/vap_pres": {
+     "kind": "rel",
+     "max": 5.793730155001305e-09,
+     "n": 51
+    }
+   }
+  },
+  "calc_from_t_dew_point": {
+   "coolprop": {},
+   "edge_codes": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S09",
+    "S11"
+   ],
+   "rows": {
+    "ip": 67,
+    "si": 67
+   },
+   "step": {},
+   "table": {},
+   "u": {},
+   "x": {
+    "ip/degree_of_saturation": {
+     "kind": "rel",
+     "max": 6.175992772295771e-08,
+     "n": 47
+    },
+    "ip/hum_ratio": {
+     "kind": "rel",
+     "max": 3.9008806660722335e-07,
+     "n": 47
+    },
+    "ip/moist_air_enthalpy": {
+     "kind": "rel",
+     "max": 6.833038095546701e-08,
+     "n": 47
+    },
+    "ip/moist_air_volume": {
+     "kind": "rel",
+     "max": 2.354851384592426e-09,
+     "n": 47
+    },
+    "ip/rel_hum": {
+     "kind": "rel",
+     "max": 6.272785163852756e-08,
+     "n": 47
+    },
+    "ip/t_wet_bulb": {
+     "kind": "abs_K",
+     "max": 0.00039150488582957526,
+     "n": 47
+    },
+    "ip/vap_pres": {
+     "kind": "rel",
+     "max": 3.877435415844154e-07,
+     "n": 47
+    },
+    "si/degree_of_saturation": {
+     "kind": "rel",
+     "max": 9.228281408138628e-10,
+     "n": 47
+    },
+    "si/hum_ratio": {
+     "kind": "rel",
+     "max": 5.82876272560479e-09,
+     "n": 47
+    },
+    "si/moist_air_enthalpy": {
+     "kind": "rel",
+     "max": 1.612972042199341e-09,
+     "n": 47
+    },
+    "si/moist_air_volume": {
+     "kind": "rel",
+     "max": 3.518704032805801e-11,
+     "n": 47
+    },
+    "si/rel_hum": {
+     "kind": "rel",
+     "max": 9.3729105774263e-10,
+     "n": 47
+    },
+    "si/t_wet_bulb": {
+     "kind": "abs_K",
+     "max": 0.00046907684326052485,
+     "n": 47
+    },
+    "si/vap_pres": {
+     "kind": "rel",
+     "max": 5.793730155001305e-09,
+     "n": 47
+    }
+   }
+  },
+  "calc_from_t_wet_bulb": {
+   "coolprop": {},
+   "edge_codes": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S09",
+    "S11"
+   ],
+   "rows": {
+    "ip": 70,
+    "si": 70
+   },
+   "step": {},
+   "table": {},
+   "u": {},
+   "x": {
+    "ip/degree_of_saturation": {
+     "kind": "rel",
+     "max": 6.113873015399874e-12,
+     "n": 50
+    },
+    "ip/hum_ratio": {
+     "kind": "rel",
+     "max": 1.2778626645986486e-12,
+     "n": 50
+    },
+    "ip/moist_air_enthalpy": {
+     "kind": "rel",
+     "max": 3.9368238293767676e-15,
+     "n": 50
+    },
+    "ip/moist_air_volume": {
+     "kind": "rel",
+     "max": 1.2651983009474756e-15,
+     "n": 50
+    },
+    "ip/rel_hum": {
+     "kind": "rel",
+     "max": 6.1138710499472736e-12,
+     "n": 50
+    },
+    "ip/t_dew_point": {
+     "kind": "abs_K",
+     "max": 2.4662424015096324e-10,
+     "n": 50
+    },
+    "ip/vap_pres": {
+     "kind": "rel",
+     "max": 1.2793437829714265e-12,
+     "n": 50
+    },
+    "si/degree_of_saturation": {
+     "kind": "rel",
+     "max": 9.137823880215115e-14,
+     "n": 50
+    },
+    "si/hum_ratio": {
+     "kind": "rel",
+     "max": 2.3683861952827643e-12,
+     "n": 50
+    },
+    "si/moist_air_enthalpy": {
+     "kind": "rel",
+     "max": 1.513571307554424e-13,
+     "n": 50
+    },
+    "si/moist_air_volume": {
+     "kind": "rel",
+     "max": 4.147068744706194e-15,
+     "n": 50
+    },
+    "si/rel_hum": {
+     "kind": "rel",
+     "max": 9.137821333912864e-14,
+     "n": 50
+    },
+    "si/t_dew_point": {
+     "kind": "abs_K",
+     "max": 2.11470356863421e-10,
+     "n": 50
+    },
+    "si/vap_pres": {
+     "kind": "rel",
+     "max": 2.372637730174104e-12,
+     "n": 50
+    }
+   }
+  },
+  "degree_of_saturation": {
+   "coolprop": {},
+   "edge_codes": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S09",
+    "S10",
+    "S11"
+   ],
+   "rows": {
+    "ip": 64,
+    "si": 64
+   },
+   "step": {},
+   "table": {},
+   "u": {
+    "degree_of_saturation": {
+     "max": 9.877083725760063e-07,
+     "n": 12,
+     "unit": "relative"
+    }
+   },
+   "x": {
+    "ip/degree_of_saturation": {
+     "kind": "rel",
+     "max": 2.8314768893950424e-07,
+     "n": 49
+    },
+    "si/degree_of_saturation": {
+     "kind": "rel",
+     "max": 4.230835116710906e-09,
+     "n": 49
+    }
+   }
+  },
+  "dry_air_density": {
+   "coolprop": {},
+   "edge_codes": [
+    "S02",
+    "S03",
+    "S08",
+    "S09",
+    "S10",
+    "S11"
+   ],
+   "rows": {
+    "ip": 61,
+    "si": 61
+   },
+   "step": {},
+   "table": {
+    "ip": {
+     "max_accepted": 0.001,
+     "max_rel_dev": 0.00032144063650242817,
+     "n": 1
+    },
+    "si": {
+     "max_accepted": 0.001,
+     "max_rel_dev": 0.0003841340970547966,
+     "n": 1
+    }
+   },
+   "u": {
+    "dry_air_density": {
+     "max": 6.632078320686754e-06,
+     "n": 10,
+     "unit": "relative"
+    }
+   },
+   "x": {
+    "ip/dry_air_density": {
+     "kind": "rel",
+     "max": 2.1213235510459926e-16,
+     "n": 53
+    },
+    "si/dry_air_density": {
+     "kind": "rel",
+     "max": 2.903375271922329e-16,
+     "n": 53
+    }
+   }
+  },
+  "dry_air_enthalpy": {
+   "coolprop": {},
+   "edge_codes": [
+    "S03",
+    "S09",
+    "S11"
+   ],
+   "rows": {
+    "ip": 14,
+    "si": 14
+   },
+   "step": {},
+   "table": {
+    "ip": {
+     "max_accepted": 0.001,
+     "max_rel_dev": 0.0009730781706130991,
+     "n": 1
+    },
+    "si": {
+     "max_accepted": 0.0003,
+     "max_rel_dev": 7.95291872117067e-05,
+     "n": 1
+    }
+   },
+   "u": {},
+   "x": {
+    "ip/dry_air_enthalpy": {
+     "kind": "rel",
+     "max": 1.0895507448676235e-16,
+     "n": 11
+    },
+    "si/dry_air_enthalpy": {
+     "kind": "rel",
+     "max": 0.0,
+     "n": 11
+    }
+   }
+  },
+  "dry_air_volume": {
+   "coolprop": {},
+   "edge_codes": [
+    "S02",
+    "S03",
+    "S08",
+    "S09",
+    "S10",
+    "S11"
+   ],
+   "rows": {
+    "ip": 61,
+    "si": 61
+   },
+   "step": {},
+   "table": {
+    "ip": {
+     "max_accepted": 0.001,
+     "max_rel_dev": 0.0003215439938084605,
+     "n": 1
+    },
+    "si": {
+     "max_accepted": 0.001,
+     "max_rel_dev": 0.00038428171276359743,
+     "n": 1
+    }
+   },
+   "u": {
+    "dry_air_volume": {
+     "max": 6.632034336515609e-06,
+     "n": 10,
+     "unit": "relative"
+    }
+   },
+   "x": {
+    "ip/dry_air_volume": {
+     "kind": "rel",
+     "max": 2.1091248839304469e-16,
+     "n": 53
+    },
+    "si/dry_air_volume": {
+     "kind": "rel",
+     "max": 3.100539873629112e-16,
+     "n": 53
+    }
+   }
+  },
+  "hum_ratio_from_enthalpy_and_t_dry_bulb": {
+   "coolprop": {},
+   "edge_codes": [
+    "S03",
+    "S08",
+    "S09",
+    "S11"
+   ],
+   "rows": {
+    "ip": 62,
+    "si": 63
+   },
+   "step": {},
+   "table": {},
+   "u": {},
+   "x": {
+    "ip/hum_ratio": {
+     "kind": "rel",
+     "max": 9.150132399895522e-16,
+     "n": 56
+    },
+    "si/hum_ratio": {
+     "kind": "rel",
+     "max": 8.139235775009233e-15,
+     "n": 57
+    }
+   }
+  },
+  "hum_ratio_from_rel_hum": {
+   "coolprop": {
+    "si": {
+     "kind": "rel",
+     "max": 0.012449985871188738,
+     "n": 17
+    }
+   },
+   "edge_codes": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S08",
+    "S09",
+    "S10",
+    "S11"
+   ],
+   "rows": {
+    "ip": 91,
+    "si": 91
+   },
+   "step": {},
+   "table": {},
+   "u": {
+    "hum_ratio": {
+     "max": 9.877073970091407e-07,
+     "n": 13,
+     "unit": "relative"
+    }
+   },
+   "x": {
+    "ip/hum_ratio": {
+     "kind": "rel",
+     "max": 3.888967490564864e-07,
+     "n": 75
+    },
+    "si/hum_ratio": {
+     "kind": "rel",
+     "max": 5.810961795225357e-09,
+     "n": 75
+    }
+   }
+  },
+  "hum_ratio_from_specific_hum": {
+   "coolprop": {},
+   "edge_codes": [
+    "S01",
+    "S02",
+    "S03",
+    "S06",
+    "S08",
+    "S10",
+    "S11"
+   ],
+   "rows": {
+    "ip": 14,
+    "si": 14
+   },
+   "step": {},
+   "table": {},
+   "u": {
+    "hum_ratio": {
+     "max": 0.0,
+     "n": 1,
+     "unit": "relative"
+    }
+   },
+   "x": {
+    "ip/hum_ratio": {
+     "kind": "rel",
+     "max": 6.896377087758026e-17,
+     "n": 9
+    },
+    "si/hum_ratio": {
+     "kind": "rel",
+     "max": 6.896377087758026e-17,
+     "n": 9
+    }
+   }
+  },
+  "hum_ratio_from_t_dew_point": {
+   "coolprop": {},
+   "edge_codes": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S08",
+    "S09",
+    "S10",
+    "S11"
+   ],
+   "rows": {
+    "ip": 60,
+    "si": 60
+   },
+   "step": {},
+   "table": {},
+   "u": {
+    "hum_ratio": {
+     "max": 1.0372365792966913e-06,
+     "n": 9,
+     "unit": "relative"
+    }
+   },
+   "x": {
+    "ip/hum_ratio": {
+     "kind": "rel",
+     "max": 3.9008806660722335e-07,
+     "n": 49
+    },
+    "si/hum_ratio": {
+     "kind": "rel",
+     "max": 5.82876272560479e-09,
+     "n": 49
+    }
+   }
+  },
+  "hum_ratio_from_t_wet_bulb": {
+   "coolprop": {},
+   "edge_codes": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S08",
+    "S09",
+    "S10",
+    "S11"
+   ],
+   "rows": {
+    "ip": 95,
+    "si": 95
+   },
+   "step": {},
+   "table": {},
+   "u": {
+    "hum_ratio": {
+     "max": 0.45326179707702585,
+     "n": 16,
+     "unit": "relative"
+    }
+   },
+   "x": {
+    "ip/hum_ratio": {
+     "kind": "rel",
+     "max": 1.2778626645986486e-12,
+     "n": 76
+    },
+    "si/hum_ratio": {
+     "kind": "rel",
+     "max": 2.3683861952827643e-12,
+     "n": 76
+    }
+   }
+  },
+  "hum_ratio_from_vap_pres": {
+   "coolprop": {},
+   "edge_codes": [
+    "S01",
+    "S02",
+    "S03",
+    "S05",
+    "S06",
+    "S08",
+    "S09",
+    "S10",
+    "S11"
+   ],
+   "rows": {
+    "ip": 51,
+    "si": 51
+   },
+   "step": {},
+   "table": {},
+   "u": {
+    "hum_ratio": {
+     "max": 1.4175404251995806e-16,
+     "n": 8,
+     "unit": "relative"
+    }
+   },
+   "x": {
+    "ip/hum_ratio": {
+     "kind": "rel",
+     "max": 2.1814797214021393e-16,
+     "n": 41
+    },
+    "si/hum_ratio": {
+     "kind": "rel",
+     "max": 2.0707852203306428e-16,
+     "n": 41
+    }
+   }
+  },
+  "moist_air_density": {
+   "coolprop": {},
+   "edge_codes": [
+    "S01",
+    "S02",
+    "S03",
+    "S06",
+    "S09",
+    "S10",
+    "S11"
+   ],
+   "rows": {
+    "ip": 65,
+    "si": 65
+   },
+   "step": {},
+   "table": {},
+   "u": {
+    "moist_air_density": {
+     "max": 6.632078320686754e-06,
+     "n": 15,
+     "unit": "relative"
+    }
+   },
+   "x": {
+    "ip/moist_air_density": {
+     "kind": "rel",
+     "max": 3.7550298106934966e-16,
+     "n": 53
+    },
+    "si/moist_air_density": {
+     "kind": "rel",
+     "max": 4.332917176824877e-16,
+     "n": 53
+    }
+   }
+  },
+  "moist_air_enthalpy": {
+   "coolprop": {
+    "si": {
+     "kind": "rel",
+     "max": 0.0012596503004889997,
+     "n": 20
+    }
+   },
+   "edge_codes": [
+    "S01",
+    "S02",
+    "S03",
+    "S06",
+    "S08",
+    "S09",
+    "S11"
+   ],
+   "rows": {
+    "ip": 93,
+    "si": 93
+   },
+   "step": {},
+   "table": {},
+   "u": {},
+   "x": {
+    "ip/moist_air_enthalpy": {
+     "kind": "rel",
+     "max": 5.599200646790608e-16,
+     "n": 86
+    },
+    "si/moist_air_enthalpy": {
+     "kind": "rel",
+     "max": 2.118808070180773e-16,
+     "n": 86
+    }
+   }
+  },
+  "moist_air_volume": {
+   "coolprop": {
+    "si": {
+     "kind": "rel",
+     "max": 0.0005110104271268879,
+     "n": 18
+    }
+   },
+   "edge_codes": [
+    "S01",
+    "S02",
+    "S03",
+    "S06",
+    "S08",
+    "S09",
+    "S10",
+    "S11"
+   ],
+   "rows": {
+    "ip": 88,
+    "si": 88
+   },
+   "step": {},
+   "table": {},
+   "u": {
+    "moist_air_volume": {
+     "max": 6.632034336515609e-06,
+     "n": 15,
+     "unit": "relative"
+    }
+   },
+   "x": {
+    "ip/moist_air_volume": {
+     "kind": "rel",
+     "max": 2.7439517620009835e-16,
+     "n": 76
+    },
+    "si/moist_air_volume": {
+     "kind": "rel",
+     "max": 3.2538636236400493e-16,
+     "n": 76
+    }
+   }
+  },
+  "rel_hum_from_hum_ratio": {
+   "coolprop": {},
+   "edge_codes": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S06",
+    "S08",
+    "S09",
+    "S10",
+    "S11"
+   ],
+   "rows": {
+    "ip": 86,
+    "si": 86
+   },
+   "step": {},
+   "table": {},
+   "u": {
+    "rel_hum": {
+     "max": 9.876310050047072e-07,
+     "n": 15,
+     "unit": "relative"
+    }
+   },
+   "x": {
+    "ip/rel_hum": {
+     "kind": "rel",
+     "max": 2.806731808854702e-07,
+     "n": 72
+    },
+    "si/rel_hum": {
+     "kind": "rel",
+     "max": 4.193860446021535e-09,
+     "n": 72
+    }
+   }
+  },
+  "rel_hum_from_t_dew_point": {
+   "coolprop": {},
+   "edge_codes": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S08",
+    "S10",
+    "S11"
+   ],
+   "rows": {
+    "ip": 77,
+    "si": 77
+   },
+   "step": {},
+   "table": {},
+   "u": {
+    "rel_hum": {
+     "max": 5.258033096813149e-07,
+     "n": 12,
+     "unit": "relative"
+    }
+   },
+   "x": {
+    "ip/rel_hum": {
+     "kind": "rel",
+     "max": 6.272785166179292e-08,
+     "n": 67
+    },
+    "si/rel_hum": {
+     "kind": "rel",
+     "max": 9.3729105774263e-10,
+     "n": 67
+    }
+   }
+  },
+  "rel_hum_from_t_wet_bulb": {
+   "coolprop": {},
+   "edge_codes": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S08",
+    "S09",
+    "S10",
+    "S11"
+   ],
+   "rows": {
+    "ip": 93,
+    "si": 93
+   },
+   "step": {},
+   "table": {},
+   "u": {
+    "rel_hum": {
+     "max": 0.4532058765546638,
+     "n": 16,
+     "unit": "relative"
+    }
+   },
+   "x": {
+    "ip/rel_hum": {
+     "kind": "rel",
+     "max": 6.1138710499472736e-12,
+     "n": 73
+    },
+    "si/rel_hum": {
+     "kind": "rel",
+     "max": 9.137821333912864e-14,
+     "n": 73
+    }
+   }
+  },
+  "rel_hum_from_vap_pres": {
+   "coolprop": {},
+   "edge_codes": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S06",
+    "S08",
+    "S10",
+    "S11"
+   ],
+   "rows": {
+    "ip": 82,
+    "si": 82
+   },
+   "step": {},
+   "table": {},
+   "u": {
+    "rel_hum": {
+     "max": 9.876310050047072e-07,
+     "n": 16,
+     "unit": "relative"
+    }
+   },
+   "x": {
+    "ip/rel_hum": {
+     "kind": "rel",
+     "max": 2.6860118214897537e-07,
+     "n": 73
+    },
+    "si/rel_hum": {
+     "kind": "rel",
+     "max": 4.115533511702925e-09,
+     "n": 73
+    }
+   }
+  },
+  "sat_air_enthalpy": {
+   "coolprop": {},
+   "edge_codes": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S09",
+    "S11"
+   ],
+   "rows": {
+    "ip": 46,
+    "si": 46
+   },
+   "step": {},
+   "table": {
+    "ip": {
+     "max_accepted": 0.03,
+     "max_rel_dev": 0.008754072736741102,
+     "n": 7
+    },
+    "si": {
+     "max_accepted": 0.03,
+     "max_rel_dev": 0.021319657171716366,
+     "n": 7
+    }
+   },
+   "u": {},
+   "x": {
+    "ip/sat_air_enthalpy": {
+     "kind": "rel",
+     "max": 1.2430241232589099e-07,
+     "n": 35
+    },
+    "si/sat_air_enthalpy": {
+     "kind": "rel",
+     "max": 5.822101059444517e-09,
+     "n": 35
+    }
+   }
+  },
+  "sat_hum_ratio": {
+   "coolprop": {},
+   "edge_codes": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S09",
+    "S10",
+    "S11"
+   ],
+   "rows": {
+    "ip": 46,
+    "si": 46
+   },
+   "step": {},
+   "table": {
+    "ip": {
+     "max_accepted": 0.02,
+     "max_rel_dev": 0.011976378552679879,
+     "n": 7
+    },
+    "si": {
+     "max_accepted": 0.02,
+     "max_rel_dev": 0.01196717131690745,
+     "n": 7
+    }
+   },
+   "u": {
+    "sat_hum_ratio": {
+     "max": 1.1923636309787608e-06,
+     "n": 9,
+     "unit": "relative"
+    }
+   },
+   "x": {
+    "ip/sat_hum_ratio": {
+     "kind": "rel",
+     "max": 3.9008806660722335e-07,
+     "n": 35
+    },
+    "si/sat_hum_ratio": {
+     "kind": "rel",
+     "max": 5.82876272560479e-09,
+     "n": 35
+    }
+   }
+  },
+  "sat_vap_pres": {
+   "coolprop": {
+    "si": {
+     "kind": "rel",
+     "max": 0.00022493534480576174,
+     "n": 4
+    }
+   },
+   "edge_codes": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S08",
+    "S10",
+    "S11"
+   ],
+   "rows": {
+    "ip": 23,
+    "si": 23
+   },
+   "step": {
+    "ip": {
+     "ice": "0.0887132832317398694509566919224",
+     "relative": 3.877435446888073e-07,
+     "water": "0.0887133176297561083166493718684"
+    },
+    "si": {
+     "ice": "611.657024390879378776245755607",
+     "relative": 5.793725589147483e-09,
+     "water": "611.657027934652353303137597503"
+    }
+   },
+   "table": {
+    "ip": {
+     "max_accepted": 0.0003,
+     "max_rel_dev": 0.0007434771684959269,
+     "n": 8
+    },
+    "si": {
+     "max_accepted": 0.0003,
+     "max_rel_dev": 0.0015492282069043332,
+     "n": 8
+    }
+   },
+   "u": {
+    "sat_vap_pres": {
+     "max": 7.797325036611329e-07,
+     "n": 2,
+     "unit": "relative"
+    }
+   },
+   "x": {
+    "ip/sat_vap_pres": {
+     "kind": "rel",
+     "max": 3.8774354174084946e-07,
+     "n": 18
+    },
+    "si/sat_vap_pres": {
+     "kind": "rel",
+     "max": 5.793730155001305e-09,
+     "n": 18
+    }
+   }
+  },
+  "sea_level_pressure": {
+   "coolprop": {},
+   "edge_codes": [
+    "S03",
+    "S08",
+    "S09",
+    "S10",
+    "S11"
+   ],
+   "rows": {
+    "ip": 77,
+    "si": 77
+   },
+   "step": {},
+   "table": {},
+   "u": {
+    "sea_level_pressure": {
+     "max": 0.001745800224631827,
+     "n": 13,
+     "unit": "relative"
+    }
+   },
+   "x": {
+    "ip/sea_level_pressure": {
+     "kind": "rel",
+     "max": 2.399631442909677e-16,
+     "n": 68
+    },
+    "si/sea_level_pressure": {
+     "kind": "rel",
+     "max": 2.619143974234227e-16,
+     "n": 68
+    }
+   }
+  },
+  "specific_hum_from_hum_ratio": {
+   "coolprop": {},
+   "edge_codes": [
+    "S01",
+    "S02",
+    "S03",
+    "S06",
+    "S08",
+    "S10",
+    "S11"
+   ],
+   "rows": {
+    "ip": 15,
+    "si": 15
+   },
+   "step": {},
+   "table": {},
+   "u": {
+    "specific_hum": {
+     "max": 0.0,
+     "n": 1,
+     "unit": "relative"
+    }
+   },
+   "x": {
+    "ip/specific_hum": {
+     "kind": "rel",
+     "max": 4.2393110152805566e-17,
+     "n": 11
+    },
+    "si/specific_hum": {
+     "kind": "rel",
+     "max": 4.2393110152805566e-17,
+     "n": 11
+    }
+   }
+  },
+  "standard_atm_pressure": {
+   "coolprop": {},
+   "edge_codes": [
+    "S03",
+    "S09",
+    "S10",
+    "S11"
+   ],
+   "rows": {
+    "ip": 12,
+    "si": 12
+   },
+   "step": {},
+   "table": {
+    "ip": {
+     "max_accepted": 0.0,
+     "max_rel_dev": 0.0015378918448558684,
+     "n": 6
+    },
+    "si": {
+     "max_accepted": 0.0,
+     "max_rel_dev": 5.347251475222211e-06,
+     "n": 6
+    }
+   },
+   "u": {
+    "standard_atm_pressure": {
+     "max": 4.511609983200971e-05,
+     "n": 2,
+     "unit": "relative"
+    }
+   },
+   "x": {
+    "ip/standard_atm_pressure": {
+     "kind": "rel",
+     "max": 4.1824086557668923e-16,
+     "n": 9
+    },
+    "si/standard_atm_pressure": {
+     "kind": "rel",
+     "max": 3.5908370350526846e-16,
+     "n": 9
+    }
+   }
+  },
+  "standard_atm_temperature": {
+   "coolprop": {},
+   "edge_codes": [
+    "S03",
+    "S09",
+    "S10",
+    "S11"
+   ],
+   "rows": {
+    "ip": 12,
+    "si": 12
+   },
+   "step": {},
+   "table": {
+    "ip": {
+     "max_accepted": 0.0,
+     "max_rel_dev": 0.0038912133891213984,
+     "n": 6
+    },
+    "si": {
+     "max_accepted": 0.0,
+     "max_rel_dev": 0.00423728813559328,
+     "n": 6
+    }
+   },
+   "u": {
+    "standard_atm_temperature": {
+     "max": 0.000729075532221355,
+     "n": 2,
+     "unit": "K"
+    }
+   },
+   "x": {
+    "ip/standard_atm_temperature": {
+     "kind": "rel",
+     "max": 2.0423063159886928e-16,
+     "n": 9
+    },
+    "si/standard_atm_temperature": {
+     "kind": "rel",
+     "max": 0.0,
+     "n": 9
+    }
+   }
+  },
+  "station_pressure": {
+   "coolprop": {},
+   "edge_codes": [
+    "S03",
+    "S08",
+    "S09",
+    "S10",
+    "S11"
+   ],
+   "rows": {
+    "ip": 77,
+    "si": 77
+   },
+   "step": {},
+   "table": {},
+   "u": {
+    "station_pressure": {
+     "max": 0.0017488533732436644,
+     "n": 13,
+     "unit": "relative"
+    }
+   },
+   "x": {
+    "ip/station_pressure": {
+     "kind": "rel",
+     "max": 2.455957986807166e-16,
+     "n": 68
+    },
+    "si/station_pressure": {
+     "kind": "rel",
+     "max": 2.929098543166245e-16,
+     "n": 68
+    }
+   }
+  },
+  "t_celsius_from_t_kelvin": {
+   "coolprop": {},
+   "edge_codes": [
+    "S03",
+    "S08",
+    "S09"
+   ],
+   "rows": {
+    "si": 11
+   },
+   "step": {},
+   "table": {},
+   "u": {},
+   "x": {
+    "si/t_celsius": {
+     "kind": "rel",
+     "max": 2.273736754432269e-14,
+     "n": 8
+    }
+   }
+  },
+  "t_dew_point_from_hum_ratio": {
+   "coolprop": {},
+   "edge_codes": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "S10",
+    "S11"
+   ],
+   "rows": {
+    "ip": 97,
+    "si": 97
+   },
+   "step": {},
+   "table": {},
+   "u": {
+    "t_dew_point": {
+     "max": 7.445643858926818e-06,
+     "n": 15,
+     "unit": "K"
+    }
+   },
+   "x": {
+    "ip/t_dew_point": {
+     "kind": "abs_K",
+     "max": 1.8751709935440693e-09,
+     "n": 83
+    },
+    "si/t_dew_point": {
+     "kind": "abs_K",
+     "max": 7.036285849573923e-08,
+     "n": 83
+    }
+   }
+  },
+  "t_dew_point_from_rel_hum": {
+   "coolprop": {},
+   "edge_codes": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S06",
+    "S07",
+    "S08",
+    "S10",
+    "S11"
+   ],
+   "rows": {
+    "ip": 88,
+    "si": 88
+   },
+   "step": {},
+   "table": {},
+   "u": {
+    "t_dew_point": {
+     "max": 4.5537323880758114e-06,
+     "n": 13,
+     "unit": "K"
+    }
+   },
+   "x": {
+    "ip/t_dew_point": {
+     "kind": "abs_K",
+     "max": 4.429679485835601e-06,
+     "n": 77
+    },
+    "si/t_dew_point": {
+     "kind": "abs_K",
+     "max": 7.036297086843169e-08,
+     "n": 77
+    }
+   }
+  },
+  "t_dew_point_from_t_wet_bulb": {
+   "coolprop": {},
+   "edge_codes": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S07",
+    "S08",
+    "S09",
+    "S10",
+    "S11"
+   ],
+   "rows": {
+    "ip": 102,
+    "si": 102
+   },
+   "step": {},
+   "table": {},
+   "u": {
+    "t_dew_point": {
+     "max": 3.2955868059188806,
+     "n": 16,
+     "unit": "K"
+    }
+   },
+   "x": {
+    "ip/t_dew_point": {
+     "kind": "abs_K",
+     "max": 2.4662424015096324e-10,
+     "n": 82
+    },
+    "si/t_dew_point": {
+     "kind": "abs_K",
+     "max": 7.03631005213107e-08,
+     "n": 82
+    }
+   }
+  },
+  "t_dew_point_from_vap_pres": {
+   "coolprop": {},
+   "edge_codes": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "S10",
+    "S11"
+   ],
+   "rows": {
+    "ip": 99,
+    "si": 99
+   },
+   "step": {},
+   "table": {},
+   "u": {
+    "t_dew_point": {
+     "max": 9.281134342682318e-06,
+     "n": 16,
+     "unit": "K"
+    }
+   },
+   "x": {
+    "ip/t_dew_point": {
+     "kind": "abs_K",
+     "max": 2.6689645808157063e-06,
+     "n": 89
+    },
+    "si/t_dew_point": {
+     "kind": "abs_K",
+     "max": 7.036285887294936e-08,
+     "n": 89
+    }
+   }
+  },
+  "t_dry_bulb_from_enthalpy_and_hum_ratio": {
+   "coolprop": {},
+   "edge_codes": [
+    "S01",
+    "S02",
+    "S03",
+    "S06",
+    "S08",
+    "S09",
+    "S11"
+   ],
+   "rows": {
+    "ip": 51,
+    "si": 51
+   },
+   "step": {},
+   "table": {},
+   "u": {},
+   "x": {
+    "ip/t_dry_bulb": {
+     "kind": "rel",
+     "max": 9.935371573750293e-16,
+     "n": 44
+    },
+    "si/t_dry_bulb": {
+     "kind": "rel",
+     "max": 1.962206808202428e-15,
+     "n": 44
+    }
+   }
+  },
+  "t_dry_bulb_from_moist_air_volume_and_hum_ratio": {
+   "coolprop": {},
+   "edge_codes": [
+    "S01",
+    "S02",
+    "S03",
+    "S06",
+    "S08",
+    "S09",
+    "S10",
+    "S11"
+   ],
+   "rows": {
+    "ip": 46,
+    "si": 46
+   },
+   "step": {},
+   "table": {},
+   "u": {
+    "t_dry_bulb": {
+     "max": 0.0026061914507417108,
+     "n": 6,
+     "unit": "K"
+    }
+   },
+   "x": {
+    "ip/t_dry_bulb": {
+     "kind": "rel",
+     "max": 1.9750934113262204e-15,
+     "n": 34
+    },
+    "si/t_dry_bulb": {
+     "kind": "rel",
+     "max": 3.922748841861814e-14,
+     "n": 34
+    }
+   }
+  },
+  "t_fahrenheit_from_t_rankine": {
+   "coolprop": {},
+   "edge_codes": [
+    "S03",
+    "S08",
+    "S09"
+   ],
+   "rows": {
+    "ip": 13
+   },
+   "step": {},
+   "table": {},
+   "u": {},
+   "x": {
+    "ip/t_fahrenheit": {
+     "kind": "rel",
+     "max": 1.591615728102599e-14,
+     "n": 10
+    }
+   }
+  },
+  "t_kelvin_from_t_celsius": {
+   "coolprop": {},
+   "edge_codes": [
+    "S03",
+    "S08",
+    "S09",
+    "S11"
+   ],
+   "rows": {
+    "si": 12
+   },
+   "step": {},
+   "table": {},
+   "u": {},
+   "x": {
+    "si/t_kelvin": {
+     "kind": "rel",
+     "max": 1.305619726920655e-16,
+     "n": 9
+    }
+   }
+  },
+  "t_rankine_from_t_fahrenheit": {
+   "coolprop": {},
+   "edge_codes": [
+    "S03",
+    "S08",
+    "S09",
+    "S11"
+   ],
+   "rows": {
+    "ip": 14
+   },
+   "step": {},
+   "table": {},
+   "u": {},
+   "x": {
+    "ip/t_rankine": {
+     "kind": "rel",
+     "max": 1.3710889279935602e-16,
+     "n": 11
+    }
+   }
+  },
+  "t_wet_bulb_from_hum_ratio": {
+   "coolprop": {
+    "si": {
+     "kind": "abs_K",
+     "max": 0.05522895551604238,
+     "n": 17
+    }
+   },
+   "edge_codes": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "S10",
+    "S11"
+   ],
+   "rows": {
+    "ip": 101,
+    "si": 101
+   },
+   "step": {},
+   "table": {},
+   "u": {
+    "t_wet_bulb": {
+     "max": 0.016111042874386812,
+     "n": 15,
+     "unit": "K"
+    }
+   },
+   "x": {
+    "ip/t_wet_bulb": {
+     "kind": "abs_K",
+     "max": 0.0004997784856502423,
+     "n": 87
+    },
+    "si/t_wet_bulb": {
+     "kind": "abs_K",
+     "max": 0.0004997701875311122,
+     "n": 87
+    }
+   }
+  },
+  "t_wet_bulb_from_rel_hum": {
+   "coolprop": {},
+   "edge_codes": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "S10",
+    "S11"
+   ],
+   "rows": {
+    "ip": 98,
+    "si": 101
+   },
+   "step": {},
+   "table": {},
+   "u": {
+    "t_wet_bulb": {
+     "max": 0.009000340909215107,
+     "n": 13,
+     "unit": "K"
+    }
+   },
+   "x": {
+    "ip/t_wet_bulb": {
+     "kind": "abs_K",
+     "max": 0.0004491913895536022,
+     "n": 82
+    },
+    "si/t_wet_bulb": {
+     "kind": "abs_K",
+     "max": 0.00047130483086403174,
+     "n": 85
+    }
+   }
+  },
+  "t_wet_bulb_from_t_dew_point": {
+   "coolprop": {},
+   "edge_codes": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S07",
+    "S08",
+    "S09",
+    "S10",
+    "S11"
+   ],
+   "rows": {
+    "ip": 107,
+    "si": 107
+   },
+   "step": {},
+   "table": {},
+   "u": {
+    "t_wet_bulb": {
+     "max": 0.01611451606419641,
+     "n": 14,
+     "unit": "K"
+    }
+   },
+   "x": {
+    "ip/t_wet_bulb": {
+     "kind": "abs_K",
+     "max": 0.0004036105215608698,
+     "n": 87
+    },
+    "si/t_wet_bulb": {
+     "kind": "abs_K",
+     "max": 0.0004855240927451946,
+     "n": 87
+    }
+   }
+  },
+  "vap_pres_from_hum_ratio": {
+   "coolprop": {},
+   "edge_codes": [
+    "S01",
+    "S02",
+    "S03",
+    "S06",
+    "S08",
+    "S09",
+    "S10",
+    "S11"
+   ],
+   "rows": {
+    "ip": 44,
+    "si": 44
+   },
+   "step": {},
+   "table": {},
+   "u": {
+    "vap_pres": {
+     "max": 7.703908398540402e-17,
+     "n": 6,
+     "unit": "relative"
+    }
+   },
+   "x": {
+    "ip/vap_pres": {
+     "kind": "rel",
+     "max": 2.0282069764295346e-16,
+     "n": 35
+    },
+    "si/vap_pres": {
+     "kind": "rel",
+     "max": 1.4899049851598608e-16,
+     "n": 35
+    }
+   }
+  },
+  "vap_pres_from_rel_hum": {
+   "coolprop": {},
+   "edge_codes": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S06",
+    "S08",
+    "S10",
+    "S11"
+   ],
+   "rows": {
+    "ip": 83,
+    "si": 83
+   },
+   "step": {},
+   "table": {},
+   "u": {
+    "vap_pres": {
+     "max": 9.876300295136294e-07,
+     "n": 13,
+     "unit": "relative"
+    }
+   },
+   "x": {
+    "ip/vap_pres": {
+     "kind": "rel",
+     "max": 3.8774354174084946e-07,
+     "n": 73
+    },
+    "si/vap_pres": {
+     "kind": "rel",
+     "max": 5.793730155001305e-09,
+     "n": 73
+    }
+   }
+  },
+  "vap_pres_from_t_dew_point": {
+   "coolprop": {},
+   "edge_codes": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S08",
+    "S10",
+    "S11"
+   ],
+   "rows": {
+    "ip": 22,
+    "si": 22
+   },
+   "step": {},
+   "table": {},
+   "u": {
+    "vap_pres": {
+     "max": 7.951289136639416e-07,
+     "n": 2,
+     "unit": "relative"
+    }
+   },
+   "x": {
+    "ip/vap_pres": {
+     "kind": "rel",
+     "max": 3.8774354174084946e-07,
+     "n": 17
+    },
+    "si/vap_pres": {
+     "kind": "rel",
+     "max": 5.793730155001305e-09,
+     "n": 17
+    }
+   }
+  },
+  "vapor_pressure_deficit": {
+   "coolprop": {},
+   "edge_codes": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S06",
+    "S09",
+    "S10",
+    "S11"
+   ],
+   "rows": {
+    "ip": 73,
+    "si": 73
+   },
+   "step": {},
+   "table": {},
+   "u": {
+    "vapor_pressure_deficit": {
+     "max": 2.3395815565869193e-06,
+     "n": 15,
+     "unit": "relative"
+    }
+   },
+   "x": {
+    "ip/vapor_pressure_deficit": {
+     "kind": "rel",
+     "max": 2.3914320580412225e-07,
+     "n": 59
+    },
+    "si/vapor_pressure_deficit": {
+     "kind": "rel",
+     "max": 2.462368040367031e-06,
+     "n": 59
+    }
+   }
+  }
+ },
+ "generator": "tools/oracle/gen_fixtures.py",
+ "psychrolib_commit": "3066345dc8cf91bf59134147cf917f982c1fce13",
+ "totals": {
+  "files": 103,
+  "rows": 10404
+ }
+}

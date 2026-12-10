@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	psychro "github.com/ricemath/ricemath-psychro-rust/go"
+	psychro "ricemath.com/psychro"
 )
 
 func ExampleSystem_TDewPointFromRelHum() {
