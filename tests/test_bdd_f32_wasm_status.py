@@ -8,6 +8,8 @@ import shutil
 import subprocess
 import tomllib
 from functools import partial
+from pathlib import Path
+from types import ModuleType
 
 import pytest
 
@@ -23,12 +25,16 @@ bdd.scenarios("features/f32_wasm_status.feature")
 
 
 # New step: share bounded command execution for wasm ABI checks and the repository gate.
-def exercise_command(context, operation):
+def exercise_command(context: dict[str, bool], operation: str) -> None:
+    """Run the gate or the wasm contract and check how its output ends."""
     if operation == "existing repository gate runs":
         output = run(["nice", "-n", "10", "tools/gate.sh"]).stdout
         expected = "GATE GREEN"
     else:
-        command = "nice -n 10 cargo run --offline -j 4 --quiet -p ricemath-psychro-wasm --example f32_contract"
+        command = (
+            "nice -n 10 cargo run --offline -j 4 --quiet "
+            "-p ricemath-psychro-wasm --example f32_contract"
+        )
         samples = run(command.split()).stdout
         wasm = "target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm"
         output = run(["node", "tools/wasm-replay/f32-contract.js", wasm], input=samples).stdout
@@ -39,28 +45,38 @@ def exercise_command(context, operation):
 
 
 # New step: no existing step renders status coverage from implementation sources.
-def report_status(context):
+def report_status(context: dict[str, bool]) -> None:
+    """Check that STATUS.md is current and marks all 45 functions in f32."""
     report = runpy.run_path(str(ROOT / "tools/status.py"))["render"]()
     assert report == (ROOT / "STATUS.md").read_text(encoding="utf-8")
     assert "| Status | f32 |" in report
     rows = [line for line in report.splitlines() if line.startswith("| ")][1:]
-    assert len(rows) == 45 and all(row.endswith("| implemented | implemented |") for row in rows)
+    assert len(rows) == 45
+    assert all(row.endswith("| implemented | implemented |") for row in rows)
     context["inventory"] = True
 
 
 # New step: inspect the installed modules using the existing spec loader's function inventory.
-def inspect_python(context):
+def inspect_python(context: dict[str, bool]) -> None:
+    """Check that the Python package has the f64 functions and no f32 ones."""
     package = importlib.import_module("ricemath.thermo.psychro")
     specs = runpy.run_path(str(ROOT / "tools/spec_read.py"))["load_specs"]()
     for name, spec in specs.items():
         for unit in spec["variants"]:
             assert callable(getattr(getattr(package, unit), name))
-    for module in [importlib.import_module("ricemath.thermo._core"), package, package.si, package.ip]:
-        assert not any(n.endswith("_f32") or n in ("si32", "ip32", "MoistAir32") for n in dir(module))
+    core = importlib.import_module("ricemath.thermo._core")
+    f32_only = ("si32", "ip32", "MoistAir32")
+    for module in [core, package, package.si, package.ip]:
+        assert not any(n.endswith("_f32") or n in f32_only for n in dir(module))
     context["inventory"] = True
 
 
-bdd.when(bdd.parsers.re(r"the (?P<operation>built wasm exports are exercised against Rust f32 results|existing repository gate runs)"))(exercise_command)
+bdd.when(
+    bdd.parsers.re(
+        r"the (?P<operation>built wasm exports are exercised against Rust f32 results"
+        r"|existing repository gate runs)"
+    )
+)(exercise_command)
 bdd.then("all 45 f32 exports and supported SI and IP calls match Rust")(shared.inventory_matches)
 bdd.then("it exits successfully and ends with GATE GREEN")(shared.inventory_matches)
 bdd.when("the status generator reports coverage")(report_status)
@@ -73,16 +89,24 @@ bdd.then("its f64 functions remain available without f32 counterparts")(shared.i
 # Native C uses the same spec inventory and bounded command runner as the wasm checks.
 outcomes = importlib.import_module("test_bdd_portable_math")
 
-def generator():
+def generator() -> ModuleType:
+    """Load tools/gen_capi.py as a module."""
     spec = importlib.util.spec_from_file_location("gen_capi", ROOT / "tools/gen_capi.py")
-    assert spec is not None and spec.loader is not None
+    assert spec is not None
+    assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
 
 # New step: exercise the generator's stale-file exit and diagnostic behavior on isolated copies.
-def check_generator(context, tmp_path, monkeypatch, capsys):
+def check_generator(
+    context: dict[str, bool],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Check that the C generator names each stale file and exits with status one."""
     run(["python3", "-I", "tools/gen_capi.py", "--check"])
     gen = generator()
     files = gen.build()
@@ -104,7 +128,8 @@ def check_generator(context, tmp_path, monkeypatch, capsys):
 
 
 # New step: compile and link the shipped smoke source with the required strict flags.
-def smoke(context, tmp_path):
+def smoke(context: dict[str, bool], tmp_path: Path) -> None:
+    """Compile and run the C99 smoke program."""
     if shutil.which("cc") is None:
         pytest.skip("cc unavailable")
     binary = tmp_path / "smoke"
@@ -112,12 +137,14 @@ def smoke(context, tmp_path):
          "capi/tests/smoke.c", "target/release/libricemath_psychro_capi.a",
          "-ldl", "-lpthread", "-lm", "-o", str(binary)])
     output = run([str(binary)]).stdout
-    assert "f64:" in output and "f32:" in output
+    assert "f64:" in output
+    assert "f32:" in output
     context["checked"] = True
 
 
 # New step: cover late bundle errors and every null output position in both precisions and units.
-def invalid_calls(context):
+def invalid_calls(context: dict[str, bool]) -> None:
+    """Check that C API errors report their kind and leave every output unchanged."""
     lib = ctypes.CDLL(str(ROOT / "target/release/libricemath_psychro_capi.so"))
     lib.rm_psychro_error_kind_name.restype = ctypes.c_char_p
     for variant, temperature, pressure in (("si", 25, 101325), ("ip", 77, 14.696)):
@@ -147,12 +174,14 @@ def invalid_calls(context):
             assert fn(temperature, 0.5, pressure, *pointers) == 0
             assert all(v.value != -123 for v in values)
     lib.rm_psychro_version.restype = ctypes.c_char_p
-    assert lib.rm_psychro_version().decode() == tomllib.loads((ROOT / "Cargo.toml").read_text())["package"]["version"]
+    manifest = tomllib.loads((ROOT / "Cargo.toml").read_text())
+    assert lib.rm_psychro_version().decode() == manifest["package"]["version"]
     context["checked"] = True
 
 
 # New step: independently compare every declaration, parameter order, unit, range and citation.
-def compare_header(context):
+def compare_header(context: dict[str, bool]) -> None:
+    """Compare the C header with the specs, the Rust signatures and the library."""
     gen = generator()
     lib = ctypes.CDLL(str(ROOT / "target/release/libricemath_psychro_capi.so"))
     header = (ROOT / "capi/generated/ricemath_psychro.h").read_text()
@@ -181,7 +210,8 @@ def compare_header(context):
 
 
 # New step: C++ requires its own compiler and language linkage syntax check.
-def cpp_header(tmp_path):
+def cpp_header(tmp_path: Path) -> None:
+    """Check that the header compiles as C++11."""
     if shutil.which("c++") is None:
         pytest.skip("c++ unavailable")
     source = tmp_path / "header.cpp"
@@ -198,5 +228,7 @@ bdd.then("its f64 and f32 calls and error checks pass")(outcomes.checked)
 bdd.when("invalid inputs and null bundle outputs are passed to the C API")(invalid_calls)
 bdd.then("error positions and kinds match and no output is changed")(outcomes.checked)
 bdd.when("the native header is compared with the specs and Rust signatures")(compare_header)
-bdd.then("each precision and variant has its declaration and exact spec citations")(outcomes.checked)
+bdd.then("each precision and variant has its declaration and exact spec citations")(
+    outcomes.checked
+)
 bdd.then("the header compiles with C++11 warnings as errors")(cpp_header)

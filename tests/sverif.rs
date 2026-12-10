@@ -79,8 +79,39 @@ fn reject_fixture_overlap(
             } else {
                 old
             };
-            assert_ne!(*args, rounded, "fixture overlap: {line}");
+            // Bitwise: a negative zero is a different input from a fixture's positive zero.
+            let bits = |a: &Args| {
+                a.iter()
+                    .map(|(k, v)| (k.clone(), v.to_bits()))
+                    .collect::<Vec<_>>()
+            };
+            assert_ne!(bits(args), bits(&rounded), "fixture overlap: {line}");
         }
+    }
+}
+
+/// Count a matrix-cell disagreement under its recorded gap, or keep it as a failure.
+fn record_gap(
+    gaps: &mut std::collections::BTreeMap<&'static str, usize>,
+    failures: &mut Vec<String>,
+    cells: &[&str],
+    message: String,
+) {
+    let label = cells[3];
+    let gap = if label.starts_with("m-cancel-") {
+        Some("G1 decimal-constant cancellation")
+    } else if label.starts_with("m-edge-vap_pres-") {
+        Some("G2 binary neighbor of a decimal range edge")
+    } else if label.starts_with("m-extreme-") && message.ends_with("is out of range") {
+        Some("G3 library range where the oracle states none")
+    } else if label.starts_with("m-extreme-") && cells[2] == "f32" && message.contains("got inf") {
+        Some("G4 f32 overflow returned as infinity")
+    } else {
+        None
+    };
+    match gap {
+        Some(gap) => *gaps.entry(gap).or_insert(0) += 1,
+        None => failures.push(message),
     }
 }
 
@@ -89,6 +120,7 @@ fn fresh_oracle_points() {
     let fixtures = sample_fixtures();
     let mut coverage = std::collections::BTreeSet::new();
     let mut failures = Vec::new();
+    let mut gaps = std::collections::BTreeMap::new();
     let mut unavailable = std::collections::BTreeMap::new();
     let mut compared = std::collections::BTreeMap::new();
     let specs: std::collections::BTreeMap<_, _> = common::spec_names()
@@ -103,6 +135,15 @@ fn fresh_oracle_points() {
         let spec = &specs[name];
         let result = call(&cells, &args);
         coverage.insert((name, unit, width));
+        if cells[7] == "!error" {
+            // A matrix cell where the oracle rejects the input: the public error must agree.
+            let got = result.map_err(|e| format!("{}:{}", e.kind().as_str(), e.input()));
+            if got.as_ref().err().map(String::as_str) != Some(cells[8]) {
+                let message = format!("{line}: oracle error, library gave {got:?}");
+                record_gap(&mut gaps, &mut failures, &cells, message);
+            }
+            continue;
+        }
         match result {
             Ok(outputs) => {
                 for (route, text) in [("O", cells[8]), ("X", cells[9])] {
@@ -122,16 +163,28 @@ fn fresh_oracle_points() {
                     let bound = tolerance(spec, &cells, route, want);
                     let error = common::measure(spec, unit, cells[7], got, want);
                     if error > bound || !error.is_finite() {
-                        failures.push(format!(
-                            "{line}: got {got:.17e}, {route} error {error:e} > {bound:e}"
-                        ));
+                        let message =
+                            format!("{line}: got {got:.17e}, {route} error {error:e} > {bound:e}");
+                        record_gap(&mut gaps, &mut failures, &cells, message);
                     }
                 }
             }
-            Err(error) => failures.push(format!("{line}: unexpected {error}")),
+            Err(error) => {
+                let message = format!("{line}: unexpected {error}");
+                record_gap(&mut gaps, &mut failures, &cells, message);
+            }
         }
     }
     check_inventory(&coverage);
+    // The recorded contract gaps of docs/sverif/report.md (F1 matrices). A change in any count
+    // means a gap closed or a new disagreement appeared: update the report with the test.
+    let expected = std::collections::BTreeMap::from([
+        ("G1 decimal-constant cancellation", 6),
+        ("G2 binary neighbor of a decimal range edge", 6),
+        ("G3 library range where the oracle states none", 38),
+        ("G4 f32 overflow returned as infinity", 2),
+    ]);
+    assert_eq!(gaps, expected, "recorded F1 contract gaps changed");
     eprintln!("fresh references: compared {compared:?}; unavailable {unavailable:?}");
     if FRESH
         .lines()
@@ -307,11 +360,64 @@ fn edge_probes_cover_both_widths_and_neighbors() {
     let mut labels =
         std::collections::BTreeMap::<(&str, &str, &str), std::collections::BTreeSet<&str>>::new();
     for c in table() {
-        if c[3] != "interior" && !c[3].starts_with("interior-") {
+        // Matrix (`m-`) labels carry width-specific extremes; the family check below covers them.
+        if c[3] != "interior" && !c[3].starts_with("interior-") && !c[3].starts_with("m-") {
             labels.entry((c[0], c[1], c[3])).or_default().insert(c[2]);
         }
     }
     assert!(!labels.is_empty());
+    // Matrix cells: every input of every function, unit and width has a signed-zero and an
+    // extreme cell with an oracle result or an oracle error.
+    let mut families = std::collections::BTreeSet::new();
+    for c in table() {
+        if let Some(rest) = c[3].strip_prefix("m-") {
+            assert!(
+                c[7] == "!error" && c[8].contains(':') || c[8].parse::<f64>().is_ok(),
+                "matrix cell without oracle result or error: {}",
+                c.join(" ")
+            );
+            let family = rest.split('-').next().expect("family");
+            families.insert((c[0], c[1], c[2], family));
+        }
+    }
+    // Functions and units where a fixture row already holds both a positive and a negative
+    // zero input: the generator then has no fresh signed-zero cell to add.
+    let mut signs = std::collections::BTreeMap::<(String, String), (bool, bool)>::new();
+    for (name, row) in sample_fixtures() {
+        let unit = row["variant"].as_str().expect("variant").to_owned();
+        for v in common::args_of(&row["inputs"]).into_values() {
+            let entry = signs.entry((name.clone(), unit.clone())).or_default();
+            if v.to_bits() == 0 {
+                entry.0 = true;
+            } else if v.to_bits() == (-0.0_f64).to_bits() {
+                entry.1 = true;
+            }
+        }
+    }
+    let fixture_zeros: std::collections::BTreeSet<_> = signs
+        .into_iter()
+        .filter(|(_, (pos, neg))| *pos && *neg)
+        .map(|(k, _)| k)
+        .collect();
+    for name in common::spec_names() {
+        let spec = load_spec(&name);
+        for unit in ["si", "ip"] {
+            if spec.raw["variants"].get(unit).is_none() {
+                continue;
+            }
+            for width in ["f64", "f32"] {
+                // A signed zero that equals a fixture input is covered by that fixture row.
+                let zero = families.contains(&(name.as_str(), unit, width, "zero+"))
+                    || families.contains(&(name.as_str(), unit, width, "zero"))
+                    || fixture_zeros.contains(&(name.clone(), unit.to_owned()));
+                assert!(zero, "{name} {unit} {width}: no signed-zero matrix cell");
+                assert!(
+                    families.contains(&(name.as_str(), unit, width, "extreme")),
+                    "{name} {unit} {width}: no extreme matrix cell"
+                );
+            }
+        }
+    }
     for ((name, unit, label), widths) in &labels {
         assert!(
             widths.contains("f64") && widths.contains("f32"),
@@ -676,8 +782,57 @@ fn bounded_sweep_finds_no_public_convergence_failure() {
     assert!(checked > 1000);
 }
 
+/// Sampled rows only; the `m-` matrix cells are checked by `fresh_oracle_points`.
 fn fresh_rows() -> impl Iterator<Item = Vec<&'static str>> {
-    FRESH.lines().skip(1).map(|line| line.split('\t').collect())
+    FRESH
+        .lines()
+        .skip(1)
+        .map(|line| line.split('\t').collect::<Vec<_>>())
+        .filter(|c| !c[3].starts_with("m-"))
+}
+
+/// Status and output bits of one table row, in a form that compares across threads.
+fn outcome(c: &[&str]) -> String {
+    match call(c, &inputs(c)) {
+        Ok(outputs) => outputs
+            .iter()
+            .map(|(k, v)| format!("{k}={:016x}", v.to_bits()))
+            .collect::<Vec<_>>()
+            .join(","),
+        Err(e) => format!("{}:{}", e.kind().as_str(), e.input()),
+    }
+}
+
+/// Given fresh SI and IP calls on threads, when they run at the same time, then output bits
+/// and error names equal the isolated calls (D1.49).
+#[test]
+fn concurrent_si_ip_calls_equal_isolated_calls() {
+    let rows = table();
+    let isolated: Vec<String> = rows.iter().map(|c| outcome(c)).collect();
+    std::thread::scope(|scope| {
+        let handles: Vec<_> = (0..4)
+            .map(|t| {
+                let (rows, isolated) = (&rows, &isolated);
+                scope.spawn(move || {
+                    // Threads 0 and 2 run SI rows, 1 and 3 run IP rows, in opposite orders.
+                    let unit = if t % 2 == 0 { "si" } else { "ip" };
+                    let mut order: Vec<usize> =
+                        (0..rows.len()).filter(|&i| rows[i][1] == unit).collect();
+                    if t >= 2 {
+                        order.reverse();
+                    }
+                    let mut checked = 0_usize;
+                    for i in order {
+                        assert_eq!(outcome(&rows[i]), isolated[i], "{}", rows[i].join(" "));
+                        checked += 1;
+                    }
+                    checked
+                })
+            })
+            .collect();
+        let total: usize = handles.into_iter().map(|h| h.join().expect("thread")).sum();
+        assert_eq!(total, 2 * rows.len());
+    });
 }
 
 fn call(c: &[&str], args: &Args) -> common::Called {
@@ -1078,4 +1233,137 @@ fn c_replay_compares_every_fixture_row_at_f32() {
         .expect("measurements");
     let want: serde_json::Value = serde_json::from_str(&want).expect("json");
     assert_eq!(want["totals"]["rows"].as_u64(), u64::try_from(rows).ok());
+}
+
+/// The cells of one matrix family where the library disagrees with the oracle result or error.
+fn matrix_disagreements(family: &str) -> Vec<(Vec<&'static str>, common::Called)> {
+    let mut found = Vec::new();
+    for c in table().into_iter().filter(|c| c[3].starts_with(family)) {
+        let spec = load_spec(c[0]);
+        let result = call(&c, &inputs(&c));
+        let agrees = match &result {
+            Err(e) => c[7] == "!error" && c[8] == format!("{}:{}", e.kind().as_str(), e.input()),
+            Ok(out) if c[7] != "!error" => {
+                let want = c[8].parse().expect("reference float");
+                let error = common::measure(&spec, c[1], c[7], out[c[7]], want);
+                error.is_finite() && error <= tolerance(&spec, &c, "O", want)
+            }
+            Ok(_) => false,
+        };
+        if !agrees {
+            found.push((c, result));
+        }
+    }
+    found
+}
+
+/// Given the zero of each temperature conversion, when its neighbors run, then O bounds hold.
+#[test]
+#[ignore = "F6 open: the binary offset differs from the decimal offset near zero (D2.3)"]
+fn conversion_cancellation_meets_oracle_bounds() {
+    let found = matrix_disagreements("m-cancel-");
+    assert!(found.is_empty(), "F6: {} cells {found:?}", found.len());
+}
+
+/// Given the vapor pressure range ends, when their neighbors run, then the inclusion agrees.
+#[test]
+#[ignore = "F7 open: one-ulp disagreement at the vapor pressure range ends (D3.4)"]
+fn vap_pres_range_ends_agree_with_the_oracle() {
+    let found = matrix_disagreements("m-edge-vap_pres-");
+    assert!(found.is_empty(), "F7: {} cells {found:?}", found.len());
+}
+
+/// Given an extreme the oracle accepts, when the library rejects it, then a declared guard
+/// or the overflow policy applies.
+#[test]
+fn extreme_rejections_follow_a_declared_guard_or_overflow() {
+    let (mut guarded, mut overflow) = (0, 0);
+    for (c, result) in matrix_disagreements("m-extreme-") {
+        let Err(error) = result else { continue };
+        let want: f64 = c[8].parse().expect("oracle value");
+        if want.is_infinite() {
+            overflow += 1;
+        } else {
+            let spec = load_spec(c[0]);
+            let guard = spec.raw["behaviour"]["additional_guard"].as_str();
+            assert!(guard.is_some_and(|g| g.contains("t_dry_bulb")), "{c:?}");
+            assert_eq!(error.input(), "t_dry_bulb", "{c:?}");
+            let args = inputs(&c);
+            let low = ["t_dry_bulb", "altitude"];
+            assert!(
+                low.iter().any(|n| args.get(*n).is_some_and(|v| *v < -1e29)),
+                "{c:?}"
+            );
+            guarded += 1;
+        }
+        assert_eq!(error.kind().as_str(), "out_of_range", "{c:?}");
+    }
+    assert_eq!(
+        guarded + overflow,
+        38,
+        "{guarded} guarded, {overflow} overflow"
+    );
+    eprintln!("G3: {guarded} declared guard, {overflow} overflow");
+}
+
+/// Given an f64 result above the f32 range, when the f32 call runs, then it returns the
+/// documented infinity.
+#[test]
+fn f32_overflow_is_the_documented_infinity() {
+    for docs in [
+        include_str!("../src/si32.rs"),
+        include_str!("../src/ip32.rs"),
+    ] {
+        assert!(docs.contains("outside the f32 range rounds to infinity"));
+    }
+    let mut count = 0;
+    for (c, result) in matrix_disagreements("m-extreme-") {
+        let Ok(out) = result else { continue };
+        let want: f64 = c[8].parse().expect("oracle value");
+        assert!(c[2] == "f32" && want > f64::from(f32::MAX), "{c:?}");
+        assert!(out[c[7]].is_infinite() && out[c[7]] > 0.0, "{c:?}");
+        count += 1;
+    }
+    assert_eq!(count, 2);
+}
+
+/// Given every argument, when the table and fixtures are read, then both signed zeros, a
+/// negative value and the specific humidity ends are present at both widths.
+#[test]
+fn signed_zero_negative_and_specific_hum_ends_are_present() {
+    let mut seen = std::collections::BTreeMap::<String, Vec<f64>>::new();
+    for c in table() {
+        for (n, v) in inputs(&c) {
+            let key = format!("{} {} {} {n}", c[0], c[1], c[2]);
+            seen.entry(key).or_default().push(v);
+        }
+    }
+    for (name, row) in sample_fixtures() {
+        let unit = row["variant"].as_str().expect("variant");
+        for (n, v) in common::args_of(&row["inputs"]) {
+            let narrow = f64::from(common::replay32::round32(v));
+            for (width, v) in [("f64", v), ("f32", narrow)] {
+                let key = format!("{name} {unit} {width} {n}");
+                seen.entry(key).or_default().push(v);
+            }
+        }
+    }
+    let mut missing = Vec::new();
+    for (key, values) in &seen {
+        let has = |want: f64| values.iter().any(|v| v.to_bits() == want.to_bits());
+        let mut ok = has(0.0) && has(-0.0) && values.iter().any(|v| *v < 0.0);
+        if key.ends_with(" specific_hum") {
+            let (below, above) = if key.contains(" f32 ") {
+                let one = |v: f32| f64::from(v);
+                (one(1.0_f32.next_down()), one(1.0_f32.next_up()))
+            } else {
+                (1.0_f64.next_down(), 1.0_f64.next_up())
+            };
+            ok = ok && has(below) && has(1.0) && has(above);
+        }
+        if !ok {
+            missing.push(key.clone());
+        }
+    }
+    assert!(missing.is_empty(), "{}", missing.join("\n"));
 }

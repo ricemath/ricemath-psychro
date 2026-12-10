@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-psychro"
-version = "0.1.1"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Psychrometrics for HVAC and atmospheric science: dew point, wet bulb, humidity, enthalpy and pressure in SI/IP units using ASHRAE equations via PsychroLib; f64, f32 and no_std."
@@ -10,7 +10,7 @@ keywords = ["psychrometrics", "hvac", "humidity", "thermodynamics", "ashrae"]
 categories = ["science", "mathematics", "no-std"]
 # Repository URL: the name the plan gives (decisions D2 and D25, GitHub org `ricemath`). The owner
 # confirms it when the repository is created (docs/release-checklist-0.1.md, step 3).
-repository = "https://github.com/ricemath/ricemath-psychro-rust"
+repository = "https://github.com/ricemath/ricemath-psychro"
 # What goes into the crate file. The tests of the crate replay the fixtures and read the specs, so
 # those two folders go in; the site, the tools, the Python package, the wasm build, the reports and
 # the workflows stay out. `cargo package --list` shows the result.
@@ -30,6 +30,8 @@ include = [
 # Guard: this line refuses `cargo publish` (also a publish typed by mistake on a machine that
 # holds a crates.io login). The owner removes it for the first publish of the name:
 # docs/release-checklist-0.1.md, step 5 (decision D8). `cargo package` works with the guard on.
+publish = false
+
 [features]
 default = ["std"]
 std = []
