@@ -2,6 +2,7 @@ package psychro
 
 import (
 	"bytes"
+	"io/fs"
 	"os"
 	"testing"
 )
@@ -10,7 +11,7 @@ var licenceFiles = []string{"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"}
 
 func TestLicenceFilesExist(t *testing.T) {
 	for _, name := range licenceFiles {
-		data, err := os.ReadFile(name)
+		data, err := fs.ReadFile(os.DirFS("."), name)
 		if err != nil {
 			t.Errorf("%s: %v", name, err)
 			continue
@@ -24,7 +25,7 @@ func TestLicenceFilesExist(t *testing.T) {
 func TestLicenceCopiesEqualRootFiles(t *testing.T) {
 	for _, name := range licenceFiles {
 		original := repoFile(t, name)
-		copied, err := os.ReadFile(name)
+		copied, err := fs.ReadFile(os.DirFS("."), name)
 		if err != nil {
 			t.Errorf("%s: %v", name, err)
 			continue
