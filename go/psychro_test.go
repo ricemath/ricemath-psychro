@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-psychro-rust/go/internal/fixture"
+	"ricemath.com/psychro/internal/fixture"
 )
 
 func TestVersion(t *testing.T) {

@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package psychrocgo
 
@@ -22,7 +22,7 @@ import "C"
 import (
 	"fmt"
 
-	psychro "github.com/ricemath/ricemath-psychro-rust/go"
+	psychro "ricemath.com/psychro"
 )
 
 // CallError is an error code of the C library.

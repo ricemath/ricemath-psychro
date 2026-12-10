@@ -1,6 +1,6 @@
 package psychro
 
-import "github.com/ricemath/ricemath-psychro-rust/go/internal/libm"
+import "ricemath.com/psychro/internal/libm"
 
 func (s *System) absolute(dry float64) (float64, error) {
 	t := dry + s.zeroOffset

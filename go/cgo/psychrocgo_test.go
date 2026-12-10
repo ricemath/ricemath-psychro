@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package psychrocgo
 
@@ -13,8 +13,8 @@ import (
 	"sync"
 	"testing"
 
-	psychro "github.com/ricemath/ricemath-psychro-rust/go"
-	"github.com/ricemath/ricemath-psychro-rust/go/internal/fixture"
+	psychro "ricemath.com/psychro"
+	"ricemath.com/psychro/internal/fixture"
 )
 
 type decl struct{ inputs, outputs []string }

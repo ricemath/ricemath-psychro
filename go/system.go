@@ -4,7 +4,7 @@ import (
 	"errors"
 	"math"
 
-	"github.com/ricemath/ricemath-psychro-rust/go/internal/libm"
+	"ricemath.com/psychro/internal/libm"
 )
 
 const (

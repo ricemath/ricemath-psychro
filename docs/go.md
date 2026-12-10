@@ -18,19 +18,19 @@ The pure Go port is not published.
 
 ## Use
 
-The module path is `github.com/ricemath/ricemath-psychro-rust/go`; the package name is `psychro`. It requires Go 1.24 or newer and uses only the standard library. It has no third-party module dependencies, unsafe code or cgo requirement.
+The module path is `ricemath.com/psychro`; the package name is `psychro`. It requires Go 1.24 or newer and uses only the standard library. It has no third-party module dependencies, unsafe code or cgo requirement.
 
 Until publication, clone the repository and use a local replacement in your application's `go.mod` (adjust the path to your clone):
 
 ```go
-require github.com/ricemath/ricemath-psychro-rust/go v0.0.0
-replace github.com/ricemath/ricemath-psychro-rust/go => ../ricemath-psychro-rust/go
+require ricemath.com/psychro v0.0.0
+replace ricemath.com/psychro => ../ricemath-psychro-rust/go
 ```
 
 Import the package as:
 
 ```go
-import "github.com/ricemath/ricemath-psychro-rust/go"
+import "ricemath.com/psychro"
 ```
 
 ## API
@@ -83,7 +83,7 @@ The Go steps of `tools/gate.sh` build and vet, check standard-library-only depen
 
 ## cgo package
 
-The optional package `github.com/ricemath/ricemath-psychro-rust/go/cgo` (package name `psychrocgo`) calls the Rust code through the C library of `capi/`. It needs cgo and a C compiler. Build the static library first:
+The optional package `ricemath.com/psychro/cgo` (package name `psychrocgo`) calls the Rust code through the C library of `capi/`. It needs cgo and a C compiler. Build the static library first:
 
 ```sh
 cargo build --release -p ricemath-psychro-capi
@@ -106,7 +106,7 @@ Choose the pure Go package `psychro` by default: it needs no C compiler or Rust 
 
 ## Example
 
-These snippets run inside functions with imports of `errors`, `fmt` and `github.com/ricemath/ricemath-psychro-rust/go` (package `psychro`). `go/example_test.go` executes them; `TestDocsGoHoldsTheExample` checks the marked code and output against this document.
+These snippets run inside functions with imports of `errors`, `fmt` and `ricemath.com/psychro` (package `psychro`). `go/example_test.go` executes them; `TestDocsGoHoldsTheExample` checks the marked code and output against this document.
 
 ```go
 air, err := psychro.SI.CalcFromRelHum(25, 0.5, 101325)

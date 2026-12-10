@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-psychro-rust/go
+module ricemath.com/psychro
 
 go 1.24

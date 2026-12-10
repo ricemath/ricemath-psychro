@@ -15,7 +15,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-psychro-rust/go/internal/fixture"
+	"ricemath.com/psychro/internal/fixture"
 )
 
 type replayConfig struct {
