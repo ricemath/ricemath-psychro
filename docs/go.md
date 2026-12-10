@@ -2,7 +2,7 @@
 
 ## Status
 
-The pure Go port is not published.
+The pure Go port is ready for its first tag `go/v0.1.0`. The install command below works after the owner makes that tag.
 
 | Part | Content | Status |
 |---|---|---|
@@ -20,12 +20,13 @@ The pure Go port is not published.
 
 The module path is `ricemath.com/psychro`; the package name is `psychro`. It requires Go 1.24 or newer and uses only the standard library. It has no third-party module dependencies, unsafe code or cgo requirement.
 
-Until publication, clone the repository and use a local replacement in your application's `go.mod` (adjust the path to your clone):
+Install it from the module proxy:
 
-```go
-require ricemath.com/psychro v0.0.0
-replace ricemath.com/psychro => ../ricemath-psychro-rust/go
+```sh
+go get ricemath.com/psychro@latest
 ```
+
+See [go/README.md](../go/README.md) and [go/INSTALL.md](../go/INSTALL.md) for more.
 
 Import the package as:
 
