@@ -14,10 +14,10 @@ fn kind_and_name_for_each_kind() {
         "null_pointer",
         "unknown",
     ];
-    for (kind, name) in names.iter().enumerate() {
+    for (kind, name) in (0i32..).zip(names.iter()) {
         for pos in [0i32, 1, 5] {
-            let code = kind as i32 + 256 * pos;
-            assert_eq!(capi::rm_psychro_error_kind(code), kind as i32);
+            let code = kind + 256 * pos;
+            assert_eq!(capi::rm_psychro_error_kind(code), kind);
             // SAFETY: the function returns a static, NUL-terminated string.
             let got = unsafe { CStr::from_ptr(capi::rm_psychro_error_kind_name(code)) };
             assert_eq!(got.to_bytes(), name.as_bytes());
