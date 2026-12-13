@@ -14,3 +14,5 @@ Focused ruff passes and the baseline entry is removed. Static AST comparison fin
 Focused fixture replay: all 5 tests passed; determinism: all 4 passed. Build arithmetic order matches after expanding extracted helpers. Generator adds 708 lines, within the 800-line row limit. Full gate continues.
 
 Static expansion also confirms main route arithmetic order is identical. No fixture data, public Rust/C/TypeScript API, or Rust lint baseline has changed. Gate is compiling the workspace checks.
+
+Full gate passed workspace clippy, lint standard, and lint checker self-tests; C validation is in progress.

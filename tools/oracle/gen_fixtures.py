@@ -1151,6 +1151,7 @@ def _generate_function(f: dict, sources: SimpleNamespace) -> dict:
 
 
 def _upstream_commit(root: Path) -> str:
+    """Capture the selected upstream revision without invoking a shell."""
     executable = shutil.which("git")
     if executable is None:
         message = "git"
