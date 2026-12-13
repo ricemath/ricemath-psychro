@@ -1135,6 +1135,16 @@ mod tests {
     }
 
     #[test]
+    fn wet_bulb_probe_at_equal_pressures_is_above() {
+        let wet = 30.0;
+        let pressure = SI.pws(wet, "t_dry_bulb").unwrap();
+        assert!(
+            SI.wet_bulb_probe_is_above(35.0, wet, pressure, 0.0)
+                .unwrap()
+        );
+    }
+
+    #[test]
     fn bisect_passes_an_error_of_the_function_on() {
         let result = bisect(0.0, 100.0, MAX_ITERATIONS, "y", |_| {
             Err(err(ErrorKind::OutOfRange, "x"))
