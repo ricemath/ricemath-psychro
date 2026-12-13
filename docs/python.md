@@ -123,6 +123,36 @@ Six functions use the SIMD batch module: `moist_air_enthalpy`,
 `dry_air_density` and `hum_ratio_from_vap_pres`. All other functions use the dispatch
 table. `batch_kernel()` reports the active kernel.
 
+## PsychroLib names
+
+`pyrmathpsychro.psychrolib` has the 45 function names of
+[PsychroLib](https://github.com/psychrometrics/psychrolib), so a program that was written
+for PsychroLib changes one import line:
+
+```python
+from pyrmathpsychro import psychrolib as psy
+
+psy.SetUnitSystem(psy.SI)
+print(f"{psy.GetTDewPointFromRelHum(25.0, 0.5):.2f}")
+```
+
+`SetUnitSystem` chooses `SI` or `IP`; `GetUnitSystem` returns the choice and `isIP` tells
+whether it is `IP`. Every thread of the process shares the choice. Before the first choice, a
+function that depends on the unit system raises `ValueError`. This module is the only part of
+the package with such a state. The four temperature conversions do not depend on it.
+
+The functions return the same values as `call`. The three `CalcPsychrometrics` functions return
+a tuple of seven values in the order of PsychroLib, without the humidity property that you give.
+The differences from PsychroLib are:
+
+- Arguments are positional-only.
+- Errors are the classes of this package. All are also `ValueError`, except
+  `NoConvergenceError`, which is an `ArithmeticError`.
+- The other unit-state helpers of PsychroLib do not exist.
+
+The results are not bit-for-bit those of PsychroLib. This package is not a part of the
+PsychroLib project. `python/tests/test_psychrolib.py` checks every name.
+
 ## Threads
 
 The library has no global state or lock. The C header and the [C thread contract](c-api.md#threads)

@@ -64,6 +64,22 @@ Relative humidity is a fraction from 0 to 1, not a percentage.
 `moist_air` returns a state as a `MoistAir` record with eight fields.
 `call_batch` evaluates one function over many values in buffers, for example `array.array` or NumPy arrays.
 
+## PsychroLib names
+
+`pyrmathpsychro.psychrolib` has the function names of [PsychroLib](https://github.com/psychrometrics/psychrolib).
+To move a program, change the import line:
+
+```python
+from pyrmathpsychro import psychrolib as psy
+
+psy.SetUnitSystem(psy.SI)
+dew_point = psy.GetTDewPointFromRelHum(25.0, 0.5)
+```
+
+`SetUnitSystem`, `GetUnitSystem`, `isIP`, `SI` and `IP` work as in PsychroLib.
+Arguments are positional-only.
+This package is not a part of the PsychroLib project.
+
 ## Errors and number types
 
 A failed calculation raises a subclass of `PsychroError`:
@@ -98,3 +114,5 @@ The source is at <https://github.com/ricemath/ricemath-psychro>.
 ## Licence
 
 `MIT OR Apache-2.0`
+
+The file `NOTICE` in the wheel has the notice of PsychroLib (MIT licence), the source of the function names, constants and test values.
