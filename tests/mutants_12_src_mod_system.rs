@@ -34,7 +34,7 @@ fn child_reports(value: Option<&str>) -> String {
     assert!(out.status.success());
     let text = String::from_utf8_lossy(&out.stdout).into_owned();
     text.lines()
-        .find_map(|l| l.strip_prefix("KERNEL=").map(str::to_owned))
+        .find_map(|l| l.split_once("KERNEL=").map(|(_, k)| k.trim().to_owned()))
         .expect("child printed no kernel")
 }
 
