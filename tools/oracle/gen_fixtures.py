@@ -28,7 +28,7 @@ import subprocess
 import sys
 from collections.abc import Iterable, Iterator, Sequence
 from pathlib import Path
-from types import ModuleType
+from types import ModuleType, SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -753,6 +753,309 @@ def parse_tests(path, unit):
 
 
 # ---- main ----------------------------------------------------------------------------------------
+def _route_x(c, unit, case, d, r):
+    psy = c.psy
+    f = c.f
+    m = c.m
+    x_rows = c.x_rows
+    # route X: PsychroLib on the same inputs
+    if (
+        case["route"] in ("O", "L", "I")
+        and r[0] == "ok"
+        and not any(math.isnan(v) or math.isinf(v) for v in case["inputs"].values())
+    ):
+        xo = psy_call(psy, unit, f, case["inputs"])
+        if xo is not None:
+            xr = {
+                "id": d["id"].replace("/" + case["route"] + "/", "/X/"),
+                "variant": unit,
+                "route": "X",
+                "edge": case["edge"],
+                "inputs": d["inputs"],
+                "of": d["id"],
+                "expected": {k: repr(v) for k, v in xo.items()},
+            }
+            x_rows.append(xr)
+            for k, v in xo.items():
+                o = r[1][k]
+                key = f"{unit}/{k}"
+                solver_out = f.get("solver") and k in SOLVER_OUTPUTS
+                e = abs(mpf(v) - o)
+                if solver_out:
+                    e = e * (mpf(5) / 9 if unit == "ip" else 1)
+                else:
+                    scale = fx.QTY[k][4] if k in fx.QTY else 0.0
+                    den = abs(o) + mpf(scale)
+                    e = e / den if den else e
+                cur = m["x"].setdefault(
+                    key, {"max": 0.0, "n": 0, "kind": "abs_K" if solver_out else "rel"}
+                )
+                cur["max"] = max(cur["max"], float(e))
+                cur["n"] += 1
+
+
+def _route_u(c, unit, cases, n_o):
+    f = c.f
+    m = c.m
+    o_rows = c.o_rows
+    edge_seen = c.edge_seen
+    # route U: SI state converted to IP
+    if unit == "si" and not f.get("single"):
+        codes = {fx.QTY[n][3] for n, _ in f["inputs"]} | {fx.QTY[o][3] for o in f["outputs"]}
+        if "h" not in codes:
+            k = 0
+            for case in [c for c in cases.rows if c["route"] == "O" and not c["edge"]]:
+                k += 1
+                if k % 3:
+                    continue
+                r = run("si", f, case["inputs"])
+                ip_in = to_ip_inputs(f, case["inputs"])
+                r2 = run("ip", f, ip_in)
+                if r[0] != "ok" or r2[0] != "ok":
+                    continue
+                diff = {}
+                for o_name in f["outputs"]:
+                    code = fx.QTY[o_name][3]
+                    exp_ip = conv_value(code, r[1][o_name]) if code else r[1][o_name]
+                    got = r2[1][o_name]
+                    if code == "t":
+                        diff[o_name] = float(abs(got - exp_ip) * 5 / 9)
+                    else:
+                        diff[o_name] = (
+                            float(abs(got - exp_ip) / abs(exp_ip))
+                            if exp_ip != 0
+                            else float(abs(got))
+                        )
+                n_o += 1
+                d, _ = row_json(
+                    f,
+                    "si",
+                    {"route": "U", "edge": ["S10"], "inputs": case["inputs"]},
+                    n_o,
+                    None,
+                )
+                d["ip"] = {
+                    "inputs": {n: rtext(v) for n, v in ip_in.items()},
+                    "expected": {kk: mtext(v) for kk, v in r2[1].items()},
+                }
+                d["diff"] = {kk: float(v) for kk, v in diff.items()}
+                d["diff_unit"] = {kk: ("K" if fx.QTY[kk][3] == "t" else "relative") for kk in diff}
+                o_rows.append(d)
+                edge_seen.add("S10")
+                for kk, v in diff.items():
+                    cur = m["u"].setdefault(
+                        kk,
+                        {
+                            "max": 0.0,
+                            "n": 0,
+                            "unit": "K" if fx.QTY[kk][3] == "t" else "relative",
+                        },
+                    )
+                    cur["max"] = max(cur["max"], float(v))
+                    cur["n"] += 1
+    return n_o
+
+
+def _route_t(c, unit):
+    name = c.name
+    f = c.f
+    tests = c.tests
+    m = c.m
+    t_rows = c.t_rows
+    # route T from the PsychroLib tests
+    if name in fx.TABLE_FUNCS:
+        for up, args, exp, tol, test in tests[unit]:
+            if up != f["upstream"]:
+                continue
+            inputs = {n: a for (n, _), a in zip(f["inputs"], args, strict=False)}
+            r = run(unit, f, inputs)
+            if r[0] != "ok":
+                continue
+            o = r[1][f["outputs"][0]]
+            dev = float(abs(o - mpf(exp)) / (abs(mpf(exp)) if exp else 1))
+            t_rows.append(
+                {
+                    "id": f"thermo.psychro.{name}/{unit}/T/{len(t_rows) + 1:04d}",
+                    "variant": unit,
+                    "route": "T",
+                    "edge": [],
+                    "inputs": {k: rtext(v) for k, v in inputs.items()},
+                    "expected": {f["outputs"][0]: repr(exp)},
+                    "tolerance": tol,
+                    "test": test,
+                    "origin": fx.TABLE_ORIGINS[up],
+                    "oracle_value": mtext(o),
+                }
+            )
+            cur = m["table"].setdefault(unit, {"max_rel_dev": 0.0, "n": 0, "max_accepted": 0.0})
+            cur["max_rel_dev"] = max(cur["max_rel_dev"], dev)
+            cur["max_accepted"] = max(cur["max_accepted"], tol.get("rel", 0.0))
+            cur["n"] += 1
+
+
+def _route_m(c, unit, cases):
+    name = c.name
+    f = c.f
+    m = c.m
+    CP = c.CP
+    HAPropsSI = c.HAPropsSI
+    c_rows = c.c_rows
+    # route M: CoolProp (SI only)
+    if "M" in f["routes"] and unit == "si" and HAPropsSI:
+        for case in [c for c in cases.rows if c["route"] == "O" and not c["edge"]]:
+            i = case["inputs"]
+            r = run("si", f, i)
+            t = i.get("t_dry_bulb", i.get("t_dry_bulb"))
+            if r[0] != "ok" or not (1.0 <= t <= 100.0) or i.get("pressure", 1e5) < 60000:
+                continue
+            try:
+                tk = t + 273.15
+                if name == "sat_vap_pres":
+                    val = CP.PropsSI("P", "T", tk, "Q", 1, "Water")
+                elif name == "hum_ratio_from_rel_hum":
+                    val = HAPropsSI("W", "T", tk, "R", i["rel_hum"], "P", i["pressure"])
+                elif name == "t_wet_bulb_from_hum_ratio":
+                    val = HAPropsSI("B", "T", tk, "W", i["hum_ratio"], "P", i["pressure"]) - 273.15
+                elif name == "moist_air_enthalpy":
+                    val = HAPropsSI("H", "T", tk, "W", i["hum_ratio"], "P", 101325.0)
+                    if i is not None:
+                        pass
+                elif name == "moist_air_volume":
+                    val = HAPropsSI("V", "T", tk, "W", i["hum_ratio"], "P", i["pressure"])
+                else:
+                    continue
+            except (ValueError, RuntimeError):
+                continue
+            if not math.isfinite(val):
+                continue
+            o = r[1][f["outputs"][0]]
+            inputs = dict(i)
+            if name == "moist_air_enthalpy":
+                pass  # enthalpy does not depend on pressure in either model; CoolProp was called at 101325 Pa
+            den = abs(o) + mpf(fx.QTY[f["outputs"][0]][4])
+            dev = float(abs(mpf(val) - o) / (den or 1))
+            kind = "abs_K" if name == "t_wet_bulb_from_hum_ratio" else "rel"
+            if kind == "abs_K":
+                dev = float(abs(mpf(val) - o))
+            c_rows.append(
+                {
+                    "id": f"thermo.psychro.{name}/si/M/{len(c_rows) + 1:04d}",
+                    "variant": "si",
+                    "route": "M",
+                    "edge": [],
+                    "inputs": {k: rtext(v) for k, v in inputs.items()},
+                    "expected": {f["outputs"][0]: repr(float(val))},
+                    "oracle_value": mtext(o),
+                }
+            )
+            cur = m["coolprop"].setdefault("si", {"max": 0.0, "n": 0, "kind": kind})
+            cur["max"] = max(cur["max"], dev)
+            cur["n"] += 1
+
+
+def _generate_function(f, sources):
+    out = sources.out
+    commit = sources.commit
+    cp_version = sources.cp_version
+    totals = sources.totals
+    name = f["name"]
+    m = {
+        "edge_codes": [],
+        "x": {},
+        "u": {},
+        "table": {},
+        "coolprop": {},
+        "rows": {},
+        "step": {},
+    }
+    o_rows, x_rows, t_rows, c_rows = [], [], [], []
+    edge_seen = set()
+    c = SimpleNamespace(
+        f=f,
+        name=name,
+        m=m,
+        o_rows=o_rows,
+        x_rows=x_rows,
+        t_rows=t_rows,
+        c_rows=c_rows,
+        edge_seen=edge_seen,
+        **vars(sources),
+    )
+    for unit in variants_of(f):
+        cases = build(f, unit)
+        n_o = 0
+        for case in cases.rows:
+            n_o += 1
+            d, r = row_json(f, unit, case, n_o, None)
+            o_rows.append(d)
+            edge_seen.update(case["edge"])
+            _route_x(c, unit, case, d, r)
+        m["rows"][unit] = n_o
+        n_o = _route_u(c, unit, cases, n_o)
+        _route_t(c, unit)
+        _route_m(c, unit, cases)
+    # step at the triple point (design point P3), measured once
+    if name == "sat_vap_pres":
+        for unit in ("si", "ip"):
+            mm = pm.Model(unit)
+            t = mpf(TRIPLE[unit])
+            a, w = mm.pws_branch(t, "ice"), mm.pws_branch(t, "water")
+            m["step"][unit] = {
+                "ice": mtext(a),
+                "water": mtext(w),
+                "relative": float((w - a) / w),
+            }
+    m["edge_codes"] = sorted(edge_seen)
+    write_jsonl(
+        out / "oracle" / f"{name}.jsonl",
+        header("oracle: mpmath, formulas written from the cited equations (psychro_model.py)"),
+        o_rows,
+    )
+    totals["rows"] += len(o_rows)
+    totals["files"] += 1
+    if "X" in f["routes"]:
+        write_jsonl(
+            out / "psychrolib" / f"{name}.jsonl",
+            header(
+                f"PsychroLib {commit} (src/python/psychrolib/__init__.py), binary64 results of its own code",
+                {"psychrolib_commit": commit},
+                "binary64 (as printed by Python repr)",
+            ),
+            x_rows,
+        )
+        totals["rows"] += len(x_rows)
+        totals["files"] += 1
+    if t_rows:
+        write_jsonl(
+            out / "table" / f"{name}.jsonl",
+            header(
+                f"values parsed from the PsychroLib tests at {commit}: {', '.join(fx.UPSTREAM_TESTS)}",
+                {"psychrolib_commit": commit},
+                "values as written in the test files",
+            ),
+            t_rows,
+        )
+        totals["rows"] += len(t_rows)
+        totals["files"] += 1
+    if c_rows:
+        write_jsonl(
+            out / "coolprop" / f"{name}.jsonl",
+            header(
+                f"CoolProp {cp_version} (HAPropsSI, PropsSI), real-gas model",
+                {"coolprop_version": cp_version},
+                "binary64",
+            ),
+            c_rows,
+        )
+        totals["rows"] += len(c_rows)
+        totals["files"] += 1
+    return m
+    print(
+        f"{name}: oracle {len(o_rows)} rows, psychrolib {len(x_rows)}, table {len(t_rows)}, coolprop {len(c_rows)}, edge {m['edge_codes']}",
+        flush=True,
+    )
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument(
@@ -788,265 +1091,18 @@ def main():
     totals = {"rows": 0, "files": 0}
     tests = {u: list(parse_tests(root / fx.UPSTREAM_TESTS[idx(u)], u)) for u in ("si", "ip")}
 
+    sources = SimpleNamespace(
+        psy=psy,
+        tests=tests,
+        out=out,
+        commit=commit,
+        cp_version=cp_version,
+        totals=totals,
+        CP=CP,
+        HAPropsSI=HAPropsSI,
+    )
     for f in fx.FUNCTIONS:
-        name = f["name"]
-        m = {
-            "edge_codes": [],
-            "x": {},
-            "u": {},
-            "table": {},
-            "coolprop": {},
-            "rows": {},
-            "step": {},
-        }
-        o_rows, x_rows, t_rows, c_rows = [], [], [], []
-        edge_seen = set()
-        for unit in variants_of(f):
-            cases = build(f, unit)
-            n_o = 0
-            for case in cases.rows:
-                n_o += 1
-                d, r = row_json(f, unit, case, n_o, None)
-                o_rows.append(d)
-                edge_seen.update(case["edge"])
-                # route X: PsychroLib on the same inputs
-                if (
-                    case["route"] in ("O", "L", "I")
-                    and r[0] == "ok"
-                    and not any(math.isnan(v) or math.isinf(v) for v in case["inputs"].values())
-                ):
-                    xo = psy_call(psy, unit, f, case["inputs"])
-                    if xo is not None:
-                        xr = {
-                            "id": d["id"].replace("/" + case["route"] + "/", "/X/"),
-                            "variant": unit,
-                            "route": "X",
-                            "edge": case["edge"],
-                            "inputs": d["inputs"],
-                            "of": d["id"],
-                            "expected": {k: repr(v) for k, v in xo.items()},
-                        }
-                        x_rows.append(xr)
-                        for k, v in xo.items():
-                            o = r[1][k]
-                            key = f"{unit}/{k}"
-                            solver_out = f.get("solver") and k in SOLVER_OUTPUTS
-                            e = abs(mpf(v) - o)
-                            if solver_out:
-                                e = e * (mpf(5) / 9 if unit == "ip" else 1)
-                            else:
-                                scale = fx.QTY[k][4] if k in fx.QTY else 0.0
-                                den = abs(o) + mpf(scale)
-                                e = e / den if den else e
-                            cur = m["x"].setdefault(
-                                key, {"max": 0.0, "n": 0, "kind": "abs_K" if solver_out else "rel"}
-                            )
-                            cur["max"] = max(cur["max"], float(e))
-                            cur["n"] += 1
-            m["rows"][unit] = n_o
-            # route U: SI state converted to IP
-            if unit == "si" and not f.get("single"):
-                codes = {fx.QTY[n][3] for n, _ in f["inputs"]} | {
-                    fx.QTY[o][3] for o in f["outputs"]
-                }
-                if "h" not in codes:
-                    k = 0
-                    for case in [c for c in cases.rows if c["route"] == "O" and not c["edge"]]:
-                        k += 1
-                        if k % 3:
-                            continue
-                        r = run("si", f, case["inputs"])
-                        ip_in = to_ip_inputs(f, case["inputs"])
-                        r2 = run("ip", f, ip_in)
-                        if r[0] != "ok" or r2[0] != "ok":
-                            continue
-                        diff = {}
-                        for o_name in f["outputs"]:
-                            code = fx.QTY[o_name][3]
-                            exp_ip = conv_value(code, r[1][o_name]) if code else r[1][o_name]
-                            got = r2[1][o_name]
-                            if code == "t":
-                                diff[o_name] = float(abs(got - exp_ip) * 5 / 9)
-                            else:
-                                diff[o_name] = (
-                                    float(abs(got - exp_ip) / abs(exp_ip))
-                                    if exp_ip != 0
-                                    else float(abs(got))
-                                )
-                        n_o += 1
-                        d, _ = row_json(
-                            f,
-                            "si",
-                            {"route": "U", "edge": ["S10"], "inputs": case["inputs"]},
-                            n_o,
-                            None,
-                        )
-                        d["ip"] = {
-                            "inputs": {n: rtext(v) for n, v in ip_in.items()},
-                            "expected": {kk: mtext(v) for kk, v in r2[1].items()},
-                        }
-                        d["diff"] = {kk: float(v) for kk, v in diff.items()}
-                        d["diff_unit"] = {
-                            kk: ("K" if fx.QTY[kk][3] == "t" else "relative") for kk in diff
-                        }
-                        o_rows.append(d)
-                        edge_seen.add("S10")
-                        for kk, v in diff.items():
-                            cur = m["u"].setdefault(
-                                kk,
-                                {
-                                    "max": 0.0,
-                                    "n": 0,
-                                    "unit": "K" if fx.QTY[kk][3] == "t" else "relative",
-                                },
-                            )
-                            cur["max"] = max(cur["max"], float(v))
-                            cur["n"] += 1
-            # route T from the PsychroLib tests
-            if name in fx.TABLE_FUNCS:
-                for up, args, exp, tol, test in tests[unit]:
-                    if up != f["upstream"]:
-                        continue
-                    inputs = {n: a for (n, _), a in zip(f["inputs"], args, strict=False)}
-                    r = run(unit, f, inputs)
-                    if r[0] != "ok":
-                        continue
-                    o = r[1][f["outputs"][0]]
-                    dev = float(abs(o - mpf(exp)) / (abs(mpf(exp)) if exp else 1))
-                    t_rows.append(
-                        {
-                            "id": f"thermo.psychro.{name}/{unit}/T/{len(t_rows) + 1:04d}",
-                            "variant": unit,
-                            "route": "T",
-                            "edge": [],
-                            "inputs": {k: rtext(v) for k, v in inputs.items()},
-                            "expected": {f["outputs"][0]: repr(exp)},
-                            "tolerance": tol,
-                            "test": test,
-                            "origin": fx.TABLE_ORIGINS[up],
-                            "oracle_value": mtext(o),
-                        }
-                    )
-                    cur = m["table"].setdefault(
-                        unit, {"max_rel_dev": 0.0, "n": 0, "max_accepted": 0.0}
-                    )
-                    cur["max_rel_dev"] = max(cur["max_rel_dev"], dev)
-                    cur["max_accepted"] = max(cur["max_accepted"], tol.get("rel", 0.0))
-                    cur["n"] += 1
-            # route M: CoolProp (SI only)
-            if "M" in f["routes"] and unit == "si" and HAPropsSI:
-                for case in [c for c in cases.rows if c["route"] == "O" and not c["edge"]]:
-                    i = case["inputs"]
-                    r = run("si", f, i)
-                    t = i.get("t_dry_bulb", i.get("t_dry_bulb"))
-                    if r[0] != "ok" or not (1.0 <= t <= 100.0) or i.get("pressure", 1e5) < 60000:
-                        continue
-                    try:
-                        tk = t + 273.15
-                        if name == "sat_vap_pres":
-                            val = CP.PropsSI("P", "T", tk, "Q", 1, "Water")
-                        elif name == "hum_ratio_from_rel_hum":
-                            val = HAPropsSI("W", "T", tk, "R", i["rel_hum"], "P", i["pressure"])
-                        elif name == "t_wet_bulb_from_hum_ratio":
-                            val = (
-                                HAPropsSI("B", "T", tk, "W", i["hum_ratio"], "P", i["pressure"])
-                                - 273.15
-                            )
-                        elif name == "moist_air_enthalpy":
-                            val = HAPropsSI("H", "T", tk, "W", i["hum_ratio"], "P", 101325.0)
-                            if i is not None:
-                                pass
-                        elif name == "moist_air_volume":
-                            val = HAPropsSI("V", "T", tk, "W", i["hum_ratio"], "P", i["pressure"])
-                        else:
-                            continue
-                    except (ValueError, RuntimeError):
-                        continue
-                    if not math.isfinite(val):
-                        continue
-                    o = r[1][f["outputs"][0]]
-                    inputs = dict(i)
-                    if name == "moist_air_enthalpy":
-                        pass  # enthalpy does not depend on pressure in either model; CoolProp was called at 101325 Pa
-                    den = abs(o) + mpf(fx.QTY[f["outputs"][0]][4])
-                    dev = float(abs(mpf(val) - o) / (den or 1))
-                    kind = "abs_K" if name == "t_wet_bulb_from_hum_ratio" else "rel"
-                    if kind == "abs_K":
-                        dev = float(abs(mpf(val) - o))
-                    c_rows.append(
-                        {
-                            "id": f"thermo.psychro.{name}/si/M/{len(c_rows) + 1:04d}",
-                            "variant": "si",
-                            "route": "M",
-                            "edge": [],
-                            "inputs": {k: rtext(v) for k, v in inputs.items()},
-                            "expected": {f["outputs"][0]: repr(float(val))},
-                            "oracle_value": mtext(o),
-                        }
-                    )
-                    cur = m["coolprop"].setdefault("si", {"max": 0.0, "n": 0, "kind": kind})
-                    cur["max"] = max(cur["max"], dev)
-                    cur["n"] += 1
-        # step at the triple point (design point P3), measured once
-        if name == "sat_vap_pres":
-            for unit in ("si", "ip"):
-                mm = pm.Model(unit)
-                t = mpf(TRIPLE[unit])
-                a, w = mm.pws_branch(t, "ice"), mm.pws_branch(t, "water")
-                m["step"][unit] = {
-                    "ice": mtext(a),
-                    "water": mtext(w),
-                    "relative": float((w - a) / w),
-                }
-        m["edge_codes"] = sorted(edge_seen)
-        write_jsonl(
-            out / "oracle" / f"{name}.jsonl",
-            header("oracle: mpmath, formulas written from the cited equations (psychro_model.py)"),
-            o_rows,
-        )
-        totals["rows"] += len(o_rows)
-        totals["files"] += 1
-        if "X" in f["routes"]:
-            write_jsonl(
-                out / "psychrolib" / f"{name}.jsonl",
-                header(
-                    f"PsychroLib {commit} (src/python/psychrolib/__init__.py), binary64 results of its own code",
-                    {"psychrolib_commit": commit},
-                    "binary64 (as printed by Python repr)",
-                ),
-                x_rows,
-            )
-            totals["rows"] += len(x_rows)
-            totals["files"] += 1
-        if t_rows:
-            write_jsonl(
-                out / "table" / f"{name}.jsonl",
-                header(
-                    f"values parsed from the PsychroLib tests at {commit}: {', '.join(fx.UPSTREAM_TESTS)}",
-                    {"psychrolib_commit": commit},
-                    "values as written in the test files",
-                ),
-                t_rows,
-            )
-            totals["rows"] += len(t_rows)
-            totals["files"] += 1
-        if c_rows:
-            write_jsonl(
-                out / "coolprop" / f"{name}.jsonl",
-                header(
-                    f"CoolProp {cp_version} (HAPropsSI, PropsSI), real-gas model",
-                    {"coolprop_version": cp_version},
-                    "binary64",
-                ),
-                c_rows,
-            )
-            totals["rows"] += len(c_rows)
-            totals["files"] += 1
-        meas["functions"][name] = m
-        print(
-            f"{name}: oracle {len(o_rows)} rows, psychrolib {len(x_rows)}, table {len(t_rows)}, coolprop {len(c_rows)}, edge {m['edge_codes']}",
-            flush=True,
-        )
+        meas["functions"][f["name"]] = _generate_function(f, sources)
     meas["totals"] = totals
     (out / "measurements.json").write_text(
         json.dumps(meas, indent=1, sort_keys=True) + "\n", encoding="utf-8"
