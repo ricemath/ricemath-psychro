@@ -23,7 +23,7 @@ The workflow builds no `musllinux` wheel.
 - The C library of the Rust core, in `pyrmathpsychro/_lib/`.
 - The Python files, which include the `ctypes` layer.
 - The type stubs `__init__.pyi` and the marker file `py.typed`.
-- The licence files `LICENSE-MIT` and `LICENSE-APACHE`.
+- The licence files `LICENSE-MIT` and `LICENSE-APACHE`, and `NOTICE` with the notice of PsychroLib.
 
 ## Runtime dependencies
 

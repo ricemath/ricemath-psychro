@@ -50,6 +50,7 @@ def test_readme_sections() -> None:
         "Install",
         "Example",
         "What you can calculate",
+        "PsychroLib names",
         "Errors and number types",
         "Accuracy",
         "Rust core",

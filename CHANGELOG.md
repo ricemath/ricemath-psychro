@@ -13,7 +13,7 @@ Until 1.0, a change of the minor number may change the API.
 ## [0.1.1] - 2026-12-08
 
 - README for users of the crate.
-- Python package `pyrmathpsychro` 0.1.1: the compiled pyo3 module and the ctypes layer in one wheel, with all 45 functions, states and batch calls in f64 and f32. It is the first release of the Python package and is built after the crate release of the same version.
+- Python package `pyrmathpsychro` 0.1.1: the compiled pyo3 module and the ctypes layer in one wheel, with all 45 functions, states and batch calls in f64 and f32, and the module `pyrmathpsychro.psychrolib` with the PsychroLib names. It is the first release of the Python package and is built after the crate release of the same version.
 
 ## [0.1.0] - unreleased
 

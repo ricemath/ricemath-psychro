@@ -64,6 +64,7 @@ def test_documented_api() -> None:
         "API",
         "Units and precision",
         "Batch calls",
+        "PsychroLib names",
         "Threads",
         "Equal bits",
         "Call overhead",

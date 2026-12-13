@@ -365,11 +365,13 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
  go mod tidy -diff)
 rm -r "$tmp"
 
-step "Python: generated function table is current"
+step "Python: generated function table and PsychroLib names are current"
 python3 -I tools/gen_pytable.py --check
+python3 -I tools/gen_psychrolib.py --check
 
 step "Python: ruff check and ruff format --check (python/)"
-ruff check --config tools/lint/ruff.toml --select ALL python
+# psychrolib.py has the names of PsychroLib; the lint standard (ruff.toml) ignores N802 too.
+ruff check --config tools/lint/ruff.toml --select ALL --extend-per-file-ignores 'python/pyrmathpsychro/psychrolib.py:N802' python
 ruff format --config tools/lint/ruff.toml --check python
 
 step "Python: package tests under pytest (ctypes over the C library)"
@@ -383,6 +385,7 @@ step "Python: pyrmathpsychro wheel (compiled module and ctypes layer): fmt, clip
     export CARGO_TARGET_DIR="$PWD/target/pyo3"
     cmp LICENSE-MIT python/LICENSE-MIT
     cmp LICENSE-APACHE python/LICENSE-APACHE
+    cmp NOTICE python/NOTICE
     cargo fmt --manifest-path python/pyo3/Cargo.toml --check
     cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
     cargo test --offline --locked $J --quiet --manifest-path python/pyo3/Cargo.toml
