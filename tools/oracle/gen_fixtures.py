@@ -1,9 +1,9 @@
-#!/usr/bin/env python3
 """Generate every fixture file of ricemath-psychro (rows of validation routes O, X, T, M, I, L, U).
 
 Run with the project virtual environment (it holds mpmath, PyYAML and CoolProp):
 
-    .venv/bin/python -I tools/oracle/gen_fixtures.py --psychrolib DIR --out tests/fixtures --date 2026-11-28
+    .venv/bin/python -I tools/oracle/gen_fixtures.py --psychrolib DIR \
+        --out tests/fixtures --date 2026-11-28
 
 DIR is a clone of https://github.com/psychrometrics/psychrolib at the commit in PROVENANCE.md.
 It is untrusted downloaded data: this script reads two test files as text and loads the Python
@@ -23,12 +23,18 @@ import importlib.util
 import itertools
 import json
 import math
+import os
 import platform
+import shutil
 import subprocess
 import sys
-from collections.abc import Iterable, Iterator, Sequence
+import tempfile
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Iterator, Sequence
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -301,14 +307,20 @@ def _build_range_limits(c: Cases) -> None:
                 b = c.valid_base(**{iname: v})
                 if b:
                     c.add("O", ["S01"], b)
-        elif iname in fx.TESTED:
-            lo, hi = tested_range(iname, unit)
-            for v in (lo, hi):
-                if v is None:
-                    continue
-                b = c.valid_base(**{iname: float(v)})
-                if b:
-                    c.add("O", ["S09"], b)
+        else:
+            _build_tested_limits(c, iname)
+
+
+def _build_tested_limits(c: Cases, iname: str) -> None:
+    unit = c.unit
+    if iname in fx.TESTED:
+        lo, hi = tested_range(iname, unit)
+        for v in (lo, hi):
+            if v is None:
+                continue
+            b = c.valid_base(**{iname: float(v)})
+            if b:
+                c.add("O", ["S09"], b)
 
 
 def _build_outside_range(c: Cases) -> None:
@@ -364,6 +376,13 @@ def _build_branches(c: Cases) -> None:
                     b = c.valid_base(**{iname: v})
                     if b:
                         c.add("O", ["S04"], b)
+    _build_triple_gap(c)
+
+
+def _build_triple_gap(c: Cases) -> None:
+    f = c.f
+    unit = c.unit
+    name = c.f["name"]
     if (
         name == "t_dew_point_from_vap_pres"
     ):  # the step in the saturation pressure at the triple point
@@ -379,7 +398,6 @@ def _build_branches(c: Cases) -> None:
 def _build_inconsistent(c: Cases) -> None:
     f = c.f
     unit = c.unit
-    names = [n for n, _ in c.f["inputs"]]
     # S05: inconsistent inputs
     n5 = 0
     for b in grid_product(f, unit):
@@ -393,6 +411,13 @@ def _build_inconsistent(c: Cases) -> None:
                         n5 += 1
         if n5 > 12:
             break
+    _build_low_pressure(c)
+
+
+def _build_low_pressure(c: Cases) -> None:
+    f = c.f
+    unit = c.unit
+    names = [n for n, _ in c.f["inputs"]]
     if "pressure" in names:
         lo_p = float(fx.TESTED["pressure"][0 if unit == "si" else 2])
         k = 0
@@ -644,7 +669,7 @@ def limit_rows(f: dict, unit: str) -> list[dict]:
 _DEFAULT_TO_IP = True
 
 
-def conv_value(code: str, v: float | mpf, to_ip: bool = _DEFAULT_TO_IP) -> float | mpf:
+def conv_value(code: str, v: float | mpf, to_ip: object = _DEFAULT_TO_IP) -> float | mpf:
     """Convert a quantity from SI to IP without rounding intermediates."""
     del to_ip
     if code == "t":
@@ -653,7 +678,7 @@ def conv_value(code: str, v: float | mpf, to_ip: bool = _DEFAULT_TO_IP) -> float
 
 
 def u_row(f: dict, unit_rows: object) -> bool | list:
-    """Route U: the same state in SI and IP. Returns rows or []. Only for functions with a pure factor."""
+    """Select route U for functions whose SI and IP values have a pure factor."""
     del unit_rows
     codes = {fx.QTY[n][3] for n, _ in f["inputs"]} | {fx.QTY[o][3] for o in f["outputs"]}
     if f.get("single") or "h" in codes:
@@ -699,9 +724,14 @@ def header(source: str, extra: dict | None = None, precision: str | None = None)
     """Build fixture provenance and precision metadata."""
     h = {
         "generator": GENERATOR,
-        "generator_version": f"{GENERATOR_VERSION}; python {platform.python_version()}; mpmath {mpmath.__version__}",
+        "generator_version": (
+            f"{GENERATOR_VERSION}; python {platform.python_version()}; mpmath {mpmath.__version__}"
+        ),
         "precision": precision
-        or f"{pm.WORKING_DIGITS} working digits, {pm.PRINTED_DIGITS} printed; inputs are exact binary64 values",
+        or (
+            f"{pm.WORKING_DIGITS} working digits, {pm.PRINTED_DIGITS} printed; "
+            "inputs are exact binary64 values"
+        ),
         "date": ARGS.date,
         "source": source,
     }
@@ -758,8 +788,19 @@ def const_eval(node: ast.AST) -> float | None:
     raise ValueError(message)
 
 
+def _literal_assert(left: ast.Call, right: ast.Call) -> tuple:
+    args = [const_eval(a) for a in left.args]
+    expected = const_eval(right.args[0])
+    tol = {}
+    if len(right.args) > 1:
+        tol["rel"] = const_eval(right.args[1])
+    for kw in right.keywords:
+        tol[kw.arg] = const_eval(kw.value)
+    return args, expected, tol
+
+
 def parse_tests(path: Path, unit: str) -> Iterator[tuple]:
-    """Yield (upstream name, inputs list, expected, tolerance dict, test name) from asserts with literal arguments."""
+    """Yield upstream names, inputs, values, tolerances and names from literal asserts."""
     del unit
     tree = ast.parse(Path(path).read_text(encoding="utf-8"))
     for fn in [
@@ -781,13 +822,7 @@ def parse_tests(path: Path, unit: str) -> Iterator[tuple]:
             if not (isinstance(right, ast.Call) and getattr(right.func, "attr", "") == "approx"):
                 continue
             try:
-                args = [const_eval(a) for a in left.args]
-                expected = const_eval(right.args[0])
-                tol = {}
-                if len(right.args) > 1:
-                    tol["rel"] = const_eval(right.args[1])
-                for kw in right.keywords:
-                    tol[kw.arg] = const_eval(kw.value)
+                args, expected, tol = _literal_assert(left, right)
             except (ValueError, KeyError, TypeError):
                 continue
             if expected is None or any(a is None for a in args):
@@ -936,11 +971,30 @@ def _route_t(c: SimpleNamespace, unit: str) -> None:
             cur["n"] += 1
 
 
+def _coolprop_value(c: SimpleNamespace, i: dict, t: float) -> float | None:
+    name, CP, HAPropsSI = c.name, c.CP, c.HAPropsSI
+    tk = t + 273.15
+    if name == "sat_vap_pres":
+        val = CP.PropsSI("P", "T", tk, "Q", 1, "Water")
+    elif name == "hum_ratio_from_rel_hum":
+        val = HAPropsSI("W", "T", tk, "R", i["rel_hum"], "P", i["pressure"])
+    elif name == "t_wet_bulb_from_hum_ratio":
+        val = HAPropsSI("B", "T", tk, "W", i["hum_ratio"], "P", i["pressure"]) - 273.15
+    elif name == "moist_air_enthalpy":
+        val = HAPropsSI("H", "T", tk, "W", i["hum_ratio"], "P", 101325.0)
+        if i is not None:
+            pass
+    elif name == "moist_air_volume":
+        val = HAPropsSI("V", "T", tk, "W", i["hum_ratio"], "P", i["pressure"])
+    else:
+        return None
+    return val
+
+
 def _route_m(c: SimpleNamespace, unit: str, cases: Cases) -> None:
     name = c.name
     f = c.f
     m = c.m
-    CP = c.CP
     HAPropsSI = c.HAPropsSI
     c_rows = c.c_rows
     # route M: CoolProp (SI only)
@@ -952,20 +1006,8 @@ def _route_m(c: SimpleNamespace, unit: str, cases: Cases) -> None:
             if r[0] != "ok" or not (1.0 <= t <= 100.0) or i.get("pressure", 1e5) < 60000:
                 continue
             try:
-                tk = t + 273.15
-                if name == "sat_vap_pres":
-                    val = CP.PropsSI("P", "T", tk, "Q", 1, "Water")
-                elif name == "hum_ratio_from_rel_hum":
-                    val = HAPropsSI("W", "T", tk, "R", i["rel_hum"], "P", i["pressure"])
-                elif name == "t_wet_bulb_from_hum_ratio":
-                    val = HAPropsSI("B", "T", tk, "W", i["hum_ratio"], "P", i["pressure"]) - 273.15
-                elif name == "moist_air_enthalpy":
-                    val = HAPropsSI("H", "T", tk, "W", i["hum_ratio"], "P", 101325.0)
-                    if i is not None:
-                        pass
-                elif name == "moist_air_volume":
-                    val = HAPropsSI("V", "T", tk, "W", i["hum_ratio"], "P", i["pressure"])
-                else:
+                val = _coolprop_value(c, i, t)
+                if val is None:
                     continue
             except (ValueError, RuntimeError):
                 continue
@@ -974,7 +1016,8 @@ def _route_m(c: SimpleNamespace, unit: str, cases: Cases) -> None:
             o = r[1][f["outputs"][0]]
             inputs = dict(i)
             if name == "moist_air_enthalpy":
-                pass  # enthalpy does not depend on pressure in either model; CoolProp was called at 101325 Pa
+                # Enthalpy is pressure independent; CoolProp was called at 101325 Pa.
+                pass
             den = abs(o) + mpf(fx.QTY[f["outputs"][0]][4])
             dev = float(abs(mpf(val) - o) / (den or 1))
             kind = "abs_K" if name == "t_wet_bulb_from_hum_ratio" else "rel"
@@ -1060,7 +1103,10 @@ def _generate_function(f: dict, sources: SimpleNamespace) -> dict:
         write_jsonl(
             out / "psychrolib" / f"{name}.jsonl",
             header(
-                f"PsychroLib {commit} (src/python/psychrolib/__init__.py), binary64 results of its own code",
+                (
+                    f"PsychroLib {commit} (src/python/psychrolib/__init__.py), "
+                    "binary64 results of its own code"
+                ),
                 {"psychrolib_commit": commit},
                 "binary64 (as printed by Python repr)",
             ),
@@ -1072,7 +1118,10 @@ def _generate_function(f: dict, sources: SimpleNamespace) -> dict:
         write_jsonl(
             out / "table" / f"{name}.jsonl",
             header(
-                f"values parsed from the PsychroLib tests at {commit}: {', '.join(fx.UPSTREAM_TESTS)}",
+                (
+                    f"values parsed from the PsychroLib tests at {commit}: "
+                    f"{', '.join(fx.UPSTREAM_TESTS)}"
+                ),
                 {"psychrolib_commit": commit},
                 "values as written in the test files",
             ),
@@ -1093,10 +1142,35 @@ def _generate_function(f: dict, sources: SimpleNamespace) -> dict:
         totals["rows"] += len(c_rows)
         totals["files"] += 1
     print(
-        f"{name}: oracle {len(o_rows)} rows, psychrolib {len(x_rows)}, table {len(t_rows)}, coolprop {len(c_rows)}, edge {m['edge_codes']}",
+        (
+            f"{name}: oracle {len(o_rows)} rows, psychrolib {len(x_rows)}, "
+            f"table {len(t_rows)}, coolprop {len(c_rows)}, edge {m['edge_codes']}"
+        ),
         flush=True,
     )
     return m
+
+
+def _upstream_commit(root: Path) -> str:
+    executable = shutil.which("git")
+    if executable is None:
+        message = "git"
+        raise FileNotFoundError(message)
+    argv = [executable, "-C", str(root), "rev-parse", "HEAD"]
+    with tempfile.TemporaryFile() as stdout, tempfile.TemporaryFile() as stderr:
+        actions = [
+            (os.POSIX_SPAWN_DUP2, stdout.fileno(), 1),
+            (os.POSIX_SPAWN_DUP2, stderr.fileno(), 2),
+        ]
+        pid = os.posix_spawn(executable, argv, os.environ, file_actions=actions)
+        _, status = os.waitpid(pid, 0)
+        code = os.waitstatus_to_exitcode(status)
+        stdout.seek(0)
+        stderr.seek(0)
+        output, error = stdout.read().decode(), stderr.read().decode()
+        if code:
+            raise subprocess.CalledProcessError(code, argv, output, error)
+    return output.strip()
 
 
 def main() -> None:
@@ -1109,9 +1183,7 @@ def main() -> None:
     ap.add_argument("--date", required=True)
     ap.parse_args(namespace=ARGS)
     root = Path(ARGS.psychrolib)
-    commit = subprocess.run(
-        ["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True, check=True
-    ).stdout.strip()
+    commit = _upstream_commit(root)
     if commit != fx.UPSTREAM_COMMIT:
         message = f"PsychroLib is at {commit}, expected {fx.UPSTREAM_COMMIT}"
         raise SystemExit(message)

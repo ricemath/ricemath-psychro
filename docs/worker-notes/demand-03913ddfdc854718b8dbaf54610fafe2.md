@@ -6,3 +6,5 @@ Run focused lint validation and the declared project gate, and record outcomes h
 Refactor started: extracted ordered case-building sections and preserved zip truncation semantics explicitly. No manifest exists in this checkout.
 
 Added function annotations and docs; splitting route collectors to clear complexity findings while retaining statement order.
+
+Focused ruff validation now exercises the refactored generator; resolving final structural findings before gate.
