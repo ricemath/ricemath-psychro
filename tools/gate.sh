@@ -42,6 +42,10 @@ esac
 step "public text describes user-visible behavior"
 bash tools/lint/check_user_text.sh
 
+step "user pages: plain words, Languages line, footer, banned text (self-test first)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "site and generator templates: decision D40 wording check"
 cargo run --offline $J --quiet -p docsgen -- check-wording
 

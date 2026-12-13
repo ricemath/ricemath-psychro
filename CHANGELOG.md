@@ -1,60 +1,47 @@
-# Changelog
+# Release notes
 
-All notable changes to `ricemath-psychro` (Rust crate) and of its Python package
-`pyrmathpsychro` are written here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the crate follows
-[Semantic Versioning](https://semver.org/).
-Until 1.0, a change of the minor number may change the API.
+This file lists what is new in each release of `ricemath-psychro`, for people who use it.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the Rust crate
+follows [Semantic Versioning](https://semver.org/).
+Before version 1.0, a change of the minor number can change the API.
 
 ## Unreleased
 
-- Gate unsafe SIMD kernels behind the opt-in `simd` feature; default builds use scalar kernels and forbid unsafe code.
+- The fast batch calculations can use SIMD (several numbers in one CPU step). This is an opt-in feature named `simd`. The default build does not use it, and the crate still has no unsafe code in the default build.
 
-## [0.1.1] - 2026-12-08
+## Python package 0.1.1 - 2026-12-13
 
-- README for users of the crate.
-- Python package `pyrmathpsychro` 0.1.1: the compiled pyo3 module and the ctypes layer in one wheel, with all 45 functions, states and batch calls in f64 and f32, and the module `pyrmathpsychro.psychrolib` with the PsychroLib names. It is the first release of the Python package and is built after the crate release of the same version.
+First release of `pyrmathpsychro` on PyPI.
 
-## [0.1.0] - unreleased
+- All 45 functions, the moist-air states and the batch calls, in f64 and in f32 (32-bit) numbers.
+- One wheel holds the compiled module and a layer that calls the C library, so you install one package.
+- The module `pyrmathpsychro.psychrolib` offers the function names of PsychroLib, so code written for PsychroLib needs few changes.
 
-Nothing of 0.1.0 is published yet. The owner does the first publish of each name
-(`docs/release-checklist-0.1.md`). The date is written when the tag is made.
+## JavaScript package 0.1.0 - 2026-12-11
 
-### Added
+First release of `@ricemath/psychro` on npm.
 
-- Rust crate `ricemath-psychro`: 45 psychrometric functions, each with an SI and an IP variant
-  where the quantity exists in both (modules `si` and `ip`). No unsafe code in default builds
-  and no global state. Errors carry a kind (`out_of_range`, `inconsistent_inputs`,
-  `no_convergence`, `non_finite`) and the name of the input; no function panics on any input.
-- Specifications of the 45 functions (`spec/psychro/`), with the two accuracies kept apart:
-  numerical accuracy (code against the formula) and model accuracy (formula against reference
-  data).
-- Validation, as measured by the repository's own gate at the commit of the tag: 10,404 fixture
-  rows over 45 functions, all passed at the tolerances of the specs (`validation-report.json`).
-  The routes are a 50-digit oracle (O), PsychroLib values (X), table values of the PsychroLib tests
-  (T), CoolProp values (M, five functions, SI), inverse (I), limit (L) and SI against IP (U).
-  Measured numerical accuracy: `docs/accuracy-measured.md`.
-- Static documentation pages and a WebAssembly calculator for each function (`site/`, built by
-  `tools/build-site.sh`; not part of the crates.io package or the wheels).
-- JavaScript module `wasm/js/psychro.js` with hand-written types (`@ricemath/psychro`, private, not published): f64 and f32 calls; every fixture input gives the bits of the native build.
-- C library `ricemath-psychro-capi` (`capi/`, not published): every function in SI and IP, f64 and f32, with a generated header, a fixture replay in C, a thread test and `docs/c-api.md`.
-- C library without the standard library: `capi/` builds as a static library for Cortex-M4F/M7 (`thumbv7em-none-eabihf`); the gate checks the header freestanding and against the exported symbols.
-- Release workflow with trusted publishing (`.github/workflows/release.yml`).
+- The functions run as WebAssembly, with f64 and f32 calls.
+- The package has TypeScript types.
+- Results are the same, bit for bit, as the Rust crate gives for the same inputs.
+
+## [0.1.1] - 2026-12-08 (Rust crate)
+
+- A README written for users of the crate.
+
+## [0.1.0] - 2026-12-08 (Rust crate)
+
+First release of the Rust crate `ricemath-psychro` on crates.io.
+
+- 45 psychrometric functions. Each one exists in SI units (module `si`) and, where it makes sense, in IP units (module `ip`). The modules `si32` and `ip32` do the same with f32 numbers.
+- No unsafe code in the default build, no global state, and no function panics on any input.
+- An error tells you its kind (`out_of_range`, `inconsistent_inputs`, `no_convergence` or `non_finite`) and the name of the input that caused it.
+- Tests with 10,404 fixture rows (test cases with reference values) over the 45 functions all pass. The references come from a 50-digit calculation, from PsychroLib, from published table values and, for five functions, from CoolProp. The measured accuracy is in `docs/accuracy-measured.md`.
+- Static pages and a WebAssembly calculator for each function (`site/`).
+- The C library `ricemath-psychro-capi` (`capi/`) has every function in SI and IP, in f64 and f32, with a header and `docs/c-api.md`. It also builds without the standard library for Cortex-M4F and M7 chips. It is in this repository only, not in a package registry.
 
 ### Known limits
 
-- The formulas and coefficients are those of the ASHRAE Handbook - Fundamentals (2017), chapter 1,
-  as implemented by PsychroLib (MIT). Nobody on the project has read the handbook: its equation
-  numbers are written "as cited by PsychroLib". The oracle shares PsychroLib's published
-  coefficients, so the tests check the code and not the coefficients; the independent checks on
-  the model are the table values (T) and CoolProp (M, 5 functions).
-- Cases where a spec bound could not be met as written are in `docs/psy-2-spec-findings.md`
-  (F1 to F9) and `docs/psy-4-findings.md` (G1 to G7).
-- Wet bulb from humidity ratio in hot humid states (finding H9): for a state whose wet bulb would
-  lie above the boiling point of the pressure (for example dry bulb 200 degC, humidity ratio 0.2,
-  101325 Pa), `t_wet_bulb_from_hum_ratio` and the functions that use its solver give the same
-  result as PsychroLib 2.5.0 (199.99974 degC in that example). The result is not physical there: a
-  wet bulb cannot be above the boiling point of the pressure. There is no cap on purpose; the
-  match with PsychroLib is the rule for 0.1.
-- This is an alpha release. It is not certified, approved or endorsed by ASHRAE, and it is not a
-  substitute for a check of the result by a qualified person.
+- The formulas and coefficients are those of the ASHRAE Handbook - Fundamentals (2017), chapter 1, as implemented by PsychroLib (MIT). Nobody on the project has read the handbook, so its equation numbers are written "as cited by PsychroLib". The tests check the code against the same published coefficients. The table values and CoolProp give an independent check of the formulas.
+- For a state whose wet bulb would be above the boiling point of the pressure (for example dry bulb 200 degC, humidity ratio 0.2, 101325 Pa), `t_wet_bulb_from_hum_ratio` and the functions that use it give the same result as PsychroLib 2.5.0 (199.99974 degC in that example). The result is not physical there. There is no cap on purpose.
+- This is an alpha release. ASHRAE does not certify, approve or endorse it. It does not replace a check of the result by a qualified person.
