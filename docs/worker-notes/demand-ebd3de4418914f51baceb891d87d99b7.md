@@ -8,3 +8,4 @@ Plan: test kernel_name via subprocess env override (tests/mutants_12_src_mod_sys
 - 2026-12-13T20:06:53Z launcher: no commit for 60 s; 550 s elapsed. Files changed so far: docs/mutants/12-src-mod-system.md, docs/worker-notes/demand-ebd3de4418914f51baceb891d87d99b7.md, src/system.rs, tests/mutants_12_src_mod_system.rs.
 - 2026-12-13T20:07:54Z launcher: no commit for 60 s; 612 s elapsed. Files changed so far: docs/mutants/12-src-mod-system.md, docs/worker-notes/demand-ebd3de4418914f51baceb891d87d99b7.md, src/system.rs, tests/mutants_12_src_mod_system.rs.
 - 2026-12-13T20:08:55Z launcher: no commit for 60 s; 672 s elapsed. Files changed so far: docs/mutants/12-src-mod-system.md, docs/worker-notes/demand-ebd3de4418914f51baceb891d87d99b7.md, src/system.rs, tests/mutants_12_src_mod_system.rs.
+Wrote tests, doc; gate running; cargo-mutants rerun needed approval, not done.
