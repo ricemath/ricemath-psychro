@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the user pages of the repository (standard library only).
 
 Run: python3 -I tools/check_pages.py [--self-test]
@@ -35,20 +34,22 @@ PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
 PLAIN = "**In plain words:**"
 
 
-def norm(name):
+def norm(name: str) -> str:
+    """Return the name in lower case without underscores."""
     return name.replace("_", "").lower()
 
 
-def public_names(root):
+def public_names(root: Path) -> set[str]:
+    """Return the names of the public functions of src/si.rs and src/ip.rs."""
     names = set()
     for f in ("src/si.rs", "src/ip.rs"):
         p = root / f
         if p.exists():
-            names |= set(re.findall(r"^pub fn (\w+)", p.read_text(encoding="utf-8"), re.M))
+            names |= set(re.findall(r"^pub fn (\w+)", p.read_text(encoding="utf-8"), re.MULTILINE))
     return names
 
 
-def sections(text, known):
+def sections(text: str, known: set[str]) -> dict[str, str]:
     """Map normalised function name -> plain-words paragraph, for each header that names one."""
     found, cur = {}, None
     lines = text.split("\n")
@@ -71,16 +72,16 @@ def sections(text, known):
     return found
 
 
-def check(root):
+def check(root: Path) -> list[str]:
+    """Return the faults of all user pages under root."""
     errs, names = [], public_names(root)
     known = {norm(n) for n in names}
     ref_file = root / "docs/pages/functions.md"
     if not ref_file.exists():
         return ["docs/pages/functions.md: missing"]
     ref = sections(ref_file.read_text(encoding="utf-8"), known)
-    for n in sorted(names):
-        if not ref.get(norm(n)):
-            errs.append(f"docs/pages/functions.md: no '### {n}' header with an In plain words paragraph")
+    errs += [f"docs/pages/functions.md: no '### {n}' header with In plain words"
+             for n in sorted(names) if not ref.get(norm(n))]
     pages = PAGES + sorted(str(p.relative_to(root)) for pat in ("docs/*.md", "docs/pages/*.md")
                            for p in root.glob(pat))
     for rel in dict.fromkeys(pages):
@@ -94,7 +95,8 @@ def check(root):
     return errs
 
 
-def page_errors(rel, text, known, ref):
+def page_errors(rel: str, text: str, known: set[str], ref: dict[str, str]) -> list[str]:
+    """Return the faults of one page."""
     errs = []
     if LANGUAGES_LINE not in text:
         errs.append(f"{rel}: the Languages line is missing or changed")
@@ -103,25 +105,30 @@ def page_errors(rel, text, known, ref):
     if rel not in ("docs/pages/functions.md", UC) and "\n## Release notes" not in "\n" + text:
         errs.append(f"{rel}: the '## Release notes' section is missing")
     body = text.split("\n## Technical notes")[0] if "\n## Technical notes" in text else text
-    for word in BANNED:
-        if word in body:
-            errs.append(f"{rel}: banned text '{word}'")
+    errs += [f"{rel}: banned text '{w}'" for w in BANNED if w in body]
     if rel == UC:
         return errs
+    return errs + coverage_errors(rel, text, known, ref)
+
+
+def coverage_errors(rel: str, text: str, known: set[str], ref: dict[str, str]) -> list[str]:
+    """Return the faults in the function sections of one page."""
+    errs = []
     mine = sections(text, known)
     skipped = set()
-    for m in re.finditer(r"^Not in this language:(.*)$", text, re.M):
+    for m in re.finditer(r"^Not in this language:(.*)$", text, re.MULTILINE):
         skipped |= {norm(x) for x in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", m.group(1))}
     for key, para in mine.items():
         if rel != "docs/pages/functions.md" and para != ref.get(key):
             errs.append(f"{rel}: the In plain words paragraph of '{key}' differs from functions.md")
     if rel != "docs/pages/functions.md":
-        for key in sorted(known - set(mine) - skipped):
-            errs.append(f"{rel}: no section for '{key}' and no 'Not in this language' line")
+        errs += [f"{rel}: no section for '{k}' and no 'Not in this language' line"
+                 for k in sorted(known - set(mine) - skipped)]
     return errs
 
 
-def self_test():
+def self_test() -> None:
+    """Run each fault case on a temporary copy of the layout."""
     plain = f"{PLAIN} Tells you how long to cut a rafter."
     fn = f"## G\n\n### rafter_length\n\n{plain}\n\n**Inputs:** x\n"
     good = (f"# T\n\n{LANGUAGES_LINE}\n\n### RafterLength\n\n{plain}\n\n"
@@ -151,9 +158,11 @@ def self_test():
     print("check_pages self-test: ok")
 
 
-def main():
+def main() -> None:
+    """Check the pages, or run the self-test."""
     if "--self-test" in sys.argv[1:]:
-        return self_test()
+        self_test()
+        return
     root = Path(__file__).resolve().parent.parent
     errs = check(root)
     for e in errs:
