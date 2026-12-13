@@ -64,7 +64,7 @@ jobs:
             os: ubuntu-latest
             tool: cross
           - target: aarch64-apple-darwin
-            os: macos-14
+            os: macos-15
             tool: cargo
           - target: x86_64-pc-windows-msvc
             os: windows-latest

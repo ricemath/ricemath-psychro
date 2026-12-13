@@ -8,8 +8,8 @@ from collections import Counter
 from pathlib import Path
 
 import pytest
-import ricemath_psychro as reference
-import ricemath_psychro_pyo3 as psy
+from pyrmathpsychro import _call as reference
+from pyrmathpsychro import _native_pyo3 as psy
 
 SAMPLE_COUNT = 20
 
@@ -46,8 +46,8 @@ def test_fixture_calls() -> None:
             expected = dict(zip(psy.functions[name].outputs, outputs.split(","), strict=True))
             verify({k: struct.pack(scalar, v).hex() for k, v in actual.items()} == expected)
             other = getattr(reference, invoke)(name, variant, inputs)
-            actual_bits = {k: struct.pack(scalar, actual[k]) for k in other}
-            verify(actual_bits == {k: struct.pack(scalar, v) for k, v in other.items()})
+            verify(list(actual) == list(other))
+            verify({k: struct.pack(scalar, v).hex() for k, v in other.items()} == expected)
     expected_keys = {
         (p, n, v) for p in ("F64", "F32") for n in psy.names for v in psy.functions[n].variants
     }

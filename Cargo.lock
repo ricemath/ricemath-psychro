@@ -52,7 +52,7 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
 name = "no-std-check"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-psychro",
 ]
@@ -77,7 +77,7 @@ dependencies = [
 
 [[package]]
 name = "ricemath-psychro"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "libm",
  "serde_json",
@@ -86,7 +86,7 @@ dependencies = [
 
 [[package]]
 name = "ricemath-psychro-capi"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-psychro",
  "serde_json",

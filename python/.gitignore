@@ -1,0 +1,3 @@
+/pyrmathpsychro/_lib/
+/pyrmathpsychro/_native_pyo3*.so
+/pyo3/target/

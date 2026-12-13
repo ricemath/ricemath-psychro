@@ -7,8 +7,9 @@ import inspect
 import tomllib
 from pathlib import Path
 
-import ricemath_psychro as reference
-import ricemath_psychro_pyo3 as psy
+import pyrmathpsychro as public
+from pyrmathpsychro import _call as reference
+from pyrmathpsychro import _native_pyo3 as psy
 from test_call import verify
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -16,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[3]
 
 def test_package() -> None:
     """Given the extension, when inspected, then metadata and stubs match its API."""
-    tree = ast.parse((ROOT / "python/pyo3/ricemath_psychro_pyo3.pyi").read_text())
+    tree = ast.parse((ROOT / "python/pyrmathpsychro/_native_pyo3.pyi").read_text())
     for node in tree.body:
         if isinstance(node, ast.FunctionDef):
             verify(
@@ -29,9 +30,8 @@ def test_package() -> None:
     for name, info in psy.functions.items():
         other = reference.functions[name]
         verify(info.index == other.index)
-        for field in ("index", "name", "inputs", "variants"):
+        for field in ("index", "name", "inputs", "outputs", "variants"):
             verify(getattr(info, field) == getattr(other, field))
-        verify(tuple(k for k in info.outputs if k in other.outputs) == other.outputs)
         for variant in ("si", "ip", "bad"):
             verify(psy.has(name, variant) == reference.has(name, variant))
     verify(not psy.has("unknown", "si"))
@@ -42,9 +42,13 @@ def test_package() -> None:
         psy.NonFiniteError,
         psy.UnknownFunctionError,
         psy.UnknownVariantError,
+        psy.LengthMismatchError,
     ):
-        verify(cls.__bases__[0] is psy.PsychroError)
-        verify(cls.__bases__[1] is getattr(reference, cls.__name__).__bases__[1])
+        verify(cls is getattr(public, cls.__name__))
+        verify(issubclass(cls, psy.PsychroError))
+    for name in ("call", "call32", "moist_air", "moist_air32", "call_batch", "call32_batch"):
+        verify(getattr(public, name) is getattr(psy, name))
+    verify(public.batch_kernel is psy.batch_kernel)
 
 
 def test_lockfile() -> None:
