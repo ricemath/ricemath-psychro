@@ -10,3 +10,5 @@ Added function annotations and docs; splitting route collectors to clear complex
 Focused ruff validation now exercises the refactored generator; resolving final structural findings before gate.
 
 Focused ruff passes and the baseline entry is removed. Static AST comparison finds identical arithmetic trees before and after; lint-standard validation passes with 83 unchanged Rust exceptions. Fixture replay and full gate are running.
+
+Focused fixture replay: all 5 tests passed; determinism: all 4 passed. Build arithmetic order matches after expanding extracted helpers. Generator adds 708 lines, within the 800-line row limit. Full gate continues.
