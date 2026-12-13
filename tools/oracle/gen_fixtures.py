@@ -380,7 +380,6 @@ def _build_branches(c: Cases) -> None:
 
 
 def _build_triple_gap(c: Cases) -> None:
-    f = c.f
     unit = c.unit
     name = c.f["name"]
     if (
