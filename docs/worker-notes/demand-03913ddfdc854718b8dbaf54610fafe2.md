@@ -4,3 +4,5 @@ Keep fixture data unchanged; update only the authorized generator hash in MANIFE
 Run focused lint validation and the declared project gate, and record outcomes here.
 
 Refactor started: extracted ordered case-building sections and preserved zip truncation semantics explicitly. No manifest exists in this checkout.
+
+Added function annotations and docs; splitting route collectors to clear complexity findings while retaining statement order.

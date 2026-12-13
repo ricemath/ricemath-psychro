@@ -121,28 +121,34 @@ CONV_FACTOR = {
 }
 
 
-def variants_of(f):
+def variants_of(f: dict) -> list[str]:
+    """List the unit systems supported by a function."""
     return [f["single"]] if f.get("single") else ["si", "ip"]
 
 
-def idx(unit):
+def idx(unit: str) -> int:
+    """Return the SI/IP index used by input grids."""
     return 0 if unit == "si" else 1
 
 
-def rtext(x):
+def rtext(x: float | mpf) -> str:
     """Exact text of a float input (shortest text that round-trips)."""
     if isinstance(x, float) and math.isnan(x):
         return "nan"
     return repr(float(x))
 
 
-def mtext(x):
+def mtext(x: float | mpf) -> str:
+    """Format an oracle result at the recorded precision."""
     return pm.fmt(x)
 
 
 # ---- ranges --------------------------------------------------------------------------------
-def stated_range(f, name, kind, unit):
-    """(lo, hi, hi_exclusive) of an input with a stated range; None parts are unbounded."""
+def stated_range(
+    f: dict, name: str | None, kind: str, unit: str
+) -> tuple[float | None, float | None, bool] | None:
+    """Return input bounds; None parts are unbounded."""
+    del f, name
     if kind in ("T", "TD"):
         k = pm.CONSTANTS[unit]
         return float(k["t_min"]), float(k["t_max"]), False
@@ -158,21 +164,24 @@ def stated_range(f, name, kind, unit):
     return None
 
 
-def tested_range(name, unit):
+def tested_range(name: str | None, unit: str) -> tuple[float | None, float | None]:
+    """Return the tested input bounds for a unit system."""
     t = fx.TESTED[name]
     i = 0 if unit == "si" else 2
     return t[i], t[i + 1]
 
 
 # ---- case building -------------------------------------------------------------------------
-def thin(g):
+def thin(g: Sequence[float]) -> list[float]:
+    """Keep alternating grid points and the final endpoint."""
     out = list(g[::2])
     if g[-1] not in out:
         out.append(g[-1])
     return out
 
 
-def grid_product(f, unit):
+def grid_product(f: dict, unit: str) -> Iterator[dict[str, float]]:
+    """Yield the ordered Cartesian product of input grids."""
     lists = []
     for name, _ in f["inputs"]:
         g = list(fx.GRID[name][idx(unit)])
@@ -183,7 +192,8 @@ def grid_product(f, unit):
         yield {n: float(v) for (n, _), v in zip(f["inputs"], combo, strict=False)}
 
 
-def nominal_dict(f, unit):
+def nominal_dict(f: dict, unit: str) -> dict[str, float]:
+    """Build a nominal input point for the function."""
     d = {}
     for name, _ in f["inputs"]:
         v = fx.NOMINAL.get(name, (None, None))[idx(unit)]
@@ -193,23 +203,29 @@ def nominal_dict(f, unit):
     return d
 
 
-def bases(f, unit):
+def bases(f: dict, unit: str) -> Iterator[dict[str, float]]:
+    """Yield the nominal point followed by the input grid."""
     yield nominal_dict(f, unit)
     yield from grid_product(f, unit)
 
 
-def run(unit, f, inputs):
+def run(unit: str, f: dict, inputs: dict[str, float]) -> tuple:
+    """Evaluate inputs with the independent oracle model."""
     return pm.evaluate(unit, f["name"], inputs)
 
 
 class Cases:
     """Collects the rows of one function and one unit system."""
 
-    def __init__(self, f, unit):
+    def __init__(self, f: dict, unit: str) -> None:
+        """Initialize the function, units and ordered row collection."""
         self.f, self.unit, self.rows = f, unit, []
         self.seen = set()
 
-    def add(self, route, edge, inputs, **extra):
+    def add(
+        self, route: str, edge: Iterable[str], inputs: dict[str, float], **extra: object
+    ) -> None:
+        """Append a case unless its route and inputs were already seen."""
         key = (
             route,
             tuple(edge),
@@ -221,7 +237,7 @@ class Cases:
         self.seen.add(key)
         self.rows.append(dict(route=route, edge=list(edge), inputs=dict(inputs), **extra))
 
-    def valid_base(self, **override):
+    def valid_base(self, **override: float) -> dict[str, float] | None:
         """First base point where the function accepts the override."""
         for base in bases(self.f, self.unit):
             b = {**base, **override}
@@ -229,7 +245,10 @@ class Cases:
                 return b
         return None
 
-    def error_base(self, kind, name=None, **override):
+    def error_base(
+        self, kind: str, name: str | None = None, **override: float
+    ) -> dict[str, float] | None:
+        """Find the first base point producing the requested error."""
         for base in bases(self.f, self.unit):
             b = {**base, **override}
             r = run(self.unit, self.f, b)
@@ -238,7 +257,8 @@ class Cases:
         return None
 
 
-def build(f, unit):
+def build(f: dict, unit: str) -> Cases:
+    """Collect cases in their stable fixture identifier order."""
     c = Cases(f, unit)
     _build_grid(c)
     _build_range_limits(c)
@@ -328,7 +348,6 @@ def _build_branches(c: Cases) -> None:
     f = c.f
     unit = c.unit
     name = c.f["name"]
-    names = [n for n, _ in c.f["inputs"]]
     # S04: branch points
     names = [n for n, _ in f["inputs"]]
     pts = []
@@ -499,13 +518,15 @@ def _build_dry_bulb_limits(c: Cases) -> None:
 BY = fx.BY_NAME
 
 
-def inverse_names(f):
+def inverse_names(f: dict) -> Iterator[str]:
+    """Yield inverse partners declared in the validation routes."""
     for r in f["routes"]:
         if r.startswith("I:"):
             yield from r[2:].split(",")
 
 
-def inverse_map(f, gname):
+def inverse_map(f: dict, gname: str) -> tuple:
+    """Map an inverse partner to forward inputs and outputs."""
     g = BY[gname]
     alias = ALIAS_OUT.get((f["name"], gname), {})
     amap = {}
@@ -528,7 +549,8 @@ def inverse_map(f, gname):
     return gname, amap, rec
 
 
-def first_inverse(f):
+def first_inverse(f: dict) -> tuple | None:
+    """Find an inverse suitable for solver stress cases."""
     for gname in inverse_names(f):
         try:
             g = inverse_map(f, gname)
@@ -545,7 +567,10 @@ def first_inverse(f):
     return None
 
 
-def round_trip(f, unit, inputs, outputs, g):
+def round_trip(
+    f: dict, unit: str, inputs: dict[str, float], outputs: dict[str, mpf], g: tuple
+) -> dict | None:
+    """Describe a round trip that the oracle accepts."""
     gname, amap, rec = g
     gf = BY[gname]
     args = {}
@@ -585,7 +610,8 @@ def round_trip(f, unit, inputs, outputs, g):
 
 
 # ---- limit rows (route L) ---------------------------------------------------------------------
-def limit_rows(f, unit):
+def limit_rows(f: dict, unit: str) -> list[dict]:
+    """Collect up to six accepted physical limit cases."""
     name, out = f["name"], []
     m = pm.Model(unit)
     for b in grid_product(f, unit):
@@ -615,21 +641,28 @@ def limit_rows(f, unit):
 
 
 # ---- evaluating rows ---------------------------------------------------------------------------
-def conv_value(code, v, to_ip=True):
+_DEFAULT_TO_IP = True
+
+
+def conv_value(code: str, v: float | mpf, to_ip: bool = _DEFAULT_TO_IP) -> float | mpf:
+    """Convert a quantity from SI to IP without rounding intermediates."""
+    del to_ip
     if code == "t":
         return v * 9 / 5 + 32
     return v * CONV_FACTOR[code]
 
 
-def u_row(f, unit_rows):
+def u_row(f: dict, unit_rows: object) -> bool | list:
     """Route U: the same state in SI and IP. Returns rows or []. Only for functions with a pure factor."""
+    del unit_rows
     codes = {fx.QTY[n][3] for n, _ in f["inputs"]} | {fx.QTY[o][3] for o in f["outputs"]}
     if f.get("single") or "h" in codes:
         return []
     return True
 
 
-def to_ip_inputs(f, si_inputs):
+def to_ip_inputs(f: dict, si_inputs: dict[str, float]) -> dict[str, float]:
+    """Convert each SI input using its quantity conversion."""
     out = {}
     for n, _ in f["inputs"]:
         code = fx.QTY[n][3]
@@ -638,7 +671,9 @@ def to_ip_inputs(f, si_inputs):
     return out
 
 
-def row_json(f, unit, case, n, counters):
+def row_json(f: dict, unit: str, case: dict, n: int, counters: object) -> tuple[dict, tuple]:
+    """Serialize a case and return its oracle evaluation."""
+    del counters
     inputs = case["inputs"]
     r = run(unit, f, inputs)
     ident = f"thermo.psychro.{f['name']}/{unit}/{case['route']}/{n:04d}"
@@ -660,7 +695,8 @@ def row_json(f, unit, case, n, counters):
     return d, r
 
 
-def header(source, extra=None, precision=None):
+def header(source: str, extra: dict | None = None, precision: str | None = None) -> dict:
+    """Build fixture provenance and precision metadata."""
     h = {
         "generator": GENERATOR,
         "generator_version": f"{GENERATOR_VERSION}; python {platform.python_version()}; mpmath {mpmath.__version__}",
@@ -674,7 +710,8 @@ def header(source, extra=None, precision=None):
     return {"header": h}
 
 
-def write_jsonl(path, hdr, rows):
+def write_jsonl(path: Path, hdr: dict, rows: Iterable[dict]) -> None:
+    """Write a header followed by ordered JSON fixture rows."""
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8") as fh:
         fh.write(json.dumps(hdr, sort_keys=True) + "\n")
@@ -682,7 +719,8 @@ def write_jsonl(path, hdr, rows):
 
 
 # ---- PsychroLib (route X) -----------------------------------------------------------------------
-def load_psychrolib(root):
+def load_psychrolib(root: Path) -> ModuleType:
+    """Load the explicitly selected upstream module."""
     path = Path(root) / "src" / "python" / "psychrolib" / "__init__.py"
     spec = importlib.util.spec_from_file_location("psychrolib_under_test", path)
     mod = importlib.util.module_from_spec(spec)
@@ -690,7 +728,10 @@ def load_psychrolib(root):
     return mod
 
 
-def psy_call(mod, unit, f, inputs):
+def psy_call(
+    mod: ModuleType, unit: str, f: dict, inputs: dict[str, float]
+) -> dict[str, float] | None:
+    """Evaluate upstream code, omitting rejected input points."""
     mod.SetUnitSystem(mod.SI if unit == "si" else mod.IP)
     try:
         res = getattr(mod, f["upstream"])(*[inputs[n] for n, _ in f["inputs"]])
@@ -702,7 +743,8 @@ def psy_call(mod, unit, f, inputs):
 
 
 # ---- PsychroLib tests (route T), parsed as text --------------------------------------------------
-def const_eval(node):
+def const_eval(node: ast.AST) -> float | None:
+    """Evaluate a literal numeric expression from an upstream assert."""
     if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
         return float(node.value)
     if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
@@ -716,8 +758,9 @@ def const_eval(node):
     raise ValueError(message)
 
 
-def parse_tests(path, unit):
+def parse_tests(path: Path, unit: str) -> Iterator[tuple]:
     """Yield (upstream name, inputs list, expected, tolerance dict, test name) from asserts with literal arguments."""
+    del unit
     tree = ast.parse(Path(path).read_text(encoding="utf-8"))
     for fn in [
         n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")
@@ -753,7 +796,7 @@ def parse_tests(path, unit):
 
 
 # ---- main ----------------------------------------------------------------------------------------
-def _route_x(c, unit, case, d, r):
+def _route_x(c: SimpleNamespace, unit: str, case: dict, d: dict, r: tuple) -> None:
     psy = c.psy
     f = c.f
     m = c.m
@@ -794,7 +837,7 @@ def _route_x(c, unit, case, d, r):
                 cur["n"] += 1
 
 
-def _route_u(c, unit, cases, n_o):
+def _route_u(c: SimpleNamespace, unit: str, cases: Cases, n_o: int) -> int:
     f = c.f
     m = c.m
     o_rows = c.o_rows
@@ -856,7 +899,7 @@ def _route_u(c, unit, cases, n_o):
     return n_o
 
 
-def _route_t(c, unit):
+def _route_t(c: SimpleNamespace, unit: str) -> None:
     name = c.name
     f = c.f
     tests = c.tests
@@ -893,7 +936,7 @@ def _route_t(c, unit):
             cur["n"] += 1
 
 
-def _route_m(c, unit, cases):
+def _route_m(c: SimpleNamespace, unit: str, cases: Cases) -> None:
     name = c.name
     f = c.f
     m = c.m
@@ -953,7 +996,7 @@ def _route_m(c, unit, cases):
             cur["n"] += 1
 
 
-def _generate_function(f, sources):
+def _generate_function(f: dict, sources: SimpleNamespace) -> dict:
     out = sources.out
     commit = sources.commit
     cp_version = sources.cp_version
@@ -1049,14 +1092,15 @@ def _generate_function(f, sources):
         )
         totals["rows"] += len(c_rows)
         totals["files"] += 1
-    return m
     print(
         f"{name}: oracle {len(o_rows)} rows, psychrolib {len(x_rows)}, table {len(t_rows)}, coolprop {len(c_rows)}, edge {m['edge_codes']}",
         flush=True,
     )
+    return m
 
 
-def main():
+def main() -> None:
+    """Generate fixtures from the validated upstream revision."""
     ap = argparse.ArgumentParser()
     ap.add_argument(
         "--psychrolib", required=True, help="clone of PsychroLib at the recorded commit"
