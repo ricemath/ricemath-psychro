@@ -6,13 +6,17 @@ use std::process::Command;
 const VAR: &str = "RICEMATH_PSYCHRO_BATCH_KERNEL";
 
 fn detected_name() -> &'static str {
+    if cfg!(all(
+        feature = "simd",
+        target_arch = "aarch64",
+        target_feature = "neon"
+    )) {
+        return "aarch64 neon";
+    }
     #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
     if std::is_x86_feature_detected!("avx2") && std::is_x86_feature_detected!("fma") {
         return "x86-64-v3 avx2";
     }
-    #[cfg(all(feature = "simd", target_arch = "aarch64", target_feature = "neon"))]
-    return "aarch64 neon";
-    #[allow(unreachable_code)]
     "scalar"
 }
 
