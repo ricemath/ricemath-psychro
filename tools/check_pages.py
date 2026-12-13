@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""Check the user pages of the repository (standard library only).
+
+Run: python3 -I tools/check_pages.py [--self-test]
+docs/pages/functions.md holds the plain words of each public function. A page with the line
+<!-- user-page --> must have the Languages line, the footer, a Release notes section, no banned
+text outside a last "## Technical notes" section, and the exact plain words of each function.
+"""
+import re
+import sys
+import tempfile
+from pathlib import Path
+
+BASE = "https://github.com/ricemath/ricemath-psychro/blob/main/"
+UC = "docs/pages/under-construction.md"
+_LIVE = [("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
+         ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md")]
+_SOON = [("R", "r"), ("Perl", "perl"), ("Java", "java"), ("Ada", "ada"), ("Kotlin", "kotlin"),
+         ("Fortran", "fortran"), ("MATLAB and Octave", "matlab"), ("C# and .NET", "csharp"),
+         ("Excel", "excel"), ("PHP", "php"), ("Swift", "swift"), ("Visual Basic", "vb")]
+LANGUAGES_LINE = "**Languages:** " + " | ".join(
+    [f"[{n}]({BASE}{p})" for n, p in _LIVE]
+    + [f"[{n} (under construction)]({BASE}{UC}#{k})" for n, k in _SOON])
+MARKER = "<!-- user-page -->"
+FOOTER = (
+    "---\n"
+    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
+    "who makes this library.\n\n"
+    "Copyright (c) 2026 Kevin J. Rice. Licensed under the "
+    f"[MIT licence]({BASE}LICENSE-MIT) or the "
+    f"[Apache Licence 2.0]({BASE}LICENSE-APACHE), at your option.\n\n" + MARKER)
+BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
+          "route O", "route X", "not yet published", "names no overlap"]
+PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
+PLAIN = "**In plain words:**"
+
+
+def norm(name):
+    return name.replace("_", "").lower()
+
+
+def public_names(root):
+    names = set()
+    for f in ("src/si.rs", "src/ip.rs"):
+        p = root / f
+        if p.exists():
+            names |= set(re.findall(r"^pub fn (\w+)", p.read_text(encoding="utf-8"), re.M))
+    return names
+
+
+def sections(text, known):
+    """Map normalised function name -> plain-words paragraph, for each header that names one."""
+    found, cur = {}, None
+    lines = text.split("\n")
+    for i, line in enumerate(lines):
+        if line.startswith("#"):
+            tok = re.search(r"[A-Za-z_][A-Za-z0-9_]*", line.lstrip("#").replace("`", ""))
+            key = norm(tok.group(0)) if tok else ""
+            if key.startswith("new") and key[3:] in known:
+                key = key[3:]
+            cur = key if key in known else None
+            if cur:
+                found.setdefault(cur, "")
+        elif cur and line.startswith(PLAIN) and not found[cur]:
+            para = [line]
+            for nxt in lines[i + 1:]:
+                if not nxt.strip():
+                    break
+                para.append(nxt)
+            found[cur] = "\n".join(para)
+    return found
+
+
+def check(root):
+    errs, names = [], public_names(root)
+    known = {norm(n) for n in names}
+    ref_file = root / "docs/pages/functions.md"
+    if not ref_file.exists():
+        return ["docs/pages/functions.md: missing"]
+    ref = sections(ref_file.read_text(encoding="utf-8"), known)
+    for n in sorted(names):
+        if not ref.get(norm(n)):
+            errs.append(f"docs/pages/functions.md: no '### {n}' header with an In plain words paragraph")
+    pages = PAGES + sorted(str(p.relative_to(root)) for pat in ("docs/*.md", "docs/pages/*.md")
+                           for p in root.glob(pat))
+    for rel in dict.fromkeys(pages):
+        path = root / rel
+        if not path.exists():
+            continue
+        text = path.read_text(encoding="utf-8")
+        if MARKER not in text.split("\n"):
+            continue
+        errs += page_errors(rel, text, known, ref)
+    return errs
+
+
+def page_errors(rel, text, known, ref):
+    errs = []
+    if LANGUAGES_LINE not in text:
+        errs.append(f"{rel}: the Languages line is missing or changed")
+    if FOOTER not in text:
+        errs.append(f"{rel}: the footer text is missing or changed")
+    if rel not in ("docs/pages/functions.md", UC) and "\n## Release notes" not in "\n" + text:
+        errs.append(f"{rel}: the '## Release notes' section is missing")
+    body = text.split("\n## Technical notes")[0] if "\n## Technical notes" in text else text
+    for word in BANNED:
+        if word in body:
+            errs.append(f"{rel}: banned text '{word}'")
+    if rel == UC:
+        return errs
+    mine = sections(text, known)
+    skipped = set()
+    for m in re.finditer(r"^Not in this language:(.*)$", text, re.M):
+        skipped |= {norm(x) for x in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", m.group(1))}
+    for key, para in mine.items():
+        if rel != "docs/pages/functions.md" and para != ref.get(key):
+            errs.append(f"{rel}: the In plain words paragraph of '{key}' differs from functions.md")
+    if rel != "docs/pages/functions.md":
+        for key in sorted(known - set(mine) - skipped):
+            errs.append(f"{rel}: no section for '{key}' and no 'Not in this language' line")
+    return errs
+
+
+def self_test():
+    plain = f"{PLAIN} Tells you how long to cut a rafter."
+    fn = f"## G\n\n### rafter_length\n\n{plain}\n\n**Inputs:** x\n"
+    good = (f"# T\n\n{LANGUAGES_LINE}\n\n### RafterLength\n\n{plain}\n\n"
+            f"## Release notes\n\nNone.\n\n## Technical notes\n\nfixture\n\n{FOOTER}\n")
+    cases = {
+        "good": (good, 0, ""),
+        "missing section": (good.replace("### RafterLength", "### Other"), 1, "no section"),
+        "changed words": (good.replace("how long", "how far"), 1, "differs"),
+        "missing footer": (good.replace(FOOTER, MARKER), 1, "footer"),
+        "missing languages": (good.replace(LANGUAGES_LINE, ""), 1, "Languages"),
+        "no release notes": (good.replace("## Release notes", "## Other"), 1, "Release notes"),
+        "banned text": (good.replace("None.", "See PLAN.md."), 1, "banned"),
+        "not in language": (good.replace("### RafterLength", "### Other")
+                            + "\nNot in this language: rafterLength\n", 0, ""),
+    }
+    for label, (page, count, word) in cases.items():
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            for rel, body in (("src/si.rs", "pub fn rafter_length(a: f64) {}\n"),
+                              ("docs/pages/functions.md", fn), ("go/README.md", page)):
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_text(body, encoding="utf-8")
+            errs = [e for e in check(root) if not e.startswith("docs/pages/functions.md")]
+            ok = len(errs) == count and all("go/README.md" in e and word in e for e in errs)
+            if not ok:
+                sys.exit(f"self-test failed: {label}: {errs}")
+    print("check_pages self-test: ok")
+
+
+def main():
+    if "--self-test" in sys.argv[1:]:
+        return self_test()
+    root = Path(__file__).resolve().parent.parent
+    errs = check(root)
+    for e in errs:
+        print("ERROR:", e, file=sys.stderr)
+    if errs:
+        sys.exit(1)
+    print("check_pages: ok")
+
+
+if __name__ == "__main__":
+    main()
