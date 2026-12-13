@@ -14,8 +14,11 @@ PsychroLib's own code, the test files of PsychroLib (parsed, not typed), or Cool
 Also writes tests/fixtures/measurements.json, which specgen.py reads to fill the tolerances.
 """
 
+from __future__ import annotations
+
 import argparse
 import ast
+import importlib
 import importlib.util
 import itertools
 import json
@@ -23,7 +26,9 @@ import math
 import platform
 import subprocess
 import sys
+from collections.abc import Iterable, Iterator, Sequence
 from pathlib import Path
+from types import ModuleType
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -31,6 +36,8 @@ import functions as fx
 import mpmath
 import psychro_model as pm
 from mpmath import mpf
+
+ARGS = argparse.Namespace()
 
 GENERATOR = "tools/oracle/gen_fixtures.py"
 GENERATOR_VERSION = "1.0"
@@ -49,8 +56,18 @@ SOLVER_TARGETS = {
 # comes from the oracle. Tuples follow the input order of the function.
 HOT_HUMID = {
     "t_wet_bulb_from_hum_ratio": {
-        "si": [(200.0, 0.2, 101325.0), (85.0, 0.004, 1000.0), (150.0, 0.2, 101325.0), (100.0, 0.05, 101325.0)],
-        "ip": [(392.0, 0.2, 14.696), (185.0, 0.004, 0.145), (302.0, 0.2, 14.696), (212.0, 0.05, 14.696)],
+        "si": [
+            (200.0, 0.2, 101325.0),
+            (85.0, 0.004, 1000.0),
+            (150.0, 0.2, 101325.0),
+            (100.0, 0.05, 101325.0),
+        ],
+        "ip": [
+            (392.0, 0.2, 14.696),
+            (185.0, 0.004, 0.145),
+            (302.0, 0.2, 14.696),
+            (212.0, 0.05, 14.696),
+        ],
     },
     "t_wet_bulb_from_rel_hum": {
         "si": [(200.0, 0.01, 101325.0), (150.0, 0.05, 101325.0)],
@@ -63,16 +80,35 @@ HOT_HUMID = {
 }
 ALIAS_OUT = {  # (f, g) -> {g input: ("out", f output) or ("copy", f input)}
     ("sat_vap_pres", "t_dew_point_from_vap_pres"): {"vap_pres": ("out", "sat_vap_pres")},
-    ("vap_pres_from_t_dew_point", "t_dew_point_from_vap_pres"): {"t_dry_bulb": ("copy", "t_dew_point")},
-    ("hum_ratio_from_t_dew_point", "t_dew_point_from_hum_ratio"): {"t_dry_bulb": ("copy", "t_dew_point")},
-    ("moist_air_enthalpy", "t_dry_bulb_from_enthalpy_and_hum_ratio"): {"enthalpy": ("out", "moist_air_enthalpy")},
-    ("moist_air_enthalpy", "hum_ratio_from_enthalpy_and_t_dry_bulb"): {"enthalpy": ("out", "moist_air_enthalpy")},
-    ("moist_air_volume", "t_dry_bulb_from_moist_air_volume_and_hum_ratio"): {"volume": ("out", "moist_air_volume")},
+    ("vap_pres_from_t_dew_point", "t_dew_point_from_vap_pres"): {
+        "t_dry_bulb": ("copy", "t_dew_point")
+    },
+    ("hum_ratio_from_t_dew_point", "t_dew_point_from_hum_ratio"): {
+        "t_dry_bulb": ("copy", "t_dew_point")
+    },
+    ("moist_air_enthalpy", "t_dry_bulb_from_enthalpy_and_hum_ratio"): {
+        "enthalpy": ("out", "moist_air_enthalpy")
+    },
+    ("moist_air_enthalpy", "hum_ratio_from_enthalpy_and_t_dry_bulb"): {
+        "enthalpy": ("out", "moist_air_enthalpy")
+    },
+    ("moist_air_volume", "t_dry_bulb_from_moist_air_volume_and_hum_ratio"): {
+        "volume": ("out", "moist_air_volume")
+    },
 }
 ALIAS_REC = {  # (f, g) -> g output that recovers an f input with a different name
-    ("t_dry_bulb_from_enthalpy_and_hum_ratio", "moist_air_enthalpy"): ("moist_air_enthalpy", "enthalpy"),
-    ("hum_ratio_from_enthalpy_and_t_dry_bulb", "moist_air_enthalpy"): ("moist_air_enthalpy", "enthalpy"),
-    ("t_dry_bulb_from_moist_air_volume_and_hum_ratio", "moist_air_volume"): ("moist_air_volume", "volume"),
+    ("t_dry_bulb_from_enthalpy_and_hum_ratio", "moist_air_enthalpy"): (
+        "moist_air_enthalpy",
+        "enthalpy",
+    ),
+    ("hum_ratio_from_enthalpy_and_t_dry_bulb", "moist_air_enthalpy"): (
+        "moist_air_enthalpy",
+        "enthalpy",
+    ),
+    ("t_dry_bulb_from_moist_air_volume_and_hum_ratio", "moist_air_volume"): (
+        "moist_air_volume",
+        "volume",
+    ),
     ("sat_vap_pres", "t_dew_point_from_vap_pres"): ("t_dew_point", "t_dry_bulb"),
     ("vap_pres_from_t_dew_point", "t_dew_point_from_vap_pres"): ("t_dew_point", "t_dew_point"),
 }
@@ -144,7 +180,7 @@ def grid_product(f, unit):
             g = thin(g)
         lists.append(g)
     for combo in itertools.product(*lists):
-        yield {n: float(v) for (n, _), v in zip(f["inputs"], combo)}
+        yield {n: float(v) for (n, _), v in zip(f["inputs"], combo, strict=False)}
 
 
 def nominal_dict(f, unit):
@@ -174,7 +210,12 @@ class Cases:
         self.seen = set()
 
     def add(self, route, edge, inputs, **extra):
-        key = (route, tuple(edge), tuple(sorted((k, rtext(v)) for k, v in inputs.items())), extra.get("tag", ""))
+        key = (
+            route,
+            tuple(edge),
+            tuple(sorted((k, rtext(v)) for k, v in inputs.items())),
+            extra.get("tag", ""),
+        )
         if key in self.seen:
             return
         self.seen.add(key)
@@ -182,15 +223,15 @@ class Cases:
 
     def valid_base(self, **override):
         """First base point where the function accepts the override."""
-        for b in bases(self.f, self.unit):
-            b = {**b, **override}
+        for base in bases(self.f, self.unit):
+            b = {**base, **override}
             if run(self.unit, self.f, b)[0] == "ok":
                 return b
         return None
 
     def error_base(self, kind, name=None, **override):
-        for b in bases(self.f, self.unit):
-            b = {**b, **override}
+        for base in bases(self.f, self.unit):
+            b = {**base, **override}
             r = run(self.unit, self.f, b)
             if r[0] == "error" and r[1] == kind and (name is None or r[2] == name):
                 return b
@@ -199,11 +240,33 @@ class Cases:
 
 def build(f, unit):
     c = Cases(f, unit)
-    name = f["name"]
+    _build_grid(c)
+    _build_range_limits(c)
+    _build_outside_range(c)
+    _build_nonfinite(c)
+    _build_branches(c)
+    _build_inconsistent(c)
+    _build_limits(c)
+    _build_solver(c)
+    _build_negative_zero(c)
+    _build_round_trips(c)
+    _build_hot_humid(c)
+    _build_dry_bulb_limits(c)
+    return c
+
+
+def _build_grid(c: Cases) -> None:
+    f = c.f
+    unit = c.unit
     # grid rows (route O)
     for b in grid_product(f, unit):
         if run(unit, f, b)[0] == "ok":
             c.add("O", [], b)
+
+
+def _build_range_limits(c: Cases) -> None:
+    f = c.f
+    unit = c.unit
     # S01: stated range limits; S09: tested range limits of inputs with no stated range
     for iname, kind in f["inputs"]:
         sr = None if kind == "TD" else stated_range(f, iname, kind, unit)
@@ -226,6 +289,11 @@ def build(f, unit):
                 b = c.valid_base(**{iname: float(v)})
                 if b:
                     c.add("O", ["S09"], b)
+
+
+def _build_outside_range(c: Cases) -> None:
+    f = c.f
+    unit = c.unit
     # S02: one step outside the stated range
     for iname, kind in f["inputs"]:
         sr = None if kind == "TD" else stated_range(f, iname, kind, unit)
@@ -235,19 +303,32 @@ def build(f, unit):
             if lo is not None:
                 outside.append(lo * (1 - 1e-9) if kind == "VP" else NEXT(lo, -INF))
             if hi is not None:
-                outside.append(hi * (1 + 1e-9) if kind == "VP" else (hi if hi_excl else NEXT(hi, INF)))
+                outside.append(
+                    hi * (1 + 1e-9) if kind == "VP" else (hi if hi_excl else NEXT(hi, INF))
+                )
         elif kind == "PR":
             outside += [0.0, -1.0]
         for v in outside:
             b = c.error_base("out_of_range", iname, **{iname: v})
             if b:
                 c.add("O", ["S02"], b)
+
+
+def _build_nonfinite(c: Cases) -> None:
+    f = c.f
     # S03: non-finite inputs
     for iname, _ in f["inputs"]:
         for v in (float("nan"), INF, -INF):
             b = c.valid_base()
             if b:
                 c.add("O", ["S03"], {**b, iname: v})
+
+
+def _build_branches(c: Cases) -> None:
+    f = c.f
+    unit = c.unit
+    name = c.f["name"]
+    names = [n for n, _ in c.f["inputs"]]
     # S04: branch points
     names = [n for n, _ in f["inputs"]]
     pts = []
@@ -264,7 +345,9 @@ def build(f, unit):
                     b = c.valid_base(**{iname: v})
                     if b:
                         c.add("O", ["S04"], b)
-    if name == "t_dew_point_from_vap_pres":  # the step in the saturation pressure at the triple point
+    if (
+        name == "t_dew_point_from_vap_pres"
+    ):  # the step in the saturation pressure at the triple point
         m = pm.Model(unit)
         t = mpf(TRIPLE[unit])
         a, w = float(m.pws_branch(t, "ice")), float(m.pws_branch(t, "water"))
@@ -272,6 +355,12 @@ def build(f, unit):
             b = c.valid_base(vap_pres=v)
             if b:
                 c.add("O", ["S04"], b)
+
+
+def _build_inconsistent(c: Cases) -> None:
+    f = c.f
+    unit = c.unit
+    names = [n for n, _ in c.f["inputs"]]
     # S05: inconsistent inputs
     n5 = 0
     for b in grid_product(f, unit):
@@ -296,6 +385,11 @@ def build(f, unit):
                 k += 1
                 if k >= 3:
                     break
+
+
+def _build_limits(c: Cases) -> None:
+    f = c.f
+    unit = c.unit
     # S06: physical limits (relative humidity 0 and 1, zero humidity ratio, zero vapour pressure)
     for iname, kind in f["inputs"]:
         lim = {"RH": [0.0, 1.0], "NN": [0.0], "Q": [0.0]}.get(kind, [])
@@ -308,6 +402,11 @@ def build(f, unit):
                     break
     for row in limit_rows(f, unit):
         c.add("L", ["S06"], row)
+
+
+def _build_solver(c: Cases) -> None:
+    f = c.f
+    unit = c.unit
     # S07: solver stress at the ends of the bracket and at the triple point
     if f.get("solver") and f["cls"] != "bundle":
         g = first_inverse(f)
@@ -328,14 +427,28 @@ def build(f, unit):
                     if run(unit, f, row)[0] == "ok":
                         c.add("O", ["S07"], row)
                         break
+
+
+def _build_negative_zero(c: Cases) -> None:
+    f = c.f
     # S11: negative zero
     for iname, kind in f["inputs"]:
-        zero_ok = kind in ("T", "RH", "NN", "Q") or iname in ("t_dry_bulb", "altitude", "enthalpy",
-                                                              "t_fahrenheit", "t_celsius")
+        zero_ok = kind in ("T", "RH", "NN", "Q") or iname in (
+            "t_dry_bulb",
+            "altitude",
+            "enthalpy",
+            "t_fahrenheit",
+            "t_celsius",
+        )
         if zero_ok:
             b = c.valid_base(**{iname: 0.0})
             if b:
                 c.add("O", ["S11"], {**b, iname: -0.0})
+
+
+def _build_round_trips(c: Cases) -> None:
+    f = c.f
+    unit = c.unit
     # route I: round trips (S08)
     for partner_name in inverse_names(f):
         g = inverse_map(f, partner_name)
@@ -345,16 +458,27 @@ def build(f, unit):
             if r[0] != "ok":
                 continue
             if k % 2 == 0:
-                rt = round_trip(f, unit, b, r[1], partner_name, g)
+                rt = round_trip(f, unit, b, r[1], g)
                 if rt:
                     c.add("I", ["S08"], b, round_trip=rt, tag=partner_name)
             k += 1
+
+
+def _build_hot_humid(c: Cases) -> None:
+    f = c.f
+    unit = c.unit
+    name = c.f["name"]
     # Last, so that the ids of the other rows do not move.
     # S07 (H9): hot, humid states, where the probes of the wet-bulb bisection are above boiling
     for vals in HOT_HUMID.get(name, {}).get(unit, []):
-        row = {n: float(v) for (n, _), v in zip(f["inputs"], vals)}
+        row = {n: float(v) for (n, _), v in zip(f["inputs"], vals, strict=False)}
         if run(unit, f, row)[0] == "ok":
             c.add("O", ["S07"], row)
+
+
+def _build_dry_bulb_limits(c: Cases) -> None:
+    f = c.f
+    unit = c.unit
     # J1: the range of a dry bulb that is checked through the dew point (kind TD): its limits (S01)
     # and one step outside (S02). Made after all other rows, as above.
     for iname, kind in f["inputs"]:
@@ -369,7 +493,6 @@ def build(f, unit):
             b = c.error_base("out_of_range", iname, **{iname: v})
             if b:
                 c.add("O", ["S02"], b)
-    return c
 
 
 # ---- inverses ----------------------------------------------------------------------------------
@@ -394,12 +517,13 @@ def inverse_map(f, gname):
         elif gi in f["outputs"]:
             amap[gi] = ("out", gi)
         else:
-            raise SystemExit(f"no argument map for {f['name']} -> {gname}: {gi}")
+            message = f"no argument map for {f['name']} -> {gname}: {gi}"
+            raise SystemExit(message)
     rec = ALIAS_REC.get((f["name"], gname))
     if rec is None:
         cand = [n for n, _ in f["inputs"] if n in g["outputs"]]
         if len(cand) != 1:
-            cand = [n for n in cand]
+            cand = list(cand)
         rec = (cand[0], cand[0]) if cand else None
     return gname, amap, rec
 
@@ -410,15 +534,19 @@ def first_inverse(f):
             g = inverse_map(f, gname)
         except SystemExit:
             continue
-        if g[2] and g[0] and (f["name"], gname) not in RECIPROCAL:
-            # solver rows need g to give an f input from an f output
-            if ("out", f["outputs"][0]) in g[1].values():
-                return g
+        # Solver rows need g to give an f input from an f output.
+        if (
+            g[2]
+            and g[0]
+            and (f["name"], gname) not in RECIPROCAL
+            and ("out", f["outputs"][0]) in g[1].values()
+        ):
+            return g
     return None
 
 
-def round_trip(f, unit, inputs, outputs, gname, g):
-    _, amap, rec = g
+def round_trip(f, unit, inputs, outputs, g):
+    gname, amap, rec = g
     gf = BY[gname]
     args = {}
     for gi, how in amap.items():
@@ -427,9 +555,17 @@ def round_trip(f, unit, inputs, outputs, gname, g):
         else:
             args[gi] = rtext(inputs[how[1]])
     if (f["name"], gname) in RECIPROCAL:
-        a = {k: (outputs[how[1]] if how[0] == "out" else mpf(inputs[how[1]])) for k, how in amap.items()}
+        a = {
+            k: (outputs[how[1]] if how[0] == "out" else mpf(inputs[how[1]]))
+            for k, how in amap.items()
+        }
         real = {k: float(v) if isinstance(v, mpf) else v for k, v in a.items()}
-        return {"via": gname, "args": args, "relation": "reciprocal", "recovers": {gf["outputs"][0]: None}}
+        return {
+            "via": gname,
+            "args": args,
+            "relation": "reciprocal",
+            "recovers": {gf["outputs"][0]: None},
+        }
     # check with the oracle that the round trip recovers the input
     real = {}
     for gi, how in amap.items():
@@ -440,7 +576,12 @@ def round_trip(f, unit, inputs, outputs, gname, g):
     got, want = res[1][rec[0]], mpf(inputs[rec[1]])
     if abs(got - want) > mpf("1e-7") * (abs(want) + 1):
         return None
-    return {"via": gname, "args": args, "recovers": {rec[1]: rtext(inputs[rec[1]])}, "output": rec[0]}
+    return {
+        "via": gname,
+        "args": args,
+        "recovers": {rec[1]: rtext(inputs[rec[1]])},
+        "output": rec[0],
+    }
 
 
 # ---- limit rows (route L) ---------------------------------------------------------------------
@@ -450,7 +591,7 @@ def limit_rows(f, unit):
     for b in grid_product(f, unit):
         t = b.get("t_dry_bulb")
         row = None
-        if name == "vap_pres_from_rel_hum" or name == "t_wet_bulb_from_rel_hum":
+        if name in ("vap_pres_from_rel_hum", "t_wet_bulb_from_rel_hum"):
             row = {**b, "rel_hum": 1.0}
         elif name == "t_dew_point_from_vap_pres" and t is not None and -100 < t < 200:
             row = {**b, "vap_pres": float(m.pws(t))}
@@ -458,7 +599,11 @@ def limit_rows(f, unit):
             row = {**b, "t_dew_point": t}
         elif name == "hum_ratio_from_t_wet_bulb":
             row = {**b, "t_wet_bulb": t}
-        elif name in ("t_wet_bulb_from_hum_ratio", "degree_of_saturation", "vapor_pressure_deficit"):
+        elif name in (
+            "t_wet_bulb_from_hum_ratio",
+            "degree_of_saturation",
+            "vapor_pressure_deficit",
+        ):
             r = run(unit, BY["sat_hum_ratio"], {"t_dry_bulb": t, "pressure": b["pressure"]})
             if r[0] == "ok":
                 row = {**b, "hum_ratio": float(r[1]["sat_hum_ratio"])}
@@ -497,8 +642,13 @@ def row_json(f, unit, case, n, counters):
     inputs = case["inputs"]
     r = run(unit, f, inputs)
     ident = f"thermo.psychro.{f['name']}/{unit}/{case['route']}/{n:04d}"
-    d = {"id": ident, "variant": unit, "route": case["route"], "edge": case["edge"],
-         "inputs": {k: rtext(v) for k, v in inputs.items()}}
+    d = {
+        "id": ident,
+        "variant": unit,
+        "route": case["route"],
+        "edge": case["edge"],
+        "inputs": {k: rtext(v) for k, v in inputs.items()},
+    }
     if r[0] == "ok":
         d["expected"] = {k: mtext(v) for k, v in r[1].items()}
         d["expected_f64"] = {k: float(v) for k, v in r[1].items()}
@@ -514,7 +664,8 @@ def header(source, extra=None, precision=None):
     h = {
         "generator": GENERATOR,
         "generator_version": f"{GENERATOR_VERSION}; python {platform.python_version()}; mpmath {mpmath.__version__}",
-        "precision": precision or f"{pm.WORKING_DIGITS} working digits, {pm.PRINTED_DIGITS} printed; inputs are exact binary64 values",
+        "precision": precision
+        or f"{pm.WORKING_DIGITS} working digits, {pm.PRINTED_DIGITS} printed; inputs are exact binary64 values",
         "date": ARGS.date,
         "source": source,
     }
@@ -525,7 +676,7 @@ def header(source, extra=None, precision=None):
 
 def write_jsonl(path, hdr, rows):
     path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", encoding="utf-8") as fh:
+    with path.open("w", encoding="utf-8") as fh:
         fh.write(json.dumps(hdr, sort_keys=True) + "\n")
         fh.writelines(json.dumps(r, sort_keys=True) + "\n" for r in rows)
 
@@ -547,7 +698,7 @@ def psy_call(mod, unit, f, inputs):
         return None
     if not isinstance(res, tuple):
         res = (res,)
-    return dict(zip(f["outputs"], (float(x) for x in res)))
+    return dict(zip(f["outputs"], (float(x) for x in res), strict=False))
 
 
 # ---- PsychroLib tests (route T), parsed as text --------------------------------------------------
@@ -558,14 +709,19 @@ def const_eval(node):
         return -const_eval(node.operand)
     if isinstance(node, ast.BinOp):
         a, b = const_eval(node.left), const_eval(node.right)
-        return {ast.Add: a + b, ast.Sub: a - b, ast.Mult: a * b, ast.Div: a / b if b else None}[type(node.op)]
-    raise ValueError("not a literal expression")
+        return {ast.Add: a + b, ast.Sub: a - b, ast.Mult: a * b, ast.Div: a / b if b else None}[
+            type(node.op)
+        ]
+    message = "not a literal expression"
+    raise ValueError(message)
 
 
 def parse_tests(path, unit):
     """Yield (upstream name, inputs list, expected, tolerance dict, test name) from asserts with literal arguments."""
     tree = ast.parse(Path(path).read_text(encoding="utf-8"))
-    for fn in [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")]:
+    for fn in [
+        n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")
+    ]:
         for node in ast.walk(fn):
             if not (isinstance(node, ast.Assert) and isinstance(node.test, ast.Compare)):
                 continue
@@ -573,7 +729,11 @@ def parse_tests(path, unit):
             if not (len(cmp_.ops) == 1 and isinstance(cmp_.ops[0], ast.Eq)):
                 continue
             left, right = cmp_.left, cmp_.comparators[0]
-            if not (isinstance(left, ast.Call) and isinstance(left.func, ast.Attribute) and left.func.attr.startswith("Get")):
+            if not (
+                isinstance(left, ast.Call)
+                and isinstance(left.func, ast.Attribute)
+                and left.func.attr.startswith("Get")
+            ):
                 continue
             if not (isinstance(right, ast.Call) and getattr(right.func, "attr", "") == "approx"):
                 continue
@@ -594,34 +754,51 @@ def parse_tests(path, unit):
 
 # ---- main ----------------------------------------------------------------------------------------
 def main():
-    global ARGS
     ap = argparse.ArgumentParser()
-    ap.add_argument("--psychrolib", required=True, help="clone of PsychroLib at the recorded commit")
+    ap.add_argument(
+        "--psychrolib", required=True, help="clone of PsychroLib at the recorded commit"
+    )
     ap.add_argument("--out", default="tests/fixtures")
     ap.add_argument("--date", required=True)
-    ARGS = ap.parse_args()
+    ap.parse_args(namespace=ARGS)
     root = Path(ARGS.psychrolib)
-    commit = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+    commit = subprocess.run(
+        ["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True, check=True
+    ).stdout.strip()
     if commit != fx.UPSTREAM_COMMIT:
-        raise SystemExit(f"PsychroLib is at {commit}, expected {fx.UPSTREAM_COMMIT}")
+        message = f"PsychroLib is at {commit}, expected {fx.UPSTREAM_COMMIT}"
+        raise SystemExit(message)
     psy = load_psychrolib(root)
     out = Path(ARGS.out)
     try:
-        import CoolProp.CoolProp as CP
-        from CoolProp.HumidAirProp import HAPropsSI
+        CP = importlib.import_module("CoolProp.CoolProp")
+        HAPropsSI = importlib.import_module("CoolProp.HumidAirProp").HAPropsSI
         cp_version = CP.get_global_param_string("version")
     except ImportError:
         CP = HAPropsSI = None
         cp_version = None
 
-    meas = {"generator": GENERATOR, "date": ARGS.date, "psychrolib_commit": commit, "coolprop": cp_version, "functions": {}}
+    meas = {
+        "generator": GENERATOR,
+        "date": ARGS.date,
+        "psychrolib_commit": commit,
+        "coolprop": cp_version,
+        "functions": {},
+    }
     totals = {"rows": 0, "files": 0}
     tests = {u: list(parse_tests(root / fx.UPSTREAM_TESTS[idx(u)], u)) for u in ("si", "ip")}
-    upstream_to_f = {f["upstream"]: f for f in fx.FUNCTIONS}
 
     for f in fx.FUNCTIONS:
         name = f["name"]
-        m = {"edge_codes": [], "x": {}, "u": {}, "table": {}, "coolprop": {}, "rows": {}, "step": {}}
+        m = {
+            "edge_codes": [],
+            "x": {},
+            "u": {},
+            "table": {},
+            "coolprop": {},
+            "rows": {},
+            "step": {},
+        }
         o_rows, x_rows, t_rows, c_rows = [], [], [], []
         edge_seen = set()
         for unit in variants_of(f):
@@ -633,12 +810,22 @@ def main():
                 o_rows.append(d)
                 edge_seen.update(case["edge"])
                 # route X: PsychroLib on the same inputs
-                if case["route"] in ("O", "L", "I") and r[0] == "ok" and not any(math.isnan(v) or math.isinf(v) for v in case["inputs"].values()):
+                if (
+                    case["route"] in ("O", "L", "I")
+                    and r[0] == "ok"
+                    and not any(math.isnan(v) or math.isinf(v) for v in case["inputs"].values())
+                ):
                     xo = psy_call(psy, unit, f, case["inputs"])
                     if xo is not None:
-                        xr = {"id": d["id"].replace("/" + case["route"] + "/", "/X/"), "variant": unit, "route": "X",
-                              "edge": case["edge"], "inputs": d["inputs"], "of": d["id"],
-                              "expected": {k: repr(v) for k, v in xo.items()}}
+                        xr = {
+                            "id": d["id"].replace("/" + case["route"] + "/", "/X/"),
+                            "variant": unit,
+                            "route": "X",
+                            "edge": case["edge"],
+                            "inputs": d["inputs"],
+                            "of": d["id"],
+                            "expected": {k: repr(v) for k, v in xo.items()},
+                        }
                         x_rows.append(xr)
                         for k, v in xo.items():
                             o = r[1][k]
@@ -651,13 +838,17 @@ def main():
                                 scale = fx.QTY[k][4] if k in fx.QTY else 0.0
                                 den = abs(o) + mpf(scale)
                                 e = e / den if den else e
-                            cur = m["x"].setdefault(key, {"max": 0.0, "n": 0, "kind": "abs_K" if solver_out else "rel"})
+                            cur = m["x"].setdefault(
+                                key, {"max": 0.0, "n": 0, "kind": "abs_K" if solver_out else "rel"}
+                            )
                             cur["max"] = max(cur["max"], float(e))
                             cur["n"] += 1
             m["rows"][unit] = n_o
             # route U: SI state converted to IP
             if unit == "si" and not f.get("single"):
-                codes = {fx.QTY[n][3] for n, _ in f["inputs"]} | {fx.QTY[o][3] for o in f["outputs"]}
+                codes = {fx.QTY[n][3] for n, _ in f["inputs"]} | {
+                    fx.QTY[o][3] for o in f["outputs"]
+                }
                 if "h" not in codes:
                     k = 0
                     for case in [c for c in cases.rows if c["route"] == "O" and not c["edge"]]:
@@ -677,17 +868,38 @@ def main():
                             if code == "t":
                                 diff[o_name] = float(abs(got - exp_ip) * 5 / 9)
                             else:
-                                diff[o_name] = float(abs(got - exp_ip) / abs(exp_ip)) if exp_ip != 0 else float(abs(got))
+                                diff[o_name] = (
+                                    float(abs(got - exp_ip) / abs(exp_ip))
+                                    if exp_ip != 0
+                                    else float(abs(got))
+                                )
                         n_o += 1
-                        d, _ = row_json(f, "si", {"route": "U", "edge": ["S10"], "inputs": case["inputs"]}, n_o, None)
-                        d["ip"] = {"inputs": {n: rtext(v) for n, v in ip_in.items()},
-                                   "expected": {kk: mtext(v) for kk, v in r2[1].items()}}
+                        d, _ = row_json(
+                            f,
+                            "si",
+                            {"route": "U", "edge": ["S10"], "inputs": case["inputs"]},
+                            n_o,
+                            None,
+                        )
+                        d["ip"] = {
+                            "inputs": {n: rtext(v) for n, v in ip_in.items()},
+                            "expected": {kk: mtext(v) for kk, v in r2[1].items()},
+                        }
                         d["diff"] = {kk: float(v) for kk, v in diff.items()}
-                        d["diff_unit"] = {kk: ("K" if fx.QTY[kk][3] == "t" else "relative") for kk in diff}
+                        d["diff_unit"] = {
+                            kk: ("K" if fx.QTY[kk][3] == "t" else "relative") for kk in diff
+                        }
                         o_rows.append(d)
                         edge_seen.add("S10")
                         for kk, v in diff.items():
-                            cur = m["u"].setdefault(kk, {"max": 0.0, "n": 0, "unit": "K" if fx.QTY[kk][3] == "t" else "relative"})
+                            cur = m["u"].setdefault(
+                                kk,
+                                {
+                                    "max": 0.0,
+                                    "n": 0,
+                                    "unit": "K" if fx.QTY[kk][3] == "t" else "relative",
+                                },
+                            )
                             cur["max"] = max(cur["max"], float(v))
                             cur["n"] += 1
             # route T from the PsychroLib tests
@@ -695,17 +907,29 @@ def main():
                 for up, args, exp, tol, test in tests[unit]:
                     if up != f["upstream"]:
                         continue
-                    inputs = {n: a for (n, _), a in zip(f["inputs"], args)}
+                    inputs = {n: a for (n, _), a in zip(f["inputs"], args, strict=False)}
                     r = run(unit, f, inputs)
                     if r[0] != "ok":
                         continue
                     o = r[1][f["outputs"][0]]
                     dev = float(abs(o - mpf(exp)) / (abs(mpf(exp)) if exp else 1))
-                    t_rows.append({"id": f"thermo.psychro.{name}/{unit}/T/{len(t_rows) + 1:04d}", "variant": unit, "route": "T",
-                                   "edge": [], "inputs": {k: rtext(v) for k, v in inputs.items()},
-                                   "expected": {f["outputs"][0]: repr(exp)}, "tolerance": tol, "test": test,
-                                   "origin": fx.TABLE_ORIGINS[up], "oracle_value": mtext(o)})
-                    cur = m["table"].setdefault(unit, {"max_rel_dev": 0.0, "n": 0, "max_accepted": 0.0})
+                    t_rows.append(
+                        {
+                            "id": f"thermo.psychro.{name}/{unit}/T/{len(t_rows) + 1:04d}",
+                            "variant": unit,
+                            "route": "T",
+                            "edge": [],
+                            "inputs": {k: rtext(v) for k, v in inputs.items()},
+                            "expected": {f["outputs"][0]: repr(exp)},
+                            "tolerance": tol,
+                            "test": test,
+                            "origin": fx.TABLE_ORIGINS[up],
+                            "oracle_value": mtext(o),
+                        }
+                    )
+                    cur = m["table"].setdefault(
+                        unit, {"max_rel_dev": 0.0, "n": 0, "max_accepted": 0.0}
+                    )
                     cur["max_rel_dev"] = max(cur["max_rel_dev"], dev)
                     cur["max_accepted"] = max(cur["max_accepted"], tol.get("rel", 0.0))
                     cur["n"] += 1
@@ -724,7 +948,10 @@ def main():
                         elif name == "hum_ratio_from_rel_hum":
                             val = HAPropsSI("W", "T", tk, "R", i["rel_hum"], "P", i["pressure"])
                         elif name == "t_wet_bulb_from_hum_ratio":
-                            val = HAPropsSI("B", "T", tk, "W", i["hum_ratio"], "P", i["pressure"]) - 273.15
+                            val = (
+                                HAPropsSI("B", "T", tk, "W", i["hum_ratio"], "P", i["pressure"])
+                                - 273.15
+                            )
                         elif name == "moist_air_enthalpy":
                             val = HAPropsSI("H", "T", tk, "W", i["hum_ratio"], "P", 101325.0)
                             if i is not None:
@@ -746,9 +973,17 @@ def main():
                     kind = "abs_K" if name == "t_wet_bulb_from_hum_ratio" else "rel"
                     if kind == "abs_K":
                         dev = float(abs(mpf(val) - o))
-                    c_rows.append({"id": f"thermo.psychro.{name}/si/M/{len(c_rows) + 1:04d}", "variant": "si", "route": "M",
-                                   "edge": [], "inputs": {k: rtext(v) for k, v in inputs.items()},
-                                   "expected": {f["outputs"][0]: repr(float(val))}, "oracle_value": mtext(o)})
+                    c_rows.append(
+                        {
+                            "id": f"thermo.psychro.{name}/si/M/{len(c_rows) + 1:04d}",
+                            "variant": "si",
+                            "route": "M",
+                            "edge": [],
+                            "inputs": {k: rtext(v) for k, v in inputs.items()},
+                            "expected": {f["outputs"][0]: repr(float(val))},
+                            "oracle_value": mtext(o),
+                        }
+                    )
                     cur = m["coolprop"].setdefault("si", {"max": 0.0, "n": 0, "kind": kind})
                     cur["max"] = max(cur["max"], dev)
                     cur["n"] += 1
@@ -758,32 +993,64 @@ def main():
                 mm = pm.Model(unit)
                 t = mpf(TRIPLE[unit])
                 a, w = mm.pws_branch(t, "ice"), mm.pws_branch(t, "water")
-                m["step"][unit] = {"ice": mtext(a), "water": mtext(w), "relative": float((w - a) / w)}
+                m["step"][unit] = {
+                    "ice": mtext(a),
+                    "water": mtext(w),
+                    "relative": float((w - a) / w),
+                }
         m["edge_codes"] = sorted(edge_seen)
-        write_jsonl(out / "oracle" / f"{name}.jsonl", header("oracle: mpmath, formulas written from the cited equations (psychro_model.py)"), o_rows)
+        write_jsonl(
+            out / "oracle" / f"{name}.jsonl",
+            header("oracle: mpmath, formulas written from the cited equations (psychro_model.py)"),
+            o_rows,
+        )
         totals["rows"] += len(o_rows)
         totals["files"] += 1
         if "X" in f["routes"]:
-            write_jsonl(out / "psychrolib" / f"{name}.jsonl",
-                        header(f"PsychroLib {commit} (src/python/psychrolib/__init__.py), binary64 results of its own code",
-                               {"psychrolib_commit": commit}, "binary64 (as printed by Python repr)"), x_rows)
+            write_jsonl(
+                out / "psychrolib" / f"{name}.jsonl",
+                header(
+                    f"PsychroLib {commit} (src/python/psychrolib/__init__.py), binary64 results of its own code",
+                    {"psychrolib_commit": commit},
+                    "binary64 (as printed by Python repr)",
+                ),
+                x_rows,
+            )
             totals["rows"] += len(x_rows)
             totals["files"] += 1
         if t_rows:
-            write_jsonl(out / "table" / f"{name}.jsonl",
-                        header(f"values parsed from the PsychroLib tests at {commit}: {', '.join(fx.UPSTREAM_TESTS)}",
-                               {"psychrolib_commit": commit}, "values as written in the test files"), t_rows)
+            write_jsonl(
+                out / "table" / f"{name}.jsonl",
+                header(
+                    f"values parsed from the PsychroLib tests at {commit}: {', '.join(fx.UPSTREAM_TESTS)}",
+                    {"psychrolib_commit": commit},
+                    "values as written in the test files",
+                ),
+                t_rows,
+            )
             totals["rows"] += len(t_rows)
             totals["files"] += 1
         if c_rows:
-            write_jsonl(out / "coolprop" / f"{name}.jsonl",
-                        header(f"CoolProp {cp_version} (HAPropsSI, PropsSI), real-gas model", {"coolprop_version": cp_version}, "binary64"), c_rows)
+            write_jsonl(
+                out / "coolprop" / f"{name}.jsonl",
+                header(
+                    f"CoolProp {cp_version} (HAPropsSI, PropsSI), real-gas model",
+                    {"coolprop_version": cp_version},
+                    "binary64",
+                ),
+                c_rows,
+            )
             totals["rows"] += len(c_rows)
             totals["files"] += 1
         meas["functions"][name] = m
-        print(f"{name}: oracle {len(o_rows)} rows, psychrolib {len(x_rows)}, table {len(t_rows)}, coolprop {len(c_rows)}, edge {m['edge_codes']}", flush=True)
+        print(
+            f"{name}: oracle {len(o_rows)} rows, psychrolib {len(x_rows)}, table {len(t_rows)}, coolprop {len(c_rows)}, edge {m['edge_codes']}",
+            flush=True,
+        )
     meas["totals"] = totals
-    (out / "measurements.json").write_text(json.dumps(meas, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    (out / "measurements.json").write_text(
+        json.dumps(meas, indent=1, sort_keys=True) + "\n", encoding="utf-8"
+    )
     print("total rows", totals["rows"], "files", totals["files"])
 
 

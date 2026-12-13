@@ -2,3 +2,5 @@ Refactor the fixture generator to clear the named lint findings without changing
 Read the repository plan and status first, then inspect the generator and lint configuration.
 Keep fixture data unchanged; update only the authorized generator hash in MANIFEST.
 Run focused lint validation and the declared project gate, and record outcomes here.
+
+Refactor started: extracted ordered case-building sections and preserved zip truncation semantics explicitly. No manifest exists in this checkout.
