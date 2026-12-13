@@ -116,12 +116,12 @@ def f32_ulp_term(value, quantity, unit, solver_output, ulps=F32_ULPS):
 
 
 def f32_tolerance(f64_tol, value, quantity, unit, solver_output, ulps=F32_ULPS):
-    """The f32 tolerance of one reference value: the greater of `f64_tol` and `ulps` f32 ULPs."""
+    """Return the f32 tolerance: the greater of `f64_tol` and `ulps` f32 ULPs."""
     return max(float(f64_tol), f32_ulp_term(value, quantity, unit, solver_output, ulps))
 
 
 def f32_entry(f64_tol):
-    """The `f32_tolerance` block of a validation route."""
+    """Return the `f32_tolerance` block of a validation route."""
     return {"f64_tolerance": f64_tol, "f32_ulps": F32_ULPS, "rule": F32_RULE}
 
 
@@ -621,7 +621,7 @@ def behaviour(f, edges, step):
             "two inner steps names {}, the input that carried the moisture. An "
             "error of the temperature bracket "
             "of the wet-bulb solver names t_dry_bulb. Finding H1, decision in "
-            "docs/psy-7-decisions.md.".format(MOISTURE_NAMED[name])
+            "docs/psy-7-decisions.md."
         )
     inc = inconsistent_names(f)
     if inc:
