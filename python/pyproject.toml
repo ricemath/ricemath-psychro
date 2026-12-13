@@ -1,0 +1,50 @@
+[build-system]
+requires = ["maturin>=1.8,<2"]
+build-backend = "maturin"
+
+[project]
+name = "pyrmathpsychro"
+version = "0.1.1"
+description = "Psychrometrics (moist air) for Python: dew point, wet bulb, humidity, enthalpy, density in SI and IP units."
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
+requires-python = ">=3.11"
+readme = "README.md"
+dependencies = []
+keywords = ["psychrometrics", "hvac", "humidity", "thermodynamics", "ashrae"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/ricemath/ricemath-psychro"
+Documentation = "https://github.com/ricemath/ricemath-psychro/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-psychro"
+Issues = "https://github.com/ricemath/ricemath-psychro/issues"
+Install = "https://github.com/ricemath/ricemath-psychro/blob/main/docs/python-install.md"
+Wheels = "https://github.com/ricemath/ricemath-psychro/blob/main/docs/python-wheels.md"
+"Python notes" = "https://github.com/ricemath/ricemath-psychro/blob/main/docs/python-notes.md"
+Changelog = "https://github.com/ricemath/ricemath-psychro/blob/main/CHANGELOG.md"
+
+# maturin builds the pyo3 module pyrmathpsychro._native_pyo3 (abi3, Python 3.11 and newer) from
+# pyo3/Cargo.toml and puts it next to the ctypes layer of pyrmathpsychro/. Before the build, copy the
+# C library of capi/ to pyrmathpsychro/_lib/ (tools/gate.sh and .github/workflows/wheels.yml do this).
+[tool.maturin]
+bindings = "pyo3"
+module-name = "pyrmathpsychro._native_pyo3"
+manifest-path = "pyo3/Cargo.toml"
+python-source = "."
+python-packages = ["pyrmathpsychro"]
+features = ["pyo3/abi3-py311", "pyo3/extension-module"]
+locked = true
+strip = true
+include = [{ path = "pyrmathpsychro/_lib/*", format = "wheel" }]

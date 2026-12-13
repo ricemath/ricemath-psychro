@@ -10,7 +10,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
-import ricemath_psychro_pyo3 as psy
+from pyrmathpsychro import _native_pyo3 as psy
 from test_call import verify
 
 SIMD = (

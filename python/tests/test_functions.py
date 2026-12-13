@@ -11,10 +11,9 @@ from collections.abc import Callable
 from dataclasses import FrozenInstanceError, fields
 from pathlib import Path
 
+import pyrmathpsychro as psy
 import pytest
-import ricemath_psychro as psy
-
-from tests.test_call import check
+from test_call import check
 
 SAMPLE_COUNT = 10
 STATE_FIELDS = (

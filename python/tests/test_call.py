@@ -11,8 +11,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pyrmathpsychro as psy
 import pytest
-import ricemath_psychro as psy
+from pyrmathpsychro import _call
 
 SAMPLE_COUNT = 20
 ROOT = Path(__file__).resolve().parents[2]
@@ -45,8 +46,6 @@ def test_fixture_bits(name: str, variant: str) -> None:
         else:
             result = psy.call(name, variant, inputs)
             expected = output.split(",")
-            if name == "calc_from_rel_hum":
-                expected.pop(3)  # Rust state includes rel_hum; the C signature omits it.
             check(tuple(result), info.outputs)
             check([struct.pack(">d", value).hex() for value in result.values()], expected)
         count += 1
@@ -76,7 +75,7 @@ def test_failures() -> None:
 
 def test_contract(tmp_path: Path) -> None:
     """Given stubs, sources and a missing library, then signatures and loading agree."""
-    tree = ast.parse((ROOT / "python/ricemath_psychro/__init__.pyi").read_text())
+    tree = ast.parse((ROOT / "python/pyrmathpsychro/__init__.pyi").read_text())
     nodes = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
     classes = {n.name: n for n in tree.body if isinstance(n, ast.ClassDef)}
     variables = {
@@ -98,9 +97,9 @@ def test_contract(tmp_path: Path) -> None:
             ]
             check(list(inspect.signature(obj).parameters), expected)
         if isinstance(obj, type) and issubclass(obj, psy.PsychroError):
-            constructor = next(
-                n for n in classes["PsychroError"].body if isinstance(n, ast.FunctionDef)
-            )
+            own = [n for n in classes[name].body if isinstance(n, ast.FunctionDef)]
+            base = [n for n in classes["PsychroError"].body if isinstance(n, ast.FunctionDef)]
+            constructor = (own or base)[0]
             expected = [arg.arg for arg in constructor.args.args][1:]
             check(list(inspect.signature(obj).parameters), expected)
     version = next(
@@ -114,20 +113,22 @@ def test_contract(tmp_path: Path) -> None:
             check(psy.has(name, variant), expected=True)
             for scalar, suffix in (("double", ""), ("float", "_f32")):
                 args = [f"{scalar} {key}" for key in info.inputs]
-                args += [f"{scalar} *out_{key}" for key in info.outputs]
+                # A state result repeats the supplied humidity property; C does not return it.
+                args += [f"{scalar} *out_{key}" for key in info.outputs if key not in info.inputs]
                 signature = f"int32_t rm_psychro_{name}_{variant}{suffix}({', '.join(args)});"
                 check(signature in header, expected=True)
 
     env = os.environ | {"RICEMATH_PSYCHRO_LIB": str(tmp_path / "missing.so")}
     result = subprocess.run(
-        [sys.executable, "-c", "import ricemath_psychro"],
+        [sys.executable, "-c", "import pyrmathpsychro"],
         env=env,
         capture_output=True,
         text=True,
         check=False,
     )
     check(result.returncode != 0, expected=True)
-    for text in ("LibraryNotFoundError", env["RICEMATH_PSYCHRO_LIB"], str(ROOT / "target/release")):
+    places = (str(_call.WHEEL_LIBRARY), str(_call.REPOSITORY_LIBRARY))
+    for text in ("LibraryNotFoundError", env["RICEMATH_PSYCHRO_LIB"], *places):
         check(text in result.stderr, expected=True)
 
 

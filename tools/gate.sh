@@ -296,6 +296,13 @@ python3 -I tools/check_release_files.py target/gate/package-list.txt
 step "workflows: every uses: line is pinned by a 40-hex commit with a tag comment"
 python3 -I tools/check_action_pins.py .github/workflows
 
+step "wheels workflow: publish job with trusted publishing on a py-v* tag only, current macOS runners (self-test first)"
+python3 -I tools/check_wheels_workflow.py
+
+step "version: python/pyproject.toml equals the root Cargo.toml (self-test first)"
+python3 -I tools/check_versions.py --self-test
+python3 -I tools/check_versions.py
+
 step "npm workflow: publish only from tag npm-v<version> in environment npm; manual run is a dry run (self-test, then the file)"
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
@@ -358,11 +365,13 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
  go mod tidy -diff)
 rm -r "$tmp"
 
-step "Python: generated function table is current"
+step "Python: generated function table and PsychroLib names are current"
 python3 -I tools/gen_pytable.py --check
+python3 -I tools/gen_psychrolib.py --check
 
 step "Python: ruff check and ruff format --check (python/)"
-ruff check --config tools/lint/ruff.toml --select ALL python
+# psychrolib.py has the names of PsychroLib; the lint standard (ruff.toml) ignores N802 too.
+ruff check --config tools/lint/ruff.toml --select ALL --extend-per-file-ignores 'python/pyrmathpsychro/psychrolib.py:N802' python
 ruff format --config tools/lint/ruff.toml --check python
 
 step "Python: package tests under pytest (ctypes over the C library)"
@@ -370,17 +379,31 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-psychro-wasm --example fixture_bits > target/python/fixture_bits.txt
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PSYCHRO_LIB="$PWD/target/release/libricemath_psychro_capi.so" RICEMATH_PSYCHRO_FIXTURE_BITS="$PWD/target/python/fixture_bits.txt" python3 -m pytest -q -p no:cacheprovider python/tests
 
-step "Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests"
+step "Python: pyrmathpsychro wheel (compiled module and ctypes layer): fmt, clippy, tests, build, install, replay"
 
   (
     export CARGO_TARGET_DIR="$PWD/target/pyo3"
+    cmp LICENSE-MIT python/LICENSE-MIT
+    cmp LICENSE-APACHE python/LICENSE-APACHE
+    cmp NOTICE python/NOTICE
     cargo fmt --manifest-path python/pyo3/Cargo.toml --check
     cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
-    cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml
-    python3 -I -c 'import shutil; shutil.rmtree("target/pyo3/wheels", ignore_errors=True); shutil.rmtree("target/pyo3/site", ignore_errors=True)'
-    maturin build --offline --locked --release -m python/pyo3/Cargo.toml -i python3 -o target/pyo3/wheels
-    python3 -I -m zipfile -e target/pyo3/wheels/*.whl target/pyo3/site
-      PYTHONPATH="$PWD/target/pyo3/site:$PWD/python" PYTHONDONTWRITEBYTECODE=1 RICEMATH_PSYCHRO_LIB="$PWD/target/release/libricemath_psychro_capi.so" RICEMATH_PSYCHRO_FIXTURE_BITS="$PWD/target/python/fixture_bits.txt" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
+    cargo test --offline --locked $J --quiet --manifest-path python/pyo3/Cargo.toml
+    rm -rf target/pyo3/wheels target/pyo3/site python/pyrmathpsychro/_lib
+    # The wheel holds the C library in _lib/; the folder exists only for the build.
+    trap 'rm -rf python/pyrmathpsychro/_lib' EXIT
+    mkdir -p python/pyrmathpsychro/_lib
+    cp target/release/libricemath_psychro_capi.so python/pyrmathpsychro/_lib/
+    (cd python && maturin build --quiet --offline --locked --release $J -i python3 -o ../target/pyo3/wheels)
+    rm -rf python/pyrmathpsychro/_lib
+    wheels=(target/pyo3/wheels/pyrmathpsychro-*-cp311-abi3-*.whl)
+    [ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected one pyrmathpsychro wheel"
+    python3 -m pip install -q --no-deps --no-index --target target/pyo3/site "${wheels[0]}"
+    unset RICEMATH_PSYCHRO_LIB
+    export PYTHONPATH="$PWD/target/pyo3/site" PYTHONDONTWRITEBYTECODE=1
+    export RICEMATH_PSYCHRO_FIXTURE_BITS="$PWD/target/python/fixture_bits.txt" RICEMATH_PSYCHRO_WHEEL="$PWD/${wheels[0]}"
+    python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
+    python3 -m pytest -q -p no:cacheprovider python/tests
   )
 
 step "site examples: every run block of docs/examples gives its output block (and the checker self test)"

@@ -4,6 +4,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import SupportsFloat
 
+from typing_extensions import Buffer
+
 @dataclass(frozen=True)
 class FunctionInfo:
     index: int
@@ -28,6 +30,19 @@ class NonFiniteError(PsychroError, ValueError): ...
 class UnknownFunctionError(PsychroError, KeyError): ...
 class UnknownVariantError(PsychroError, ValueError): ...
 class LibraryNotFoundError(OSError): ...
+
+class LengthMismatchError(PsychroError, ValueError):
+    argument: str
+    expected: int
+    found: int
+    def __init__(
+        self,
+        name: str,
+        variant: str,
+        argument: str,
+        expected: int,
+        found: int,
+    ) -> None: ...
 
 names: tuple[str, ...]
 functions: Mapping[str, FunctionInfo]
@@ -61,3 +76,18 @@ class MoistAir32:
 def call32(name: str, variant: str, inputs: Mapping[str, SupportsFloat]) -> dict[str, float]: ...
 def moist_air(name: str, variant: str, inputs: Mapping[str, SupportsFloat]) -> MoistAir: ...
 def moist_air32(name: str, variant: str, inputs: Mapping[str, SupportsFloat]) -> MoistAir32: ...
+def batch_kernel() -> str: ...
+def call_batch(
+    name: str,
+    variant: str,
+    inputs: Mapping[str, Buffer],
+    out: Mapping[str, Buffer],
+    out_status: Buffer,
+) -> None: ...
+def call32_batch(
+    name: str,
+    variant: str,
+    inputs: Mapping[str, Buffer],
+    out: Mapping[str, Buffer],
+    out_status: Buffer,
+) -> None: ...

@@ -126,7 +126,7 @@ input: 1 (rel_hum)
 This program calculates the state of air at 20 degC, 0.5 relative humidity and 101325 Pa.
 
 ```python run
-import ricemath_psychro as psy
+import pyrmathpsychro as psy
 
 inputs = {"t_dry_bulb": 20.0, "rel_hum": 0.5, "pressure": 101325.0}
 state = psy.moist_air("calc_from_rel_hum", "si", inputs)
@@ -148,7 +148,7 @@ enthalpy: 38551.7 J/kg
 This program gives a relative humidity of 50 instead of 0.5, and prints the exception and its fields.
 
 ```python run
-import ricemath_psychro as psy
+import pyrmathpsychro as psy
 
 inputs = {"t_dry_bulb": 20.0, "rel_hum": 50.0, "pressure": 101325.0}
 try:

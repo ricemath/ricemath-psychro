@@ -4,7 +4,7 @@
 
 import sys
 
-import ricemath_psychro as psy
+import pyrmathpsychro as psy
 
 si = {"t_dry_bulb": 25, "rel_hum": 0.5, "pressure": 101325}
 air = psy.moist_air("calc_from_rel_hum", "si", si)

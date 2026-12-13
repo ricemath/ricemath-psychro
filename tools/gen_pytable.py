@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DEST = ROOT / "python/ricemath_psychro/generated/table.py"
+DEST = ROOT / "python/pyrmathpsychro/generated/table.py"
 
 
 if __name__ == "__main__":

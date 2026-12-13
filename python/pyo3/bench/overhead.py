@@ -10,8 +10,8 @@ import timeit
 from array import array
 from collections.abc import Callable
 
-import ricemath_psychro as ctypes_psy
-import ricemath_psychro_pyo3 as psy
+from pyrmathpsychro import _call as ctypes_psy
+from pyrmathpsychro import _native_pyo3 as psy
 
 LANES = 10_000
 REPEATS = 5

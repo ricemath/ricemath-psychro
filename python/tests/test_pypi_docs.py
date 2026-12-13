@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 ricemath contributors
+"""Check the documents that the PyPI page links to."""
+
+import re
+import runpy
+import tomllib
+from pathlib import Path
+
+import pytest
+from test_call import check
+
+ROOT = Path(__file__).resolve().parents[2]
+NAMES = ["python-install.md", "python-wheels.md", "python-notes.md"]
+EXAMPLES = ["python-install.md", "python-notes.md"]
+BASE = "https://github.com/ricemath/ricemath-psychro/blob/main/"
+FENCE = re.compile(r"^```python\n(.*?)^```$", re.MULTILINE | re.DOTALL)
+
+
+def read(name: str) -> str:
+    """Return the text of a document in docs/."""
+    return (ROOT / "docs" / name).read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_document(name: str) -> None:
+    """Given a document, when read, then it has a title, good links and no internal words."""
+    text = read(name)
+    check(bool(text.startswith("# ")), expected=True)
+    for link in re.findall(r"\]\(([^)\s]+)\)", text):
+        target = link.split("#")[0]
+        if target and "://" not in target:
+            check(bool((ROOT / "docs" / target).is_file()), expected=True)
+    for word in ("factory-progress", "dev-0", "owner", "path/to/"):
+        check(bool(word not in text), expected=True)
+
+
+def test_urls_and_readme() -> None:
+    """Given the metadata and the readme, when read, then they link the documents."""
+    with (ROOT / "python" / "pyproject.toml").open("rb") as file:
+        urls = tomllib.load(file)["project"]["urls"]
+    readme = (ROOT / "python" / "README.md").read_text(encoding="utf-8")
+    for key, name in zip(("Install", "Wheels", "Python notes"), NAMES, strict=True):
+        check(bool(urls[key] == f"{BASE}docs/{name}"), expected=True)
+        check(bool(f"({urls[key]})" in readme), expected=True)
+    check(bool(urls["Changelog"] == f"{BASE}CHANGELOG.md"), expected=True)
+    check(bool((ROOT / "CHANGELOG.md").is_file()), expected=True)
+
+
+@pytest.mark.parametrize("name", EXAMPLES)
+def test_python_blocks(name: str, tmp_path: Path) -> None:
+    """Given the Python blocks, when run in the environment of the tests, then each succeeds."""
+    blocks = FENCE.findall(read(name))
+    check(bool(blocks), expected=True)
+    for index, block in enumerate(blocks):
+        if block.startswith("# not run\n"):
+            continue
+        script = tmp_path / f"block_{index}.py"
+        script.write_text(block, encoding="utf-8")
+        runpy.run_path(str(script))

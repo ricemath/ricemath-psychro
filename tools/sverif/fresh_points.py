@@ -24,7 +24,8 @@ def native_consumers(cases: list, verify: Callable) -> None:
     """Call the public C ABI and Python consumers on independently specified cases."""
     library = ROOT / "target/release/libricemath_psychro_capi.so"
     native = ctypes.CDLL(str(library))
-    modules = [importlib.import_module(n) for n in ("ricemath_psychro", "ricemath_psychro_pyo3")]
+    layers = ("pyrmathpsychro._call", "pyrmathpsychro._native_pyo3")
+    modules = [importlib.import_module(n) for n in layers]
     for case in cases:
         args = [float(x) for x in case["args"]]
         inputs = dict(zip(case["inputs"], args, strict=True))

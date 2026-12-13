@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 ricemath contributors
 """Check the documented example against a fresh subprocess run."""
 
@@ -5,10 +6,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pyrmathpsychro as psy
 import pytest
-import ricemath_psychro as psy
-
-from tests.test_call import check
+from test_call import check
 
 ROOT = Path(__file__).resolve().parents[2]
 MARKER = "<!-- expected output of python/examples/example.py -->"
@@ -59,12 +59,15 @@ def test_documented_api() -> None:
     document = (ROOT / "docs/python.md").read_text()
     for section in (
         "Status",
-        "Two Python packages",
+        "Install",
         "Setup",
         "API",
         "Units and precision",
+        "Batch calls",
+        "PsychroLib names",
         "Threads",
         "Equal bits",
+        "Call overhead",
         "Example",
     ):
         check(f"## {section}\n" in document, expected=True)

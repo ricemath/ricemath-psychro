@@ -1,7 +1,7 @@
 # Changelog
 
-All notable changes to `ricemath-psychro` (Rust crate) are written here. The Python package is in
-the repository ricemath-thermo-python. The format follows
+All notable changes to `ricemath-psychro` (Rust crate) and of its Python package
+`pyrmathpsychro` are written here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the crate follows
 [Semantic Versioning](https://semver.org/).
 Until 1.0, a change of the minor number may change the API.
@@ -9,6 +9,11 @@ Until 1.0, a change of the minor number may change the API.
 ## Unreleased
 
 - Gate unsafe SIMD kernels behind the opt-in `simd` feature; default builds use scalar kernels and forbid unsafe code.
+
+## [0.1.1] - 2026-12-08
+
+- README for users of the crate.
+- Python package `pyrmathpsychro` 0.1.1: the compiled pyo3 module and the ctypes layer in one wheel, with all 45 functions, states and batch calls in f64 and f32, and the module `pyrmathpsychro.psychrolib` with the PsychroLib names. It is the first release of the Python package and is built after the crate release of the same version.
 
 ## [0.1.0] - unreleased
 

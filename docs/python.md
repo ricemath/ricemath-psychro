@@ -1,43 +1,65 @@
-# Python ctypes API
+# Python package
 
 ## Status
 
-Parts 1 to 4 are complete: ctypes calls, complete moist-air states, fixture replay
-with equal bits, and thread tests with this checked example. The pyo3 package is complete; neither
-package is published.
+The platform wheel `pyrmathpsychro` holds two layers: the compiled pyo3 module
+`pyrmathpsychro._native_pyo3` (abi3, Python 3.11 and newer) and the ctypes layer
+over the C library in `pyrmathpsychro/_lib/`. `import pyrmathpsychro` takes each
+function from the compiled module, and from the ctypes layer only when that module
+does not import (for example in a checkout without a built module). Both layers have
+the same functions, return the same bits and raise the same error classes.
 
-## Two Python packages
+## Install
 
-`ricemath_psychro` in `python/` is pure Python over this repository's C library,
-using only the Python standard library. Python needs no compiler to load an existing
-shared library; building that library from source needs Rust. The compiled package
-of the PYO3 rows belongs in `python/pyo3/` and is separate from these ctypes bindings.
+```sh
+pip install pyrmathpsychro
+```
 
-The published user wheel remains **`ricemath-thermo`**, maintained in the
-`ricemath-thermo-python` repository. This work does not change that package.
+The package needs Python 3.11 or newer. The wheel uses abi3, so one wheel works on
+all Python versions from 3.11. Wheels are built for Linux x86_64 and aarch64
+(manylinux), macOS x86_64 and arm64 (macOS 11.0 or newer) and Windows AMD64. The
+wheel needs no runtime dependency. See the [install guide](python-install.md), the
+[wheel notes](python-wheels.md) and the [Python notes](python-notes.md).
+
+### Build from source
+
+maturin builds the wheel from `python/pyproject.toml`. First copy the C library of
+`capi/` to `python/pyrmathpsychro/_lib/`. Then run maturin in `python/`. On Linux,
+from the repository root:
+
+```sh
+cargo build --release --locked -p ricemath-psychro-capi
+mkdir -p python/pyrmathpsychro/_lib
+cp target/release/libricemath_psychro_capi.so python/pyrmathpsychro/_lib/
+(cd python && maturin build --release --locked)
+```
+
+`tools/gate.sh` does these steps, installs the wheel in a separate folder and replays
+the fixtures through both layers.
 
 ## Setup
 
-From the repository root, build the shared library and make the Python package importable:
+In a checkout, build the shared library and make the Python package importable:
 
 ```sh
 cargo build --release -p ricemath-psychro-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-The loader defaults to `target/release/libricemath_psychro_capi.so` on Linux,
-`libricemath_psychro_capi.dylib` on macOS, or `ricemath_psychro_capi.dll` on Windows.
-To use another location, set `RICEMATH_PSYCHRO_LIB` to the shared library path before
-importing, while keeping `python/` on the Python module search path:
+The loader tries the path in `RICEMATH_PSYCHRO_LIB`, then `_lib/` in the installed
+package, then `target/release` of the checkout. The file name is
+`libricemath_psychro_capi.so` on Linux, `libricemath_psychro_capi.dylib` on macOS and
+`ricemath_psychro_capi.dll` on Windows. To use another library, set the variable before
+the import:
 
 ```sh
-PYTHONPATH=python RICEMATH_PSYCHRO_LIB=/path/to/libricemath_psychro_capi.so \
+PYTHONPATH=python RICEMATH_PSYCHRO_LIB=/absolute/libricemath_psychro_capi.so \
   python3 python/examples/example.py
 ```
 
 ## API
 
-Import with `import ricemath_psychro as psy`. The dispatch API has the same shape as
+Import with `import pyrmathpsychro as psy`. The dispatch API has the same shape as
 [`wasm/js/psychro.js`](../wasm/js/psychro.js): function name, unit variant, named inputs,
 and named outputs. No global unit setting is needed.
 
@@ -49,10 +71,13 @@ and named outputs. No global unit setting is needed.
 - `call32`(name, variant, inputs): binary32 inputs and outputs, represented as Python floats.
 - `moist_air`(name, variant, inputs) and `moist_air32`(name, variant, inputs):
   return immutable `MoistAir` and `MoistAir32` dataclasses for `calc_from_rel_hum`,
-  `calc_from_t_dew_point` or `calc_from_t_wet_bulb`. Both retain all eight state fields:
+  `calc_from_t_dew_point` or `calc_from_t_wet_bulb`. Both hold all eight state fields:
   `hum_ratio`, `t_wet_bulb`, `t_dew_point`, `rel_hum`, `vap_pres`, `moist_air_enthalpy`,
-  `moist_air_volume`, `degree_of_saturation`. The supplied humidity property is retained;
-  `call` and `call32` return only the seven properties calculated by the C function.
+  `moist_air_volume`, `degree_of_saturation`. The supplied humidity property is retained.
+  `call` and `call32` return the same eight properties as a dictionary.
+- `call_batch`(name, variant, inputs, out, out_status) and `call32_batch` (the same arguments):
+  evaluate one function over buffers; see [Batch calls](#batch-calls).
+- `batch_kernel`(): the name of the kernel that evaluates the batch lanes.
 - `__version__`: version reported by the loaded native library.
 
 Inputs must contain exactly the names listed in `FunctionInfo.inputs`; missing or
@@ -63,7 +88,7 @@ The [C function inventory](generated/c-functions.md) lists signatures and units.
 code), `kind` (the portable error name), `input` (the offending input name, or an empty
 string), `function` and `variant`. Its subclasses are `OutOfRangeError`,
 `InconsistentInputsError`, `NoConvergenceError`, `NonFiniteError`,
-`UnknownFunctionError` and `UnknownVariantError`. `LibraryNotFoundError` is an
+`UnknownFunctionError`, `UnknownVariantError` and `LengthMismatchError`. `LibraryNotFoundError` is an
 `OSError` raised during import if the selected library cannot be found; it does not
 carry the computation error attributes.
 
@@ -79,6 +104,54 @@ first round to binary32 at the C boundary. As the [C header](../capi/generated/r
 states, these inputs widen to binary64 for computation and each successful output
 rounds once to binary32. A Python float represents the resulting binary32 value exactly.
 This is the same f32 contract as the Rust and C APIs.
+
+## Batch calls
+
+`call_batch(name, variant, inputs, out, out_status)` and `call32_batch` accept
+mappings of input and output names to contiguous one-dimensional buffers of equal
+length. Inputs use the buffer protocol, with format `d` for binary64 or `f` for
+binary32; output buffers must be writable. The writable status buffer uses format
+`i` (32-bit integers). Each lane gets zero on success or the native error status;
+failed lanes have NaN outputs. Invalid buffers raise `BufferError`; unequal lengths
+raise `LengthMismatchError`, with `argument`, `expected` and `found` attributes.
+Without the compiled module, the ctypes layer evaluates the lanes one at a time.
+NumPy arrays work through the buffer protocol; NumPy is not needed. Standard-library
+`array.array` and `memoryview` buffers work too.
+
+Six functions use the SIMD batch module: `moist_air_enthalpy`,
+`t_dry_bulb_from_enthalpy_and_hum_ratio`, `moist_air_volume`, `moist_air_density`,
+`dry_air_density` and `hum_ratio_from_vap_pres`. All other functions use the dispatch
+table. `batch_kernel()` reports the active kernel.
+
+## PsychroLib names
+
+`pyrmathpsychro.psychrolib` has the 45 function names of
+[PsychroLib](https://github.com/psychrometrics/psychrolib), so a program that was written
+for PsychroLib changes one import line:
+
+```python
+from pyrmathpsychro import psychrolib as psy
+
+psy.SetUnitSystem(psy.SI)
+print(f"{psy.GetTDewPointFromRelHum(25.0, 0.5):.2f}")
+```
+
+`SetUnitSystem` chooses `SI` or `IP`; `GetUnitSystem` returns the choice and `isIP` tells
+whether it is `IP`. Every thread of the process shares the choice. Before the first choice, a
+function that depends on the unit system raises `ValueError`. This module is the only part of
+the package with such a state. The four temperature conversions do not depend on it.
+
+The functions return the same values as `call`. The three `CalcPsychrometrics` functions return
+a tuple of seven values in the order of PsychroLib, without the humidity property that you give.
+The differences from PsychroLib are:
+
+- Arguments are positional-only.
+- Errors are the classes of this package. All are also `ValueError`, except
+  `NoConvergenceError`, which is an `ArithmeticError`.
+- The other unit-state helpers of PsychroLib do not exist.
+
+The results are not bit-for-bit those of PsychroLib. This package is not a part of the
+PsychroLib project. `python/tests/test_psychrolib.py` checks every name.
 
 ## Threads
 
@@ -103,62 +176,27 @@ The replay covers **10,758 binary64 lines and 10,758 binary32 lines** (21,516 to
 including **1,708 error lines** across both precisions. The gate runs the replay and
 prints these counts with `test_replay_counts` when pytest output capture is disabled.
 
-## pyo3 package
+`python/pyo3/tests/test_replay.py` replays the same lines through the scalar, state and
+batch functions of the compiled module. The gate runs both replays against the
+installed wheel.
 
-`python/pyo3/` provides the compiled module `ricemath_psychro_pyo3`. It has its
-own `Cargo.lock` and is not in the workspace. The package is not published; the
-user wheel remains `ricemath-thermo` in the `ricemath-thermo-python` repository.
+## Call overhead
 
-Build from the repository root with maturin:
-
-```sh
-maturin build --offline --release -m python/pyo3/Cargo.toml
-```
-
-This builds an abi3 wheel for Python 3.11 and newer. Import it as
-`import ricemath_psychro_pyo3 as psy`. Its function names, unit variants, named
-inputs and computation exception classes are the same as the ctypes package.
-`call` and `call32` return dictionaries; for bundles these include all eight
-state fields, also available through `moist_air` and `moist_air32`.
-The extension needs no separately loaded C library.
-
-`call_batch(name, variant, inputs, out, out_status)` and `call32_batch` accept
-mappings of input and output names to contiguous one-dimensional buffers of equal
-length. Inputs use the buffer protocol, with format `d` for binary64 or `f` for
-binary32; output buffers must be writable. The writable status buffer uses format
-`i` (32-bit integers). Each lane gets zero on success or the native error status;
-failed lanes have NaN outputs. Invalid buffers raise `BufferError`; unequal lengths
-raise `LengthMismatchError`, with `argument`, `expected` and `found` attributes.
-NumPy arrays work through the buffer protocol; NumPy is not needed. Standard-library
-`array.array` and `memoryview` buffers work too.
-
-Six functions use the SIMD batch module: `moist_air_enthalpy`,
-`t_dry_bulb_from_enthalpy_and_hum_ratio`, `moist_air_volume`, `moist_air_density`,
-`dry_air_density` and `hum_ratio_from_vap_pres`. All other functions use the dispatch
-table. `batch_kernel()` reports the active kernel.
-
-`python/pyo3/tests/test_replay.py` replays every fixture-bits line through scalar
-calls (including all eight bundle fields through both APIs) and through batches
-grouped by function, variant and precision. The replay checks equal output bits,
-including NaN bits, and error codes, kinds and input names. It requires the gate's
-`RICEMATH_PSYCHRO_FIXTURE_BITS` file and validates its `END` count. This run replayed
-21,516 lines: 10,758 F64 and 10,758 F32, including 1,708 error lines.
-
-Run `python3 python/pyo3/bench/overhead.py` with both packages importable and the
-C shared library available. The benchmark reports median nanoseconds per call over
-five repeats. `--quick` is the smoke-test mode. The final row compares a Python loop
+Run `python3 python/pyo3/bench/overhead.py` with the installed wheel. The benchmark
+reports median nanoseconds per call over five
+repeats. `--quick` is the smoke-test mode. The final row compares a Python loop
 of pyo3 calls (left numeric column) with a pyo3 batch of 10,000 lanes (right numeric
 column), reporting nanoseconds per lane; the ratio is left divided by right.
 One full run measured:
 
 | call | ctypes ns/call | pyo3 ns/call | ratio |
 | --- | ---: | ---: | ---: |
-| moist_air_enthalpy | 5926.65 | 1025.53 | 5.78 |
-| sat_vap_pres | 5813.74 | 1505.83 | 3.86 |
-| t_wet_bulb_from_rel_hum | 18787.81 | 14009.02 | 1.34 |
-| moist_air_enthalpy batch (pyo3 loop / batch) | 1861.28 | 30.60 | 60.82 |
+| moist_air_enthalpy | 6424.99 | 1323.71 | 4.85 |
+| sat_vap_pres | 6198.29 | 1125.00 | 5.51 |
+| t_wet_bulb_from_rel_hum | 14479.04 | 10554.52 | 1.37 |
+| moist_air_enthalpy batch (pyo3 loop / batch) | 1082.47 | 30.41 | 35.60 |
 
-Machine: x86_64, Python 3.12.3, batch_kernel()=x86-64-v3 avx2
+Machine: x86_64, Python 3.14.4, batch_kernel()=scalar
 
 The numbers vary per machine and the gate does not compare them.
 
@@ -185,6 +223,7 @@ si degree_of_saturation=0.49205633642
 ip hum_ratio=0.00988100448257
 ip t_wet_bulb=64.1960550313
 ip t_dew_point=56.9551514235
+ip rel_hum=0.5
 ip vap_pres=0.229827896993
 ip moist_air_enthalpy=29.3015575373
 ip moist_air_volume=13.7443946804

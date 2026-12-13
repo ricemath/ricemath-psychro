@@ -11,10 +11,10 @@
 go get ricemath.com/psychro@latest
 ```
 
-To fix a version, use `@v0.1.0`.
+To fix a version, use `@v0.1.1`.
 
 ```sh
-go get ricemath.com/psychro@v0.1.0
+go get ricemath.com/psychro@v0.1.1
 ```
 
 Import the package:

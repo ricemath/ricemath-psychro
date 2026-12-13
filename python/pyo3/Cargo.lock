@@ -99,6 +99,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "pyrmathpsychro-pyo3"
+version = "0.1.1"
+dependencies = [
+ "pyo3",
+ "ricemath-psychro",
+]
+
+[[package]]
 name = "quote"
 version = "1.0.47"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -109,17 +117,9 @@ dependencies = [
 
 [[package]]
 name = "ricemath-psychro"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "libm",
-]
-
-[[package]]
-name = "ricemath-psychro-pyo3"
-version = "0.1.0"
-dependencies = [
- "pyo3",
- "ricemath-psychro",
 ]
 
 [[package]]

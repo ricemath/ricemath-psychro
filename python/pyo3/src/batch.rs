@@ -71,8 +71,8 @@ fn prepare<T: Element>(
 ) -> PyResult<Args<T>> {
     let (inputs, out, status) = maps;
     let py = inputs.py();
-    check_keys(inputs, entry.inputs)?;
-    check_keys(out, entry.outputs)?;
+    check_keys(inputs, entry.inputs, "inputs")?;
+    check_keys(out, entry.outputs, "outputs")?;
     let get = |map: &Mapping<'_>, keys: &[&str], writable| {
         keys.iter()
             .map(|key| buffer::<T>(&map.get_item(key)?, writable, key))
