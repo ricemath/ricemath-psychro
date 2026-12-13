@@ -6,7 +6,7 @@ use ricemath_psychro_capi as capi;
 fn name(code: i32) -> String {
     // SAFETY: the function returns a static, NUL-terminated string.
     let s = unsafe { CStr::from_ptr(capi::rm_psychro_error_kind_name(code)) };
-    s.to_str().unwrap().to_owned()
+    s.to_string_lossy().into_owned()
 }
 
 #[test]
