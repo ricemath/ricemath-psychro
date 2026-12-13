@@ -1,12 +1,13 @@
 [package]
-name = "ricemath-psychro-pyo3"
-version = "0.1.0"
+name = "pyrmathpsychro-pyo3"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
+description = "pyo3 module pyrmathpsychro._native_pyo3 over the ricemath-psychro crate."
 license = "MIT OR Apache-2.0"
 publish = false
 [lib]
-name = "ricemath_psychro_pyo3"
+name = "pyrmathpsychro_pyo3"
 crate-type = ["cdylib"]
 [dependencies]
 ricemath-psychro = { path = "../.." }

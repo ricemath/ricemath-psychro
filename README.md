@@ -252,7 +252,7 @@ See the [measured numerical errors](docs/accuracy-measured.md) and the [specs](s
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python.
+The repository of this crate also contains the Python package `pyrmathpsychro` over this crate.
 Status: complete, not yet published.
 See [docs/python.md](docs/python.md).
 

@@ -7,8 +7,8 @@ import struct
 from pathlib import Path
 
 import pytest
-import ricemath_psychro as reference
-import ricemath_psychro_pyo3 as psy
+from pyrmathpsychro import _native_pyo3 as psy
+from pyrmathpsychro import _state as reference
 from test_call import verify
 
 FIELDS = (

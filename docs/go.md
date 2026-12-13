@@ -2,7 +2,7 @@
 
 ## Status
 
-The pure Go port is ready for its first tag `go/v0.1.0`. The install command below works after the owner makes that tag.
+The pure Go port is ready for its first tag `go/v0.1.1`. The install command below works after the owner makes that tag.
 
 | Part | Content | Status |
 |---|---|---|

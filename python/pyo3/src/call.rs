@@ -37,16 +37,28 @@ fn has(py: Python<'_>, name: &str, variant: &str) -> bool {
     find(py, name, variant).is_ok()
 }
 /// Raise `TypeError` unless the mapping has exactly the expected keys.
-pub(crate) fn check_keys(mapping: &Mapping<'_>, expected: &[&str]) -> PyResult<()> {
+pub(crate) fn check_keys(mapping: &Mapping<'_>, expected: &[&str], what: &str) -> PyResult<()> {
     let keys = mapping
         .call_method0("keys")?
         .try_iter()?
         .map(|key| key?.extract::<String>())
         .collect::<PyResult<Vec<_>>>()?;
-    if keys.len() != expected.len() || keys.iter().any(|key| !expected.contains(&key.as_str())) {
-        return Err(PyTypeError::new_err("missing or extra keys"));
+    let mut missing: Vec<_> = expected
+        .iter()
+        .filter(|name| !keys.iter().any(|key| key == *name))
+        .collect();
+    let mut extra: Vec<_> = keys
+        .iter()
+        .filter(|key| !expected.contains(&key.as_str()))
+        .collect();
+    if missing.is_empty() && extra.is_empty() {
+        return Ok(());
     }
-    Ok(())
+    missing.sort_unstable();
+    extra.sort_unstable();
+    Err(PyTypeError::new_err(format!(
+        "missing {what}: {missing:?}; extra {what}: {extra:?}"
+    )))
 }
 macro_rules! calls {
     ($($name:ident($scalar:ty, $si:ident, $ip:ident)),+) => {$(
@@ -55,7 +67,7 @@ macro_rules! calls {
         fn $name<'py>(name: &str, variant: &str, inputs: &Mapping<'py>) -> Output<'py> {
             let py = inputs.py();
             let entry = find(py, name, variant)?;
-            check_keys(inputs, entry.inputs)?;
+            check_keys(inputs, entry.inputs, "inputs")?;
             let values: Vec<$scalar> = entry.inputs.iter()
                 .map(|key| inputs.get_item(key)?.extract()).collect::<PyResult<_>>()?;
             let run = if variant == "si" { entry.$si } else { entry.$ip };

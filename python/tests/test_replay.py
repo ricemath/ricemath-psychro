@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 ricemath contributors
 """Replay every native fixture line through the ctypes package and compare all bits."""
 
@@ -8,10 +9,9 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+import pyrmathpsychro as psy
 import pytest
-import ricemath_psychro as psy
-
-from tests.test_call import check
+from test_call import check
 
 VARIABLE = "RICEMATH_PSYCHRO_FIXTURE_BITS"
 MAX_REPORTED = 20

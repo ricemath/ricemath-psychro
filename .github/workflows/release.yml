@@ -1,6 +1,6 @@
 name: release
-# Release 0.1 of ricemath-psychro (crates.io), by trusted publishing. The Python package is in
-# the repository ricemath-thermo-python.
+# Release 0.1 of ricemath-psychro (crates.io), by trusted publishing. The Python package
+# pyrmathpsychro has its own workflow, wheels.yml.
 # Written by row PSY-5. THIS FILE HAS NEVER RUN: the repository is local and has no remote.
 #
 # No token is stored anywhere. crates.io trusts this workflow (repository, file name

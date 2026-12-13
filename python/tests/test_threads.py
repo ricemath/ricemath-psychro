@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 ricemath contributors
 """Compare independent concurrent C calls with their serial results."""
 
@@ -5,10 +6,9 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 
-import ricemath_psychro as psy
-
-from tests.test_call import check
-from tests.test_replay import decode, encode, parse, read_lines
+import pyrmathpsychro as psy
+from test_call import check
+from test_replay import decode, encode, parse, read_lines
 
 SAMPLE_COUNT = 50
 REPEATS = 4

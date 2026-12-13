@@ -152,5 +152,5 @@ fn boundary_success_and_null_output_have_exact_codes() -> Result<(), Error> {
 fn version_is_the_exact_core_package_version_and_nul_terminated() {
     // Given the workspace's matching package versions, when C requests its
     // version, then it returns the exact version bytes and their final NUL.
-    assert_text(capi::rm_psychro_version(), c"0.1.0");
+    assert_text(capi::rm_psychro_version(), c"0.1.1");
 }

@@ -75,7 +75,7 @@ The Go code takes the same steps as the Rust code. The functions `exp`, `log` an
 
 ## Versions
 
-Each release is the git tag `go/vX.Y.Z`, for example `go/v0.1.0`. The version is the version of the Rust crate. Version v0 makes no stability promise. See [CHANGELOG.md](CHANGELOG.md).
+Each release is the git tag `go/vX.Y.Z`, for example `go/v0.1.1`. The version is the version of the Rust crate. Version v0 makes no stability promise. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Documentation
 
