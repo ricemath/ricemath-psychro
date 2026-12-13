@@ -36,8 +36,8 @@ SOURCES = {
     "ASHRAE2009": ("ASHRAE Handbook - Fundamentals (2009), ch. 1", None),
     "OKE": ("Oke, T. R., Boundary Layer Climates (1987)", None),
     "HESS": (
-        "Hess, Introduction to Theoretical Meteorology (1959); Stull, "
-        "Meteorology for Scientists and Engineers, 2nd edition (2000)",
+        ("Hess, Introduction to Theoretical Meteorology (1959); Stull, "
+        "Meteorology for Scientists and Engineers, 2nd edition (2000)"),
         None,
     ),
 }
@@ -52,7 +52,10 @@ EDGE_REASON = {
     "S09": "every input has a stated range; S01 covers its limits",
     "S10": "see the note in `notes`",
     "S11": "no input where negative zero can differ from zero",
-    "S13": "original f64 fixture rows do not exercise the f32 API; substitute coverage: tests/f32_api.rs and tests/fixtures_replay.rs",
+    "S13": (
+        "original f64 fixture rows do not exercise the f32 API; substitute "
+        "coverage: tests/f32_api.rs and tests/fixtures_replay.rs"
+    ),
 }
 LATER = {"S12", "S14"}  # listed: tests of the implementation, not fixture rows
 
@@ -66,7 +69,7 @@ def sig_up(x, digits=1):
     return math.ceil(x / f) * f
 
 
-# ---- f32 tolerance (row PSYCHRO-F32-API-FOR-THE-45-FUNCTIONS-2) -----------------------------------
+# ---- f32 tolerance (row PSYCHRO-F32-API-FOR-THE-45-FUNCTIONS-2) ----------------------
 F32_ULPS = 2
 F32_RULE = (
     "for each reference value: the greater of the f64 tolerance and "
@@ -95,7 +98,7 @@ def to_f32(x):
 
 
 def f32_ulp(x):
-    """The spacing of binary32 numbers above |x| rounded to binary32 (infinite beyond the f32 range)."""
+    """Return the spacing of binary32 numbers above |x| (infinite beyond the f32 range)."""
     a = abs(to_f32(x))
     if not math.isfinite(a):
         return math.inf
@@ -250,7 +253,7 @@ def pm_not_stated():
 
 
 def groups(name):
-    return dict(pws=name in fx.USES_PWS, wb=name in fx.USES_WB_BRANCH, floor=name in fx.FLOOR)
+    return {"pws": name in fx.USES_PWS, "wb": name in fx.USES_WB_BRANCH, "floor": name in fx.FLOOR}
 
 
 def constants_for(f, unit):
@@ -288,14 +291,14 @@ def constants_for(f, unit):
         out.append(
             {
                 "name": "wet_bulb_constants_above_freezing",
-                "value": dict(zip(keys, k["wb_above"])),
+                "value": dict(zip(keys, k["wb_above"], strict=False)),
                 "source": "PsychroLib GetHumRatioFromTWetBulb above-freezing coefficients",
             }
         )
         out.append(
             {
                 "name": "wet_bulb_constants_below_freezing",
-                "value": dict(zip(keys, k["wb_below"])),
+                "value": dict(zip(keys, k["wb_below"], strict=False)),
                 "source": "PsychroLib GetHumRatioFromTWetBulb below-freezing coefficients",
             }
         )
@@ -366,7 +369,7 @@ def constants_for(f, unit):
 
 
 def citations(f):
-    name = f["name"]
+    f["name"]
     cites = [
         {
             "source": "PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit "
@@ -379,7 +382,11 @@ def citations(f):
     ]
     cites.append(
         {
-            "source": "Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air, Journal of Open Source Software 4(33), 1137",
+            "source": (
+                "Meyer D, Thevenard D (2019), PsychroLib: a library of psychrometric "
+                "functions to calculate thermodynamic properties of air, Journal of "
+                "Open Source Software 4(33), 1137"
+            ),
             "locator": "Summary",
             "doi": "10.21105/joss.01137",
             "read": "direct",
@@ -462,8 +469,10 @@ _PROBE = {
 
 
 def inconsistent_names(f):
-    """The inputs that the oracle names in an inconsistent_inputs error, found by trying a small pool
-    of SI values (J2 of docs/psy-8-review.md: the specs did not say where this error occurs).
+    """Return the inputs that the oracle names in an inconsistent_inputs error.
+
+    Found by trying a small pool of SI values (J2 of docs/psy-8-review.md: the specs did
+    not say where this error occurs).
     """
     import itertools
 
@@ -474,7 +483,7 @@ def inconsistent_names(f):
         return []
     seen = set()
     for combo in itertools.product(*[_PROBE[n] for n in names]):
-        r = pm.evaluate("si", f["name"], {n: float(v) for n, v in zip(names, combo)})
+        r = pm.evaluate("si", f["name"], {n: float(v) for n, v in zip(names, combo, strict=False)})
         if r[0] == "error" and r[1] == "inconsistent_inputs":
             seen.add(r[2])
     return sorted(seen)
@@ -531,8 +540,10 @@ def behaviour(f, edges, step):
         if step:
             s = step
             br.append(
-                f"Measured step in SI at the triple point: ice {s['si']['ice'][:12]} Pa, water {s['si']['water'][:12]} Pa "
-                f"(relative {s['si']['relative']:.3e}); IP: {s['ip']['relative']:.3e}. The inverse takes the smallest "
+                f"Measured step in SI at the triple point: ice {s['si']['ice'][:12]} Pa, "
+                f"water {s['si']['water'][:12]} Pa "
+                f"(relative {s['si']['relative']:.3e}); IP: {s['ip']['relative']:.3e}. "
+                "The inverse takes the smallest "
                 "temperature whose saturation pressure is at least the given pressure."
             )
     if g["wb"]:
@@ -548,7 +559,7 @@ def behaviour(f, edges, step):
     )
     if f.get("solver"):
         if f["solver"] == "dew":
-            # Text for users: what the code in src/system.rs does (method, tolerance, end, near 0 degC).
+            # Text for users: what the code in src/system.rs does (method, tolerance, end).
             b["solver"] = (
                 "The dew point is found by bisection on the saturation pressure, "
                 "between the lowest and the "
@@ -607,10 +618,10 @@ def behaviour(f, edges, step):
         b["error_input"] = (
             "An error always names one of the inputs of this function. An error "
             "about the humidity ratio between "
-            "two inner steps names %s, the input that carried the moisture. An "
+            "two inner steps names {}, the input that carried the moisture. An "
             "error of the temperature bracket "
             "of the wet-bulb solver names t_dry_bulb. Finding H1, decision in "
-            "docs/psy-7-decisions.md." % MOISTURE_NAMED[name]
+            "docs/psy-7-decisions.md.".format(MOISTURE_NAMED[name])
         )
     inc = inconsistent_names(f)
     if inc:
@@ -658,7 +669,7 @@ def table_summary(trows, u):
         return None
     devs = []
     for r in rs:
-        e, o = float(list(r["expected"].values())[0]), float(r["oracle_value"])
+        e, o = float(next(iter(r["expected"].values()))), float(r["oracle_value"])
         devs.append(abs(e - o) / abs(e) if e else abs(e - o))
     rels = sorted(r["tolerance"]["rel"] for r in rs if "rel" in r["tolerance"])
     abss = sorted(r["tolerance"]["abs"] for r in rs if "abs" in r["tolerance"])
@@ -668,8 +679,9 @@ def table_summary(trows, u):
     if abss:
         tol.append(f"absolute {abss[0]:g} to {abss[-1]:g} on {len(abss)} rows")
     return (
-        f"{u}: {len(rs)} table values; largest deviation of the oracle from the table value {max(devs):.3e} "
-        f"(relative; absolute where the value is 0); tolerances in the PsychroLib tests: {', '.join(tol)}"
+        f"{u}: {len(rs)} table values; largest deviation of the oracle from the table "
+        f"value {max(devs):.3e} (relative; absolute where the value is 0); "
+        f"tolerances in the PsychroLib tests: {', '.join(tol)}"
     )
 
 
@@ -684,7 +696,10 @@ def model_accuracy(fdir, name, m, variants):
             if summary:
                 parts.append(summary)
         model = {
-            "statement": "Model versus the table values carried by the PsychroLib tests, measured by the fixture generator. "
+            "statement": (
+                "Model versus the table values carried by the PsychroLib tests, "
+                "measured by the fixture generator. "
+            )
             + "; ".join(parts),
             "citation": {
                 "source": "PsychroLib tests at the commit above",
@@ -699,7 +714,7 @@ def model_accuracy(fdir, name, m, variants):
 
 def psychrolib_route(xs):
     tol = 0.0
-    for key, d in xs.items():
+    for d in xs.values():
         tol = max(tol, d["max"] * 2 if d["kind"] == "rel" else d["max"] * 2)
     solver_x = any(d["kind"] == "abs_K" for d in xs.values())
     entry = {
@@ -755,7 +770,10 @@ def validation_routes(f, m, orows, has, routes_present, meas, oracle_tolerance):
     val = [
         {
             "kind": "O",
-            "oracle": "mpmath at 50 digits, tools/oracle/psychro_model.py (written from the cited equations; not PsychroLib code)",
+            "oracle": (
+                "mpmath at 50 digits, tools/oracle/psychro_model.py (written from the "
+                "cited equations; not PsychroLib code)"
+            ),
             "tolerance": oracle_tolerance,
             "shares_code": False,
         }
@@ -767,7 +785,10 @@ def validation_routes(f, m, orows, has, routes_present, meas, oracle_tolerance):
             {
                 "kind": "T",
                 "partner": "table values parsed from the PsychroLib tests",
-                "tolerance": "the tolerance written on each row (the one the PsychroLib test uses: relative or absolute)",
+                "tolerance": (
+                    "the tolerance written on each row (the one the PsychroLib test uses: "
+                    "relative or absolute)"
+                ),
                 "shares_code": False,
             }
         )
@@ -777,7 +798,10 @@ def validation_routes(f, m, orows, has, routes_present, meas, oracle_tolerance):
         val.append(
             {
                 "kind": "M",
-                "partner": f"CoolProp {meas['coolprop']} (HAPropsSI / PropsSI), a real-gas model, so only a loose check",
+                "partner": (
+                    f"CoolProp {meas['coolprop']} (HAPropsSI / PropsSI), a real-gas model, "
+                    f"so only a loose check"
+                ),
                 "tolerance": sig_up(tol * 2, 1) if tol else 1e-6,
                 "shares_code": False,
                 "measured_max": {k: d["max"] for k, d in c.items()},
@@ -883,7 +907,7 @@ def examples(f, variants, orows, oracle_tolerance):
                 {
                     "variant": u,
                     "inputs": {k: float(v) for k, v in r["inputs"].items()},
-                    "outputs": {k: v for k, v in r["expected_f64"].items()},
+                    "outputs": dict(r["expected_f64"].items()),
                     "fixture_row": r["id"],
                     "f32_tolerance": {
                         k: f32_tolerance(oracle_tolerance, v, k, u, solver_output(f, k))
@@ -998,10 +1022,21 @@ def refresh_citations(text, f):
             else:
                 constant["source"] = "PsychroLib " + f["upstream"] + ", " + name
     replacements = {
-        "Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid)": "Following PsychroLib GetSatVapPres, saturation pressure switches from ice to liquid",
-        "The wet-bulb equations switch from eqn 33 (above) to eqn 35 (below)": "Following PsychroLib GetHumRatioFromTWetBulb, the wet-bulb equations switch between the above- and below-freezing branches",
-        "Dew point by root finding on eqn 5 and 6 (PsychroLib: Newton-Raphson,": "Dew point by root finding on PsychroLib GetSatVapPres (GetTDewPointFromVapPres: Newton-Raphson,",
-        "Wet bulb by root finding on eqn 33 and 35 (PsychroLib: bisection,": "Wet bulb by root finding on PsychroLib GetHumRatioFromTWetBulb (GetTWetBulbFromHumRatio: bisection,",
+        "Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid)": (
+            "Following PsychroLib GetSatVapPres, saturation pressure switches from ice to liquid"
+        ),
+        "The wet-bulb equations switch from eqn 33 (above) to eqn 35 (below)": (
+            "Following PsychroLib GetHumRatioFromTWetBulb, the wet-bulb equations "
+            "switch between the above- and below-freezing branches"
+        ),
+        "Dew point by root finding on eqn 5 and 6 (PsychroLib: Newton-Raphson,": (
+            "Dew point by root finding on PsychroLib GetSatVapPres "
+            "(GetTDewPointFromVapPres: Newton-Raphson,"
+        ),
+        "Wet bulb by root finding on eqn 33 and 35 (PsychroLib: bisection,": (
+            "Wet bulb by root finding on PsychroLib GetHumRatioFromTWetBulb "
+            "(GetTWetBulbFromHumRatio: bisection,"
+        ),
     }
     for key, value in spec["behaviour"].items():
         if isinstance(value, str):
