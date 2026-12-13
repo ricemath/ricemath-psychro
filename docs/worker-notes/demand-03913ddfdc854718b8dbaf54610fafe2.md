@@ -1,0 +1,4 @@
+Refactor the fixture generator to clear the named lint findings without changing arithmetic or generated values.
+Read the repository plan and status first, then inspect the generator and lint configuration.
+Keep fixture data unchanged; update only the authorized generator hash in MANIFEST.
+Run focused lint validation and the declared project gate, and record outcomes here.
