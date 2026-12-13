@@ -142,33 +142,16 @@ def temp_like(name):
 
 def out_abs(unit_sym, cls):
     """Absolute bound near zero, by output unit (a target for the implementation)."""
-    scale = {
-        "K": 1e-9,
-        "degC": 1e-9,
-        "degF": 2e-9,
-        "degR": 2e-9,
-        "Pa": 1e-6,
-        "psi": 1e-10,
-        "J/kg": 1e-6,
-        "Btu/lb": 1e-9,
-        "m3/kg": 1e-12,
-        "ft3/lb": 1e-11,
-        "kg/m3": 1e-12,
-        "lb/ft3": 1e-13,
-        "m": 1e-9,
-        "ft": 1e-8,
-    }
+    scale = {"K": 1e-9, "degC": 1e-9, "degF": 2e-9, "degR": 2e-9, "Pa": 1e-6, "psi": 1e-10,
+             "J/kg": 1e-6, "Btu/lb": 1e-9, "m3/kg": 1e-12, "ft3/lb": 1e-11, "kg/m3": 1e-12,
+             "lb/ft3": 1e-13, "m": 1e-9, "ft": 1e-8}  # fmt: skip
     return scale.get(unit_sym, 1e-12)
 
 
 def class_rel(cls):
-    return {
-        "exact": 2.3e-16,
-        "closed": 1e-12,
-        "composite": 1e-11,
-        "iterative": 1e-9,
-        "bundle": 1e-9,
-    }[cls]
+    return {"exact": 2.3e-16, "closed": 1e-12, "composite": 1e-11, "iterative": 1e-9,
+            "bundle": 1e-9}[cls]  # fmt: skip
+
 
 
 def range_entry(f, name, kind, unit, vp):
@@ -265,58 +248,27 @@ def constants_for(f, unit):
     g = groups(name)
     asrc = f"PsychroLib {f['upstream']}"
     if g["pws"]:
-        out.append(
-            {
-                "name": "t_triple",
-                "value": float(k["t_triple"]),
-                "source": "PsychroLib GetSatVapPres, TRIPLE_POINT_WATER; ice/liquid switch",
-            }
-        )
-        out.append(
-            {
-                "name": "ln_pws_coefficients_ice",
-                "value": {str(a): b for a, b in k["ice"].items()},
-                "source": "PsychroLib GetSatVapPres ice coefficients",
-            }
-        )
-        out.append(
-            {
-                "name": "ln_pws_coefficients_water",
-                "value": {str(a): b for a, b in k["water"].items()},
-                "source": "PsychroLib GetSatVapPres liquid-water coefficients",
-            }
-        )
+        out.append({"name": "t_triple", "value": float(k["t_triple"]),
+                    "source": "PsychroLib GetSatVapPres, TRIPLE_POINT_WATER; ice/liquid switch"})
+        out.append({"name": "ln_pws_coefficients_ice",
+                    "value": {str(a): b for a, b in k["ice"].items()},
+                                        "source": "PsychroLib GetSatVapPres ice coefficients"})
+        out.append({"name": "ln_pws_coefficients_water",
+                    "value": {str(a): b for a, b in k["water"].items()},
+                                        "source": "PsychroLib GetSatVapPres liquid-water coefficients"})
     if g["wb"]:
         keys = ["latent_heat_term", "ratio_term", "cp_air", "cp_vapour_term", "cp_liquid"]
-        out.append(
-            {
-                "name": "wet_bulb_constants_above_freezing",
-                "value": dict(zip(keys, k["wb_above"], strict=False)),
-                "source": "PsychroLib GetHumRatioFromTWetBulb above-freezing coefficients",
-            }
-        )
-        out.append(
-            {
-                "name": "wet_bulb_constants_below_freezing",
-                "value": dict(zip(keys, k["wb_below"], strict=False)),
-                "source": "PsychroLib GetHumRatioFromTWetBulb below-freezing coefficients",
-            }
-        )
-        out.append(
-            {
-                "name": "t_freeze",
-                "value": float(k["t_freeze"]),
-                "source": "PsychroLib GetHumRatioFromTWetBulb freezing-point switch",
-            }
-        )
+        out.append({"name": "wet_bulb_constants_above_freezing",
+                    "value": dict(zip(keys, k["wb_above"], strict=False)),
+                                        "source": "PsychroLib GetHumRatioFromTWetBulb above-freezing coefficients"})
+        out.append({"name": "wet_bulb_constants_below_freezing",
+                    "value": dict(zip(keys, k["wb_below"], strict=False)),
+                                        "source": "PsychroLib GetHumRatioFromTWetBulb below-freezing coefficients"})
+        out.append({"name": "t_freeze", "value": float(k["t_freeze"]),
+                    "source": "PsychroLib GetHumRatioFromTWetBulb freezing-point switch"})
     if g["floor"]:
-        out.append(
-            {
-                "name": "min_hum_ratio",
-                "value": 1e-7,
-                "source": "PsychroLib MIN_HUM_RATIO; design point P4 of the ricemath plan",
-            }
-        )
+        out.append({"name": "min_hum_ratio", "value": 1e-7,
+                    "source": "PsychroLib MIN_HUM_RATIO; design point P4 of the ricemath plan"})
     if name in (
         "hum_ratio_from_vap_pres",
         "vap_pres_from_hum_ratio",
@@ -333,13 +285,8 @@ def constants_for(f, unit):
         "moist_air_density",
         "t_dry_bulb_from_moist_air_volume_and_hum_ratio",
     ):
-        out.append(
-            {
-                "name": "r_dry_air",
-                "value": float(k["r_da"]),
-                "source": "PsychroLib R_DA_" + unit.upper() + "; " + asrc,
-            }
-        )
+        out.append({"name": "r_dry_air", "value": float(k["r_da"]),
+                    "source": "PsychroLib R_DA_" + unit.upper() + "; " + asrc})
     if name in (
         "moist_air_volume",
         "moist_air_density",
