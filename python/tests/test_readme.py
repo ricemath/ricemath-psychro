@@ -16,9 +16,8 @@ README = ROOT / "python" / "README.md"
 
 def example_pairs(document: str) -> list[tuple[str, str]]:
     """Return each python block with the text block that directly follows it."""
-    pairs = re.findall(
-        r"```python\n((?:(?!```).)+?)\n```\n\n```text\n(.*?)\n```", document, re.DOTALL
-    )
+    pattern = r"```python\n((?:(?!```).)+?)\n```\n\n```text\n(.*?)\n```"
+    pairs = re.findall(pattern, document, re.DOTALL)
     check(bool(pairs), expected=True)
     return [(code, output + "\n") for code, output in pairs]
 
