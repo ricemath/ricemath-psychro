@@ -40,3 +40,4 @@ The final gate rerun continues with writable caches and binary-safe read-only Gi
 The final gate rerun continues with writable caches and binary-safe read-only Git; checking the running process for completion, with no further source edits.
 The final gate rerun continues with writable caches and binary-safe read-only Git; checking the running process for completion, with no further source edits.
 The final gate rerun continues with writable caches and binary-safe read-only Git; checking the running process for completion, with no further source edits.
+The final rerun reached Perl: syntax/POD, perlcritic, and perltidy all passed. Prove setup then failed because the gate references absent wasm example fixture_results (only fixture_bits and f32_contract exist). Inspecting the current fixture producer and applying the smallest authorized base gate fault fix; also correcting the FFI version probe's import warning.
