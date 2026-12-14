@@ -19,3 +19,4 @@ Plan: add c-release.yml, docs section, capi/tests/c_release_workflow.rs. Gate ru
 - 2026-12-14T18:53:19Z launcher: no commit for 60 s; 1267 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-d728ddc02aa5464ba88aa8be1eca0742.md.
 - 2026-12-14T18:54:22Z launcher: no commit for 60 s; 1330 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-d728ddc02aa5464ba88aa8be1eca0742.md.
 Done: workflow, docs, test committed; gate blocked by pre-existing go/solar_test.go compile error.
+- 2026-12-14T18:56:25Z launcher: no commit for 61 s; 1453 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-d728ddc02aa5464ba88aa8be1eca0742.md.
