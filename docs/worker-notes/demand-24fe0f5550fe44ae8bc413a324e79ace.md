@@ -12,3 +12,4 @@ The no_std test run also passes the citation and example suites; the remaining b
 All no_std tests and Cortex-M builds passed. SIMD lint and tests are the next gate stage; no additional edits are needed.
 SIMD lint passed; the gate is compiling the SIMD test binaries. No test failure has appeared.
 - 2026-12-14T03:12:20Z launcher: no commit for 60 s; 487 s elapsed. Files changed so far: README.md, capi/tests/doc_examples.mjs, docs/c-api.md, docs/worker-notes/demand-24fe0f5550fe44ae8bc413a324e79ace.md, go/README.md, go/docs_test.go, tools/gate.sh, wasm/js/README.md, wasm/tests/readme.mjs.
+SIMD test execution has reached the cross-platform gate stages; the retained documentation checks continue to pass.
