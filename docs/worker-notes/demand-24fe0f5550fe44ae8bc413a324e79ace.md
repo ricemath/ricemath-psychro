@@ -8,3 +8,4 @@ The gate has passed page checks, formatting, Rust clippy, and the lint standard;
 - 2026-12-14T03:07:15Z launcher: no commit for 60 s; 183 s elapsed. Files changed so far: README.md, capi/tests/doc_examples.mjs, docs/c-api.md, docs/worker-notes/demand-24fe0f5550fe44ae8bc413a324e79ace.md, go/README.md, go/docs_test.go, tools/gate.sh, wasm/js/README.md, wasm/tests/readme.mjs.
 The full gate has now passed the retained citation test and the README/example suites; workspace validation continues.
 Workspace tests and doctests passed, including the retained review failure; the gate is now checking no_std builds and contracts.
+The no_std test run also passes the citation and example suites; the remaining build and validation checks are still running.
