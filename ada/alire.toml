@@ -1,0 +1,5 @@
+name = "ricemath_psychro"
+description = "Psychrometric functions for moist air (SI and IP), a port of the Rust crate"
+version = "0.1.1"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_psychro.gpr"]
