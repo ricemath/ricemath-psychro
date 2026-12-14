@@ -88,53 +88,53 @@ Other exports:
 
 Index of the functions:
 
-| Function | Calls | What it tells you |
-|---|---|---|
-| [`calc_from_rel_hum`](#calc_from_rel_hum) | `psy.call("calc_from_rel_hum", ...)` | Gives you the whole moist-air state in one call, when you know the temperature, the relative humidity and the pressure. |
-| [`calc_from_t_dew_point`](#calc_from_t_dew_point) | `psy.call("calc_from_t_dew_point", ...)` | Gives you the whole moist-air state in one call, when you know the temperature, the dew point and the pressure. |
-| [`calc_from_t_wet_bulb`](#calc_from_t_wet_bulb) | `psy.call("calc_from_t_wet_bulb", ...)` | Gives you the whole moist-air state in one call, when you know the dry-bulb and wet-bulb temperatures and the pressure. |
-| [`degree_of_saturation`](#degree_of_saturation) | `psy.call("degree_of_saturation", ...)` | Tells you how full of water the air is, compared with full air at the same temperature and pressure. |
-| [`dry_air_density`](#dry_air_density) | `psy.call("dry_air_density", ...)` | Tells you the mass of 1 m3 of dry air, at a temperature and a pressure. |
-| [`dry_air_enthalpy`](#dry_air_enthalpy) | `psy.call("dry_air_enthalpy", ...)` | Tells you the heat content of 1 kg of dry air at a temperature. |
-| [`dry_air_volume`](#dry_air_volume) | `psy.call("dry_air_volume", ...)` | Tells you how much space 1 kg of dry air takes, at a temperature and a pressure. |
-| [`hum_ratio_from_enthalpy_and_t_dry_bulb`](#hum_ratio_from_enthalpy_and_t_dry_bulb) | `psy.call("hum_ratio_from_enthalpy_and_t_dry_bulb", ...)` | Tells you the humidity ratio when you know the heat content and the air temperature. |
-| [`hum_ratio_from_rel_hum`](#hum_ratio_from_rel_hum) | `psy.call("hum_ratio_from_rel_hum", ...)` | Tells you how many kg of water the air holds for each kg of dry air, when you know the temperature, the relative humidity and the pressure. |
-| [`hum_ratio_from_specific_hum`](#hum_ratio_from_specific_hum) | `psy.call("hum_ratio_from_specific_hum", ...)` | Changes a specific humidity into a humidity ratio. |
-| [`hum_ratio_from_t_dew_point`](#hum_ratio_from_t_dew_point) | `psy.call("hum_ratio_from_t_dew_point", ...)` | Tells you the humidity ratio of the air when you know its dew point and the pressure. |
-| [`hum_ratio_from_t_wet_bulb`](#hum_ratio_from_t_wet_bulb) | `psy.call("hum_ratio_from_t_wet_bulb", ...)` | Tells you the humidity ratio when you know the dry-bulb and wet-bulb temperatures and the pressure. |
-| [`hum_ratio_from_vap_pres`](#hum_ratio_from_vap_pres) | `psy.call("hum_ratio_from_vap_pres", ...)` | Tells you how many kg of water the air holds for each kg of dry air, when you know the vapour pressure. |
-| [`moist_air_density`](#moist_air_density) | `psy.call("moist_air_density", ...)` | Tells you the mass of 1 m3 of moist air, water included. |
-| [`moist_air_enthalpy`](#moist_air_enthalpy) | `psy.call("moist_air_enthalpy", ...)` | Tells you the heat content of moist air, for each kg of dry air in it. |
-| [`moist_air_volume`](#moist_air_volume) | `psy.call("moist_air_volume", ...)` | Tells you how much space moist air takes, for each kg of dry air in it. |
-| [`rel_hum_from_hum_ratio`](#rel_hum_from_hum_ratio) | `psy.call("rel_hum_from_hum_ratio", ...)` | Tells you the relative humidity when you know how much water the air holds by mass. |
-| [`rel_hum_from_t_dew_point`](#rel_hum_from_t_dew_point) | `psy.call("rel_hum_from_t_dew_point", ...)` | Tells you the relative humidity when you know the air temperature and the dew point. |
-| [`rel_hum_from_t_wet_bulb`](#rel_hum_from_t_wet_bulb) | `psy.call("rel_hum_from_t_wet_bulb", ...)` | Tells you the relative humidity when you know the dry-bulb and wet-bulb temperatures and the pressure. |
-| [`rel_hum_from_vap_pres`](#rel_hum_from_vap_pres) | `psy.call("rel_hum_from_vap_pres", ...)` | Tells you how full of water the air is, as a fraction, when you know the vapour pressure. |
-| [`sat_air_enthalpy`](#sat_air_enthalpy) | `psy.call("sat_air_enthalpy", ...)` | Tells you the heat content of air that is full of water, at a given temperature and pressure. |
-| [`sat_hum_ratio`](#sat_hum_ratio) | `psy.call("sat_hum_ratio", ...)` | Tells you the most water that air can carry, in kg per kg of dry air, at a given temperature and pressure. |
-| [`sat_vap_pres`](#sat_vap_pres) | `psy.call("sat_vap_pres", ...)` | Tells you the most water vapour that air can hold at a given temperature, written as a pressure. |
-| [`sea_level_pressure`](#sea_level_pressure) | `psy.call("sea_level_pressure", ...)` | Tells you what the pressure would be at sea level, when you know the pressure at your height. |
-| [`specific_hum_from_hum_ratio`](#specific_hum_from_hum_ratio) | `psy.call("specific_hum_from_hum_ratio", ...)` | Changes a humidity ratio into a specific humidity. |
-| [`standard_atm_pressure`](#standard_atm_pressure) | `psy.call("standard_atm_pressure", ...)` | Tells you the air pressure of a standard atmosphere at a height above sea level. |
-| [`standard_atm_temperature`](#standard_atm_temperature) | `psy.call("standard_atm_temperature", ...)` | Tells you the air temperature of a standard atmosphere at a height above sea level. |
-| [`station_pressure`](#station_pressure) | `psy.call("station_pressure", ...)` | Tells you the pressure that a barometer shows at your height, when you know the sea-level pressure of a weather report. |
-| [`t_celsius_from_t_kelvin`](#t_celsius_from_t_kelvin) | `psy.call("t_celsius_from_t_kelvin", ...)` | Changes a temperature from kelvin to degrees Celsius. |
-| [`t_dew_point_from_hum_ratio`](#t_dew_point_from_hum_ratio) | `psy.call("t_dew_point_from_hum_ratio", ...)` | Tells you the dew point when you know how much water the air holds by mass. |
-| [`t_dew_point_from_rel_hum`](#t_dew_point_from_rel_hum) | `psy.call("t_dew_point_from_rel_hum", ...)` | Tells you the temperature at which the air starts to drop water, when you know the temperature and the relative humidity. |
-| [`t_dew_point_from_t_wet_bulb`](#t_dew_point_from_t_wet_bulb) | `psy.call("t_dew_point_from_t_wet_bulb", ...)` | Tells you the dew point when you know the dry-bulb and wet-bulb temperatures and the pressure. |
-| [`t_dew_point_from_vap_pres`](#t_dew_point_from_vap_pres) | `psy.call("t_dew_point_from_vap_pres", ...)` | Tells you the dew point when you know the vapour pressure. |
-| [`t_dry_bulb_from_enthalpy_and_hum_ratio`](#t_dry_bulb_from_enthalpy_and_hum_ratio) | `psy.call("t_dry_bulb_from_enthalpy_and_hum_ratio", ...)` | Tells you the air temperature when you know the heat content and the humidity ratio. |
-| [`t_dry_bulb_from_moist_air_volume_and_hum_ratio`](#t_dry_bulb_from_moist_air_volume_and_hum_ratio) | `psy.call("t_dry_bulb_from_moist_air_volume_and_hum_ratio", ...)` | Tells you the air temperature when you know the volume of the air and the humidity ratio. |
-| [`t_fahrenheit_from_t_rankine`](#t_fahrenheit_from_t_rankine) | `psy.call("t_fahrenheit_from_t_rankine", ...)` | Changes a temperature from degrees Rankine to degrees Fahrenheit. |
-| [`t_kelvin_from_t_celsius`](#t_kelvin_from_t_celsius) | `psy.call("t_kelvin_from_t_celsius", ...)` | Changes a temperature from degrees Celsius to kelvin. |
-| [`t_rankine_from_t_fahrenheit`](#t_rankine_from_t_fahrenheit) | `psy.call("t_rankine_from_t_fahrenheit", ...)` | Changes a temperature from degrees Fahrenheit to degrees Rankine. |
-| [`t_wet_bulb_from_hum_ratio`](#t_wet_bulb_from_hum_ratio) | `psy.call("t_wet_bulb_from_hum_ratio", ...)` | Tells you what a wet-bulb thermometer would show, when you know how much water the air holds by mass. |
-| [`t_wet_bulb_from_rel_hum`](#t_wet_bulb_from_rel_hum) | `psy.call("t_wet_bulb_from_rel_hum", ...)` | Tells you what a wet-bulb thermometer would show, when you know the temperature, the relative humidity and the pressure. |
-| [`t_wet_bulb_from_t_dew_point`](#t_wet_bulb_from_t_dew_point) | `psy.call("t_wet_bulb_from_t_dew_point", ...)` | Tells you what a wet-bulb thermometer would show, when you know the dew point. |
-| [`vap_pres_from_hum_ratio`](#vap_pres_from_hum_ratio) | `psy.call("vap_pres_from_hum_ratio", ...)` | Tells you the vapour pressure of the air when you know the humidity ratio and the air pressure. |
-| [`vap_pres_from_rel_hum`](#vap_pres_from_rel_hum) | `psy.call("vap_pres_from_rel_hum", ...)` | Tells you how much water vapour the air holds, as a pressure, when you know the temperature and the relative humidity. |
-| [`vap_pres_from_t_dew_point`](#vap_pres_from_t_dew_point) | `psy.call("vap_pres_from_t_dew_point", ...)` | Tells you how much water vapour the air holds when you know its dew point. |
-| [`vapor_pressure_deficit`](#vapor_pressure_deficit) | `psy.call("vapor_pressure_deficit", ...)` | Tells you how much more water vapour the air could still take. |
+| Function | What it tells you |
+|---|---|
+| [`calc_from_rel_hum`](#calc_from_rel_hum) | Gives you the whole moist-air state in one call, when you know the temperature, the relative humidity and the pressure. |
+| [`calc_from_t_dew_point`](#calc_from_t_dew_point) | Gives you the whole moist-air state in one call, when you know the temperature, the dew point and the pressure. |
+| [`calc_from_t_wet_bulb`](#calc_from_t_wet_bulb) | Gives you the whole moist-air state in one call, when you know the dry-bulb and wet-bulb temperatures and the pressure. |
+| [`degree_of_saturation`](#degree_of_saturation) | Tells you how full of water the air is, compared with full air at the same temperature and pressure. |
+| [`dry_air_density`](#dry_air_density) | Tells you the mass of 1 m3 of dry air, at a temperature and a pressure. |
+| [`dry_air_enthalpy`](#dry_air_enthalpy) | Tells you the heat content of 1 kg of dry air at a temperature. |
+| [`dry_air_volume`](#dry_air_volume) | Tells you how much space 1 kg of dry air takes, at a temperature and a pressure. |
+| [`hum_ratio_from_enthalpy_and_t_dry_bulb`](#hum_ratio_from_enthalpy_and_t_dry_bulb) | Tells you the humidity ratio when you know the heat content and the air temperature. |
+| [`hum_ratio_from_rel_hum`](#hum_ratio_from_rel_hum) | Tells you how many kg of water the air holds for each kg of dry air, when you know the temperature, the relative humidity and the pressure. |
+| [`hum_ratio_from_specific_hum`](#hum_ratio_from_specific_hum) | Changes a specific humidity into a humidity ratio. |
+| [`hum_ratio_from_t_dew_point`](#hum_ratio_from_t_dew_point) | Tells you the humidity ratio of the air when you know its dew point and the pressure. |
+| [`hum_ratio_from_t_wet_bulb`](#hum_ratio_from_t_wet_bulb) | Tells you the humidity ratio when you know the dry-bulb and wet-bulb temperatures and the pressure. |
+| [`hum_ratio_from_vap_pres`](#hum_ratio_from_vap_pres) | Tells you how many kg of water the air holds for each kg of dry air, when you know the vapour pressure. |
+| [`moist_air_density`](#moist_air_density) | Tells you the mass of 1 m3 of moist air, water included. |
+| [`moist_air_enthalpy`](#moist_air_enthalpy) | Tells you the heat content of moist air, for each kg of dry air in it. |
+| [`moist_air_volume`](#moist_air_volume) | Tells you how much space moist air takes, for each kg of dry air in it. |
+| [`rel_hum_from_hum_ratio`](#rel_hum_from_hum_ratio) | Tells you the relative humidity when you know how much water the air holds by mass. |
+| [`rel_hum_from_t_dew_point`](#rel_hum_from_t_dew_point) | Tells you the relative humidity when you know the air temperature and the dew point. |
+| [`rel_hum_from_t_wet_bulb`](#rel_hum_from_t_wet_bulb) | Tells you the relative humidity when you know the dry-bulb and wet-bulb temperatures and the pressure. |
+| [`rel_hum_from_vap_pres`](#rel_hum_from_vap_pres) | Tells you how full of water the air is, as a fraction, when you know the vapour pressure. |
+| [`sat_air_enthalpy`](#sat_air_enthalpy) | Tells you the heat content of air that is full of water, at a given temperature and pressure. |
+| [`sat_hum_ratio`](#sat_hum_ratio) | Tells you the most water that air can carry, in kg per kg of dry air, at a given temperature and pressure. |
+| [`sat_vap_pres`](#sat_vap_pres) | Tells you the most water vapour that air can hold at a given temperature, written as a pressure. |
+| [`sea_level_pressure`](#sea_level_pressure) | Tells you what the pressure would be at sea level, when you know the pressure at your height. |
+| [`specific_hum_from_hum_ratio`](#specific_hum_from_hum_ratio) | Changes a humidity ratio into a specific humidity. |
+| [`standard_atm_pressure`](#standard_atm_pressure) | Tells you the air pressure of a standard atmosphere at a height above sea level. |
+| [`standard_atm_temperature`](#standard_atm_temperature) | Tells you the air temperature of a standard atmosphere at a height above sea level. |
+| [`station_pressure`](#station_pressure) | Tells you the pressure that a barometer shows at your height, when you know the sea-level pressure of a weather report. |
+| [`t_celsius_from_t_kelvin`](#t_celsius_from_t_kelvin) | Changes a temperature from kelvin to degrees Celsius. |
+| [`t_dew_point_from_hum_ratio`](#t_dew_point_from_hum_ratio) | Tells you the dew point when you know how much water the air holds by mass. |
+| [`t_dew_point_from_rel_hum`](#t_dew_point_from_rel_hum) | Tells you the temperature at which the air starts to drop water, when you know the temperature and the relative humidity. |
+| [`t_dew_point_from_t_wet_bulb`](#t_dew_point_from_t_wet_bulb) | Tells you the dew point when you know the dry-bulb and wet-bulb temperatures and the pressure. |
+| [`t_dew_point_from_vap_pres`](#t_dew_point_from_vap_pres) | Tells you the dew point when you know the vapour pressure. |
+| [`t_dry_bulb_from_enthalpy_and_hum_ratio`](#t_dry_bulb_from_enthalpy_and_hum_ratio) | Tells you the air temperature when you know the heat content and the humidity ratio. |
+| [`t_dry_bulb_from_moist_air_volume_and_hum_ratio`](#t_dry_bulb_from_moist_air_volume_and_hum_ratio) | Tells you the air temperature when you know the volume of the air and the humidity ratio. |
+| [`t_fahrenheit_from_t_rankine`](#t_fahrenheit_from_t_rankine) | Changes a temperature from degrees Rankine to degrees Fahrenheit. |
+| [`t_kelvin_from_t_celsius`](#t_kelvin_from_t_celsius) | Changes a temperature from degrees Celsius to kelvin. |
+| [`t_rankine_from_t_fahrenheit`](#t_rankine_from_t_fahrenheit) | Changes a temperature from degrees Fahrenheit to degrees Rankine. |
+| [`t_wet_bulb_from_hum_ratio`](#t_wet_bulb_from_hum_ratio) | Tells you what a wet-bulb thermometer would show, when you know how much water the air holds by mass. |
+| [`t_wet_bulb_from_rel_hum`](#t_wet_bulb_from_rel_hum) | Tells you what a wet-bulb thermometer would show, when you know the temperature, the relative humidity and the pressure. |
+| [`t_wet_bulb_from_t_dew_point`](#t_wet_bulb_from_t_dew_point) | Tells you what a wet-bulb thermometer would show, when you know the dew point. |
+| [`vap_pres_from_hum_ratio`](#vap_pres_from_hum_ratio) | Tells you the vapour pressure of the air when you know the humidity ratio and the air pressure. |
+| [`vap_pres_from_rel_hum`](#vap_pres_from_rel_hum) | Tells you how much water vapour the air holds, as a pressure, when you know the temperature and the relative humidity. |
+| [`vap_pres_from_t_dew_point`](#vap_pres_from_t_dew_point) | Tells you how much water vapour the air holds when you know its dew point. |
+| [`vapor_pressure_deficit`](#vapor_pressure_deficit) | Tells you how much more water vapour the air could still take. |
 
 Words to know:
 
@@ -1930,7 +1930,7 @@ It has `code`, `kind`, `input`, `fn` and `variant`.
 ## Accuracy
 
 The library was compared with a calculation that uses 50 digits, on every test row of the 45 functions. It was also compared with PsychroLib, another library, and with table values.
-In f64, the largest relative error that was measured against the 50-digit calculation is 1.00e+00. The limit that each test allows is 1e-9.
+In f64, every row is inside the limit of its function. The largest relative error against the 50-digit calculation is 5.19e-10. Two temperature conversions have results near 0, where a relative error has no meaning. For them the largest absolute error is 2.84e-14 degrees.
 The WebAssembly build gives the same bits as the native Rust build on every test input, in f64 and in f32.
 The formulas are those of the ASHRAE Handbook, Fundamentals (2017), chapter 1, as cited by PsychroLib.
 This is an alpha release. ASHRAE does not certify or approve it. It does not replace a check by a qualified person.
