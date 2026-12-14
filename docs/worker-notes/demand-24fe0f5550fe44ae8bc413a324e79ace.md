@@ -17,3 +17,4 @@ The full gate is still running its remaining checks; no process failure has been
 The full gate is still running its remaining checks; no process failure has been reported. Waiting for its final result before handing in.
 The gate stopped at Go staticcheck because its default cache directory is read-only. I will rerun with XDG_CACHE_HOME in the writable task temporary directory; the repository checks themselves need no change.
 The gate rerun continues with a writable cache directory. Waiting for completion; no source or test changes were needed for the cache issue.
+The gate rerun continues with a writable cache directory. Waiting for completion; no source or test changes were needed for the cache issue.
