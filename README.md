@@ -85,7 +85,7 @@ fn main() -> Result<(), ricemath_psychro::Error> {
 Printed result:
 
 ```text
-TODO
+dew point: 13.86397326950961 degC
 ```
 
 This program shows an error. Relative humidity 1.5 is above the limit of 1.
@@ -104,7 +104,7 @@ fn main() {
 Printed result:
 
 ```text
-TODO
+OutOfRange rel_hum
 ```
 
 Scalar calls return a `Result`. Use `?` inside a function that returns `Result`.
@@ -223,7 +223,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  298.15
   ```
 
 - **Method:** It adds 273.15 to the input.
@@ -265,7 +265,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  25
   ```
 
 - **Method:** It subtracts 273.15 from the input.
@@ -308,7 +308,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  536.6700000000001
   ```
 
 - **Method:** It adds 459.67 to the input.
@@ -351,7 +351,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  76.99999999999994
   ```
 
 - **Method:** It subtracts 459.67 from the input.
@@ -394,7 +394,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  3169.2164701436163
   ```
 
 - **Method:** It evaluates the published saturation-pressure formulas, one for ice and one for liquid water.
@@ -438,7 +438,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  1584.6082350718082
   ```
 
 - **Method:** It multiplies the saturation pressure by the relative humidity.
@@ -482,7 +482,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  0.6310708084605429
   ```
 
 - **Method:** It divides the vapour pressure by the saturation pressure.
@@ -525,7 +525,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  1705.4477944415294
   ```
 
 - **Method:** It takes the saturation pressure at the dew point.
@@ -569,7 +569,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  1603.383205816962
   ```
 
 - **Method:** It splits the total pressure in proportion to the amounts of water and dry air.
@@ -614,7 +614,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  1565.8332643266544
   ```
 
 - **Method:** It subtracts the actual vapour pressure from the saturation pressure.
@@ -659,7 +659,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  0.012523433173923985
   ```
 
 - **Method:** It uses the ratio of the molar masses of water and dry air.
@@ -705,7 +705,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  0.009881043690749587
   ```
 
 - **Method:** It finds the vapour pressure from the relative humidity, then converts it to a humidity ratio.
@@ -750,7 +750,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  0.5059241679834836
   ```
 
 - **Method:** It converts the humidity ratio to a vapour pressure, then divides by the saturation pressure.
@@ -795,7 +795,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  0.010647455293969424
   ```
 
 - **Method:** It takes the saturation pressure at the dew point, then converts it to a humidity ratio.
@@ -841,7 +841,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  0.010017730012246363
   ```
 
 - **Method:** It applies the published wet-bulb equation to the saturated humidity ratio at the wet bulb.
@@ -884,7 +884,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  0.009900990099009901
   ```
 
 - **Method:** It divides the humidity ratio by one plus the humidity ratio.
@@ -927,7 +927,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  0.010101010101010102
   ```
 
 - **Method:** It divides the specific humidity by one minus the specific humidity.
@@ -972,7 +972,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  0.02008112274834953
   ```
 
 - **Method:** It converts the saturation vapour pressure to a humidity ratio.
@@ -1018,7 +1018,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  0.49798012418513304
   ```
 
 - **Method:** It divides the humidity ratio by the saturated humidity ratio.
@@ -1063,7 +1063,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  13.86397326950961
   ```
 
 - **Method:** It finds the vapour pressure, then searches by bisection for the temperature where that pressure is the saturation pressure.
@@ -1108,7 +1108,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  17.498054307762313
   ```
 
 - **Method:** It searches by bisection for the temperature where the saturation pressure equals the vapour pressure.
@@ -1154,7 +1154,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  14.04536872887272
   ```
 
 - **Method:** It converts the humidity ratio to a vapour pressure, then searches by bisection for the dew point.
@@ -1201,7 +1201,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  14.072239248051606
   ```
 
 - **Method:** It finds the humidity ratio from the wet bulb, then the dew point from that ratio.
@@ -1248,7 +1248,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  17.889342251605253
   ```
 
 - **Method:** It finds the humidity ratio, then searches by bisection for the wet bulb that gives that ratio.
@@ -1294,7 +1294,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  17.98567430224702
   ```
 
 - **Method:** It searches by bisection for the wet bulb whose humidity ratio equals the input.
@@ -1341,7 +1341,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  18.503464548374325
   ```
 
 - **Method:** It finds the humidity ratio from the dew point, then the wet bulb from that ratio.
@@ -1386,7 +1386,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  0.5381291592127329
   ```
 
 - **Method:** It divides the saturation pressure at the dew point by the saturation pressure at the dry bulb.
@@ -1432,7 +1432,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  0.5068069530460323
   ```
 
 - **Method:** It finds the humidity ratio from the wet bulb, then the relative humidity from that ratio.
@@ -1475,7 +1475,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  25150
   ```
 
 - **Method:** It multiplies the specific heat of dry air by the temperature.
@@ -1519,7 +1519,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  0.8446244490500862
   ```
 
 - **Method:** It applies the ideal gas law to dry air.
@@ -1563,7 +1563,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  1.1839581498317484
   ```
 
 - **Method:** It applies the ideal gas law to dry air.
@@ -1607,7 +1607,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  50625
   ```
 
 - **Method:** It adds the heat of the dry air and the heat of the water vapour.
@@ -1651,7 +1651,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  24.390005855943784
   ```
 
 - **Method:** It solves the enthalpy equation for the temperature.
@@ -1695,7 +1695,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  0.009754661432777234
   ```
 
 - **Method:** It solves the enthalpy equation for the humidity ratio.
@@ -1740,7 +1740,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  0.8582048108240939
   ```
 
 - **Method:** It applies the ideal gas law to the mix of dry air and water vapour.
@@ -1785,7 +1785,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  25.62366890286063
   ```
 
 - **Method:** It solves the ideal gas law for the temperature.
@@ -1830,7 +1830,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  1.1768752484970857
   ```
 
 - **Method:** It divides the mass of dry air plus water by the volume of the moist air.
@@ -1875,7 +1875,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  76306.66020142043
   ```
 
 - **Method:** It finds the saturated humidity ratio, then the moist-air enthalpy at that ratio.
@@ -1918,7 +1918,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  89874.51941577366
   ```
 
 - **Method:** It applies the published standard-atmosphere formula for pressure.
@@ -1960,7 +1960,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  8.5
   ```
 
 - **Method:** It applies the published standard-atmosphere formula for temperature.
@@ -2005,7 +2005,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  90466.67326103094
   ```
 
 - **Method:** It applies the hypsometric formula with the mean temperature of the air column.
@@ -2050,7 +2050,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  100802.31394922058
   ```
 
 - **Method:** It applies the hypsometric formula with the mean temperature of the air column.
@@ -2110,7 +2110,16 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  MoistAir {
+      hum_ratio: 0.009881043690749587,
+      t_wet_bulb: 17.889342251605253,
+      t_dew_point: 13.86397326950961,
+      rel_hum: 0.5,
+      vap_pres: 1584.6082350718082,
+      moist_air_enthalpy: 50321.95880218457,
+      moist_air_volume: 0.8580432638526019,
+      degree_of_saturation: 0.49205633641982044,
+  }
   ```
 
 - **Method:** It calls the single functions in order and collects the results in one state.
@@ -2157,7 +2166,16 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  MoistAir {
+      hum_ratio: 0.010647455293969424,
+      t_wet_bulb: 18.503464548374325,
+      t_dew_point: 15.0,
+      rel_hum: 0.538129159212733,
+      vap_pres: 1705.4477944415296,
+      moist_air_enthalpy: 52274.3923613871,
+      moist_air_volume: 0.8590840785365541,
+      degree_of_saturation: 0.5302221109546545,
+  }
   ```
 
 - **Method:** It calls the single functions in order and collects the results in one state.
@@ -2204,7 +2222,16 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   Printed result:
 
   ```text
-  TODO
+  MoistAir {
+      hum_ratio: 0.010017730012246363,
+      t_wet_bulb: 18.0,
+      t_dew_point: 14.072239248051606,
+      rel_hum: 0.5068069530460323,
+      vap_pres: 1606.180942776788,
+      moist_air_enthalpy: 50670.167206197606,
+      moist_air_volume: 0.8582288888221503,
+      degree_of_saturation: 0.4988630435551578,
+  }
   ```
 
 - **Method:** It calls the single functions in order and collects the results in one state.

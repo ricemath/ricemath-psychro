@@ -1,0 +1,67 @@
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling libm v0.2.16
+   Compiling serde v1.0.229
+   Compiling itoa v1.0.19
+   Compiling equivalent v1.0.3
+   Compiling hashbrown v0.17.2
+   Compiling serde_json v1.0.154
+   Compiling memchr v2.8.3
+   Compiling indexmap v2.14.2
+   Compiling ryu v1.0.23
+   Compiling unsafe-libyaml v0.2.11
+   Compiling ricemath-psychro v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-124120-e0e41452c1f347fd8d54ca4243ae0b72/demand-87560ec17e8b4032add123b1c5a0455e-20261213-201610/work)
+   Compiling serde_yaml_ng v0.10.0
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.39s
+     Running tests/doc_examples.rs (target/debug/build/ricemath-psychro/59aebe76e296a072/out/doc_examples-59aebe76e296a072)
+
+running 1 test
+FILL	calc_from_rel_hum	"MoistAir {\n    hum_ratio: 0.009881043690749587,\n    t_wet_bulb: 17.889342251605253,\n    t_dew_point: 13.86397326950961,\n    rel_hum: 0.5,\n    vap_pres: 1584.6082350718082,\n    moist_air_enthalpy: 50321.95880218457,\n    moist_air_volume: 0.8580432638526019,\n    degree_of_saturation: 0.49205633641982044,\n}"
+FILL	calc_from_t_dew_point	"MoistAir {\n    hum_ratio: 0.010647455293969424,\n    t_wet_bulb: 18.503464548374325,\n    t_dew_point: 15.0,\n    rel_hum: 0.538129159212733,\n    vap_pres: 1705.4477944415296,\n    moist_air_enthalpy: 52274.3923613871,\n    moist_air_volume: 0.8590840785365541,\n    degree_of_saturation: 0.5302221109546545,\n}"
+FILL	calc_from_t_wet_bulb	"MoistAir {\n    hum_ratio: 0.010017730012246363,\n    t_wet_bulb: 18.0,\n    t_dew_point: 14.072239248051606,\n    rel_hum: 0.5068069530460323,\n    vap_pres: 1606.180942776788,\n    moist_air_enthalpy: 50670.167206197606,\n    moist_air_volume: 0.8582288888221503,\n    degree_of_saturation: 0.4988630435551578,\n}"
+FILL	degree_of_saturation	"0.49798012418513304"
+FILL	dry_air_density	"1.1839581498317484"
+FILL	dry_air_enthalpy	"25150"
+FILL	dry_air_volume	"0.8446244490500862"
+FILL	hum_ratio_from_enthalpy_and_t_dry_bulb	"0.009754661432777234"
+FILL	hum_ratio_from_rel_hum	"0.009881043690749587"
+FILL	hum_ratio_from_specific_hum	"0.010101010101010102"
+FILL	hum_ratio_from_t_dew_point	"0.010647455293969424"
+FILL	hum_ratio_from_t_wet_bulb	"0.010017730012246363"
+FILL	hum_ratio_from_vap_pres	"0.012523433173923985"
+FILL	moist_air_density	"1.1768752484970857"
+FILL	moist_air_enthalpy	"50625"
+FILL	moist_air_volume	"0.8582048108240939"
+FILL	rel_hum_from_hum_ratio	"0.5059241679834836"
+FILL	rel_hum_from_t_dew_point	"0.5381291592127329"
+FILL	rel_hum_from_t_wet_bulb	"0.5068069530460323"
+FILL	rel_hum_from_vap_pres	"0.6310708084605429"
+FILL	sat_air_enthalpy	"76306.66020142043"
+FILL	sat_hum_ratio	"0.02008112274834953"
+FILL	sat_vap_pres	"3169.2164701436163"
+FILL	sea_level_pressure	"100802.31394922058"
+FILL	specific_hum_from_hum_ratio	"0.009900990099009901"
+FILL	standard_atm_pressure	"89874.51941577366"
+FILL	standard_atm_temperature	"8.5"
+FILL	station_pressure	"90466.67326103094"
+FILL	t_celsius_from_t_kelvin	"25"
+FILL	t_dew_point_from_hum_ratio	"14.04536872887272"
+FILL	t_dew_point_from_rel_hum	"13.86397326950961"
+FILL	t_dew_point_from_t_wet_bulb	"14.072239248051606"
+FILL	t_dew_point_from_vap_pres	"17.498054307762313"
+FILL	t_dry_bulb_from_enthalpy_and_hum_ratio	"24.390005855943784"
+FILL	t_dry_bulb_from_moist_air_volume_and_hum_ratio	"25.62366890286063"
+FILL	t_kelvin_from_t_celsius	"298.15"
+FILL	t_wet_bulb_from_hum_ratio	"17.98567430224702"
+FILL	t_wet_bulb_from_rel_hum	"17.889342251605253"
+FILL	t_wet_bulb_from_t_dew_point	"18.503464548374325"
+FILL	vap_pres_from_hum_ratio	"1603.383205816962"
+FILL	vap_pres_from_rel_hum	"1584.6082350718082"
+FILL	vap_pres_from_t_dew_point	"1705.4477944415294"
+FILL	vapor_pressure_deficit	"1565.8332643266544"
+FILL	t_fahrenheit_from_t_rankine	"76.99999999999994"
+FILL	t_rankine_from_t_fahrenheit	"536.6700000000001"
+test readme_function_examples_run_and_print_the_block_after_them ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.01s
+
