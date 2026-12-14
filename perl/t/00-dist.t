@@ -31,7 +31,7 @@ while ( my $l = <$ch> ) {
 close $ch or die "close: $!";
 
 use lib 'perl/lib', 'lib';
-require_ok('Math::RiceMath::Psychro');
+ok( lives { require Math::RiceMath::Psychro }, 'module loads' );
 is( $Math::RiceMath::Psychro::VERSION, $version, 'VERSION equals Cargo.toml' );
 
 done_testing;
