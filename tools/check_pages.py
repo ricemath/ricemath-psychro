@@ -104,7 +104,7 @@ def page_errors(rel: str, text: str, known: set[str], ref: dict[str, str]) -> li
         errs.append(f"{rel}: the footer text is missing or changed")
     if rel not in ("docs/pages/functions.md", UC) and "\n## Release notes" not in "\n" + text:
         errs.append(f"{rel}: the '## Release notes' section is missing")
-    body = text.split("\n## Technical notes")[0] if "\n## Technical notes" in text else text
+    body = text.split("\n## Technical notes", 1)[0]
     errs += [f"{rel}: banned text '{w}'" for w in BANNED if w in body]
     if rel == UC:
         return errs
