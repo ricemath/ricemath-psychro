@@ -27,6 +27,7 @@ const order = [
   "## Errors",
   "## Number types",
   "## Accuracy",
+  "## Prebuilt archives",
   "## Release notes",
   "## Help",
   "## Technical notes",
