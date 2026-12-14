@@ -1932,8 +1932,8 @@ It has `code`, `kind`, `input`, `fn` and `variant`.
 The library was compared with a calculation that uses 50 digits, on every test row of the 45 functions. It was also compared with PsychroLib, another library, and with table values.
 In f64, every row is inside the limit of its function. The largest relative error against the 50-digit calculation is 5.19e-10. Two temperature conversions have results near 0, where a relative error has no meaning. For them the largest absolute error is 2.84e-14 degrees.
 The WebAssembly build gives the same bits as the native Rust build on every test input, in f64 and in f32.
-The formulas are those of the ASHRAE Handbook, Fundamentals (2017), chapter 1, as cited by PsychroLib.
-This is an alpha release. ASHRAE does not certify or approve it. It does not replace a check by a qualified person.
+See also: the formulas are those of the ASHRAE Handbook, Fundamentals (2017), chapter 1, as cited by PsychroLib.
+This is an alpha release. No standards body certifies or approves this library. It does not replace a check by a qualified person.
 
 ## Release notes
 
