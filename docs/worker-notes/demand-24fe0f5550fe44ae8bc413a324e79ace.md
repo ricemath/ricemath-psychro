@@ -19,3 +19,4 @@ The gate stopped at Go staticcheck because its default cache directory is read-o
 The gate rerun continues with a writable cache directory. Waiting for completion; no source or test changes were needed for the cache issue.
 The gate rerun continues with a writable cache directory. Waiting for completion; no source or test changes were needed for the cache issue.
 The gate rerun continues with a writable cache directory. Waiting for completion; no source or test changes were needed for the cache issue.
+The gate rerun continues with a writable cache directory. Waiting for completion; no source or test changes were needed for the cache issue.
