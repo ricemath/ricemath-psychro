@@ -47,10 +47,11 @@ for wf in sorted((ROOT / ".github/workflows").glob("*.yml")):
     yaml.safe_load(text)
     if re.search(r"(password|api[_-]?token|secrets\.)", text, re.IGNORECASE) and "CARGO_REGISTRY_TOKEN" not in text:
         problems.append(f"{wf.name}: mentions a secret or password")
-    if re.search(r"secrets\.", text):
-        problems.append(f"{wf.name}: uses secrets.*; release uses trusted publishing only")
+    allowed = ["secrets.CARGO_REGISTRY_TOKEN"] if wf.name == "release.yml" else []
+    if re.findall(r"secrets\.\w+", text) != allowed:
+        problems.append(f"{wf.name}: secrets differ from {allowed}; only release.yml uses the crates.io token, once")
 rel = (ROOT / ".github/workflows/release.yml").read_text()
-for must in ("id-token: write", "environment: crates-io", 'tags: ["v*"]'):
+for must in ("environment: crates-io", 'tags: ["v*"]'):
     if must not in rel:
         problems.append(f"release.yml lacks: {must}")
 

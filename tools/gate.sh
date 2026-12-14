@@ -42,6 +42,10 @@ esac
 step "public text describes user-visible behavior"
 bash tools/lint/check_user_text.sh
 
+step "user pages: plain words, Languages line, footer, banned text (self-test first)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "site and generator templates: decision D40 wording check"
 cargo run --offline $J --quiet -p docsgen -- check-wording
 
@@ -284,6 +288,7 @@ LD_LIBRARY_PATH=target/release target/gate/capi-example-shared > target/gate/cap
 diff -u target/gate/capi-example.expected target/gate/capi-example.out
 diff -u target/gate/capi-example.expected target/gate/capi-example-shared.out
 echo "example output equals docs/c-api.md (static and shared library)"
+node --test capi/tests/doc_examples.mjs
 
 step "sources of the wasm table follow the specs (static text check)"
 cargo test --offline $J -p speccheck --test sources
