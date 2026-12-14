@@ -188,7 +188,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `t_kelvin_from_t_celsius`
 
-- **In plain words:** Changes a temperature from degrees Celsius to kelvin. Use it when a formula needs absolute temperature.
+**In plain words:** Changes a temperature from degrees Celsius to kelvin. Use it when a formula needs absolute temperature.
 
 - **Call:**
 
@@ -230,7 +230,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `t_celsius_from_t_kelvin`
 
-- **In plain words:** Changes a temperature from kelvin to degrees Celsius. Use it to show an absolute temperature in a common scale.
+**In plain words:** Changes a temperature from kelvin to degrees Celsius. Use it to show an absolute temperature in a common scale.
 
 - **Call:**
 
@@ -272,7 +272,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `t_rankine_from_t_fahrenheit`
 
-- **In plain words:** Changes a temperature from degrees Fahrenheit to degrees Rankine. Use it for work in inch-pound (IP) units.
+**In plain words:** Changes a temperature from degrees Fahrenheit to degrees Rankine. Use it for work in inch-pound (IP) units.
 
 - **Call:**
 
@@ -315,7 +315,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `t_fahrenheit_from_t_rankine`
 
-- **In plain words:** Changes a temperature from degrees Rankine to degrees Fahrenheit. Use it to show an absolute IP temperature in a common scale.
+**In plain words:** Changes a temperature from degrees Rankine to degrees Fahrenheit. Use it to show an absolute IP temperature in a common scale.
 
 - **Call:**
 
@@ -358,7 +358,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `sat_vap_pres`
 
-- **In plain words:** Tells you the most water vapour that air can hold at a given temperature, written as a pressure. Use it as the base of most humidity work.
+**In plain words:** Tells you the most water vapour that air can hold at a given temperature, written as a pressure. Use it as the base of most humidity work.
 
 - **Call:**
 
@@ -401,7 +401,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `vap_pres_from_rel_hum`
 
-- **In plain words:** Tells you how much water vapour the air holds, as a pressure, when you know the temperature and the relative humidity. Use it when a sensor gives relative humidity.
+**In plain words:** Tells you how much water vapour the air holds, as a pressure, when you know the temperature and the relative humidity. Use it when a sensor gives relative humidity.
 
 - **Call:**
 
@@ -424,6 +424,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Errors:**
 
   - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: `t_dry_bulb` or `rel_hum` is outside its range. A common cause is 50 for 50 %. Pass 0.5. **Correct:** Give a value inside the limits in the Inputs table.
 
 - **Example:**
 
@@ -444,7 +445,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `rel_hum_from_vap_pres`
 
-- **In plain words:** Tells you how full of water the air is, as a fraction, when you know the vapour pressure. Use it to show a humidity that people know.
+**In plain words:** Tells you how full of water the air is, as a fraction, when you know the vapour pressure. Use it to show a humidity that people know.
 
 - **Call:**
 
@@ -488,7 +489,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `vap_pres_from_t_dew_point`
 
-- **In plain words:** Tells you how much water vapour the air holds when you know its dew point. Use it when a dew-point sensor is your source.
+**In plain words:** Tells you how much water vapour the air holds when you know its dew point. Use it when a dew-point sensor is your source.
 
 - **Call:**
 
@@ -531,7 +532,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `vap_pres_from_hum_ratio`
 
-- **In plain words:** Tells you the vapour pressure of the air when you know the humidity ratio and the air pressure. Use it to move from a mass view to a pressure view of the water.
+**In plain words:** Tells you the vapour pressure of the air when you know the humidity ratio and the air pressure. Use it to move from a mass view to a pressure view of the water.
 
 - **Call:**
 
@@ -575,7 +576,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `vapor_pressure_deficit`
 
-- **In plain words:** Tells you how much more water vapour the air could still take. Use it for plants, drying and other work where dryness of the air matters.
+**In plain words:** Tells you how much more water vapour the air could still take. Use it for plants, drying and other work where dryness of the air matters.
 
 - **Call:**
 
@@ -620,7 +621,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `hum_ratio_from_vap_pres`
 
-- **In plain words:** Tells you how many kg of water the air holds for each kg of dry air, when you know the vapour pressure. Use it to move from a pressure view to a mass view.
+**In plain words:** Tells you how many kg of water the air holds for each kg of dry air, when you know the vapour pressure. Use it to move from a pressure view to a mass view.
 
 - **Call:**
 
@@ -665,7 +666,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `hum_ratio_from_rel_hum`
 
-- **In plain words:** Tells you how many kg of water the air holds for each kg of dry air, when you know the temperature, the relative humidity and the pressure. Use it when a sensor gives relative humidity.
+**In plain words:** Tells you how many kg of water the air holds for each kg of dry air, when you know the temperature, the relative humidity and the pressure. Use it when a sensor gives relative humidity.
 
 - **Call:**
 
@@ -711,7 +712,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `rel_hum_from_hum_ratio`
 
-- **In plain words:** Tells you the relative humidity when you know how much water the air holds by mass. Use it to show a humidity that people know.
+**In plain words:** Tells you the relative humidity when you know how much water the air holds by mass. Use it to show a humidity that people know.
 
 - **Call:**
 
@@ -756,7 +757,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `hum_ratio_from_t_dew_point`
 
-- **In plain words:** Tells you the humidity ratio of the air when you know its dew point and the pressure. Use it when a dew-point sensor is your source.
+**In plain words:** Tells you the humidity ratio of the air when you know its dew point and the pressure. Use it when a dew-point sensor is your source.
 
 - **Call:**
 
@@ -801,7 +802,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `hum_ratio_from_t_wet_bulb`
 
-- **In plain words:** Tells you the humidity ratio when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you have a wet-bulb thermometer.
+**In plain words:** Tells you the humidity ratio when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you have a wet-bulb thermometer.
 
 - **Call:**
 
@@ -847,7 +848,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `specific_hum_from_hum_ratio`
 
-- **In plain words:** Changes a humidity ratio into a specific humidity. The first counts water per kg of dry air. The second counts water per kg of moist air.
+**In plain words:** Changes a humidity ratio into a specific humidity. The first counts water per kg of dry air. The second counts water per kg of moist air.
 
 - **Call:**
 
@@ -890,7 +891,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `hum_ratio_from_specific_hum`
 
-- **In plain words:** Changes a specific humidity into a humidity ratio. Use it when your data counts water per kg of moist air.
+**In plain words:** Changes a specific humidity into a humidity ratio. Use it when your data counts water per kg of moist air.
 
 - **Call:**
 
@@ -933,7 +934,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `sat_hum_ratio`
 
-- **In plain words:** Tells you the most water that air can carry, in kg per kg of dry air, at a given temperature and pressure. Use it to know when air is full.
+**In plain words:** Tells you the most water that air can carry, in kg per kg of dry air, at a given temperature and pressure. Use it to know when air is full.
 
 - **Call:**
 
@@ -978,7 +979,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `degree_of_saturation`
 
-- **In plain words:** Tells you how full of water the air is, compared with full air at the same temperature and pressure. The answer is 0 for dry air and 1 for full air.
+**In plain words:** Tells you how full of water the air is, compared with full air at the same temperature and pressure. The answer is 0 for dry air and 1 for full air.
 
 - **Call:**
 
@@ -1024,7 +1025,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `t_dew_point_from_rel_hum`
 
-- **In plain words:** Tells you the temperature at which the air starts to drop water, when you know the temperature and the relative humidity. Use it to check if a wall or a pipe will get wet.
+**In plain words:** Tells you the temperature at which the air starts to drop water, when you know the temperature and the relative humidity. Use it to check if a wall or a pipe will get wet.
 
 - **Call:**
 
@@ -1069,7 +1070,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `t_dew_point_from_vap_pres`
 
-- **In plain words:** Tells you the dew point when you know the vapour pressure. Use it when your data is a pressure of water vapour.
+**In plain words:** Tells you the dew point when you know the vapour pressure. Use it when your data is a pressure of water vapour.
 
 - **Call:**
 
@@ -1114,7 +1115,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `t_dew_point_from_hum_ratio`
 
-- **In plain words:** Tells you the dew point when you know how much water the air holds by mass. Use it when your data is a humidity ratio.
+**In plain words:** Tells you the dew point when you know how much water the air holds by mass. Use it when your data is a humidity ratio.
 
 - **Call:**
 
@@ -1160,7 +1161,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `t_dew_point_from_t_wet_bulb`
 
-- **In plain words:** Tells you the dew point when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you have a wet-bulb thermometer.
+**In plain words:** Tells you the dew point when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you have a wet-bulb thermometer.
 
 - **Call:**
 
@@ -1207,7 +1208,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `t_wet_bulb_from_rel_hum`
 
-- **In plain words:** Tells you what a wet-bulb thermometer would show, when you know the temperature, the relative humidity and the pressure. Use it for cooling and heat-stress work.
+**In plain words:** Tells you what a wet-bulb thermometer would show, when you know the temperature, the relative humidity and the pressure. Use it for cooling and heat-stress work.
 
 - **Call:**
 
@@ -1254,7 +1255,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `t_wet_bulb_from_hum_ratio`
 
-- **In plain words:** Tells you what a wet-bulb thermometer would show, when you know how much water the air holds by mass. Use it when your data is a humidity ratio.
+**In plain words:** Tells you what a wet-bulb thermometer would show, when you know how much water the air holds by mass. Use it when your data is a humidity ratio.
 
 - **Call:**
 
@@ -1300,7 +1301,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `t_wet_bulb_from_t_dew_point`
 
-- **In plain words:** Tells you what a wet-bulb thermometer would show, when you know the dew point. Use it when a dew-point sensor is your source.
+**In plain words:** Tells you what a wet-bulb thermometer would show, when you know the dew point. Use it when a dew-point sensor is your source.
 
 - **Call:**
 
@@ -1347,7 +1348,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `rel_hum_from_t_dew_point`
 
-- **In plain words:** Tells you the relative humidity when you know the air temperature and the dew point. Use it to turn a dew-point reading into a humidity that people know.
+**In plain words:** Tells you the relative humidity when you know the air temperature and the dew point. Use it to turn a dew-point reading into a humidity that people know.
 
 - **Call:**
 
@@ -1392,7 +1393,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `rel_hum_from_t_wet_bulb`
 
-- **In plain words:** Tells you the relative humidity when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it with a wet-bulb thermometer.
+**In plain words:** Tells you the relative humidity when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it with a wet-bulb thermometer.
 
 - **Call:**
 
@@ -1438,7 +1439,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `dry_air_enthalpy`
 
-- **In plain words:** Tells you the heat content of 1 kg of dry air at a temperature. Use it to size heating or cooling.
+**In plain words:** Tells you the heat content of 1 kg of dry air at a temperature. Use it to size heating or cooling.
 
 - **Call:**
 
@@ -1481,7 +1482,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `dry_air_volume`
 
-- **In plain words:** Tells you how much space 1 kg of dry air takes, at a temperature and a pressure. Use it to size fans and ducts.
+**In plain words:** Tells you how much space 1 kg of dry air takes, at a temperature and a pressure. Use it to size fans and ducts.
 
 - **Call:**
 
@@ -1525,7 +1526,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `dry_air_density`
 
-- **In plain words:** Tells you the mass of 1 m3 of dry air, at a temperature and a pressure. Use it to turn an air flow in volume into a flow in mass.
+**In plain words:** Tells you the mass of 1 m3 of dry air, at a temperature and a pressure. Use it to turn an air flow in volume into a flow in mass.
 
 - **Call:**
 
@@ -1569,7 +1570,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `moist_air_enthalpy`
 
-- **In plain words:** Tells you the heat content of moist air, for each kg of dry air in it. Use it to size heating, cooling and drying.
+**In plain words:** Tells you the heat content of moist air, for each kg of dry air in it. Use it to size heating, cooling and drying.
 
 - **Call:**
 
@@ -1613,7 +1614,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `t_dry_bulb_from_enthalpy_and_hum_ratio`
 
-- **In plain words:** Tells you the air temperature when you know the heat content and the humidity ratio. Use it to undo a moist-air enthalpy calculation.
+**In plain words:** Tells you the air temperature when you know the heat content and the humidity ratio. Use it to undo a moist-air enthalpy calculation.
 
 - **Call:**
 
@@ -1657,7 +1658,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `hum_ratio_from_enthalpy_and_t_dry_bulb`
 
-- **In plain words:** Tells you the humidity ratio when you know the heat content and the air temperature. Use it to undo a moist-air enthalpy calculation.
+**In plain words:** Tells you the humidity ratio when you know the heat content and the air temperature. Use it to undo a moist-air enthalpy calculation.
 
 - **Call:**
 
@@ -1701,7 +1702,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `moist_air_volume`
 
-- **In plain words:** Tells you how much space moist air takes, for each kg of dry air in it. Use it to size fans and ducts.
+**In plain words:** Tells you how much space moist air takes, for each kg of dry air in it. Use it to size fans and ducts.
 
 - **Call:**
 
@@ -1746,7 +1747,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `t_dry_bulb_from_moist_air_volume_and_hum_ratio`
 
-- **In plain words:** Tells you the air temperature when you know the volume of the air and the humidity ratio. Use it to undo a moist-air volume calculation.
+**In plain words:** Tells you the air temperature when you know the volume of the air and the humidity ratio. Use it to undo a moist-air volume calculation.
 
 - **Call:**
 
@@ -1791,7 +1792,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `moist_air_density`
 
-- **In plain words:** Tells you the mass of 1 m3 of moist air, water included. Use it to turn an air flow in volume into a flow in mass.
+**In plain words:** Tells you the mass of 1 m3 of moist air, water included. Use it to turn an air flow in volume into a flow in mass.
 
 - **Call:**
 
@@ -1836,7 +1837,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `sat_air_enthalpy`
 
-- **In plain words:** Tells you the heat content of air that is full of water, at a given temperature and pressure. Use it for cooling-coil and drying work.
+**In plain words:** Tells you the heat content of air that is full of water, at a given temperature and pressure. Use it for cooling-coil and drying work.
 
 - **Call:**
 
@@ -1881,7 +1882,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `standard_atm_pressure`
 
-- **In plain words:** Tells you the air pressure of a standard atmosphere at a height above sea level. Use it when you have no barometer reading.
+**In plain words:** Tells you the air pressure of a standard atmosphere at a height above sea level. Use it when you have no barometer reading.
 
 - **Call:**
 
@@ -1924,7 +1925,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `standard_atm_temperature`
 
-- **In plain words:** Tells you the air temperature of a standard atmosphere at a height above sea level. Use it as a default when you have no measured temperature.
+**In plain words:** Tells you the air temperature of a standard atmosphere at a height above sea level. Use it as a default when you have no measured temperature.
 
 - **Call:**
 
@@ -1966,7 +1967,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `station_pressure`
 
-- **In plain words:** Tells you the pressure that a barometer shows at your height, when you know the sea-level pressure of a weather report. It is the reverse of `sea_level_pressure`.
+**In plain words:** Tells you the pressure that a barometer shows at your height, when you know the sea-level pressure of a weather report. It is the reverse of `sea_level_pressure`.
 
 - **Call:**
 
@@ -2011,7 +2012,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `sea_level_pressure`
 
-- **In plain words:** Tells you what the pressure would be at sea level, when you know the pressure at your height. Use it to compare readings from places at different heights.
+**In plain words:** Tells you what the pressure would be at sea level, when you know the pressure at your height. Use it to compare readings from places at different heights.
 
 - **Call:**
 
@@ -2056,7 +2057,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `calc_from_rel_hum`
 
-- **In plain words:** Gives you the whole moist-air state in one call, when you know the temperature, the relative humidity and the pressure. Use it when you need many properties at once.
+**In plain words:** Gives you the whole moist-air state in one call, when you know the temperature, the relative humidity and the pressure. Use it when you need many properties at once.
 
 - **Call:**
 
@@ -2116,7 +2117,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `calc_from_t_dew_point`
 
-- **In plain words:** Gives you the whole moist-air state in one call, when you know the temperature, the dew point and the pressure. Use it when you need many properties at once.
+**In plain words:** Gives you the whole moist-air state in one call, when you know the temperature, the dew point and the pressure. Use it when you need many properties at once.
 
 - **Call:**
 
@@ -2163,7 +2164,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 ### `calc_from_t_wet_bulb`
 
-- **In plain words:** Gives you the whole moist-air state in one call, when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you need many properties at once.
+**In plain words:** Gives you the whole moist-air state in one call, when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you need many properties at once.
 
 - **Call:**
 
