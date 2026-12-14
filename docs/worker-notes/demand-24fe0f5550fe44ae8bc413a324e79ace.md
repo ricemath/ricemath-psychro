@@ -4,3 +4,4 @@ I will preserve the existing function documentation and limit changes to the aut
 I will run focused Rust tests and then tools/gate.sh, without publishing or changing git metadata.
 The retained failure comes from three README lines that mention paid works outside See also entries; focused citation, README, and example tests are running.
 Updated README source and release wording without weakening the citation check; all 24 focused Rust tests and the page checker pass. The full project gate is now running.
+The gate has passed page checks, formatting, Rust clippy, and the lint standard; language checks continue with no failure so far.
