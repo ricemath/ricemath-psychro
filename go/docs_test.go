@@ -140,7 +140,7 @@ func TestReadmeHoldsTheFirstExample(t *testing.T) {
 	}
 	code := strings.TrimPrefix(strings.ReplaceAll(strings.TrimRight(m[1], "\t\n "), "\n\t", "\n"), "\t")
 	readme := goFile(t, "README.md")
-	_, after, _ := strings.Cut(readme, "```go\n")
+	_, after, _ := strings.Cut(readme, "```go\npackage main\n")
 	block, _, _ := strings.Cut(after, "\n```")
 	_, body, ok := strings.Cut(block, "func main() {\n")
 	if !ok {

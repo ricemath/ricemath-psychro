@@ -27,11 +27,7 @@ go mod edit -replace=ricemath.com/psychro=../ricemath-psychro/go
 
 - Go version: 1.24 or newer.
 - Platforms: the code is pure Go, so it builds on any platform that Go supports. The checks build it for linux/amd64, linux/arm64, darwin/arm64, windows/amd64, js/wasm and linux/s390x (big-endian). The tests run on linux/amd64.
-- Import line:
-
-```go
-import psychro "ricemath.com/psychro"
-```
+- Import line: `import psychro "ricemath.com/psychro"`
 
 ## Quick start
 
