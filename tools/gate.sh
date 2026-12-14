@@ -458,11 +458,11 @@ done
 
 step "Perl: tests under prove"
 require_tool prove
-perl -MFFI::Platypus=2.00 -e1 || fail "required Perl module FFI::Platypus 2.00 is not installed"
+perl -MFFI::Platypus -e 'FFI::Platypus->VERSION(2.00)' || fail "required Perl module FFI::Platypus 2.00 is not installed"
 perl -MTest2::V0 -e1 || fail "required Perl module Test2::V0 is not installed"
 cargo build --offline --locked $J --release -p ricemath-psychro-capi
 mkdir -p target/perl
-cargo run --offline --locked $J --quiet -p ricemath-psychro-wasm --example fixture_results \
+cargo run --offline --locked $J --quiet -p ricemath-psychro-wasm --example fixture_bits \
   > target/perl/fixture_results.tsv
 RICEMATH_PSYCHRO_LIB="$PWD/target/release/libricemath_psychro_capi.so" \
 RICEMATH_PSYCHRO_RESULTS="$PWD/target/perl/fixture_results.tsv" \
