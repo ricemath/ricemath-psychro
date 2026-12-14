@@ -17,3 +17,4 @@ The full gate continues running; focused Perl checks remain green. Monitoring th
 First full gate stopped at Go staticcheck because its default cache is outside the writable checkout. All preceding checks passed. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/; no source change is needed for this environment restriction.
 Monitoring the gate rerun with writable tool caches under target/; waiting for its final exit status. Focused Perl test and lint checks passed.
 Monitoring the gate rerun with writable tool caches under target/; waiting for its final exit status. Focused Perl test and lint checks passed.
+Monitoring the gate rerun with writable tool caches under target/; waiting for its final exit status. Focused Perl test and lint checks passed.
