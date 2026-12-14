@@ -27,3 +27,4 @@ The gate rerun continues with system Git and writable caches. No repository chan
 The gate rerun continues with system Git and writable caches. No repository changes were needed for these environment issues; awaiting the remaining checks.
 The gate rerun continues with system Git and writable caches. No repository changes were needed for these environment issues; awaiting the remaining checks.
 The gate rerun continues with system Git and writable caches. No repository changes were needed for these environment issues; awaiting the remaining checks.
+Completed: README cites the public implementation and keeps paid works in See also entries. All 24 focused tests pass; the unchanged full gate exits 0 with final line GATE GREEN when run with system Git and a writable XDG cache. Final whitespace and working-tree checks follow; no source, fixtures, or generated status changes are included.
