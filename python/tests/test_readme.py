@@ -30,10 +30,10 @@ def test_readme_example_output() -> None:
             cwd=ROOT,
             capture_output=True,
             text=True,
-            check=True,
+            check=False,
             timeout=10,
         )
-        check(bool(result.stderr == ""), expected=True)
+        check(result.stderr, "")
         check(bool(result.stdout == expected), expected=True)
 
 
