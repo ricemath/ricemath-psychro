@@ -1,5 +1,6 @@
 use strict;
 use warnings;
+use Carp qw(croak);
 use Test2::V0;
 use File::Find;
 
@@ -7,14 +8,14 @@ my $root  = -d 'perl' ? 'perl' : '.';
 my $cargo = -f "$root/../Cargo.toml" ? "$root/../Cargo.toml" : 'Cargo.toml';
 
 my %listed;
-open my $mh, '<', "$root/MANIFEST" or die "MANIFEST: $!";
+open my $mh, '<', "$root/MANIFEST" or croak "MANIFEST: $!";
 while ( my $l = <$mh> ) {
     chomp $l;
     next if $l eq q{};
     $listed{$l} = 1;
     ok( -f "$root/$l", "MANIFEST line exists: $l" );
 }
-close $mh or die "close: $!";
+close $mh or croak "close: $!";
 
 my @files;
 find( { no_chdir => 1, wanted => sub { push @files, $File::Find::name if -f $_ } }, $root );
@@ -23,15 +24,17 @@ for my $f (@files) {
     ok( $listed{$rel}, "in MANIFEST: $rel" );
 }
 
-open my $ch, '<', $cargo or die "Cargo.toml: $!";
+open my $ch, '<', $cargo or croak "Cargo.toml: $!";
 my $version;
 while ( my $l = <$ch> ) {
-    if ( $l =~ /^version\s*=\s*"([^"]+)"/ ) { $version = $1; last }
+    if ( $l =~ /^version\s*=\s*"([^"]+)"/x ) { $version = $1; last }
 }
-close $ch or die "close: $!";
+close $ch or croak "close: $!";
 
 use lib 'perl/lib', 'lib';
 ok( lives { require Math::RiceMath::Psychro }, 'module loads' );
 is( $Math::RiceMath::Psychro::VERSION, $version, 'VERSION equals Cargo.toml' );
 
 done_testing;
+
+1;
