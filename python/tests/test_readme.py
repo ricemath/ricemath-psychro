@@ -7,7 +7,6 @@ import subprocess
 import tomllib
 from pathlib import Path
 
-import pytest
 from test_call import check
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -15,29 +14,28 @@ MAX_DESCRIPTION = 120
 README = ROOT / "python" / "README.md"
 
 
-def example_and_output(document: str) -> tuple[str, str]:
-    """Return the first python block and the text block that follows it."""
-    match = re.search(r"```python\n(.+?)\n```.*?```text\n(.*?)\n```", document, re.DOTALL)
-    if match is None:
-        pytest.fail("the document has no example with output")
-    check(bool(match[2].strip()), expected=True)
-    return match[1], match[2] + "\n"
+def example_pairs(document: str) -> list[tuple[str, str]]:
+    """Return each python block with the text block that directly follows it."""
+    pattern = r"```python\n((?:(?!```).)+?)\n```\n\n```text\n(.*?)\n```"
+    pairs = re.findall(pattern, document, re.DOTALL)
+    check(bool(pairs), expected=True)
+    return [(code, output + "\n") for code, output in pairs]
 
 
 def test_readme_example_output() -> None:
-    """Given the readme, when its example runs, then it prints the documented output."""
-    code, expected = example_and_output(README.read_text(encoding="utf-8"))
-    result = subprocess.run(
-        ["/usr/bin/env", "python3", "-"],
-        input=code,
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=True,
-        timeout=10,
-    )
-    check(bool(result.stderr == ""), expected=True)
-    check(bool(result.stdout == expected), expected=True)
+    """Given the readme, when each example runs, then it prints the documented output."""
+    for code, expected in example_pairs(README.read_text(encoding="utf-8")):
+        result = subprocess.run(
+            ["/usr/bin/env", "python3", "-"],
+            input=code,
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=10,
+        )
+        check(result.stderr, "")
+        check(bool(result.stdout == expected), expected=True)
 
 
 def test_readme_sections() -> None:
@@ -48,27 +46,27 @@ def test_readme_sections() -> None:
     rest = document
     for heading in (
         "Install",
-        "Example",
-        "What you can calculate",
-        "PsychroLib names",
-        "Errors and number types",
+        "Quick start",
+        "Functions",
+        "Errors",
+        "Number types",
         "Accuracy",
-        "Rust core",
-        "Licence",
+        "Release notes",
+        "Help",
     ):
         check(bool(f"\n## {heading}\n" in rest), expected=True)
         rest = rest.split(f"\n## {heading}\n", 1)[1]
-    check(bool("MIT OR Apache-2.0" in rest), expected=True)
-    check(bool("https://crates.io/crates/ricemath-psychro" in document), expected=True)
+    check(bool("<!-- user-page -->" in rest), expected=True)
+    check(bool("justanyone.com" in rest), expected=True)
 
 
 def test_readme_links_absolute() -> None:
-    """Given the readme, when its links are read, then each starts with https://."""
+    """Given the readme, when its links are read, then each is absolute or inside the page."""
     document = README.read_text(encoding="utf-8")
     links = re.findall(r"\]\(([^)]+)\)", document) + re.findall(r"<([a-z]+:[^>]+)>", document)
     check(bool(links), expected=True)
     for link in links:
-        check(bool(link.startswith("https://")), expected=True)
+        check(bool(link.startswith(("https://", "#"))), expected=True)
 
 
 def test_readme_forbidden_text() -> None:

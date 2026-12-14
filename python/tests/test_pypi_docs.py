@@ -42,6 +42,7 @@ def test_urls_and_readme() -> None:
     readme = (ROOT / "python" / "README.md").read_text(encoding="utf-8")
     for key, name in zip(("Install", "Wheels", "Python notes"), NAMES, strict=True):
         check(bool(urls[key] == f"{BASE}docs/{name}"), expected=True)
+    for key in ("Documentation", "Changelog"):
         check(bool(f"({urls[key]})" in readme), expected=True)
     check(bool(urls["Changelog"] == f"{BASE}CHANGELOG.md"), expected=True)
     check(bool((ROOT / "CHANGELOG.md").is_file()), expected=True)
