@@ -10,3 +10,4 @@ The full gate has now passed the retained citation test and the README/example s
 Workspace tests and doctests passed, including the retained review failure; the gate is now checking no_std builds and contracts.
 The no_std test run also passes the citation and example suites; the remaining build and validation checks are still running.
 All no_std tests and Cortex-M builds passed. SIMD lint and tests are the next gate stage; no additional edits are needed.
+SIMD lint passed; the gate is compiling the SIMD test binaries. No test failure has appeared.
