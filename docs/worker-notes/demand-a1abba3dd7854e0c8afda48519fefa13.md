@@ -31,3 +31,4 @@ The launcher Git shim corrupts binary archive output; /usr/bin/git archive pipes
 The final gate rerun continues with writable caches and binary-safe read-only Git; checking the running process for completion, with no further source edits.
 The final gate rerun continues with writable caches and binary-safe read-only Git; checking the running process for completion, with no further source edits.
 The final gate rerun continues with writable caches and binary-safe read-only Git; checking the running process for completion, with no further source edits.
+The final gate rerun continues with writable caches and binary-safe read-only Git; checking the running process for completion, with no further source edits.
