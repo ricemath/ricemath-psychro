@@ -27,3 +27,4 @@ Monitoring the gate rerun with writable tool caches under target/; waiting for i
 Monitoring the gate rerun with writable tool caches under target/; waiting for its final exit status. Focused Perl test and lint checks passed.
 Monitoring the gate rerun with writable tool caches under target/; waiting for its final exit status. Focused Perl test and lint checks passed.
 Writable caches resolved staticcheck; Go lint, race tests, benchmarks, and cross builds passed. Gate next failed when tar rejected git archive output in the standalone Go check. Diagnosing the archive command before the smallest authorized correction or environment workaround.
+The launcher Git shim corrupts binary archive output; /usr/bin/git archive pipes into tar successfully. Rerunning the unchanged gate with an exported git function invoking /usr/bin/git (gate uses only the read-only archive command), plus writable caches.
