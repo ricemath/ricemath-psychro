@@ -1,9 +1,12 @@
 package psychro
 
 import (
+	"fmt"
 	"io/fs"
 	"math"
 	"os"
+	"os/exec"
+	"path/filepath"
 	"reflect"
 	"regexp"
 	"strings"
@@ -113,11 +116,11 @@ func goFile(t *testing.T, name string) string {
 
 func TestReadmeHasSectionsInOrder(t *testing.T) {
 	readme := goFile(t, "README.md")
-	if !strings.HasPrefix(readme, "# psychro\n") {
+	if !strings.HasPrefix(readme, "# psychro, for Go\n") {
 		t.Fatal("README.md: title missing")
 	}
 	last := 0
-	for _, h := range []string{"## Install", "## Example", "## Functions", "## Errors", "## Accuracy", "## Versions", "## Documentation", "## Licence"} {
+	for _, h := range []string{"## Install", "## Quick start", "## Functions", "## Errors", "## Number types", "## Accuracy", "## Release notes", "## Help", "## Technical notes"} {
 		i := strings.Index(readme, "\n"+h+"\n")
 		if i < 0 || i <= last {
 			t.Fatalf("README.md: section %q missing or out of order", h)
@@ -137,7 +140,7 @@ func TestReadmeHoldsTheFirstExample(t *testing.T) {
 	}
 	code := strings.TrimPrefix(strings.ReplaceAll(strings.TrimRight(m[1], "\t\n "), "\n\t", "\n"), "\t")
 	readme := goFile(t, "README.md")
-	_, after, _ := strings.Cut(readme, "```go\n")
+	_, after, _ := strings.Cut(readme, "```go\npackage main\n")
 	block, _, _ := strings.Cut(after, "\n```")
 	_, body, ok := strings.Cut(block, "func main() {\n")
 	if !ok {
@@ -166,7 +169,7 @@ func TestDocLinksAreRelativeOrHTTPS(t *testing.T) {
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
 		for _, m := range link.FindAllStringSubmatch(goFile(t, name), -1) {
 			target := m[1]
-			if strings.HasPrefix(target, "https://") {
+			if strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") {
 				continue
 			}
 			if strings.Contains(target, "://") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {
@@ -203,6 +206,62 @@ func TestNoReplaceLineInGoFiles(t *testing.T) {
 		}
 		if bad.MatchString(goFile(t, e.Name())) {
 			t.Errorf("%s: names a replace line or the old repository path", e.Name())
+		}
+	}
+}
+
+// TestReadmeExamplesRun runs each example block of README.md and compares its output with the
+// block after it. A block with "package main" is a program. Other blocks are function bodies.
+func TestReadmeExamplesRun(t *testing.T) {
+	blocks := regexp.MustCompile("(?s)```go\n(.*?)```\n\nOutput:\n\n```text\n(.*?)```").FindAllStringSubmatch(goFile(t, "README.md"), -1)
+	if len(blocks) < 47 {
+		t.Fatalf("README.md: %d example blocks, want at least 47", len(blocks))
+	}
+	module, err := filepath.Abs(".")
+	requireSystemSuccess(t, err)
+	dir := t.TempDir()
+	gomod := "module example\n\ngo 1.24\n\nrequire ricemath.com/psychro v0.0.0\n\nreplace ricemath.com/psychro => " + module + "\n"
+	requireSystemSuccess(t, os.WriteFile(filepath.Join(dir, "go.mod"), []byte(gomod), 0o600))
+	run := func(source string) string {
+		t.Helper()
+		requireSystemSuccess(t, os.WriteFile(filepath.Join(dir, "main.go"), []byte(source), 0o600))
+		cmd := exec.Command("go", "run", ".")
+		cmd.Dir = dir
+		cmd.Env = append(os.Environ(), "GOFLAGS=-mod=mod", "GOWORK=off")
+		out, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Fatalf("go run: %v\n%s", err, out)
+		}
+		return string(out)
+	}
+	var bodies, wants []string
+	for _, b := range blocks {
+		if strings.HasPrefix(b[1], "package main") {
+			if got := run(b[1]); got != b[2] {
+				t.Errorf("program output %q, want %q", got, b[2])
+			}
+			continue
+		}
+		bodies = append(bodies, b[1])
+		wants = append(wants, b[2])
+	}
+	var program strings.Builder
+	program.WriteString("package main\n\nimport (\n\t\"fmt\"\n\n\tpsychro \"ricemath.com/psychro\"\n)\n\n")
+	for i, body := range bodies {
+		fmt.Fprintf(&program, "func example%d() {\n%s}\n\n", i, body)
+	}
+	program.WriteString("func main() {\n")
+	for i := range bodies {
+		fmt.Fprintf(&program, "\tfmt.Println(\"=== %d\")\n\texample%d()\n", i, i)
+	}
+	program.WriteString("}\n")
+	parts := regexp.MustCompile(`(?m)^=== \d+\n`).Split(run(program.String()), -1)[1:]
+	if len(parts) != len(wants) {
+		t.Fatalf("%d outputs, want %d", len(parts), len(wants))
+	}
+	for i := range wants {
+		if parts[i] != wants[i] {
+			t.Errorf("example %d output %q, want %q", i, parts[i], wants[i])
 		}
 	}
 }
