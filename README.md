@@ -1,16 +1,38 @@
 # ricemath-psychro
 
-This Rust crate calculates the properties of moist air: dew point, wet bulb, humidity, enthalpy and pressure.
-It is for engineers and scientists who work with HVAC or the atmosphere.
-It uses the ideal-gas equations that PsychroLib implements.
-It uses bisection to find temperatures from other properties.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-psychro/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-psychro/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-psychro/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-psychro/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-psychro/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#r) | [Perl (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#perl) | [Java (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#vb)
+
+Air always holds some water. `ricemath-psychro` is a library that does the sums about air and the water in it. These sums have the name psychrometrics. You give the library a few facts, such as the air temperature and the relative humidity. It gives you other facts, such as the temperature at which water starts to drop out of the air. People who design heating and cooling systems use it, and so do people who work on weather, greenhouses and drying rooms. For example, a room is at 25 degrees Celsius with 50 % relative humidity. Water starts to drop on any surface in that room that is colder than 13.9 degrees Celsius, so you know if a cold pipe will get wet.
+
+This Rust crate has these main features:
 
 - SI and IP units, with no global unit setting.
 - `f64` and `f32` modules.
 - `no_std` operation with no allocation.
 - No unsafe code in the default build.
-- Bit-identical results on every IEEE 754 platform for the same input bits (see [the conditions](docs/spec-format.md#reproducible-output-bits)).
+- Bit-identical results on every IEEE 754 platform for the same input bits (see [the conditions](https://github.com/ricemath/ricemath-psychro/blob/main/docs/spec-format.md#reproducible-output-bits)).
 - One dependency: a pinned version of `libm`.
+
+## Words to know
+
+- **Dry-bulb temperature**: the air temperature that an ordinary thermometer shows.
+- **Wet-bulb temperature**: the temperature that a thermometer shows when a wet cloth covers its tip. Water that dries off the cloth cools it. Dry air gives a lower wet-bulb temperature.
+- **Dew point**: the temperature at which air is full of water. Below this temperature, water drops out of the air as dew or fog.
+- **Relative humidity**: how much water the air holds, compared with the most it can hold at that temperature. The library gives it as a fraction: 0.5 means 50 %.
+- **Humidity ratio**: the mass of water in the air, for each unit of mass of dry air. The unit is kg of water per kg of dry air.
+- **Specific humidity**: the mass of water in the air, for each unit of mass of moist air (dry air and water together).
+- **Vapour pressure**: the part of the air pressure that the water vapour makes.
+- **Saturation**: the state of air that holds all the water it can hold. Relative humidity is then 1.
+- **Enthalpy**: the heat content of the air. The library gives it for each kg of dry air.
+- **Degree of saturation**: the humidity ratio of the air, divided by the humidity ratio of full air at the same temperature and pressure.
+- **Station pressure**: the pressure that a barometer shows at its own height.
+- **Sea-level pressure**: the station pressure, changed to what it would be at sea level. Weather reports use it.
+- **Standard atmosphere**: a fixed model of air pressure and temperature at each height above sea level.
+- **SI and IP units**: SI units are degrees Celsius, pascals, kilograms and metres. IP units are degrees Fahrenheit, pounds per square inch, pounds and feet. Each function exists in both unit systems.
+- **Moist-air state**: all the main properties of one sample of air. The library collects them in a `MoistAir` value.
+- **Error**: the answer of a function when it cannot give a result. It has a kind and the name of the bad input. No function stops the program.
+- **NaN**: "not a number". It is a value that a computer gives for a sum that has no answer.
+- **Bisection**: a search method. It halves an interval again and again until it finds the answer.
 
 ## Install
 
@@ -26,52 +48,77 @@ As an alternative, add this line below `[dependencies]` in your `Cargo.toml`:
 ricemath-psychro = "0.1"
 ```
 
-The crate needs Rust 1.85 or later.
-For `no_std`, set `default-features = false` on the dependency.
+- Rust versions: the crate needs Rust 1.85 or later.
+- Platforms: the crate runs on every Rust target that has `std`. [The platforms page](https://github.com/ricemath/ricemath-psychro/blob/main/docs/platforms.md) lists the nine targets that the project tests.
+- `no_std`: set `default-features = false` on the dependency.
+- Releases: `0.1.0` and `0.1.1` are on crates.io, both from 2026-12-08.
 
-## Example
-
-This example uses air at 25 degC, relative humidity 0.5 and pressure 101,325 Pa.
+Import the module for your units in your code:
 
 ```rust
 use ricemath_psychro::si;
+```
 
-// Dry-bulb temperature in degC; relative humidity as a fraction.
-let dew_point = si::t_dew_point_from_rel_hum(25.0, 0.5)?;
-let air = si::calc_from_rel_hum(25.0, 0.5, 101_325.0)?;
-assert!(dew_point < 25.0);
-assert!(air.t_dew_point <= air.t_wet_bulb);
-assert!(air.t_wet_bulb <= 25.0);
-assert!(air.hum_ratio > 0.0); // kg water / kg dry air
-Ok::<(), ricemath_psychro::Error>(())
+The public modules are `si`, `ip`, `si32`, `ip32` and `batch`. The crate root has no free functions.
+
+Other languages use the same library:
+
+- Python: `pip install pyrmathpsychro`. See [the Python page](https://github.com/ricemath/ricemath-psychro/blob/main/python/README.md).
+- JavaScript and TypeScript: `npm install @ricemath/psychro`. See [the JavaScript page](https://github.com/ricemath/ricemath-psychro/blob/main/wasm/js/README.md).
+- Go: not released yet, and `go get` does not work yet. To build from a checkout, run `go test -race ./...` in the `go/` folder. See [the Go page](https://github.com/ricemath/ricemath-psychro/blob/main/docs/go.md).
+- C: in this repository only, in no package registry. To build from a checkout, run `cargo build --release -p ricemath-psychro-capi`. See [the C page](https://github.com/ricemath/ricemath-psychro/blob/main/docs/c-api.md).
+
+## Quick start
+
+This program gets a result. It uses air at 25 degC and relative humidity 0.5 (a fraction, not a percentage).
+
+```rust
+fn main() -> Result<(), ricemath_psychro::Error> {
+    use ricemath_psychro::si;
+
+    let dew_point = si::t_dew_point_from_rel_hum(25.0, 0.5)?;
+    println!("dew point: {dew_point} degC");
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+dew point: 13.86397326950961 degC
+```
+
+This program shows an error. Relative humidity 1.5 is above the limit of 1.
+
+```rust
+fn main() {
+    use ricemath_psychro::si;
+
+    let Err(error) = si::t_dew_point_from_rel_hum(25.0, 1.5) else {
+        panic!("relative humidity above one must fail");
+    };
+    println!("{:?} {}", error.kind(), error.input());
+}
+```
+
+Printed result:
+
+```text
+OutOfRange rel_hum
 ```
 
 Scalar calls return a `Result`. Use `?` inside a function that returns `Result`.
-[tests/doc_examples.rs](tests/doc_examples.rs) runs each Rust example on this page.
+[tests/doc_examples.rs](https://github.com/ricemath/ricemath-psychro/blob/main/tests/doc_examples.rs) runs each Rust example on this page.
 
-<a id="what-you-can-compute"></a>
+## Functions
 
-## What you can calculate
-
-See the [how-to guide index and function map](docs/guide/index.md), or select a task below.
-
-- [Calculate dew point from relative humidity](docs/guide/dew-point-from-relative-humidity.md), humidity ratio or vapour pressure.
-- [Calculate wet bulb from relative humidity](docs/guide/wet-bulb-from-relative-humidity.md), humidity ratio or dew point.
-- [Convert humidity and vapour pressure](docs/guide/humidity-and-vapour-pressure.md), including specific humidity, saturation and vapour pressure deficit (VPD).
-- [Calculate moist-air enthalpy, density and volume](docs/guide/moist-air-enthalpy-density-volume.md), or calculate dry-bulb temperature.
-- [Calculate a complete moist-air state](docs/guide/moist-air-state.md) from dry bulb, pressure and one humidity measurement.
-- [Calculate standard-atmosphere and station pressure](docs/guide/standard-atmosphere-and-station-pressure.md), including sea-level reduction.
-- [Convert Celsius, kelvin, Fahrenheit and Rankine](docs/guide/temperature-conversions.md).
-
-## Functions and units
-
-The public modules are `si`, `ip`, `si32`, `ip32` and `batch` (see [src/lib.rs](src/lib.rs)).
-The crate root has no free functions.
-Select a module for your units.
+Select the module for your units.
 The `si` and `ip` modules take and return `f64`.
 The `si32` and `ip32` modules use `f32`, with the same function names and units.
+Each section below documents the `f64` and the `f32` form together.
+Limits are written in SI units. The IP limits are the same range in IP units (for example the saturation limit is -148 to 392 degF).
 
-Each pair of units below is SI / IP.
+Each pair of units in the index is SI / IP.
 `1` means dimensionless.
 Relative humidity is a fraction, not a percentage.
 Humidity ratio is water mass / dry-air mass.
@@ -79,65 +126,2119 @@ Specific humidity is water mass / moist-air mass.
 Enthalpy and specific volume are per dry-air mass.
 Density uses the total moist-air mass, but `dry_air_density` uses dry air.
 
+For tasks, see [the how-to guide index and function map](https://github.com/ricemath/ricemath-psychro/blob/main/docs/guide/index.md):
+
+- [Calculate dew point from relative humidity](https://github.com/ricemath/ricemath-psychro/blob/main/docs/guide/dew-point-from-relative-humidity.md), humidity ratio or vapour pressure.
+- [Calculate wet bulb from relative humidity](https://github.com/ricemath/ricemath-psychro/blob/main/docs/guide/wet-bulb-from-relative-humidity.md), humidity ratio or dew point.
+- [Convert humidity and vapour pressure](https://github.com/ricemath/ricemath-psychro/blob/main/docs/guide/humidity-and-vapour-pressure.md), including specific humidity, saturation and vapour pressure deficit (VPD).
+- [Calculate moist-air enthalpy, density and volume](https://github.com/ricemath/ricemath-psychro/blob/main/docs/guide/moist-air-enthalpy-density-volume.md), or calculate dry-bulb temperature.
+- [Calculate a complete moist-air state](https://github.com/ricemath/ricemath-psychro/blob/main/docs/guide/moist-air-state.md) from dry bulb, pressure and one humidity measurement.
+- [Calculate standard-atmosphere and station pressure](https://github.com/ricemath/ricemath-psychro/blob/main/docs/guide/standard-atmosphere-and-station-pressure.md), including sea-level reduction.
+- [Convert Celsius, kelvin, Fahrenheit and Rankine](https://github.com/ricemath/ricemath-psychro/blob/main/docs/guide/temperature-conversions.md).
+
+### Index
+
 | Function | Returns (units) | Main inputs in parameter order (units) | Note and availability |
 |---|---|---|---|
-| `calc_from_rel_hum` | `MoistAir` / `MoistAir32` (fields below) | `t_dry_bulb` (degC / degF), `rel_hum` (1), `pressure` (Pa / psi) | All main properties from dry-bulb temperature, relative humidity and pressure. Available in all scalar modules. |
-| `calc_from_t_dew_point` | `MoistAir` / `MoistAir32` (fields below) | `t_dry_bulb` (degC / degF), `t_dew_point` (degC / degF), `pressure` (Pa / psi) | All main properties from dry-bulb temperature, dew-point temperature and pressure. Available in all scalar modules. |
-| `calc_from_t_wet_bulb` | `MoistAir` / `MoistAir32` (fields below) | `t_dry_bulb` (degC / degF), `t_wet_bulb` (degC / degF), `pressure` (Pa / psi) | All main properties from dry-bulb temperature, wet-bulb temperature and pressure. Available in all scalar modules. |
-| `degree_of_saturation` | degree of saturation (1) | `t_dry_bulb` (degC / degF), `hum_ratio` (kg/kg / lb/lb), `pressure` (Pa / psi) | Degree of saturation: humidity ratio over the humidity ratio of saturated air at the same temperature and pressure. Available in all scalar modules. |
-| `dry_air_density` | dry air density (kg/m³ / lb/ft³) | `t_dry_bulb` (degC / degF), `pressure` (Pa / psi) | Density of dry air from dry-bulb temperature and pressure. Available in all scalar modules. |
-| `dry_air_enthalpy` | dry air enthalpy (J/kg / Btu/lb) | `t_dry_bulb` (degC / degF) | Enthalpy of dry air from dry-bulb temperature. Available in all scalar modules. |
-| `dry_air_volume` | dry air volume (m³/kg / ft³/lb) | `t_dry_bulb` (degC / degF), `pressure` (Pa / psi) | Specific volume of dry air from dry-bulb temperature and pressure. Available in all scalar modules. |
-| `hum_ratio_from_enthalpy_and_t_dry_bulb` | humidity ratio (kg/kg / lb/lb) | `enthalpy` (J/kg / Btu/lb), `t_dry_bulb` (degC / degF) | Humidity ratio from moist-air enthalpy and dry-bulb temperature. Available in all scalar modules. |
-| `hum_ratio_from_rel_hum` | humidity ratio (kg/kg / lb/lb) | `t_dry_bulb` (degC / degF), `rel_hum` (1), `pressure` (Pa / psi) | Humidity ratio from dry-bulb temperature, relative humidity and pressure. Available in all scalar modules. |
-| `hum_ratio_from_specific_hum` | humidity ratio (kg/kg / lb/lb) | `specific_hum` (kg/kg / lb/lb) | Humidity ratio from specific humidity. Available in all scalar modules. |
-| `hum_ratio_from_t_dew_point` | humidity ratio (kg/kg / lb/lb) | `t_dew_point` (degC / degF), `pressure` (Pa / psi) | Humidity ratio from dew-point temperature and pressure. Available in all scalar modules. |
-| `hum_ratio_from_t_wet_bulb` | humidity ratio (kg/kg / lb/lb) | `t_dry_bulb` (degC / degF), `t_wet_bulb` (degC / degF), `pressure` (Pa / psi) | Humidity ratio from dry-bulb and wet-bulb temperatures and pressure. Available in all scalar modules. |
-| `hum_ratio_from_vap_pres` | humidity ratio (kg/kg / lb/lb) | `vap_pres` (Pa / psi), `pressure` (Pa / psi) | Humidity ratio from vapour pressure and total pressure. Available in all scalar modules. |
-| `moist_air_density` | moist air density (kg/m³ / lb/ft³) | `t_dry_bulb` (degC / degF), `hum_ratio` (kg/kg / lb/lb), `pressure` (Pa / psi) | Density of moist air: mass of dry air plus water per volume. Available in all scalar modules. |
-| `moist_air_enthalpy` | moist air enthalpy (J/kg / Btu/lb) | `t_dry_bulb` (degC / degF), `hum_ratio` (kg/kg / lb/lb) | Enthalpy of moist air per mass of dry air. Available in all scalar modules. |
-| `moist_air_volume` | moist air volume (m³/kg / ft³/lb) | `t_dry_bulb` (degC / degF), `hum_ratio` (kg/kg / lb/lb), `pressure` (Pa / psi) | Specific volume of moist air per mass of dry air. Available in all scalar modules. |
-| `rel_hum_from_hum_ratio` | relative humidity (1) | `t_dry_bulb` (degC / degF), `hum_ratio` (kg/kg / lb/lb), `pressure` (Pa / psi) | Relative humidity from dry-bulb temperature, humidity ratio and pressure. Available in all scalar modules. |
-| `rel_hum_from_t_dew_point` | relative humidity (1) | `t_dry_bulb` (degC / degF), `t_dew_point` (degC / degF) | Relative humidity from dry-bulb and dew-point temperatures. Available in all scalar modules. |
-| `rel_hum_from_t_wet_bulb` | relative humidity (1) | `t_dry_bulb` (degC / degF), `t_wet_bulb` (degC / degF), `pressure` (Pa / psi) | Relative humidity from dry-bulb and wet-bulb temperatures and pressure. Available in all scalar modules. |
-| `rel_hum_from_vap_pres` | relative humidity (1) | `t_dry_bulb` (degC / degF), `vap_pres` (Pa / psi) | Relative humidity from dry-bulb temperature and vapour pressure. Available in all scalar modules. |
-| `sat_air_enthalpy` | saturated-air enthalpy (J/kg / Btu/lb) | `t_dry_bulb` (degC / degF), `pressure` (Pa / psi) | Enthalpy of saturated air from dry-bulb temperature and pressure. Available in all scalar modules. |
-| `sat_hum_ratio` | saturated humidity ratio (kg/kg / lb/lb) | `t_dry_bulb` (degC / degF), `pressure` (Pa / psi) | Humidity ratio of saturated air from dry-bulb temperature and pressure. Available in all scalar modules. |
-| `sat_vap_pres` | saturation vapour pressure (Pa / psi) | `t_dry_bulb` (degC / degF) | Saturation vapour pressure of water over ice or liquid water, from dry-bulb temperature. Available in all scalar modules. |
-| `sea_level_pressure` | sea level pressure (Pa / psi) | `station_pressure` (Pa / psi), `altitude` (m / ft), `t_dry_bulb` (degC / degF) | Sea-level pressure from station pressure, altitude and dry-bulb temperature. Available in all scalar modules. |
-| `specific_hum_from_hum_ratio` | specific humidity (kg/kg / lb/lb) | `hum_ratio` (kg/kg / lb/lb) | Specific humidity (water per mass of moist air) from humidity ratio. Available in all scalar modules. |
-| `standard_atm_pressure` | standard-atmosphere pressure (Pa / psi) | `altitude` (m / ft) | Pressure of the standard atmosphere at an altitude. Available in all scalar modules. |
-| `standard_atm_temperature` | standard-atmosphere temperature (degC / degF) | `altitude` (m / ft) | Temperature of the standard atmosphere at an altitude. Available in all scalar modules. |
-| `station_pressure` | station pressure (Pa / psi) | `sea_level_pressure` (Pa / psi), `altitude` (m / ft), `t_dry_bulb` (degC / degF) | Station pressure from sea-level pressure, altitude and dry-bulb temperature (inverse of `sea_level_pressure`). Available in all scalar modules. |
-| `t_celsius_from_t_kelvin` | Celsius temperature (degC) | `t_kelvin` (K) | Convert a temperature from kelvin to degrees Celsius. Available in `si` / `si32`. |
-| `t_dew_point_from_hum_ratio` | dew-point temperature (degC / degF) | `t_dry_bulb` (degC / degF), `hum_ratio` (kg/kg / lb/lb), `pressure` (Pa / psi) | Dew-point temperature from dry-bulb temperature, humidity ratio and pressure. Available in all scalar modules. |
-| `t_dew_point_from_rel_hum` | dew-point temperature (degC / degF) | `t_dry_bulb` (degC / degF), `rel_hum` (1) | Dew-point temperature from dry-bulb temperature and relative humidity. Available in all scalar modules. |
-| `t_dew_point_from_t_wet_bulb` | dew-point temperature (degC / degF) | `t_dry_bulb` (degC / degF), `t_wet_bulb` (degC / degF), `pressure` (Pa / psi) | Dew-point temperature from dry-bulb and wet-bulb temperatures and pressure. Available in all scalar modules. |
-| `t_dew_point_from_vap_pres` | dew-point temperature (degC / degF) | `t_dry_bulb` (degC / degF), `vap_pres` (Pa / psi) | Dew-point temperature from vapour pressure, by bisection. Available in all scalar modules. |
-| `t_dry_bulb_from_enthalpy_and_hum_ratio` | dry-bulb temperature (degC / degF) | `enthalpy` (J/kg / Btu/lb), `hum_ratio` (kg/kg / lb/lb) | Dry-bulb temperature from moist-air enthalpy and humidity ratio. Available in all scalar modules. |
-| `t_dry_bulb_from_moist_air_volume_and_hum_ratio` | dry-bulb temperature (degC / degF) | `volume` (m³/kg / ft³/lb), `hum_ratio` (kg/kg / lb/lb), `pressure` (Pa / psi) | Dry-bulb temperature from moist-air specific volume, humidity ratio and pressure. Available in all scalar modules. |
-| `t_fahrenheit_from_t_rankine` | Fahrenheit temperature (degF) | `t_rankine` (degR) | Convert a temperature from degrees Rankine to degrees Fahrenheit. Available in `ip` / `ip32`. |
-| `t_kelvin_from_t_celsius` | kelvin temperature (K) | `t_celsius` (degC) | Convert a temperature from degrees Celsius to kelvin. Available in `si` / `si32`. |
-| `t_rankine_from_t_fahrenheit` | Rankine temperature (degR) | `t_fahrenheit` (degF) | Convert a temperature from degrees Fahrenheit to degrees Rankine. Available in `ip` / `ip32`. |
-| `t_wet_bulb_from_hum_ratio` | wet-bulb temperature (degC / degF) | `t_dry_bulb` (degC / degF), `hum_ratio` (kg/kg / lb/lb), `pressure` (Pa / psi) | Wet-bulb temperature from dry bulb, humidity ratio and pressure, by bisection. Available in all scalar modules. |
-| `t_wet_bulb_from_rel_hum` | wet-bulb temperature (degC / degF) | `t_dry_bulb` (degC / degF), `rel_hum` (1), `pressure` (Pa / psi) | Wet-bulb temperature from dry-bulb temperature, relative humidity and pressure. Available in all scalar modules. |
-| `t_wet_bulb_from_t_dew_point` | wet-bulb temperature (degC / degF) | `t_dry_bulb` (degC / degF), `t_dew_point` (degC / degF), `pressure` (Pa / psi) | Wet-bulb temperature from dry-bulb and dew-point temperatures and pressure. Available in all scalar modules. |
-| `vap_pres_from_hum_ratio` | vapour pressure (Pa / psi) | `hum_ratio` (kg/kg / lb/lb), `pressure` (Pa / psi) | Vapour pressure from humidity ratio and total pressure. Available in all scalar modules. |
-| `vap_pres_from_rel_hum` | vapour pressure (Pa / psi) | `t_dry_bulb` (degC / degF), `rel_hum` (1) | Partial pressure of water vapour from dry-bulb temperature and relative humidity. Available in all scalar modules. |
-| `vap_pres_from_t_dew_point` | vapour pressure (Pa / psi) | `t_dew_point` (degC / degF) | Vapour pressure from dew-point temperature (the saturation pressure at the dew point). Available in all scalar modules. |
-| `vapor_pressure_deficit` | vapor pressure deficit (Pa / psi) | `t_dry_bulb` (degC / degF), `hum_ratio` (kg/kg / lb/lb), `pressure` (Pa / psi) | Vapour pressure deficit: saturation pressure minus actual vapour pressure. Available in all scalar modules. |
+| [`calc_from_rel_hum`](#calc_from_rel_hum) | `MoistAir` / `MoistAir32` (fields below) | `t_dry_bulb` (degC / degF), `rel_hum` (1), `pressure` (Pa / psi) | All main properties from dry-bulb temperature, relative humidity and pressure. Available in all scalar modules. |
+| [`calc_from_t_dew_point`](#calc_from_t_dew_point) | `MoistAir` / `MoistAir32` (fields below) | `t_dry_bulb` (degC / degF), `t_dew_point` (degC / degF), `pressure` (Pa / psi) | All main properties from dry-bulb temperature, dew-point temperature and pressure. Available in all scalar modules. |
+| [`calc_from_t_wet_bulb`](#calc_from_t_wet_bulb) | `MoistAir` / `MoistAir32` (fields below) | `t_dry_bulb` (degC / degF), `t_wet_bulb` (degC / degF), `pressure` (Pa / psi) | All main properties from dry-bulb temperature, wet-bulb temperature and pressure. Available in all scalar modules. |
+| [`degree_of_saturation`](#degree_of_saturation) | degree of saturation (1) | `t_dry_bulb` (degC / degF), `hum_ratio` (kg/kg / lb/lb), `pressure` (Pa / psi) | Degree of saturation: humidity ratio over the humidity ratio of saturated air at the same temperature and pressure. Available in all scalar modules. |
+| [`dry_air_density`](#dry_air_density) | dry air density (kg/m³ / lb/ft³) | `t_dry_bulb` (degC / degF), `pressure` (Pa / psi) | Density of dry air from dry-bulb temperature and pressure. Available in all scalar modules. |
+| [`dry_air_enthalpy`](#dry_air_enthalpy) | dry air enthalpy (J/kg / Btu/lb) | `t_dry_bulb` (degC / degF) | Enthalpy of dry air from dry-bulb temperature. Available in all scalar modules. |
+| [`dry_air_volume`](#dry_air_volume) | dry air volume (m³/kg / ft³/lb) | `t_dry_bulb` (degC / degF), `pressure` (Pa / psi) | Specific volume of dry air from dry-bulb temperature and pressure. Available in all scalar modules. |
+| [`hum_ratio_from_enthalpy_and_t_dry_bulb`](#hum_ratio_from_enthalpy_and_t_dry_bulb) | humidity ratio (kg/kg / lb/lb) | `enthalpy` (J/kg / Btu/lb), `t_dry_bulb` (degC / degF) | Humidity ratio from moist-air enthalpy and dry-bulb temperature. Available in all scalar modules. |
+| [`hum_ratio_from_rel_hum`](#hum_ratio_from_rel_hum) | humidity ratio (kg/kg / lb/lb) | `t_dry_bulb` (degC / degF), `rel_hum` (1), `pressure` (Pa / psi) | Humidity ratio from dry-bulb temperature, relative humidity and pressure. Available in all scalar modules. |
+| [`hum_ratio_from_specific_hum`](#hum_ratio_from_specific_hum) | humidity ratio (kg/kg / lb/lb) | `specific_hum` (kg/kg / lb/lb) | Humidity ratio from specific humidity. Available in all scalar modules. |
+| [`hum_ratio_from_t_dew_point`](#hum_ratio_from_t_dew_point) | humidity ratio (kg/kg / lb/lb) | `t_dew_point` (degC / degF), `pressure` (Pa / psi) | Humidity ratio from dew-point temperature and pressure. Available in all scalar modules. |
+| [`hum_ratio_from_t_wet_bulb`](#hum_ratio_from_t_wet_bulb) | humidity ratio (kg/kg / lb/lb) | `t_dry_bulb` (degC / degF), `t_wet_bulb` (degC / degF), `pressure` (Pa / psi) | Humidity ratio from dry-bulb and wet-bulb temperatures and pressure. Available in all scalar modules. |
+| [`hum_ratio_from_vap_pres`](#hum_ratio_from_vap_pres) | humidity ratio (kg/kg / lb/lb) | `vap_pres` (Pa / psi), `pressure` (Pa / psi) | Humidity ratio from vapour pressure and total pressure. Available in all scalar modules. |
+| [`moist_air_density`](#moist_air_density) | moist air density (kg/m³ / lb/ft³) | `t_dry_bulb` (degC / degF), `hum_ratio` (kg/kg / lb/lb), `pressure` (Pa / psi) | Density of moist air: mass of dry air plus water per volume. Available in all scalar modules. |
+| [`moist_air_enthalpy`](#moist_air_enthalpy) | moist air enthalpy (J/kg / Btu/lb) | `t_dry_bulb` (degC / degF), `hum_ratio` (kg/kg / lb/lb) | Enthalpy of moist air per mass of dry air. Available in all scalar modules. |
+| [`moist_air_volume`](#moist_air_volume) | moist air volume (m³/kg / ft³/lb) | `t_dry_bulb` (degC / degF), `hum_ratio` (kg/kg / lb/lb), `pressure` (Pa / psi) | Specific volume of moist air per mass of dry air. Available in all scalar modules. |
+| [`rel_hum_from_hum_ratio`](#rel_hum_from_hum_ratio) | relative humidity (1) | `t_dry_bulb` (degC / degF), `hum_ratio` (kg/kg / lb/lb), `pressure` (Pa / psi) | Relative humidity from dry-bulb temperature, humidity ratio and pressure. Available in all scalar modules. |
+| [`rel_hum_from_t_dew_point`](#rel_hum_from_t_dew_point) | relative humidity (1) | `t_dry_bulb` (degC / degF), `t_dew_point` (degC / degF) | Relative humidity from dry-bulb and dew-point temperatures. Available in all scalar modules. |
+| [`rel_hum_from_t_wet_bulb`](#rel_hum_from_t_wet_bulb) | relative humidity (1) | `t_dry_bulb` (degC / degF), `t_wet_bulb` (degC / degF), `pressure` (Pa / psi) | Relative humidity from dry-bulb and wet-bulb temperatures and pressure. Available in all scalar modules. |
+| [`rel_hum_from_vap_pres`](#rel_hum_from_vap_pres) | relative humidity (1) | `t_dry_bulb` (degC / degF), `vap_pres` (Pa / psi) | Relative humidity from dry-bulb temperature and vapour pressure. Available in all scalar modules. |
+| [`sat_air_enthalpy`](#sat_air_enthalpy) | saturated-air enthalpy (J/kg / Btu/lb) | `t_dry_bulb` (degC / degF), `pressure` (Pa / psi) | Enthalpy of saturated air from dry-bulb temperature and pressure. Available in all scalar modules. |
+| [`sat_hum_ratio`](#sat_hum_ratio) | saturated humidity ratio (kg/kg / lb/lb) | `t_dry_bulb` (degC / degF), `pressure` (Pa / psi) | Humidity ratio of saturated air from dry-bulb temperature and pressure. Available in all scalar modules. |
+| [`sat_vap_pres`](#sat_vap_pres) | saturation vapour pressure (Pa / psi) | `t_dry_bulb` (degC / degF) | Saturation vapour pressure of water over ice or liquid water, from dry-bulb temperature. Available in all scalar modules. |
+| [`sea_level_pressure`](#sea_level_pressure) | sea level pressure (Pa / psi) | `station_pressure` (Pa / psi), `altitude` (m / ft), `t_dry_bulb` (degC / degF) | Sea-level pressure from station pressure, altitude and dry-bulb temperature. Available in all scalar modules. |
+| [`specific_hum_from_hum_ratio`](#specific_hum_from_hum_ratio) | specific humidity (kg/kg / lb/lb) | `hum_ratio` (kg/kg / lb/lb) | Specific humidity (water per mass of moist air) from humidity ratio. Available in all scalar modules. |
+| [`standard_atm_pressure`](#standard_atm_pressure) | standard-atmosphere pressure (Pa / psi) | `altitude` (m / ft) | Pressure of the standard atmosphere at an altitude. Available in all scalar modules. |
+| [`standard_atm_temperature`](#standard_atm_temperature) | standard-atmosphere temperature (degC / degF) | `altitude` (m / ft) | Temperature of the standard atmosphere at an altitude. Available in all scalar modules. |
+| [`station_pressure`](#station_pressure) | station pressure (Pa / psi) | `sea_level_pressure` (Pa / psi), `altitude` (m / ft), `t_dry_bulb` (degC / degF) | Station pressure from sea-level pressure, altitude and dry-bulb temperature (inverse of `sea_level_pressure`). Available in all scalar modules. |
+| [`t_celsius_from_t_kelvin`](#t_celsius_from_t_kelvin) | Celsius temperature (degC) | `t_kelvin` (K) | Convert a temperature from kelvin to degrees Celsius. Available in `si` / `si32`. |
+| [`t_dew_point_from_hum_ratio`](#t_dew_point_from_hum_ratio) | dew-point temperature (degC / degF) | `t_dry_bulb` (degC / degF), `hum_ratio` (kg/kg / lb/lb), `pressure` (Pa / psi) | Dew-point temperature from dry-bulb temperature, humidity ratio and pressure. Available in all scalar modules. |
+| [`t_dew_point_from_rel_hum`](#t_dew_point_from_rel_hum) | dew-point temperature (degC / degF) | `t_dry_bulb` (degC / degF), `rel_hum` (1) | Dew-point temperature from dry-bulb temperature and relative humidity. Available in all scalar modules. |
+| [`t_dew_point_from_t_wet_bulb`](#t_dew_point_from_t_wet_bulb) | dew-point temperature (degC / degF) | `t_dry_bulb` (degC / degF), `t_wet_bulb` (degC / degF), `pressure` (Pa / psi) | Dew-point temperature from dry-bulb and wet-bulb temperatures and pressure. Available in all scalar modules. |
+| [`t_dew_point_from_vap_pres`](#t_dew_point_from_vap_pres) | dew-point temperature (degC / degF) | `t_dry_bulb` (degC / degF), `vap_pres` (Pa / psi) | Dew-point temperature from vapour pressure, by bisection. Available in all scalar modules. |
+| [`t_dry_bulb_from_enthalpy_and_hum_ratio`](#t_dry_bulb_from_enthalpy_and_hum_ratio) | dry-bulb temperature (degC / degF) | `enthalpy` (J/kg / Btu/lb), `hum_ratio` (kg/kg / lb/lb) | Dry-bulb temperature from moist-air enthalpy and humidity ratio. Available in all scalar modules. |
+| [`t_dry_bulb_from_moist_air_volume_and_hum_ratio`](#t_dry_bulb_from_moist_air_volume_and_hum_ratio) | dry-bulb temperature (degC / degF) | `volume` (m³/kg / ft³/lb), `hum_ratio` (kg/kg / lb/lb), `pressure` (Pa / psi) | Dry-bulb temperature from moist-air specific volume, humidity ratio and pressure. Available in all scalar modules. |
+| [`t_fahrenheit_from_t_rankine`](#t_fahrenheit_from_t_rankine) | Fahrenheit temperature (degF) | `t_rankine` (degR) | Convert a temperature from degrees Rankine to degrees Fahrenheit. Available in `ip` / `ip32`. |
+| [`t_kelvin_from_t_celsius`](#t_kelvin_from_t_celsius) | kelvin temperature (K) | `t_celsius` (degC) | Convert a temperature from degrees Celsius to kelvin. Available in `si` / `si32`. |
+| [`t_rankine_from_t_fahrenheit`](#t_rankine_from_t_fahrenheit) | Rankine temperature (degR) | `t_fahrenheit` (degF) | Convert a temperature from degrees Fahrenheit to degrees Rankine. Available in `ip` / `ip32`. |
+| [`t_wet_bulb_from_hum_ratio`](#t_wet_bulb_from_hum_ratio) | wet-bulb temperature (degC / degF) | `t_dry_bulb` (degC / degF), `hum_ratio` (kg/kg / lb/lb), `pressure` (Pa / psi) | Wet-bulb temperature from dry bulb, humidity ratio and pressure, by bisection. Available in all scalar modules. |
+| [`t_wet_bulb_from_rel_hum`](#t_wet_bulb_from_rel_hum) | wet-bulb temperature (degC / degF) | `t_dry_bulb` (degC / degF), `rel_hum` (1), `pressure` (Pa / psi) | Wet-bulb temperature from dry-bulb temperature, relative humidity and pressure. Available in all scalar modules. |
+| [`t_wet_bulb_from_t_dew_point`](#t_wet_bulb_from_t_dew_point) | wet-bulb temperature (degC / degF) | `t_dry_bulb` (degC / degF), `t_dew_point` (degC / degF), `pressure` (Pa / psi) | Wet-bulb temperature from dry-bulb and dew-point temperatures and pressure. Available in all scalar modules. |
+| [`vap_pres_from_hum_ratio`](#vap_pres_from_hum_ratio) | vapour pressure (Pa / psi) | `hum_ratio` (kg/kg / lb/lb), `pressure` (Pa / psi) | Vapour pressure from humidity ratio and total pressure. Available in all scalar modules. |
+| [`vap_pres_from_rel_hum`](#vap_pres_from_rel_hum) | vapour pressure (Pa / psi) | `t_dry_bulb` (degC / degF), `rel_hum` (1) | Partial pressure of water vapour from dry-bulb temperature and relative humidity. Available in all scalar modules. |
+| [`vap_pres_from_t_dew_point`](#vap_pres_from_t_dew_point) | vapour pressure (Pa / psi) | `t_dew_point` (degC / degF) | Vapour pressure from dew-point temperature (the saturation pressure at the dew point). Available in all scalar modules. |
+| [`vapor_pressure_deficit`](#vapor_pressure_deficit) | vapor pressure deficit (Pa / psi) | `t_dry_bulb` (degC / degF), `hum_ratio` (kg/kg / lb/lb), `pressure` (Pa / psi) | Vapour pressure deficit: saturation pressure minus actual vapour pressure. Available in all scalar modules. |
 
-`MoistAir` and `MoistAir32` contain these fields:
+### `t_kelvin_from_t_celsius`
 
-- `hum_ratio` (kg/kg / lb/lb)
-- `t_wet_bulb` and `t_dew_point` (degC / degF)
-- `rel_hum` (1)
-- `vap_pres` (Pa / psi)
-- `moist_air_enthalpy` (J/kg / Btu/lb)
-- `moist_air_volume` (m³/kg / ft³/lb)
-- `degree_of_saturation` (1)
+**In plain words:** Changes a temperature from degrees Celsius to kelvin. Use it when a formula needs absolute temperature.
 
-## Batch functions and SIMD
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn t_kelvin_from_t_celsius(t_celsius: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` (`f64`) and `si32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t_celsius` | `f64` (`f32` in `si32`) | degC | temperature in degrees Celsius | no limit in the code; the tests cover -100 to 200. |
+
+- **Result:** `Result<f64, Error>`. Temperature in kelvin, in K.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::t_kelvin_from_t_celsius(25.0)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  298.15
+  ```
+
+- **Method:** It adds 273.15 to the input.
+
+### `t_celsius_from_t_kelvin`
+
+**In plain words:** Changes a temperature from kelvin to degrees Celsius. Use it to show an absolute temperature in a common scale.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn t_celsius_from_t_kelvin(t_kelvin: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` (`f64`) and `si32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t_kelvin` | `f64` (`f32` in `si32`) | K | temperature in kelvin | no limit in the code; the tests cover 173.15 to 473.15. |
+
+- **Result:** `Result<f64, Error>`. Temperature in degrees Celsius, in degC.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::t_celsius_from_t_kelvin(298.15)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  25
+  ```
+
+- **Method:** It subtracts 273.15 from the input.
+
+### `t_rankine_from_t_fahrenheit`
+
+**In plain words:** Changes a temperature from degrees Fahrenheit to degrees Rankine. Use it for work in inch-pound (IP) units.
+
+- **Call:**
+
+  ```rust
+  // Module `ip`, `f64`. The `ip32` module has `f32` types (and `MoistAir32`).
+  pub fn t_rankine_from_t_fahrenheit(t_fahrenheit: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `ip` (`f64`) and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t_fahrenheit` | `f64` (`f32` in `ip32`) | degF | temperature in degrees Fahrenheit | no limit in the code; the tests cover -148 to 392. |
+
+- **Result:** `Result<f64, Error>`. Temperature in degrees Rankine, in degR.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: The shift gives a result that is not finite. **Correct:** Give a value inside the limits in the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::ip;
+
+  let value = ip::t_rankine_from_t_fahrenheit(77.0)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  536.6700000000001
+  ```
+
+- **Method:** It adds 459.67 to the input.
+
+### `t_fahrenheit_from_t_rankine`
+
+**In plain words:** Changes a temperature from degrees Rankine to degrees Fahrenheit. Use it to show an absolute IP temperature in a common scale.
+
+- **Call:**
+
+  ```rust
+  // Module `ip`, `f64`. The `ip32` module has `f32` types (and `MoistAir32`).
+  pub fn t_fahrenheit_from_t_rankine(t_rankine: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `ip` (`f64`) and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t_rankine` | `f64` (`f32` in `ip32`) | degR | temperature in degrees Rankine | no limit in the code; the tests cover 311.67 to 851.67. |
+
+- **Result:** `Result<f64, Error>`. Temperature in degrees Fahrenheit, in degF.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: The shift gives a result that is not finite. **Correct:** Give a value inside the limits in the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::ip;
+
+  let value = ip::t_fahrenheit_from_t_rankine(536.67)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  76.99999999999994
+  ```
+
+- **Method:** It subtracts 459.67 from the input.
+
+### `sat_vap_pres`
+
+**In plain words:** Tells you the most water vapour that air can hold at a given temperature, written as a pressure. Use it as the base of most humidity work.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn sat_vap_pres(t_dry_bulb: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
+
+- **Result:** `Result<f64, Error>`. Saturation vapour pressure, in Pa.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: `t_dry_bulb` is outside -100 to 200. **Correct:** Give a value inside the limits in the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::sat_vap_pres(25.0)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  3169.2164701436163
+  ```
+
+- **Method:** It evaluates the published saturation-pressure formulas, one for ice and one for liquid water.
+
+### `vap_pres_from_rel_hum`
+
+**In plain words:** Tells you how much water vapour the air holds, as a pressure, when you know the temperature and the relative humidity. Use it when a sensor gives relative humidity.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn vap_pres_from_rel_hum(t_dry_bulb: f64, rel_hum: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
+  | `rel_hum` | `f64` (`f32` in `si32`) | 1 | relative humidity, as a fraction (0.5 means 50 %) | 0 to 1. |
+
+- **Result:** `Result<f64, Error>`. Vapour pressure, in Pa.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: `t_dry_bulb` or `rel_hum` is outside its range. A common cause is 50 for 50 %. Pass 0.5. **Correct:** Give a value inside the limits in the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::vap_pres_from_rel_hum(25.0, 0.5)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  1584.6082350718082
+  ```
+
+- **Method:** It multiplies the saturation pressure by the relative humidity.
+
+### `rel_hum_from_vap_pres`
+
+**In plain words:** Tells you how full of water the air is, as a fraction, when you know the vapour pressure. Use it to show a humidity that people know.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn rel_hum_from_vap_pres(t_dry_bulb: f64, vap_pres: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
+  | `vap_pres` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | partial pressure of the water vapour in the air | 0 or more. |
+
+- **Result:** `Result<f64, Error>`. Relative humidity, as a fraction, in 1.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: `vap_pres` is negative, `t_dry_bulb` is outside -100 to 200, or the result overflows. **Correct:** Give a value inside the limits in the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::rel_hum_from_vap_pres(25.0, 2_000.0)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  0.6310708084605429
+  ```
+
+- **Method:** It divides the vapour pressure by the saturation pressure.
+
+### `vap_pres_from_t_dew_point`
+
+**In plain words:** Tells you how much water vapour the air holds when you know its dew point. Use it when a dew-point sensor is your source.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn vap_pres_from_t_dew_point(t_dew_point: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t_dew_point` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dew-point temperature (the temperature at which the air starts to drop water) | -100 to 200. |
+
+- **Result:** `Result<f64, Error>`. Vapour pressure, in Pa.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: `t_dew_point` is outside -100 to 200. **Correct:** Give a value inside the limits in the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::vap_pres_from_t_dew_point(15.0)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  1705.4477944415294
+  ```
+
+- **Method:** It takes the saturation pressure at the dew point.
+
+### `vap_pres_from_hum_ratio`
+
+**In plain words:** Tells you the vapour pressure of the air when you know the humidity ratio and the air pressure. Use it to move from a mass view to a pressure view of the water.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn vap_pres_from_hum_ratio(hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `hum_ratio` | `f64` (`f32` in `si32`) | kg/kg (SI); lb/lb (IP) | humidity ratio (kg of water per kg of dry air) | 0 or more. |
+  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+
+- **Result:** `Result<f64, Error>`. Vapour pressure, in Pa.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: `hum_ratio` is negative or `pressure` is 0 or below. **Correct:** Give a value inside the limits in the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::vap_pres_from_hum_ratio(0.01, 101_325.0)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  1603.383205816962
+  ```
+
+- **Method:** It splits the total pressure in proportion to the amounts of water and dry air.
+
+### `vapor_pressure_deficit`
+
+**In plain words:** Tells you how much more water vapour the air could still take. Use it for plants, drying and other work where dryness of the air matters.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn vapor_pressure_deficit(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
+  | `hum_ratio` | `f64` (`f32` in `si32`) | kg/kg (SI); lb/lb (IP) | humidity ratio (kg of water per kg of dry air) | 0 or more. |
+  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+
+- **Result:** `Result<f64, Error>`. Vapour pressure deficit, in Pa.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: `t_dry_bulb` is outside its range, `hum_ratio` is negative, or `pressure` is 0 or below. **Correct:** Give a value inside the limits in the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::vapor_pressure_deficit(25.0, 0.01, 101_325.0)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  1565.8332643266544
+  ```
+
+- **Method:** It subtracts the actual vapour pressure from the saturation pressure.
+
+### `hum_ratio_from_vap_pres`
+
+**In plain words:** Tells you how many kg of water the air holds for each kg of dry air, when you know the vapour pressure. Use it to move from a pressure view to a mass view.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn hum_ratio_from_vap_pres(vap_pres: f64, pressure: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `vap_pres` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | partial pressure of the water vapour in the air | 0 or more. |
+  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+
+- **Result:** `Result<f64, Error>`. Humidity ratio, in kg/kg.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: `vap_pres` is negative, `pressure` is 0 or below, or the result overflows. **Correct:** Give a value inside the limits in the Inputs table.
+  - `ErrorKind::InconsistentInputs`: `vap_pres` is not below `pressure`. **Correct:** Change the inputs so that they describe a state that can exist.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::hum_ratio_from_vap_pres(2_000.0, 101_325.0)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  0.012523433173923985
+  ```
+
+- **Method:** It uses the ratio of the molar masses of water and dry air.
+
+### `hum_ratio_from_rel_hum`
+
+**In plain words:** Tells you how many kg of water the air holds for each kg of dry air, when you know the temperature, the relative humidity and the pressure. Use it when a sensor gives relative humidity.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn hum_ratio_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
+  | `rel_hum` | `f64` (`f32` in `si32`) | 1 | relative humidity, as a fraction (0.5 means 50 %) | 0 to 1. |
+  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+
+- **Result:** `Result<f64, Error>`. Humidity ratio, in kg/kg.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: An input is outside its allowed range. **Correct:** Give a value inside the limits in the Inputs table.
+  - `ErrorKind::InconsistentInputs`: The vapour pressure is not below `pressure`. **Correct:** Change the inputs so that they describe a state that can exist.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::hum_ratio_from_rel_hum(25.0, 0.5, 101_325.0)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  0.009881043690749587
+  ```
+
+- **Method:** It finds the vapour pressure from the relative humidity, then converts it to a humidity ratio.
+
+### `rel_hum_from_hum_ratio`
+
+**In plain words:** Tells you the relative humidity when you know how much water the air holds by mass. Use it to show a humidity that people know.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn rel_hum_from_hum_ratio(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
+  | `hum_ratio` | `f64` (`f32` in `si32`) | kg/kg (SI); lb/lb (IP) | humidity ratio (kg of water per kg of dry air) | 0 or more. |
+  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+
+- **Result:** `Result<f64, Error>`. Relative humidity, as a fraction, in 1.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: `hum_ratio` is negative, `pressure` is 0 or below, `t_dry_bulb` is outside -100 to 200, or the result overflows. **Correct:** Give a value inside the limits in the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::rel_hum_from_hum_ratio(25.0, 0.01, 101_325.0)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  0.5059241679834836
+  ```
+
+- **Method:** It converts the humidity ratio to a vapour pressure, then divides by the saturation pressure.
+
+### `hum_ratio_from_t_dew_point`
+
+**In plain words:** Tells you the humidity ratio of the air when you know its dew point and the pressure. Use it when a dew-point sensor is your source.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn hum_ratio_from_t_dew_point(t_dew_point: f64, pressure: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t_dew_point` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dew-point temperature (the temperature at which the air starts to drop water) | -100 to 200. |
+  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+
+- **Result:** `Result<f64, Error>`. Humidity ratio, in kg/kg.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: `t_dew_point` is outside -100 to 200 or `pressure` is 0 or below. **Correct:** Give a value inside the limits in the Inputs table.
+  - `ErrorKind::InconsistentInputs`: The saturation pressure at the dew point is not below `pressure`. **Correct:** Change the inputs so that they describe a state that can exist.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::hum_ratio_from_t_dew_point(15.0, 101_325.0)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  0.010647455293969424
+  ```
+
+- **Method:** It takes the saturation pressure at the dew point, then converts it to a humidity ratio.
+
+### `hum_ratio_from_t_wet_bulb`
+
+**In plain words:** Tells you the humidity ratio when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you have a wet-bulb thermometer.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn hum_ratio_from_t_wet_bulb(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | no limit in the code; the tests cover -100 to 200. |
+  | `t_wet_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | wet-bulb temperature (what a thermometer with a wet cloth on its tip shows) | -100 to 200, and not above the dry-bulb temperature. |
+  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+
+- **Result:** `Result<f64, Error>`. Humidity ratio, in kg/kg.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: `t_wet_bulb` is outside -100 to 200, `pressure` is 0 or below, or an extreme `t_dry_bulb` makes the equation undefined. **Correct:** Give a value inside the limits in the Inputs table.
+  - `ErrorKind::InconsistentInputs`: `t_wet_bulb` is above `t_dry_bulb`, or the saturation pressure at the wet bulb is not below `pressure`. **Correct:** Change the inputs so that they describe a state that can exist.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::hum_ratio_from_t_wet_bulb(25.0, 18.0, 101_325.0)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  0.010017730012246363
+  ```
+
+- **Method:** It applies the published wet-bulb equation to the saturated humidity ratio at the wet bulb.
+
+### `specific_hum_from_hum_ratio`
+
+**In plain words:** Changes a humidity ratio into a specific humidity. The first counts water per kg of dry air. The second counts water per kg of moist air.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn specific_hum_from_hum_ratio(hum_ratio: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `hum_ratio` | `f64` (`f32` in `si32`) | kg/kg (SI); lb/lb (IP) | humidity ratio (kg of water per kg of dry air) | 0 or more. |
+
+- **Result:** `Result<f64, Error>`. Specific humidity, in kg/kg.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: `hum_ratio` is negative. **Correct:** Give a value inside the limits in the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::specific_hum_from_hum_ratio(0.01)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  0.009900990099009901
+  ```
+
+- **Method:** It divides the humidity ratio by one plus the humidity ratio.
+
+### `hum_ratio_from_specific_hum`
+
+**In plain words:** Changes a specific humidity into a humidity ratio. Use it when your data counts water per kg of moist air.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn hum_ratio_from_specific_hum(specific_hum: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `specific_hum` | `f64` (`f32` in `si32`) | kg/kg (SI); lb/lb (IP) | specific humidity (kg of water per kg of moist air) | 0 or more and below 1. |
+
+- **Result:** `Result<f64, Error>`. Humidity ratio, in kg/kg.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: `specific_hum` is below 0, or is 1 or above. **Correct:** Give a value inside the limits in the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::hum_ratio_from_specific_hum(0.01)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  0.010101010101010102
+  ```
+
+- **Method:** It divides the specific humidity by one minus the specific humidity.
+
+### `sat_hum_ratio`
+
+**In plain words:** Tells you the most water that air can carry, in kg per kg of dry air, at a given temperature and pressure. Use it to know when air is full.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn sat_hum_ratio(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
+  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+
+- **Result:** `Result<f64, Error>`. Humidity ratio of saturated air, in kg/kg.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: An input is outside its allowed range. **Correct:** Give a value inside the limits in the Inputs table.
+  - `ErrorKind::InconsistentInputs`: The saturation pressure is not below `pressure`. **Correct:** Change the inputs so that they describe a state that can exist.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::sat_hum_ratio(25.0, 101_325.0)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  0.02008112274834953
+  ```
+
+- **Method:** It converts the saturation vapour pressure to a humidity ratio.
+
+### `degree_of_saturation`
+
+**In plain words:** Tells you how full of water the air is, compared with full air at the same temperature and pressure. The answer is 0 for dry air and 1 for full air.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn degree_of_saturation(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
+  | `hum_ratio` | `f64` (`f32` in `si32`) | kg/kg (SI); lb/lb (IP) | humidity ratio (kg of water per kg of dry air) | 0 or more. |
+  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+
+- **Result:** `Result<f64, Error>`. Degree of saturation, in 1.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: `t_dry_bulb` is outside -100 to 200, `hum_ratio` is negative, `pressure` is 0 or below, or the result overflows. **Correct:** Give a value inside the limits in the Inputs table.
+  - `ErrorKind::InconsistentInputs`: The saturation pressure at `t_dry_bulb` is not below `pressure`. **Correct:** Change the inputs so that they describe a state that can exist.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::degree_of_saturation(25.0, 0.01, 101_325.0)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  0.49798012418513304
+  ```
+
+- **Method:** It divides the humidity ratio by the saturated humidity ratio.
+
+### `t_dew_point_from_rel_hum`
+
+**In plain words:** Tells you the temperature at which the air starts to drop water, when you know the temperature and the relative humidity. Use it to check if a wall or a pipe will get wet.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn t_dew_point_from_rel_hum(t_dry_bulb: f64, rel_hum: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
+  | `rel_hum` | `f64` (`f32` in `si32`) | 1 | relative humidity, as a fraction (0.5 means 50 %) | 0 to 1. |
+
+- **Result:** `Result<f64, Error>`. Dew-point temperature, in degC.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: `t_dry_bulb` or `rel_hum` is outside its range, or `rel_hum` gives a vapour pressure below saturation at -100 degC. **Correct:** Give a value inside the limits in the Inputs table.
+  - `ErrorKind::NoConvergence`: The search for the answer does not reach its aim. **Correct:** Change the inputs a little and call again. If the error stays, report the case on the issues page.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::t_dew_point_from_rel_hum(25.0, 0.5)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  13.86397326950961
+  ```
+
+- **Method:** It finds the vapour pressure, then searches by bisection for the temperature where that pressure is the saturation pressure.
+
+### `t_dew_point_from_vap_pres`
+
+**In plain words:** Tells you the dew point when you know the vapour pressure. Use it when your data is a pressure of water vapour.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn t_dew_point_from_vap_pres(t_dry_bulb: f64, vap_pres: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
+  | `vap_pres` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | partial pressure of the water vapour in the air | 0.0014051 to 1555074. |
+
+- **Result:** `Result<f64, Error>`. Dew-point temperature, in degC.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: `vap_pres` or `t_dry_bulb` is outside its range. **Correct:** Give a value inside the limits in the Inputs table.
+  - `ErrorKind::NoConvergence`: The search for the answer does not reach its aim. **Correct:** Change the inputs a little and call again. If the error stays, report the case on the issues page.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::t_dew_point_from_vap_pres(25.0, 2_000.0)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  17.498054307762313
+  ```
+
+- **Method:** It searches by bisection for the temperature where the saturation pressure equals the vapour pressure.
+
+### `t_dew_point_from_hum_ratio`
+
+**In plain words:** Tells you the dew point when you know how much water the air holds by mass. Use it when your data is a humidity ratio.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn t_dew_point_from_hum_ratio(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
+  | `hum_ratio` | `f64` (`f32` in `si32`) | kg/kg (SI); lb/lb (IP) | humidity ratio (kg of water per kg of dry air) | 0 or more. |
+  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+
+- **Result:** `Result<f64, Error>`. Dew-point temperature, in degC.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: `hum_ratio` is negative, `pressure` is 0 or below, `t_dry_bulb` is outside -100 to 200, or the vapour pressure has no dew point in -100 to 200. **Correct:** Give a value inside the limits in the Inputs table.
+  - `ErrorKind::NoConvergence`: The search for the answer does not reach its aim. **Correct:** Change the inputs a little and call again. If the error stays, report the case on the issues page.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::t_dew_point_from_hum_ratio(25.0, 0.01, 101_325.0)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  14.04536872887272
+  ```
+
+- **Method:** It converts the humidity ratio to a vapour pressure, then searches by bisection for the dew point.
+
+### `t_dew_point_from_t_wet_bulb`
+
+**In plain words:** Tells you the dew point when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you have a wet-bulb thermometer.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn t_dew_point_from_t_wet_bulb(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
+  | `t_wet_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | wet-bulb temperature (what a thermometer with a wet cloth on its tip shows) | -100 to 200, and not above the dry-bulb temperature. |
+  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+
+- **Result:** `Result<f64, Error>`. Dew-point temperature, in degC.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: A temperature that the calculation needs is outside -100 to 200 degC, or `pressure` is 0 or below. **Correct:** Give a value inside the limits in the Inputs table.
+  - `ErrorKind::InconsistentInputs`: `t_wet_bulb` is above `t_dry_bulb`, or `pressure` is not above the saturation pressure that the calculation needs. **Correct:** Change the inputs so that they describe a state that can exist.
+  - `ErrorKind::NoConvergence`: The search for the answer does not reach its aim. **Correct:** Change the inputs a little and call again. If the error stays, report the case on the issues page.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::t_dew_point_from_t_wet_bulb(25.0, 18.0, 101_325.0)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  14.072239248051606
+  ```
+
+- **Method:** It finds the humidity ratio from the wet bulb, then the dew point from that ratio.
+
+### `t_wet_bulb_from_rel_hum`
+
+**In plain words:** Tells you what a wet-bulb thermometer would show, when you know the temperature, the relative humidity and the pressure. Use it for cooling and heat-stress work.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn t_wet_bulb_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
+  | `rel_hum` | `f64` (`f32` in `si32`) | 1 | relative humidity, as a fraction (0.5 means 50 %) | 0 to 1. |
+  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+
+- **Result:** `Result<f64, Error>`. Wet-bulb temperature, in degC.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: `t_dry_bulb` or `rel_hum` is outside its range, `pressure` is 0 or below, or the solver needs a temperature outside -100 to 200 degC. **Correct:** Give a value inside the limits in the Inputs table.
+  - `ErrorKind::InconsistentInputs`: The vapour pressure is not below `pressure`. **Correct:** Change the inputs so that they describe a state that can exist.
+  - `ErrorKind::NoConvergence`: The search for the answer does not reach its aim. **Correct:** Change the inputs a little and call again. If the error stays, report the case on the issues page.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::t_wet_bulb_from_rel_hum(25.0, 0.5, 101_325.0)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  17.889342251605253
+  ```
+
+- **Method:** It finds the humidity ratio, then searches by bisection for the wet bulb that gives that ratio.
+
+### `t_wet_bulb_from_hum_ratio`
+
+**In plain words:** Tells you what a wet-bulb thermometer would show, when you know how much water the air holds by mass. Use it when your data is a humidity ratio.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn t_wet_bulb_from_hum_ratio(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
+  | `hum_ratio` | `f64` (`f32` in `si32`) | kg/kg (SI); lb/lb (IP) | humidity ratio (kg of water per kg of dry air) | 0 or more. |
+  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+
+- **Result:** `Result<f64, Error>`. Wet-bulb temperature, in degC.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: `hum_ratio` is negative, `pressure` is 0 or below, a temperature that the solver needs is outside -100 to 200 degC, or the vapour pressure has no dew point in that range. **Correct:** Give a value inside the limits in the Inputs table.
+  - `ErrorKind::NoConvergence`: The search for the answer does not reach its aim. **Correct:** Change the inputs a little and call again. If the error stays, report the case on the issues page.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::t_wet_bulb_from_hum_ratio(25.0, 0.01, 101_325.0)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  17.98567430224702
+  ```
+
+- **Method:** It searches by bisection for the wet bulb whose humidity ratio equals the input.
+
+### `t_wet_bulb_from_t_dew_point`
+
+**In plain words:** Tells you what a wet-bulb thermometer would show, when you know the dew point. Use it when a dew-point sensor is your source.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn t_wet_bulb_from_t_dew_point(t_dry_bulb: f64, t_dew_point: f64, pressure: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
+  | `t_dew_point` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dew-point temperature (the temperature at which the air starts to drop water) | -100 to 200, and not above the dry-bulb temperature. |
+  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+
+- **Result:** `Result<f64, Error>`. Wet-bulb temperature, in degC.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: A temperature that the calculation needs is outside -100 to 200 degC, or `pressure` is 0 or below. **Correct:** Give a value inside the limits in the Inputs table.
+  - `ErrorKind::InconsistentInputs`: `t_dew_point` is above `t_dry_bulb`, or `pressure` is not above the saturation pressure that the calculation needs. **Correct:** Change the inputs so that they describe a state that can exist.
+  - `ErrorKind::NoConvergence`: The search for the answer does not reach its aim. **Correct:** Change the inputs a little and call again. If the error stays, report the case on the issues page.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::t_wet_bulb_from_t_dew_point(25.0, 15.0, 101_325.0)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  18.503464548374325
+  ```
+
+- **Method:** It finds the humidity ratio from the dew point, then the wet bulb from that ratio.
+
+### `rel_hum_from_t_dew_point`
+
+**In plain words:** Tells you the relative humidity when you know the air temperature and the dew point. Use it to turn a dew-point reading into a humidity that people know.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn rel_hum_from_t_dew_point(t_dry_bulb: f64, t_dew_point: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
+  | `t_dew_point` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dew-point temperature (the temperature at which the air starts to drop water) | -100 to 200, and not above the dry-bulb temperature. |
+
+- **Result:** `Result<f64, Error>`. Relative humidity, as a fraction, in 1.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: A temperature is outside -100 to 200. **Correct:** Give a value inside the limits in the Inputs table.
+  - `ErrorKind::InconsistentInputs`: `t_dew_point` is above `t_dry_bulb`. **Correct:** Change the inputs so that they describe a state that can exist.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::rel_hum_from_t_dew_point(25.0, 15.0)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  0.5381291592127329
+  ```
+
+- **Method:** It divides the saturation pressure at the dew point by the saturation pressure at the dry bulb.
+
+### `rel_hum_from_t_wet_bulb`
+
+**In plain words:** Tells you the relative humidity when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it with a wet-bulb thermometer.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn rel_hum_from_t_wet_bulb(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
+  | `t_wet_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | wet-bulb temperature (what a thermometer with a wet cloth on its tip shows) | -100 to 200, and not above the dry-bulb temperature. |
+  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+
+- **Result:** `Result<f64, Error>`. Relative humidity, as a fraction, in 1.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: A temperature is outside -100 to 200 or `pressure` is 0 or below. **Correct:** Give a value inside the limits in the Inputs table.
+  - `ErrorKind::InconsistentInputs`: `t_wet_bulb` is above `t_dry_bulb`, or the saturation pressure at the wet bulb is not below `pressure`. **Correct:** Change the inputs so that they describe a state that can exist.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::rel_hum_from_t_wet_bulb(25.0, 18.0, 101_325.0)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  0.5068069530460323
+  ```
+
+- **Method:** It finds the humidity ratio from the wet bulb, then the relative humidity from that ratio.
+
+### `dry_air_enthalpy`
+
+**In plain words:** Tells you the heat content of 1 kg of dry air at a temperature. Use it to size heating or cooling.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn dry_air_enthalpy(t_dry_bulb: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | no limit in the code; the tests cover -100 to 200. |
+
+- **Result:** `Result<f64, Error>`. Enthalpy of dry air, in J/kg.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: The result overflows. **Correct:** Give a value inside the limits in the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::dry_air_enthalpy(25.0)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  25150
+  ```
+
+- **Method:** It multiplies the specific heat of dry air by the temperature.
+
+### `dry_air_volume`
+
+**In plain words:** Tells you how much space 1 kg of dry air takes, at a temperature and a pressure. Use it to size fans and ducts.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn dry_air_volume(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | no limit in the code; the tests cover -100 to 200. |
+  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+
+- **Result:** `Result<f64, Error>`. Volume of dry air, in m3/kg.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: `pressure` is 0 or below, `t_dry_bulb` is at or below -273.15, or the result overflows. **Correct:** Give a value inside the limits in the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::dry_air_volume(25.0, 101_325.0)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  0.8446244490500862
+  ```
+
+- **Method:** It applies the ideal gas law to dry air.
+
+### `dry_air_density`
+
+**In plain words:** Tells you the mass of 1 m3 of dry air, at a temperature and a pressure. Use it to turn an air flow in volume into a flow in mass.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn dry_air_density(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | no limit in the code; the tests cover -100 to 200. |
+  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+
+- **Result:** `Result<f64, Error>`. Density of dry air, in kg/m3.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: `pressure` is 0 or below, `t_dry_bulb` is at or below -273.15, or the result overflows. **Correct:** Give a value inside the limits in the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::dry_air_density(25.0, 101_325.0)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  1.1839581498317484
+  ```
+
+- **Method:** It applies the ideal gas law to dry air.
+
+### `moist_air_enthalpy`
+
+**In plain words:** Tells you the heat content of moist air, for each kg of dry air in it. Use it to size heating, cooling and drying.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn moist_air_enthalpy(t_dry_bulb: f64, hum_ratio: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | no limit in the code; the tests cover -100 to 200. |
+  | `hum_ratio` | `f64` (`f32` in `si32`) | kg/kg (SI); lb/lb (IP) | humidity ratio (kg of water per kg of dry air) | 0 or more. |
+
+- **Result:** `Result<f64, Error>`. Enthalpy of moist air per kg of dry air, in J/kg.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: `hum_ratio` is negative or the result overflows. **Correct:** Give a value inside the limits in the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::moist_air_enthalpy(25.0, 0.01)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  50625
+  ```
+
+- **Method:** It adds the heat of the dry air and the heat of the water vapour.
+
+### `t_dry_bulb_from_enthalpy_and_hum_ratio`
+
+**In plain words:** Tells you the air temperature when you know the heat content and the humidity ratio. Use it to undo a moist-air enthalpy calculation.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy: f64, hum_ratio: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `enthalpy` | `f64` (`f32` in `si32`) | J/kg (SI); Btu/lb (IP) | enthalpy of the moist air (heat content) per kg of dry air | no limit in the code; the tests cover -60000 to 2400000. |
+  | `hum_ratio` | `f64` (`f32` in `si32`) | kg/kg (SI); lb/lb (IP) | humidity ratio (kg of water per kg of dry air) | 0 or more. |
+
+- **Result:** `Result<f64, Error>`. Dry-bulb temperature, in degC.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: `hum_ratio` is negative or the result is not finite. **Correct:** Give a value inside the limits in the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::t_dry_bulb_from_enthalpy_and_hum_ratio(50_000.0, 0.01)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  24.390005855943784
+  ```
+
+- **Method:** It solves the enthalpy equation for the temperature.
+
+### `hum_ratio_from_enthalpy_and_t_dry_bulb`
+
+**In plain words:** Tells you the humidity ratio when you know the heat content and the air temperature. Use it to undo a moist-air enthalpy calculation.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn hum_ratio_from_enthalpy_and_t_dry_bulb(enthalpy: f64, t_dry_bulb: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `enthalpy` | `f64` (`f32` in `si32`) | J/kg (SI); Btu/lb (IP) | enthalpy of the moist air (heat content) per kg of dry air | no limit in the code; the tests cover -60000 to 2400000. |
+  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | no limit in the code; the tests cover -100 to 200. |
+
+- **Result:** `Result<f64, Error>`. Humidity ratio, in kg/kg.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: `t_dry_bulb` is so low (below about -1344) that the latent term is not positive, or the result overflows. **Correct:** Give a value inside the limits in the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::hum_ratio_from_enthalpy_and_t_dry_bulb(50_000.0, 25.0)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  0.009754661432777234
+  ```
+
+- **Method:** It solves the enthalpy equation for the humidity ratio.
+
+### `moist_air_volume`
+
+**In plain words:** Tells you how much space moist air takes, for each kg of dry air in it. Use it to size fans and ducts.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn moist_air_volume(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | no limit in the code; the tests cover -100 to 200. |
+  | `hum_ratio` | `f64` (`f32` in `si32`) | kg/kg (SI); lb/lb (IP) | humidity ratio (kg of water per kg of dry air) | 0 or more. |
+  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+
+- **Result:** `Result<f64, Error>`. Volume of moist air per kg of dry air, in m3/kg.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: `hum_ratio` is negative, `pressure` is 0 or below, `t_dry_bulb` is at or below absolute zero, or the result overflows. **Correct:** Give a value inside the limits in the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::moist_air_volume(25.0, 0.01, 101_325.0)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  0.8582048108240939
+  ```
+
+- **Method:** It applies the ideal gas law to the mix of dry air and water vapour.
+
+### `t_dry_bulb_from_moist_air_volume_and_hum_ratio`
+
+**In plain words:** Tells you the air temperature when you know the volume of the air and the humidity ratio. Use it to undo a moist-air volume calculation.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn t_dry_bulb_from_moist_air_volume_and_hum_ratio(volume: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `volume` | `f64` (`f32` in `si32`) | m3/kg (SI); ft3/lb (IP) | volume of the moist air per kg of dry air | no limit in the code; the tests cover 0.5 to 1.5. |
+  | `hum_ratio` | `f64` (`f32` in `si32`) | kg/kg (SI); lb/lb (IP) | humidity ratio (kg of water per kg of dry air) | 0 or more. |
+  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+
+- **Result:** `Result<f64, Error>`. Dry-bulb temperature, in degC.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: `hum_ratio` is negative, `pressure` is 0 or below, or the result is not finite. **Correct:** Give a value inside the limits in the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::t_dry_bulb_from_moist_air_volume_and_hum_ratio(0.86, 0.01, 101_325.0)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  25.62366890286063
+  ```
+
+- **Method:** It solves the ideal gas law for the temperature.
+
+### `moist_air_density`
+
+**In plain words:** Tells you the mass of 1 m3 of moist air, water included. Use it to turn an air flow in volume into a flow in mass.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn moist_air_density(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | no limit in the code; the tests cover -100 to 200. |
+  | `hum_ratio` | `f64` (`f32` in `si32`) | kg/kg (SI); lb/lb (IP) | humidity ratio (kg of water per kg of dry air) | 0 or more. |
+  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+
+- **Result:** `Result<f64, Error>`. Density of moist air, in kg/m3.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: `hum_ratio` is negative, `pressure` is 0 or below, `t_dry_bulb` is at or below -273.15, or the result overflows. **Correct:** Give a value inside the limits in the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::moist_air_density(25.0, 0.01, 101_325.0)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  1.1768752484970857
+  ```
+
+- **Method:** It divides the mass of dry air plus water by the volume of the moist air.
+
+### `sat_air_enthalpy`
+
+**In plain words:** Tells you the heat content of air that is full of water, at a given temperature and pressure. Use it for cooling-coil and drying work.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn sat_air_enthalpy(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
+  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+
+- **Result:** `Result<f64, Error>`. Enthalpy of saturated air per kg of dry air, in J/kg.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: An input is outside its allowed range. **Correct:** Give a value inside the limits in the Inputs table.
+  - `ErrorKind::InconsistentInputs`: The saturation pressure is not below `pressure`. **Correct:** Change the inputs so that they describe a state that can exist.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::sat_air_enthalpy(25.0, 101_325.0)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  76306.66020142043
+  ```
+
+- **Method:** It finds the saturated humidity ratio, then the moist-air enthalpy at that ratio.
+
+### `standard_atm_pressure`
+
+**In plain words:** Tells you the air pressure of a standard atmosphere at a height above sea level. Use it when you have no barometer reading.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn standard_atm_pressure(altitude: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `altitude` | `f64` (`f32` in `si32`) | m (SI); ft (IP) | height above sea level | no limit in the code; the tests cover -500 to 10000. |
+
+- **Result:** `Result<f64, Error>`. Pressure of the standard atmosphere, in Pa.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: `altitude` is so high that the base of the formula is negative, or the result overflows. **Correct:** Give a value inside the limits in the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::standard_atm_pressure(1_000.0)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  89874.51941577366
+  ```
+
+- **Method:** It applies the published standard-atmosphere formula for pressure.
+
+### `standard_atm_temperature`
+
+**In plain words:** Tells you the air temperature of a standard atmosphere at a height above sea level. Use it as a default when you have no measured temperature.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn standard_atm_temperature(altitude: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `altitude` | `f64` (`f32` in `si32`) | m (SI); ft (IP) | height above sea level | no limit in the code; the tests cover -500 to 10000. |
+
+- **Result:** `Result<f64, Error>`. Temperature of the standard atmosphere, in degC.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::standard_atm_temperature(1_000.0)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  8.5
+  ```
+
+- **Method:** It applies the published standard-atmosphere formula for temperature.
+
+### `station_pressure`
+
+**In plain words:** Tells you the pressure that a barometer shows at your height, when you know the sea-level pressure of a weather report. It is the reverse of `sea_level_pressure`.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn station_pressure(sea_level_pressure: f64, altitude: f64, t_dry_bulb: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sea_level_pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | pressure reduced to sea level | no limit in the code; the tests cover 30000 to 110000. |
+  | `altitude` | `f64` (`f32` in `si32`) | m (SI); ft (IP) | height above sea level | no limit in the code; the tests cover -500 to 10000. |
+  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | no limit in the code; the tests cover -100 to 200. |
+
+- **Result:** `Result<f64, Error>`. Pressure at the station, in Pa.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: The mean temperature of the air column, found from `t_dry_bulb` and `altitude`, is at or below absolute zero, or the result overflows. **Correct:** Give a value inside the limits in the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::station_pressure(101_325.0, 1_000.0, 25.0)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  90466.67326103094
+  ```
+
+- **Method:** It applies the hypsometric formula with the mean temperature of the air column.
+
+### `sea_level_pressure`
+
+**In plain words:** Tells you what the pressure would be at sea level, when you know the pressure at your height. Use it to compare readings from places at different heights.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn sea_level_pressure(station_pressure: f64, altitude: f64, t_dry_bulb: f64) -> Result<f64, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `station_pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | pressure that a barometer shows at the station | no limit in the code; the tests cover 30000 to 110000. |
+  | `altitude` | `f64` (`f32` in `si32`) | m (SI); ft (IP) | height above sea level | no limit in the code; the tests cover -500 to 10000. |
+  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | no limit in the code; the tests cover -100 to 200. |
+
+- **Result:** `Result<f64, Error>`. Pressure reduced to sea level, in Pa.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: The mean temperature of the air column, found from `t_dry_bulb` and `altitude`, is at or below absolute zero, or the result overflows. **Correct:** Give a value inside the limits in the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let value = si::sea_level_pressure(90_000.0, 1_000.0, 25.0)?;
+  println!("{value}");
+  ```
+
+  Printed result:
+
+  ```text
+  100802.31394922058
+  ```
+
+- **Method:** It applies the hypsometric formula with the mean temperature of the air column.
+
+### `calc_from_rel_hum`
+
+**In plain words:** Gives you the whole moist-air state in one call, when you know the temperature, the relative humidity and the pressure. Use it when you need many properties at once.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn calc_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> Result<MoistAir, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
+  | `rel_hum` | `f64` (`f32` in `si32`) | 1 | relative humidity, as a fraction (0.5 means 50 %) | 0 to 1. |
+  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+
+- **Result:** `Result<MoistAir, Error>`. A `MoistAir` state with `hum_ratio`, `t_wet_bulb`, `t_dew_point`, `vap_pres`, `moist_air_enthalpy`, `moist_air_volume` and `degree_of_saturation`. The field `rel_hum` holds your input.
+
+  `MoistAir` (and `MoistAir32` with `f32` fields) is a public struct. It is `#[non_exhaustive]`, so read its fields by name. Its fields are:
+
+  | Field | Unit | Meaning |
+  |---|---|---|
+  | `hum_ratio` | kg/kg (SI); lb/lb (IP) | Humidity ratio: water mass per dry-air mass. |
+  | `t_wet_bulb` | degC (SI); degF (IP) | Wet-bulb temperature. |
+  | `t_dew_point` | degC (SI); degF (IP) | Dew-point temperature. |
+  | `rel_hum` | 1 | Relative humidity, as a fraction. |
+  | `vap_pres` | Pa (SI); psi (IP) | Vapour pressure. |
+  | `moist_air_enthalpy` | J/kg (SI); Btu/lb (IP) | Enthalpy of the moist air, per dry-air mass. |
+  | `moist_air_volume` | m3/kg (SI); ft3/lb (IP) | Specific volume of the moist air, per dry-air mass. |
+  | `degree_of_saturation` | 1 | Humidity ratio over the humidity ratio of saturated air. |
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: An input is outside its range, or the dew point of the state is below -100. **Correct:** Give a value inside the limits in the Inputs table.
+  - `ErrorKind::InconsistentInputs`: The vapour pressure is not below `pressure`. **Correct:** Change the inputs so that they describe a state that can exist.
+  - `ErrorKind::NoConvergence`: The search for the answer does not reach its aim. **Correct:** Change the inputs a little and call again. If the error stays, report the case on the issues page.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let air = si::calc_from_rel_hum(25.0, 0.5, 101_325.0)?;
+  println!("{air:#?}");
+  ```
+
+  Printed result:
+
+  ```text
+  MoistAir {
+      hum_ratio: 0.009881043690749587,
+      t_wet_bulb: 17.889342251605253,
+      t_dew_point: 13.86397326950961,
+      rel_hum: 0.5,
+      vap_pres: 1584.6082350718082,
+      moist_air_enthalpy: 50321.95880218457,
+      moist_air_volume: 0.8580432638526019,
+      degree_of_saturation: 0.49205633641982044,
+  }
+  ```
+
+- **Method:** It calls the single functions in order and collects the results in one state.
+
+### `calc_from_t_dew_point`
+
+**In plain words:** Gives you the whole moist-air state in one call, when you know the temperature, the dew point and the pressure. Use it when you need many properties at once.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn calc_from_t_dew_point(t_dry_bulb: f64, t_dew_point: f64, pressure: f64) -> Result<MoistAir, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
+  | `t_dew_point` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dew-point temperature (the temperature at which the air starts to drop water) | -100 to 200, and not above the dry-bulb temperature. |
+  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+
+- **Result:** `Result<MoistAir, Error>`. A `MoistAir` state with `hum_ratio`, `t_wet_bulb`, `rel_hum`, `vap_pres`, `moist_air_enthalpy`, `moist_air_volume` and `degree_of_saturation`. The field `t_dew_point` holds your input.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: A temperature is outside -100 to 200, or `pressure` is 0 or below. **Correct:** Give a value inside the limits in the Inputs table.
+  - `ErrorKind::InconsistentInputs`: `t_dew_point` is above `t_dry_bulb`, or the saturation pressure at the dew point is not below `pressure`. **Correct:** Change the inputs so that they describe a state that can exist.
+  - `ErrorKind::NoConvergence`: The search for the answer does not reach its aim. **Correct:** Change the inputs a little and call again. If the error stays, report the case on the issues page.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let air = si::calc_from_t_dew_point(25.0, 15.0, 101_325.0)?;
+  println!("{air:#?}");
+  ```
+
+  Printed result:
+
+  ```text
+  MoistAir {
+      hum_ratio: 0.010647455293969424,
+      t_wet_bulb: 18.503464548374325,
+      t_dew_point: 15.0,
+      rel_hum: 0.538129159212733,
+      vap_pres: 1705.4477944415296,
+      moist_air_enthalpy: 52274.3923613871,
+      moist_air_volume: 0.8590840785365541,
+      degree_of_saturation: 0.5302221109546545,
+  }
+  ```
+
+- **Method:** It calls the single functions in order and collects the results in one state.
+
+### `calc_from_t_wet_bulb`
+
+**In plain words:** Gives you the whole moist-air state in one call, when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you need many properties at once.
+
+- **Call:**
+
+  ```rust
+  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  pub fn calc_from_t_wet_bulb(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64) -> Result<MoistAir, Error>
+  ```
+
+  Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
+  | `t_wet_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | wet-bulb temperature (what a thermometer with a wet cloth on its tip shows) | -100 to 200, and not above the dry-bulb temperature. |
+  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+
+- **Result:** `Result<MoistAir, Error>`. A `MoistAir` state with `hum_ratio`, `t_dew_point`, `rel_hum`, `vap_pres`, `moist_air_enthalpy`, `moist_air_volume` and `degree_of_saturation`. The field `t_wet_bulb` holds your input.
+
+- **Errors:**
+
+  - `ErrorKind::NonFinite`: An input is NaN (not a number) or infinite. **Correct:** Give a finite number.
+  - `ErrorKind::OutOfRange`: A temperature is outside -100 to 200, `pressure` is 0 or below, or the dew point of the state is below -100. **Correct:** Give a value inside the limits in the Inputs table.
+  - `ErrorKind::InconsistentInputs`: `t_wet_bulb` is above `t_dry_bulb`, or a saturation or vapour pressure is not below `pressure`. **Correct:** Change the inputs so that they describe a state that can exist.
+  - `ErrorKind::NoConvergence`: The search for the answer does not reach its aim. **Correct:** Change the inputs a little and call again. If the error stays, report the case on the issues page.
+
+- **Example:**
+
+  ```rust
+  use ricemath_psychro::si;
+
+  let air = si::calc_from_t_wet_bulb(25.0, 18.0, 101_325.0)?;
+  println!("{air:#?}");
+  ```
+
+  Printed result:
+
+  ```text
+  MoistAir {
+      hum_ratio: 0.010017730012246363,
+      t_wet_bulb: 18.0,
+      t_dew_point: 14.072239248051606,
+      rel_hum: 0.5068069530460323,
+      vap_pres: 1606.180942776788,
+      moist_air_enthalpy: 50670.167206197606,
+      moist_air_volume: 0.8582288888221503,
+      degree_of_saturation: 0.4988630435551578,
+  }
+  ```
+
+- **Method:** It calls the single functions in order and collects the results in one state.
+
+---
+
+### Batch functions and SIMD
 
 The `batch` module calculates six functions over slices, with no allocation.
 Select the units with `Units::Si` or `Units::Ip`.
@@ -172,7 +2273,7 @@ At run time, x86-64 selects the x86-64-v3 AVX2 kernel when the processor support
 The aarch64 target uses NEON.
 Other cases use the scalar kernel.
 With `std`, `RICEMATH_PSYCHRO_BATCH_KERNEL=scalar` forces the scalar kernel.
-See [the batch benchmarks and the steps to run them](docs/benchmarks.md).
+See [the batch benchmarks and the steps to run them](https://github.com/ricemath/ricemath-psychro/blob/main/docs/benchmarks.md).
 
 ## Errors
 
@@ -199,7 +2300,7 @@ assert_eq!(error.kind(), ErrorKind::OutOfRange);
 assert_eq!(error.input(), "rel_hum");
 ```
 
-Read the [specifications](spec/psychro/) and the module rustdoc for the exact domains.
+Read the [specifications](https://github.com/ricemath/ricemath-psychro/blob/main/spec/psychro/) and the module rustdoc for the exact domains.
 Saturation pressure needs a temperature from −100 to 200 degC (−148 to 392 degF).
 The calls that depend on saturation pressure have the same limit.
 Other temperature functions have their own rules.
@@ -210,7 +2311,7 @@ Applicable calculations raise nonnegative humidity ratios below `1e-7` to `1e-7`
 Specific humidity must be below 1.
 The specs record these rules and the exceptions.
 
-## Number types and `no_std`
+## Number types
 
 The `f32` modules widen the inputs to `f64` and calculate in `f64`.
 Then they round each successful output once to `f32`, unless a specification states an exception.
@@ -229,11 +2330,66 @@ All numerical functions are available in `no_std` through `core` and the pinned 
 `Error` implements `Display` with and without `std`.
 It implements `std::error::Error` only with the default `std` feature.
 Your firmware must supply the entry point and the panic handler.
-[tools/no-std-check](tools/no-std-check/) shows use without an allocator.
+[tools/no-std-check](https://github.com/ricemath/ricemath-psychro/blob/main/tools/no-std-check/) shows use without an allocator.
 
-## Accuracy and validation
+## Accuracy
 
-The [validation report](validation-report.json), dated 2026-11-29, records these results for the `f64` fixtures:
+The project compares the results of each function with reference results.
+The reference results come from a calculation with 50 digits, from PsychroLib (another implementation of the same formulas), from published tables and, for five functions, from CoolProp (another model).
+All 10,404 comparisons pass.
+The largest relative error against the 50-digit calculation is 1.00e+00. [The measured errors](https://github.com/ricemath/ricemath-psychro/blob/main/docs/accuracy-measured.md) list each function and each output.
+This measures how well the code follows the formulas (numerical accuracy).
+It does not measure how well the formulas follow the real air (model accuracy).
+The 50-digit calculation uses the same published coefficients, so it does not check them.
+The comparisons with tables and CoolProp are a few rows each. They do not show general coverage of the model.
+See [the specs](https://github.com/ricemath/ricemath-psychro/blob/main/spec/psychro/) for the limits of each function. The technical notes at the end of this page give the counts.
+
+## Sources
+
+The formulas and the coefficients follow PsychroLib (MIT licence).
+The project read PsychroLib (the Python file) and its paper by Meyer and Thevenard (2019, JOSS 4(33), 1137).
+The dew point and the wet bulb are found by bisection (the search method in the list above).
+The project read no GPL or LGPL source.
+[PROVENANCE.md](https://github.com/ricemath/ricemath-psychro/blob/main/PROVENANCE.md) has the sources, the commit, the licences and what was read, in a table.
+Each [spec](https://github.com/ricemath/ricemath-psychro/blob/main/spec/psychro/) has the locator and the read state of each source.
+
+See also: ASHRAE Handbook, Fundamentals (2017), ch. 1. Further reading only. Nobody on this project has read the handbook. Its equation numbers come from PsychroLib and are written "as cited by PsychroLib".
+See also: ASHRAE Handbook, Fundamentals (2009), ch. 1. Further reading only.
+See also: Oke, T. R., Boundary Layer Climates (1987). Further reading only.
+See also: Hess, Introduction to Theoretical Meteorology (1959); Stull, Meteorology for Scientists and Engineers, 2nd edition (2000). Further reading only.
+
+## Release notes
+
+Newest first. [CHANGELOG.md](https://github.com/ricemath/ricemath-psychro/blob/main/CHANGELOG.md) has the full list.
+
+### Unreleased
+
+- The fast batch calculations can use SIMD (several numbers in one CPU step). This is an opt-in feature named `simd`. The default build does not use it, and the crate still has no unsafe code in the default build.
+
+### 0.1.1 - 2026-12-08
+
+- A README written for users of the crate.
+
+### 0.1.0 - 2026-12-08
+
+First release of the crate on crates.io.
+
+- 45 psychrometric functions. Each one exists in SI units (module `si`) and, where it makes sense, in IP units (module `ip`). The modules `si32` and `ip32` do the same with `f32` numbers.
+- No unsafe code in the default build, no global state, and no function panics on any input.
+- An error tells you its kind (`out_of_range`, `inconsistent_inputs`, `no_convergence` or `non_finite`) and the name of the input that caused it.
+- 10,404 test cases over the 45 functions all pass. The measured accuracy is in [docs/accuracy-measured.md](https://github.com/ricemath/ricemath-psychro/blob/main/docs/accuracy-measured.md).
+- Known limit: the formulas and coefficients follow PsychroLib (MIT licence). The Sources section explains what the project read.
+- Known limit: for a state whose wet bulb would be above the boiling point of the pressure (for example dry bulb 200 degC, humidity ratio 0.2, 101325 Pa), `t_wet_bulb_from_hum_ratio` and the functions that use it give the same result as PsychroLib 2.5.0 (199.99974 degC in that example). The result is not physical there. There is no cap on purpose.
+- This is an alpha release. A qualified person must check the result.
+- See also: ASHRAE Handbook, Fundamentals (2017), ch. 1. Further reading only. ASHRAE does not certify, approve or endorse this release.
+
+## Help
+
+Ask a question or report a fault on [the issues page](https://github.com/ricemath/ricemath-psychro/issues).
+
+## Technical notes
+
+The [validation report](https://github.com/ricemath/ricemath-psychro/blob/main/validation-report.json) is dated 2026-11-29. It records these results for the `f64` fixtures:
 
 - 10,404 fixture rows, all passing, zero failures, 103 fixture files and 45 scalar functions.
 - Route O: 4,492 rows from an independent 50-digit oracle of the same formulas.
@@ -243,52 +2399,9 @@ The [validation report](validation-report.json), dated 2026-11-29, records these
 
 The counts for routes T and M are report rows. They do not show general coverage of the model.
 
-Numerical accuracy is the agreement with the formulas.
-Model accuracy is the agreement with reference data.
-The oracle uses the same published coefficients, so it does not validate them.
-See the [measured numerical errors](docs/accuracy-measured.md) and the [specs](spec/psychro/) for the limits of each function.
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-## Other languages
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-psychro/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-psychro/blob/main/LICENSE-APACHE), at your option.
 
-### Python
-
-The repository of this crate also contains the Python package `pyrmathpsychro` over this crate.
-Status: complete, not yet published.
-See [docs/python.md](docs/python.md).
-
-### C
-
-The repository of this crate also contains a binding over this crate for C.
-Status: complete, not yet published.
-See [docs/c-api.md](docs/c-api.md).
-
-### WebAssembly and JavaScript
-
-The repository of this crate also contains a binding over this crate for WebAssembly and JavaScript.
-Status: complete, published on npm.
-Install it from npm with `npm install @ricemath/psychro`.
-See [docs/wasm.md](docs/wasm.md).
-
-### Go
-
-The repository of this crate also contains a complete port for Go.
-Status: complete, not yet published.
-Install it with `go get ricemath.com/psychro@latest`.
-The package page is https://pkg.go.dev/ricemath.com/psychro.
-
-See [docs/go.md](docs/go.md).
-
-## Citations and licence
-
-[PROVENANCE.md](PROVENANCE.md) records the access to the sources.
-Each [spec](spec/psychro/) records its locators and read state.
-The states below are those that the author of the specs recorded. They do not claim new access to a source.
-
-- PsychroLib 2.5.0 (MIT), `src/python/psychrolib/__init__.py`, the corresponding function and docstring at commit `3066345dc8cf91bf59134147cf917f982c1fce13`: `read: direct`, by the Claude agent session that wrote the specs, 2026-11-28. The provenance file lists the test files for the table checks.
-- Meyer, D. and Thevenard, D. (2019), *PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air*, JOSS 4(33), 1137, Summary, DOI `10.21105/joss.01137`: `read: direct`, by the same session on 2026-11-28, as `paper/paper.md` at that commit.
-See also: ASHRAE Handbook, Fundamentals (2017), ch. 1. Further reading only.
-See also: ASHRAE Handbook, Fundamentals (2009), ch. 1. Further reading only.
-See also: Oke, T. R., Boundary Layer Climates (1987). Further reading only.
-See also: Hess, Introduction to Theoretical Meteorology (1959); Stull, Meteorology for Scientists and Engineers, 2nd edition (2000). Further reading only.
-
-Licence: `MIT OR Apache-2.0`. See [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
+<!-- user-page -->
