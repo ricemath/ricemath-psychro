@@ -15,12 +15,32 @@ fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
         let source = std::fs::read_to_string(&page)?;
         for suffix in source.split("](").skip(1) {
             let (target, _) = suffix.split_once(')').ok_or("unclosed Markdown link")?;
+            let base = "https://github.com/ricemath/ricemath-psychro/blob/main/";
+            if target.starts_with("https://justanyone.com")
+                || target.starts_with("https://github.com/ricemath/ricemath-psychro/issues")
+            {
+                continue;
+            }
+            // Pages for crates.io use absolute links; map each one to its file in this checkout.
+            let local = target.strip_prefix(base);
             assert!(
-                !target.contains("://"),
+                local.is_some() || !target.contains("://"),
                 "external link in {}: {target}",
                 page.display()
             );
-            let file = target.split(['#', '?']).next().ok_or("missing target")?;
+            let file = local
+                .unwrap_or(target)
+                .split(['#', '?'])
+                .next()
+                .ok_or("missing target")?;
+            if local.is_some() {
+                assert!(
+                    root.join(file).exists(),
+                    "broken link in {}: {target}",
+                    page.display()
+                );
+                continue;
+            }
             let resolved = page
                 .parent()
                 .ok_or("missing parent")?
@@ -43,14 +63,14 @@ fn readme_task_groups_have_indexed_guides() -> Result<(), Box<dyn core::error::E
     let readme = std::fs::read_to_string(root.join("README.md"))?;
     let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
     let tasks = readme
-        .split("## What you can calculate")
+        .split("For tasks, see ")
         .nth(1)
-        .and_then(|section| section.split("\n## ").next())
+        .and_then(|section| section.split("\n### Index").next())
         .ok_or("missing task groups")?;
     let mut groups = 0;
     for line in tasks.lines().filter(|line| line.starts_with("- [")) {
         let target = line
-            .split("](docs/guide/")
+            .split("](https://github.com/ricemath/ricemath-psychro/blob/main/docs/guide/")
             .nth(1)
             .and_then(|suffix| suffix.split(')').next())
             .ok_or("task has no guide")?;
@@ -116,14 +136,19 @@ fn guide_rust_blocks_match_executable_tests() -> Result<(), Box<dyn core::error:
 fn readme_quick_start_block_1() -> Result<(), ricemath_psychro::Error> {
     use ricemath_psychro::si;
 
-    // Dry-bulb temperature in degC; relative humidity as a fraction.
     let dew_point = si::t_dew_point_from_rel_hum(25.0, 0.5)?;
-    let air = si::calc_from_rel_hum(25.0, 0.5, 101_325.0)?;
-    assert!(dew_point < 25.0);
-    assert!(air.t_dew_point <= air.t_wet_bulb);
-    assert!(air.t_wet_bulb <= 25.0);
-    assert!(air.hum_ratio > 0.0); // kg water / kg dry air
-    Ok::<(), ricemath_psychro::Error>(())
+    println!("dew point: {dew_point} degC");
+    Ok(())
+}
+
+#[test]
+fn readme_quick_start_block_2() {
+    use ricemath_psychro::si;
+
+    let Err(error) = si::t_dew_point_from_rel_hum(25.0, 1.5) else {
+        panic!("relative humidity above one must fail");
+    };
+    println!("{:?} {}", error.kind(), error.input());
 }
 
 #[test]
@@ -284,4 +309,198 @@ fn temperature_conversions_block_1() -> Result<(), ricemath_psychro::Error> {
     assert_eq!(error.kind(), ErrorKind::NonFinite);
     assert_eq!(error.input(), "t_celsius");
     Ok::<(), ricemath_psychro::Error>(())
+}
+
+fn readme_text() -> String {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    std::fs::read_to_string(root.join("README.md")).expect("README.md")
+}
+
+fn compact(source: &str) -> String {
+    source.chars().filter(|c| !c.is_whitespace()).collect()
+}
+
+/// The body of a test function in this file, found by its name.
+fn test_body(name: &str) -> String {
+    let tests = include_str!("doc_examples.rs");
+    let function = format!("fn {name}()");
+    let test = tests.split_once(&function).expect("missing example test").1;
+    let body = test.split_once('{').expect("missing test body").1;
+    body.split_once("\n}").expect("unclosed test body").0.to_string()
+}
+
+/// The text of a block after a fence line, up to the closing fence, without the indent.
+fn block_after<'a>(text: &'a str, fence: &str) -> Option<(String, &'a str)> {
+    let (_, rest) = text.split_once(fence)?;
+    let (block, tail) = rest.split_once("```")?;
+    let plain = block
+        .lines()
+        .map(|line| line.strip_prefix("  ").unwrap_or(line))
+        .collect::<Vec<_>>()
+        .join("\n");
+    Some((plain, tail))
+}
+
+#[test]
+fn readme_program_blocks_have_tested_copies() {
+    // Given the Rust blocks of the README outside the function sections, when compared, then each
+    // has a test with the same body.
+    let readme = readme_text();
+    let names = [
+        "import line",
+        "readme_quick_start_block_1",
+        "readme_quick_start_block_2",
+        "readme_errors_block_2",
+        "readme_f32_block_3",
+    ];
+    let blocks = readme
+        .split("\n```rust\n")
+        .skip(1)
+        .map(|suffix| suffix.split_once("```").expect("closed block").0)
+        .collect::<Vec<_>>();
+    assert_eq!(blocks.len(), names.len(), "unexpected Rust blocks");
+    for (block, name) in blocks.iter().zip(names).skip(1) {
+        let inner = match block.strip_prefix("fn main() -> Result<(), ricemath_psychro::Error> {") {
+            Some(inner) => inner.trim_end().trim_end_matches('}'),
+            None => match block.strip_prefix("fn main() {") {
+                Some(inner) => inner.trim_end().trim_end_matches('}'),
+                None => block,
+            },
+        };
+        assert_eq!(compact(inner), compact(&test_body(name)), "differs: {name}");
+    }
+}
+
+#[test]
+fn readme_quick_start_outputs_match() -> Result<(), ricemath_psychro::Error> {
+    // Given the Quick start programs, when run, then each prints the block after it.
+    use ricemath_psychro::si;
+    let readme = readme_text();
+    let start = readme.split("\n## Quick start").nth(1).expect("quick start");
+    let (_, tail) = block_after(start, "```rust\n").expect("program 1");
+    let (out1, tail) = block_after(tail, "```text\n").expect("output 1");
+    let (_, tail) = block_after(tail, "```rust\n").expect("program 2");
+    let (out2, _) = block_after(tail, "```text\n").expect("output 2");
+    let dew_point = si::t_dew_point_from_rel_hum(25.0, 0.5)?;
+    assert_eq!(out1.trim_end(), format!("dew point: {dew_point} degC"));
+    let error = si::t_dew_point_from_rel_hum(25.0, 1.5).unwrap_err();
+    assert_eq!(
+        out2.trim_end(),
+        format!("{:?} {}", error.kind(), error.input())
+    );
+    Ok(())
+}
+
+trait Shown {
+    fn shown(&self) -> String;
+}
+
+impl Shown for f64 {
+    fn shown(&self) -> String {
+        format!("{self}")
+    }
+}
+
+impl Shown for ricemath_psychro::MoistAir {
+    fn shown(&self) -> String {
+        format!("{self:#?}")
+    }
+}
+
+macro_rules! case {
+    ($m:ident, $f:ident($($a:expr),*)) => {
+        (
+            stringify!($f),
+            format!(
+                "{}::{}({})",
+                stringify!($m),
+                stringify!($f),
+                [$(stringify!($a)),*].join(", ")
+            ),
+            ricemath_psychro::$m::$f($($a),*).unwrap().shown(),
+        )
+    };
+}
+
+#[test]
+fn readme_function_examples_run_and_print_the_block_after_them() {
+    // Given each function section of the README, when its example call is run, then the printed
+    // result is the text block after the example.
+    let readme = readme_text();
+    let cases = [
+        case!(si, calc_from_rel_hum(25.0, 0.5, 101_325.0)),
+        case!(si, calc_from_t_dew_point(25.0, 15.0, 101_325.0)),
+        case!(si, calc_from_t_wet_bulb(25.0, 18.0, 101_325.0)),
+        case!(si, degree_of_saturation(25.0, 0.01, 101_325.0)),
+        case!(si, dry_air_density(25.0, 101_325.0)),
+        case!(si, dry_air_enthalpy(25.0)),
+        case!(si, dry_air_volume(25.0, 101_325.0)),
+        case!(si, hum_ratio_from_enthalpy_and_t_dry_bulb(50_000.0, 25.0)),
+        case!(si, hum_ratio_from_rel_hum(25.0, 0.5, 101_325.0)),
+        case!(si, hum_ratio_from_specific_hum(0.01)),
+        case!(si, hum_ratio_from_t_dew_point(15.0, 101_325.0)),
+        case!(si, hum_ratio_from_t_wet_bulb(25.0, 18.0, 101_325.0)),
+        case!(si, hum_ratio_from_vap_pres(2_000.0, 101_325.0)),
+        case!(si, moist_air_density(25.0, 0.01, 101_325.0)),
+        case!(si, moist_air_enthalpy(25.0, 0.01)),
+        case!(si, moist_air_volume(25.0, 0.01, 101_325.0)),
+        case!(si, rel_hum_from_hum_ratio(25.0, 0.01, 101_325.0)),
+        case!(si, rel_hum_from_t_dew_point(25.0, 15.0)),
+        case!(si, rel_hum_from_t_wet_bulb(25.0, 18.0, 101_325.0)),
+        case!(si, rel_hum_from_vap_pres(25.0, 2_000.0)),
+        case!(si, sat_air_enthalpy(25.0, 101_325.0)),
+        case!(si, sat_hum_ratio(25.0, 101_325.0)),
+        case!(si, sat_vap_pres(25.0)),
+        case!(si, sea_level_pressure(90_000.0, 1_000.0, 25.0)),
+        case!(si, specific_hum_from_hum_ratio(0.01)),
+        case!(si, standard_atm_pressure(1_000.0)),
+        case!(si, standard_atm_temperature(1_000.0)),
+        case!(si, station_pressure(101_325.0, 1_000.0, 25.0)),
+        case!(si, t_celsius_from_t_kelvin(298.15)),
+        case!(si, t_dew_point_from_hum_ratio(25.0, 0.01, 101_325.0)),
+        case!(si, t_dew_point_from_rel_hum(25.0, 0.5)),
+        case!(si, t_dew_point_from_t_wet_bulb(25.0, 18.0, 101_325.0)),
+        case!(si, t_dew_point_from_vap_pres(25.0, 2_000.0)),
+        case!(si, t_dry_bulb_from_enthalpy_and_hum_ratio(50_000.0, 0.01)),
+        case!(si, t_dry_bulb_from_moist_air_volume_and_hum_ratio(0.86, 0.01, 101_325.0)),
+        case!(si, t_kelvin_from_t_celsius(25.0)),
+        case!(si, t_wet_bulb_from_hum_ratio(25.0, 0.01, 101_325.0)),
+        case!(si, t_wet_bulb_from_rel_hum(25.0, 0.5, 101_325.0)),
+        case!(si, t_wet_bulb_from_t_dew_point(25.0, 15.0, 101_325.0)),
+        case!(si, vap_pres_from_hum_ratio(0.01, 101_325.0)),
+        case!(si, vap_pres_from_rel_hum(25.0, 0.5)),
+        case!(si, vap_pres_from_t_dew_point(15.0)),
+        case!(si, vapor_pressure_deficit(25.0, 0.01, 101_325.0)),
+        case!(ip, t_fahrenheit_from_t_rankine(536.67)),
+        case!(ip, t_rankine_from_t_fahrenheit(77.0)),
+    ];
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut public = std::collections::BTreeSet::new();
+    for file in ["src/si.rs", "src/ip.rs"] {
+        let source = std::fs::read_to_string(root.join(file)).expect("source");
+        for line in source.lines().filter_map(|l| l.strip_prefix("pub fn ")) {
+            public.insert(line.split('(').next().expect("name").to_string());
+        }
+    }
+    let tested = cases.iter().map(|c| c.0.to_string()).collect();
+    assert_eq!(public, tested, "each public function needs a README example");
+    for (name, call, printed) in cases {
+        let head = format!("\n### `{name}`\n");
+        let section = readme.split_once(&head).expect("section").1;
+        let section = section.split("\n### ").next().expect("section end");
+        let example = section.split_once("- **Example:**").expect("example").1;
+        let (code, tail) = block_after(example, "```rust\n").expect("code");
+        let (output, _) = block_after(tail, "```text\n").expect("output");
+        let module = call.split("::").next().expect("module");
+        let (var, format) = if name.starts_with("calc_from") {
+            ("air", "{air:#?}")
+        } else {
+            ("value", "{value}")
+        };
+        let expected = format!(
+            "use ricemath_psychro::{module};let {var}={call}?;println!(\"{format}\");"
+        );
+        assert_eq!(compact(&code), compact(&expected), "example differs: {name}");
+        assert_eq!(output.trim_end(), printed, "printed result differs: {name}");
+    }
 }
