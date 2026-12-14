@@ -29,3 +29,4 @@ Monitoring the gate rerun with writable tool caches under target/; waiting for i
 Writable caches resolved staticcheck; Go lint, race tests, benchmarks, and cross builds passed. Gate next failed when tar rejected git archive output in the standalone Go check. Diagnosing the archive command before the smallest authorized correction or environment workaround.
 The launcher Git shim corrupts binary archive output; /usr/bin/git archive pipes into tar successfully. Rerunning the unchanged gate with an exported git function invoking /usr/bin/git (gate uses only the read-only archive command), plus writable caches.
 The final gate rerun continues with writable caches and binary-safe read-only Git; checking the running process for completion, with no further source edits.
+The final gate rerun continues with writable caches and binary-safe read-only Git; checking the running process for completion, with no further source edits.
