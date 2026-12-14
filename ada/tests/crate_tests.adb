@@ -73,14 +73,17 @@ package body Crate_Tests is
       Assert (Kind_Name (Non_Finite) = "non_finite", "name 4");
    end Test_Kind_Names;
 
+   function Same (A, B : Integer) return Boolean is (A = B);
+   --  A call, so that the compiler does not fold the test.
+
    procedure Test_Constants (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Rust_Batch_Chunk : constant := 64;  --  src/batch.rs BATCH_CHUNK
    begin
-      Assert (Batch_Chunk = Rust_Batch_Chunk, "root constant");
-      Assert (Ricemath_Psychro.Single.Batch_Chunk = Rust_Batch_Chunk,
+      Assert (Same (Batch_Chunk, Rust_Batch_Chunk), "root constant");
+      Assert (Same (Ricemath_Psychro.Single.Batch_Chunk, Rust_Batch_Chunk),
               "Float constant");
-      Assert (Ricemath_Psychro.Double.Batch_Chunk = Rust_Batch_Chunk,
+      Assert (Same (Ricemath_Psychro.Double.Batch_Chunk, Rust_Batch_Chunk),
               "Long_Float constant");
       Assert (Units'Pos (Si) = 0 and then Units'Pos (Ip) = 1, "units order");
    end Test_Constants;
@@ -90,7 +93,9 @@ package body Crate_Tests is
       use Ricemath_Psychro.Single;
       R : constant Result := (Ok => True, Value => (others => 1.5));
       F : constant Result :=
-        (Ok => False, Failure => (Length => Max_Name, others => <>));
+        (Ok => False,
+         Failure => (Length => Max_Name, Kind => Non_Finite,
+                     Input => [others => 'x']));
    begin
       Assert (R.Ok and then R.Value.Rel_Hum = 1.5, "value");
       Assert (not F.Ok, "failure");

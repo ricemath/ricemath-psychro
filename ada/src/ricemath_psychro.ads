@@ -18,13 +18,13 @@ is
    Max_Name : constant := 64;
 
    --  An error is a value, not an exception.
-   type Error (Length : Natural := 0) is record
+   type Error (Length : Natural) is record
       Kind  : Error_Kind := Out_Of_Range;
-      Input : String (1 .. Length) := (others => ' ');
+      Input : String (1 .. Length) := [others => ' '];
    end record;
 
-   type Batch_Error (Length : Natural := 0) is record
-      Argument : String (1 .. Length) := (others => ' ');
+   type Batch_Error (Length : Natural) is record
+      Argument : String (1 .. Length) := [others => ' '];
       Expected : Natural := 0;
       Found    : Natural := 0;
    end record;
