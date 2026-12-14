@@ -2953,6 +2953,28 @@ The C functions give the same results as the Rust functions on every f64 and f32
 See also: the formulas are those of the ASHRAE Handbook, Fundamentals (2017), chapter 1, as cited by PsychroLib.
 This is an alpha release. No standards body certifies or approves this library. It does not replace a check by a qualified person.
 
+## Prebuilt archives
+
+Prebuilt C archives are on the releases page: https://github.com/ricemath/ricemath-psychro/releases
+
+Each archive is named `ricemath-psychro-capi-<version>-<target>.tar.gz`. On Windows, the name ends in `.zip`.
+
+These targets are supported:
+
+- `x86_64-unknown-linux-gnu`
+- `aarch64-unknown-linux-gnu`
+- `x86_64-apple-darwin`
+- `aarch64-apple-darwin`
+- `x86_64-pc-windows-msvc`
+
+Each archive holds the header in `include/`, the shared and static libraries in `lib/`, and the license files.
+
+Each release also has a file named `SHA256SUMS.txt`. Download it with the archives. Then run this command in the same folder:
+
+```
+sha256sum -c SHA256SUMS.txt
+```
+
 ## Release notes
 
 ### [0.1.0] - 2026-12-08 (Rust crate)
