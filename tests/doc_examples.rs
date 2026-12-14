@@ -326,7 +326,10 @@ fn test_body(name: &str) -> String {
     let function = format!("fn {name}()");
     let test = tests.split_once(&function).expect("missing example test").1;
     let body = test.split_once('{').expect("missing test body").1;
-    body.split_once("\n}").expect("unclosed test body").0.to_string()
+    body.split_once("\n}")
+        .expect("unclosed test body")
+        .0
+        .to_string()
 }
 
 /// The text of a block after a fence line, up to the closing fence, without the indent.
@@ -376,7 +379,10 @@ fn readme_quick_start_outputs_match() -> Result<(), ricemath_psychro::Error> {
     // Given the Quick start programs, when run, then each prints the block after it.
     use ricemath_psychro::si;
     let readme = readme_text();
-    let start = readme.split("\n## Quick start").nth(1).expect("quick start");
+    let start = readme
+        .split("\n## Quick start")
+        .nth(1)
+        .expect("quick start");
     let (_, tail) = block_after(start, "```rust\n").expect("program 1");
     let (out1, tail) = block_after(tail, "```text\n").expect("output 1");
     let (_, tail) = block_after(tail, "```rust\n").expect("program 2");
@@ -423,6 +429,7 @@ macro_rules! case {
 }
 
 #[test]
+#[allow(clippy::too_many_lines)] // one table of 45 calls
 fn readme_function_examples_run_and_print_the_block_after_them() {
     // Given each function section of the README, when its example call is run, then the printed
     // result is the text block after the example.
@@ -462,7 +469,10 @@ fn readme_function_examples_run_and_print_the_block_after_them() {
         case!(si, t_dew_point_from_t_wet_bulb(25.0, 18.0, 101_325.0)),
         case!(si, t_dew_point_from_vap_pres(25.0, 2_000.0)),
         case!(si, t_dry_bulb_from_enthalpy_and_hum_ratio(50_000.0, 0.01)),
-        case!(si, t_dry_bulb_from_moist_air_volume_and_hum_ratio(0.86, 0.01, 101_325.0)),
+        case!(
+            si,
+            t_dry_bulb_from_moist_air_volume_and_hum_ratio(0.86, 0.01, 101_325.0)
+        ),
         case!(si, t_kelvin_from_t_celsius(25.0)),
         case!(si, t_wet_bulb_from_hum_ratio(25.0, 0.01, 101_325.0)),
         case!(si, t_wet_bulb_from_rel_hum(25.0, 0.5, 101_325.0)),
@@ -483,7 +493,10 @@ fn readme_function_examples_run_and_print_the_block_after_them() {
         }
     }
     let tested = cases.iter().map(|c| c.0.to_string()).collect();
-    assert_eq!(public, tested, "each public function needs a README example");
+    assert_eq!(
+        public, tested,
+        "each public function needs a README example"
+    );
     for (name, call, printed) in cases {
         let head = format!("\n### `{name}`\n");
         let section = readme.split_once(&head).expect("section").1;
@@ -497,10 +510,13 @@ fn readme_function_examples_run_and_print_the_block_after_them() {
         } else {
             ("value", "{value}")
         };
-        let expected = format!(
-            "use ricemath_psychro::{module};let {var}={call}?;println!(\"{format}\");"
+        let expected =
+            format!("use ricemath_psychro::{module};let {var}={call}?;println!(\"{format}\");");
+        assert_eq!(
+            compact(&code),
+            compact(&expected),
+            "example differs: {name}"
         );
-        assert_eq!(compact(&code), compact(&expected), "example differs: {name}");
         assert_eq!(output.trim_end(), printed, "printed result differs: {name}");
     }
 }
