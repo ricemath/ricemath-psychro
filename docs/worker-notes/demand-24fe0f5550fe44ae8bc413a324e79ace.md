@@ -6,3 +6,4 @@ The retained failure comes from three README lines that mention paid works outsi
 Updated README source and release wording without weakening the citation check; all 24 focused Rust tests and the page checker pass. The full project gate is now running.
 The gate has passed page checks, formatting, Rust clippy, and the lint standard; language checks continue with no failure so far.
 - 2026-12-14T03:07:15Z launcher: no commit for 60 s; 183 s elapsed. Files changed so far: README.md, capi/tests/doc_examples.mjs, docs/c-api.md, docs/worker-notes/demand-24fe0f5550fe44ae8bc413a324e79ace.md, go/README.md, go/docs_test.go, tools/gate.sh, wasm/js/README.md, wasm/tests/readme.mjs.
+The full gate has now passed the retained citation test and the README/example suites; workspace validation continues.
