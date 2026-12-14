@@ -29,6 +29,7 @@ is
    begin
       loop
          pragma Loop_Invariant (Pos in 1 .. Digit_Text'Last);
+         pragma Loop_Variant (Decreases => Rest);
          Digit_Text (Pos) :=
            Character'Val (Character'Pos ('0') + Rest mod 10);
          Rest := Rest / 10;
