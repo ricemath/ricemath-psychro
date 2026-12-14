@@ -429,12 +429,14 @@ macro_rules! case {
 }
 
 #[test]
-#[allow(clippy::too_many_lines)] // one table of 45 calls
 fn readme_function_examples_run_and_print_the_block_after_them() {
     // Given each function section of the README, when its example call is run, then the printed
     // result is the text block after the example.
-    let readme = readme_text();
-    let cases = [
+    check_function_examples(&function_cases());
+}
+
+fn function_cases() -> Vec<(&'static str, String, String)> {
+    vec![
         case!(si, calc_from_rel_hum(25.0, 0.5, 101_325.0)),
         case!(si, calc_from_t_dew_point(25.0, 15.0, 101_325.0)),
         case!(si, calc_from_t_wet_bulb(25.0, 18.0, 101_325.0)),
@@ -483,7 +485,11 @@ fn readme_function_examples_run_and_print_the_block_after_them() {
         case!(si, vapor_pressure_deficit(25.0, 0.01, 101_325.0)),
         case!(ip, t_fahrenheit_from_t_rankine(536.67)),
         case!(ip, t_rankine_from_t_fahrenheit(77.0)),
-    ];
+    ]
+}
+
+fn check_function_examples(cases: &[(&'static str, String, String)]) {
+    let readme = readme_text();
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut public = std::collections::BTreeSet::new();
     for file in ["src/si.rs", "src/ip.rs"] {
@@ -497,7 +503,7 @@ fn readme_function_examples_run_and_print_the_block_after_them() {
         public, tested,
         "each public function needs a README example"
     );
-    for (name, call, printed) in cases {
+    for (name, call, printed) in cases.iter().map(|c| (c.0, &c.1, &c.2)) {
         let head = format!("\n### `{name}`\n");
         let section = readme.split_once(&head).expect("section").1;
         let section = section.split("\n### ").next().expect("section end");
