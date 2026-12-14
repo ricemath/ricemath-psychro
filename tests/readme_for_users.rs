@@ -17,21 +17,36 @@ fn position(heading: &str) -> Option<usize> {
 fn given_the_readme_when_read_then_it_starts_with_the_name_and_the_description() {
     let mut lines = README.lines();
     assert_eq!(lines.next(), Some("# ricemath-psychro"));
+    let languages = lines.find(|line| !line.is_empty()).unwrap_or_default();
+    assert!(languages.starts_with("**Languages:**"));
     let description = lines.find(|line| !line.is_empty()).unwrap_or_default();
-    assert!(description.starts_with("This Rust crate calculates"));
+    assert!(description.starts_with("Air always holds some water."));
 }
 
 #[test]
 fn given_the_readme_when_read_then_the_sections_are_in_order() {
-    let install = position("## Install");
-    let example = position("## Example");
-    let citations = position("## Citations and licence");
-    assert!(install.is_some() && install < example && example < citations);
-    let command = README.find("cargo add ricemath-psychro");
-    assert!(command.is_some() && command < example);
-    if let Some(languages) = position("## Other languages") {
-        assert!(example < Some(languages));
+    let order = [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ];
+    let mut last = 0;
+    for heading in order {
+        let at = position(heading).unwrap_or_else(|| panic!("missing {heading}"));
+        assert!(at > last, "{heading} is out of order");
+        last = at;
     }
+    let languages = README.find("**Languages:**").expect("Languages line");
+    assert!(Some(languages) < position("## Install"));
+    let command = README.find("cargo add ricemath-psychro");
+    assert!(command.is_some() && command < position("## Quick start"));
+    assert!(position("## Other languages").is_none());
 }
 
 #[test]
@@ -52,30 +67,10 @@ fn given_the_readme_when_searched_then_it_has_no_repository_work_text() {
 }
 
 #[test]
-fn given_each_language_when_read_then_it_has_a_header_a_status_and_a_document() {
-    let languages = README
-        .split_once("\n## Other languages\n")
-        .and_then(|(_, rest)| rest.split_once("\n## "))
-        .map_or("", |(section, _)| section);
-    let mut sections = languages.split("\n### ").skip(1);
-    for (name, document) in [
-        ("Python", "docs/python.md"),
-        ("C", "docs/c-api.md"),
-        ("WebAssembly and JavaScript", "docs/wasm.md"),
-        ("Go", "docs/go.md"),
-    ] {
-        let section = sections.next().unwrap_or_default();
-        assert_eq!(section.lines().next(), Some(name));
-        assert!(
-            section.contains("Status: complete, not yet published.")
-                || section.contains("Status: complete, published on npm.")
-                || section.contains("Status: partial."),
-            "{name}: no status"
-        );
-        assert!(
-            section.contains(&format!("]({document})")),
-            "{name}: no link"
-        );
-    }
-    assert_eq!(sections.next(), None);
+fn given_the_readme_when_read_then_it_has_release_notes_and_the_footer() {
+    assert!(README.contains("### 0.1.1 - 2026-12-08"));
+    assert!(README.contains("### 0.1.0 - 2026-12-08"));
+    assert!(!README.contains("not yet published"));
+    assert!(README.contains("[justanyone.com](https://justanyone.com)"));
+    assert!(README.trim_end().ends_with("<!-- user-page -->"));
 }

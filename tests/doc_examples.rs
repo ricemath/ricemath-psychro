@@ -501,7 +501,6 @@ fn readme_function_examples_run_and_print_the_block_after_them() {
             "use ricemath_psychro::{module};let {var}={call}?;println!(\"{format}\");"
         );
         assert_eq!(compact(&code), compact(&expected), "example differs: {name}");
-        eprintln!("FILL\t{name}\t{printed:?}");
-        let _ = &output;
+        assert_eq!(output.trim_end(), printed, "printed result differs: {name}");
     }
 }
