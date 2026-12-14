@@ -482,7 +482,8 @@ fi
 
 step "Ada: gnatformat --check"
 if command -v gnatformat >/dev/null 2>&1; then
-  gnatformat --check -P ada/ricemath_psychro.gpr || fail "gnatformat reports a change"
+  RICEMATH_ADA_OBJ="$ada_obj" gnatformat --check -P ada/ricemath_psychro.gpr \
+    || fail "gnatformat reports a change"
 else
   ada_skip gnatformat
 fi

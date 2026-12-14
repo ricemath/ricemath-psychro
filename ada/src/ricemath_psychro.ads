@@ -1,5 +1,6 @@
 --  Psychrometric functions for moist air. This package holds the parts that
 --  do not use float arithmetic: the version, the error values and their texts.
+
 package Ricemath_Psychro
   with SPARK_Mode => On, Pure
 is
@@ -34,23 +35,19 @@ is
    --  Name of the kind as the specifications write it.
 
    function Text (E : Error) return String
-   with
-     Pre  => E.Length <= Max_Name,
-     Post => Text'Result'Length <= 140;
+   with Pre => E.Length <= Max_Name, Post => Text'Result'Length <= 140;
    --  Same text as the Rust Display of Error.
 
    function Text (E : Batch_Error) return String
-   with
-     Pre  => E.Length <= Max_Name,
-     Post => Text'Result'Length <= 140;
+   with Pre => E.Length <= Max_Name, Post => Text'Result'Length <= 140;
    --  Same text as the Rust Display of BatchError.
 
    --  The public structs of src/ for a float type. Later rows add float
    --  arithmetic here, so this unit is not in SPARK.
    generic
       type Real is digits <>;
-   package Generic_Types
-     with SPARK_Mode => Off  --  Float arithmetic is outside the proofs.
+   package Generic_Types with
+       SPARK_Mode => Off  --  Float arithmetic is outside the proofs.
    is
 
       type Moist_Air is record
@@ -67,8 +64,9 @@ is
       --  A result is a value or an error. No exception.
       type Result (Ok : Boolean := False) is record
          case Ok is
-            when True  =>
+            when True =>
                Value : Moist_Air;
+
             when False =>
                Failure : Error (Length => Max_Name);
          end case;
