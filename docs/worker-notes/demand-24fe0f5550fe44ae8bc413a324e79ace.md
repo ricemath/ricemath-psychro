@@ -23,3 +23,4 @@ The gate rerun continues with a writable cache directory. Waiting for completion
 The gate rerun continues with a writable cache directory. Waiting for completion; no source or test changes were needed for the cache issue.
 The writable-cache rerun passed Go lint and cross builds, then failed while making the isolated Go module copy: tar reported invalid archive data. I will inspect that gate command and correct only the execution environment if possible.
 The isolated Go copy uses git archive (read-only), but this environment resolves git to a launcher shim. The system git produces a valid archive. I will rerun the unchanged gate with system tools ahead of that shim and the writable cache retained.
+The gate rerun continues with system Git and writable caches. No repository changes were needed for these environment issues; awaiting the remaining checks.
