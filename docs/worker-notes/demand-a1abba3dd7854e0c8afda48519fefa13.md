@@ -6,3 +6,4 @@ Focused checks pass: perlcritic for all three Perl sources, perltidy for the cha
 - 2026-12-14T18:29:31Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-a1abba3dd7854e0c8afda48519fefa13.md, perl/t/00-dist.t.
 Full gate has passed Rust formatting/clippy and C, JavaScript, Python, and shell lint; library/spec-checker tests are now building. No changes outside the Perl test and required worker notes.
 - 2026-12-14T18:31:01Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-a1abba3dd7854e0c8afda48519fefa13.md, perl/t/00-dist.t.
+The full gate continues running; focused Perl checks remain green. Monitoring the running gate for its final result before handing in.
