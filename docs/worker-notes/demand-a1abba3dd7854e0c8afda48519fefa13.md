@@ -18,3 +18,4 @@ First full gate stopped at Go staticcheck because its default cache is outside t
 Monitoring the gate rerun with writable tool caches under target/; waiting for its final exit status. Focused Perl test and lint checks passed.
 Monitoring the gate rerun with writable tool caches under target/; waiting for its final exit status. Focused Perl test and lint checks passed.
 Monitoring the gate rerun with writable tool caches under target/; waiting for its final exit status. Focused Perl test and lint checks passed.
+Monitoring the gate rerun with writable tool caches under target/; waiting for its final exit status. Focused Perl test and lint checks passed.
