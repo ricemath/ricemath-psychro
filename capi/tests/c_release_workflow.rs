@@ -1,4 +1,10 @@
 //! Checks of the C release workflow file and of the C API document.
+#![allow(
+    clippy::expect_used,
+    clippy::unwrap_used,
+    clippy::panic,
+    reason = "test file: a panic is a failed check"
+)]
 
 use std::fs;
 
@@ -33,7 +39,7 @@ fn check_pins(text: &str) {
             .strip_prefix("- uses:")
             .or_else(|| line.trim_start().strip_prefix("uses:"))
         {
-            let spec = rest.trim().split_whitespace().next().unwrap();
+            let spec = rest.split_whitespace().next().unwrap();
             let sha = spec.split('@').nth(1).unwrap_or("");
             assert!(
                 sha.len() == 40 && sha.bytes().all(|b| b.is_ascii_hexdigit()),
