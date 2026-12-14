@@ -44,3 +44,4 @@ The final rerun reached Perl: syntax/POD, perlcritic, and perltidy all passed. P
 Fixed the base gate fault by using the existing fixture_bits producer (already used by JavaScript/Python replay) instead of nonexistent fixture_results, preserving the Perl results path and environment variable. Fixed the FFI probe to call VERSION(2.00) rather than import it. Starting the full gate again with four Rust test threads to reduce oversubscription.
 Monitoring the full gate after correcting its Perl fixture producer and FFI version probe; no additional edits are planned unless validation fails.
 About five minutes remain in the session. The corrected Perl gate block passes end to end with 14 assertions and GATE GREEN; the complete gate is rerunning for a final single-process result.
+Monitoring the full gate after correcting its Perl fixture producer and FFI version probe; no additional edits are planned unless validation fails.
