@@ -58,6 +58,7 @@
 8. A row may add at most 800 lines outside `tests/fixtures/`.
 9. The core crate keeps `forbid(unsafe_code)` in the default build; only the opt-in feature `simd` compiles `src/simd/`, each unsafe block with `// SAFETY:`.
 10. The Perl dist `perl/` (Math::RiceMath::Psychro) binds the C library with FFI::Platypus (its only runtime dependency; tests use Test2::V0); Perl rows edit only `perl/` (the document row also `docs/perl.md` and `README.md`), add at most 6 new files, keep the Perl steps of `tools/gate.sh` green, and write a lint exception only as `## no critic (Policy::Name) -- reason`.
+11. The Ada crate `ada/` (`ricemath_psychro`, Ada 2022, generic over `Real`) ports the public API; Ada rows edit only `ada/` (the gate step and this item belong to row ADA-1; the document row also `docs/ada.md` and `README.md`), keep the Ada steps of `tools/gate.sh` green, return errors as values (never exceptions), and write a lint exception only as `pragma Annotate (GNATcheck, Exempt_On, "Rule", "reason")` (or `pragma Warnings (Off, ...; reason)`) with a one-line reason.
 
 ## 5. Where things are
 

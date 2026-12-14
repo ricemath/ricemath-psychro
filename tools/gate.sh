@@ -359,7 +359,8 @@ done
 
 step "Go: the module alone (a copy of go/ outside the repository)"
 tmp=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+git archive --format=tar --output="$tmp/go.tar" HEAD go
+tar -xf "$tmp/go.tar" -C "$tmp"
 (cd "$tmp/go"
  unset RICEMATH_REPO_TESTS
  export CGO_ENABLED=0
@@ -467,5 +468,58 @@ cargo run --offline --locked $J --quiet -p ricemath-psychro-wasm --example fixtu
 RICEMATH_PSYCHRO_LIB="$PWD/target/release/libricemath_psychro_capi.so" \
 RICEMATH_PSYCHRO_RESULTS="$PWD/target/perl/fixture_results.tsv" \
   prove -I perl/lib -r perl/t
+
+ada_obj="$PWD/target/ada"
+ada_skip() { printf 'SKIPPED: %s\n' "$1"; }
+
+step "Ada: build with warnings as errors (ada/)"
+if command -v gprbuild >/dev/null 2>&1; then
+  mkdir -p "$ada_obj"
+  RICEMATH_ADA_OBJ="$ada_obj" gprbuild -q -P ada/ricemath_psychro.gpr -p \
+    || fail "Ada build failed"
+else
+  ada_skip gprbuild
+fi
+
+step "Ada: gnatformat --check"
+if command -v gnatformat >/dev/null 2>&1; then
+  RICEMATH_ADA_OBJ="$ada_obj" gnatformat --check -P ada/ricemath_psychro.gpr \
+    || fail "gnatformat reports a change"
+else
+  ada_skip gnatformat
+fi
+
+step "Ada: gnatcheck with ada/gnatcheck.rules"
+if command -v gnatcheck >/dev/null 2>&1; then
+  RICEMATH_ADA_OBJ="$ada_obj" gnatcheck -q -P ada/ricemath_psychro.gpr \
+    -rules -from=ada/gnatcheck.rules || fail "gnatcheck reports a problem"
+else
+  ada_skip gnatcheck
+fi
+
+step "Ada: gnatprove level 2, silver, on the SPARK units"
+if command -v gnatprove >/dev/null 2>&1; then
+  RICEMATH_ADA_OBJ="$ada_obj" gnatprove -P ada/ricemath_psychro.gpr --level=2 \
+    --mode=silver -j4 \
+    -u ricemath_psychro.adb || fail "gnatprove reports a problem"
+else
+  ada_skip gnatprove
+fi
+
+step "Ada: AUnit tests for Float and Long_Float"
+if command -v gprbuild >/dev/null 2>&1; then
+  ada_log=$(mktemp)
+  if RICEMATH_ADA_OBJ="$ada_obj" gprbuild -q -P ada/tests/ricemath_psychro_tests.gpr -p \
+       >"$ada_log" 2>&1; then
+    "$ada_obj/tests/test_main" || fail "Ada tests failed"
+  elif grep -q 'aunit' "$ada_log"; then
+    ada_skip aunit
+  else
+    cat "$ada_log" >&2
+    fail "Ada test build failed"
+  fi
+else
+  ada_skip gprbuild
+fi
 
 printf '\nGATE GREEN\n'
