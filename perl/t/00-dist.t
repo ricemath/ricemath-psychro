@@ -1,10 +1,12 @@
+package main;
+
 use strict;
 use warnings;
 use Carp qw(croak);
 use Test2::V0;
 use File::Find;
 
-my $root  = -d 'perl' ? 'perl' : '.';
+my $root  = -d 'perl'                ? 'perl'                : '.';
 my $cargo = -f "$root/../Cargo.toml" ? "$root/../Cargo.toml" : 'Cargo.toml';
 
 my %listed;
@@ -20,7 +22,7 @@ close $mh or croak "close: $!";
 my @files;
 find( { no_chdir => 1, wanted => sub { push @files, $File::Find::name if -f $_ } }, $root );
 for my $f (@files) {
-    ( my $rel = $f ) =~ s{^\Q$root\E/}{};
+    ( my $rel = $f ) =~ s{^\Q$root\E/}{}x;
     ok( $listed{$rel}, "in MANIFEST: $rel" );
 }
 
