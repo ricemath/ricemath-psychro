@@ -10,8 +10,9 @@ is
         when Non_Finite          => "non_finite");
 
    function What (Kind : Error_Kind) return String
-   with Post => What'Result'Length <= 40
-   is
+   with Post => What'Result'Length <= 40;
+
+   function What (Kind : Error_Kind) return String is
      (case Kind is
         when Out_Of_Range        => "is out of range",
         when Inconsistent_Inputs => "is inconsistent with the other inputs",
@@ -19,8 +20,9 @@ is
         when Non_Finite          => "is not a finite number");
 
    function Image (N : Natural) return String
-   with Post => Image'Result'Length <= 10
-   is
+   with Post => Image'Result'Length <= 10;
+
+   function Image (N : Natural) return String is
       Digit_Text : String (1 .. 10) := (others => '0');
       Rest       : Natural := N;
       Pos        : Positive := Digit_Text'Last;
