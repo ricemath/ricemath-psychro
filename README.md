@@ -2346,15 +2346,14 @@ See [the specs](https://github.com/ricemath/ricemath-psychro/blob/main/spec/psyc
 
 ## Sources
 
-The formulas and the coefficients come from the ASHRAE Handbook - Fundamentals (2017), chapter 1, as PsychroLib implements them (MIT licence).
-Nobody on this project has read the handbook. The crate takes its equation numbers from PsychroLib, so they are "as cited by PsychroLib".
+The formulas and the coefficients follow PsychroLib (MIT licence).
 The project read PsychroLib (the Python file) and its paper by Meyer and Thevenard (2019, JOSS 4(33), 1137).
 The dew point and the wet bulb are found by bisection (the search method in the list above).
 The project read no GPL or LGPL source.
 [PROVENANCE.md](https://github.com/ricemath/ricemath-psychro/blob/main/PROVENANCE.md) has the sources, the commit, the licences and what was read, in a table.
 Each [spec](https://github.com/ricemath/ricemath-psychro/blob/main/spec/psychro/) has the locator and the read state of each source.
 
-See also: ASHRAE Handbook, Fundamentals (2017), ch. 1. Further reading only.
+See also: ASHRAE Handbook, Fundamentals (2017), ch. 1. Further reading only. Nobody on this project has read the handbook. Its equation numbers come from PsychroLib and are written "as cited by PsychroLib".
 See also: ASHRAE Handbook, Fundamentals (2009), ch. 1. Further reading only.
 See also: Oke, T. R., Boundary Layer Climates (1987). Further reading only.
 See also: Hess, Introduction to Theoretical Meteorology (1959); Stull, Meteorology for Scientists and Engineers, 2nd edition (2000). Further reading only.
@@ -2379,9 +2378,10 @@ First release of the crate on crates.io.
 - No unsafe code in the default build, no global state, and no function panics on any input.
 - An error tells you its kind (`out_of_range`, `inconsistent_inputs`, `no_convergence` or `non_finite`) and the name of the input that caused it.
 - 10,404 test cases over the 45 functions all pass. The measured accuracy is in [docs/accuracy-measured.md](https://github.com/ricemath/ricemath-psychro/blob/main/docs/accuracy-measured.md).
-- Known limit: the formulas and coefficients are those of the ASHRAE Handbook - Fundamentals (2017), chapter 1, as implemented by PsychroLib (MIT). Nobody on the project has read the handbook, so its equation numbers are written "as cited by PsychroLib".
+- Known limit: the formulas and coefficients follow PsychroLib (MIT licence). The Sources section explains what the project read.
 - Known limit: for a state whose wet bulb would be above the boiling point of the pressure (for example dry bulb 200 degC, humidity ratio 0.2, 101325 Pa), `t_wet_bulb_from_hum_ratio` and the functions that use it give the same result as PsychroLib 2.5.0 (199.99974 degC in that example). The result is not physical there. There is no cap on purpose.
-- This is an alpha release. ASHRAE does not certify, approve or endorse it. It does not replace a check of the result by a qualified person.
+- This is an alpha release. A qualified person must check the result.
+- See also: ASHRAE Handbook, Fundamentals (2017), ch. 1. Further reading only. ASHRAE does not certify, approve or endorse this release.
 
 ## Help
 
