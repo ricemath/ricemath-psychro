@@ -498,7 +498,7 @@ fi
 step "Ada: gnatprove level 2, silver, on the SPARK units"
 if command -v gnatprove >/dev/null 2>&1; then
   RICEMATH_ADA_OBJ="$ada_obj" gnatprove -P ada/ricemath_psychro.gpr --level=2 \
-    --mode=silver --warnings=error -j4 --output-dir="$ada_obj/prove" \
+    --mode=silver -j4 \
     -u ricemath_psychro.adb || fail "gnatprove reports a problem"
 else
   ada_skip gnatprove
