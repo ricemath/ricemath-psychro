@@ -30,3 +30,4 @@ Writable caches resolved staticcheck; Go lint, race tests, benchmarks, and cross
 The launcher Git shim corrupts binary archive output; /usr/bin/git archive pipes into tar successfully. Rerunning the unchanged gate with an exported git function invoking /usr/bin/git (gate uses only the read-only archive command), plus writable caches.
 The final gate rerun continues with writable caches and binary-safe read-only Git; checking the running process for completion, with no further source edits.
 The final gate rerun continues with writable caches and binary-safe read-only Git; checking the running process for completion, with no further source edits.
+The final gate rerun continues with writable caches and binary-safe read-only Git; checking the running process for completion, with no further source edits.
