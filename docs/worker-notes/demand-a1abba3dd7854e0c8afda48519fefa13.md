@@ -45,3 +45,4 @@ Fixed the base gate fault by using the existing fixture_bits producer (already u
 Monitoring the full gate after correcting its Perl fixture producer and FFI version probe; no additional edits are planned unless validation fails.
 About five minutes remain in the session. The corrected Perl gate block passes end to end with 14 assertions and GATE GREEN; the complete gate is rerunning for a final single-process result.
 Monitoring the full gate after correcting its Perl fixture producer and FFI version probe; no additional edits are planned unless validation fails.
+Monitoring the full gate after correcting its Perl fixture producer and FFI version probe; no additional edits are planned unless validation fails.
