@@ -420,4 +420,52 @@ step "SVERIF: independent fresh O/X values and reachable errors through every bi
 RICEMATH_SVERIF_BINDINGS=1 cargo test --offline --locked $J -p ricemath-psychro \
   --test sverif fresh_binding_consumers -- --nocapture
 
-printf '\nGATE GREEN\n' 
+PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+export PATH
+perl_files=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
+perl_pms=$(find perl -type f -name '*.pm' | sort)
+
+step "Perl: perl -c and podchecker (perl/)"
+require_tool perl
+require_tool podchecker
+for f in $perl_files; do
+  perl -Iperl/lib -c "$f" || fail "perl -c failed: $f"
+done
+for f in $perl_pms; do
+  pod_out=$(podchecker -warnings -warnings "$f" 2>&1) || fail "podchecker failed: $f"
+  if printf '%s\n' "$pod_out" | grep -q '^\*\*\* \(ERROR\|WARNING\)'; then
+    printf '%s\n' "$pod_out" >&2
+    fail "podchecker reported a problem: $f"
+  fi
+done
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+require_tool perlcritic
+for f in $perl_files; do
+  perlcritic --profile perl/.perlcriticrc "$f" || fail "perlcritic: $f"
+done
+# shellcheck disable=SC2086
+if grep -nE '##[[:space:]]*no[[:space:]]+critic' $perl_files \
+   | grep -vE '## *no critic \([A-Za-z:]+\) -- .+'; then
+  fail "a no critic line needs a named policy and a reason after ' -- '"
+fi
+
+step "Perl: perltidy -st shows no change"
+require_tool perltidy
+for f in $perl_files; do
+  perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" - || fail "perltidy changes: $f"
+done
+
+step "Perl: tests under prove"
+require_tool prove
+perl -MFFI::Platypus=2.00 -e1 || fail "required Perl module FFI::Platypus 2.00 is not installed"
+perl -MTest2::V0 -e1 || fail "required Perl module Test2::V0 is not installed"
+cargo build --offline --locked $J --release -p ricemath-psychro-capi
+mkdir -p target/perl
+cargo run --offline --locked $J --quiet -p ricemath-psychro-wasm --example fixture_results \
+  > target/perl/fixture_results.tsv
+RICEMATH_PSYCHRO_LIB="$PWD/target/release/libricemath_psychro_capi.so" \
+RICEMATH_PSYCHRO_RESULTS="$PWD/target/perl/fixture_results.tsv" \
+  prove -I perl/lib -r perl/t
+
+printf '\nGATE GREEN\n'
