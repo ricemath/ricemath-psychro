@@ -288,6 +288,7 @@ LD_LIBRARY_PATH=target/release target/gate/capi-example-shared > target/gate/cap
 diff -u target/gate/capi-example.expected target/gate/capi-example.out
 diff -u target/gate/capi-example.expected target/gate/capi-example-shared.out
 echo "example output equals docs/c-api.md (static and shared library)"
+node --test capi/tests/doc_examples.mjs
 
 step "sources of the wasm table follow the specs (static text check)"
 cargo test --offline $J -p speccheck --test sources
