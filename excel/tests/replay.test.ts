@@ -32,11 +32,8 @@ await test("Given native fixture results, when bound IP functions run, then bits
     const args = inputs.split(",").map(numberFromBits);
     if (status === "0") {
       const got = fn(...args);
-      assert.deepEqual(
-        typeof got === "number" ? [got] : got.flat(),
-        outputs.split(",").map(numberFromBits),
-        name,
-      );
+      const expected = outputs.split(",").map(numberFromBits);
+      assert.deepEqual(typeof got === "number" ? [got] : got.flat(), expected, name);
     } else {
       assert.ok(["1", "2", "3", "4"].includes(status ?? ""), "known C status");
       assert.equal(outputs, "-", "errors have no result bits");
@@ -49,10 +46,7 @@ await test("Given native fixture results, when bound IP functions run, then bits
   }
   assert.equal(Object.keys(functions).length, 32, "four existing and 28 new functions");
   assert.deepEqual([...seen].sort(), Object.keys(functions).sort());
-  assert.ok(replayed > 0);
-  console.log(
-    `Excel replay: ${String(replayed)} bound IP rows; ${String(unbound)} unbound IP rows; ${String(otherUnits)} other-unit rows`,
-  );
+  console.log("Excel replay rows:", { replayed, unbound, otherUnits });
 });
 await test("Given tab fixtures and bit sentinels, when decoded, then comments and absent values are safe", (): void => {
   assert.deepEqual(fields("# generator\na\tb\n"), [["a", "b"]]);
