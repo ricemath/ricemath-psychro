@@ -9,3 +9,4 @@ Focused Rust API, determinism, default/no_std errors, both-precision fixture rep
 Workspace tests, no_std contracts, C lint, JavaScript lint, and Python lint have passed in the gate. SIMD validation is progressing; no fixture, API, or numerical source changes were needed.
 SIMD and ARM checks passed, with 173 matching host/ARM records. The gate has reached spec validation and the remaining bindings; BDD collection remains unavailable because pytest_bdd is absent.
 Gate passed Rust/C/JS fixture checks and failed in Go staticcheck because its default cache is read-only. I will rerun the unchanged gate with XDG_CACHE_HOME in the writable temporary directory.
+The gate rerun uses a temporary writable cache and is progressing through the same checks; the code change remains limited to explicit registration of existing Rust f32 BDD steps.
