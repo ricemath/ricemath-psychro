@@ -68,6 +68,7 @@ Other languages use the same library:
 - Go: not released yet, and `go get` does not work yet. To build from a checkout, run `go test -race ./...` in the `go/` folder. See [the Go page](https://github.com/ricemath/ricemath-psychro/blob/main/docs/go.md).
 - Ada: not in the Alire index yet. To build from a checkout, run `gprbuild -P ada/ricemath_psychro.gpr` in the repository. See [the Ada page](https://github.com/ricemath/ricemath-psychro/blob/main/docs/ada.md).
 - C: in this repository only, in no package registry. To build from a checkout, run `cargo build --release -p ricemath-psychro-capi`. See [the C page](https://github.com/ricemath/ricemath-psychro/blob/main/docs/c-api.md).
+- Excel: [Excel add-in](docs/excel.md). It is in this repository only, and nothing is published.
 
 ## Quick start
 
