@@ -9,7 +9,7 @@ import (
 )
 func check(err error) { if err != nil { panic(err) } }
 func main() {
- counts := map[string]int{}
+ counts, values := map[string]int{}, []map[string]float64{}
  paths, err := filepath.Glob("tests/fixtures/*/*.jsonl")
  check(err)
  for _, path := range paths {
@@ -21,7 +21,6 @@ func main() {
   check(scanner.Err())
   check(f.Close())
  }
- values := []map[string]float64{}
  for _, x := range []float64{0.1, 0.3, 0.5, 0.8, 1, 25, 50} {
   values = append(values, map[string]float64{
    "x": x, "exp": math.Exp(x), "ln": math.Log(x), "pow": math.Pow(x, 0.5),

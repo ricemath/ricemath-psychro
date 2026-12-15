@@ -186,8 +186,6 @@ package body Fixture_JSON is
    exception
       when Constraint_Error => raise Fixture_Error with "not a number: " & S;
    end Number;
-   function Close (Got, Want, Tolerance : Long_Float) return Boolean is
-     (abs (Got - Want) <= Tolerance * abs Want);
    function Measure
      (Got, Want : Long_Float; Quantity, Variant : String;
       Solver : Boolean := False) return Long_Float is
@@ -223,7 +221,7 @@ package body Fixture_JSON is
             Tol : constant Document := Get (Row, "tolerance");
          begin
             return (if Key (Tol, 1) = "rel" then
-              Close (Got, Want, Number (Get (Tol, "rel"))) else
+              abs (Got - Want) <= Number (Get (Tol, "rel")) * abs Want else
               abs (Got - Want) <= Number (Get (Tol, "abs")));
          end;
       end if;

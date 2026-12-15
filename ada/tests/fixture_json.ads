@@ -15,12 +15,9 @@ package Fixture_JSON with SPARK_Mode => Off is
    function Length (Value : Document) return Natural;
    function Text (Value : Document) return String;
    function Number (Value : Document) return Long_Float;
-   function Close (Got, Want, Tolerance : Long_Float) return Boolean;
-   function Measure
-     (Got, Want : Long_Float; Quantity, Variant : String;
+   function Measure (Got, Want : Long_Float; Quantity, Variant : String;
       Solver : Boolean := False) return Long_Float;
    function Matches_Error (Row : Document; Failure : Ricemath_Psychro.Error) return Boolean;
-   function Matches
-     (Row, Config : Document; Function_Name, Quantity : String;
+   function Matches (Row, Config : Document; Function_Name, Quantity : String;
       Got : Long_Float) return Boolean;
 end Fixture_JSON;

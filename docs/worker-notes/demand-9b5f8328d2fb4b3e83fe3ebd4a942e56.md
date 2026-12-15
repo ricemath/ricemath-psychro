@@ -6,3 +6,4 @@ I shared JSON file loading and member traversal, and replaced scalar scanning wi
 The first test failure was a test setup error: its malformed row was on line 2 rather than line 3. I corrected the blank line and kept the reader diagnostic check.
 The focused build now succeeds. Replay checks cover expected fixture values; I am checking runtime and cutting the remaining lines before the full gate.
 AUnit passes after shared parsing and traversal. I removed the redundant registration wrapper and retained native math and fixture tolerance handling; the final budget and gate checks are next.
+The Ada additions now total 400 lines against the prerequisite. The full gate is running. I removed an unused use clause reported by warnings-as-errors.

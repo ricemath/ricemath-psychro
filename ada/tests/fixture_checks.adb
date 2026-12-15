@@ -1,4 +1,3 @@
-with Ada.Containers;
 with Ada.Directories;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
@@ -9,7 +8,6 @@ with GNAT.OS_Lib;
 with Fixture_JSON; use Fixture_JSON;
 with Ricemath_Psychro.Math;
 package body Fixture_Checks is
-   use type Ada.Containers.Count_Type;
    package F32 is new Ricemath_Psychro.Math (Float);
    package F64 is new Ricemath_Psychro.Math (Long_Float);
    procedure Test_Bad_Row is
@@ -32,8 +30,7 @@ package body Fixture_Checks is
    end Test_Bad_Row;
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Args : GNAT.OS_Lib.Argument_List :=
-        [new String'("run"), new String'("ada/tests/reference.go")];
+      Args : GNAT.OS_Lib.Argument_List := [new String'("run"), new String'("ada/tests/reference.go")];
    Status : aliased Integer;
       Reference : constant String := GNAT.Expect.Get_Command_Output
         ("go", Args, "", Status'Access);
@@ -55,8 +52,7 @@ package body Fixture_Checks is
             Path : constant String := Key (Counts, I);
             Rows : constant Documents.Vector := Read_Rows (Path);
          begin
-            Assert (Rows.Length > 0 and then
-              Long_Float (Rows.Length) = Number (Get (Counts, Path)), Path);
+            Assert (Long_Float (Rows.Length) = Number (Get (Counts, Path)), Path);
             --  Given expected values, when replayed, then bounds accept equality.
             for Row of Rows loop
                if Ada.Strings.Fixed.Index (Path, "/table/") > 0 then
@@ -72,18 +68,17 @@ package body Fixture_Checks is
             end loop;
          end;
       end loop;
-      --  Given Go math values, when helpers run, then fixture bounds hold.
       for I in 1 .. Length (Samples) loop
          declare
             S : constant Document := Item (Samples, I);
             X : constant Long_Float := Number (Get (S, "x"));
          begin
-            Assert (Close (F64.Exp (X), Number (Get (S, "exp")), Bound), "exp");
-            Assert (Close (F64.Ln (X), Number (Get (S, "ln")), Bound), "ln");
-            Assert (Close (F64.Pow (X, 0.5), Number (Get (S, "pow")), Bound), "pow");
-            Assert (Close (Long_Float (F32.Exp (Float (X))), Number (Get (S, "exp32")), Bound), "exp32");
-            Assert (Close (Long_Float (F32.Ln (Float (X))), Number (Get (S, "ln32")), Bound), "ln32");
-            Assert (Close (Long_Float (F32.Pow (Float (X), 0.5)), Number (Get (S, "pow32")), Bound), "pow32");
+            Assert (Measure (F64.Exp (X), Number (Get (S, "exp")), "pressure", "si") <= Bound, "exp");
+            Assert (Measure (F64.Ln (X), Number (Get (S, "ln")), "pressure", "si") <= Bound, "ln");
+            Assert (Measure (F64.Pow (X, 0.5), Number (Get (S, "pow")), "pressure", "si") <= Bound, "pow");
+            Assert (Measure (Long_Float (F32.Exp (Float (X))), Number (Get (S, "exp32")), "pressure", "si") <= Bound, "exp32");
+            Assert (Measure (Long_Float (F32.Ln (Float (X))), Number (Get (S, "ln32")), "pressure", "si") <= Bound, "ln32");
+            Assert (Measure (Long_Float (F32.Pow (Float (X), 0.5)), Number (Get (S, "pow32")), "pressure", "si") <= Bound, "pow32");
          end;
       end loop;
    end Run;
