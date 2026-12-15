@@ -699,7 +699,8 @@ is
    end T_Wet_Bulb_From_Hum_Ratio;
    --  Shared input checks and humidity conversion for composites and bundles.
    function Moisture_Ratio
-     (Dry, Moisture, P : Real; Name : String) return Value
+     (Dry, Moisture, P : Real; Name : String; Wet_First : Boolean := False)
+      return Value
    is
       C : constant Value :=
         Check ("t_dry_bulb", Dry, Name, Moisture, "pressure", P);
@@ -707,7 +708,7 @@ is
       return
         (if not C.Ok
          then C
-         elsif Name = "t_dew_point" and then Moisture > Dry
+         elsif (Name = "t_dew_point" or else Wet_First) and then Moisture > Dry
          then Fail (Inconsistent_Inputs, Name)
          elsif Name = "t_dew_point"
          then Hum_Ratio_From_T_Dew_Point (Moisture, P)
@@ -723,7 +724,8 @@ is
          elsif Mode = 2
          then "rel_hum"
          else "t_wet_bulb");
-      C    : constant Value := Moisture_Ratio (Dry, Moisture, P, Name);
+      C    : constant Value :=
+        Moisture_Ratio (Dry, Moisture, P, Name, Mode >= 3);
    begin
       return
         Renamed

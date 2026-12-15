@@ -1,6 +1,5 @@
 with Ricemath_Psychro.Inch_Pound;
 --  IP32 widens inputs to binary64 and rounds completed outputs once.
---  IP below means the same named Inch_Pound function. Inputs widen to f64.
 --  IP errors keep their kind, input name and text. State fields use IP units.
 
 generic
@@ -27,14 +26,14 @@ package Ricemath_Psychro.Inch_Pound_32 with SPARK_Mode => Off is
    is (if V.Ok
        then
          (True,
-          (Hum_Ratio            => R (V.Value.Hum_Ratio),
-           T_Wet_Bulb           => R (V.Value.T_Wet_Bulb),
-           T_Dew_Point          => R (V.Value.T_Dew_Point),
-           Rel_Hum              => R (V.Value.Rel_Hum),
-           Vap_Pres             => R (V.Value.Vap_Pres),
-           Moist_Air_Enthalpy   => R (V.Value.Moist_Air_Enthalpy),
-           Moist_Air_Volume     => R (V.Value.Moist_Air_Volume),
-           Degree_Of_Saturation => R (V.Value.Degree_Of_Saturation)))
+          (R (V.Value.Hum_Ratio),
+           R (V.Value.T_Wet_Bulb),
+           R (V.Value.T_Dew_Point),
+           R (V.Value.Rel_Hum),
+           R (V.Value.Vap_Pres),
+           R (V.Value.Moist_Air_Enthalpy),
+           R (V.Value.Moist_Air_Volume),
+           R (V.Value.Degree_Of_Saturation)))
        else (False, V.Failure));
    --  Each function below uses round(IP(widen(inputs))). Units follow each
    --  expression. IP is the same named Inch_Pound function, whose documented

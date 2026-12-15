@@ -169,6 +169,10 @@ package body Ip_Replay is
       Assert (Bits (S.Dry_Air_Enthalpy (-Tiny).Data) = 16#8000_0000#, "negative underflow");
       V := S.Moist_Air_Enthalpy (Huge, Huge);
       Assert (V.Ok and then Bits (V.Data) = 16#7F80_0000#, "overflow rounds to infinity");
+      --  Given wet > dry and invalid pressure, composites check wet first.
+      Assert (S.Rel_Hum_From_T_Wet_Bulb (25.0, 26.0, 0.0).Failure.Kind = Inconsistent_Inputs, "wet first");
+      Assert (S.T_Dew_Point_From_T_Wet_Bulb (25.0, 26.0, 0.0).Failure.Kind = Inconsistent_Inputs, "dew wet first");
+      Assert (S.Calc_From_T_Wet_Bulb (25.0, 26.0, 0.0).Failure.Kind = Out_Of_Range, "bundle pressure first");
       for Endpoint of Endpoints loop
          Assert (S.Sat_Vap_Pres (Endpoint).Ok, "closed endpoint");
          Assert (S.Sat_Vap_Pres (Float'Adjacent (Endpoint, 0.0)).Ok, "inside endpoint");
