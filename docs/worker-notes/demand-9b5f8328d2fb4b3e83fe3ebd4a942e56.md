@@ -16,3 +16,4 @@ The rerun uses a writable cache and has no code failures so far. Final scope rem
 The rerun passed fixture replay, WebAssembly, C API, and cross-target checks. It is approaching the Go cache step that stopped the first run.
 - 2026-12-15T03:36:01Z launcher: no commit for 60 s; 937 s elapsed. Files changed so far: ada/src/ricemath_psychro-math.ads, ada/tests/fixture_checks.adb, ada/tests/fixture_checks.ads, ada/tests/fixture_json.adb, ada/tests/fixture_json.ads, ada/tests/reference.go, ada/tests/test_main.adb, docs/worker-notes/demand-9b5f8328d2fb4b3e83fe3ebd4a942e56.md.
 The writable-cache rerun passed Go lint, race tests, cross builds, and standalone-module tests. Python, Perl, and Ada steps remain.
+Python package and wheel checks passed. The gate is checking fresh binding values before the final Perl and Ada checks.
