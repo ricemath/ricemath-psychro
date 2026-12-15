@@ -45,3 +45,5 @@ The gate rerun is using writable caches. Cached Rust checks are running again; f
 The rerun passed lint checks and standard Rust tests again. Waiting for no_std, SIMD, and language checks with writable caches.
 
 The gate rerun remains green through Rust and no_std checks. Waiting for the remaining cached configuration tests.
+
+The rerun passed no_std, native SIMD, and forced-scalar tests. It is running aarch64 tests again before the remaining language checks.
