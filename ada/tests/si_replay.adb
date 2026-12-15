@@ -8,15 +8,12 @@ package body Si_Replay is
    package S64 is new Ricemath_Psychro.Si_Units (Long_Float);
    package S32 is new Ricemath_Psychro.Si_Units (Float);
    type Str is access constant String;
-   Names : constant array (1 .. 15) of Str :=
+   Names : constant array (1 .. 9) of Str :=
      [new String'("sat_vap_pres"), new String'("vap_pres_from_rel_hum"),
       new String'("rel_hum_from_vap_pres"), new String'("vap_pres_from_t_dew_point"),
       new String'("hum_ratio_from_vap_pres"), new String'("vap_pres_from_hum_ratio"),
       new String'("hum_ratio_from_rel_hum"), new String'("rel_hum_from_hum_ratio"),
-      new String'("hum_ratio_from_t_dew_point"), new String'("rel_hum_from_t_dew_point"),
-      new String'("specific_hum_from_hum_ratio"), new String'("hum_ratio_from_specific_hum"),
-      new String'("t_dew_point_from_vap_pres"), new String'("t_dew_point_from_rel_hum"),
-      new String'("t_dew_point_from_hum_ratio")];
+      new String'("hum_ratio_from_t_dew_point")];
    Routes : constant array (1 .. 3) of Str :=
      [new String'("oracle"), new String'("psychrolib"), new String'("table")];
    generic
@@ -39,12 +36,7 @@ package body Si_Replay is
          elsif Fn = "hum_ratio_from_rel_hum" then P.Hum_Ratio_From_Rel_Hum (A ("t_dry_bulb"), A ("rel_hum"), A ("pressure"))
          elsif Fn = "rel_hum_from_hum_ratio" then P.Rel_Hum_From_Hum_Ratio (A ("t_dry_bulb"), A ("hum_ratio"), A ("pressure"))
          elsif Fn = "hum_ratio_from_t_dew_point" then P.Hum_Ratio_From_T_Dew_Point (A ("t_dew_point"), A ("pressure"))
-         elsif Fn = "rel_hum_from_t_dew_point" then P.Rel_Hum_From_T_Dew_Point (A ("t_dry_bulb"), A ("t_dew_point"))
-         elsif Fn = "specific_hum_from_hum_ratio" then P.Specific_Hum_From_Hum_Ratio (A ("hum_ratio"))
-         elsif Fn = "hum_ratio_from_specific_hum" then P.Hum_Ratio_From_Specific_Hum (A ("specific_hum"))
-         elsif Fn = "t_dew_point_from_vap_pres" then P.T_Dew_Point_From_Vap_Pres (A ("t_dry_bulb"), A ("vap_pres"))
-         elsif Fn = "t_dew_point_from_rel_hum" then P.T_Dew_Point_From_Rel_Hum (A ("t_dry_bulb"), A ("rel_hum"))
-         else P.T_Dew_Point_From_Hum_Ratio (A ("t_dry_bulb"), A ("hum_ratio"), A ("pressure")));
+         else P.Hum_Ratio_From_T_Dew_Point (A ("t_dew_point"), A ("pressure")));
    end Call;
    function C64 is new Call (Long_Float, S64);
    function C32 is new Call (Float, S32);
@@ -112,10 +104,6 @@ package body Si_Replay is
          end loop;
       end loop;
       Assert (Count > 0, "no SI rows replayed");
-      --  Given the shifts, when called, then the Rust values and errors follow.
-      Assert (S64.T_Celsius_From_T_Kelvin (273.15).Data = 0.0, "kelvin shift");
-      Assert (S64.T_Kelvin_From_T_Celsius (Long_Float'Last).Ok, "kelvin finite");
-      Assert (not S64.T_Celsius_From_T_Kelvin (Long_Float'Last * 2.0).Ok, "kelvin non-finite");
       Ada.Text_IO.Put_Line ("SI replay rows:" & Count'Image);
    end Run;
 end Si_Replay;

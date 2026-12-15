@@ -38,10 +38,8 @@ package body Ricemath_Psychro.Si_Units with SPARK_Mode => Off is
 
    function Good (X : Real) return Value
    is (Ok => True, Data => X);
-
    function Finite (X : Real) return Boolean
    is (X = X and then abs X <= Real'Last);
-
    --  The first input that is NaN or infinite gives non_finite.
    function Check
      (N1 : String;
@@ -57,24 +55,18 @@ package body Ricemath_Psychro.Si_Units with SPARK_Mode => Off is
        elsif not Finite (V3)
        then Fail (Non_Finite, N3)
        else Good (0.0));
-
    function Not_Negative (Name : String; V : Real) return Value
    is (if V < 0.0 then Fail (Out_Of_Range, Name) else Good (0.0));
-
    function Pressure_Ok (P : Real) return Value
    is (if P <= 0.0 then Fail (Out_Of_Range, "pressure") else Good (0.0));
-
    function Rel_Hum_Ok (Rel_Hum : Real) return Value
    is (if Rel_Hum < 0.0 or else Rel_Hum > 1.0
        then Fail (Out_Of_Range, "rel_hum")
        else Good (0.0));
-
    function Finite_Result (X : Real; Name : String) return Value
    is (if Finite (X) then Good (X) else Fail (Out_Of_Range, Name));
-
    function Floor_Hum (W : Real) return Real
    is (if W > Min_Hum then W else Min_Hum);
-
    function Pws_Unchecked (T : Real) return Real is
       K : constant Real := T + Zero_Offset;
    begin

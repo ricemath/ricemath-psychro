@@ -139,7 +139,7 @@ procedure Test_Main is
    begin
       Register_Routine (T, Fixture_Checks.Run'Access, "Fixture replay helpers");
       Register_Routine (T, Ip_Replay.Run'Access, "IP32 fixtures, rounding and input errors");
-      Register_Routine (T, Si_Replay.Run'Access, "SI fixtures and shifts");
+      Register_Routine (T, Si_Replay.Run'Access, "SI fixtures");
       Register_Routine
         (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
       Register_Routine

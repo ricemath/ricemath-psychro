@@ -1,0 +1,125 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -gnatya
+A -gnatyA
+A -gnatyb
+A -gnatyc
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyk
+A -gnatyl
+A -gnatym
+A -gnatyn
+A -gnatyp
+A -gnatyr
+A -gnatyt
+A -gnatyx
+A -gnaty3
+A -gnatyM100
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_FLOATING_POINT
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLICIT_LOOPS
+
+U ricemath_psychro%b	ricemath_psychro.adb	a0951007 NE OO PK
+Z system.assertions%s	s-assert.adb		s-assert.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+
+U ricemath_psychro%s	ricemath_psychro.ads	ddb09580 NE OO PU PK
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_psychro.ads	20261215085715 ddb09580 ricemath_psychro%s
+D ricemath_psychro.adb	20261215085715 7d258587 ricemath_psychro%b
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+G a e
+G c Z s b [kind_name ricemath_psychro 33 13 none]
+G c Z s b [text ricemath_psychro 37 13 none]
+G c Z s b [text ricemath_psychro 41 13 none]
+G c Z s s [moist_airIP ricemath_psychro__single 53 12 77_4]
+G c Z s s [errorIP ricemath_psychro 22 9 none]
+G c Z s s [resultIP ricemath_psychro__single 65 12 77_4]
+G c Z s s [moist_airIP ricemath_psychro__double 53 12 78_4]
+G c Z s s [resultIP ricemath_psychro__double 65 12 78_4]
+G c Z s s [batch_errorIP ricemath_psychro 27 9 none]
+G c Z b b [what ricemath_psychro 12 13 none]
+G c Z b b [image ricemath_psychro 22 13 none]
+X 4 ricemath_psychro.ads
+4K9*Ricemath_Psychro 80l5 80e21 5|1b14 52l5 52t21
+8a4*Version{string}
+11N4*Batch_Chunk
+14E9*Units 14e26
+14n19*Si{14E9}
+14n23*Ip{14E9}
+16E9*Error_Kind 17e69 23r15 33r31 5|5r31 12r26 15r26
+17n7*Out_Of_Range{16E9} 23r29 5|7r15 17r15
+17n21*Inconsistent_Inputs{16E9} 5|8r15 18r15
+17n42*No_Convergence{16E9} 5|9r15 19r15
+17n58*Non_Finite{16E9} 5|10r15 20r15
+19N4*Max_Name 38r28 42r28 71r43
+22R9*Error 22d16 25e14 37r23 71r26 5|41r23
+22i16*Length{natural} 24r28 38r18
+23e7*Kind{16E9} 5|42r45
+24a7*Input{string} 5|42r22
+27R9*Batch_Error 27d22 31e14 41r23 5|44r23
+27i22*Length{natural} 28r31 42r18
+28a7*Argument{string} 5|46r12
+29i7*Expected{natural} 5|50r19
+30i7*Found{natural} 5|48r19
+33V13*Kind_Name{string} 33>24 34r17 5|5b13
+33e24 Kind{16E9} 5|6r13
+37V13*Text{string} 37>19 5|41b13
+37r19 E{22R9} 38r16 5|42r20 42r43
+41V13*Text{string} 41>19 5|44b13
+41r19 E{27R9} 42r16 5|46r10 48r17 50r17
+48F12 Real 54r33 55r33 56r33 57r33 58r33 59r33 60r33 61r33
+49k12*Generic_Types 48z12 75l8 75e21 77r26 78r26
+53R12*Moist_Air 62e17 68r24
+54*10 Hum_Ratio{48F12}
+55*10 T_Wet_Bulb{48F12}
+56*10 T_Dew_Point{48F12}
+57*10 Rel_Hum{48F12}
+58*10 Vap_Pres{48F12}
+59*10 Moist_Air_Enthalpy{48F12}
+60*10 Moist_Air_Volume{48F12}
+61*10 Degree_Of_Saturation{48F12}
+65R12*Result 65d20 73e17
+65b20 Ok{boolean} 66r15
+68r16 Value{53R12}
+71r16 Failure{22R9}
+77K12*Single[49]
+78K12*Double[49]
+X 5 ricemath_psychro.adb
+12V13 What{string} 12>19 13r17 15b13 42s37
+12e19 Kind{4|16E9} 16r13
+22V13 Image{string} 22>20 23r17 25b13 48s10 50s10
+22i20 N{natural} 25b20 27r31
+26a7 Digit_Text{string} 28r32 31r45 33m10 38r14 38r33
+27i7 Rest{natural} 32r44 33r67 34m10 34r18 35r20
+28i7 Pos{positive} 31r33 33r22 35r37 36m10 36r17 38r26
+
