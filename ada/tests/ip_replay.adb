@@ -87,7 +87,7 @@ package body Ip_Replay is
             elsif Fn = "vap_pres_from_rel_hum" then P.Vap_Pres_From_Rel_Hum (A ("t_dry_bulb"), A ("rel_hum"))
             elsif Fn = "vap_pres_from_t_dew_point" then P.Vap_Pres_From_T_Dew_Point (A ("t_dew_point"))
             elsif Fn = "vapor_pressure_deficit" then P.Vapor_Pressure_Deficit (A ("t_dry_bulb"), A ("hum_ratio"), A ("pressure"))
-            else raise Fixture_Error with "unknown IP32 function " & Fn));
+            else raise Fixture_Error with "unknown IP32 function " & Fn);
       end if;
    end Dispatch;
    package P64 is new Ricemath_Psychro.Inch_Pound_32 (Long_Float);
