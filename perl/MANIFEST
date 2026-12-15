@@ -8,3 +8,4 @@ lib/Math/RiceMath/Psychro/Error.pm
 lib/Math/RiceMath/Psychro/FFI.pm
 t/02-part2.t
 t/03-part3.t
+t/04-part4.t

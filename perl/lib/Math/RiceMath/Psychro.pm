@@ -68,6 +68,7 @@ my @MODULES = (
     [ 'ip',   'ip',     'double', \@TABLE ],
     [ 'si',   'si',     'double', \@TABLE_SI ],
     [ 'ip32', 'ip_f32', 'float',  \@TABLE ],
+    [ 'si32', 'si_f32', 'float',  \@TABLE_SI ],
 );
 
 sub _names {
@@ -182,6 +183,29 @@ B<t_rankine_from_t_fahrenheit_ip32>, B<t_wet_bulb_from_hum_ratio_ip32>,
 B<t_wet_bulb_from_rel_hum_ip32>, B<t_wet_bulb_from_t_dew_point_ip32>,
 B<vap_pres_from_hum_ratio_ip32>, B<vap_pres_from_rel_hum_ip32>,
 B<vap_pres_from_t_dew_point_ip32>, B<vapor_pressure_deficit_ip32>.
+
+The functions of C<_si32> take SI units in single precision (the C<_f32> exports) and have the
+names of the C<_si> functions; a result is the 32-bit value widened to a Perl number. These
+C<_si32> functions exist:
+
+B<calc_from_rel_hum_si32>, B<calc_from_t_dew_point_si32>, B<calc_from_t_wet_bulb_si32>,
+B<degree_of_saturation_si32>, B<dry_air_density_si32>, B<dry_air_enthalpy_si32>,
+B<dry_air_volume_si32>, B<hum_ratio_from_enthalpy_and_t_dry_bulb_si32>,
+B<hum_ratio_from_rel_hum_si32>, B<hum_ratio_from_specific_hum_si32>,
+B<hum_ratio_from_t_dew_point_si32>, B<hum_ratio_from_t_wet_bulb_si32>,
+B<hum_ratio_from_vap_pres_si32>, B<moist_air_density_si32>, B<moist_air_enthalpy_si32>,
+B<moist_air_volume_si32>, B<rel_hum_from_hum_ratio_si32>, B<rel_hum_from_t_dew_point_si32>,
+B<rel_hum_from_t_wet_bulb_si32>, B<rel_hum_from_vap_pres_si32>, B<sat_air_enthalpy_si32>,
+B<sat_hum_ratio_si32>, B<sat_vap_pres_si32>, B<sea_level_pressure_si32>,
+B<specific_hum_from_hum_ratio_si32>, B<standard_atm_pressure_si32>,
+B<standard_atm_temperature_si32>, B<station_pressure_si32>, B<t_celsius_from_t_kelvin_si32>,
+B<t_dew_point_from_hum_ratio_si32>, B<t_dew_point_from_rel_hum_si32>,
+B<t_dew_point_from_t_wet_bulb_si32>, B<t_dew_point_from_vap_pres_si32>,
+B<t_dry_bulb_from_enthalpy_and_hum_ratio_si32>,
+B<t_dry_bulb_from_moist_air_volume_and_hum_ratio_si32>, B<t_kelvin_from_t_celsius_si32>,
+B<t_wet_bulb_from_hum_ratio_si32>, B<t_wet_bulb_from_rel_hum_si32>,
+B<t_wet_bulb_from_t_dew_point_si32>, B<vap_pres_from_hum_ratio_si32>, B<vap_pres_from_rel_hum_si32>,
+B<vap_pres_from_t_dew_point_si32>, B<vapor_pressure_deficit_si32>.
 
 =head1 ERRORS
 
