@@ -171,8 +171,6 @@ package Ricemath_Psychro.Inch_Pound with SPARK_Mode => Off is
    --  Invert Pws or W(wet); degF. Errors: non_finite, out_of_range,
    --  inconsistent_inputs or no_convergence from the component calls.
    function T_Dew_Point_From_Vap_Pres (Dry, Pw : Real) return Value;
-   --  Invert Pws or W(wet); degF. Errors: non_finite, out_of_range,
-   --  inconsistent_inputs or no_convergence from the component calls.
    --  T = V 144 P / (53.350 (1 + 1.607858 W)) - 459.67; degF.
    --  Errors: non_finite, out_of_range (hum_ratio, pressure, volume).
    function T_Dry_Bulb_From_Moist_Air_Volume_And_Hum_Ratio

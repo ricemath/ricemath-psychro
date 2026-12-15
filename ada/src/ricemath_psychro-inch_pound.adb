@@ -663,14 +663,12 @@ is
 
    function Coeff (X : Long_Float) return Real
    is (Real (X));
-
    function Renamed (V : Value; Old, Name : String) return Value
    is (if not V.Ok
          and then V.Failure.Input (1 .. Old'Length) = Old
          and then V.Failure.Input (Old'Length + 1) = ' '
        then Fail (V.Failure.Kind, Name)
        else V);
-
    function Dew (Dry, Pw : Real; Name : String) return Value is
       Lo  : Real := T_Min;
       Hi  : Real := T_Max;
@@ -694,13 +692,11 @@ is
       end loop;
       return Fail (No_Convergence, Name);
    end Dew;
-
    function T_Dew_Point_From_Vap_Pres (Dry, Pw : Real) return Value is
       C : constant Value := Check ("t_dry_bulb", Dry, "vap_pres", Pw);
    begin
       return (if C.Ok then Dew (Dry, Pw, "vap_pres") else C);
    end T_Dew_Point_From_Vap_Pres;
-
    function Rel_Hum_From_T_Dew_Point (Dry, Dew : Real) return Value is
       C  : Value := Check ("t_dry_bulb", Dry, "t_dew_point", Dew);
       Pw : Real;
@@ -719,13 +715,11 @@ is
       C := Pws (Dry, "t_dry_bulb");
       return (if C.Ok then Good (Pw / C.Data) else C);
    end Rel_Hum_From_T_Dew_Point;
-
    function T_Dew_Point_From_Rel_Hum (Dry, Rh : Real) return Value is
       C : constant Value := Vap_Pres_From_Rel_Hum (Dry, Rh);
    begin
       return (if C.Ok then Dew (Dry, C.Data, "rel_hum") else C);
    end T_Dew_Point_From_Rel_Hum;
-
    function Hum_Ratio_From_T_Dew_Point (Dew, P : Real) return Value is
       C : Value := Check ("t_dew_point", Dew, "pressure", P);
    begin
@@ -737,7 +731,6 @@ is
       end if;
       return (if C.Ok then Hum_Ratio_From_Pw (C.Data, P) else C);
    end Hum_Ratio_From_T_Dew_Point;
-
    function T_Dew_Point_From_Hum_Ratio (Dry, Hum, P : Real) return Value is
       C : Value := Check ("t_dry_bulb", Dry, "hum_ratio", Hum, "pressure", P);
    begin
@@ -752,7 +745,6 @@ is
          then Dew (Dry, Pw_From_Hum_Ratio (Hum, P), "hum_ratio")
          else C);
    end T_Dew_Point_From_Hum_Ratio;
-
    --  W = ((a - b wet) Ws - c (dry - wet)) / (a + d dry - e wet), lb/lb.
    function Wet_Equation (Dry, Wet, Ws : Real) return Value is
       A   : constant Real :=
@@ -772,7 +764,6 @@ is
           (((A - B * Wet) * Ws - Cp_Air * (Dry - Wet)) / Den, "t_dry_bulb");
       return (if V.Ok then Good (Floor_Hum (V.Data)) else V);
    end Wet_Equation;
-
    function Hum_Ratio_From_T_Wet_Bulb (Dry, Wet, P : Real) return Value is
       C : Value := Check ("t_dry_bulb", Dry, "t_wet_bulb", Wet, "pressure", P);
    begin
@@ -791,7 +782,6 @@ is
       end if;
       return (if C.Ok then Wet_Equation (Dry, Wet, C.Data) else C);
    end Hum_Ratio_From_T_Wet_Bulb;
-
    function T_Wet_Bulb_From_Hum_Ratio (Dry, Hum, P : Real) return Value is
       C           : Value := T_Dew_Point_From_Hum_Ratio (Dry, Hum, P);
       Lo, Mid, Ws : Real;

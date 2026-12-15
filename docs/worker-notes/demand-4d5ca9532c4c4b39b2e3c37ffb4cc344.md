@@ -16,3 +16,4 @@ Added ports of Rust round-once and domain-boundary tests, including signed-zero 
 All 4,987 rows and edge tests pass in about 9 seconds, including overflow to infinity and signed-zero underflow. Tightening documentation and the row line budget before final checks.
 Kept conventional short parameter names while preserving the Rust parameter order and full error input names. The complete source change is now below 800 net added lines.
 Final audit: preserved all 43 Rust entry points, kept subprograms under 80 lines, and corrected temperature-unit comments. Ada replay still passes after the size refactor.
+The f32 fixture bound now comes from each route in the existing spec, rather than a test constant. The full gate has passed the Rust workspace and no_std stages and is progressing through SIMD checks.
