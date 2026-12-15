@@ -39,3 +39,5 @@ The aarch64 unit tests, batch tests, and 205 doctests passed. The gate is checki
 Host/ARM contracts, spec checking, and C fixture replays passed. The gate reports 10,404 reference rows with no fixture problems.
 
 The full gate stopped at Go staticcheck because its default cache is read-only. Rerunning with writable tool caches under target/.
+
+The gate rerun is using writable caches. Cached Rust checks are running again; focused Ada tests remain green.
