@@ -1,3 +1,4 @@
+with Ada.Strings.Unbounded;
 with Ada.Directories; with Ada.Strings.Fixed; with Ada.Text_IO;
 with Ada.Unchecked_Conversion; with Interfaces;
 with AUnit.Assertions; use AUnit.Assertions;
@@ -153,10 +154,14 @@ package body Ip32_Replay is
    begin
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "wasm/replay-config.json");
       declare
-         Line : constant String := Ada.Text_IO.Get_Line (File);
+         Line : Ada.Strings.Unbounded.Unbounded_String;
+         use Ada.Strings.Unbounded;
       begin
+         while not Ada.Text_IO.End_Of_File (File) loop
+            Append (Line, Ada.Text_IO.Get_Line (File));
+         end loop;
          Ada.Text_IO.Close (File);
-         return Parse (Line);
+         return Parse (To_String (Line));
       end;
    end Read_Config;
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is

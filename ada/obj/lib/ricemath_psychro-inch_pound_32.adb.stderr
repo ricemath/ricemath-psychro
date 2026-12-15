@@ -1,0 +1,2 @@
+ricemath_psychro-inch_pound_32.ads:1:22: warning: unit "Ricemath_Psychro.Inch_Pound" is not instantiated in spec [-gnatwu]
+ricemath_psychro-inch_pound_32.ads:1:22: warning: with clause can be moved to body [-gnatwu]

@@ -1,3 +1,4 @@
+with Ricemath_Psychro.Inch_Pound;
 package body Ricemath_Psychro.Inch_Pound_32 is
    package Wide is new Inch_Pound (Long_Float);
    function Round (X : Long_Float) return Real
