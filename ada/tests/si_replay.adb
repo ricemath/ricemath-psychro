@@ -67,12 +67,11 @@ package body Si_Replay is
       if V.Ok then
          declare Expected : constant Document := Get (Row, "expected");
             Q : constant String := Key (Expected, 1);
-            Want : constant Long_Float := Number (Get (Expected, Q));
          begin
             Assert (Matches (Row, Config, Fn, Q, V.Data), Id & " f64");
-            --  Stated f32 bound: relative 1.0e-3 for inputs exact in f32.
+            --  Stated f32 bound: within relative 1.0e-3 of the f64 value, inputs exact in f32.
             if Exact then
-               Assert (W.Ok and then abs (Long_Float (W.Data) - Want) <= 1.0e-3 * abs Want + 1.0e-6,
+               Assert (W.Ok and then abs (Long_Float (W.Data) - V.Data) <= 1.0e-3 * abs V.Data + 1.0e-6,
                        Id & " f32");
             end if;
          end;

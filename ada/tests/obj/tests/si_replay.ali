@@ -31,7 +31,7 @@ RV NO_DYNAMIC_SIZED_OBJECTS
 RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
 RV NO_IMPLEMENTATION_PRAGMAS
 
-U si_replay%b		si_replay.adb		2c349ab3 NE OO PK
+U si_replay%b		si_replay.adb		21cd2411 NE OO PK
 W ada%s			ada.ads			ada.ali
 W ada.directories%s	a-direct.adb		a-direct.ali
 Z ada.exceptions%s	a-except.adb		a-except.ali
@@ -127,7 +127,7 @@ D ricemath_psychro-math.ads  20261215085715 2c70bcc7 ricemath_psychro.math%s
 D ricemath_psychro-si_units.ads  20261215091933 25c36940 ricemath_psychro.si_units%s
 D ricemath_psychro-si_units.adb  20261215091943 97bffd53 ricemath_psychro.si_units%b
 D si_replay.ads		20261215085940 ee560ead si_replay%s
-D si_replay.adb		20261215091939 a659ac8f si_replay%b
+D si_replay.adb		20261215092027 aba0122d si_replay%b
 D system.ads		20250523110204 14286b0f system%s
 D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
 D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s
@@ -336,12 +336,12 @@ G r c none [check_row si_replay 58 14 none] [assert aunit__assertions 48 14 none
 G r c none [check_row si_replay 58 14 none] [matches_error fixture_json 19 13 none]
 X 1 ada.ads
 16K9*Ada 20e8 58|1r6 1r28 1r52 2r6 44r14 45r14 46r10 46r34 47r17 48r10 48r46
-. 50r7 51r14 54r30 54r63 95r19 107r7
+. 50r7 51r14 54r30 54r63 94r19 106r7
 X 8 a-coinve.ads
 60R9*Vector<11|43R9>
 X 9 a-direct.ads
-76K13*Directories 524e20 58|1w10 95r23
-310V13*Exists{boolean} 58|95s35
+76K13*Directories 524e20 58|1w10 94r23
+310V13*Exists{boolean} 58|94s35
 X 14 a-iteint.ads
 24h9 Forward_Iterator
 32h9 Reversible_Iterator<24R9[8|84]>
@@ -358,34 +358,34 @@ X 30 a-strunb.ads
 142U14*Append 58|48s32
 246V14*"="{boolean} 8|45i19
 X 33 a-textio.ads
-58K13*Text_IO 785e16 58|2w10 44r18 46r14 46r38 47r21 48r50 50r11 107r11
+58K13*Text_IO 785e16 58|2w10 44r18 46r14 46r38 47r21 48r50 50r11 106r11
 67P9*File_Type 58|44r26
 69n23*In_File{69E9} 58|46r46
 115U14*Open 58|46s22
 131U14*Close 58|50s19
 341V13*End_Of_File{boolean} 58|47s29
 549V13*Get_Line{string} 58|48s58
-565U14*Put_Line 58|107s19
+565U14*Put_Line 58|106s19
 X 38 aunit.ads
-34K9*AUnit 48e10 57|1r6 4r30 58|3r6 3r28 86r30
+34K9*AUnit 48e10 57|1r6 4r30 58|3r6 3r28 85r30
 X 39 aunit-assertions.ads
 44K15*Assertions 155e21 58|3w12 3r34
-48U14*Assert 58|72s13 75s16 80s10 82s13 106s7
+48U14*Assert 58|71s13 74s16 79s10 81s13 105s7
 X 43 aunit-test_cases.ads
-39K15*Test_Cases 121e21 57|1w12 4r36 58|86r36
-41H9*Test_Case<42|44R9> 119e14 57|4r47 58|86r47
+39K15*Test_Cases 121e21 57|1w12 4r36 58|85r36
+41H9*Test_Case<42|44R9> 119e14 57|4r47 58|85r47
 X 48 fixture_json.ads
 5K9*Fixture_JSON 22e17 58|4w6 4r24
-6+9*Document<30|91R9> 58|22r25 23r25 24r25 58r39 61r25 68r38 88r25
-9V13*Parse{6+9} 58|88s37
-10V13*Read_Rows{8|60R9[7]} 58|96s30
-11V13*Get{6+9} 58|24s37 26s45 27s29 61s37 62s48 64s17 65s38 68s50 70s51 97s31
+6+9*Document<30|91R9> 58|22r25 23r25 24r25 58r39 61r25 68r38 87r25
+9V13*Parse{6+9} 58|87s37
+10V13*Read_Rows{8|60R9[7]} 58|95s30
+11V13*Get{6+9} 58|24s37 26s45 27s29 61s37 62s48 64s17 65s38 68s50 96s31
 13V13*Key{string} 58|64s30 65s51 69s36
 14V13*Length{natural}<30|97p13> 58|63s54
-15V13*Text{string} 58|62s42 97s25
-16V13*Number{long_float} 58|26s37 27s21 64s9 65s30 70s43
-19V13*Matches_Error{boolean} 58|80s18
-20V13*Matches{boolean} 58|72s21
+15V13*Text{string} 58|62s42 96s25
+16V13*Number{long_float} 58|26s37 27s21 64s9 65s30
+19V13*Matches_Error{boolean} 58|79s18
+20V13*Matches{boolean} 58|71s21
 X 53 ricemath_psychro.ads
 4K9*Ricemath_Psychro 80e21 58|5w6 5r28 6r6 8r23 9r23 21r29
 22R9*Error 25e14 58|53r26 53r40
@@ -395,9 +395,9 @@ X 53 ricemath_psychro.ads
 X 55 ricemath_psychro-si_units.ads
 9k26*Si_Units 62e30 58|6w23 8r40 9r40 21r46
 11R9 Value 58|22r74[21] 23r74[21] 59r24[8] 60r24[9]
-11b16*Ok{boolean} 58|67r12[8] 75r26[9] 82r27[9]
-14f13*Data{long_float} 58|72r52[8] 75r57[9]
-17r13*Failure{53|22R9} 58|80r49[8] 82r50[9] 82r72[8]
+11b16*Ok{boolean} 58|67r12[8] 74r26[9] 81r27[9]
+14f13*Data{long_float} 58|71r52[8] 74r57[9] 74r67[8] 74r91[8]
+17r13*Failure{53|22R9} 58|79r49[8] 81r50[9] 81r72[8]
 23V13 Sat_Vap_Pres{11R9[58|21]} 58|30s40[21]
 27V13 Vap_Pres_From_Rel_Hum{11R9[58|21]} 58|31s52[21]
 31V13 Rel_Hum_From_Vap_Pres{11R9[58|21]} 58|32s52[21]
@@ -408,15 +408,15 @@ X 55 ricemath_psychro-si_units.ads
 53V13 Rel_Hum_From_Hum_Ratio{11R9[58|21]} 58|37s53[21]
 59V13 Hum_Ratio_From_T_Dew_Point{11R9[58|21]} 58|38s57[21] 39s17[21]
 X 57 si_replay.ads
-3K9*Si_Replay 5l5 5e14 58|7b14 109l5 109t14
-4U14*Run 4=19 58|86b14 108l8 108t11
-4c19 T<43|41R9> 58|86b19 87r28
+3K9*Si_Replay 5l5 5e14 58|7b14 108l5 108t14
+4U14*Run 4=19 58|85b14 107l8 107t11
+4c19 T<43|41R9> 58|85b19 86r28
 X 58 si_replay.adb
 8K12 S64[55|9] 41r42 59r20
 9K12 S32[55|9] 42r37 60r20
 10P9 Str(string) 11r39 17r40
-11a4 Names(10P9) 91r17
-17a4 Routes(10P9) 92r23
+11a4 Names(10P9) 90r17
+17a4 Routes(10P9) 91r23
 20F12 Real 21r56 25r41 26r24 27r15
 21K20 P[55|9] 22r72 23r72 30r38 31r50 32r50 33r54 34r52 35r52 36r51 37r51
 . 38r55 39r15
@@ -430,32 +430,31 @@ X 58 si_replay.adb
 25a19 Name{string} 26r58 27r42
 41V13 C64[22]{55|11R9[8]} 23b13 59s33
 42V13 C32[22]{55|11R9[9]} 23b13 60s33
-43V13 Read_All{string} 43b13 43>23 52l8 52t16 88s44
+43V13 Read_All{string} 43b13 43>23 52l8 52t16 87s44
 43a23 Path{string} 46r55
 44p7 File{33|67P9} 46m28 46r28 47r42 48r68 50m26 50r26
 45r7 Text{30|91R9} 48m40 48r40 51r47
-53V13 Trimmed{53|22R9} 53b13 53>22 56l8 56t15 80s38 82s39 82s61
+53V13 Trimmed{53|22R9} 53b13 53>22 56l8 56t15 79s38 81s39 81s61
 53r22 E{53|22R9} 54r54 55r46
 54a7 N{string} 55r28 55r63
-58U14 Check_Row 58b14 58>25 58>30 58>49 85l8 85t17 98s25
-58+25 Row{48|6+9} 59r38 60r38 61r42 62r53 68r55 72r30 80r33
-58+30 Config{48|6+9} 72r35
-58a49 Fn{string} 59r43 60r43 62r31 72r43
-59r7 V{55|11R9[8]} 67r10 72r50 80r47 82r70
-60r7 W{55|11R9[9]} 75r24 75r55 82r25 82r48
+58U14 Check_Row 58b14 58>25 58>30 58>49 84l8 84t17 97s25
+58+25 Row{48|6+9} 59r38 60r38 61r42 62r53 68r55 71r30 79r33
+58+30 Config{48|6+9} 71r35
+58a49 Fn{string} 59r43 60r43 62r31 71r43
+59r7 V{55|11R9[8]} 67r10 71r50 74r65 74r89 79r47 81r70
+60r7 W{55|11R9[9]} 74r24 74r55 81r25 81r48
 61+7 Inputs{48|6+9} 63r62 64r22 64r35 65r43 65r56
-62a7 Id=62:40{string} 72r59 76r24 80r60 82r82
-63b7 Exact{boolean} 74r16 81r13
+62a7 Id=62:40{string} 71r59 75r24 79r60 81r82
+63b7 Exact{boolean} 73r16 80r13
 63i44 I{integer} 64r43 65r64
-68+18 Expected{48|6+9} 69r41 70r56
-69a13 Q{string} 70r66 72r47
-70f13 Want{long_float} 75r65 75r87
-88+7 Config{48|6+9} 98r41
-89i7 Count{natural} 99m25 99r34 106r15 107r49
-91p11 Fn=91:17{10P9} 93r85 98r49
-92p14 Route=92:23{10P9} 93r67
-93a21 Path=93:92{string} 95r43 96r41
-96+23 Row{48|6+9} 97r36 98r36
+68+18 Expected{48|6+9} 69r41
+69a13 Q{string} 71r47
+87+7 Config{48|6+9} 97r41
+88i7 Count{natural} 98m25 98r34 105r15 106r49
+90p11 Fn=90:17{10P9} 92r85 97r49
+91p14 Route=91:23{10P9} 92r67
+92a21 Path=92:92{string} 94r43 95r41
+95+23 Row{48|6+9} 96r36 97r36
 X 59 system.ads
 67M9*Address
 X 75 s-memory.ads

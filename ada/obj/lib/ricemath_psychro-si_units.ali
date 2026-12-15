@@ -1,0 +1,218 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -gnatya
+A -gnatyA
+A -gnatyb
+A -gnatyc
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyk
+A -gnatyl
+A -gnatym
+A -gnatyn
+A -gnatyp
+A -gnatyr
+A -gnatyt
+A -gnatyx
+A -gnaty3
+A -gnatyM100
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P ZX
+
+RN
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_psychro.si_units%b  ricemath_psychro-si_units.adb  9e0c28d4 NE OO PK GE
+W ada%s			ada.ads			ada.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+Z ada.numerics.generic_elementary_functions%s
+W ricemath_psychro%s	ricemath_psychro.adb	ricemath_psychro.ali
+W ricemath_psychro.math%s  ricemath_psychro-math.ads  ricemath_psychro-math.ali
+
+U ricemath_psychro.si_units%s  ricemath_psychro-si_units.ads  f873fcc0 BN EE NE OO PK GE
+W ricemath_psychro%s	ricemath_psychro.adb	ricemath_psychro.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_psychro.ads	20261215085715 ddb09580 ricemath_psychro%s
+D ricemath_psychro-math.ads  20261215085715 2c70bcc7 ricemath_psychro.math%s
+D ricemath_psychro-si_units.ads  20261215091933 25c36940 ricemath_psychro.si_units%s
+D ricemath_psychro-si_units.adb  20261215091943 97bffd53 ricemath_psychro.si_units%b
+D system.ads		20250523110204 14286b0f system%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+G a e
+G c Z s b [si_units ricemath_psychro 9 26 none]
+X 12 ricemath_psychro.ads
+4K9*Ricemath_Psychro 80e21 14|9r9 62r5 15|1r6 4r14 6r21 222r5
+16E9*Error_Kind 17e69 15|30r26
+17n7*Out_Of_Range{16E9} 15|59r30 61r31 64r19 67r47 91r19
+17n21*Inconsistent_Inputs{16E9} 15|97r23
+17n58*Non_Finite{16E9} 15|52r19 54r19 56r19
+19N4*Max_Name 14|17r40 15|31r27 36r32
+22R9*Error 25e14 14|17r23
+23e7*Kind{16E9} 15|36m42
+24a7*Input{string} 15|36m56
+X 13 ricemath_psychro-math.ads
+6k26*Math 12e26 15|1w23 6r38
+9V13 Exp=9:63 15|75s14[6] 82s11[6]
+10V13 Ln=10:62 15|79s29[6] 86s26[6]
+X 14 ricemath_psychro-si_units.ads
+8F9 Real 14r20 23r40 27r58 31r59 35r54 40r59 44r60 49r39 54r41 60r31 15|6r44
+. 9r27 9r35 10r27 10r35 11r27 11r35 12r27 12r35 13r27 13r35 14r27 14r35 16r25
+. 16r33 17r25 17r33 18r25 18r33 19r25 19r33 20r25 20r33 21r25 21r33 22r25
+. 22r33 23r25 23r33 24r25 24r33 25r25 25r33 26r25 26r33 27r25 27r33 28r25
+. 28r33 39r23 41r25 42r32 46r12 48r12 50r12 58r46 60r30 62r35 66r32 68r28
+. 68r41 70r32 70r45 71r20 89r22 94r47 107r54 107r67 108r25 109r25 117r40
+. 123r58 134r59 146r54 152r59 161r29 172r39 189r41 202r24 210r31
+9k26*Si_Units 12|4k9 14|8z9 62l22 62e30 15|4b31 222l22 222t30
+11R9*Value 11d16 19e14 23r53 27r71 31r72 35r67 40r72 44r73 49r52 54r54 60r44
+. 15|30r60 39r36 50r32 58r59 60r43 62r48 66r60 89r50 94r60 100r23 117r53
+. 118r20 123r71 124r11 134r72 135r11 146r67 147r20 152r72 153r11 161r42 163r11
+. 172r52 174r11 189r54 191r11 210r44 212r11
+11b16 Ok{boolean} 12r12 15|35m10 40m8 103r23 120r20 126r18 127r16 131r20
+. 137r18 138r16 143r15 149r20 155r18 156r18 157r20 165r18 166r18 168r15 178r18
+. 179r18 180r16 185r15 196r18 197r18 198r16 205r23 214r18 215r16 219r20
+14*13 Data{8F9} 15|40m20 103r50 131r46 143r51 185r54 205r53 219r49
+17r13 Failure{12|22R9} 15|36m10
+23V13*Sat_Vap_Pres{11R9} 23>27 15|117b13 121l8 121t20
+23*27 T_Dry_Bulb{8F9} 15|117b27 118r50 120r33
+27V13*Vap_Pres_From_Rel_Hum{11R9} 27>36 27>48 15|123b13 132l8 132t29
+27*36 T_Dry_Bulb{8F9} 15|123b36 124r41 130r17
+27*48 Rel_Hum{8F9} 15|123b48 124r64 126r38 131r34
+31V13*Rel_Hum_From_Vap_Pres{11R9} 31>36 31>48 15|134b13 144l8 144t29
+31*36 T_Dry_Bulb{8F9} 15|134b36 135r41 141r17
+31*48 Vap_Pres{8F9} 15|134b48 135r65 137r52 143r38
+35V13*Vap_Pres_From_T_Dew_Point{11R9} 35>40 15|146b13 150l8 150t33
+35*40 T_Dew_Point{8F9} 15|146b40 147r51 149r33
+40V13*Hum_Ratio_From_Vap_Pres{11R9} 40>38 40>48 15|152b13 158l8 158t31
+40*38 Vap_Pres{8F9} 15|152b38 153r39 155r52 157r47
+40*48 Pressure{8F9} 15|152b48 153r61 156r39 157r57
+44V13*Vap_Pres_From_Hum_Ratio{11R9} 44>38 44>49 15|160b13 169l8 169t31
+44*38 Hum_Ratio{8F9} 15|161b7 163r40 165r53 168r48
+44*49 Pressure{8F9} 15|161b18 163r63 166r39 168r59
+48V13*Hum_Ratio_From_Rel_Hum{11R9} 49>7 49>19 49>28 15|171b13 186l8 186t30
+49*7 T_Dry_Bulb{8F9} 15|172b7 176r26 183r17
+49*19 Rel_Hum{8F9} 15|172b19 176r49 178r38 185r42
+49*28 Pressure{8F9} 15|172b28 176r70 179r39 185r60
+53V13*Rel_Hum_From_Hum_Ratio{11R9} 54>7 54>19 54>30 15|188b13 207l8 207t30
+54*7 T_Dry_Bulb{8F9} 15|189b7 193r26 204r20
+54*19 Hum_Ratio{8F9} 15|189b19 193r51 196r53 202r51
+54*30 Pressure{8F9} 15|189b30 194r12 197r39 202r62
+59V13*Hum_Ratio_From_T_Dew_Point{11R9} 60>7 60>20 15|209b13 220l8 220t34
+60*7 T_Dew_Point{8F9} 15|210b7 212r42 218r17
+60*20 Pressure{8F9} 15|210b20 212r67 214r39 219r55
+X 15 ricemath_psychro-si_units.adb
+6K12 M[13|6] 75r12 79r27 82r9 86r24
+9*4 Zero_Offset{14|8F9} 71r32
+10*4 T_Min{14|8F9} 90r15
+11*4 T_Max{14|8F9} 90r33
+12*4 T_Triple{14|8F9} 73r14
+13*4 Molar_Ratio{14|8F9} 101r27 109r49 114r32
+14*4 Min_Hum{14|8F9} 69r15 69r35
+16*4 Ice_Inv{14|8F9} 76r15
+17*4 Ice_Const{14|8F9} 77r17
+18*4 Ice_Lin{14|8F9} 78r22
+19*4 Ice_Sq{14|8F9} 78r37
+20*4 Ice_Cube{14|8F9} 78r51
+21*4 Ice_Four{14|8F9} 78r66
+22*4 Ice_Log{14|8F9} 79r17
+23*4 Wat_Inv{14|8F9} 83r12
+24*4 Wat_Const{14|8F9} 84r14
+25*4 Wat_Lin{14|8F9} 85r19
+26*4 Wat_Sq{14|8F9} 85r34
+27*4 Wat_Cube{14|8F9} 85r48
+28*4 Wat_Log{14|8F9} 86r14
+30V13 Fail{14|11R9} 30b13 30>19 30>38 37l8 37t12 52s13 54s13 56s13 59s24
+. 61s25 64s13 67s41 91s13 97s17
+30e19 Kind{12|16E9} 36r50
+30a38 Name{string} 33r18 33r34
+31a7 Text{string} 33m7 36r65
+39V13 Good{14|11R9} 39>19 57s13 59s55 61s62 65s13 67s27 92s13 103s31 131s28
+. 168s23
+39*19 X{14|8F9} 40r28
+41V13 Finite{boolean} 41>21 51s15 53s18 55s18 67s11 112s13
+41*21 X{14|8F9} 42r8 42r12 42r27
+44V13 Check{14|11R9} 45>7 46>7 47>7 48>7 49>7 50>7 118s29 124s20 135s20 147s29
+. 153s20 163s20 175s9 192s9 212s20
+45a7 N1{string} 52r31
+46*7 V1{14|8F9} 51r23
+47a7 N2{string} 54r31
+48*7 V2{14|8F9} 53r26
+49a7 N3{string} 56r31
+50*7 V3{14|8F9} 55r26
+58V13 Not_Negative{14|11R9} 58>27 58>42 137s26 155s26 165s26 196s26
+58a27 Name{string} 59r44
+58*42 V{14|8F9} 59r11
+60V13 Pressure_Ok{14|11R9} 60>26 156s26 166s26 179s26 197s26 214s26
+60*26 P{14|8F9} 61r11
+62V13 Rel_Hum_Ok{14|11R9} 62>25 126s26 178s26
+62*25 Rel_Hum{14|8F9} 63r11 63r33
+66V13 Finite_Result{14|11R9} 66>28 66>38 101s12 143s23 205s31
+66*28 X{14|8F9} 67r19 67r33
+66a38 Name{string} 67r61
+68V13 Floor_Hum{14|8F9} 68>24 103s37 108s33
+68*24 W{14|8F9} 69r11 69r28
+70V13 Pws_Unchecked{14|8F9} 70b13 70>28 87l8 87t21 92s19
+70*28 T{14|8F9} 71r28 73r10
+71*7 K{14|8F9} 76r25 78r17 78r32 78r46 78r62 79r33 83r22 85r14 85r29 85r43
+. 85r59 86r30
+89V13 Pws{14|11R9} 89>18 89>28 120s28 130s12 141s12 149s28 183s12 204s15
+. 218s12
+89*18 T{14|8F9} 90r11 90r29 92r34
+89a28 Name{string} 91r33
+94V13 Hum_Ratio_From_Pw{14|11R9} 94b13 94>32 94>36 105l8 105t25 157s28 185s23
+. 219s28
+94*32 Pw{14|8F9} 96r10 101r41 101r58
+94*36 Pressure{14|8F9} 96r16 101r47
+100r10 W{14|11R9} 103r21 103r48 103r62
+107V13 Pw_From_Hum_Ratio{14|8F9} 107b13 107>32 107>43 115l8 115t25 168s29
+. 202s32
+107*32 Hum_Ratio{14|8F9} 108r44
+107*43 Pressure{14|8F9} 109r33 114r15
+108*7 W{14|8F9} 109r44 109r63 114r27 114r46
+109*7 Direct{14|8F9} 112r21 113r15
+118r7 C{14|11R9} 120r18 120r64
+124r7 C{14|11R9} 126m7 126r16 126r52 127r14 128r17 130m7 131r18 131r44 131r57
+135r7 C{14|11R9} 137m7 137r16 137r67 138r14 139r17 141m7 143r13 143r49 143r74
+147r7 C{14|11R9} 149r18 149r66
+153r7 C{14|11R9} 155m7 155r16 155r67 156m7 156r16 156r54 157r18 157r72
+163r7 C{14|11R9} 165m7 165r16 165r69 166m7 166r16 166r54 168r13 168r75
+174r7 C{14|11R9} 178m7 178r16 178r52 179m7 179r16 179r54 180r14 181r17 183m7
+. 185r13 185r52 185r75
+191r7 C{14|11R9} 196m7 196r16 196r69 197m7 197r16 197r54 198r14 199r17 204m10
+. 205r21 205r51 205r76
+202*10 Pw{14|8F9} 205r46
+212r7 C{14|11R9} 214m7 214r16 214r54 215r14 216r17 218m7 219r18 219r47 219r70
+
