@@ -35,10 +35,6 @@ def api_exists() -> None:
 
 
 # New step: dispatch the three Rust API contracts through the same bounded runner.
-@bdd.when(bdd.parsers.re(
-    r"(?P<operation>a consumer compiles against the corresponding f32 modules"
-    r"|the f32 functions run|both APIs receive the same values)",
-))
 def exercise_contract(context: dict[str, bool | str], operation: str) -> None:
     """Run the selected Rust contract and record its successful outcome."""
     name = {
@@ -53,6 +49,12 @@ def exercise_contract(context: dict[str, bool | str], operation: str) -> None:
     assert result.returncode == 0, result.stdout + result.stderr
     assert "1 passed" in result.stdout, result.stdout
     context["inventory"] = True
+
+
+bdd.when(bdd.parsers.re(
+    r"(?P<operation>a consumer compiles against the corresponding f32 modules"
+    r"|the f32 functions run|both APIs receive the same values)",
+))(exercise_contract)
 
 
 # New step: report successful Rust contracts as observable BDD outcomes.
