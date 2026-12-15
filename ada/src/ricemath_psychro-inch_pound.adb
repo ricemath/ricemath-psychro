@@ -1,4 +1,6 @@
-package body Ricemath_Psychro.Ip
+with Ricemath_Psychro.Math;
+
+package body Ricemath_Psychro.Inch_Pound
   with SPARK_Mode => Off  --  Float arithmetic is outside the proofs.
 is
 
@@ -562,4 +564,4 @@ is
          else C);
    end T_Rankine_From_T_Fahrenheit;
 
-end Ricemath_Psychro.Ip;
+end Ricemath_Psychro.Inch_Pound;

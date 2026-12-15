@@ -1,11 +1,9 @@
-with Ricemath_Psychro.Math;
-
 --  The IP functions: degF, psi, lb, ft, Btu. Port of src/ip.rs and of the part
 --  of src/system.rs that it calls. Each function returns a Value: a number or
 --  an Error, never an exception.
 generic
    type Real is digits <>;
-package Ricemath_Psychro.Ip
+package Ricemath_Psychro.Inch_Pound
   with SPARK_Mode => Off  --  Float arithmetic is outside the proofs.
 is
 
@@ -139,4 +137,4 @@ is
    --  out_of_range.
    function T_Rankine_From_T_Fahrenheit (T_Fahrenheit : Real) return Value;
 
-end Ricemath_Psychro.Ip;
+end Ricemath_Psychro.Inch_Pound;
