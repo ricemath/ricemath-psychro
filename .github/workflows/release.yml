@@ -1,11 +1,6 @@
 name: release
-# Release 0.1 of ricemath-psychro (crates.io), by trusted publishing. The Python package
-# pyrmathpsychro has its own workflow, wheels.yml.
-# Written by row PSY-5. THIS FILE HAS NEVER RUN: the repository is local and has no remote.
-#
-# No token is stored anywhere. crates.io trusts this workflow (repository, file name
-# and environment name) and hands it a short-lived token through GitHub's OIDC. The owner must
-# set that trust up on the site first: docs/release-checklist-0.1.md, steps 5 and 6.
+# Publishes to crates.io when a v* tag is pushed. The workflow publishes nothing for a version
+# that is already on crates.io. It uses the CARGO_REGISTRY_TOKEN secret of the ricemath organization.
 #
 # The publish job runs only on a version tag (v0.1.0 and so on) and waits for the owner to
 # approve its protected environment (crates-io): set "Required reviewers" on it
@@ -66,7 +61,6 @@ jobs:
     environment: crates-io   # protected: the owner approves here
     permissions:
       contents: read
-      id-token: write        # OIDC token for crates.io trusted publishing
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Is this version already on crates.io? (The owner publishes the first version by hand.)
@@ -80,13 +74,9 @@ jobs:
           fi
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable (branch)
         if: steps.exists.outputs.found == 'false'
-      - name: Get a short-lived crates.io token
-        id: auth
-        if: steps.exists.outputs.found == 'false'
-        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1 (branch, v1.0.6)
       - name: Publish
         if: steps.exists.outputs.found == 'false'
         run: cargo publish --locked
         env:
-          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN}}
 
