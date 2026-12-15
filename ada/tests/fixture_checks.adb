@@ -8,7 +8,8 @@ with GNAT.Expect;
 with GNAT.OS_Lib;
 with Fixture_JSON; use Fixture_JSON;
 with Ricemath_Psychro.Math;
-package body Fixture_Checks is
+procedure Fixture_Checks (T : in out AUnit.Test_Cases.Test_Case'Class) is
+   pragma Unreferenced (T);
    use type Ada.Containers.Count_Type;
    package F32 is new Ricemath_Psychro.Math (Float);
    package F64 is new Ricemath_Psychro.Math (Long_Float);
@@ -30,10 +31,9 @@ package body Fixture_Checks is
       end;
       Assert (Failed, "bad row diagnostic lacks path and line");
    end Test_Bad_Row;
-   procedure Run is
-      Args : GNAT.OS_Lib.Argument_List :=
+   Args : GNAT.OS_Lib.Argument_List :=
         [new String'("run"), new String'("ada/tests/reference.go")];
-      Status : aliased Integer;
+   Status : aliased Integer;
       Reference : constant String := GNAT.Expect.Get_Command_Output
         ("go", Args, "", Status'Access);
       Doc : constant Document := Parse (Reference);
@@ -87,5 +87,4 @@ package body Fixture_Checks is
             Assert (Close (Long_Float (F32.Pow (Float (X), 0.5)), Number (Get (S, "pow32")), Bound), "pow32");
          end;
       end loop;
-   end Run;
 end Fixture_Checks;
