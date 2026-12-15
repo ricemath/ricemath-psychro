@@ -32,18 +32,18 @@ sub read_results {
     my @text = <$fh>;
     close $fh or croak "cannot close $path: $!";
     my ( @lines, $end );
-    my $no = 0;
+    my $num = 0;
     for my $text (@text) {
-        $no++;
+        $num++;
         chomp $text;
         my @f = split ' ', $text;
         next if !@f;
         if ( $f[0] eq 'END' ) { $end = $f[1]; next }
-        croak "bad line $no: $text" if @f != 8 || $f[0] !~ m/\A F(?:64|32) \z/x;
+        croak "bad line $num: $text" if @f != 8 || $f[0] !~ m/\A F(?:64|32) \z/x;
         my ( $prec, $name, $variant, $in, $code, $out, $kind, $detail ) = @f;
         push @lines,
             {
-            no      => $no,
+            no      => $num,
             prec    => $prec,
             width   => $prec eq 'F64' ? 16 : 8,
             name    => $name,
