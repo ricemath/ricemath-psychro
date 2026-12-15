@@ -3,15 +3,17 @@
 Run after `cargo test --offline -j 4 --test f32_api --no-run`.
 Requires pytest and pytest-bdd in the test environment; no Python binding is imported.
 """
+import importlib
 import subprocess
 from functools import partial
 from pathlib import Path
 
 import pytest
-from pytest_bdd import given, parsers, scenarios, then, when
+
+bdd = importlib.import_module("pytest_bdd")
 
 ROOT = Path(__file__).resolve().parents[1]
-scenarios("features/rust_f32_api.feature")
+bdd.scenarios("features/rust_f32_api.feature")
 run = partial(subprocess.run, cwd=ROOT, text=True, capture_output=True, timeout=55, check=False)
 
 
@@ -22,10 +24,10 @@ def context() -> dict[str, bool | str]:
 
 
 # New step: this repository has no existing BDD setup for its Rust API.
-@given("the existing f64 SI and IP APIs")
-@given("valid f32 inputs and a spec with no precision exception")
-@given("representable f32 inputs at domain boundaries")
-@given("the implemented f32 API")
+@bdd.given("the existing f64 SI and IP APIs")
+@bdd.given("valid f32 inputs and a spec with no precision exception")
+@bdd.given("representable f32 inputs at domain boundaries")
+@bdd.given("the implemented f32 API")
 def api_exists() -> None:
     """Check that both unit systems expose the existing Rust API."""
     assert (ROOT / "src/si.rs").is_file()
@@ -33,7 +35,7 @@ def api_exists() -> None:
 
 
 # New step: dispatch the three Rust API contracts through the same bounded runner.
-@when(parsers.re(
+@bdd.when(bdd.parsers.re(
     r"(?P<operation>a consumer compiles against the corresponding f32 modules"
     r"|the f32 functions run|both APIs receive the same values)",
 ))
@@ -54,16 +56,16 @@ def exercise_contract(context: dict[str, bool | str], operation: str) -> None:
 
 
 # New step: report successful Rust contracts as observable BDD outcomes.
-@then("the public f32 inventory matches the f64 API")
-@then("every numeric output matches final rounding of the widened f64 computation")
-@then("their domain errors match including adjacent f32 values")
+@bdd.then("the public f32 inventory matches the f64 API")
+@bdd.then("every numeric output matches final rounding of the widened f64 computation")
+@bdd.then("their domain errors match including adjacent f32 values")
 def inventory_matches(context: dict[str, bool | str]) -> None:
     """Require the selected Rust contract to have passed."""
     assert context["inventory"]
 
 
 # New step: read the two documentation artifacts named by the acceptance criteria.
-@when("its documentation is checked")
+@bdd.when("its documentation is checked")
 def read_docs(context: dict[str, bool | str]) -> None:
     """Read the owner decision and precision contract documents."""
     context["plan"] = (ROOT / "PLAN.md").read_text()
@@ -71,7 +73,7 @@ def read_docs(context: dict[str, bool | str]) -> None:
 
 
 # New step: keep the owner decision and numeric contract observable without editing generated specs.
-@then("the S13 decision and final rounding contract are documented")
+@bdd.then("the S13 decision and final rounding contract are documented")
 def docs_match(context: dict[str, bool | str]) -> None:
     """Check that the documents state the single-precision contract."""
     plan = context["plan"]
