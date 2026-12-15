@@ -1,2 +1,3 @@
 Plan: SI slice in ada/ (Si package: sat_vap_pres, vap/rel hum, hum ratio, specific hum, shifts), replay in tests. 400-line cap; rest goes to a continuation row. Reuse Inch_Pound style.
 - 2026-12-15T09:01:18Z launcher: no commit for 60 s; 242 s elapsed. Files changed so far: ada/src/ricemath_psychro-si.adb, ada/src/ricemath_psychro-si.ads, ada/tests/si_replay.adb, ada/tests/si_replay.ads, ada/tests/test_main.adb, docs/worker-notes/demand-1ea71f09db1d4ec6af22d92bfb065209.md.
+- 2026-12-15T09:02:19Z launcher: no commit for 60 s; 303 s elapsed. Files changed so far: ada/src/ricemath_psychro-si.adb, ada/src/ricemath_psychro-si.ads, ada/tests/si_replay.adb, ada/tests/si_replay.ads, ada/tests/test_main.adb, docs/worker-notes/demand-1ea71f09db1d4ec6af22d92bfb065209.md.
