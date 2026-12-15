@@ -138,6 +138,27 @@ package body Ip_Replay is
    begin
       return (N'Length, E.Kind, N);
    end Trimmed;
+   function Ulps (Fn, Route : String) return Long_Float is
+      File : Ada.Text_IO.File_Type;
+      Active : Boolean := False;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "spec/psychro/" & Fn & ".yaml");
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Pos : constant Natural := Ada.Strings.Fixed.Index (Line, "f32_ulps:");
+         begin
+            if Ada.Strings.Fixed.Index (Line, "- kind:") > 0 then
+               Active := Ada.Strings.Fixed.Index (Line, "- kind: " & Route) > 0;
+            elsif Active and then Pos > 0 then
+               Ada.Text_IO.Close (File);
+               return Long_Float'Value (Line (Pos + 9 .. Line'Last));
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      raise Fixture_Error with "missing f32 tolerance " & Fn & Route;
+   end Ulps;
    procedure Check_Row (Row, Config : Document; Fn : String) is
       V : constant Answer := Call (Row, Fn, False, False);
       S32 : constant Answer := Call (Row, Fn, True, True);
@@ -177,7 +198,7 @@ package body Ip_Replay is
                           - Long_Float (X);
                      begin
                         Assert (S32.Ok and then (Matches (Row, Config, Fn, Q, S32.Data (Index))
-                          or else abs (S32.Data (Index) - Want) <= 2.0 * ULP), Id & " f32 fixture");
+                          or else abs (S32.Data (Index) - Want) <= Ulps (Fn, Text (Get (Row, "route"))) * ULP), Id & " f32 fixture");
                      end;
                   end if;
                end;
