@@ -38,6 +38,11 @@ const cases: readonly ["ip" | "si", FunctionName, number[], number[]][] = [
   ["si", "moist_air_volume", [25, 0.01, 101325], [-10, 0, 90000]],
   ["si", "rel_hum_from_hum_ratio", [25, 0.01, 101325], [-10, 0, 90000]],
 ];
+function bits(value: number): bigint {
+  const bytes = new DataView(new ArrayBuffer(8));
+  bytes.setFloat64(0, value);
+  return bytes.getBigUint64(0);
+}
 const bound: Record<string, (...args: number[]) => number | number[][]> = functions;
 for (const [unit, name, ...inputs] of cases) {
   const id = unit === "si" ? `si_${name}` : name;
@@ -48,11 +53,27 @@ for (const [unit, name, ...inputs] of cases) {
       const expected = wrapper.f64[unit][
         name as keyof typeof wrapper.f64.si & keyof typeof wrapper.f64.ip
       ](...args);
-      assert.deepEqual(fn(...args), typeof expected === "number" ? expected : [expected]);
+      const actual = fn(...args);
+      if (typeof expected === "number") {
+        assert.equal(typeof actual, "number");
+        assert.equal(bits(actual as number), bits(expected));
+      } else {
+        assert.ok(Array.isArray(actual));
+        assert.equal(actual.length, 1, "bundles spill into one row");
+        assert.deepEqual(actual[0]?.map(bits), expected.map(bits));
+      }
     }
   });
 }
-await test("Given invalid inputs, when each module runs, then Excel returns NUM", (): void => {
-  assert.throws(() => functions.vap_pres_from_hum_ratio(-1, 14.696), { code: "#NUM!" });
-  assert.throws(() => functions.si_hum_ratio_from_vap_pres(1500, 0), { code: "#NUM!" });
+await test("Given negative IP humidity, when vapour pressure runs, then NUM names hum_ratio", (): void => {
+  assert.throws(() => functions.vap_pres_from_hum_ratio(-1, 14.696), {
+    code: "#NUM!",
+    message: /hum_ratio/,
+  });
+});
+await test("Given zero SI pressure, when humidity ratio runs, then NUM names pressure", (): void => {
+  assert.throws(() => functions.si_hum_ratio_from_vap_pres(1500, 0), {
+    code: "#NUM!",
+    message: /pressure/,
+  });
 });
