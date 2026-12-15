@@ -8,3 +8,4 @@ Workspace clippy with warnings denied and lint-standard self-tests passed in the
 Gate C, JavaScript, Python, and shell lint stages passed; workspace Rust tests are compiling. The five BDD module collection attempts confirmed only the missing pytest_bdd dependency; no network install attempted.
 All workspace Rust tests and doctests passed. Gate continues with no_std and SIMD validation; reviewed the base comparison and confirmed only the scoped Python files, Ruff baseline, and required notes have changed.
 Gate no_std replay and domain/error tests continue to pass, including determinism and round-once contracts. No additional changes are needed; waiting for remaining gate builds and bindings checks.
+No_std tests and Cortex-M library, firmware-usage, and C static-library builds passed. SIMD clippy passed; SIMD tests are compiling. Public API and all fixture paths remain unchanged against the original base.
