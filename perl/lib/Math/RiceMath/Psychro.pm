@@ -70,10 +70,13 @@ my @MODULES = (
     [ 'ip32', 'ip_f32', 'float',  \@TABLE ],
 );
 
-our @EXPORT_OK = map {
-    my ( $suffix, undef, undef, $rows ) = @{$_};
-    map {"$_->[0]_$suffix"} @{$rows}
-} @MODULES;
+sub _names {
+    my ($module) = @_;
+    my ( $suffix, undef, undef, $rows ) = @{$module};
+    return map {"$_->[0]_$suffix"} @{$rows};
+}
+
+our @EXPORT_OK = map { _names($_) } @MODULES;
 
 sub _make {
     my ( $name, $in, $out, $c_suffix, $type ) = @_;
