@@ -241,22 +241,20 @@ def range_entry(f: Func, name: str, kind: str, unit: str, vp: dict[str, Any]) ->
     return d
 
 
-def pm_not_stated():
+def pm_not_stated() -> str:
+    """Return the range text for an input whose range the source does not state."""
     return "range not stated by the source"
 
 
-def groups(name):
+def groups(name: str) -> dict[str, bool]:
+    """Return which constant groups the function `name` uses."""
     return {"pws": name in fx.USES_PWS, "wb": name in fx.USES_WB_BRANCH, "floor": name in fx.FLOOR}
 
 
-def constants_for(f, unit):
-    import psychro_model as pm
-
-    name = f["name"]
-    k = pm.CONSTANTS[unit]
-    out = []
+def _group_constants(name: str, k: dict[str, Any]) -> list[Spec]:
+    """Return the constants of the saturation, wet-bulb and floor groups."""
+    out: list[Spec] = []
     g = groups(name)
-    asrc = f"PsychroLib {f['upstream']}"
     if g["pws"]:
         out.append({"name": "t_triple", "value": float(k["t_triple"]),
                     "source": "PsychroLib GetSatVapPres, TRIPLE_POINT_WATER; ice/liquid switch"})
@@ -279,6 +277,12 @@ def constants_for(f, unit):
     if g["floor"]:
         out.append({"name": "min_hum_ratio", "value": 1e-7,
                     "source": "PsychroLib MIN_HUM_RATIO; design point P4 of the ricemath plan"})
+    return out
+
+
+def _named_constants(name: str, k: dict[str, Any], unit: str, asrc: str) -> list[Spec]:
+    """Return the constants that depend on the function name."""
+    out: list[Spec] = []
     if name in (
         "hum_ratio_from_vap_pres",
         "vap_pres_from_hum_ratio",
@@ -310,23 +314,37 @@ def constants_for(f, unit):
         "hum_ratio_from_enthalpy_and_t_dry_bulb",
     ):
         out.append({"name": "cp_dry_air", "value": k["h_dry"], "source": asrc})
-    if name.startswith("standard_atm"):
-        for key in ("std_p0", "std_p_k", "std_p_exp", "std_t0", "std_t_k"):
-            if name.endswith("pressure") or key.startswith("std_t"):
-                out.append({"name": key, "value": k[key], "source": asrc})
-    if name in ("sea_level_pressure", "station_pressure"):
-        for key in ("lapse_half", "h_r", "h_g"):
-            if k[key] is not None:
-                out.append(
-                    {"name": key, "value": k[key], "source": "PsychroLib GetSeaLevelPressure"}
-                )
-    for cname, val, src in f.get("consts_" + unit, []):
-        out.append({"name": cname, "value": float(val), "source": src})
     return out
 
 
-def citations(f):
-    f["name"]
+def constants_for(f: Func, unit: str) -> list[Spec]:
+    """Return the constants of function `f` for the unit system `unit`."""
+    name = f["name"]
+    k = pm.CONSTANTS[unit]
+    asrc = f"PsychroLib {f['upstream']}"
+    out = _group_constants(name, k)
+    out.extend(_named_constants(name, k, unit, asrc))
+    if name.startswith("standard_atm"):
+        out.extend(
+            {"name": key, "value": k[key], "source": asrc}
+            for key in ("std_p0", "std_p_k", "std_p_exp", "std_t0", "std_t_k")
+            if name.endswith("pressure") or key.startswith("std_t")
+        )
+    if name in ("sea_level_pressure", "station_pressure"):
+        out.extend(
+            {"name": key, "value": k[key], "source": "PsychroLib GetSeaLevelPressure"}
+            for key in ("lapse_half", "h_r", "h_g")
+            if k[key] is not None
+        )
+    out.extend(
+        {"name": cname, "value": float(val), "source": src}
+        for cname, val, src in f.get("consts_" + unit, [])
+    )
+    return out
+
+
+def citations(f: Func) -> list[Spec]:
+    """Return the citations of function `f`."""
     cites = [
         {
             "source": "PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit "
@@ -425,16 +443,12 @@ _PROBE = {
 }
 
 
-def inconsistent_names(f):
+def inconsistent_names(f: Func) -> list[str]:
     """Return the inputs that the oracle names in an inconsistent_inputs error.
 
     Found by trying a small pool of SI values (J2 of docs/psy-8-review.md: the specs did
     not say where this error occurs).
     """
-    import itertools
-
-    import psychro_model as pm
-
     names = [n for n, _ in f["inputs"]]
     if f.get("single") == "ip":
         return []
@@ -459,7 +473,123 @@ _INCONSISTENT_TEXT = {
 }
 
 
-def behaviour(f, edges, step):
+def _out_of_range_text(f: Func) -> str:
+    """Return the out_of_range behaviour text of function `f`."""
+    has_stated = any(k in ("T", "TD", "RH", "NN", "Q", "VP") for _, k in f["inputs"])
+    if has_stated:
+        return (
+            "Return the error out_of_range, naming the first input outside the stated range "
+            "(PsychroLib raises ValueError for the same cases)."
+        )
+    if any(k == "PR" for _, k in f["inputs"]):
+        return (
+            "Return out_of_range for a pressure that is zero or below. No other "
+            "range is stated or checked."
+        )
+    return "No range is stated by the source and none is checked."
+
+
+def _solver_text(f: Func) -> str:
+    """Return the solver behaviour text of function `f` (it has a solver)."""
+    if f["solver"] == "dew":
+        # Text for users: what the code in src/system.rs does (method, tolerance, end).
+        return (
+            "The dew point is found by bisection on the saturation pressure, "
+            "between the lowest and the "
+            "highest temperature of the range. The result is within "
+            "solver_tolerance of the exact dew point. "
+            "The function always returns: a value, or the error no_convergence if "
+            "the bisection ends after "
+            "its cap of 200 halvings without meeting the tolerance. Near 0 degC: "
+            "the saturation pressure is "
+            "over ice below the triple point (0.01 degC, 32.018 degF) and over "
+            "water at and above it, so a dew "
+            "point below the triple point is the frost point (over ice). A vapour "
+            "pressure in the small gap "
+            "between the two equations at the triple point gives the triple point. "
+            "The result is never above "
+            "the dry bulb. (PsychroLib GetTDewPointFromVapPres uses Newton-Raphson "
+            "with a 0.001 K tolerance.)"
+        )
+    return (
+        "The wet bulb is found by bisection on the wet-bulb equation of "
+        "PsychroLib GetHumRatioFromTWetBulb, "
+        "between the dew point and the dry bulb. The result is within "
+        "solver_tolerance of the exact wet "
+        "bulb. The function always returns: a value, or the error "
+        "no_convergence if the bisection ends "
+        "after its cap of 200 halvings without meeting the tolerance. Near 0 "
+        "degC: the wet-bulb equation "
+        "uses the over-ice coefficients below the freezing point (0 degC, 32 "
+        "degF) and the over-water "
+        "coefficients at and above it; the saturation pressure at the wet bulb "
+        "is over ice below the "
+        "triple point (0.01 degC, 32.018 degF) and over water at and above it. (PsychroLib "
+        "GetTWetBulbFromHumRatio uses bisection with a 0.001 K tolerance.)"
+    )
+
+
+def _branch_points_text(g: dict[str, bool], step: Any) -> str:
+    """Return the branch-points behaviour text."""
+    br = []
+    if g["pws"]:
+        br.append(
+            "Following PsychroLib GetSatVapPres, saturation pressure switches from "
+            "ice to liquid at the triple point "
+            "(0.01 degC, 32.018 degF); the two equations do not agree there. The "
+            "triple point is the decimal number: "
+            "the binary64 value nearest to 0.01 (or 32.018) lies just above it and "
+            "is on the liquid side, "
+            "where PsychroLib, which compares the binary64 value with <=, takes "
+            "the ice equation (owner "
+            "point J5 of docs/psy-8-review.md)."
+        )
+        if step:
+            s = step
+            br.append(
+                f"Measured step in SI at the triple point: ice {s['si']['ice'][:12]} Pa, "
+                f"water {s['si']['water'][:12]} Pa "
+                f"(relative {s['si']['relative']:.3e}); IP: {s['ip']['relative']:.3e}. "
+                "The inverse takes the smallest "
+                "temperature whose saturation pressure is at least the given pressure."
+            )
+    if g["wb"]:
+        br.append(
+            "Following PsychroLib GetHumRatioFromTWetBulb, the wet-bulb equations "
+            "switch between the above- and below-freezing branches at the freezing "
+            "point (0 degC, 32 degF)."
+        )
+    return " ".join(br) if br else "none"
+
+
+def behaviour(f: Func, step: Any) -> Spec:
+    """Return the behaviour block of function `f`; `step` is the measured triple-point step."""
+    name, g = f["name"], groups(f["name"])
+    b: Spec = {}
+    b["out_of_range"] = _out_of_range_text(f)
+    b["lower_bound"] = (
+        "The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib does. "
+        "Inputs below it are raised to it, not rejected."
+        if g["floor"]
+        else "none"
+    )
+    b["branch_points"] = _branch_points_text(g, step)
+    b["non_finite"] = (
+        "Return the error non_finite, naming the input, for NaN, +Inf or -Inf. "
+        "Never panic (edge case S03)."
+    )
+    if f.get("solver"):
+        b["solver"] = _solver_text(f)
+        b["solver_tolerance"] = 1e-9
+        b["solver_tolerance_unit"] = "K (or degF multiplied by 5/9 in the IP variant)"
+        b["no_convergence"] = (
+            "Return the error no_convergence if the solver ends without meeting the tolerance."
+        )
+    _behaviour_rest(f, name, b)
+    return b
+
+
+def _old_behaviour_unused(f: Func, step: Any) -> Spec:  # noqa: C901, PLR0912
     name, g = f["name"], groups(f["name"])
     has_stated = any(k in ("T", "TD", "RH", "NN", "Q", "VP") for _, k in f["inputs"])
     b = {}
