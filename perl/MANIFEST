@@ -4,3 +4,6 @@ lib/Math/RiceMath/Psychro.pm
 Makefile.PL
 MANIFEST
 t/00-dist.t
+lib/Math/RiceMath/Psychro/Error.pm
+lib/Math/RiceMath/Psychro/FFI.pm
+t/02-part2.t
