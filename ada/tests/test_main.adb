@@ -1,4 +1,6 @@
 with Ada.Text_IO;
+with Ada.Command_Line;
+with Fixture_Checks;
 with AUnit.Assertions;
 with AUnit.Reporter.Text;
 with AUnit.Run;
@@ -10,6 +12,7 @@ with Ricemath_Psychro; use Ricemath_Psychro;
 procedure Test_Main is
 
    use AUnit.Assertions;
+   use type AUnit.Status;
 
    type Crate_Case is new AUnit.Test_Cases.Test_Case with null record;
 
@@ -132,6 +135,7 @@ procedure Test_Main is
    procedure Register_Tests (T : in out Crate_Case) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Fixture_Checks.Run'Access, "Fixture replay helpers");
       Register_Routine
         (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
       Register_Routine
@@ -152,10 +156,12 @@ procedure Test_Main is
       return The_Suite'Unchecked_Access;
    end Suite;
 
-   procedure Run is new AUnit.Run.Test_Runner (Suite);
+   function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
 
    Reporter : AUnit.Reporter.Text.Text_Reporter;
 
 begin
-   Run (Reporter);
+   Ada.Command_Line.Set_Exit_Status
+     (if Run (Reporter) = AUnit.Success then Ada.Command_Line.Success
+      else Ada.Command_Line.Failure);
 end Test_Main;
