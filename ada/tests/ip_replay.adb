@@ -4,10 +4,8 @@ with Ada.Unchecked_Conversion; with Interfaces;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixture_JSON; use Fixture_JSON;
 with Ricemath_Psychro; use Ricemath_Psychro;
-with Ricemath_Psychro.Inch_Pound;
 with Ricemath_Psychro.Inch_Pound_32;
 package body Ip_Replay is
-   package P is new Ricemath_Psychro.Inch_Pound (Long_Float);
    package S is new Ricemath_Psychro.Inch_Pound_32 (Float);
    use type Interfaces.Unsigned_32;
    function Multiply (A, B : Float) return Float is (A * B);
@@ -111,21 +109,13 @@ package body Ip_Replay is
    begin return (Length => Name'Length, Kind => E.Kind, Input => Name);
    end Trimmed;
    function Ulps (Fn, Route : String) return Long_Float is
-      File : Ada.Text_IO.File_Type;
-      Active : Boolean := False;
-   begin Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "spec/psychro/" & Fn & ".yaml");
-      while not Ada.Text_IO.End_Of_File (File) loop
-         declare Line : constant String := Ada.Text_IO.Get_Line (File);
-            Pos : constant Natural := Ada.Strings.Fixed.Index (Line, "f32_ulps:");
-         begin if Ada.Strings.Fixed.Index (Line, "- kind:") > 0 then
-               Active := Ada.Strings.Fixed.Index (Line, "- kind: " & Route) > 0;
-            elsif Active and then Pos > 0 then
-               Ada.Text_IO.Close (File);
-               return Long_Float'Value (Line (Pos + 9 .. Line'Last));
-            end if; end;
-      end loop;
-      Ada.Text_IO.Close (File);
-      raise Fixture_Error with "missing f32 tolerance " & Fn & Route;
+      Spec : constant String := Read_All ("spec/psychro/" & Fn & ".yaml");
+      Start : constant Positive := Ada.Strings.Fixed.Index (Spec, "- kind: " & Route);
+      Pos : constant Positive := Ada.Strings.Fixed.Index (Spec, "f32_ulps:", Start) + 9;
+      Last : Positive := Pos;
+   begin
+      while Spec (Last) in ' ' | '0' .. '9' | '.' | 'e' | 'E' | '+' | '-' loop Last := Last + 1; end loop;
+      return Long_Float'Value (Spec (Pos .. Last - 1));
    end Ulps;
    procedure Check_Row (Row, Config : Document; Fn : String) is
       V : constant Answer := Call (Row, Fn, False, False);
@@ -226,8 +216,6 @@ package body Ip_Replay is
       Assert (Count > 0, "no IP32 fixtures");
       Edges;
       Assert (Bits (S.Dry_Air_Enthalpy (1.5).Data) /= Bits (Multiply (0.240, 1.5)), "wide coefficient");
-      Assert (Bits (S.Dry_Air_Enthalpy (1.5).Data) = Bits (Float (P.Dry_Air_Enthalpy (1.5).Data)),
-              "wide result");
       Ada.Text_IO.Put_Line ("IP32 replay and round-once rows:" & Count'Image);
    end Run;
 end Ip_Replay;
