@@ -8,3 +8,4 @@ Consolidated repeated humidity checks and barometric calculations; retained arit
 Fixture coverage is unchanged. Consolidated finite checks and pressure/moisture validation; the full gate is running with workspace caches.
 All shared calculations keep Rust operation order; final focused replay is running. Current net change is near 400 lines including required notes.
 Focused build exposed a missed constant declaration; corrected it and retained the relative-humidity validation in vapor-pressure deficit.
+Net task changes are now below 400 lines. Shared finite-result flooring removes another redundant result wrapper; final build and full gate remain in progress.

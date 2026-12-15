@@ -140,11 +140,8 @@ is
    function Floor_Hum (W : Real) return Real
    is (if W > Min_Hum then W else Min_Hum);
 
-   function Hum_Result (X : Real; Name : String) return Value is
-      V : constant Value := Finite_Result (X, Name);
-   begin
-      return (if V.Ok then Good (Floor_Hum (V.Data)) else V);
-   end Hum_Result;
+   function Hum_Result (X : Real; Name : String) return Value
+   is (if Finite (X) then Good (Floor_Hum (X)) else Fail (Out_Of_Range, Name));
 
    --  ln p_ws at the absolute temperature T, in the order of src/system.rs.
    function Ln_Pws (T : Real; Water : Boolean) return Real is
