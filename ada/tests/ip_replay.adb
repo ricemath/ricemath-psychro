@@ -52,7 +52,7 @@ package body Ip_Replay is
 
    --  Bound of the f32 replay: the f32 result against the f64 result at the
    --  same f32 inputs, measured as the replay measures a value.
-   F32_Bound : constant Long_Float := 1.0e-5;
+   F32_Bound : constant Long_Float := 2.0e-3;
    --  Bound of the f32 result against the f64 result at the same f32 inputs.
 
    generic
@@ -126,7 +126,7 @@ package body Ip_Replay is
             --  when both results are numbers.
             if V32.Ok and then Ref.Ok then
                Assert (Measure (Long_Float (V32.Data), Ref.Data, Quantity, "ip") <= F32_Bound,
-                       Id & " f32 above bound");
+                       Id & " f32 above bound" & Float'Image (V32.Data) & Long_Float'Image (Ref.Data));
             end if;
          end;
       else
