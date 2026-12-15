@@ -269,10 +269,7 @@ is
       W : constant Real := Floor_Hum (Hum_Ratio);
    begin
       C := (if C.Ok then Not_Negative ("hum_ratio", Hum_Ratio) else C);
-      if not C.Ok then
-         return C;
-      end if;
-      return Good (W / (1.0 + W));
+      return (if C.Ok then Good (W / (1.0 + W)) else C);
    end Specific_Hum_From_Hum_Ratio;
 
    function Hum_Ratio_From_Specific_Hum (Specific_Hum : Real) return Value is
@@ -709,9 +706,8 @@ is
    function T_Dry_Bulb_From_Moist_Air_Volume_And_Hum_Ratio
      (V, Hum, P : Real) return Value
    is
-      C : Value := Check ("volume", V, "hum_ratio", Hum, "pressure", P);
+      C : Value := Hum_Checks ("volume", V, Hum, P);
    begin
-      C := (if C.Ok then Not_Negative ("hum_ratio", Hum) else C);
       C := (if C.Ok then Pressure_Ok (P) else C);
       return
         (if C.Ok
