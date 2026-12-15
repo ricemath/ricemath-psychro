@@ -12,3 +12,5 @@ No_std tests and Cortex-M library, firmware-usage, and C static-library builds p
 SIMD tests and forced-scalar bit-equality checks passed. Gate is compiling and checking the aarch64 NEON target next; no failures in the project gate so far.
 Aarch64 NEON clippy and no_std builds passed. All 13 aarch64 library tests passed under qemu, including NEON/scalar equality; batch and cross-architecture output checks continue.
 Gate ARM batch/doctests and cross-architecture checks passed. Native validation passed all 10,404 rows; wasm replay passed all 10,404 rows and 10,758 calls in each precision matched native output bits. Binding/package checks continue.
+C smoke, both-precision fixture replay, bit comparisons, 1.2 million threaded calls, and examples passed. The packet names tools/check_fixtures.py but that script is absent; the gate spec/fixture checker passed and no fixture changed. Gate now checks Go and Python bindings.
+Gate stopped at Go staticcheck because its default cache is outside the writable checkout. Rerunning the unchanged gate with XDG_CACHE_HOME, STATICCHECK_CACHE, and GOLANGCI_LINT_CACHE redirected under target/tool-cache.
