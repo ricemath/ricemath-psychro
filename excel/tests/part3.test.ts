@@ -46,7 +46,8 @@ for (const [unit, name, ...inputs] of cases) {
     const fn = bound[id];
     assert.ok(fn, id);
     for (const args of inputs) {
-      const member = wrapper.f64[unit][name as keyof typeof wrapper.f64.si & keyof typeof wrapper.f64.ip];
+      const member =
+        wrapper.f64[unit][name as keyof typeof wrapper.f64.si & keyof typeof wrapper.f64.ip];
       const expected = member(...args);
       assert.deepEqual(fn(...args), typeof expected === "number" ? expected : [expected]);
     }
