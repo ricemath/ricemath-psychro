@@ -1,6 +1,13 @@
 // Add-in tooling: functions.json from the JSDoc, manifest check, add-in build. Standard library only.
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -28,7 +35,8 @@ function die(message) {
 // Text of every @customfunction block of the source files, in file order.
 export function parseFunctions(sources) {
   const found = [];
-  const block = /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export function (\w+)\(([\s\S]*?)\)\s*:\s*([^{]+?)\s*\{/g;
+  const block =
+    /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export function (\w+)\(([\s\S]*?)\)\s*:\s*([^{]+?)\s*\{/g;
   for (const source of sources) {
     for (const match of source.matchAll(block)) {
       const [, body, fn, signature, returnType] = match;
@@ -45,7 +53,10 @@ export function parseFunctions(sources) {
       const description = text(parts[0]);
       if (!description) die(`${fn}: the block has no description`);
       if (id !== fn.toUpperCase()) die(`${fn}: @customfunction ${id} does not match the name`);
-      const names = signature.split(",").map((p) => p.split(":")[0].trim()).filter(Boolean);
+      const names = signature
+        .split(",")
+        .map((p) => p.split(":")[0].trim())
+        .filter(Boolean);
       const documented = parts.filter((p) => p.tag === "param").map(text);
       const parameters = names.map((name, index) => {
         const line = documented[index] ?? "";
@@ -70,7 +81,9 @@ export function parseFunctions(sources) {
 
 export function functionsJson() {
   const dir = at("excel/src");
-  const files = readdirSync(dir).filter((f) => f.endsWith(".ts")).sort();
+  const files = readdirSync(dir)
+    .filter((f) => f.endsWith(".ts"))
+    .sort();
   const list = parseFunctions(files.map((f) => readFileSync(join(dir, f), "utf8")));
   const ids = new Set(list.map((f) => f.id));
   if (ids.size !== list.length) die("two functions share an id");
@@ -89,7 +102,11 @@ function commandFunctionsJson(check) {
   const have = old.split("\n");
   for (let i = 0; i < Math.max(want.length, have.length); i++) {
     if (want[i] === have[i]) continue;
-    const owner = want.slice(0, i + 1).reverse().find((l) => l.includes('"id"')) ?? "";
+    const owner =
+      want
+        .slice(0, i + 1)
+        .reverse()
+        .find((l) => l.includes('"id"')) ?? "";
     die(`${JSON_PATH} line ${i + 1} differs (${owner.trim()}): want ${want[i]} have ${have[i]}`);
   }
 }
@@ -97,7 +114,8 @@ function commandFunctionsJson(check) {
 // A light well-formedness check: tags nest and close, attributes are quoted.
 function wellFormed(xml) {
   const stack = [];
-  const token = /<(\/?)([A-Za-z][\w:.-]*)((?:\s+[\w:.-]+="[^"]*")*)\s*(\/?)>|<[?!][^>]*>|<!--[\s\S]*?-->/g;
+  const token =
+    /<(\/?)([A-Za-z][\w:.-]*)((?:\s+[\w:.-]+="[^"]*")*)\s*(\/?)>|<[?!][^>]*>|<!--[\s\S]*?-->/g;
   const stripped = xml.replace(/<!--[\s\S]*?-->/g, "");
   let last = 0;
   for (const m of stripped.matchAll(token)) {
@@ -119,8 +137,7 @@ export function checkManifest(xml, version) {
     errors.push("Id is not a GUID");
   if (!/<bt:String id="Functions\.Namespace" DefaultValue="PSYCHRO"\s*\/>/.test(xml))
     errors.push("namespace is not PSYCHRO");
-  if (!xml.includes(`<Version>${version}.0</Version>`))
-    errors.push(`Version is not ${version}.0`);
+  if (!xml.includes(`<Version>${version}.0</Version>`)) errors.push(`Version is not ${version}.0`);
   const urls = [...xml.matchAll(/(?:DefaultValue|resid)="(https:\/\/[^"]+)"/g)].map((m) => m[1]);
   for (const url of urls) {
     const path = new URL(url).pathname.slice(1);
@@ -140,9 +157,13 @@ function commandCheckManifest() {
 function commandBuild(out) {
   if (!out) die("build needs an output folder");
   const dest = resolve(out);
-  const tsc = spawnSync("tsc", ["-p", at("excel/tsconfig.json"), "--outDir", dest, "--rootDir", root], {
-    stdio: "inherit",
-  });
+  const tsc = spawnSync(
+    "tsc",
+    ["-p", at("excel/tsconfig.json"), "--outDir", dest, "--rootDir", root],
+    {
+      stdio: "inherit",
+    },
+  );
   if (tsc.status !== 0) die("tsc failed (is tsc installed?)");
   commandFunctionsJson(true);
   const copy = (from, to) => {
@@ -156,7 +177,8 @@ function commandBuild(out) {
   const wasm = at("target/wasm32-unknown-unknown/release", WASM);
   if (existsSync(wasm)) copyFileSync(wasm, join(dest, "excel/src", WASM));
   else console.log(`SKIPPED: ${WASM} is not built; the module is not copied`);
-  for (const file of BUILD_FILES) if (!existsSync(join(dest, file))) die(`build is missing ${file}`);
+  for (const file of BUILD_FILES)
+    if (!existsSync(join(dest, file))) die(`build is missing ${file}`);
 }
 
 const [command, ...args] = process.argv.slice(2);
