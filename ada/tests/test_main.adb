@@ -2,7 +2,6 @@ with Ada.Text_IO;
 with Ada.Command_Line;
 with Fixture_Checks;
 with Ip_Replay;
-with Ip32_Replay;
 with AUnit.Assertions;
 with AUnit.Reporter.Text;
 with AUnit.Run;
@@ -138,8 +137,7 @@ procedure Test_Main is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine (T, Fixture_Checks.Run'Access, "Fixture replay helpers");
-      Register_Routine (T, Ip_Replay.Run'Access, "IP fixture replay");
-      Register_Routine (T, Ip32_Replay.Run'Access, "IP32 full replay and rounding");
+      Register_Routine (T, Ip_Replay.Run'Access, "Full IP and IP32 fixture replay and rounding");
       Register_Routine
         (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
       Register_Routine
