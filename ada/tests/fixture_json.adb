@@ -188,11 +188,10 @@ package body Fixture_JSON is
       function From_Bits is new Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
       S : constant String := Ada.Characters.Handling.To_Lower (Text (Value));
    begin
-      return (case S is
-        when "nan" => From_Bits (16#7FF8_0000_0000_0000#),
-        when "inf" | "+inf" | "infinity" => From_Bits (16#7FF0_0000_0000_0000#),
-        when "-inf" | "-infinity" => From_Bits (16#FFF0_0000_0000_0000#),
-        when others => Long_Float'Value (S));
+      return (if S = "nan" then From_Bits (16#7FF8_0000_0000_0000#)
+        elsif S in "inf" | "+inf" | "infinity" then From_Bits (16#7FF0_0000_0000_0000#)
+        elsif S in "-inf" | "-infinity" then From_Bits (16#FFF0_0000_0000_0000#)
+        else Long_Float'Value (S));
    exception
       when Constraint_Error => raise Fixture_Error with "not a number: " & S;
    end Number;
