@@ -912,3 +912,38 @@ export function si_vapor_pressure_deficit(
 ): number {
   return call(() => engine().f64.si.vapor_pressure_deficit(t_dry_bulb, hum_ratio, pressure));
 }
+
+/** All IP moist-air properties from relative humidity, with f32 inputs and results.
+ * @customfunction IP32_CALC_FROM_REL_HUM
+ * @param t_dry_bulb Dry-bulb temperature in degF, -148 to 392; rounded to f32.
+ * @param rel_hum Relative humidity fraction, 0 to 1; rounded to f32.
+ * @param pressure Total pressure in psi, above dry-bulb saturation pressure; rounded to f32.
+ * @returns Row: hum_ratio (lb/lb), t_wet_bulb (degF), t_dew_point (degF), rel_hum (1), vap_pres (psi), moist_air_enthalpy (Btu/lb), moist_air_volume (ft3/lb), degree_of_saturation (1).
+ */
+export function ip32_calc_from_rel_hum(
+  t_dry_bulb: number,
+  rel_hum: number,
+  pressure: number,
+): number[][] {
+  return call(() => [
+    Object.values(engine().call32("calc_from_rel_hum", "ip", { t_dry_bulb, rel_hum, pressure })),
+  ]);
+}
+/** All IP moist-air properties from dew-point temperature, with f32 inputs and results.
+ * @customfunction IP32_CALC_FROM_T_DEW_POINT
+ * @param t_dry_bulb Dry-bulb temperature in degF, -148 to 392; rounded to f32.
+ * @param t_dew_point Dew-point temperature in degF, -148 to 392, at most the dry bulb; rounded to f32.
+ * @param pressure Total pressure in psi, above dry-bulb saturation pressure; rounded to f32.
+ * @returns Row: hum_ratio (lb/lb), t_wet_bulb (degF), t_dew_point (degF), rel_hum (1), vap_pres (psi), moist_air_enthalpy (Btu/lb), moist_air_volume (ft3/lb), degree_of_saturation (1).
+ */
+export function ip32_calc_from_t_dew_point(
+  t_dry_bulb: number,
+  t_dew_point: number,
+  pressure: number,
+): number[][] {
+  return call(() => [
+    Object.values(
+      engine().call32("calc_from_t_dew_point", "ip", { t_dry_bulb, t_dew_point, pressure }),
+    ),
+  ]);
+}
