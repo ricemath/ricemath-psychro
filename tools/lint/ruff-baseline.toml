@@ -9,7 +9,11 @@ extend = "ruff.toml"
 "tools/check_release_files.py" = ["E501", "E741", "EXE001", "PERF401"]
 "tools/check_report.py" = ["ANN001", "ANN201", "D103", "E501", "EXE001"]
 "tools/gen_capi.py" = ["ANN201", "C901", "D103", "D205", "E501", "EM101", "PERF401", "RUF005", "TRY003"]
+<<<<<<< HEAD
 "tools/oracle/specgen.py" = ["ANN001", "ANN201", "ARG001", "C901", "D103", "EXE001", "PERF401", "PLC0415", "PLR0912", "PLR0913", "PLR0917", "RUF034"]
+=======
+"tools/oracle/functions.py" = ["ANN001", "ANN003", "ANN201", "C408", "D103", "E501", "PLR0913", "PLR0917", "PT018"]
+>>>>>>> 94b1a87ebd336fb18a7d72816778714983034519
 "tools/platform_report.py" = ["ANN001", "ANN201", "D103", "E501", "EM101", "EM102", "TRY003"]
 "tools/spec_read.py" = ["ANN001", "ANN201", "D103"]
 "tools/status.py" = ["ANN001", "ANN201", "D103", "E501"]
