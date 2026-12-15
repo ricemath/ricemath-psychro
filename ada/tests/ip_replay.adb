@@ -99,7 +99,6 @@ package body Ip_Replay is
       Ada.Text_IO.Close (File);
       return Ada.Strings.Unbounded.To_String (Text);
    end Read_All;
-   --  The error of a row, with the input name cut to its own length.
    function Trimmed (E : Error) return Error is
       Name : constant String := Ada.Strings.Fixed.Trim (E.Input, Ada.Strings.Right);
    begin return (Length => Name'Length, Kind => E.Kind, Input => Name);

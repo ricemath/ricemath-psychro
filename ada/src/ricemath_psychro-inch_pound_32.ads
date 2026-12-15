@@ -17,14 +17,11 @@ package Ricemath_Psychro.Inch_Pound_32 with SPARK_Mode => Off is
    end record;
    package Wide is new Inch_Pound (Long_Float);
    subtype W is Long_Float; -- Widen inputs to binary64.
-   --  Narrow each successful result once. Preserve each error unchanged.
    function Round (V : Wide.Value) return Value;
    function Round (V : Wide.State_Result) return State_Result;
-   --  Each function below uses round(IP(widen(inputs))). Units follow each
-   --  expression. IP uses degF, psi, lb, ft and Btu. Each state has the eight
-   --  fields of Generic_Types.Moist_Air in these units.
-   --  For each subprogram, IP means the same named Inch_Pound function.
-   --  Its formula, checks, error kinds, input names and texts apply unchanged.
+   --  Formula: round(IP(widen(inputs))); units follow each expression.
+   --  IP is the same named Inch_Pound function, with unchanged checks and errors.
+   --  States use Generic_Types.Moist_Air fields in degF, psi, lb, ft and Btu.
    function Calc_From_Rel_Hum (Dry, Rh, P : Real) return State_Result
    is (Round (Wide.Calc_From_Rel_Hum (W (Dry), W (Rh), W (P)))); -- IP state
    function Calc_From_T_Dew_Point (Dry, Dew, P : Real) return State_Result
