@@ -25,3 +25,4 @@ Writable cache resolved staticcheck: Go lint reports 0 issues. Go race tests/ben
 Go race tests, benchmarks and cross builds passed. Gate is testing the standalone Go module; no new failures.
 Standalone Go module passed; all 241 Python ctypes tests and pyo3 checks passed. Gate is building its local wheel for replay, with no publish action.
 Python wheel tests (33) and installed ctypes replay tests (241) passed; all 10 site example blocks passed. Gate is validating independent fresh values through bindings.
+Completed: tools/gate.sh exited 0 with final line GATE GREEN using XDG_CACHE_HOME under target/gate/cache. All 38 Excel tests passed in 626 ms, replaying 7,541 bound fixture rows; TypeScript, ESLint and Prettier passed. No generated STATUS.md change or git write was made.
