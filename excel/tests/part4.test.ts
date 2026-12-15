@@ -55,6 +55,13 @@ for (const [name, ...inputs] of cases) {
       assert.equal(bits(actual as number), bits(expected as number));
     }
   });
+  await test(`Given a nonfinite input, when ${id} runs, then Excel returns NUM`, (): void => {
+    const fn = bound[id];
+    assert.ok(fn, id);
+    const args = [...inputs[0]];
+    args[0] = NaN;
+    assert.throws(() => fn(...args), { code: "#NUM!" });
+  });
 }
 for (const name of ["calc_from_rel_hum", "calc_from_t_dew_point"] as const) {
   const inputs = [
@@ -81,7 +88,20 @@ for (const name of ["calc_from_rel_hum", "calc_from_t_dew_point"] as const) {
           return bits(value);
         }),
       );
+      const fullPrecision = wrapper.call(name, "ip", parameters);
+      if (t_dry_bulb === inputs[0][0]) {
+        assert.ok(
+          fields.some((field) => bits(expected[field]) !== bits(fullPrecision[field])),
+          "fractional inputs distinguish the f32 path from the f64 path",
+        );
+      }
     }
+  });
+  await test(`Given nonfinite input, when ${id} runs, then Excel returns NUM`, (): void => {
+    assert.throws(() => functions[id](Infinity, 0.5, 14.696), {
+      code: "#NUM!",
+      message: /t_dry_bulb/,
+    });
   });
 }
 await test("Given invalid IP32 inputs, when bundles run, then NUM names the input", (): void => {
