@@ -10,56 +10,74 @@ our $VERSION = '0.1.1';
 
 # One line per function: name, input names, output names of the C export rm_psychro_<name>_ip.
 our @TABLE = (
-    [ 'calc_from_rel_hum', [qw(t_dry_bulb rel_hum pressure)], [qw(hum_ratio t_wet_bulb t_dew_point vap_pres moist_air_enthalpy moist_air_volume degree_of_saturation)] ],
-    [ 'calc_from_t_dew_point', [qw(t_dry_bulb t_dew_point pressure)], [qw(hum_ratio t_wet_bulb rel_hum vap_pres moist_air_enthalpy moist_air_volume degree_of_saturation)] ],
-    [ 'calc_from_t_wet_bulb', [qw(t_dry_bulb t_wet_bulb pressure)], [qw(hum_ratio t_dew_point rel_hum vap_pres moist_air_enthalpy moist_air_volume degree_of_saturation)] ],
+    [   'calc_from_rel_hum',
+        [qw(t_dry_bulb rel_hum pressure)],
+        [   qw(hum_ratio t_wet_bulb t_dew_point vap_pres moist_air_enthalpy moist_air_volume degree_of_saturation)
+        ]
+    ],
+    [   'calc_from_t_dew_point',
+        [qw(t_dry_bulb t_dew_point pressure)],
+        [   qw(hum_ratio t_wet_bulb rel_hum vap_pres moist_air_enthalpy moist_air_volume degree_of_saturation)
+        ]
+    ],
+    [   'calc_from_t_wet_bulb',
+        [qw(t_dry_bulb t_wet_bulb pressure)],
+        [   qw(hum_ratio t_dew_point rel_hum vap_pres moist_air_enthalpy moist_air_volume degree_of_saturation)
+        ]
+    ],
     [ 'degree_of_saturation', [qw(t_dry_bulb hum_ratio pressure)], [qw(degree_of_saturation)] ],
-    [ 'dry_air_density', [qw(t_dry_bulb pressure)], [qw(dry_air_density)] ],
-    [ 'dry_air_enthalpy', [qw(t_dry_bulb)], [qw(dry_air_enthalpy)] ],
-    [ 'dry_air_volume', [qw(t_dry_bulb pressure)], [qw(dry_air_volume)] ],
+    [ 'dry_air_density',      [qw(t_dry_bulb pressure)],           [qw(dry_air_density)] ],
+    [ 'dry_air_enthalpy',     [qw(t_dry_bulb)],                    [qw(dry_air_enthalpy)] ],
+    [ 'dry_air_volume',       [qw(t_dry_bulb pressure)],           [qw(dry_air_volume)] ],
     [ 'hum_ratio_from_enthalpy_and_t_dry_bulb', [qw(enthalpy t_dry_bulb)], [qw(hum_ratio)] ],
-    [ 'hum_ratio_from_rel_hum', [qw(t_dry_bulb rel_hum pressure)], [qw(hum_ratio)] ],
-    [ 'hum_ratio_from_specific_hum', [qw(specific_hum)], [qw(hum_ratio)] ],
-    [ 'hum_ratio_from_t_dew_point', [qw(t_dew_point pressure)], [qw(hum_ratio)] ],
-    [ 'hum_ratio_from_t_wet_bulb', [qw(t_dry_bulb t_wet_bulb pressure)], [qw(hum_ratio)] ],
-    [ 'hum_ratio_from_vap_pres', [qw(vap_pres pressure)], [qw(hum_ratio)] ],
-    [ 'moist_air_density', [qw(t_dry_bulb hum_ratio pressure)], [qw(moist_air_density)] ],
-    [ 'moist_air_enthalpy', [qw(t_dry_bulb hum_ratio)], [qw(moist_air_enthalpy)] ],
-    [ 'moist_air_volume', [qw(t_dry_bulb hum_ratio pressure)], [qw(moist_air_volume)] ],
-    [ 'rel_hum_from_hum_ratio', [qw(t_dry_bulb hum_ratio pressure)], [qw(rel_hum)] ],
-    [ 'rel_hum_from_t_dew_point', [qw(t_dry_bulb t_dew_point)], [qw(rel_hum)] ],
-    [ 'rel_hum_from_t_wet_bulb', [qw(t_dry_bulb t_wet_bulb pressure)], [qw(rel_hum)] ],
-    [ 'rel_hum_from_vap_pres', [qw(t_dry_bulb vap_pres)], [qw(rel_hum)] ],
-    [ 'sat_air_enthalpy', [qw(t_dry_bulb pressure)], [qw(sat_air_enthalpy)] ],
-    [ 'sat_hum_ratio', [qw(t_dry_bulb pressure)], [qw(sat_hum_ratio)] ],
-    [ 'sat_vap_pres', [qw(t_dry_bulb)], [qw(sat_vap_pres)] ],
+    [ 'hum_ratio_from_rel_hum',      [qw(t_dry_bulb rel_hum pressure)],    [qw(hum_ratio)] ],
+    [ 'hum_ratio_from_specific_hum', [qw(specific_hum)],                   [qw(hum_ratio)] ],
+    [ 'hum_ratio_from_t_dew_point',  [qw(t_dew_point pressure)],           [qw(hum_ratio)] ],
+    [ 'hum_ratio_from_t_wet_bulb',   [qw(t_dry_bulb t_wet_bulb pressure)], [qw(hum_ratio)] ],
+    [ 'hum_ratio_from_vap_pres',     [qw(vap_pres pressure)],              [qw(hum_ratio)] ],
+    [ 'moist_air_density',        [qw(t_dry_bulb hum_ratio pressure)],  [qw(moist_air_density)] ],
+    [ 'moist_air_enthalpy',       [qw(t_dry_bulb hum_ratio)],           [qw(moist_air_enthalpy)] ],
+    [ 'moist_air_volume',         [qw(t_dry_bulb hum_ratio pressure)],  [qw(moist_air_volume)] ],
+    [ 'rel_hum_from_hum_ratio',   [qw(t_dry_bulb hum_ratio pressure)],  [qw(rel_hum)] ],
+    [ 'rel_hum_from_t_dew_point', [qw(t_dry_bulb t_dew_point)],         [qw(rel_hum)] ],
+    [ 'rel_hum_from_t_wet_bulb',  [qw(t_dry_bulb t_wet_bulb pressure)], [qw(rel_hum)] ],
+    [ 'rel_hum_from_vap_pres',    [qw(t_dry_bulb vap_pres)],            [qw(rel_hum)] ],
+    [ 'sat_air_enthalpy',         [qw(t_dry_bulb pressure)],            [qw(sat_air_enthalpy)] ],
+    [ 'sat_hum_ratio',            [qw(t_dry_bulb pressure)],            [qw(sat_hum_ratio)] ],
+    [ 'sat_vap_pres',             [qw(t_dry_bulb)],                     [qw(sat_vap_pres)] ],
     [ 'sea_level_pressure', [qw(station_pressure altitude t_dry_bulb)], [qw(sea_level_pressure)] ],
     [ 'specific_hum_from_hum_ratio', [qw(hum_ratio)], [qw(specific_hum)] ],
-    [ 'standard_atm_pressure', [qw(altitude)], [qw(standard_atm_pressure)] ],
-    [ 'standard_atm_temperature', [qw(altitude)], [qw(standard_atm_temperature)] ],
-    [ 'station_pressure', [qw(sea_level_pressure altitude t_dry_bulb)], [qw(station_pressure)] ],
-    [ 't_dew_point_from_hum_ratio', [qw(t_dry_bulb hum_ratio pressure)], [qw(t_dew_point)] ],
-    [ 't_dew_point_from_rel_hum', [qw(t_dry_bulb rel_hum)], [qw(t_dew_point)] ],
+    [ 'standard_atm_pressure',       [qw(altitude)],  [qw(standard_atm_pressure)] ],
+    [ 'standard_atm_temperature',    [qw(altitude)],  [qw(standard_atm_temperature)] ],
+    [ 'station_pressure', [qw(sea_level_pressure altitude t_dry_bulb)],    [qw(station_pressure)] ],
+    [ 't_dew_point_from_hum_ratio',  [qw(t_dry_bulb hum_ratio pressure)],  [qw(t_dew_point)] ],
+    [ 't_dew_point_from_rel_hum',    [qw(t_dry_bulb rel_hum)],             [qw(t_dew_point)] ],
     [ 't_dew_point_from_t_wet_bulb', [qw(t_dry_bulb t_wet_bulb pressure)], [qw(t_dew_point)] ],
-    [ 't_dew_point_from_vap_pres', [qw(t_dry_bulb vap_pres)], [qw(t_dew_point)] ],
-    [ 't_dry_bulb_from_enthalpy_and_hum_ratio', [qw(enthalpy hum_ratio)], [qw(t_dry_bulb)] ],
-    [ 't_dry_bulb_from_moist_air_volume_and_hum_ratio', [qw(volume hum_ratio pressure)], [qw(t_dry_bulb)] ],
-    [ 't_fahrenheit_from_t_rankine', [qw(t_rankine)], [qw(t_fahrenheit)] ],
-    [ 't_rankine_from_t_fahrenheit', [qw(t_fahrenheit)], [qw(t_rankine)] ],
-    [ 't_wet_bulb_from_hum_ratio', [qw(t_dry_bulb hum_ratio pressure)], [qw(t_wet_bulb)] ],
-    [ 't_wet_bulb_from_rel_hum', [qw(t_dry_bulb rel_hum pressure)], [qw(t_wet_bulb)] ],
+    [ 't_dew_point_from_vap_pres',   [qw(t_dry_bulb vap_pres)],            [qw(t_dew_point)] ],
+    [ 't_dry_bulb_from_enthalpy_and_hum_ratio', [qw(enthalpy hum_ratio)],  [qw(t_dry_bulb)] ],
+    [   't_dry_bulb_from_moist_air_volume_and_hum_ratio', [qw(volume hum_ratio pressure)],
+        [qw(t_dry_bulb)]
+    ],
+    [ 't_fahrenheit_from_t_rankine', [qw(t_rankine)],                       [qw(t_fahrenheit)] ],
+    [ 't_rankine_from_t_fahrenheit', [qw(t_fahrenheit)],                    [qw(t_rankine)] ],
+    [ 't_wet_bulb_from_hum_ratio',   [qw(t_dry_bulb hum_ratio pressure)],   [qw(t_wet_bulb)] ],
+    [ 't_wet_bulb_from_rel_hum',     [qw(t_dry_bulb rel_hum pressure)],     [qw(t_wet_bulb)] ],
     [ 't_wet_bulb_from_t_dew_point', [qw(t_dry_bulb t_dew_point pressure)], [qw(t_wet_bulb)] ],
-    [ 'vap_pres_from_hum_ratio', [qw(hum_ratio pressure)], [qw(vap_pres)] ],
-    [ 'vap_pres_from_rel_hum', [qw(t_dry_bulb rel_hum)], [qw(vap_pres)] ],
-    [ 'vap_pres_from_t_dew_point', [qw(t_dew_point)], [qw(vap_pres)] ],
+    [ 'vap_pres_from_hum_ratio',     [qw(hum_ratio pressure)],              [qw(vap_pres)] ],
+    [ 'vap_pres_from_rel_hum',       [qw(t_dry_bulb rel_hum)],              [qw(vap_pres)] ],
+    [ 'vap_pres_from_t_dew_point',   [qw(t_dew_point)],                     [qw(vap_pres)] ],
     [ 'vapor_pressure_deficit', [qw(t_dry_bulb hum_ratio pressure)], [qw(vapor_pressure_deficit)] ],
 );
 
-our @EXPORT_OK = map { "$_->[0]_ip" } @TABLE;
+our @EXPORT_OK = map {"$_->[0]_ip"} @TABLE;
 
 sub _make {
     my ( $name, $in, $out ) = @_;
-    my $call = Math::RiceMath::Psychro::FFI::attach( "rm_psychro_${name}_ip", scalar @{$in}, scalar @{$out} );
+    my $call = Math::RiceMath::Psychro::FFI::attach(
+        "rm_psychro_${name}_ip",
+        scalar @{$in},
+        scalar @{$out}
+    );
     return sub {
         my ( $status, @val ) = $call->(@_);
         if ($status) {
