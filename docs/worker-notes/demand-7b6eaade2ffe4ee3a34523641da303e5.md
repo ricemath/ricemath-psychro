@@ -18,3 +18,4 @@ All aarch64 QEMU tests and 205 doctests passed; gate is comparing fresh host/ARM
 Gate passed 10,404-row spec/wasm/native C replay, C thread checks and documentation checks; Go binding checks started.
 First gate stopped at staticcheck: its default cache is read-only. Rerunning with XDG_CACHE_HOME under target/gate/cache; no repository fix is needed.
 All 38 Excel tests now pass together, including the native-fixture replay across every currently bound function. Gate rerun is using a writable cache.
+Gate rerun has rechecked workspace and no_std tests and advanced through SIMD tests with no failures.
