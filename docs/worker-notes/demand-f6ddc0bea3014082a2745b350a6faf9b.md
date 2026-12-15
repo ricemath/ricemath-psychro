@@ -18,3 +18,4 @@ Gate stopped at Go staticcheck because its default cache is outside the writable
 Rerun passes all lint stages again and is replaying cached Rust suites. Final diff checks are clean and confirm only five intended paths changed; generated STATUS.md is unchanged.
 The cache-adjusted rerun has passed workspace and no_std suites plus Cortex-M builds again. It is entering SIMD checks; no source edits have been necessary since the initial lint cleanup.
 Cache-adjusted gate rerun passed host SIMD and forced-scalar tests again and reached aarch64 emulation. Scoped lint cleanup remains complete; awaiting the gate stages after Go cache validation.
+Rerun passed all aarch64 tests, 173 host/ARM output records, and the spec checker (45 specs, 103 fixture files, 10,404 rows, zero problems). Docs and validation report checks passed; wasm/C checks repeat next.
