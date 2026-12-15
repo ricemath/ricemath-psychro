@@ -565,7 +565,7 @@ def _branch_points_text(g: dict[str, bool], step: Spec | None) -> str:
     return " ".join(br) if br else "none"
 
 
-def behaviour(f: Func, step: Any) -> Spec:
+def behaviour(f: Func, step: Spec | None) -> Spec:
     """Return the behaviour block of function `f`; `step` is the measured triple-point step."""
     name, g = f["name"], groups(f["name"])
     b: Spec = {}
