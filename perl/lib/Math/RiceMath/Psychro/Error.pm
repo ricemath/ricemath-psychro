@@ -6,7 +6,7 @@ use warnings;
 our $VERSION = '0.1.1';
 
 use overload
-    q{""}    => sub { $_[0]->message },
+    q{""}    => sub { my ($self) = @_; return $self->message },
     fallback => 1;
 
 # Kind number of the C status code (kind + 256 * (input index + 1)) to class.
@@ -47,11 +47,26 @@ sub from_status {
     );
 }
 
-sub status    { return $_[0]{status} }
-sub kind      { return $_[0]{kind} }
-sub kind_name { return $_[0]{kind_name} }
-sub field     { return $_[0]{field} }
-sub position  { return $_[0]{position} }
+sub status {
+    my ($self) = @_;
+    return $self->{status};
+}
+sub kind {
+    my ($self) = @_;
+    return $self->{kind};
+}
+sub kind_name {
+    my ($self) = @_;
+    return $self->{kind_name};
+}
+sub field {
+    my ($self) = @_;
+    return $self->{field};
+}
+sub position {
+    my ($self) = @_;
+    return $self->{position};
+}
 
 sub message {
     my ($self) = @_;
@@ -61,23 +76,29 @@ sub message {
     return $text;
 }
 
-package Math::RiceMath::Psychro::Error::OutOfRange;
-our @ISA = ('Math::RiceMath::Psychro::Error');
+package Math::RiceMath::Psychro::Error::OutOfRange {
+    use parent -norequire, 'Math::RiceMath::Psychro::Error';
+}
 
-package Math::RiceMath::Psychro::Error::InconsistentInputs;
-our @ISA = ('Math::RiceMath::Psychro::Error');
+package Math::RiceMath::Psychro::Error::InconsistentInputs {
+    use parent -norequire, 'Math::RiceMath::Psychro::Error';
+}
 
-package Math::RiceMath::Psychro::Error::NoConvergence;
-our @ISA = ('Math::RiceMath::Psychro::Error');
+package Math::RiceMath::Psychro::Error::NoConvergence {
+    use parent -norequire, 'Math::RiceMath::Psychro::Error';
+}
 
-package Math::RiceMath::Psychro::Error::NonFinite;
-our @ISA = ('Math::RiceMath::Psychro::Error');
+package Math::RiceMath::Psychro::Error::NonFinite {
+    use parent -norequire, 'Math::RiceMath::Psychro::Error';
+}
 
-package Math::RiceMath::Psychro::Error::NullPointer;
-our @ISA = ('Math::RiceMath::Psychro::Error');
+package Math::RiceMath::Psychro::Error::NullPointer {
+    use parent -norequire, 'Math::RiceMath::Psychro::Error';
+}
 
-package Math::RiceMath::Psychro::Error::LibraryNotFound;
-our @ISA = ('Math::RiceMath::Psychro::Error');
+package Math::RiceMath::Psychro::Error::LibraryNotFound {
+    use parent -norequire, 'Math::RiceMath::Psychro::Error';
+}
 
 1;
 
