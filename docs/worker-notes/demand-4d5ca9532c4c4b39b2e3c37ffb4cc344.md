@@ -17,3 +17,4 @@ All 4,987 rows and edge tests pass in about 9 seconds, including overflow to inf
 Kept conventional short parameter names while preserving the Rust parameter order and full error input names. The complete source change is now below 800 net added lines.
 Final audit: preserved all 43 Rust entry points, kept subprograms under 80 lines, and corrected temperature-unit comments. Ada replay still passes after the size refactor.
 The f32 fixture bound now comes from each route in the existing spec, rather than a test constant. The full gate has passed the Rust workspace and no_std stages and is progressing through SIMD checks.
+Ada formatting checks pass. The implementation and replay are complete; waiting for the project gate to finish its broader cross-language checks.
