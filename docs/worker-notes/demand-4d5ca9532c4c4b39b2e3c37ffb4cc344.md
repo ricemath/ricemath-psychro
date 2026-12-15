@@ -21,3 +21,4 @@ Ada formatting checks pass. The implementation and replay are complete; waiting 
 The final source audit reports 784 net added lines, two new Ada files, and no generated Ada build files in the change. Focused tests and formatting are green; the gate is at aarch64 validation.
 The aarch64 QEMU checks are still running without a reported failure. No source changes are needed while the gate finishes.
 The QEMU tests, host/ARM bit checks, spec checker, docs, and 10,404-row Rust validation report passed. The gate is now at WebAssembly replay.
+The gate stopped at Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target; no repository configuration change is needed.
