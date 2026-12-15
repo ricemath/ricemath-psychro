@@ -24,3 +24,4 @@ Go race-detector tests and one-iteration benchmarks passed. Gate now cross-build
 Go cross-platform builds and standalone-module tests passed. Gate reached Python binding generation, lint, and package tests; the absent pytest_bdd affects only the separately attempted historical BDD modules.
 All 241 ctypes package tests passed. Compiled Python binding clippy and its two Rust tests passed; the gate is building and validating the local wheel without publishing.
 Built-wheel checks passed: 33 compiled-binding tests and all 241 ctypes tests. Gate is validating executable documentation examples and remaining language integrations.
+All ten documentation examples and fresh comparisons across six bindings passed. Perl checks and 14 tests passed; Ada build/format and all 28 proof checks passed (gate reports gnatcheck skipped). Ada tests and final integrations remain.
