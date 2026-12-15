@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write spec/psychro/*.yaml (spec format v0) from the function table and the fixture run.
 
 Run after gen_fixtures.py, with the project virtual environment:
@@ -16,6 +15,7 @@ are written here and are reviewed by the owner (see docs/spec-format.md).
 
 import argparse
 import copy
+import itertools
 import json
 import math
 import struct
@@ -27,7 +27,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import functions as fx
 import page_text
+import psychro_model as pm
 import yaml
+
+Func = dict[str, Any]  # one entry of the function table (functions.py)
+Spec = dict[str, Any]  # one spec document
 
 PSY = f"PsychroLib 2.5.0 (MIT) at commit {fx.UPSTREAM_COMMIT}"
 ASHRAE_BOOK = "ASHRAE Handbook - Fundamentals (2017), ch. 1"
@@ -60,7 +64,7 @@ EDGE_REASON = {
 LATER = {"S12", "S14"}  # listed: tests of the implementation, not fixture rows
 
 
-def sig_up(x, digits=1):
+def sig_up(x: float, digits: int = 1) -> float:
     """Round up to a number with `digits` significant digits (for tolerances)."""
     if x <= 0:
         return 0.0
@@ -89,7 +93,7 @@ F32_BASIS = (
 )
 
 
-def to_f32(x):
+def to_f32(x: float) -> float:
     """`x` rounded to the nearest binary32 value (ties to even), as a Python float."""
     try:
         return struct.unpack("<f", struct.pack("<f", x))[0]
@@ -97,7 +101,7 @@ def to_f32(x):
         return math.copysign(math.inf, x)
 
 
-def f32_ulp(x):
+def f32_ulp(x: float) -> float:
     """Return the spacing of binary32 numbers above |x| (infinite beyond the f32 range)."""
     a = abs(to_f32(x))
     if not math.isfinite(a):
@@ -106,7 +110,9 @@ def f32_ulp(x):
     return struct.unpack("<f", struct.pack("<I", bits + 1))[0] - a
 
 
-def f32_ulp_term(value, quantity, unit, solver_output, ulps=F32_ULPS):
+def f32_ulp_term(
+    value: float, quantity: str, unit: str, solver_output: int, ulps: int = F32_ULPS
+) -> float:
     """`ulps` binary32 units in the last place of `value`, in the unit of the route tolerance."""
     d = ulps * f32_ulp(value)
     if solver_output:
@@ -115,32 +121,40 @@ def f32_ulp_term(value, quantity, unit, solver_output, ulps=F32_ULPS):
     return d / den if den > 0 else d
 
 
-def f32_tolerance(f64_tol, value, quantity, unit, solver_output, ulps=F32_ULPS):
-    """Return the f32 tolerance: the greater of `f64_tol` and `ulps` f32 ULPs."""
-    return max(float(f64_tol), f32_ulp_term(value, quantity, unit, solver_output, ulps))
+def f32_tolerance(
+    f64_tol: float, value: float, quantity: str, unit: str, solver_output: int
+) -> float:
+    """Return the f32 tolerance: the greater of `f64_tol` and `F32_ULPS` f32 ULPs.
+
+    `solver_output` is truthy for a solver output (a bool from `solver_output()`).
+    """
+    return max(float(f64_tol), f32_ulp_term(value, quantity, unit, solver_output, F32_ULPS))
 
 
-def f32_entry(f64_tol):
+def f32_entry(f64_tol: float) -> Spec:
     """Return the `f32_tolerance` block of a validation route."""
     return {"f64_tolerance": f64_tol, "f32_ulps": F32_ULPS, "rule": F32_RULE}
 
 
-def solver_output(f, quantity):
+def solver_output(f: Func, quantity: str) -> bool:
+    """Return whether `quantity` is a solver output of the function `f`."""
     return bool(f.get("solver")) and quantity in ("t_dew_point", "t_wet_bulb")
 
 
-def load_rows(path):
+def load_rows(path: Path) -> tuple[Any, list[Any]]:
+    """Return the header and the rows of a fixture file (None and no rows if absent)."""
     if not path.exists():
         return None, []
     lines = path.read_text(encoding="utf-8").splitlines()
     return json.loads(lines[0])["header"], [json.loads(x) for x in lines[1:]]
 
 
-def temp_like(name):
+def temp_like(name: str) -> bool:
+    """Return whether the quantity `name` is a temperature."""
     return fx.QTY[name][3] == "t"
 
 
-def out_abs(unit_sym, cls):
+def out_abs(unit_sym: str) -> float:
     """Absolute bound near zero, by output unit (a target for the implementation)."""
     scale = {"K": 1e-9, "degC": 1e-9, "degF": 2e-9, "degR": 2e-9, "Pa": 1e-6, "psi": 1e-10,
              "J/kg": 1e-6, "Btu/lb": 1e-9, "m3/kg": 1e-12, "ft3/lb": 1e-11, "kg/m3": 1e-12,
@@ -148,15 +162,14 @@ def out_abs(unit_sym, cls):
     return scale.get(unit_sym, 1e-12)
 
 
-def class_rel(cls):
+def class_rel(cls: str) -> float:
+    """Return the relative tolerance of an accuracy class."""
     return {"exact": 2.3e-16, "closed": 1e-12, "composite": 1e-11, "iterative": 1e-9,
             "bundle": 1e-9}[cls]  # fmt: skip
 
 
-
-def range_entry(f, name, kind, unit, vp):
-    import psychro_model as pm
-
+def range_entry(f: Func, name: str, kind: str, unit: str, vp: dict[str, Any]) -> Spec:
+    """Return the spec entry of input `name` of function `f` for the unit system `unit`."""
     q = fx.QTY[name]
     u = q[1] if unit == "ip" else q[0]
     d = {"name": name, "unit": u, "description": q[2]}
@@ -231,22 +244,20 @@ def range_entry(f, name, kind, unit, vp):
     return d
 
 
-def pm_not_stated():
+def pm_not_stated() -> str:
+    """Return the range text for an input whose range the source does not state."""
     return "range not stated by the source"
 
 
-def groups(name):
+def groups(name: str) -> dict[str, bool]:
+    """Return which constant groups the function `name` uses."""
     return {"pws": name in fx.USES_PWS, "wb": name in fx.USES_WB_BRANCH, "floor": name in fx.FLOOR}
 
 
-def constants_for(f, unit):
-    import psychro_model as pm
-
-    name = f["name"]
-    k = pm.CONSTANTS[unit]
-    out = []
+def _group_constants(name: str, k: dict[str, Any]) -> list[Spec]:
+    """Return the constants of the saturation, wet-bulb and floor groups."""
+    out: list[Spec] = []
     g = groups(name)
-    asrc = f"PsychroLib {f['upstream']}"
     if g["pws"]:
         out.append({"name": "t_triple", "value": float(k["t_triple"]),
                     "source": "PsychroLib GetSatVapPres, TRIPLE_POINT_WATER; ice/liquid switch"})
@@ -269,6 +280,12 @@ def constants_for(f, unit):
     if g["floor"]:
         out.append({"name": "min_hum_ratio", "value": 1e-7,
                     "source": "PsychroLib MIN_HUM_RATIO; design point P4 of the ricemath plan"})
+    return out
+
+
+def _named_constants(name: str, k: dict[str, Any], unit: str, asrc: str) -> list[Spec]:
+    """Return the constants that depend on the function name."""
+    out: list[Spec] = []
     if name in (
         "hum_ratio_from_vap_pres",
         "vap_pres_from_hum_ratio",
@@ -300,23 +317,37 @@ def constants_for(f, unit):
         "hum_ratio_from_enthalpy_and_t_dry_bulb",
     ):
         out.append({"name": "cp_dry_air", "value": k["h_dry"], "source": asrc})
-    if name.startswith("standard_atm"):
-        for key in ("std_p0", "std_p_k", "std_p_exp", "std_t0", "std_t_k"):
-            if name.endswith("pressure") or key.startswith("std_t"):
-                out.append({"name": key, "value": k[key], "source": asrc})
-    if name in ("sea_level_pressure", "station_pressure"):
-        for key in ("lapse_half", "h_r", "h_g"):
-            if k[key] is not None:
-                out.append(
-                    {"name": key, "value": k[key], "source": "PsychroLib GetSeaLevelPressure"}
-                )
-    for cname, val, src in f.get("consts_" + unit, []):
-        out.append({"name": cname, "value": float(val), "source": src})
     return out
 
 
-def citations(f):
-    f["name"]
+def constants_for(f: Func, unit: str) -> list[Spec]:
+    """Return the constants of function `f` for the unit system `unit`."""
+    name = f["name"]
+    k = pm.CONSTANTS[unit]
+    asrc = f"PsychroLib {f['upstream']}"
+    out = _group_constants(name, k)
+    out.extend(_named_constants(name, k, unit, asrc))
+    if name.startswith("standard_atm"):
+        out.extend(
+            {"name": key, "value": k[key], "source": asrc}
+            for key in ("std_p0", "std_p_k", "std_p_exp", "std_t0", "std_t_k")
+            if name.endswith("pressure") or key.startswith("std_t")
+        )
+    if name in ("sea_level_pressure", "station_pressure"):
+        out.extend(
+            {"name": key, "value": k[key], "source": "PsychroLib GetSeaLevelPressure"}
+            for key in ("lapse_half", "h_r", "h_g")
+            if k[key] is not None
+        )
+    out.extend(
+        {"name": cname, "value": float(val), "source": src}
+        for cname, val, src in f.get("consts_" + unit, [])
+    )
+    return out
+
+
+def citations(f: Func) -> list[Spec]:
+    """Return the citations of function `f`."""
     cites = [
         {
             "source": "PsychroLib 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit "
@@ -415,16 +446,12 @@ _PROBE = {
 }
 
 
-def inconsistent_names(f):
+def inconsistent_names(f: Func) -> list[str]:
     """Return the inputs that the oracle names in an inconsistent_inputs error.
 
     Found by trying a small pool of SI values (J2 of docs/psy-8-review.md: the specs did
     not say where this error occurs).
     """
-    import itertools
-
-    import psychro_model as pm
-
     names = [n for n, _ in f["inputs"]]
     if f.get("single") == "ip":
         return []
@@ -449,28 +476,64 @@ _INCONSISTENT_TEXT = {
 }
 
 
-def behaviour(f, edges, step):
-    name, g = f["name"], groups(f["name"])
+def _out_of_range_text(f: Func) -> str:
+    """Return the out_of_range behaviour text of function `f`."""
     has_stated = any(k in ("T", "TD", "RH", "NN", "Q", "VP") for _, k in f["inputs"])
-    b = {}
     if has_stated:
-        b["out_of_range"] = (
+        return (
             "Return the error out_of_range, naming the first input outside the stated range "
             "(PsychroLib raises ValueError for the same cases)."
         )
-    elif any(k == "PR" for _, k in f["inputs"]):
-        b["out_of_range"] = (
+    if any(k == "PR" for _, k in f["inputs"]):
+        return (
             "Return out_of_range for a pressure that is zero or below. No other "
             "range is stated or checked."
         )
-    else:
-        b["out_of_range"] = "No range is stated by the source and none is checked."
-    b["lower_bound"] = (
-        "The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib does. "
-        "Inputs below it are raised to it, not rejected."
-        if g["floor"]
-        else "none"
+    return "No range is stated by the source and none is checked."
+
+
+def _solver_text(f: Func) -> str:
+    """Return the solver behaviour text of function `f` (it has a solver)."""
+    if f["solver"] == "dew":
+        # Text for users: what the code in src/system.rs does (method, tolerance, end).
+        return (
+            "The dew point is found by bisection on the saturation pressure, "
+            "between the lowest and the "
+            "highest temperature of the range. The result is within "
+            "solver_tolerance of the exact dew point. "
+            "The function always returns: a value, or the error no_convergence if "
+            "the bisection ends after "
+            "its cap of 200 halvings without meeting the tolerance. Near 0 degC: "
+            "the saturation pressure is "
+            "over ice below the triple point (0.01 degC, 32.018 degF) and over "
+            "water at and above it, so a dew "
+            "point below the triple point is the frost point (over ice). A vapour "
+            "pressure in the small gap "
+            "between the two equations at the triple point gives the triple point. "
+            "The result is never above "
+            "the dry bulb. (PsychroLib GetTDewPointFromVapPres uses Newton-Raphson "
+            "with a 0.001 K tolerance.)"
+        )
+    return (
+        "The wet bulb is found by bisection on the wet-bulb equation of "
+        "PsychroLib GetHumRatioFromTWetBulb, "
+        "between the dew point and the dry bulb. The result is within "
+        "solver_tolerance of the exact wet "
+        "bulb. The function always returns: a value, or the error "
+        "no_convergence if the bisection ends "
+        "after its cap of 200 halvings without meeting the tolerance. Near 0 "
+        "degC: the wet-bulb equation "
+        "uses the over-ice coefficients below the freezing point (0 degC, 32 "
+        "degF) and the over-water "
+        "coefficients at and above it; the saturation pressure at the wet bulb "
+        "is over ice below the "
+        "triple point (0.01 degC, 32.018 degF) and over water at and above it. (PsychroLib "
+        "GetTWetBulbFromHumRatio uses bisection with a 0.001 K tolerance.)"
     )
+
+
+def _branch_points_text(g: dict[str, bool], step: Spec | None) -> str:
+    """Return the branch-points behaviour text."""
     br = []
     if g["pws"]:
         br.append(
@@ -499,54 +562,38 @@ def behaviour(f, edges, step):
             "switch between the above- and below-freezing branches at the freezing "
             "point (0 degC, 32 degF)."
         )
-    b["branch_points"] = " ".join(br) if br else "none"
+    return " ".join(br) if br else "none"
+
+
+def behaviour(f: Func, step: Spec | None) -> Spec:
+    """Return the behaviour block of function `f`; `step` is the measured triple-point step."""
+    name, g = f["name"], groups(f["name"])
+    b: Spec = {}
+    b["out_of_range"] = _out_of_range_text(f)
+    b["lower_bound"] = (
+        "The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib does. "
+        "Inputs below it are raised to it, not rejected."
+        if g["floor"]
+        else "none"
+    )
+    b["branch_points"] = _branch_points_text(g, step)
     b["non_finite"] = (
         "Return the error non_finite, naming the input, for NaN, +Inf or -Inf. "
         "Never panic (edge case S03)."
     )
     if f.get("solver"):
-        if f["solver"] == "dew":
-            # Text for users: what the code in src/system.rs does (method, tolerance, end).
-            b["solver"] = (
-                "The dew point is found by bisection on the saturation pressure, "
-                "between the lowest and the "
-                "highest temperature of the range. The result is within "
-                "solver_tolerance of the exact dew point. "
-                "The function always returns: a value, or the error no_convergence if "
-                "the bisection ends after "
-                "its cap of 200 halvings without meeting the tolerance. Near 0 degC: "
-                "the saturation pressure is "
-                "over ice below the triple point (0.01 degC, 32.018 degF) and over "
-                "water at and above it, so a dew "
-                "point below the triple point is the frost point (over ice). A vapour "
-                "pressure in the small gap "
-                "between the two equations at the triple point gives the triple point. "
-                "The result is never above "
-                "the dry bulb. (PsychroLib GetTDewPointFromVapPres uses Newton-Raphson "
-                "with a 0.001 K tolerance.)"
-            )
-        else:
-            b["solver"] = (
-                "The wet bulb is found by bisection on the wet-bulb equation of "
-                "PsychroLib GetHumRatioFromTWetBulb, "
-                "between the dew point and the dry bulb. The result is within "
-                "solver_tolerance of the exact wet "
-                "bulb. The function always returns: a value, or the error "
-                "no_convergence if the bisection ends "
-                "after its cap of 200 halvings without meeting the tolerance. Near 0 "
-                "degC: the wet-bulb equation "
-                "uses the over-ice coefficients below the freezing point (0 degC, 32 "
-                "degF) and the over-water "
-                "coefficients at and above it; the saturation pressure at the wet bulb "
-                "is over ice below the "
-                "triple point (0.01 degC, 32.018 degF) and over water at and above it. (PsychroLib "
-                "GetTWetBulbFromHumRatio uses bisection with a 0.001 K tolerance.)"
-            )
+        b["solver"] = _solver_text(f)
         b["solver_tolerance"] = 1e-9
         b["solver_tolerance_unit"] = "K (or degF multiplied by 5/9 in the IP variant)"
         b["no_convergence"] = (
             "Return the error no_convergence if the solver ends without meeting the tolerance."
         )
+    _behaviour_rest(f, name, b)
+    return b
+
+
+def _behaviour_rest(f: Func, name: str, b: Spec) -> None:
+    """Add the name-dependent behaviour entries of function `f` to `b`."""
     if name in WET_BULB_SOLVER_USERS:
         b["hot_humid_states"] = (
             "The wet-bulb bisection may probe a wet bulb whose saturation pressure "
@@ -585,21 +632,22 @@ def behaviour(f, edges, step):
             "0 (as PsychroLib); where it is below 0 the function returns out_of_range for the "
             "altitude (PsychroLib fails). Finding H7, decision in docs/psy-7-decisions.md."
         )
-    return b
 
 
-def example_row(rows, unit):
+def example_row(rows: list[Spec], unit: str) -> Spec | None:
+    """Return the first plain route O row of the unit system `unit`, or None."""
     for r in rows:
         if r["variant"] == unit and r["route"] == "O" and not r["edge"] and "expected_f64" in r:
             return r
     return None
 
 
-def numerical_accuracy(f, variants, variant_specs):
+def numerical_accuracy(f: Func, variants: list[str], variant_specs: Spec) -> Spec:
+    """Return the numerical accuracy block of function `f`."""
     num: dict[str, Any] = {"basis": page_text.BASIS}
     for u in variants:
         rel = f.get("oracle_tolerance", class_rel(f["cls"]))
-        ab = max(out_abs(variant_specs[u]["outputs"][0]["unit"], f["cls"]), 0.0)
+        ab = max(out_abs(variant_specs[u]["outputs"][0]["unit"]), 0.0)
         num[u] = {"rel": rel, "abs": f.get(f"numerical_abs_{u}", ab)}
     if f.get("tolerance_note"):
         num["basis"] = (
@@ -610,7 +658,8 @@ def numerical_accuracy(f, variants, variant_specs):
     return num
 
 
-def table_summary(trows, u):
+def table_summary(trows: list[Spec], u: str) -> str | None:
+    """Return the table-value summary of the unit system `u`, or None without rows."""
     rs = [r for r in trows if r["variant"] == u]
     if not rs:
         return None
@@ -632,7 +681,8 @@ def table_summary(trows, u):
     )
 
 
-def model_accuracy(fdir, name, m, variants):
+def model_accuracy(fdir: Path, name: str, m: Spec, variants: list[str]) -> Spec:
+    """Return the model accuracy block of function `name`."""
     model = {"statement": "not stated"}
     tb = m["table"]
     if tb:
@@ -659,10 +709,11 @@ def model_accuracy(fdir, name, m, variants):
     return model
 
 
-def psychrolib_route(xs):
+def psychrolib_route(xs: Spec) -> Spec:
+    """Return the validation route X (PsychroLib) from the measured differences `xs`."""
     tol = 0.0
     for d in xs.values():
-        tol = max(tol, d["max"] * 2 if d["kind"] == "rel" else d["max"] * 2)
+        tol = max(tol, d["max"] * 2)
     solver_x = any(d["kind"] == "abs_K" for d in xs.values())
     entry = {
         "kind": "X",
@@ -683,7 +734,8 @@ def psychrolib_route(xs):
     return entry
 
 
-def unit_route(orows, u):
+def unit_route(orows: list[Spec], u: Spec) -> Spec:
+    """Return the validation route U (SI against IP) from the route U rows."""
     diffs = {}
     for r in orows:
         if r["route"] == "U":
@@ -713,7 +765,15 @@ def unit_route(orows, u):
     }
 
 
-def validation_routes(f, m, orows, has, routes_present, meas, oracle_tolerance):
+def validation_routes(f: Func, m: Spec, orows: list[Spec], fdir: Path, coolprop: str) -> list[Spec]:
+    """Return the validation routes of function `f`; `coolprop` is the CoolProp version."""
+    name = f["name"]
+    routes_present = {r["route"] for r in orows}
+    has = {
+        k: (fdir / d / f"{name}.jsonl").exists()
+        for k, d in (("X", "psychrolib"), ("T", "table"), ("M", "coolprop"))
+    }
+    oracle_tolerance = f.get("oracle_tolerance", class_rel(f["cls"]))
     val = [
         {
             "kind": "O",
@@ -746,7 +806,7 @@ def validation_routes(f, m, orows, has, routes_present, meas, oracle_tolerance):
             {
                 "kind": "M",
                 "partner": (
-                    f"CoolProp {meas['coolprop']} (HAPropsSI / PropsSI), a real-gas model, "
+                    f"CoolProp {coolprop} (HAPropsSI / PropsSI), a real-gas model, "
                     f"so only a loose check"
                 ),
                 "tolerance": sig_up(tol * 2, 1) if tol else 1e-6,
@@ -789,7 +849,7 @@ def validation_routes(f, m, orows, has, routes_present, meas, oracle_tolerance):
     return val
 
 
-def calls_solver(f):
+def calls_solver(f: Func) -> bool:
     """Whether this family or a transitive dependency uses a solver."""
     by_name = {entry["name"]: entry for entry in fx.FUNCTIONS}
     return bool(f.get("solver")) or any(
@@ -797,7 +857,8 @@ def calls_solver(f):
     )
 
 
-def excluded_edges(f, listed):
+def excluded_edges(f: Func, listed: list[str]) -> dict[str, str]:
+    """Return the reason text of each edge case code that has no fixture rows."""
     excl = {}
     for code in (
         "S01",
@@ -845,7 +906,10 @@ def excluded_edges(f, listed):
     return excl
 
 
-def examples(f, variants, orows, oracle_tolerance):
+def examples(
+    f: Func, variants: list[str], orows: list[Spec], oracle_tolerance: float
+) -> list[Spec]:
+    """Return one worked example per unit system of function `f`."""
     ex = []
     for u in variants:
         r = example_row(orows, u)
@@ -865,15 +929,11 @@ def examples(f, variants, orows, oracle_tolerance):
     return ex
 
 
-def build_spec(f, m, fdir, vp, meas):
+def build_spec(f: Func, m: Spec, fdir: Path, vp: dict[str, Any], meas: Spec) -> Spec:
+    """Return the spec of function `f` from its measurements `m` and the fixture run."""
     name = f["name"]
     variants = [f["single"]] if f.get("single") else ["si", "ip"]
     _, orows = load_rows(fdir / "oracle" / f"{name}.jsonl")
-    routes_present = {r["route"] for r in orows}
-    has = {
-        k: (fdir / d / f"{name}.jsonl").exists()
-        for k, d in (("X", "psychrolib"), ("T", "table"), ("M", "coolprop"))
-    }
     edges = set(m["edge_codes"])
     spec = {
         "id": f"thermo.psychro.{name}",
@@ -907,11 +967,11 @@ def build_spec(f, m, fdir, vp, meas):
         spec["variants"][u] = v
     spec["citations"] = citations(f)
     spec["behaviour"] = behaviour(
-        f, edges, m["step"] if "si" in m["step"] and "ip" in m["step"] else None
+        f, m["step"] if "si" in m["step"] and "ip" in m["step"] else None
     )
     num = numerical_accuracy(f, variants, spec["variants"])
     spec["accuracy"] = {"numerical": num, "model": model_accuracy(fdir, name, m, variants)}
-    val = validation_routes(f, m, orows, has, routes_present, meas, num[variants[0]]["rel"])
+    val = validation_routes(f, m, orows, fdir, meas["coolprop"])
     spec["accuracy"]["f32"] = {"basis": F32_BASIS, "ulps": F32_ULPS}
     spec["validation"] = val
     # edge cases
@@ -939,11 +999,8 @@ def build_spec(f, m, fdir, vp, meas):
     return spec
 
 
-def refresh_citations(text, f):
-    """Refresh citation text only, retaining later spec corrections and all numbers."""
-    original = yaml.safe_load(text)
-    spec = copy.deepcopy(original)
-    spec["citations"] = citations(f)
+def _refresh_variants(spec: Spec, f: Func) -> None:
+    """Refresh the source text of each input range and constant of `spec`."""
     for variant in spec["variants"].values():
         for inp in variant["inputs"]:
             source = inp.get("range_source", "")
@@ -968,6 +1025,10 @@ def refresh_citations(text, f):
                 constant["source"] = "PsychroLib GetHumRatioFromTWetBulb, " + name
             else:
                 constant["source"] = "PsychroLib " + f["upstream"] + ", " + name
+
+
+def _refresh_behaviour(spec: Spec) -> None:
+    """Replace the old equation-number wording in the behaviour text of `spec`."""
     replacements = {
         "Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid)": (
             "Following PsychroLib GetSatVapPres, saturation pressure switches from ice to liquid"
@@ -991,6 +1052,15 @@ def refresh_citations(text, f):
             for old, new in replacements.items():
                 updated = updated.replace(old, new)
             spec["behaviour"][key] = updated
+
+
+def refresh_citations(text: str, f: Func) -> str:
+    """Refresh citation text only, retaining later spec corrections and all numbers."""
+    original = yaml.safe_load(text)
+    spec = copy.deepcopy(original)
+    spec["citations"] = citations(f)
+    _refresh_variants(spec, f)
+    _refresh_behaviour(spec)
     for route in spec["validation"]:
         if route["kind"] == "T":
             route["partner"] = "table values parsed from the PsychroLib tests"
@@ -1014,7 +1084,7 @@ def refresh_citations(text, f):
     return text
 
 
-def refresh_exclusions(text, f):
+def refresh_exclusions(text: str, f: Func) -> str:
     """Replace only exclusion prose; preserve every other field and scalar spelling."""
     spec = yaml.safe_load(text)
     node = yaml.compose(text)
@@ -1032,7 +1102,8 @@ def refresh_exclusions(text, f):
     return text
 
 
-def main():
+def main() -> None:
+    """Run the command line: write the specs or refresh parts of them."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--fixtures", default="tests/fixtures")
     ap.add_argument("--out", default="spec/psychro")
@@ -1076,8 +1147,6 @@ def main():
             )
         print("refreshed citations in", len(fx.FUNCTIONS), "specs")
         return
-    import psychro_model as pm
-
     meas = json.loads((fdir / "measurements.json").read_text(encoding="utf-8"))
     vp = {u: pm.Model(u).vap_pres_range() for u in ("si", "ip")}
     vp = {u: (float(v[0]), float(v[1])) for u, v in vp.items()}
