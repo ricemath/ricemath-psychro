@@ -661,7 +661,7 @@ is
          else C);
    end T_Rankine_From_T_Fahrenheit;
 
-   function C (X : Long_Float) return Real
+   function Coeff (X : Long_Float) return Real
    is (Real (X));
 
    function Renamed (V : Value; Old, Name : String) return Value
@@ -683,7 +683,7 @@ is
       end if;
       for I in 1 .. 200 loop
          Mid := 0.5 * (Lo + Hi);
-         if Hi - Lo <= C (1.0e-14) or else Mid <= Lo or else Mid >= Hi then
+         if Hi - Lo <= Coeff (1.0e-14) or else Mid <= Lo or else Mid >= Hi then
             return Good (Real'Min (Mid, Dry));
          end if;
          if Pws (Mid, Name).Data >= Pw then
@@ -755,9 +755,12 @@ is
 
    --  W = ((a - b wet) Ws - c (dry - wet)) / (a + d dry - e wet), lb/lb.
    function Wet_Equation (Dry, Wet, Ws : Real) return Value is
-      A   : constant Real := (if Wet >= 32.0 then C (1093.0) else C (1220.0));
-      B   : constant Real := (if Wet >= 32.0 then C (0.556) else C (0.04));
-      E   : constant Real := (if Wet >= 32.0 then C (1.0) else C (0.48));
+      A   : constant Real :=
+        (if Wet >= 32.0 then Coeff (1093.0) else Coeff (1220.0));
+      B   : constant Real :=
+        (if Wet >= 32.0 then Coeff (0.556) else Coeff (0.04));
+      E   : constant Real :=
+        (if Wet >= 32.0 then Coeff (1.0) else Coeff (0.48));
       Den : constant Real := A + Cp_Vapour * Dry - E * Wet;
       V   : Value;
    begin
@@ -801,7 +804,7 @@ is
       Lo := C.Data;
       for I in 1 .. 200 loop
          Mid := 0.5 * (Lo + Hi);
-         if Hi - Lo <= C (1.0e-14) or else Mid <= Lo or else Mid >= Hi then
+         if Hi - Lo <= Coeff (1.0e-14) or else Mid <= Lo or else Mid >= Hi then
             return Good (Mid);
          end if;
          C := Pws (Mid, "t_dry_bulb");
@@ -906,18 +909,18 @@ is
       V : Types.Moist_Air := State;
       C : Value;
    begin
-      C := Vap_Pres_From_Hum_Ratio (V.Hum, P);
+      C := Vap_Pres_From_Hum_Ratio (V.Hum_Ratio, P);
       if C.Ok then
-         V.Pw := C.Data;
-         C := Moist_Air_Enthalpy (Dry, V.Hum);
+         V.Vap_Pres := C.Data;
+         C := Moist_Air_Enthalpy (Dry, V.Hum_Ratio);
       end if;
       if C.Ok then
          V.Moist_Air_Enthalpy := C.Data;
-         C := Moist_Air_Volume (Dry, V.Hum, P);
+         C := Moist_Air_Volume (Dry, V.Hum_Ratio, P);
       end if;
       if C.Ok then
          V.Moist_Air_Volume := C.Data;
-         C := Degree_Of_Saturation (Dry, V.Hum, P);
+         C := Degree_Of_Saturation (Dry, V.Hum_Ratio, P);
       end if;
       if C.Ok then
          V.Degree_Of_Saturation := C.Data;
@@ -945,32 +948,32 @@ is
       if not C.Ok then
          return (False, C.Failure);
       end if;
-      V.Hum := C.Data;
+      V.Hum_Ratio := C.Data;
       if Name = "t_wet_bulb" then
-         V.Wet := Moisture;
+         V.T_Wet_Bulb := Moisture;
       else
-         C := T_Wet_Bulb_From_Hum_Ratio (Dry, V.Hum, P);
+         C := T_Wet_Bulb_From_Hum_Ratio (Dry, V.Hum_Ratio, P);
          if C.Ok then
-            V.Wet := C.Data;
+            V.T_Wet_Bulb := C.Data;
          end if;
       end if;
       if C.Ok then
          if Name = "t_dew_point" then
-            V.Dew := Moisture;
+            V.T_Dew_Point := Moisture;
          else
-            C := T_Dew_Point_From_Hum_Ratio (Dry, V.Hum, P);
+            C := T_Dew_Point_From_Hum_Ratio (Dry, V.Hum_Ratio, P);
             if C.Ok then
-               V.Dew := C.Data;
+               V.T_Dew_Point := C.Data;
             end if;
          end if;
       end if;
       if C.Ok then
          if Name = "rel_hum" then
-            V.Rh := Moisture;
+            V.Rel_Hum := Moisture;
          else
-            C := Rel_Hum_From_Hum_Ratio (Dry, V.Hum, P);
+            C := Rel_Hum_From_Hum_Ratio (Dry, V.Hum_Ratio, P);
             if C.Ok then
-               V.Rh := C.Data;
+               V.Rel_Hum := C.Data;
             end if;
          end if;
       end if;

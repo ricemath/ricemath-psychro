@@ -13,3 +13,4 @@ First full run passed existing tests and found an error-row parsing mistake in t
 Consolidated the replay into the existing Ip_Replay AUnit test. The project gate is building; the focused Ada replay is running against all IP fixtures.
 All IP fixture computations now pass in f64 and bit-for-bit widened f32. Added exact-input fixture tolerance checks and nonfinite tests for every argument; correcting the explicit coefficient test to force Float arithmetic.
 Added ports of Rust round-once and domain-boundary tests, including signed-zero underflow and overflow. Full fixture replay remains the independent numerical route.
+All 4,987 rows and edge tests pass in about 9 seconds, including overflow to infinity and signed-zero underflow. Tightening documentation and the row line budget before final checks.

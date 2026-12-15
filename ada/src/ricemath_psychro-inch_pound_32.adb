@@ -12,11 +12,11 @@ package body Ricemath_Psychro.Inch_Pound_32 is
    is (if V.Ok
        then
          (True,
-          (Hum                  => Round (V.Value.Hum),
-           Wet                  => Round (V.Value.Wet),
-           Dew                  => Round (V.Value.Dew),
-           Rh                   => Round (V.Value.Rh),
-           Pw                   => Round (V.Value.Pw),
+          (Hum_Ratio            => Round (V.Value.Hum_Ratio),
+           T_Wet_Bulb           => Round (V.Value.T_Wet_Bulb),
+           T_Dew_Point          => Round (V.Value.T_Dew_Point),
+           Rel_Hum              => Round (V.Value.Rel_Hum),
+           Vap_Pres             => Round (V.Value.Vap_Pres),
            Moist_Air_Enthalpy   => Round (V.Value.Moist_Air_Enthalpy),
            Moist_Air_Volume     => Round (V.Value.Moist_Air_Volume),
            Degree_Of_Saturation => Round (V.Value.Degree_Of_Saturation)))
