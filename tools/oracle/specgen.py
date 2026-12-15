@@ -589,104 +589,8 @@ def behaviour(f: Func, step: Any) -> Spec:
     return b
 
 
-def _old_behaviour_unused(f: Func, step: Any) -> Spec:  # noqa: C901, PLR0912
-    name, g = f["name"], groups(f["name"])
-    has_stated = any(k in ("T", "TD", "RH", "NN", "Q", "VP") for _, k in f["inputs"])
-    b = {}
-    if has_stated:
-        b["out_of_range"] = (
-            "Return the error out_of_range, naming the first input outside the stated range "
-            "(PsychroLib raises ValueError for the same cases)."
-        )
-    elif any(k == "PR" for _, k in f["inputs"]):
-        b["out_of_range"] = (
-            "Return out_of_range for a pressure that is zero or below. No other "
-            "range is stated or checked."
-        )
-    else:
-        b["out_of_range"] = "No range is stated by the source and none is checked."
-    b["lower_bound"] = (
-        "The humidity ratio is floored at 1e-7 (design point P4), as PsychroLib does. "
-        "Inputs below it are raised to it, not rejected."
-        if g["floor"]
-        else "none"
-    )
-    br = []
-    if g["pws"]:
-        br.append(
-            "Following PsychroLib GetSatVapPres, saturation pressure switches from "
-            "ice to liquid at the triple point "
-            "(0.01 degC, 32.018 degF); the two equations do not agree there. The "
-            "triple point is the decimal number: "
-            "the binary64 value nearest to 0.01 (or 32.018) lies just above it and "
-            "is on the liquid side, "
-            "where PsychroLib, which compares the binary64 value with <=, takes "
-            "the ice equation (owner "
-            "point J5 of docs/psy-8-review.md)."
-        )
-        if step:
-            s = step
-            br.append(
-                f"Measured step in SI at the triple point: ice {s['si']['ice'][:12]} Pa, "
-                f"water {s['si']['water'][:12]} Pa "
-                f"(relative {s['si']['relative']:.3e}); IP: {s['ip']['relative']:.3e}. "
-                "The inverse takes the smallest "
-                "temperature whose saturation pressure is at least the given pressure."
-            )
-    if g["wb"]:
-        br.append(
-            "Following PsychroLib GetHumRatioFromTWetBulb, the wet-bulb equations "
-            "switch between the above- and below-freezing branches at the freezing "
-            "point (0 degC, 32 degF)."
-        )
-    b["branch_points"] = " ".join(br) if br else "none"
-    b["non_finite"] = (
-        "Return the error non_finite, naming the input, for NaN, +Inf or -Inf. "
-        "Never panic (edge case S03)."
-    )
-    if f.get("solver"):
-        if f["solver"] == "dew":
-            # Text for users: what the code in src/system.rs does (method, tolerance, end).
-            b["solver"] = (
-                "The dew point is found by bisection on the saturation pressure, "
-                "between the lowest and the "
-                "highest temperature of the range. The result is within "
-                "solver_tolerance of the exact dew point. "
-                "The function always returns: a value, or the error no_convergence if "
-                "the bisection ends after "
-                "its cap of 200 halvings without meeting the tolerance. Near 0 degC: "
-                "the saturation pressure is "
-                "over ice below the triple point (0.01 degC, 32.018 degF) and over "
-                "water at and above it, so a dew "
-                "point below the triple point is the frost point (over ice). A vapour "
-                "pressure in the small gap "
-                "between the two equations at the triple point gives the triple point. "
-                "The result is never above "
-                "the dry bulb. (PsychroLib GetTDewPointFromVapPres uses Newton-Raphson "
-                "with a 0.001 K tolerance.)"
-            )
-        else:
-            b["solver"] = (
-                "The wet bulb is found by bisection on the wet-bulb equation of "
-                "PsychroLib GetHumRatioFromTWetBulb, "
-                "between the dew point and the dry bulb. The result is within "
-                "solver_tolerance of the exact wet "
-                "bulb. The function always returns: a value, or the error "
-                "no_convergence if the bisection ends "
-                "after its cap of 200 halvings without meeting the tolerance. Near 0 "
-                "degC: the wet-bulb equation "
-                "uses the over-ice coefficients below the freezing point (0 degC, 32 "
-                "degF) and the over-water "
-                "coefficients at and above it; the saturation pressure at the wet bulb "
-                "is over ice below the "
-                "triple point (0.01 degC, 32.018 degF) and over water at and above it. (PsychroLib "
-                "GetTWetBulbFromHumRatio uses bisection with a 0.001 K tolerance.)"
-            )
-        b["solver_tolerance"] = 1e-9
-        b["solver_tolerance_unit"] = "K (or degF multiplied by 5/9 in the IP variant)"
-        b["no_convergence"] = (
-            "Return the error no_convergence if the solver ends without meeting the tolerance."
-        )
+def _behaviour_rest(f: Func, name: str, b: Spec) -> None:
+    """Add the name-dependent behaviour entries of function `f` to `b`."""
     if name in WET_BULB_SOLVER_USERS:
         b["hot_humid_states"] = (
             "The wet-bulb bisection may probe a wet bulb whose saturation pressure "
@@ -725,21 +629,22 @@ def _old_behaviour_unused(f: Func, step: Any) -> Spec:  # noqa: C901, PLR0912
             "0 (as PsychroLib); where it is below 0 the function returns out_of_range for the "
             "altitude (PsychroLib fails). Finding H7, decision in docs/psy-7-decisions.md."
         )
-    return b
 
 
-def example_row(rows, unit):
+def example_row(rows: list[Spec], unit: str) -> Spec | None:
+    """Return the first plain route O row of the unit system `unit`, or None."""
     for r in rows:
         if r["variant"] == unit and r["route"] == "O" and not r["edge"] and "expected_f64" in r:
             return r
     return None
 
 
-def numerical_accuracy(f, variants, variant_specs):
+def numerical_accuracy(f: Func, variants: list[str], variant_specs: Spec) -> Spec:
+    """Return the numerical accuracy block of function `f`."""
     num: dict[str, Any] = {"basis": page_text.BASIS}
     for u in variants:
         rel = f.get("oracle_tolerance", class_rel(f["cls"]))
-        ab = max(out_abs(variant_specs[u]["outputs"][0]["unit"], f["cls"]), 0.0)
+        ab = max(out_abs(variant_specs[u]["outputs"][0]["unit"]), 0.0)
         num[u] = {"rel": rel, "abs": f.get(f"numerical_abs_{u}", ab)}
     if f.get("tolerance_note"):
         num["basis"] = (
@@ -750,7 +655,8 @@ def numerical_accuracy(f, variants, variant_specs):
     return num
 
 
-def table_summary(trows, u):
+def table_summary(trows: list[Spec], u: str) -> str | None:
+    """Return the table-value summary of the unit system `u`, or None without rows."""
     rs = [r for r in trows if r["variant"] == u]
     if not rs:
         return None
