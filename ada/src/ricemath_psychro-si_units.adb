@@ -1,12 +1,9 @@
 with Ricemath_Psychro.Math;
 --  Float arithmetic is outside the proofs.
-
 package body Ricemath_Psychro.Si_Units
   with SPARK_Mode => Off
 is
-
    package M is new Ricemath_Psychro.Math (Real);
-
    --  Constants that Rust builds from an f64 are built from a Long_Float.
    Zero_Offset : constant Real := Real (Long_Float'(273.15));
    T_Min       : constant Real := Real (Long_Float'(-100.0));
@@ -14,21 +11,23 @@ is
    T_Triple    : constant Real := Real (Long_Float'(0.01));
    Molar_Ratio : constant Real := Real (Long_Float'(0.621_945));
    Min_Hum     : constant Real := Real (Long_Float'(1.0e-7));
-
-   Ice_Inv   : constant Real := Real (Long_Float'(-5.674_535_9E+03));
-   Ice_Const : constant Real := Real (Long_Float'(6.392_524_7));
-   Ice_Lin   : constant Real := Real (Long_Float'(-9.677_843E-03));
-   Ice_Sq    : constant Real := Real (Long_Float'(6.221_570_1E-07));
-   Ice_Cube  : constant Real := Real (Long_Float'(2.074_782_5E-09));
-   Ice_Four  : constant Real := Real (Long_Float'(-9.484_024E-13));
-   Ice_Log   : constant Real := Real (Long_Float'(4.163_501_9));
-   Wat_Inv   : constant Real := Real (Long_Float'(-5.800_220_6E+03));
-   Wat_Const : constant Real := Real (Long_Float'(1.391_499_3));
-   Wat_Lin   : constant Real := Real (Long_Float'(-4.864_023_9E-02));
-   Wat_Sq    : constant Real := Real (Long_Float'(4.176_476_8E-05));
-   Wat_Cube  : constant Real := Real (Long_Float'(-1.445_209_3E-08));
-   Wat_Log   : constant Real := Real (Long_Float'(6.545_967_3));
-
+   type Coefficients is array (Positive range 1 .. 7) of Long_Float;
+   Ice   : constant Coefficients :=
+     [-5.674_535_9E+03,
+      6.392_524_7,
+      -9.677_843E-03,
+      6.221_570_1E-07,
+      2.074_782_5E-09,
+      -9.484_024E-13,
+      4.163_501_9];
+   Water : constant Coefficients :=
+     [-5.800_220_6E+03,
+      1.391_499_3,
+      -4.864_023_9E-02,
+      4.176_476_8E-05,
+      -1.445_209_3E-08,
+      0.0,
+      6.545_967_3];
    function Fail (Kind : Error_Kind; Name : String) return Value is
       Text : String (1 .. Max_Name) := [others => ' '];
    begin
@@ -37,7 +36,6 @@ is
         (Ok      => False,
          Failure => (Length => Max_Name, Kind => Kind, Input => Text));
    end Fail;
-
    function Good (X : Real) return Value
    is (Ok => True, Data => X);
    function Finite (X : Real) return Boolean
@@ -70,31 +68,21 @@ is
    function Floor_Hum (W : Real) return Real
    is (if W > Min_Hum then W else Min_Hum);
    function Pws_Unchecked (T : Real) return Real is
-      K : constant Real := T + Zero_Offset;
+      K    : constant Real := T + Zero_Offset;
+      C    : constant Coefficients := (if T < T_Triple then Ice else Water);
+      Poly : constant Real :=
+        K
+        * (Real (C (3))
+           + K * (Real (C (4)) + K * (Real (C (5)) + K * Real (C (6)))));
    begin
-      if T < T_Triple then
-         return
-           M.Exp
-             (Ice_Inv
-              / K
-              + Ice_Const
-              + K * (Ice_Lin + K * (Ice_Sq + K * (Ice_Cube + K * Ice_Four)))
-              + Ice_Log * M.Ln (K));
-      end if;
       return
         M.Exp
-          (Wat_Inv
-           / K
-           + Wat_Const
-           + K * (Wat_Lin + K * (Wat_Sq + K * (Wat_Cube + K * 0.0)))
-           + Wat_Log * M.Ln (K));
+          (Real (C (1)) / K + Real (C (2)) + Poly + Real (C (7)) * M.Ln (K));
    end Pws_Unchecked;
-
    function Pws (T : Real; Name : String) return Value
    is (if T < T_Min or else T > T_Max
        then Fail (Out_Of_Range, Name)
        else Good (Pws_Unchecked (T)));
-
    function Hum_Ratio_From_Pw (Pw, Pressure : Real) return Value is
    begin
       if Pw >= Pressure then
@@ -107,7 +95,6 @@ is
          return (if W.Ok then Good (Floor_Hum (W.Data)) else W);
       end;
    end Hum_Ratio_From_Pw;
-
    function Pw_From_Hum_Ratio (Hum_Ratio, Pressure : Real) return Real is
       W      : constant Real := Floor_Hum (Hum_Ratio);
       Direct : constant Real := Pressure * W / (Molar_Ratio + W);
@@ -117,13 +104,11 @@ is
          then Direct
          else Pressure * (W / (Molar_Ratio + W)));
    end Pw_From_Hum_Ratio;
-
    function Sat_Vap_Pres (T_Dry_Bulb : Real) return Value is
       C : constant Value := Check ("t_dry_bulb", T_Dry_Bulb);
    begin
       return (if C.Ok then Pws (T_Dry_Bulb, "t_dry_bulb") else C);
    end Sat_Vap_Pres;
-
    function Vap_Pres_From_Rel_Hum (T_Dry_Bulb, Rel_Hum : Real) return Value is
       C : Value := Check ("t_dry_bulb", T_Dry_Bulb, "rel_hum", Rel_Hum);
    begin
@@ -134,7 +119,6 @@ is
       C := Pws (T_Dry_Bulb, "t_dry_bulb");
       return (if C.Ok then Good (Rel_Hum * C.Data) else C);
    end Vap_Pres_From_Rel_Hum;
-
    function Rel_Hum_From_Vap_Pres (T_Dry_Bulb, Vap_Pres : Real) return Value is
       C : Value := Check ("t_dry_bulb", T_Dry_Bulb, "vap_pres", Vap_Pres);
    begin
@@ -146,13 +130,11 @@ is
       return
         (if C.Ok then Finite_Result (Vap_Pres / C.Data, "vap_pres") else C);
    end Rel_Hum_From_Vap_Pres;
-
    function Vap_Pres_From_T_Dew_Point (T_Dew_Point : Real) return Value is
       C : constant Value := Check ("t_dew_point", T_Dew_Point);
    begin
       return (if C.Ok then Pws (T_Dew_Point, "t_dew_point") else C);
    end Vap_Pres_From_T_Dew_Point;
-
    function Hum_Ratio_From_Vap_Pres (Vap_Pres, Pressure : Real) return Value is
       C : Value := Check ("vap_pres", Vap_Pres, "pressure", Pressure);
    begin
@@ -160,7 +142,6 @@ is
       C := (if C.Ok then Pressure_Ok (Pressure) else C);
       return (if C.Ok then Hum_Ratio_From_Pw (Vap_Pres, Pressure) else C);
    end Hum_Ratio_From_Vap_Pres;
-
    function Vap_Pres_From_Hum_Ratio (Hum_Ratio, Pressure : Real) return Value
    is
       C : Value := Check ("hum_ratio", Hum_Ratio, "pressure", Pressure);
@@ -170,7 +151,6 @@ is
       return
         (if C.Ok then Good (Pw_From_Hum_Ratio (Hum_Ratio, Pressure)) else C);
    end Vap_Pres_From_Hum_Ratio;
-
    function Hum_Ratio_From_Rel_Hum
      (T_Dry_Bulb, Rel_Hum, Pressure : Real) return Value
    is
@@ -187,7 +167,6 @@ is
       return
         (if C.Ok then Hum_Ratio_From_Pw (Rel_Hum * C.Data, Pressure) else C);
    end Hum_Ratio_From_Rel_Hum;
-
    function Rel_Hum_From_Hum_Ratio
      (T_Dry_Bulb, Hum_Ratio, Pressure : Real) return Value
    is
@@ -212,7 +191,6 @@ is
          return (if C.Ok then Finite_Result (Pw / C.Data, "pressure") else C);
       end;
    end Rel_Hum_From_Hum_Ratio;
-
    function Hum_Ratio_From_T_Dew_Point
      (T_Dew_Point, Pressure : Real) return Value
    is
@@ -225,5 +203,4 @@ is
       C := Pws (T_Dew_Point, "t_dew_point");
       return (if C.Ok then Hum_Ratio_From_Pw (C.Data, Pressure) else C);
    end Hum_Ratio_From_T_Dew_Point;
-
 end Ricemath_Psychro.Si_Units;

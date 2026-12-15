@@ -19,14 +19,13 @@ package body Si_Replay is
    generic
       type Real is digits <>;
       with package P is new Ricemath_Psychro.Si_Units (Real);
-   function Call (Row : Document; Fn : String; Round : Boolean;
+   function Call (Row : Document; Fn : String;
       Bad_Name : String := ""; Bad_Value : Long_Float := 0.0) return P.Value;
-   function Call (Row : Document; Fn : String; Round : Boolean;
+   function Call (Row : Document; Fn : String;
       Bad_Name : String := ""; Bad_Value : Long_Float := 0.0) return P.Value is
       Inputs : constant Document := Get (Row, "inputs");
       function A (Name : String) return Real is
         (if Name = Bad_Name then Real (Bad_Value)
-         elsif Round then Real (Float (Number (Get (Inputs, Name))))
          else Real (Number (Get (Inputs, Name))));
    begin
       return
@@ -59,8 +58,8 @@ package body Si_Replay is
    end Trimmed;
    --  Given a fixture row, when replayed in f64 and f32, then it passes.
    procedure Check_Row (Row, Config : Document; Fn : String) is
-      V : constant S64.Value := C64 (Row, Fn, False);
-      W : constant S32.Value := C32 (Row, Fn, True);
+      V : constant S64.Value := C64 (Row, Fn);
+      W : constant S32.Value := C32 (Row, Fn);
       Inputs : constant Document := Get (Row, "inputs");
       Id : constant String := Fn & " " & Text (Get (Row, "id"));
       Exact : constant Boolean := (for all I in 1 .. Length (Inputs) =>
@@ -68,16 +67,12 @@ package body Si_Replay is
           Long_Float (Float (Number (Get (Inputs, Key (Inputs, I))))));
    begin
       if V.Ok then
-         declare Expected : constant Document := Get (Row, "expected");
-            Q : constant String := Key (Expected, 1);
-         begin
-            Assert (Matches (Row, Config, Fn, Q, V.Data), Id & " f64");
+            Assert (Matches (Row, Config, Fn, Key (Get (Row, "expected"), 1), V.Data), Id & " f64");
             --  Stated f32 bound: within relative 1.0e-3 of the f64 value, inputs exact in f32.
             if Exact then
                Assert (W.Ok and then abs (Long_Float (W.Data) - V.Data) <= 1.0e-3 * abs V.Data + 1.0e-6,
                        Id & " f32");
             end if;
-         end;
       else
          Assert (Matches_Error (Row, Trimmed (V.Failure)), Id & " f64 error");
          if Exact then
@@ -96,8 +91,8 @@ package body Si_Replay is
       --  Given any argument, when non-finite, then both types name that input.
       for I in 1 .. Length (Inputs) loop
          for X of Bad loop
-            V := C64 (Row, Fn, False, Key (Inputs, I), X);
-            W := C32 (Row, Fn, True, Key (Inputs, I), X);
+            V := C64 (Row, Fn, Key (Inputs, I), X);
+            W := C32 (Row, Fn, Key (Inputs, I), X);
             Assert (not V.Ok and then not W.Ok and then
               V.Failure.Kind = Non_Finite and then W.Failure.Kind = Non_Finite
               and then Trimmed (V.Failure).Input = Key (Inputs, I)
