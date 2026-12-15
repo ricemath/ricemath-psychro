@@ -105,7 +105,8 @@ package body Ip_Replay is
          declare
             Quantity : constant String := Key (Get (Row, "expected"), 1);
          begin
-            Assert (Matches (Row, Config, Fn, Quantity, Long_Float (V.Data)), Id);
+            Assert (Matches (Row, Config, Fn, Quantity, Long_Float (V.Data)),
+                    Id & " " & Real'Image (V.Data) & " want " & Text (Get (Get (Row, "expected"), Quantity)) & " digits" & Real'Digits'Image);
          end;
       else
          Assert (Matches_Error (Row, Trimmed (V.Failure)), Id & ": error kind or input");
