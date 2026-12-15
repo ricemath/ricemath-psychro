@@ -53,3 +53,5 @@ The rerun passed aarch64 tests, host/ARM comparisons, and spec validation. It is
 The rerun reached Go static analysis with writable caches; prior Rust, wasm, C, and documentation checks passed.
 
 Writable caches resolved the Go staticcheck failure. Go lint reports zero issues, and race tests passed; cross builds are running.
+
+Go cross builds and standalone-module tests passed. The gate passed 241 Python tests and is building the existing wheel checks.
