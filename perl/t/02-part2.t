@@ -7,7 +7,17 @@ use Test2::V0;
 use lib 'perl/lib', 'lib';
 use Math::RiceMath::Psychro qw();
 
-my %IN = map { my ( $n, @v ) = split ' '; ( $n => \@v ) } split /;/x, <<'END_IN';
+sub parse_in {
+    my ( $n, @v ) = split ' ', shift;
+    return ( $n => \@v );
+}
+
+sub parse_bits {
+    my ( $n, $x, $y ) = split /[:|]/x, shift;
+    return ( $n => [ [ split ' ', $x ], [ split ' ', $y ] ] );
+}
+
+my %IN = map { parse_in($_) } split /;/x, <<'END_IN';
 t_dry_bulb 70 50; rel_hum 0.5 0.3; pressure 14.696 12; t_dew_point 50 40; t_wet_bulb 60 45;
 hum_ratio 0.01 0.005; enthalpy 30 20; specific_hum 0.01 0.005; vap_pres 0.3 0.2;
 altitude 1000 3000; station_pressure 14 12; sea_level_pressure 14.696 14.5; volume 13.5 13;
@@ -16,8 +26,7 @@ END_IN
 
 # Expected bits: one run of the Rust function ricemath_psychro::ip::<name> on the same inputs
 # (the bits of each f64, big-endian hex, in the order of the C outputs).
-my %BITS = map { my ( $n, $a, $b ) = split /[:|]/x; ( $n => [ [ split ' ', $a ], [ split ' ', $b ] ] ) }
-    split /\n/, <<'END_BITS';
+my %BITS = map { parse_bits($_) } split /\n/x, <<'END_BITS';
 calc_from_rel_hum: 3f7fe159509280be 404d394c133d8e10 404943a013b5cd0c 3fc73fee7237c08b 40394cc9ab0ea928 402b0a485cfefba1 3fdf997b6663d4fe | 3f66c99c944d4ea6 40428d0e56befc52 40352e5fb768af99 3fab5b6587cf474f 402e06b78204d819 402f9c983f31b7a6 3fd2ffe7b92868b3
 calc_from_t_dew_point: 3f7f40a8e4b87771 404d18d419200710 3fdf60a980c22280 3fc6cc29f12cbb6e 403921f1d49f29a6 402b08991eb2e440 3fdefa35374b4724 | 3f7a1b061dcf6bd8 404647190f6d74d4 3fe5deb2649ff76b 3fbf2946012f9147 4032e758b7aef405 402fcb1f19f9d5ed 3fe5c41f2ce01bfd
 calc_from_t_wet_bulb: 3f81e623d0d11cf2 404ad09ba6734f30 3fe1f05fa50bbd30 3fca11374d78a0de 403a5830b7eb8206 402b14cbf0d6821a 3fe1bdca6af9042c | 3f7b0e3653423812 404474929045dc9c 3fe6a84961aa92ae 3fc02440f954fe23 403327a891049ca1 402fce20326051d2 3fe68ee2b13f233d
