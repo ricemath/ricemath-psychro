@@ -10,3 +10,4 @@ The Ada additions now total 400 lines against the prerequisite. The full gate is
 The final code is 395 added Ada/reference lines. AUnit passes in under one second, including malformed-row, NaN, wrong-value, row-count, and math checks. The full gate has passed Rust and C checks so far.
 The final formatting check passes. The gate continues through SIMD and cross-target checks; fixtures, specs, generators, and generated STATUS.md remain unchanged.
 The gate passed 45 specs and 10,404 fixture rows with zero problems, and host/ARM output checks match. I am waiting for the remaining language and Ada gate steps.
+The gate stopped because staticcheck used a read-only cache outside the checkout. I will rerun with XDG_CACHE_HOME under target/ so tool cache writes stay in the workspace.
