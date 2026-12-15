@@ -2,7 +2,7 @@ package Math::RiceMath::Psychro::Error;
 
 use strict;
 use warnings;
-use Carp qw(croak);
+use Carp   qw(croak);
 use Symbol qw(qualify_to_ref);
 
 our $VERSION = '0.1.1';
@@ -36,7 +36,7 @@ sub from_status {
     my ( $class, $status, $kind_name, $names ) = @_;
     my $kind  = $status % 256;
     my $input = int( $status / 256 );
-    my $pos   = $input > 0 ? $input - 1 : undef;
+    my $pos   = $input > 0   ? $input - 1     : undef;
     my $field = defined $pos ? $names->[$pos] : undef;
     my $sub   = $CLASS{$kind};
     my $cls   = defined $sub ? "${class}::$sub" : $class;
@@ -63,7 +63,8 @@ for my $name (qw(status kind kind_name field position)) {
 }
 
 # One subclass per C kind, and one for a missing library.
-for my $name (qw(OutOfRange InconsistentInputs NoConvergence NonFinite NullPointer LibraryNotFound)) {
+for my $name (qw(OutOfRange InconsistentInputs NoConvergence NonFinite NullPointer LibraryNotFound))
+{
     *{ qualify_to_ref( 'ISA', __PACKAGE__ . "::$name" ) } = [__PACKAGE__];
 }
 
