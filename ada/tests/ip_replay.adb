@@ -1,4 +1,4 @@
-with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+with Ada.Strings.Unbounded;
 with Ada.Directories; with Ada.Strings.Fixed; with Ada.Text_IO;
 with Ada.Unchecked_Conversion; with Interfaces;
 with AUnit.Assertions; use AUnit.Assertions;
@@ -20,11 +20,14 @@ package body Ip_Replay is
    generic
       type Real is digits <>;
       with package P is new Ricemath_Psychro.Inch_Pound_32 (Real);
-   function Dispatch (Row : Document; Fn : String; Round : Boolean) return Answer;
-   function Dispatch (Row : Document; Fn : String; Round : Boolean) return Answer is
+   function Dispatch (Row : Document; Fn : String; Round : Boolean;
+      Bad_Name : String := ""; Bad_Value : Long_Float := 0.0) return Answer;
+   function Dispatch (Row : Document; Fn : String; Round : Boolean;
+      Bad_Name : String := ""; Bad_Value : Long_Float := 0.0) return Answer is
       Inputs : constant Document := Get (Row, "inputs");
       function A (Name : String) return Real is
-        (if Round then Real (Float (Number (Get (Inputs, Name))))
+        (if Name = Bad_Name then Real (Bad_Value)
+         elsif Round then Real (Float (Number (Get (Inputs, Name))))
          else Real (Number (Get (Inputs, Name))));
       function Pack (V : P.Value) return Answer is
         (if V.Ok then (True, [1 => Long_Float (V.Data), others => 0.0])
@@ -156,32 +159,21 @@ package body Ip_Replay is
    end Check_Row;
    procedure Nonfinite_Inputs (Row : Document; Fn : String) is
       Inputs : constant Document := Get (Row, "inputs");
-      Bad : constant array (1 .. 3) of Document :=
-        [Parse ("""NaN"""), Parse ("""Infinity"""), Parse ("""-Infinity""")];
+      Bad : constant array (1 .. 3) of Long_Float :=
+        [Number (Parse ("""NaN""")), Number (Parse ("""Infinity""")),
+         Number (Parse ("""-Infinity"""))];
    begin
       --  Given each argument, when non-finite, then preserve kind and name.
       for I in 1 .. Length (Inputs) loop
          for X of Bad loop
             declare
-               Changed : Unbounded_String := To_Unbounded_String ("{""inputs"":{");
+               Name : constant String := Key (Inputs, I);
+               V : constant Answer := Call_32 (Row, Fn, True, Name, X);
+               Ref : constant Answer := Call_64 (Row, Fn, True, Name, X);
             begin
-               for J in 1 .. Length (Inputs) loop
-                  if J > 1 then Append (Changed, ","); end if;
-                  Append (Changed, """" & Key (Inputs, J) & """:");
-                  Append (Changed, To_String (Unbounded_String
-                    (if I = J then X else Get (Inputs, Key (Inputs, J)))));
-               end loop;
-               Append (Changed, "}}");
-               declare
-                  Probe : constant Document := Document (Changed);
-                  V : constant Answer := Call_32 (Probe, Fn, True);
-                  Ref : constant Answer := Call_64 (Probe, Fn, True);
-               begin
-                  Assert (not V.Ok and then not Ref.Ok, Fn & " non-finite accepted");
-                  Assert (V.Failure = Ref.Failure and then V.Failure.Kind = Non_Finite
-                    and then Trimmed (V.Failure).Input = Key (Inputs, I),
-                    Fn & " non-finite kind and input");
-               end;
+               Assert (not V.Ok and then not Ref.Ok, Fn & " non-finite accepted");
+               Assert (V.Failure = Ref.Failure and then V.Failure.Kind = Non_Finite
+                 and then Trimmed (V.Failure).Input = Name, Fn & " non-finite kind and input");
             end;
          end loop;
       end loop;
