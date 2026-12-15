@@ -172,7 +172,7 @@ ASHRAE = "ASHRAE Handbook - Fundamentals (2017), ch. 1"
 def F(*args: object, **kw: object) -> dict[str, object]:
     """Build one function record from nine positional fields and optional keyword fields."""
     keys = ("name", "upstream", "cls", "summary", "inputs", "outputs", "loc", "routes", "tags")
-    d = dict(zip(keys, args, strict=True))
+    d: dict[str, object] = dict(zip(keys, args, strict=True))
     d.update(kw)
     return d
 
