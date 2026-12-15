@@ -19,3 +19,4 @@ Rerun passes all lint stages again and is replaying cached Rust suites. Final di
 The cache-adjusted rerun has passed workspace and no_std suites plus Cortex-M builds again. It is entering SIMD checks; no source edits have been necessary since the initial lint cleanup.
 Cache-adjusted gate rerun passed host SIMD and forced-scalar tests again and reached aarch64 emulation. Scoped lint cleanup remains complete; awaiting the gate stages after Go cache validation.
 Rerun passed all aarch64 tests, 173 host/ARM output records, and the spec checker (45 specs, 103 fixture files, 10,404 rows, zero problems). Docs and validation report checks passed; wasm/C checks repeat next.
+Redirected caches resolved the gate failure: Go staticcheck and golangci-lint passed with zero issues. Wasm/C replays, threading, package, and release checks passed again. Gate is running Go race tests and remaining bindings checks.
