@@ -15,14 +15,10 @@ await test("Given native fixture results, when bound functions run, then bits an
   const seen = new Set<string>();
   let replayed = 0;
   let unbound = 0;
-  let otherUnits = 0;
   for (const row of results(path)) {
     const [, name = "", variant, inputs = "", status, outputs = "", kind = "", input = "-"] = row;
     const id = variant === "si" ? `si_${name}` : name;
-    if (variant !== "ip" && variant !== "si") {
-      otherUnits++;
-      continue;
-    }
+    assert.ok(variant === "ip" || variant === "si", "known unit system");
     const fn = bound[id];
     if (!fn) {
       unbound++;
@@ -46,7 +42,7 @@ await test("Given native fixture results, when bound functions run, then bits an
   }
   assert.equal(Object.keys(functions).length, 60, "32 existing and 28 new functions");
   assert.deepEqual([...seen].sort(), Object.keys(functions).sort());
-  console.log("Excel replay rows:", { replayed, unbound, otherUnits });
+  console.log("Excel replay rows:", { replayed, unbound });
 });
 await test("Given tab fixtures and bit sentinels, when decoded, then comments and absent values are safe", (): void => {
   assert.deepEqual(fields("# generator\na\tb\n"), [["a", "b"]]);
