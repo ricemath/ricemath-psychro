@@ -678,7 +678,8 @@ def table_summary(trows: list[Spec], u: str) -> str | None:
     )
 
 
-def model_accuracy(fdir, name, m, variants):
+def model_accuracy(fdir: Path, name: str, m: Spec, variants: list[str]) -> Spec:
+    """Return the model accuracy block of function `name`."""
     model = {"statement": "not stated"}
     tb = m["table"]
     if tb:
@@ -705,10 +706,11 @@ def model_accuracy(fdir, name, m, variants):
     return model
 
 
-def psychrolib_route(xs):
+def psychrolib_route(xs: Spec) -> Spec:
+    """Return the validation route X (PsychroLib) from the measured differences `xs`."""
     tol = 0.0
     for d in xs.values():
-        tol = max(tol, d["max"] * 2 if d["kind"] == "rel" else d["max"] * 2)
+        tol = max(tol, d["max"] * 2)
     solver_x = any(d["kind"] == "abs_K" for d in xs.values())
     entry = {
         "kind": "X",
@@ -729,7 +731,8 @@ def psychrolib_route(xs):
     return entry
 
 
-def unit_route(orows, u):
+def unit_route(orows: list[Spec], u: Spec) -> Spec:
+    """Return the validation route U (SI against IP) from the route U rows."""
     diffs = {}
     for r in orows:
         if r["route"] == "U":
@@ -759,7 +762,15 @@ def unit_route(orows, u):
     }
 
 
-def validation_routes(f, m, orows, has, routes_present, meas, oracle_tolerance):
+def validation_routes(f: Func, m: Spec, orows: list[Spec], fdir: Path, coolprop: str) -> list[Spec]:
+    """Return the validation routes of function `f`; `coolprop` is the CoolProp version."""
+    name = f["name"]
+    routes_present = {r["route"] for r in orows}
+    has = {
+        k: (fdir / d / f"{name}.jsonl").exists()
+        for k, d in (("X", "psychrolib"), ("T", "table"), ("M", "coolprop"))
+    }
+    oracle_tolerance = f.get("oracle_tolerance", class_rel(f["cls"]))
     val = [
         {
             "kind": "O",
@@ -792,7 +803,7 @@ def validation_routes(f, m, orows, has, routes_present, meas, oracle_tolerance):
             {
                 "kind": "M",
                 "partner": (
-                    f"CoolProp {meas['coolprop']} (HAPropsSI / PropsSI), a real-gas model, "
+                    f"CoolProp {coolprop} (HAPropsSI / PropsSI), a real-gas model, "
                     f"so only a loose check"
                 ),
                 "tolerance": sig_up(tol * 2, 1) if tol else 1e-6,
@@ -835,7 +846,7 @@ def validation_routes(f, m, orows, has, routes_present, meas, oracle_tolerance):
     return val
 
 
-def calls_solver(f):
+def calls_solver(f: Func) -> bool:
     """Whether this family or a transitive dependency uses a solver."""
     by_name = {entry["name"]: entry for entry in fx.FUNCTIONS}
     return bool(f.get("solver")) or any(
@@ -843,7 +854,8 @@ def calls_solver(f):
     )
 
 
-def excluded_edges(f, listed):
+def excluded_edges(f: Func, listed: list[str]) -> dict[str, str]:
+    """Return the reason text of each edge case code that has no fixture rows."""
     excl = {}
     for code in (
         "S01",
@@ -891,7 +903,10 @@ def excluded_edges(f, listed):
     return excl
 
 
-def examples(f, variants, orows, oracle_tolerance):
+def examples(
+    f: Func, variants: list[str], orows: list[Spec], oracle_tolerance: float
+) -> list[Spec]:
+    """Return one worked example per unit system of function `f`."""
     ex = []
     for u in variants:
         r = example_row(orows, u)
@@ -911,15 +926,11 @@ def examples(f, variants, orows, oracle_tolerance):
     return ex
 
 
-def build_spec(f, m, fdir, vp, meas):
+def build_spec(f: Func, m: Spec, fdir: Path, vp: dict[str, Any], meas: Spec) -> Spec:
+    """Return the spec of function `f` from its measurements `m` and the fixture run."""
     name = f["name"]
     variants = [f["single"]] if f.get("single") else ["si", "ip"]
     _, orows = load_rows(fdir / "oracle" / f"{name}.jsonl")
-    routes_present = {r["route"] for r in orows}
-    has = {
-        k: (fdir / d / f"{name}.jsonl").exists()
-        for k, d in (("X", "psychrolib"), ("T", "table"), ("M", "coolprop"))
-    }
     edges = set(m["edge_codes"])
     spec = {
         "id": f"thermo.psychro.{name}",
@@ -953,11 +964,11 @@ def build_spec(f, m, fdir, vp, meas):
         spec["variants"][u] = v
     spec["citations"] = citations(f)
     spec["behaviour"] = behaviour(
-        f, edges, m["step"] if "si" in m["step"] and "ip" in m["step"] else None
+        f, m["step"] if "si" in m["step"] and "ip" in m["step"] else None
     )
     num = numerical_accuracy(f, variants, spec["variants"])
     spec["accuracy"] = {"numerical": num, "model": model_accuracy(fdir, name, m, variants)}
-    val = validation_routes(f, m, orows, has, routes_present, meas, num[variants[0]]["rel"])
+    val = validation_routes(f, m, orows, fdir, meas["coolprop"])
     spec["accuracy"]["f32"] = {"basis": F32_BASIS, "ulps": F32_ULPS}
     spec["validation"] = val
     # edge cases
@@ -985,11 +996,8 @@ def build_spec(f, m, fdir, vp, meas):
     return spec
 
 
-def refresh_citations(text, f):
-    """Refresh citation text only, retaining later spec corrections and all numbers."""
-    original = yaml.safe_load(text)
-    spec = copy.deepcopy(original)
-    spec["citations"] = citations(f)
+def _refresh_variants(spec: Spec, f: Func) -> None:
+    """Refresh the source text of each input range and constant of `spec`."""
     for variant in spec["variants"].values():
         for inp in variant["inputs"]:
             source = inp.get("range_source", "")
