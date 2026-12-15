@@ -34,3 +34,5 @@ note $_ for @diff[ 0 .. ( @diff > 10 ? 9 : $#diff ) ];
 is( \@diff, [], 'every line has the same code, bits and detail' );
 
 done_testing;
+
+1;
