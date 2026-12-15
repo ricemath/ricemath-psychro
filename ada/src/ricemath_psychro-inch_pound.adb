@@ -123,9 +123,7 @@ is
    function Pressure_Checks (Name : String; Moisture, P : Real) return Value is
       C : Value := Check (Name, Moisture, "pressure", P);
    begin
-      if C.Ok then
-         C := Not_Negative (Name, Moisture);
-      end if;
+      C := (if C.Ok then Not_Negative (Name, Moisture) else C);
       return (if C.Ok then Pressure_Ok (P) else C);
    end Pressure_Checks;
 
@@ -197,9 +195,7 @@ is
    function Vap_Pres_From_Rel_Hum (T_Dry_Bulb, Rel_Hum : Real) return Value is
       C : Value := Check ("t_dry_bulb", T_Dry_Bulb, "rel_hum", Rel_Hum);
    begin
-      if C.Ok then
-         C := Rel_Hum_Ok (Rel_Hum);
-      end if;
+      C := (if C.Ok then Rel_Hum_Ok (Rel_Hum) else C);
       if not C.Ok then
          return C;
       end if;
@@ -210,9 +206,7 @@ is
    function Rel_Hum_From_Vap_Pres (T_Dry_Bulb, Vap_Pres : Real) return Value is
       C : Value := Check ("t_dry_bulb", T_Dry_Bulb, "vap_pres", Vap_Pres);
    begin
-      if C.Ok then
-         C := Not_Negative ("vap_pres", Vap_Pres);
-      end if;
+      C := (if C.Ok then Not_Negative ("vap_pres", Vap_Pres) else C);
       if not C.Ok then
          return C;
       end if;
@@ -248,15 +242,9 @@ is
         Check
           ("t_dry_bulb", T_Dry_Bulb, "rel_hum", Rel_Hum, "pressure", Pressure);
    begin
-      if C.Ok then
-         C := Rel_Hum_Ok (Rel_Hum);
-      end if;
-      if C.Ok then
-         C := Pressure_Ok (Pressure);
-      end if;
-      if C.Ok then
-         C := Pws (T_Dry_Bulb, "t_dry_bulb");
-      end if;
+      C := (if C.Ok then Rel_Hum_Ok (Rel_Hum) else C);
+      C := (if C.Ok then Pressure_Ok (Pressure) else C);
+      C := (if C.Ok then Pws (T_Dry_Bulb, "t_dry_bulb") else C);
       return
         (if C.Ok then Hum_Ratio_From_Pw (Rel_Hum * C.Data, Pressure) else C);
    end Hum_Ratio_From_Rel_Hum;
@@ -266,12 +254,8 @@ is
    is
       C : Value := Hum_Checks ("t_dry_bulb", T_Dry_Bulb, Hum_Ratio, Pressure);
    begin
-      if C.Ok then
-         C := Pressure_Ok (Pressure);
-      end if;
-      if C.Ok then
-         C := Pws (T_Dry_Bulb, "t_dry_bulb");
-      end if;
+      C := (if C.Ok then Pressure_Ok (Pressure) else C);
+      C := (if C.Ok then Pws (T_Dry_Bulb, "t_dry_bulb") else C);
       return
         (if C.Ok
          then
@@ -284,9 +268,7 @@ is
       C : Value := Check ("hum_ratio", Hum_Ratio);
       W : constant Real := Floor_Hum (Hum_Ratio);
    begin
-      if C.Ok then
-         C := Not_Negative ("hum_ratio", Hum_Ratio);
-      end if;
+      C := (if C.Ok then Not_Negative ("hum_ratio", Hum_Ratio) else C);
       if not C.Ok then
          return C;
       end if;
@@ -307,12 +289,8 @@ is
    function Sat_Hum_Ratio (T_Dry_Bulb, Pressure : Real) return Value is
       C : Value := Check ("t_dry_bulb", T_Dry_Bulb, "pressure", Pressure);
    begin
-      if C.Ok then
-         C := Pressure_Ok (Pressure);
-      end if;
-      if C.Ok then
-         C := Pws (T_Dry_Bulb, "t_dry_bulb");
-      end if;
+      C := (if C.Ok then Pressure_Ok (Pressure) else C);
+      C := (if C.Ok then Pws (T_Dry_Bulb, "t_dry_bulb") else C);
       return (if C.Ok then Hum_Ratio_From_Pw (C.Data, Pressure) else C);
    end Sat_Hum_Ratio;
 
@@ -343,9 +321,7 @@ is
    is
       C : Value := Hum_Checks ("t_dry_bulb", T_Dry_Bulb, Hum_Ratio, Pressure);
    begin
-      if C.Ok then
-         C := Sat_Hum_Ratio (T_Dry_Bulb, Pressure);
-      end if;
+      C := (if C.Ok then Sat_Hum_Ratio (T_Dry_Bulb, Pressure) else C);
       return
         (if C.Ok
          then Finite_Result (Floor_Hum (Hum_Ratio) / C.Data, "hum_ratio")
@@ -388,9 +364,7 @@ is
    function Dry_Air_Checks (T_Dry_Bulb, Pressure : Real) return Value is
       C : Value := Check ("t_dry_bulb", T_Dry_Bulb, "pressure", Pressure);
    begin
-      if C.Ok then
-         C := Pressure_Ok (Pressure);
-      end if;
+      C := (if C.Ok then Pressure_Ok (Pressure) else C);
       return (if C.Ok then Absolute (T_Dry_Bulb) else C);
    end Dry_Air_Checks;
 
@@ -421,12 +395,8 @@ is
    is
       C : Value := Hum_Checks ("t_dry_bulb", T_Dry_Bulb, Hum_Ratio, Pressure);
    begin
-      if C.Ok then
-         C := Pressure_Ok (Pressure);
-      end if;
-      if C.Ok then
-         C := Absolute (T_Dry_Bulb);
-      end if;
+      C := (if C.Ok then Pressure_Ok (Pressure) else C);
+      C := (if C.Ok then Absolute (T_Dry_Bulb) else C);
       return
         (if C.Ok
          then
@@ -516,9 +486,7 @@ is
       C      : Value := Check (Name, P, "altitude", Z, "t_dry_bulb", Dry);
       Factor : Real;
    begin
-      if C.Ok then
-         C := Scale_Height (Z, Dry);
-      end if;
+      C := (if C.Ok then Scale_Height (Z, Dry) else C);
       if not C.Ok then
          return C;
       end if;
@@ -610,9 +578,7 @@ is
    function T_Dew_Point_From_Hum_Ratio (Dry, Hum, P : Real) return Value is
       C : Value := Check ("t_dry_bulb", Dry, "hum_ratio", Hum, "pressure", P);
    begin
-      if C.Ok then
-         C := Vap_Pres_From_Hum_Ratio (Hum, P);
-      end if;
+      C := (if C.Ok then Vap_Pres_From_Hum_Ratio (Hum, P) else C);
       return (if C.Ok then Dew (Dry, C.Data, "hum_ratio") else C);
    end T_Dew_Point_From_Hum_Ratio;
    --  W = ((a - b wet) Ws - c (dry - wet)) / (a + d dry - e wet), lb/lb.
@@ -635,9 +601,7 @@ is
    function Hum_Ratio_From_T_Wet_Bulb (Dry, Wet, P : Real) return Value is
       C : Value := Check ("t_dry_bulb", Dry, "t_wet_bulb", Wet, "pressure", P);
    begin
-      if C.Ok then
-         C := Pressure_Ok (P);
-      end if;
+      C := (if C.Ok then Pressure_Ok (P) else C);
       if not C.Ok then
          return C;
       end if;
@@ -645,9 +609,7 @@ is
          return Fail (Inconsistent_Inputs, "t_wet_bulb");
       end if;
       C := Pws (Wet, "t_wet_bulb");
-      if C.Ok then
-         C := Hum_Ratio_From_Pw (C.Data, P);
-      end if;
+      C := (if C.Ok then Hum_Ratio_From_Pw (C.Data, P) else C);
       return (if C.Ok then Wet_Equation (Dry, Wet, C.Data) else C);
    end Hum_Ratio_From_T_Wet_Bulb;
    function T_Wet_Bulb_From_Hum_Ratio (Dry, Hum, P : Real) return Value is
@@ -749,12 +711,8 @@ is
    is
       C : Value := Check ("volume", V, "hum_ratio", Hum, "pressure", P);
    begin
-      if C.Ok then
-         C := Not_Negative ("hum_ratio", Hum);
-      end if;
-      if C.Ok then
-         C := Pressure_Ok (P);
-      end if;
+      C := (if C.Ok then Not_Negative ("hum_ratio", Hum) else C);
+      C := (if C.Ok then Pressure_Ok (P) else C);
       return
         (if C.Ok
          then
