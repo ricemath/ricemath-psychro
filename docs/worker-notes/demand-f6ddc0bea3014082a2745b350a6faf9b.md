@@ -9,3 +9,4 @@ Gate C, JavaScript, Python, and shell lint stages passed; workspace Rust tests a
 All workspace Rust tests and doctests passed. Gate continues with no_std and SIMD validation; reviewed the base comparison and confirmed only the scoped Python files, Ruff baseline, and required notes have changed.
 Gate no_std replay and domain/error tests continue to pass, including determinism and round-once contracts. No additional changes are needed; waiting for remaining gate builds and bindings checks.
 No_std tests and Cortex-M library, firmware-usage, and C static-library builds passed. SIMD clippy passed; SIMD tests are compiling. Public API and all fixture paths remain unchanged against the original base.
+SIMD tests and forced-scalar bit-equality checks passed. Gate is compiling and checking the aarch64 NEON target next; no failures in the project gate so far.
