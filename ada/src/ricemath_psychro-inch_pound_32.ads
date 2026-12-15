@@ -17,21 +17,20 @@ package Ricemath_Psychro.Inch_Pound_32 with SPARK_Mode => Off is
    end record;
    package Wide is new Inch_Pound (Long_Float);
    subtype W is Long_Float; -- Widen inputs to binary64.
-   subtype R is Real; -- Round completed outputs to the result type.
    function Round (V : Wide.Value) return Value
-   is (if V.Ok then (True, R (V.Data)) else (False, V.Failure));
+   is (if V.Ok then (True, Real (V.Data)) else (False, V.Failure));
    function Round (V : Wide.State_Result) return State_Result
    is (if V.Ok
        then
          (True,
-          (R (V.Value.Hum_Ratio),
-           R (V.Value.T_Wet_Bulb),
-           R (V.Value.T_Dew_Point),
-           R (V.Value.Rel_Hum),
-           R (V.Value.Vap_Pres),
-           R (V.Value.Moist_Air_Enthalpy),
-           R (V.Value.Moist_Air_Volume),
-           R (V.Value.Degree_Of_Saturation)))
+          (Real (V.Value.Hum_Ratio),
+           Real (V.Value.T_Wet_Bulb),
+           Real (V.Value.T_Dew_Point),
+           Real (V.Value.Rel_Hum),
+           Real (V.Value.Vap_Pres),
+           Real (V.Value.Moist_Air_Enthalpy),
+           Real (V.Value.Moist_Air_Volume),
+           Real (V.Value.Degree_Of_Saturation)))
        else (False, V.Failure));
    --  Each function below uses round(IP(widen(inputs))). Units follow each
    --  expression. IP is the same named Inch_Pound function, whose documented
