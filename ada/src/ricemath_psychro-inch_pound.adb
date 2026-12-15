@@ -91,19 +91,13 @@ is
    is (X = X and then abs X <= Real'Last);
 
    --  The first input that is NaN or infinite gives non_finite.
-   function Check (N1 : String; V1 : Real) return Value
-   is (if Finite (V1) then Good (0.0) else Fail (Non_Finite, N1));
-
-   function Check (N1 : String; V1 : Real; N2 : String; V2 : Real) return Value
-   is (if not Finite (V1)
-       then Fail (Non_Finite, N1)
-       elsif not Finite (V2)
-       then Fail (Non_Finite, N2)
-       else Good (0.0));
-
    function Check
-     (N1 : String; V1 : Real; N2 : String; V2 : Real; N3 : String; V3 : Real)
-      return Value
+     (N1 : String;
+      V1 : Real;
+      N2 : String := "";
+      V2 : Real := 0.0;
+      N3 : String := "";
+      V3 : Real := 0.0) return Value
    is (if not Finite (V1)
        then Fail (Non_Finite, N1)
        elsif not Finite (V2)
@@ -130,6 +124,15 @@ is
    begin
       return (if C.Ok then Not_Negative ("hum_ratio", Hum) else C);
    end Hum_Checks;
+
+   function Pressure_Checks (Name : String; Moisture, P : Real) return Value is
+      C : Value := Check (Name, Moisture, "pressure", P);
+   begin
+      if C.Ok then
+         C := Not_Negative (Name, Moisture);
+      end if;
+      return (if C.Ok then Pressure_Ok (P) else C);
+   end Pressure_Checks;
 
    function Rel_Hum_Ok (Rel_Hum : Real) return Value
    is (if Rel_Hum < 0.0 or else Rel_Hum > 1.0
@@ -236,27 +239,15 @@ is
    end Vap_Pres_From_T_Dew_Point;
 
    function Hum_Ratio_From_Vap_Pres (Vap_Pres, Pressure : Real) return Value is
-      C : Value := Check ("vap_pres", Vap_Pres, "pressure", Pressure);
+      C : constant Value := Pressure_Checks ("vap_pres", Vap_Pres, Pressure);
    begin
-      if C.Ok then
-         C := Not_Negative ("vap_pres", Vap_Pres);
-      end if;
-      if C.Ok then
-         C := Pressure_Ok (Pressure);
-      end if;
       return (if C.Ok then Hum_Ratio_From_Pw (Vap_Pres, Pressure) else C);
    end Hum_Ratio_From_Vap_Pres;
 
    function Vap_Pres_From_Hum_Ratio (Hum_Ratio, Pressure : Real) return Value
    is
-      C : Value := Check ("hum_ratio", Hum_Ratio, "pressure", Pressure);
+      C : constant Value := Pressure_Checks ("hum_ratio", Hum_Ratio, Pressure);
    begin
-      if C.Ok then
-         C := Not_Negative ("hum_ratio", Hum_Ratio);
-      end if;
-      if C.Ok then
-         C := Pressure_Ok (Pressure);
-      end if;
       return
         (if C.Ok then Good (Pw_From_Hum_Ratio (Hum_Ratio, Pressure)) else C);
    end Vap_Pres_From_Hum_Ratio;
