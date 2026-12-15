@@ -13,8 +13,9 @@ from pathlib import Path
 BASE = "https://github.com/ricemath/ricemath-psychro/blob/main/"
 UC = "docs/pages/under-construction.md"
 _LIVE = [("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
-         ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md")]
-_SOON = [("R", "r"), ("Perl", "perl"), ("Java", "java"), ("Ada", "ada"), ("Kotlin", "kotlin"),
+         ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
+         ("Ada", "docs/ada.md")]
+_SOON = [("R", "r"), ("Perl", "perl"), ("Java", "java"), ("Kotlin", "kotlin"),
          ("Fortran", "fortran"), ("MATLAB and Octave", "matlab"), ("C# and .NET", "csharp"),
          ("Excel", "excel"), ("PHP", "php"), ("Swift", "swift"), ("Visual Basic", "vb")]
 LANGUAGES_LINE = "**Languages:** " + " | ".join(
