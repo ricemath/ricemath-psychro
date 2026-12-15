@@ -154,6 +154,41 @@ package body Ip_Replay is
          Assert (S32.Failure = Ref.Failure, Id & " f32 error kind and input");
       end if;
    end Check_Row;
+   procedure Nonfinite_Inputs (Row : Document; Fn : String) is
+      Inputs : constant Document := Get (Row, "inputs");
+      Bad : constant array (1 .. 3) of Document :=
+        [Parse ("""NaN"""), Parse ("""Infinity"""), Parse ("""-Infinity""")];
+   begin
+      --  Given each argument, when non-finite, then preserve kind and name.
+      for I in 1 .. Length (Inputs) loop
+         for X of Bad loop
+            declare
+               Changed : Ada.Strings.Unbounded.Unbounded_String;
+            begin
+               Ada.Strings.Unbounded.Append (Changed, "{""inputs"":{");
+               for J in 1 .. Length (Inputs) loop
+                  if J > 1 then Ada.Strings.Unbounded.Append (Changed, ","); end if;
+                  Ada.Strings.Unbounded.Append (Changed, """" & Key (Inputs, J) & """:");
+                  Ada.Strings.Unbounded.Append (Changed,
+                    Ada.Strings.Unbounded.To_String
+                      (Ada.Strings.Unbounded.Unbounded_String
+                         (if I = J then X else Get (Inputs, Key (Inputs, J)))));
+               end loop;
+               Ada.Strings.Unbounded.Append (Changed, "}}");
+               declare
+                  Probe : constant Document := Document (Changed);
+                  V : constant Answer := Call_32 (Probe, Fn, True);
+                  Ref : constant Answer := Call_64 (Probe, Fn, True);
+               begin
+                  Assert (not V.Ok and then not Ref.Ok, Fn & " non-finite accepted");
+                  Assert (V.Failure = Ref.Failure and then V.Failure.Kind = Non_Finite
+                    and then Trimmed (V.Failure).Input = Key (Inputs, I),
+                    Fn & " non-finite kind and input");
+               end;
+            end;
+         end loop;
+      end loop;
+   end Nonfinite_Inputs;
    procedure Edges is
       function From_Bits is new Ada.Unchecked_Conversion (Interfaces.Unsigned_32, Float);
       Tiny : constant Float := From_Bits (1);
@@ -200,14 +235,20 @@ package body Ip_Replay is
       type Str is access constant String;
       Dirs : constant array (1 .. 3) of Str :=
         [new String'("oracle"), new String'("psychrolib"), new String'("table")];
-      Count : Natural := 0;
+      Count, Functions : Natural := 0;
    begin for Route of Dirs loop
          Ada.Directories.Start_Search (Search, "tests/fixtures/" & Route.all, "*.jsonl");
          while Ada.Directories.More_Entries (Search) loop
             Ada.Directories.Get_Next_Entry (Search, Entry_Item);
             declare Name : constant String := Ada.Directories.Simple_Name (Entry_Item);
+               Checked : Boolean := False;
             begin for Row of Read_Rows (Ada.Directories.Full_Name (Entry_Item)) loop
                   if Text (Get (Row, "variant")) = "ip" then
+                     if Route.all = "oracle" and then not Checked then
+                        Nonfinite_Inputs (Row, Name (1 .. Name'Last - 6));
+                        Functions := Functions + 1;
+                        Checked := True;
+                     end if;
                      Check_Row (Row, Config, Name (1 .. Name'Last - 6));
                      Count := Count + 1;
                   end if; end loop;
@@ -215,6 +256,7 @@ package body Ip_Replay is
          end loop;
          Ada.Directories.End_Search (Search);
       end loop;
+      Assert (Functions = 43, "IP32 public inventory differs");
       Assert (Count > 0, "no IP32 fixtures");
       Edges;
       Assert (Bits (S.Dry_Air_Enthalpy (1.5).Data) /= Bits (Multiply (0.240, 1.5)), "wide coefficient");
