@@ -15,3 +15,7 @@ All focused tests pass for Float and Long_Float against Go math; the gate has pa
 Extended malformed JSON, whitespace, error-value matching, and nonfinite rejection tests; focused suite stays under 10 seconds.
 
 Added oracle-route acceptance and rejection checks using unchanged spec-derived bounds; focused AUnit run passes.
+
+Implementation and tests are complete; waiting for the full gate. No fixture, spec, generator, or task-plan changes were made.
+
+Final Ada library formatting check passed. The full gate is running Rust integration tests; all reported checks pass so far.
