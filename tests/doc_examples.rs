@@ -526,3 +526,62 @@ fn check_function_examples(cases: &[(&'static str, String, String)]) {
         assert_eq!(output.trim_end(), printed, "printed result differs: {name}");
     }
 }
+
+/// Names of the summary list items in a README text.
+fn summary_items(readme: &str) -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    for line in readme.lines() {
+        let Some(rest) = line.strip_prefix("- [`") else {
+            continue;
+        };
+        let Some((name, rest)) = rest.split_once("`](#") else {
+            continue;
+        };
+        let Some((anchor, tail)) = rest.split_once("): returns ") else {
+            continue;
+        };
+        if tail.contains("; inputs ") {
+            out.push((name.to_string(), anchor.to_string()));
+        }
+    }
+    out
+}
+
+fn check_summary_list(readme: &str) -> Result<(), String> {
+    let items = summary_items(readme);
+    if items.is_empty() {
+        return Err("no summary list items".into());
+    }
+    if readme
+        .lines()
+        .any(|l| l.starts_with('|') && l.matches('|').count() >= 5)
+    {
+        return Err("a table has four or more columns".into());
+    }
+    for (name, anchor) in &items {
+        if name != anchor {
+            return Err(format!("anchor of {name} is {anchor}"));
+        }
+        if !readme.contains(&format!("\n### `{name}`\n")) {
+            return Err(format!("no section for {name}"));
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn readme_summary_list_links_each_function_section() {
+    // Given the README summary list, when each item is read, then it links to a function section
+    // and no table has four or more columns.
+    assert_eq!(check_summary_list(&readme_text()), Ok(()));
+}
+
+#[test]
+fn readme_summary_list_check_fails_on_a_damaged_copy() {
+    // Given a README copy with a function section removed, when checked, then it fails.
+    let readme = readme_text();
+    let damaged = readme.replacen("\n### `sat_vap_pres`\n", "\n### `gone`\n", 1);
+    assert!(check_summary_list(&damaged).is_err());
+    let table = format!("{readme}\n| a | b | c | d |\n");
+    assert!(check_summary_list(&table).is_err());
+}
