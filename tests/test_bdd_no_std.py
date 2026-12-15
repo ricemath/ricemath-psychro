@@ -13,14 +13,16 @@ bdd.scenarios("features/no_std.feature")
 
 
 # New step: existing build steps do not disable std or compile the firmware usage crate.
-def build_embedded(context):
+def build_embedded(context: dict[str, bool]) -> None:
+    """Build the isolated firmware usage crate without std."""
     run(["nice", "-n", "10", "cargo", "build", "--offline", "-j", "4",
          "-p", "no-std-check"])
     context["embedded"] = True
 
 
 # New step: validate error formatting and both fixture precisions with std disabled in the library.
-def no_std_checks(context):
+def no_std_checks(context: dict[str, bool]) -> None:
+    """Check error formatting and fixture replay without std."""
     assert context["embedded"]
     result = run(["nice", "-n", "10", "cargo", "test", "--offline", "-j", "4",
                   "-p", "ricemath-psychro", "--no-default-features",
@@ -31,7 +33,8 @@ def no_std_checks(context):
 
 
 # New step: ensure users can find the feature selection and firmware build instructions.
-def embedded_documented():
+def embedded_documented() -> None:
+    """Check that embedded feature and build instructions are available."""
     text = (ROOT / "README.md").read_text()
     assert "## Embedded use" in text
     assert "default-features = false" in text
@@ -41,7 +44,8 @@ def embedded_documented():
 
 
 # New step: prove the default feature keeps the existing std error trait implementation.
-def default_error():
+def default_error() -> None:
+    """Check the default std error trait implementation."""
     result = run(["nice", "-n", "10", "cargo", "test", "--offline", "-j", "4",
                   "-p", "ricemath-psychro", "--test", "error_traits"])
     assert "default_error_implements_std_error ... ok" in result.stdout
@@ -58,7 +62,8 @@ bdd.then("the default error implements std Error")(default_error)
 
 
 # New step: the embedded gate flags and isolated crate manifest need a source regression check.
-def embedded_gate_safe():
+def embedded_gate_safe() -> None:
+    """Check that embedded builds use the isolated usage crate."""
     result = run(["nice", "-n", "10", "cargo", "test", "--offline", "-j", "4",
                   "-p", "speccheck", "--test", "sources",
                   "the_gate_builds_no_example_for_the_microcontroller_target", "--", "--exact"])
