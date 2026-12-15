@@ -1,5 +1,4 @@
 import { call, engine } from "./engine.ts";
-
 /**
  * All IP moist-air properties from relative humidity.
  * @customfunction CALC_FROM_REL_HUM
@@ -15,7 +14,6 @@ export function calc_from_rel_hum(
 ): number[][] {
   return call(() => [Array.from(engine().f64.ip.calc_from_rel_hum(t_dry_bulb, rel_hum, pressure))]);
 }
-
 /**
  * All IP moist-air properties from dew-point temperature.
  * @customfunction CALC_FROM_T_DEW_POINT
@@ -33,7 +31,6 @@ export function calc_from_t_dew_point(
     Array.from(engine().f64.ip.calc_from_t_dew_point(t_dry_bulb, t_dew_point, pressure)),
   ]);
 }
-
 /**
  * All IP moist-air properties from wet-bulb temperature.
  * @customfunction CALC_FROM_T_WET_BULB
@@ -51,7 +48,6 @@ export function calc_from_t_wet_bulb(
     Array.from(engine().f64.ip.calc_from_t_wet_bulb(t_dry_bulb, t_wet_bulb, pressure)),
   ]);
 }
-
 /**
  * IP humidity ratio divided by saturated humidity ratio.
  * @customfunction DEGREE_OF_SATURATION

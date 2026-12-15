@@ -4,7 +4,6 @@ import { test } from "node:test";
 import { load, PsychroError } from "../../wasm/js/psychro.js";
 import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
-
 await test("Given no engine, when engine is read, then it throws", (): void => {
   assert.throws((): void => {
     engine();
@@ -81,7 +80,6 @@ await test("Given errors, when mapped, then only PsychroError uses the factory",
     { code: "#NUM!", custom: true },
   );
 });
-
 await test("Given f64 members, when inspected, then metadata and arity are preserved", (): void => {
   assert.ok(Object.isFrozen(wrapper.f64) && Object.isFrozen(wrapper.f64.ip));
   for (const variant of ["si", "ip"] as const) {

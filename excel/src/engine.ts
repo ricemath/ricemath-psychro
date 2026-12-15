@@ -1,12 +1,10 @@
 import { PsychroError } from "../../wasm/js/psychro.js";
 import type { Psychro } from "../../wasm/js/psychro.js";
-
 export type ExcelErrorCode = "#NUM!" | "#N/A" | "#VALUE!";
 type ErrorFactory = (code: ExcelErrorCode, message: string) => Error;
 let current: Psychro | undefined;
 let errorFactory: ErrorFactory = (code, message): Error =>
   Object.assign(new Error(message), { code });
-
 export function setEngine(value: Psychro): void {
   current = value;
 }
