@@ -1,4 +1,3 @@
-with Ada.Characters.Handling;
 with Ada.Directories;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
@@ -13,7 +12,9 @@ package body Ip_Replay is
    package P32 is new Ricemath_Psychro.Inch_Pound (Float);
    package P64 is new Ricemath_Psychro.Inch_Pound (Long_Float);
 
-   Names : constant array (Positive range <>) of access constant String :=
+   type Str is access constant String;
+
+   Names : constant array (Positive range <>) of Str :=
      [new String'("sat_vap_pres"), new String'("vap_pres_from_rel_hum"),
       new String'("rel_hum_from_vap_pres"), new String'("vap_pres_from_t_dew_point"),
       new String'("hum_ratio_from_vap_pres"), new String'("vap_pres_from_hum_ratio"),
@@ -100,9 +101,6 @@ package body Ip_Replay is
       Id : constant String := Text (Get (Row, "id"));
    begin
       Count := Count + 1;
-      if Length (Get (Row, "error")) > 0 or else Text (Get (Row, "error")) /= "" then
-         null;
-      end if;
       if V.Ok then
          declare
             Quantity : constant String := Key (Get (Row, "expected"), 1);
@@ -120,7 +118,7 @@ package body Ip_Replay is
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Config : constant Document := Parse (Read_All ("wasm/replay-config.json"));
-      Dirs   : constant array (1 .. 3) of access constant String :=
+      Dirs   : constant array (1 .. 3) of Str :=
         [new String'("tests/fixtures/oracle"), new String'("tests/fixtures/table"),
          new String'("tests/fixtures/psychrolib")];
       Count  : Natural := 0;
