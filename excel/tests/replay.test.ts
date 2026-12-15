@@ -18,7 +18,7 @@ await test("Given native fixture results, when bound IP functions run, then bits
   let unbound = 0;
   let otherUnits = 0;
   for (const row of results(path)) {
-    const [, name = "", variant, inputs = "", status, outputs = "", kind, input] = row;
+    const [, name = "", variant, inputs = "", status, outputs = "", kind = "", input = "-"] = row;
     if (variant !== "ip") {
       otherUnits++;
       continue;
@@ -51,7 +51,7 @@ await test("Given native fixture results, when bound IP functions run, then bits
   assert.deepEqual([...seen].sort(), Object.keys(functions).sort());
   assert.ok(replayed > 0);
   console.log(
-    `Excel replay: ${replayed} bound IP rows; ${unbound} unbound IP rows; ${otherUnits} other-unit rows`,
+    `Excel replay: ${String(replayed)} bound IP rows; ${String(unbound)} unbound IP rows; ${String(otherUnits)} other-unit rows`,
   );
 });
 await test("Given tab fixtures and bit sentinels, when decoded, then comments and absent values are safe", (): void => {
