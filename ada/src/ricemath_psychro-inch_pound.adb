@@ -722,11 +722,10 @@ is
    function T_Dew_Point_From_Hum_Ratio (Dry, Hum, P : Real) return Value is
       C : Value := Check ("t_dry_bulb", Dry, "hum_ratio", Hum, "pressure", P);
    begin
-      if C.Ok then C := Vap_Pres_From_Hum_Ratio (Hum, P); end if;
-      return
-        (if C.Ok
-         then Dew (Dry, C.Data, "hum_ratio")
-         else C);
+      if C.Ok then
+         C := Vap_Pres_From_Hum_Ratio (Hum, P);
+      end if;
+      return (if C.Ok then Dew (Dry, C.Data, "hum_ratio") else C);
    end T_Dew_Point_From_Hum_Ratio;
    --  W = ((a - b wet) Ws - c (dry - wet)) / (a + d dry - e wet), lb/lb.
    function Wet_Equation (Dry, Wet, Ws : Real) return Value is
