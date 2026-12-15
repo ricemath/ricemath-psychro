@@ -12,3 +12,4 @@ Continuing the full gate; the completed 28-function coverage uses exact binary64
 Workspace tests and all 205 doctests passed. Gate has advanced to no_std fixture replay and error contracts.
 Waiting for remaining gate builds; no failures reported, and the targeted Excel checks are complete.
 Gate passed no_std tests, 205 no_std doctests and Cortex-M builds; SIMD checks are now running.
+Full gate still running beyond the core and embedded checks; no source changes or validation failures so far.
