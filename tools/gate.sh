@@ -522,4 +522,62 @@ else
   ada_skip gprbuild
 fi
 
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+excel_start=$SECONDS
+step "Excel: functions.json matches the JSDoc"
+require_tool node
+if [ -f excel/tools/addin.mjs ]; then
+  node excel/tools/addin.mjs functions-json --check
+else
+  echo "SKIPPED: excel/tools/addin.mjs (added by the add-in build row)"
+fi
+
+step "Excel: tsc --strict --noEmit"
+require_tool tsc
+tsc -p excel/tsconfig.json --noEmit
+[ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "required tool @types/node is missing from $JS_TOOLS"
+tsc --noEmit --strict --target ES2022 --module NodeNext --erasableSyntaxOnly \
+  --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
+  --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+require_tool eslint
+require_tool prettier
+[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required tool typescript-eslint is missing from $JS_TOOLS"
+# Reject broad suppressions and require a reason on each named exception.
+if grep -Rn 'eslint-disable' excel --include='*.ts' --include='*.mjs' \
+  | grep -vE '// eslint-disable-next-line [@A-Za-z0-9_/-]+(, *[@A-Za-z0-9_/-]+)* -- [^[:space:]].*'; then
+  fail "Excel eslint-disable needs named rules and a reason after ' -- '"
+fi
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+prettier --config excel/package.json --check excel
+
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ]; then
+  node excel/tools/addin.mjs check-manifest
+else
+  echo "SKIPPED: excel/manifest.xml (added by the add-in build row)"
+fi
+
+step "Excel: custom functions under Node over the wasm module"
+require_tool node
+excel_wasm="$PWD/target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm"
+[ -s "$excel_wasm" ] || fail "required wasm32-unknown-unknown target output is missing: $excel_wasm"
+mkdir -p target/wasm
+cp "$excel_wasm" target/wasm/ricemath_psychro_wasm.wasm
+cp target/gate/wasm-fixture-bits.txt target/wasm/fixture_results.tsv
+RICEMATH_PSYCHRO_WASM="$PWD/target/wasm/ricemath_psychro_wasm.wasm" \
+RICEMATH_PSYCHRO_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
+  node --experimental-strip-types --test excel/tests/*.test.ts
+
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ]; then
+  require_tool tsc
+  node excel/tools/addin.mjs build target/excel/dist
+else
+  echo "SKIPPED: excel/tools/addin.mjs (added by the add-in build row)"
+fi
+printf 'Excel steps: %s seconds\n' "$((SECONDS - excel_start))"
+
 printf '\nGATE GREEN\n'

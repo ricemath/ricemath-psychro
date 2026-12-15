@@ -226,6 +226,33 @@ function invoke(exports, functions, name, variant, inputs, f32) {
 }
 
 /**
+ * Positional f64 members, grouped by unit system, in metadata field order.
+ * @param {PsyExports} exports
+ * @param {Readonly<Record<string, FunctionInfo>>} functions
+ * @returns {Readonly<Record<string, Readonly<Record<string, (...args: number[]) => number | readonly number[]>> >>}
+ */
+function members64(exports, functions) {
+  /** @type {Record<string, Readonly<Record<string, (...args: number[]) => number | readonly number[]>>>} */
+  const units = {};
+  for (const variant of ["si", "ip"]) {
+    /** @type {Record<string, (...args: number[]) => number | readonly number[]>} */
+    const members = {};
+    for (const info of Object.values(functions)) {
+      if (!info.variants.includes(variant)) continue;
+      members[info.name] = (...args) => {
+        if (args.length !== info.inputs.length) throw new TypeError("wrong input count for " + info.name);
+        const inputs = Object.fromEntries(info.inputs.map((name, i) => [name, args[i]]));
+        const output = invoke(exports, functions, info.name, variant, inputs, false);
+        const values = info.outputs.map((name) => output[name]);
+        return values.length === 1 ? values[0] : Object.freeze(values);
+      };
+    }
+    units[variant] = Object.freeze(members);
+  }
+  return Object.freeze(units);
+}
+
+/**
  * @param {WebAssembly.Instance} instance
  * @returns {object}
  */
@@ -233,6 +260,7 @@ function wrap(instance) {
   const exports = /** @type {PsyExports} */ (/** @type {unknown} */ (instance.exports));
   const described = describe(exports);
   return Object.freeze({
+    f64: members64(exports, described.functions),
     exports: exports,
     names: described.names,
     functions: described.functions,

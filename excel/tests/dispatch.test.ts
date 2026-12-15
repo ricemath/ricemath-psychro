@@ -17,7 +17,8 @@ await test("Given IP inputs, when each custom function runs, then wrapper bits m
     ["calc_from_rel_hum", 0.5], ["calc_from_t_dew_point", 55],
     ["calc_from_t_wet_bulb", 65], ["degree_of_saturation", 0.01],
   ] as const) {
-    assert.deepEqual(functions[name](77, second, 14.696), wrapper.f64.ip[name](77, second, 14.696));
+    const expected = wrapper.f64.ip[name](77, second, 14.696);
+    assert.deepEqual(functions[name](77, second, 14.696), typeof expected === "number" ? expected : [expected]);
   }
 });
 await test("Given invalid inputs, when called, then NUM names the input", (): void => {
