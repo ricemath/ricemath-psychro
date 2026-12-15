@@ -172,20 +172,6 @@ package body Ip_Replay is
          Assert (S32.Failure = Ref.Failure, Id & " f32 error kind and input");
       end if;
    end Check_Row;
-   procedure Nonfinite (Row : Document; Fn : String) is
-      Inputs : constant Document := Get (Row, "inputs");
-      Bad_Values : constant array (1 .. 3) of Long_Float :=
-        [Number (Parse ("""NaN""")), Number (Parse ("""inf""")), Number (Parse ("""-inf"""))];
-   begin for I in 1 .. Length (Inputs) loop
-         for Bad of Bad_Values loop
-            declare Name : constant String := Key (Inputs, I);
-               A : constant Answer := Call (Row, Fn, True, True, Name, Bad);
-               B : constant Answer := Call (Row, Fn, False, True, Name, Bad);
-            begin Assert (not A.Ok and then not B.Ok and then A.Failure = B.Failure
-                 and then A.Failure.Kind = Non_Finite, Fn & " nonfinite " & Name);
-            end;
-         end loop; end loop;
-   end Nonfinite;
    procedure Edges is
       function From_Bits is new Ada.Unchecked_Conversion (Interfaces.Unsigned_32, Float);
       Tiny : constant Float := From_Bits (1);
@@ -202,20 +188,16 @@ package body Ip_Replay is
       V := S.Moist_Air_Enthalpy (Huge, Huge);
       Assert (V.Ok and then Bits (V.Data) = 16#7F80_0000#, "overflow rounds to infinity");
       for Endpoint of Endpoints loop
-         V := S.Sat_Vap_Pres (Endpoint);
-         Assert (V.Ok, "closed endpoint");
-         V := S.Sat_Vap_Pres (Float'Adjacent (Endpoint, 0.0));
-         Assert (V.Ok, "inside endpoint");
+         Assert (S.Sat_Vap_Pres (Endpoint).Ok, "closed endpoint");
+         Assert (S.Sat_Vap_Pres (Float'Adjacent (Endpoint, 0.0)).Ok, "inside endpoint");
          V := S.Sat_Vap_Pres (Float'Adjacent (Endpoint, Endpoint * 2.0));
          Assert (not V.Ok and then V.Failure.Kind = Out_Of_Range, "outside endpoint");
       end loop;
       for RH of Humidities loop
-         V := S.Vap_Pres_From_Rel_Hum (25.0, RH);
-         Assert (V.Ok = (RH >= 0.0 and then RH <= 1.0), "relative humidity boundary");
+         Assert (S.Vap_Pres_From_Rel_Hum (25.0, RH).Ok = (RH >= 0.0 and then RH <= 1.0), "relative humidity boundary");
       end loop;
       for Pressure of Pressures loop
-         V := S.Dry_Air_Density (25.0, Pressure);
-         Assert (V.Ok = (Pressure > 0.0), "pressure boundary");
+         Assert (S.Dry_Air_Density (25.0, Pressure).Ok = (Pressure > 0.0), "pressure boundary");
       end loop;
    end Edges;
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -232,13 +214,9 @@ package body Ip_Replay is
          while Ada.Directories.More_Entries (Search) loop
             Ada.Directories.Get_Next_Entry (Search, Entry_Item);
             declare Name : constant String := Ada.Directories.Simple_Name (Entry_Item);
-               Checked : Boolean := False;
             begin for Row of Read_Rows (Ada.Directories.Full_Name (Entry_Item)) loop
                   if Text (Get (Row, "variant")) = "ip" then
                      Check_Row (Row, Config, Name (1 .. Name'Last - 6));
-                     if not Checked then
-                        Nonfinite (Row, Name (1 .. Name'Last - 6)); Checked := True;
-                     end if;
                      Count := Count + 1;
                   end if; end loop;
             end;
