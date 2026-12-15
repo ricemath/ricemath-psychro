@@ -20,3 +20,4 @@ The f32 fixture bound now comes from each route in the existing spec, rather tha
 Ada formatting checks pass. The implementation and replay are complete; waiting for the project gate to finish its broader cross-language checks.
 The final source audit reports 784 net added lines, two new Ada files, and no generated Ada build files in the change. Focused tests and formatting are green; the gate is at aarch64 validation.
 The aarch64 QEMU checks are still running without a reported failure. No source changes are needed while the gate finishes.
+The QEMU tests, host/ARM bit checks, spec checker, docs, and 10,404-row Rust validation report passed. The gate is now at WebAssembly replay.
