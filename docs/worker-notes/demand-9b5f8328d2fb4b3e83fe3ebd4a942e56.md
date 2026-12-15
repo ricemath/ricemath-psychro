@@ -49,3 +49,5 @@ The gate rerun remains green through Rust and no_std checks. Waiting for the rem
 The rerun passed no_std, native SIMD, and forced-scalar tests. It is running aarch64 tests again before the remaining language checks.
 
 The rerun passed aarch64 tests, host/ARM comparisons, and spec validation. It is approaching the Go checks that needed writable caches.
+
+The rerun reached Go static analysis with writable caches; prior Rust, wasm, C, and documentation checks passed.
