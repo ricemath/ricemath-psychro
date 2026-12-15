@@ -1,4 +1,4 @@
-with Ada.Directories; with Ada.Strings.Fixed; with Ada.Text_IO;
+with Ada.Strings.Fixed; with Ada.Text_IO;
 with Ada.Unchecked_Conversion; with Interfaces;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixture_JSON; use Fixture_JSON;
@@ -15,11 +15,9 @@ package body Si32_Replay is
       new String'("hum_ratio_from_vap_pres"), new String'("vap_pres_from_hum_ratio"),
       new String'("hum_ratio_from_rel_hum"), new String'("rel_hum_from_hum_ratio"),
       new String'("hum_ratio_from_t_dew_point")];
-   function Call (Row : Document; Fn : String; Bad_Name : String := "";
-      Bad : Float := 0.0) return S.Value is
+   function Call (Row : Document; Fn : String) return S.Value is
       Inputs : constant Document := Get (Row, "inputs");
-      function A (Name : String) return Float is
-        (if Name = Bad_Name then Bad else Float (Number (Get (Inputs, Name))));
+      function A (Name : String) return Float is (Float (Number (Get (Inputs, Name))));
    begin
       return
         (if Fn = "sat_vap_pres" then S.Sat_Vap_Pres (A ("t_dry_bulb"))
@@ -46,37 +44,37 @@ package body Si32_Replay is
       Exact : constant Boolean := (for all I in 1 .. Length (Inputs) =>
         Number (Get (Inputs, Key (Inputs, I))) =
           Long_Float (Float (Number (Get (Inputs, Key (Inputs, I))))));
-      V : constant S.Value := Call (Row, Fn);
    begin
       if not Exact then return; end if;
-      if not V.Ok then
-         Assert (Matches_Error (Row, Trimmed (V.Failure)), Id & " error");
-      else
-         declare Want : constant Long_Float := Number (Get (Get (Row, "expected"), Key (Get (Row, "expected"), 1)));
-         begin Assert (V.Ok and then abs (Long_Float (V.Data) - Want) <= 1.0e-3 * abs Want + 1.0e-6, Id & " f32");
-         end;
-      end if;
+      declare V : constant S.Value := Call (Row, Fn);
+      begin
+         if not V.Ok then
+            Assert (Matches_Error (Row, Trimmed (V.Failure)), Id & " error");
+         else
+            declare Expected : constant Document := Get (Row, "expected");
+               Want : constant Long_Float := Number (Get (Expected, Key (Expected, 1)));
+            begin Assert (abs (Long_Float (V.Data) - Want) <= 1.0e-3 * abs Want + 1.0e-6, Id & " f32");
+            end;
+         end if;
+      end;
    end Check_Row;
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Count : Natural := 0;
    begin
       for Fn of Names loop
-         declare Path : constant String := "tests/fixtures/oracle/" & Fn.all & ".jsonl";
-         begin
-            for Row of Read_Rows (Path) loop
-               if Text (Get (Row, "variant")) = "si" then
-                  Check_Row (Row, Fn.all);
-                  Count := Count + 1;
-               end if;
-            end loop;
-         end;
+         for Row of Read_Rows ("tests/fixtures/oracle/" & Fn.all & ".jsonl") loop
+            if Text (Get (Row, "variant")) = "si" then
+               Check_Row (Row, Fn.all);
+               Count := Count + 1;
+            end if;
+         end loop;
       end loop;
       Assert (Count > 0, "no SI32 rows replayed");
       --  Given a binary64 midpoint, when narrowed, then ties go to even.
       Assert (Bits (S.Round (S.Wide.Value'(True, 1.0 + 2.0 ** (-24))).Data) = 16#3F80_0000#, "even midpoint");
       Assert (Bits (S.Round (S.Wide.Value'(True, 1.0 + 2.0 ** (-24) + 2.0 ** (-23))).Data) = 16#3F80_0002#, "even upper");
-      --  Given a closed endpoint, when outside, then out_of_range.
+      --  Given the closed endpoints, when outside, then out_of_range.
       Assert (S.Sat_Vap_Pres (-100.0).Ok and then S.Sat_Vap_Pres (200.0).Ok, "endpoints");
       Assert (not S.Sat_Vap_Pres (200.5).Ok, "outside");
       Ada.Text_IO.Put_Line ("SI32 replay rows:" & Count'Image);
