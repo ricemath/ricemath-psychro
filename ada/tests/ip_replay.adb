@@ -115,12 +115,11 @@ package body Ip_Replay is
       S32 : constant Answer := Call_32 (Row, Fn, True);
       Ref : constant Answer := Call_64 (Row, Fn, True);
       Inputs : constant Document := Get (Row, "inputs");
-      Exact : Boolean := True;
+      Exact : constant Boolean := (for all I in 1 .. Length (Inputs) =>
+        Number (Get (Inputs, Key (Inputs, I))) =
+          Long_Float (Float (Number (Get (Inputs, Key (Inputs, I))))));
       Id : constant String := Fn & " " & Text (Get (Row, "id"));
-   begin for I in 1 .. Length (Inputs) loop
-         Exact := Exact and then Number (Get (Inputs, Key (Inputs, I))) =
-           Long_Float (Float (Number (Get (Inputs, Key (Inputs, I)))));
-      end loop;
+   begin
       if V.Ok then
          declare Expected : constant Document := Get (Row, "expected");
          begin for I in 1 .. Length (Expected) loop

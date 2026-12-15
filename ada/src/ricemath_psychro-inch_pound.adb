@@ -112,15 +112,10 @@ is
    function Pressure_Ok (P : Real) return Value
    is (if P <= 0.0 then Fail (Out_Of_Range, "pressure") else Good (0.0));
 
-   function Hum_Checks (Name : String; X, Hum : Real) return Value is
-      C : constant Value := Check (Name, X, "hum_ratio", Hum);
-   begin
-      return (if C.Ok then Not_Negative ("hum_ratio", Hum) else C);
-   end Hum_Checks;
-
-   function Hum_Checks (Dry, Hum, P : Real) return Value is
-      C : constant Value :=
-        Check ("t_dry_bulb", Dry, "hum_ratio", Hum, "pressure", P);
+   function Hum_Checks
+     (Name : String; X, Hum : Real; P : Real := 0.0) return Value
+   is
+      C : constant Value := Check (Name, X, "hum_ratio", Hum, "pressure", P);
    begin
       return (if C.Ok then Not_Negative ("hum_ratio", Hum) else C);
    end Hum_Checks;
@@ -275,7 +270,7 @@ is
    function Rel_Hum_From_Hum_Ratio
      (T_Dry_Bulb, Hum_Ratio, Pressure : Real) return Value
    is
-      C : Value := Hum_Checks (T_Dry_Bulb, Hum_Ratio, Pressure);
+      C : Value := Hum_Checks ("t_dry_bulb", T_Dry_Bulb, Hum_Ratio, Pressure);
    begin
       if C.Ok then
          C := Pressure_Ok (Pressure);
@@ -352,7 +347,7 @@ is
    function Degree_Of_Saturation
      (T_Dry_Bulb, Hum_Ratio, Pressure : Real) return Value
    is
-      C : Value := Hum_Checks (T_Dry_Bulb, Hum_Ratio, Pressure);
+      C : Value := Hum_Checks ("t_dry_bulb", T_Dry_Bulb, Hum_Ratio, Pressure);
    begin
       if C.Ok then
          C := Sat_Hum_Ratio (T_Dry_Bulb, Pressure);
@@ -366,8 +361,8 @@ is
    function Vapor_Pressure_Deficit
      (T_Dry_Bulb, Hum_Ratio, Pressure : Real) return Value
    is
-      C                               : Value :=
-        Hum_Checks (T_Dry_Bulb, Hum_Ratio, Pressure);
+      C                               : constant Value :=
+        Rel_Hum_From_Hum_Ratio (T_Dry_Bulb, Hum_Ratio, Pressure);
       Pws_Wide, Pw, Relative_Humidity : Long_Float;
       W                               : constant Long_Float :=
         Long_Float'Max (Long_Float (Hum_Ratio), 1.0E-7);
@@ -430,7 +425,7 @@ is
    function Moist_Air_Volume
      (T_Dry_Bulb, Hum_Ratio, Pressure : Real) return Value
    is
-      C : Value := Hum_Checks (T_Dry_Bulb, Hum_Ratio, Pressure);
+      C : Value := Hum_Checks ("t_dry_bulb", T_Dry_Bulb, Hum_Ratio, Pressure);
    begin
       if C.Ok then
          C := Pressure_Ok (Pressure);

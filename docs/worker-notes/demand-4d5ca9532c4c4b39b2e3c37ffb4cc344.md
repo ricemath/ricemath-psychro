@@ -7,3 +7,4 @@ AUnit passed all 4,987 replay rows after wrapper changes; formatter expansion le
 Consolidated repeated humidity checks and barometric calculations; retained arithmetic order, error names, and all replay assertions.
 Fixture coverage is unchanged. Consolidated finite checks and pressure/moisture validation; the full gate is running with workspace caches.
 All shared calculations keep Rust operation order; final focused replay is running. Current net change is near 400 lines including required notes.
+Focused build exposed a missed constant declaration; corrected it and retained the relative-humidity validation in vapor-pressure deficit.
