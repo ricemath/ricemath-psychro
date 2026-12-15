@@ -17,3 +17,5 @@ Cross-target tests and doctests are passing on the rerun; final verification is 
 The rerun passed the spec checker and Rust/C/JavaScript fixture replay, including all 10404 rows in each precision through C and native/wasm bit comparisons; remaining language-tool checks continue.
 The temporary cache resolved the environmental failure: Go staticcheck and golangci-lint pass with zero issues. The gate continues through Go tests and remaining bindings.
 Go tests, cross builds, standalone module checks, and 241 Python ctypes tests passed. The gate is now validating the compiled Python wrapper; no further code changes were needed.
+Compiled Python wrapper tests and documentation examples passed; the final independent values-through-bindings check is running. The missing pytest_bdd remains the only unavailable focused test dependency.
+Finished: the unchanged full gate passed with GATE GREEN using writable XDG_CACHE_HOME. Ruff, Vulture, focused Rust contracts, and fixture/bit replay checks passed; BDD collection could not run because pytest_bdd is not installed. Only explicit existing-step registrations and these required notes changed.
