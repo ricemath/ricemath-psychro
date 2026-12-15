@@ -2,7 +2,7 @@ with Ricemath_Psychro.Inch_Pound;
 
 package body Ricemath_Psychro.Inch_Pound_32 is
    package Wide is new Inch_Pound (Long_Float);
-   function W (X : Real) return Long_Float
+   function Widen (X : Real) return Long_Float
    is (Long_Float (X));
    function Round (X : Long_Float) return Real
    is (Real (X));
@@ -12,166 +12,124 @@ package body Ricemath_Psychro.Inch_Pound_32 is
    is (if V.Ok
        then
          (True,
-          (Hum_Ratio            => Round (V.Value.Hum_Ratio),
-           T_Wet_Bulb           => Round (V.Value.T_Wet_Bulb),
-           T_Dew_Point          => Round (V.Value.T_Dew_Point),
-           Rel_Hum              => Round (V.Value.Rel_Hum),
-           Vap_Pres             => Round (V.Value.Vap_Pres),
+          (Hum                  => Round (V.Value.Hum),
+           Wet                  => Round (V.Value.Wet),
+           Dew                  => Round (V.Value.Dew),
+           Rh                   => Round (V.Value.Rh),
+           Pw                   => Round (V.Value.Pw),
            Moist_Air_Enthalpy   => Round (V.Value.Moist_Air_Enthalpy),
            Moist_Air_Volume     => Round (V.Value.Moist_Air_Volume),
            Degree_Of_Saturation => Round (V.Value.Degree_Of_Saturation)))
        else (False, V.Failure));
-   function Calc_From_Rel_Hum
-     (T_Dry_Bulb, Rel_Hum, Pressure : Real) return State_Result
+   function Calc_From_Rel_Hum (Dry, Rh, P : Real) return State_Result
+   is (Narrow (Wide.Calc_From_Rel_Hum (Widen (Dry), Widen (Rh), Widen (P))));
+   function Calc_From_T_Dew_Point (Dry, Dew, P : Real) return State_Result
    is (Narrow
-         (Wide.Calc_From_Rel_Hum (W (T_Dry_Bulb), W (Rel_Hum), W (Pressure))));
-   function Calc_From_T_Dew_Point
-     (T_Dry_Bulb, T_Dew_Point, Pressure : Real) return State_Result
+         (Wide.Calc_From_T_Dew_Point (Widen (Dry), Widen (Dew), Widen (P))));
+   function Calc_From_T_Wet_Bulb (Dry, Wet, P : Real) return State_Result
    is (Narrow
-         (Wide.Calc_From_T_Dew_Point
-            (W (T_Dry_Bulb), W (T_Dew_Point), W (Pressure))));
-   function Calc_From_T_Wet_Bulb
-     (T_Dry_Bulb, T_Wet_Bulb, Pressure : Real) return State_Result
+         (Wide.Calc_From_T_Wet_Bulb (Widen (Dry), Widen (Wet), Widen (P))));
+   function Degree_Of_Saturation (Dry, Hum, P : Real) return Value
    is (Narrow
-         (Wide.Calc_From_T_Wet_Bulb
-            (W (T_Dry_Bulb), W (T_Wet_Bulb), W (Pressure))));
-   function Degree_Of_Saturation
-     (T_Dry_Bulb, Hum_Ratio, Pressure : Real) return Value
-   is (Narrow
-         (Wide.Degree_Of_Saturation
-            (W (T_Dry_Bulb), W (Hum_Ratio), W (Pressure))));
-   function Dry_Air_Density (T_Dry_Bulb, Pressure : Real) return Value
-   is (Narrow (Wide.Dry_Air_Density (W (T_Dry_Bulb), W (Pressure))));
-   function Dry_Air_Enthalpy (T_Dry_Bulb : Real) return Value
-   is (Narrow (Wide.Dry_Air_Enthalpy (W (T_Dry_Bulb))));
-   function Dry_Air_Volume (T_Dry_Bulb, Pressure : Real) return Value
-   is (Narrow (Wide.Dry_Air_Volume (W (T_Dry_Bulb), W (Pressure))));
-   function Hum_Ratio_From_Enthalpy_And_T_Dry_Bulb
-     (Enthalpy, T_Dry_Bulb : Real) return Value
+         (Wide.Degree_Of_Saturation (Widen (Dry), Widen (Hum), Widen (P))));
+   function Dry_Air_Density (Dry, P : Real) return Value
+   is (Narrow (Wide.Dry_Air_Density (Widen (Dry), Widen (P))));
+   function Dry_Air_Enthalpy (Dry : Real) return Value
+   is (Narrow (Wide.Dry_Air_Enthalpy (Widen (Dry))));
+   function Dry_Air_Volume (Dry, P : Real) return Value
+   is (Narrow (Wide.Dry_Air_Volume (Widen (Dry), Widen (P))));
+   function Hum_Ratio_From_Enthalpy_And_T_Dry_Bulb (H, Dry : Real) return Value
    is (Narrow
          (Wide.Hum_Ratio_From_Enthalpy_And_T_Dry_Bulb
-            (W (Enthalpy), W (T_Dry_Bulb))));
-   function Hum_Ratio_From_Rel_Hum
-     (T_Dry_Bulb, Rel_Hum, Pressure : Real) return Value
+            (Widen (H), Widen (Dry))));
+   function Hum_Ratio_From_Rel_Hum (Dry, Rh, P : Real) return Value
    is (Narrow
-         (Wide.Hum_Ratio_From_Rel_Hum
-            (W (T_Dry_Bulb), W (Rel_Hum), W (Pressure))));
-   function Hum_Ratio_From_Specific_Hum (Specific_Hum : Real) return Value
-   is (Narrow (Wide.Hum_Ratio_From_Specific_Hum (W (Specific_Hum))));
-   function Hum_Ratio_From_T_Dew_Point
-     (T_Dew_Point, Pressure : Real) return Value
-   is (Narrow
-         (Wide.Hum_Ratio_From_T_Dew_Point (W (T_Dew_Point), W (Pressure))));
-   function Hum_Ratio_From_T_Wet_Bulb
-     (T_Dry_Bulb, T_Wet_Bulb, Pressure : Real) return Value
+         (Wide.Hum_Ratio_From_Rel_Hum (Widen (Dry), Widen (Rh), Widen (P))));
+   function Hum_Ratio_From_Specific_Hum (Q : Real) return Value
+   is (Narrow (Wide.Hum_Ratio_From_Specific_Hum (Widen (Q))));
+   function Hum_Ratio_From_T_Dew_Point (Dew, P : Real) return Value
+   is (Narrow (Wide.Hum_Ratio_From_T_Dew_Point (Widen (Dew), Widen (P))));
+   function Hum_Ratio_From_T_Wet_Bulb (Dry, Wet, P : Real) return Value
    is (Narrow
          (Wide.Hum_Ratio_From_T_Wet_Bulb
-            (W (T_Dry_Bulb), W (T_Wet_Bulb), W (Pressure))));
-   function Hum_Ratio_From_Vap_Pres (Vap_Pres, Pressure : Real) return Value
-   is (Narrow (Wide.Hum_Ratio_From_Vap_Pres (W (Vap_Pres), W (Pressure))));
-   function Moist_Air_Density
-     (T_Dry_Bulb, Hum_Ratio, Pressure : Real) return Value
+            (Widen (Dry), Widen (Wet), Widen (P))));
+   function Hum_Ratio_From_Vap_Pres (Pw, P : Real) return Value
+   is (Narrow (Wide.Hum_Ratio_From_Vap_Pres (Widen (Pw), Widen (P))));
+   function Moist_Air_Density (Dry, Hum, P : Real) return Value
+   is (Narrow (Wide.Moist_Air_Density (Widen (Dry), Widen (Hum), Widen (P))));
+   function Moist_Air_Enthalpy (Dry, Hum : Real) return Value
+   is (Narrow (Wide.Moist_Air_Enthalpy (Widen (Dry), Widen (Hum))));
+   function Moist_Air_Volume (Dry, Hum, P : Real) return Value
+   is (Narrow (Wide.Moist_Air_Volume (Widen (Dry), Widen (Hum), Widen (P))));
+   function Rel_Hum_From_Hum_Ratio (Dry, Hum, P : Real) return Value
    is (Narrow
-         (Wide.Moist_Air_Density
-            (W (T_Dry_Bulb), W (Hum_Ratio), W (Pressure))));
-   function Moist_Air_Enthalpy (T_Dry_Bulb, Hum_Ratio : Real) return Value
-   is (Narrow (Wide.Moist_Air_Enthalpy (W (T_Dry_Bulb), W (Hum_Ratio))));
-   function Moist_Air_Volume
-     (T_Dry_Bulb, Hum_Ratio, Pressure : Real) return Value
+         (Wide.Rel_Hum_From_Hum_Ratio (Widen (Dry), Widen (Hum), Widen (P))));
+   function Rel_Hum_From_T_Dew_Point (Dry, Dew : Real) return Value
+   is (Narrow (Wide.Rel_Hum_From_T_Dew_Point (Widen (Dry), Widen (Dew))));
+   function Rel_Hum_From_T_Wet_Bulb (Dry, Wet, P : Real) return Value
    is (Narrow
-         (Wide.Moist_Air_Volume
-            (W (T_Dry_Bulb), W (Hum_Ratio), W (Pressure))));
-   function Rel_Hum_From_Hum_Ratio
-     (T_Dry_Bulb, Hum_Ratio, Pressure : Real) return Value
-   is (Narrow
-         (Wide.Rel_Hum_From_Hum_Ratio
-            (W (T_Dry_Bulb), W (Hum_Ratio), W (Pressure))));
-   function Rel_Hum_From_T_Dew_Point
-     (T_Dry_Bulb, T_Dew_Point : Real) return Value
-   is (Narrow
-         (Wide.Rel_Hum_From_T_Dew_Point (W (T_Dry_Bulb), W (T_Dew_Point))));
-   function Rel_Hum_From_T_Wet_Bulb
-     (T_Dry_Bulb, T_Wet_Bulb, Pressure : Real) return Value
-   is (Narrow
-         (Wide.Rel_Hum_From_T_Wet_Bulb
-            (W (T_Dry_Bulb), W (T_Wet_Bulb), W (Pressure))));
-   function Rel_Hum_From_Vap_Pres (T_Dry_Bulb, Vap_Pres : Real) return Value
-   is (Narrow (Wide.Rel_Hum_From_Vap_Pres (W (T_Dry_Bulb), W (Vap_Pres))));
-   function Sat_Air_Enthalpy (T_Dry_Bulb, Pressure : Real) return Value
-   is (Narrow (Wide.Sat_Air_Enthalpy (W (T_Dry_Bulb), W (Pressure))));
-   function Sat_Hum_Ratio (T_Dry_Bulb, Pressure : Real) return Value
-   is (Narrow (Wide.Sat_Hum_Ratio (W (T_Dry_Bulb), W (Pressure))));
-   function Sat_Vap_Pres (T_Dry_Bulb : Real) return Value
-   is (Narrow (Wide.Sat_Vap_Pres (W (T_Dry_Bulb))));
-   function Sea_Level_Pressure
-     (Station_Pressure, Altitude, T_Dry_Bulb : Real) return Value
-   is (Narrow
-         (Wide.Sea_Level_Pressure
-            (W (Station_Pressure), W (Altitude), W (T_Dry_Bulb))));
-   function Specific_Hum_From_Hum_Ratio (Hum_Ratio : Real) return Value
-   is (Narrow (Wide.Specific_Hum_From_Hum_Ratio (W (Hum_Ratio))));
-   function Standard_Atm_Pressure (Altitude : Real) return Value
-   is (Narrow (Wide.Standard_Atm_Pressure (W (Altitude))));
-   function Standard_Atm_Temperature (Altitude : Real) return Value
-   is (Narrow (Wide.Standard_Atm_Temperature (W (Altitude))));
-   function Station_Pressure
-     (Sea_Level_Pressure, Altitude, T_Dry_Bulb : Real) return Value
-   is (Narrow
-         (Wide.Station_Pressure
-            (W (Sea_Level_Pressure), W (Altitude), W (T_Dry_Bulb))));
-   function T_Dew_Point_From_Hum_Ratio
-     (T_Dry_Bulb, Hum_Ratio, Pressure : Real) return Value
+         (Wide.Rel_Hum_From_T_Wet_Bulb (Widen (Dry), Widen (Wet), Widen (P))));
+   function Rel_Hum_From_Vap_Pres (Dry, Pw : Real) return Value
+   is (Narrow (Wide.Rel_Hum_From_Vap_Pres (Widen (Dry), Widen (Pw))));
+   function Sat_Air_Enthalpy (Dry, P : Real) return Value
+   is (Narrow (Wide.Sat_Air_Enthalpy (Widen (Dry), Widen (P))));
+   function Sat_Hum_Ratio (Dry, P : Real) return Value
+   is (Narrow (Wide.Sat_Hum_Ratio (Widen (Dry), Widen (P))));
+   function Sat_Vap_Pres (Dry : Real) return Value
+   is (Narrow (Wide.Sat_Vap_Pres (Widen (Dry))));
+   function Sea (Station, Z, Dry : Real) return Value
+   is (Narrow (Wide.Sea (Widen (Station), Widen (Z), Widen (Dry))));
+   function Specific_Hum_From_Hum_Ratio (Hum : Real) return Value
+   is (Narrow (Wide.Specific_Hum_From_Hum_Ratio (Widen (Hum))));
+   function Standard_Atm_Pressure (Z : Real) return Value
+   is (Narrow (Wide.Standard_Atm_Pressure (Widen (Z))));
+   function Standard_Atm_Temperature (Z : Real) return Value
+   is (Narrow (Wide.Standard_Atm_Temperature (Widen (Z))));
+   function Station (Sea, Z, Dry : Real) return Value
+   is (Narrow (Wide.Station (Widen (Sea), Widen (Z), Widen (Dry))));
+   function T_Dew_Point_From_Hum_Ratio (Dry, Hum, P : Real) return Value
    is (Narrow
          (Wide.T_Dew_Point_From_Hum_Ratio
-            (W (T_Dry_Bulb), W (Hum_Ratio), W (Pressure))));
-   function T_Dew_Point_From_Rel_Hum (T_Dry_Bulb, Rel_Hum : Real) return Value
-   is (Narrow (Wide.T_Dew_Point_From_Rel_Hum (W (T_Dry_Bulb), W (Rel_Hum))));
-   function T_Dew_Point_From_T_Wet_Bulb
-     (T_Dry_Bulb, T_Wet_Bulb, Pressure : Real) return Value
+            (Widen (Dry), Widen (Hum), Widen (P))));
+   function T_Dew_Point_From_Rel_Hum (Dry, Rh : Real) return Value
+   is (Narrow (Wide.T_Dew_Point_From_Rel_Hum (Widen (Dry), Widen (Rh))));
+   function T_Dew_Point_From_T_Wet_Bulb (Dry, Wet, P : Real) return Value
    is (Narrow
          (Wide.T_Dew_Point_From_T_Wet_Bulb
-            (W (T_Dry_Bulb), W (T_Wet_Bulb), W (Pressure))));
-   function T_Dew_Point_From_Vap_Pres
-     (T_Dry_Bulb, Vap_Pres : Real) return Value
-   is (Narrow (Wide.T_Dew_Point_From_Vap_Pres (W (T_Dry_Bulb), W (Vap_Pres))));
-   function T_Dry_Bulb_From_Enthalpy_And_Hum_Ratio
-     (Enthalpy, Hum_Ratio : Real) return Value
+            (Widen (Dry), Widen (Wet), Widen (P))));
+   function T_Dew_Point_From_Vap_Pres (Dry, Pw : Real) return Value
+   is (Narrow (Wide.T_Dew_Point_From_Vap_Pres (Widen (Dry), Widen (Pw))));
+   function T_Dry_Bulb_From_Enthalpy_And_Hum_Ratio (H, Hum : Real) return Value
    is (Narrow
          (Wide.T_Dry_Bulb_From_Enthalpy_And_Hum_Ratio
-            (W (Enthalpy), W (Hum_Ratio))));
+            (Widen (H), Widen (Hum))));
    function T_Dry_Bulb_From_Moist_Air_Volume_And_Hum_Ratio
-     (Volume, Hum_Ratio, Pressure : Real) return Value
+     (V, Hum, P : Real) return Value
    is (Narrow
          (Wide.T_Dry_Bulb_From_Moist_Air_Volume_And_Hum_Ratio
-            (W (Volume), W (Hum_Ratio), W (Pressure))));
-   function T_Fahrenheit_From_T_Rankine (T_Rankine : Real) return Value
-   is (Narrow (Wide.T_Fahrenheit_From_T_Rankine (W (T_Rankine))));
-   function T_Rankine_From_T_Fahrenheit (T_Fahrenheit : Real) return Value
-   is (Narrow (Wide.T_Rankine_From_T_Fahrenheit (W (T_Fahrenheit))));
-   function T_Wet_Bulb_From_Hum_Ratio
-     (T_Dry_Bulb, Hum_Ratio, Pressure : Real) return Value
+            (Widen (V), Widen (Hum), Widen (P))));
+   function T_Fahrenheit_From_T_Rankine (Rankine : Real) return Value
+   is (Narrow (Wide.T_Fahrenheit_From_T_Rankine (Widen (Rankine))));
+   function T_Rankine_From_T_Fahrenheit (Fahrenheit : Real) return Value
+   is (Narrow (Wide.T_Rankine_From_T_Fahrenheit (Widen (Fahrenheit))));
+   function T_Wet_Bulb_From_Hum_Ratio (Dry, Hum, P : Real) return Value
    is (Narrow
          (Wide.T_Wet_Bulb_From_Hum_Ratio
-            (W (T_Dry_Bulb), W (Hum_Ratio), W (Pressure))));
-   function T_Wet_Bulb_From_Rel_Hum
-     (T_Dry_Bulb, Rel_Hum, Pressure : Real) return Value
+            (Widen (Dry), Widen (Hum), Widen (P))));
+   function T_Wet_Bulb_From_Rel_Hum (Dry, Rh, P : Real) return Value
    is (Narrow
-         (Wide.T_Wet_Bulb_From_Rel_Hum
-            (W (T_Dry_Bulb), W (Rel_Hum), W (Pressure))));
-   function T_Wet_Bulb_From_T_Dew_Point
-     (T_Dry_Bulb, T_Dew_Point, Pressure : Real) return Value
+         (Wide.T_Wet_Bulb_From_Rel_Hum (Widen (Dry), Widen (Rh), Widen (P))));
+   function T_Wet_Bulb_From_T_Dew_Point (Dry, Dew, P : Real) return Value
    is (Narrow
          (Wide.T_Wet_Bulb_From_T_Dew_Point
-            (W (T_Dry_Bulb), W (T_Dew_Point), W (Pressure))));
-   function Vap_Pres_From_Hum_Ratio (Hum_Ratio, Pressure : Real) return Value
-   is (Narrow (Wide.Vap_Pres_From_Hum_Ratio (W (Hum_Ratio), W (Pressure))));
-   function Vap_Pres_From_Rel_Hum (T_Dry_Bulb, Rel_Hum : Real) return Value
-   is (Narrow (Wide.Vap_Pres_From_Rel_Hum (W (T_Dry_Bulb), W (Rel_Hum))));
-   function Vap_Pres_From_T_Dew_Point (T_Dew_Point : Real) return Value
-   is (Narrow (Wide.Vap_Pres_From_T_Dew_Point (W (T_Dew_Point))));
-   function Vapor_Pressure_Deficit
-     (T_Dry_Bulb, Hum_Ratio, Pressure : Real) return Value
+            (Widen (Dry), Widen (Dew), Widen (P))));
+   function Vap_Pres_From_Hum_Ratio (Hum, P : Real) return Value
+   is (Narrow (Wide.Vap_Pres_From_Hum_Ratio (Widen (Hum), Widen (P))));
+   function Vap_Pres_From_Rel_Hum (Dry, Rh : Real) return Value
+   is (Narrow (Wide.Vap_Pres_From_Rel_Hum (Widen (Dry), Widen (Rh))));
+   function Vap_Pres_From_T_Dew_Point (Dew : Real) return Value
+   is (Narrow (Wide.Vap_Pres_From_T_Dew_Point (Widen (Dew))));
+   function Vapor_Pressure_Deficit (Dry, Hum, P : Real) return Value
    is (Narrow
-         (Wide.Vapor_Pressure_Deficit
-            (W (T_Dry_Bulb), W (Hum_Ratio), W (Pressure))));
+         (Wide.Vapor_Pressure_Deficit (Widen (Dry), Widen (Hum), Widen (P))));
 end Ricemath_Psychro.Inch_Pound_32;

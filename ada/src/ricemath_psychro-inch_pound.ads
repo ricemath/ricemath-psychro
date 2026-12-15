@@ -138,63 +138,52 @@ package Ricemath_Psychro.Inch_Pound with SPARK_Mode => Off is
 
    package Types is new Generic_Types (Real);
    subtype State_Result is Types.Result;
-   --  IP state; equations and domains of src/system.rs. Errors are values:
-   --  non_finite, out_of_range, inconsistent_inputs, no_convergence.
-   function Calc_From_Rel_Hum
-     (T_Dry_Bulb, Rel_Hum, Pressure : Real) return State_Result;
-   --  IP state; equations and domains of src/system.rs. Errors are values:
-   --  non_finite, out_of_range, inconsistent_inputs, no_convergence.
-   function Calc_From_T_Dew_Point
-     (T_Dry_Bulb, T_Dew_Point, Pressure : Real) return State_Result;
-   --  IP state; equations and domains of src/system.rs. Errors are values:
-   --  non_finite, out_of_range, inconsistent_inputs, no_convergence.
-   function Calc_From_T_Wet_Bulb
-     (T_Dry_Bulb, T_Wet_Bulb, Pressure : Real) return State_Result;
-   --  lb/lb; equations and domains of src/system.rs. Errors are values:
-   --  non_finite, out_of_range, inconsistent_inputs, no_convergence.
-   function Hum_Ratio_From_T_Dew_Point
-     (T_Dew_Point, Pressure : Real) return Value;
-   --  lb/lb; equations and domains of src/system.rs. Errors are values:
-   --  non_finite, out_of_range, inconsistent_inputs, no_convergence.
-   function Hum_Ratio_From_T_Wet_Bulb
-     (T_Dry_Bulb, T_Wet_Bulb, Pressure : Real) return Value;
-   --  fraction; equations and domains of src/system.rs. Errors are values:
-   --  non_finite, out_of_range, inconsistent_inputs, no_convergence.
-   function Rel_Hum_From_T_Dew_Point
-     (T_Dry_Bulb, T_Dew_Point : Real) return Value;
-   --  fraction; equations and domains of src/system.rs. Errors are values:
-   --  non_finite, out_of_range, inconsistent_inputs, no_convergence.
-   function Rel_Hum_From_T_Wet_Bulb
-     (T_Dry_Bulb, T_Wet_Bulb, Pressure : Real) return Value;
-   --  degF; equations and domains of src/system.rs. Errors are values:
-   --  non_finite, out_of_range, inconsistent_inputs, no_convergence.
-   function T_Dew_Point_From_Hum_Ratio
-     (T_Dry_Bulb, Hum_Ratio, Pressure : Real) return Value;
-   --  degF; equations and domains of src/system.rs. Errors are values:
-   --  non_finite, out_of_range, inconsistent_inputs, no_convergence.
-   function T_Dew_Point_From_Rel_Hum (T_Dry_Bulb, Rel_Hum : Real) return Value;
-   --  degF; equations and domains of src/system.rs. Errors are values:
-   --  non_finite, out_of_range, inconsistent_inputs, no_convergence.
-   function T_Dew_Point_From_T_Wet_Bulb
-     (T_Dry_Bulb, T_Wet_Bulb, Pressure : Real) return Value;
-   --  degF; equations and domains of src/system.rs. Errors are values:
-   --  non_finite, out_of_range, inconsistent_inputs, no_convergence.
-   function T_Dew_Point_From_Vap_Pres
-     (T_Dry_Bulb, Vap_Pres : Real) return Value;
-   --  degF; equations and domains of src/system.rs. Errors are values:
-   --  non_finite, out_of_range, inconsistent_inputs, no_convergence.
+   --  State from W, dew and wet solvers; degF, psi, lb/lb, Btu/lb, ft3/lb.
+   --  Errors: non_finite, out_of_range, inconsistent_inputs, no_convergence.
+   function Calc_From_Rel_Hum (Dry, Rh, P : Real) return State_Result;
+   --  State from W, dew and wet solvers; degF, psi, lb/lb, Btu/lb, ft3/lb.
+   --  Errors: non_finite, out_of_range, inconsistent_inputs, no_convergence.
+   function Calc_From_T_Dew_Point (Dry, Dew, P : Real) return State_Result;
+   --  State from W, dew and wet solvers; degF, psi, lb/lb, Btu/lb, ft3/lb.
+   --  Errors: non_finite, out_of_range, inconsistent_inputs, no_convergence.
+   function Calc_From_T_Wet_Bulb (Dry, Wet, P : Real) return State_Result;
+   --  W = 0.621945 Pw / (P - Pw), or the wet equation; lb/lb.
+   --  Errors: non_finite, out_of_range, inconsistent_inputs.
+   function Hum_Ratio_From_T_Dew_Point (Dew, P : Real) return Value;
+   --  W = 0.621945 Pw / (P - Pw), or the wet equation; lb/lb.
+   --  Errors: non_finite, out_of_range, inconsistent_inputs.
+   function Hum_Ratio_From_T_Wet_Bulb (Dry, Wet, P : Real) return Value;
+   --  Rh = Pw / Pws(dry); fraction.
+   --  Errors: non_finite, out_of_range, inconsistent_inputs.
+   function Rel_Hum_From_T_Dew_Point (Dry, Dew : Real) return Value;
+   --  Rh = Pw / Pws(dry); fraction.
+   --  Errors: non_finite, out_of_range, inconsistent_inputs.
+   function Rel_Hum_From_T_Wet_Bulb (Dry, Wet, P : Real) return Value;
+   --  Invert Pws or W(wet); degF. Errors: non_finite, out_of_range,
+   --  inconsistent_inputs or no_convergence from the component calls.
+   function T_Dew_Point_From_Hum_Ratio (Dry, Hum, P : Real) return Value;
+   --  Invert Pws or W(wet); degF. Errors: non_finite, out_of_range,
+   --  inconsistent_inputs or no_convergence from the component calls.
+   function T_Dew_Point_From_Rel_Hum (Dry, Rh : Real) return Value;
+   --  Invert Pws or W(wet); degF. Errors: non_finite, out_of_range,
+   --  inconsistent_inputs or no_convergence from the component calls.
+   function T_Dew_Point_From_T_Wet_Bulb (Dry, Wet, P : Real) return Value;
+   --  Invert Pws or W(wet); degF. Errors: non_finite, out_of_range,
+   --  inconsistent_inputs or no_convergence from the component calls.
+   function T_Dew_Point_From_Vap_Pres (Dry, Pw : Real) return Value;
+   --  Invert Pws or W(wet); degF. Errors: non_finite, out_of_range,
+   --  inconsistent_inputs or no_convergence from the component calls.
+   --  T = V 144 P / (53.350 (1 + 1.607858 W)) - 459.67; degF.
+   --  Errors: non_finite, out_of_range (hum_ratio, pressure, volume).
    function T_Dry_Bulb_From_Moist_Air_Volume_And_Hum_Ratio
-     (Volume, Hum_Ratio, Pressure : Real) return Value;
-   --  degF; equations and domains of src/system.rs. Errors are values:
-   --  non_finite, out_of_range, inconsistent_inputs, no_convergence.
-   function T_Wet_Bulb_From_Hum_Ratio
-     (T_Dry_Bulb, Hum_Ratio, Pressure : Real) return Value;
-   --  degF; equations and domains of src/system.rs. Errors are values:
-   --  non_finite, out_of_range, inconsistent_inputs, no_convergence.
-   function T_Wet_Bulb_From_Rel_Hum
-     (T_Dry_Bulb, Rel_Hum, Pressure : Real) return Value;
-   --  degF; equations and domains of src/system.rs. Errors are values:
-   --  non_finite, out_of_range, inconsistent_inputs, no_convergence.
-   function T_Wet_Bulb_From_T_Dew_Point
-     (T_Dry_Bulb, T_Dew_Point, Pressure : Real) return Value;
+     (V, Hum, P : Real) return Value;
+   --  Invert Pws or W(wet); degF. Errors: non_finite, out_of_range,
+   --  inconsistent_inputs or no_convergence from the component calls.
+   function T_Wet_Bulb_From_Hum_Ratio (Dry, Hum, P : Real) return Value;
+   --  Invert Pws or W(wet); degF. Errors: non_finite, out_of_range,
+   --  inconsistent_inputs or no_convergence from the component calls.
+   function T_Wet_Bulb_From_Rel_Hum (Dry, Rh, P : Real) return Value;
+   --  Invert Pws or W(wet); degF. Errors: non_finite, out_of_range,
+   --  inconsistent_inputs or no_convergence from the component calls.
+   function T_Wet_Bulb_From_T_Dew_Point (Dry, Dew, P : Real) return Value;
 end Ricemath_Psychro.Inch_Pound;

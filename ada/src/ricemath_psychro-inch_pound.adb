@@ -661,6 +661,9 @@ is
          else C);
    end T_Rankine_From_T_Fahrenheit;
 
+   function C (X : Long_Float) return Real
+   is (Real (X));
+
    function Renamed (V : Value; Old, Name : String) return Value
    is (if not V.Ok
          and then V.Failure.Input (1 .. Old'Length) = Old
@@ -680,7 +683,7 @@ is
       end if;
       for I in 1 .. 200 loop
          Mid := 0.5 * (Lo + Hi);
-         if Hi - Lo <= Real (1.0e-14) or else Mid <= Lo or else Mid >= Hi then
+         if Hi - Lo <= C (1.0e-14) or else Mid <= Lo or else Mid >= Hi then
             return Good (Real'Min (Mid, Dry));
          end if;
          if Pws (Mid, Name).Data >= Pw then
@@ -692,91 +695,69 @@ is
       return Fail (No_Convergence, Name);
    end Dew;
 
-   function T_Dew_Point_From_Vap_Pres
-     (T_Dry_Bulb, Vap_Pres : Real) return Value
-   is
-      C : constant Value :=
-        Check ("t_dry_bulb", T_Dry_Bulb, "vap_pres", Vap_Pres);
+   function T_Dew_Point_From_Vap_Pres (Dry, Pw : Real) return Value is
+      C : constant Value := Check ("t_dry_bulb", Dry, "vap_pres", Pw);
    begin
-      return (if C.Ok then Dew (T_Dry_Bulb, Vap_Pres, "vap_pres") else C);
+      return (if C.Ok then Dew (Dry, Pw, "vap_pres") else C);
    end T_Dew_Point_From_Vap_Pres;
 
-   function Rel_Hum_From_T_Dew_Point
-     (T_Dry_Bulb, T_Dew_Point : Real) return Value
-   is
-      C  : Value :=
-        Check ("t_dry_bulb", T_Dry_Bulb, "t_dew_point", T_Dew_Point);
+   function Rel_Hum_From_T_Dew_Point (Dry, Dew : Real) return Value is
+      C  : Value := Check ("t_dry_bulb", Dry, "t_dew_point", Dew);
       Pw : Real;
    begin
       if not C.Ok then
          return C;
       end if;
-      if T_Dew_Point > T_Dry_Bulb then
+      if Dew > Dry then
          return Fail (Inconsistent_Inputs, "t_dew_point");
       end if;
-      C := Pws (T_Dew_Point, "t_dew_point");
+      C := Pws (Dew, "t_dew_point");
       if not C.Ok then
          return C;
       end if;
       Pw := C.Data;
-      C := Pws (T_Dry_Bulb, "t_dry_bulb");
+      C := Pws (Dry, "t_dry_bulb");
       return (if C.Ok then Good (Pw / C.Data) else C);
    end Rel_Hum_From_T_Dew_Point;
 
-   function T_Dew_Point_From_Rel_Hum (T_Dry_Bulb, Rel_Hum : Real) return Value
-   is
-      C : constant Value := Vap_Pres_From_Rel_Hum (T_Dry_Bulb, Rel_Hum);
+   function T_Dew_Point_From_Rel_Hum (Dry, Rh : Real) return Value is
+      C : constant Value := Vap_Pres_From_Rel_Hum (Dry, Rh);
    begin
-      return (if C.Ok then Dew (T_Dry_Bulb, C.Data, "rel_hum") else C);
+      return (if C.Ok then Dew (Dry, C.Data, "rel_hum") else C);
    end T_Dew_Point_From_Rel_Hum;
 
-   function Hum_Ratio_From_T_Dew_Point
-     (T_Dew_Point, Pressure : Real) return Value
-   is
-      C : Value := Check ("t_dew_point", T_Dew_Point, "pressure", Pressure);
+   function Hum_Ratio_From_T_Dew_Point (Dew, P : Real) return Value is
+      C : Value := Check ("t_dew_point", Dew, "pressure", P);
    begin
       if C.Ok then
-         C := Pressure_Ok (Pressure);
+         C := Pressure_Ok (P);
       end if;
       if C.Ok then
-         C := Pws (T_Dew_Point, "t_dew_point");
+         C := Pws (Dew, "t_dew_point");
       end if;
-      return (if C.Ok then Hum_Ratio_From_Pw (C.Data, Pressure) else C);
+      return (if C.Ok then Hum_Ratio_From_Pw (C.Data, P) else C);
    end Hum_Ratio_From_T_Dew_Point;
 
-   function T_Dew_Point_From_Hum_Ratio
-     (T_Dry_Bulb, Hum_Ratio, Pressure : Real) return Value
-   is
-      C : Value :=
-        Check
-          ("t_dry_bulb",
-           T_Dry_Bulb,
-           "hum_ratio",
-           Hum_Ratio,
-           "pressure",
-           Pressure);
+   function T_Dew_Point_From_Hum_Ratio (Dry, Hum, P : Real) return Value is
+      C : Value := Check ("t_dry_bulb", Dry, "hum_ratio", Hum, "pressure", P);
    begin
       if C.Ok then
-         C := Not_Negative ("hum_ratio", Hum_Ratio);
+         C := Not_Negative ("hum_ratio", Hum);
       end if;
       if C.Ok then
-         C := Pressure_Ok (Pressure);
+         C := Pressure_Ok (P);
       end if;
       return
         (if C.Ok
-         then
-           Dew
-             (T_Dry_Bulb, Pw_From_Hum_Ratio (Hum_Ratio, Pressure), "hum_ratio")
+         then Dew (Dry, Pw_From_Hum_Ratio (Hum, P), "hum_ratio")
          else C);
    end T_Dew_Point_From_Hum_Ratio;
 
    --  W = ((a - b wet) Ws - c (dry - wet)) / (a + d dry - e wet), lb/lb.
    function Wet_Equation (Dry, Wet, Ws : Real) return Value is
-      A   : constant Real :=
-        (if Wet >= 32.0 then Real (1093.0) else Real (1220.0));
-      B   : constant Real :=
-        (if Wet >= 32.0 then Real (0.556) else Real (0.04));
-      E   : constant Real := (if Wet >= 32.0 then Real (1.0) else Real (0.48));
+      A   : constant Real := (if Wet >= 32.0 then C (1093.0) else C (1220.0));
+      B   : constant Real := (if Wet >= 32.0 then C (0.556) else C (0.04));
+      E   : constant Real := (if Wet >= 32.0 then C (1.0) else C (0.48));
       Den : constant Real := A + Cp_Vapour * Dry - E * Wet;
       V   : Value;
    begin
@@ -789,42 +770,29 @@ is
       return (if V.Ok then Good (Floor_Hum (V.Data)) else V);
    end Wet_Equation;
 
-   function Hum_Ratio_From_T_Wet_Bulb
-     (T_Dry_Bulb, T_Wet_Bulb, Pressure : Real) return Value
-   is
-      C : Value :=
-        Check
-          ("t_dry_bulb",
-           T_Dry_Bulb,
-           "t_wet_bulb",
-           T_Wet_Bulb,
-           "pressure",
-           Pressure);
+   function Hum_Ratio_From_T_Wet_Bulb (Dry, Wet, P : Real) return Value is
+      C : Value := Check ("t_dry_bulb", Dry, "t_wet_bulb", Wet, "pressure", P);
    begin
       if C.Ok then
-         C := Pressure_Ok (Pressure);
+         C := Pressure_Ok (P);
       end if;
       if not C.Ok then
          return C;
       end if;
-      if T_Wet_Bulb > T_Dry_Bulb then
+      if Wet > Dry then
          return Fail (Inconsistent_Inputs, "t_wet_bulb");
       end if;
-      C := Pws (T_Wet_Bulb, "t_wet_bulb");
+      C := Pws (Wet, "t_wet_bulb");
       if C.Ok then
-         C := Hum_Ratio_From_Pw (C.Data, Pressure);
+         C := Hum_Ratio_From_Pw (C.Data, P);
       end if;
-      return
-        (if C.Ok then Wet_Equation (T_Dry_Bulb, T_Wet_Bulb, C.Data) else C);
+      return (if C.Ok then Wet_Equation (Dry, Wet, C.Data) else C);
    end Hum_Ratio_From_T_Wet_Bulb;
 
-   function T_Wet_Bulb_From_Hum_Ratio
-     (T_Dry_Bulb, Hum_Ratio, Pressure : Real) return Value
-   is
-      C           : Value :=
-        T_Dew_Point_From_Hum_Ratio (T_Dry_Bulb, Hum_Ratio, Pressure);
+   function T_Wet_Bulb_From_Hum_Ratio (Dry, Hum, P : Real) return Value is
+      C           : Value := T_Dew_Point_From_Hum_Ratio (Dry, Hum, P);
       Lo, Mid, Ws : Real;
-      Hi          : Real := T_Dry_Bulb;
+      Hi          : Real := Dry;
       Above       : Boolean;
    begin
       if not C.Ok then
@@ -833,29 +801,29 @@ is
       Lo := C.Data;
       for I in 1 .. 200 loop
          Mid := 0.5 * (Lo + Hi);
-         if Hi - Lo <= Real (1.0e-14) or else Mid <= Lo or else Mid >= Hi then
+         if Hi - Lo <= C (1.0e-14) or else Mid <= Lo or else Mid >= Hi then
             return Good (Mid);
          end if;
          C := Pws (Mid, "t_dry_bulb");
          if not C.Ok then
             return C;
          end if;
-         Above := C.Data = Pressure;
+         Above := C.Data = P;
          if not Above then
-            if C.Data > Pressure then
+            if C.Data > P then
                Ws := Min_Hum;
             else
-               C := Hum_Ratio_From_Pw (C.Data, Pressure);
+               C := Hum_Ratio_From_Pw (C.Data, P);
                if not C.Ok then
                   return C;
                end if;
                Ws := C.Data;
             end if;
-            C := Wet_Equation (T_Dry_Bulb, Mid, Ws);
+            C := Wet_Equation (Dry, Mid, Ws);
             if not C.Ok then
                return C;
             end if;
-            Above := C.Data > Floor_Hum (Hum_Ratio);
+            Above := C.Data > Floor_Hum (Hum);
          end if;
          if Above then
             Hi := Mid;
@@ -865,8 +833,7 @@ is
       end loop;
       return Fail (No_Convergence, "hum_ratio");
    end T_Wet_Bulb_From_Hum_Ratio;
-   function Composite
-     (Dry, Moisture, Pressure : Real; Mode : Positive) return Value
+   function Composite (Dry, Moisture, P : Real; Mode : Positive) return Value
    is
       Name : constant String :=
         (if Mode = 1
@@ -874,8 +841,7 @@ is
          elsif Mode = 2
          then "rel_hum"
          else "t_wet_bulb");
-      C    : Value :=
-        Check ("t_dry_bulb", Dry, Name, Moisture, "pressure", Pressure);
+      C    : Value := Check ("t_dry_bulb", Dry, Name, Moisture, "pressure", P);
    begin
       if not C.Ok then
          return C;
@@ -884,79 +850,74 @@ is
          return Fail (Inconsistent_Inputs, Name);
       end if;
       if Mode = 1 then
-         C := Hum_Ratio_From_T_Dew_Point (Moisture, Pressure);
+         C := Hum_Ratio_From_T_Dew_Point (Moisture, P);
       elsif Mode = 2 then
-         C := Hum_Ratio_From_Rel_Hum (Dry, Moisture, Pressure);
+         C := Hum_Ratio_From_Rel_Hum (Dry, Moisture, P);
       else
-         C := Hum_Ratio_From_T_Wet_Bulb (Dry, Moisture, Pressure);
+         C := Hum_Ratio_From_T_Wet_Bulb (Dry, Moisture, P);
       end if;
       if not C.Ok then
          return C;
       end if;
       if Mode <= 2 then
-         C := T_Wet_Bulb_From_Hum_Ratio (Dry, C.Data, Pressure);
+         C := T_Wet_Bulb_From_Hum_Ratio (Dry, C.Data, P);
       elsif Mode = 3 then
-         C := Rel_Hum_From_Hum_Ratio (Dry, C.Data, Pressure);
+         C := Rel_Hum_From_Hum_Ratio (Dry, C.Data, P);
       else
-         C := T_Dew_Point_From_Hum_Ratio (Dry, C.Data, Pressure);
+         C := T_Dew_Point_From_Hum_Ratio (Dry, C.Data, P);
       end if;
       return Renamed (C, "hum_ratio", Name);
    end Composite;
-   function T_Wet_Bulb_From_T_Dew_Point
-     (T_Dry_Bulb, T_Dew_Point, Pressure : Real) return Value
-   is (Composite (T_Dry_Bulb, T_Dew_Point, Pressure, 1));
-   function T_Wet_Bulb_From_Rel_Hum
-     (T_Dry_Bulb, Rel_Hum, Pressure : Real) return Value
-   is (Composite (T_Dry_Bulb, Rel_Hum, Pressure, 2));
-   function Rel_Hum_From_T_Wet_Bulb
-     (T_Dry_Bulb, T_Wet_Bulb, Pressure : Real) return Value
-   is (Composite (T_Dry_Bulb, T_Wet_Bulb, Pressure, 3));
-   function T_Dew_Point_From_T_Wet_Bulb
-     (T_Dry_Bulb, T_Wet_Bulb, Pressure : Real) return Value
-   is (Composite (T_Dry_Bulb, T_Wet_Bulb, Pressure, 4));
+   function T_Wet_Bulb_From_T_Dew_Point (Dry, Dew, P : Real) return Value
+   is (Composite (Dry, Dew, P, 1));
+   function T_Wet_Bulb_From_Rel_Hum (Dry, Rh, P : Real) return Value
+   is (Composite (Dry, Rh, P, 2));
+   function Rel_Hum_From_T_Wet_Bulb (Dry, Wet, P : Real) return Value
+   is (Composite (Dry, Wet, P, 3));
+   function T_Dew_Point_From_T_Wet_Bulb (Dry, Wet, P : Real) return Value
+   is (Composite (Dry, Wet, P, 4));
    function T_Dry_Bulb_From_Moist_Air_Volume_And_Hum_Ratio
-     (Volume, Hum_Ratio, Pressure : Real) return Value
+     (V, Hum, P : Real) return Value
    is
-      C : Value :=
-        Check ("volume", Volume, "hum_ratio", Hum_Ratio, "pressure", Pressure);
+      C : Value := Check ("volume", V, "hum_ratio", Hum, "pressure", P);
    begin
       if C.Ok then
-         C := Not_Negative ("hum_ratio", Hum_Ratio);
+         C := Not_Negative ("hum_ratio", Hum);
       end if;
       if C.Ok then
-         C := Pressure_Ok (Pressure);
+         C := Pressure_Ok (P);
       end if;
       return
         (if C.Ok
          then
            Finite_Result
-             (Volume
+             (V
               * Pressure_Fac
-              * Pressure
-              / (R_Da * (1.0 + Volume_Fac * Floor_Hum (Hum_Ratio)))
+              * P
+              / (R_Da * (1.0 + Volume_Fac * Floor_Hum (Hum)))
               - Zero_Offset,
               "volume")
          else C);
    end T_Dry_Bulb_From_Moist_Air_Volume_And_Hum_Ratio;
    function Bundle_Tail
-     (Dry, Pressure : Real; Name : String; State : Types.Moist_Air)
+     (Dry, P : Real; Name : String; State : Types.Moist_Air)
       return State_Result
    is
       V : Types.Moist_Air := State;
       C : Value;
    begin
-      C := Vap_Pres_From_Hum_Ratio (V.Hum_Ratio, Pressure);
+      C := Vap_Pres_From_Hum_Ratio (V.Hum, P);
       if C.Ok then
-         V.Vap_Pres := C.Data;
-         C := Moist_Air_Enthalpy (Dry, V.Hum_Ratio);
+         V.Pw := C.Data;
+         C := Moist_Air_Enthalpy (Dry, V.Hum);
       end if;
       if C.Ok then
          V.Moist_Air_Enthalpy := C.Data;
-         C := Moist_Air_Volume (Dry, V.Hum_Ratio, Pressure);
+         C := Moist_Air_Volume (Dry, V.Hum, P);
       end if;
       if C.Ok then
          V.Moist_Air_Volume := C.Data;
-         C := Degree_Of_Saturation (Dry, V.Hum_Ratio, Pressure);
+         C := Degree_Of_Saturation (Dry, V.Hum, P);
       end if;
       if C.Ok then
          V.Degree_Of_Saturation := C.Data;
@@ -964,54 +925,52 @@ is
       C := Renamed (C, "hum_ratio", Name);
       return (if C.Ok then (True, V) else (False, C.Failure));
    end Bundle_Tail;
-   function Bundle
-     (Dry, Moisture, Pressure : Real; Name : String) return State_Result
+   function Bundle (Dry, Moisture, P : Real; Name : String) return State_Result
    is
       V : Types.Moist_Air;
-      C : Value :=
-        Check ("t_dry_bulb", Dry, Name, Moisture, "pressure", Pressure);
+      C : Value := Check ("t_dry_bulb", Dry, Name, Moisture, "pressure", P);
    begin
       if C.Ok and then Name = "t_dew_point" and then Moisture > Dry then
          C := Fail (Inconsistent_Inputs, Name);
       end if;
       if C.Ok then
          if Name = "t_wet_bulb" then
-            C := Hum_Ratio_From_T_Wet_Bulb (Dry, Moisture, Pressure);
+            C := Hum_Ratio_From_T_Wet_Bulb (Dry, Moisture, P);
          elsif Name = "t_dew_point" then
-            C := Hum_Ratio_From_T_Dew_Point (Moisture, Pressure);
+            C := Hum_Ratio_From_T_Dew_Point (Moisture, P);
          else
-            C := Hum_Ratio_From_Rel_Hum (Dry, Moisture, Pressure);
+            C := Hum_Ratio_From_Rel_Hum (Dry, Moisture, P);
          end if;
       end if;
       if not C.Ok then
          return (False, C.Failure);
       end if;
-      V.Hum_Ratio := C.Data;
+      V.Hum := C.Data;
       if Name = "t_wet_bulb" then
-         V.T_Wet_Bulb := Moisture;
+         V.Wet := Moisture;
       else
-         C := T_Wet_Bulb_From_Hum_Ratio (Dry, V.Hum_Ratio, Pressure);
+         C := T_Wet_Bulb_From_Hum_Ratio (Dry, V.Hum, P);
          if C.Ok then
-            V.T_Wet_Bulb := C.Data;
+            V.Wet := C.Data;
          end if;
       end if;
       if C.Ok then
          if Name = "t_dew_point" then
-            V.T_Dew_Point := Moisture;
+            V.Dew := Moisture;
          else
-            C := T_Dew_Point_From_Hum_Ratio (Dry, V.Hum_Ratio, Pressure);
+            C := T_Dew_Point_From_Hum_Ratio (Dry, V.Hum, P);
             if C.Ok then
-               V.T_Dew_Point := C.Data;
+               V.Dew := C.Data;
             end if;
          end if;
       end if;
       if C.Ok then
          if Name = "rel_hum" then
-            V.Rel_Hum := Moisture;
+            V.Rh := Moisture;
          else
-            C := Rel_Hum_From_Hum_Ratio (Dry, V.Hum_Ratio, Pressure);
+            C := Rel_Hum_From_Hum_Ratio (Dry, V.Hum, P);
             if C.Ok then
-               V.Rel_Hum := C.Data;
+               V.Rh := C.Data;
             end if;
          end if;
       end if;
@@ -1019,15 +978,12 @@ is
          C := Renamed (C, "hum_ratio", Name);
          return (False, C.Failure);
       end if;
-      return Bundle_Tail (Dry, Pressure, Name, V);
+      return Bundle_Tail (Dry, P, Name, V);
    end Bundle;
-   function Calc_From_Rel_Hum
-     (T_Dry_Bulb, Rel_Hum, Pressure : Real) return State_Result
-   is (Bundle (T_Dry_Bulb, Rel_Hum, Pressure, "rel_hum"));
-   function Calc_From_T_Dew_Point
-     (T_Dry_Bulb, T_Dew_Point, Pressure : Real) return State_Result
-   is (Bundle (T_Dry_Bulb, T_Dew_Point, Pressure, "t_dew_point"));
-   function Calc_From_T_Wet_Bulb
-     (T_Dry_Bulb, T_Wet_Bulb, Pressure : Real) return State_Result
-   is (Bundle (T_Dry_Bulb, T_Wet_Bulb, Pressure, "t_wet_bulb"));
+   function Calc_From_Rel_Hum (Dry, Rh, P : Real) return State_Result
+   is (Bundle (Dry, Rh, P, "rel_hum"));
+   function Calc_From_T_Dew_Point (Dry, Dew, P : Real) return State_Result
+   is (Bundle (Dry, Dew, P, "t_dew_point"));
+   function Calc_From_T_Wet_Bulb (Dry, Wet, P : Real) return State_Result
+   is (Bundle (Dry, Wet, P, "t_wet_bulb"));
 end Ricemath_Psychro.Inch_Pound;
