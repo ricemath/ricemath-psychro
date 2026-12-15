@@ -56,14 +56,31 @@ vap_pres_from_t_dew_point: t_dew_point > vap_pres
 vapor_pressure_deficit: t_dry_bulb hum_ratio pressure > vapor_pressure_deficit
 END_TABLE
 
-our @EXPORT_OK = map {"$_->[0]_ip"} @TABLE;
+# The SI module has the Kelvin pair where the IP modules have the Rankine pair.
+our @TABLE_SI = (
+    ( grep { $_->[0] !~ m/rankine/x } @TABLE ),
+    [ 't_celsius_from_t_kelvin', ['t_kelvin'],  ['t_celsius'] ],
+    [ 't_kelvin_from_t_celsius', ['t_celsius'], ['t_kelvin'] ],
+);
+
+# Perl suffix, C suffix, C type, rows.
+my @MODULES = (
+    [ 'ip',   'ip',     'double', \@TABLE ],
+    [ 'si',   'si',     'double', \@TABLE_SI ],
+    [ 'ip32', 'ip_f32', 'float',  \@TABLE ],
+);
+
+our @EXPORT_OK = map {
+    my ( $suffix, undef, undef, $rows ) = @{$_};
+    map {"$_->[0]_$suffix"} @{$rows}
+} @MODULES;
 
 sub _make {
-    my ( $name, $in, $out ) = @_;
+    my ( $name, $in, $out, $c_suffix, $type ) = @_;
     my $call = Math::RiceMath::Psychro::FFI::attach(
-        "rm_psychro_${name}_ip",
+        "rm_psychro_${name}_$c_suffix",
         scalar @{$in},
-        scalar @{$out}
+        scalar @{$out}, $type
     );
     return sub {
         my ( $status, @val ) = $call->(@_);
