@@ -3,7 +3,7 @@ with Ada.Strings.Unbounded;
 
 --  Test-only JSONL reader and replay arithmetic use binary64 values.
 package Fixture_JSON with SPARK_Mode => Off is
-   type Document is private;
+   type Document is new Ada.Strings.Unbounded.Unbounded_String;
    package Documents is new Ada.Containers.Indefinite_Vectors (Positive, Document);
    Fixture_Error : exception;
    function Parse (Source : String) return Document;
@@ -22,6 +22,4 @@ package Fixture_JSON with SPARK_Mode => Off is
    function Matches
      (Row, Config : Document; Function_Name, Quantity : String;
       Got : Long_Float) return Boolean;
-private
-   type Document is new Ada.Strings.Unbounded.Unbounded_String;
 end Fixture_JSON;

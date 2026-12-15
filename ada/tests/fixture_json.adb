@@ -139,7 +139,7 @@ package body Fixture_JSON is
       if P <= S'Last then
          raise Fixture_Error with "trailing text";
       end if;
-      return Document (To_Unbounded_String (S));
+      return Document'(To_Unbounded_String (S));
    end Parse;
 
    function Text (Value : Document) return String is

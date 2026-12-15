@@ -1,5 +1,4 @@
-with Ada.Exceptions;
-with Ada.Strings.Fixed;
+with Ada.Containers;
 with AUnit.Assertions; use AUnit.Assertions;
 with GNAT.Expect;
 with GNAT.OS_Lib;
@@ -7,6 +6,7 @@ with Fixture_JSON; use Fixture_JSON;
 with Ricemath_Psychro.Math;
 
 package body Fixture_Checks is
+   use type Ada.Containers.Count_Type;
    package F32 is new Ricemath_Psychro.Math (Float);
    package F64 is new Ricemath_Psychro.Math (Long_Float);
 

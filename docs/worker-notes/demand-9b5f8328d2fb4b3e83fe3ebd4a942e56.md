@@ -5,3 +5,5 @@ Use the offline project gate to validate the change.
 
 Inspected JSONL loaders and replay bounds; implementing tests before helpers.
 - 2026-12-15T02:58:00Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: ada/tests/fixture_checks.adb, ada/tests/fixture_checks.ads, ada/tests/reference.go, ada/tests/test_main.adb, docs/worker-notes/demand-9b5f8328d2fb4b3e83fe3ebd4a942e56.md.
+
+Added tests first, then JSON parsing and elementary wrappers; focused AUnit build now passes compilation.
