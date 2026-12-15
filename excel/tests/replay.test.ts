@@ -41,7 +41,7 @@ await test("Given native fixture results, when bound functions run, then bits an
     replayed++;
   }
   assert.equal(Object.keys(functions).length, 144, "116 existing and 28 new functions");
-  const f64Names = Object.keys(functions).filter((name) => !name.startsWith("ip32_"));
+  const f64Names = Object.keys(functions).filter((name) => !/^(ip|si)32_/.test(name));
   assert.deepEqual([...seen].sort(), f64Names.sort());
   console.log("Excel replay rows:", { replayed, unbound });
 });
