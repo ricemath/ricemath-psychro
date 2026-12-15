@@ -14,11 +14,12 @@ my $ffi;
 
 # Path of the C library: RICEMATH_PSYCHRO_LIB, else target/release under the repository root.
 sub library_path {
+    my ($given_root) = @_;                           # optional repository root, for tests
     my $env = $ENV{RICEMATH_PSYCHRO_LIB};
     return $env if defined $env && -f $env;
     my $ext  = $^O eq 'darwin' ? 'dylib' : 'so';
     my $up   = File::Spec->catdir( ( File::Spec->updir ) x 5 );
-    my $root = abs_path( File::Spec->catdir( dirname( abs_path(__FILE__) ), $up ) );
+    my $root = $given_root // abs_path( File::Spec->catdir( dirname( abs_path(__FILE__) ), $up ) );
     my $file = File::Spec->catfile( $root, 'target', 'release', "libricemath_psychro_capi.$ext" );
     return $file if -f $file;
     my $tried = defined $env ? "RICEMATH_PSYCHRO_LIB=$env" : 'RICEMATH_PSYCHRO_LIB (not set)';

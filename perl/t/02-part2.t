@@ -127,7 +127,7 @@ subtest 'error non_finite' => sub {
 
 subtest 'library not found' => sub {
     local $ENV{RICEMATH_PSYCHRO_LIB} = '/nonexistent/lib.so';
-    my $e = dies { Math::RiceMath::Psychro::FFI::library_path() };
+    my $e = dies { Math::RiceMath::Psychro::FFI::library_path('/nonexistent/root') };
     isa_ok( $e, 'Math::RiceMath::Psychro::Error::LibraryNotFound' );
     like(
         "$e",
