@@ -1,2 +1,3 @@
 Plan: fix ruff findings in tools/oracle/functions.py, delete scratch files, update ruff-baseline and MANIFEST sha.
 Deleted scratch files; ruff on tools/oracle now clean; running gate.
+- 2026-12-15T08:50:54Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-c1de9c8a19c84c20a2ba41fe08c274b7.md, tools/oracle/_base_tmp.py, tools/oracle/_wrap_tmp.py.
