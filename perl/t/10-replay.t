@@ -6,7 +6,7 @@ use FindBin qw($Bin);
 use Test2::V0;
 use lib "$Bin/lib", 'perl/lib', 'lib';
 use Math::RiceMath::Psychro ();
-use Replay qw(read_results replay_line function_name);
+use Replay                  qw(read_results replay_line function_name);
 
 my $path = $ENV{RICEMATH_PSYCHRO_RESULTS};
 die "RICEMATH_PSYCHRO_RESULTS is not set: name the fixture results file\n" if !defined $path;
