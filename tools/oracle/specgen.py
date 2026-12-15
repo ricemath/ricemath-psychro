@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write spec/psychro/*.yaml (spec format v0) from the function table and the fixture run.
 
 Run after gen_fixtures.py, with the project virtual environment:
@@ -16,6 +15,7 @@ are written here and are reviewed by the owner (see docs/spec-format.md).
 
 import argparse
 import copy
+import itertools
 import json
 import math
 import struct
@@ -27,7 +27,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import functions as fx
 import page_text
+import psychro_model as pm
 import yaml
+
+Func = dict[str, Any]  # one entry of the function table (functions.py)
+Spec = dict[str, Any]  # one spec document
 
 PSY = f"PsychroLib 2.5.0 (MIT) at commit {fx.UPSTREAM_COMMIT}"
 ASHRAE_BOOK = "ASHRAE Handbook - Fundamentals (2017), ch. 1"
@@ -60,7 +64,7 @@ EDGE_REASON = {
 LATER = {"S12", "S14"}  # listed: tests of the implementation, not fixture rows
 
 
-def sig_up(x, digits=1):
+def sig_up(x: float, digits: int = 1) -> float:
     """Round up to a number with `digits` significant digits (for tolerances)."""
     if x <= 0:
         return 0.0
@@ -89,7 +93,7 @@ F32_BASIS = (
 )
 
 
-def to_f32(x):
+def to_f32(x: float) -> float:
     """`x` rounded to the nearest binary32 value (ties to even), as a Python float."""
     try:
         return struct.unpack("<f", struct.pack("<f", x))[0]
@@ -97,7 +101,7 @@ def to_f32(x):
         return math.copysign(math.inf, x)
 
 
-def f32_ulp(x):
+def f32_ulp(x: float) -> float:
     """Return the spacing of binary32 numbers above |x| (infinite beyond the f32 range)."""
     a = abs(to_f32(x))
     if not math.isfinite(a):
@@ -106,7 +110,9 @@ def f32_ulp(x):
     return struct.unpack("<f", struct.pack("<I", bits + 1))[0] - a
 
 
-def f32_ulp_term(value, quantity, unit, solver_output, ulps=F32_ULPS):
+def f32_ulp_term(
+    value: float, quantity: str, unit: str, solver_output: bool, ulps: int = F32_ULPS
+) -> float:
     """`ulps` binary32 units in the last place of `value`, in the unit of the route tolerance."""
     d = ulps * f32_ulp(value)
     if solver_output:
@@ -115,32 +121,37 @@ def f32_ulp_term(value, quantity, unit, solver_output, ulps=F32_ULPS):
     return d / den if den > 0 else d
 
 
-def f32_tolerance(f64_tol, value, quantity, unit, solver_output, ulps=F32_ULPS):
-    """Return the f32 tolerance: the greater of `f64_tol` and `ulps` f32 ULPs."""
-    return max(float(f64_tol), f32_ulp_term(value, quantity, unit, solver_output, ulps))
+def f32_tolerance(
+    f64_tol: float, value: float, quantity: str, unit: str, solver_output: bool
+) -> float:
+    """Return the f32 tolerance: the greater of `f64_tol` and `F32_ULPS` f32 ULPs."""
+    return max(float(f64_tol), f32_ulp_term(value, quantity, unit, solver_output, F32_ULPS))
 
 
-def f32_entry(f64_tol):
+def f32_entry(f64_tol: float) -> Spec:
     """Return the `f32_tolerance` block of a validation route."""
     return {"f64_tolerance": f64_tol, "f32_ulps": F32_ULPS, "rule": F32_RULE}
 
 
-def solver_output(f, quantity):
+def solver_output(f: Func, quantity: str) -> bool:
+    """Return whether `quantity` is a solver output of the function `f`."""
     return bool(f.get("solver")) and quantity in ("t_dew_point", "t_wet_bulb")
 
 
-def load_rows(path):
+def load_rows(path: Path) -> tuple[Any, list[Any]]:
+    """Return the header and the rows of a fixture file (None and no rows if absent)."""
     if not path.exists():
         return None, []
     lines = path.read_text(encoding="utf-8").splitlines()
     return json.loads(lines[0])["header"], [json.loads(x) for x in lines[1:]]
 
 
-def temp_like(name):
+def temp_like(name: str) -> bool:
+    """Return whether the quantity `name` is a temperature."""
     return fx.QTY[name][3] == "t"
 
 
-def out_abs(unit_sym, cls):
+def out_abs(unit_sym: str) -> float:
     """Absolute bound near zero, by output unit (a target for the implementation)."""
     scale = {"K": 1e-9, "degC": 1e-9, "degF": 2e-9, "degR": 2e-9, "Pa": 1e-6, "psi": 1e-10,
              "J/kg": 1e-6, "Btu/lb": 1e-9, "m3/kg": 1e-12, "ft3/lb": 1e-11, "kg/m3": 1e-12,
@@ -148,15 +159,14 @@ def out_abs(unit_sym, cls):
     return scale.get(unit_sym, 1e-12)
 
 
-def class_rel(cls):
+def class_rel(cls: str) -> float:
+    """Return the relative tolerance of an accuracy class."""
     return {"exact": 2.3e-16, "closed": 1e-12, "composite": 1e-11, "iterative": 1e-9,
             "bundle": 1e-9}[cls]  # fmt: skip
 
 
-
-def range_entry(f, name, kind, unit, vp):
-    import psychro_model as pm
-
+def range_entry(f: Func, name: str, kind: str, unit: str, vp: dict[str, Any]) -> Spec:
+    """Return the spec entry of input `name` of function `f` for the unit system `unit`."""
     q = fx.QTY[name]
     u = q[1] if unit == "ip" else q[0]
     d = {"name": name, "unit": u, "description": q[2]}
