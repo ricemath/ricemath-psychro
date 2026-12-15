@@ -47,3 +47,5 @@ The rerun passed lint checks and standard Rust tests again. Waiting for no_std, 
 The gate rerun remains green through Rust and no_std checks. Waiting for the remaining cached configuration tests.
 
 The rerun passed no_std, native SIMD, and forced-scalar tests. It is running aarch64 tests again before the remaining language checks.
+
+The rerun passed aarch64 tests, host/ARM comparisons, and spec validation. It is approaching the Go checks that needed writable caches.
