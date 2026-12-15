@@ -27,11 +27,14 @@ package body Si_Replay is
    generic
       type Real is digits <>;
       with package P is new Ricemath_Psychro.Si_Units (Real);
-   function Call (Row : Document; Fn : String; Round : Boolean) return P.Value;
-   function Call (Row : Document; Fn : String; Round : Boolean) return P.Value is
+   function Call (Row : Document; Fn : String; Round : Boolean;
+      Bad_Name : String := ""; Bad_Value : Long_Float := 0.0) return P.Value;
+   function Call (Row : Document; Fn : String; Round : Boolean;
+      Bad_Name : String := ""; Bad_Value : Long_Float := 0.0) return P.Value is
       Inputs : constant Document := Get (Row, "inputs");
       function A (Name : String) return Real is
-        (if Round then Real (Float (Number (Get (Inputs, Name))))
+        (if Name = Bad_Name then Real (Bad_Value)
+         elsif Round then Real (Float (Number (Get (Inputs, Name))))
          else Real (Number (Get (Inputs, Name))));
    begin
       return
@@ -98,6 +101,27 @@ package body Si_Replay is
          end if;
       end if;
    end Check_Row;
+   procedure Nonfinite_Inputs (Row : Document; Fn : String) is
+      Inputs : constant Document := Get (Row, "inputs");
+      Bad : constant array (1 .. 3) of Long_Float :=
+        [Number (Parse ("""NaN""")), Number (Parse ("""Infinity""")),
+         Number (Parse ("""-Infinity"""))];
+      V : S64.Value;
+      W : S32.Value;
+   begin
+      --  Given any argument, when non-finite, then both types name that input.
+      for I in 1 .. Length (Inputs) loop
+         for X of Bad loop
+            V := C64 (Row, Fn, False, Key (Inputs, I), X);
+            W := C32 (Row, Fn, True, Key (Inputs, I), X);
+            Assert (not V.Ok and then not W.Ok and then
+              V.Failure.Kind = Non_Finite and then W.Failure.Kind = Non_Finite
+              and then Trimmed (V.Failure).Input = Key (Inputs, I)
+              and then Trimmed (W.Failure).Input = Key (Inputs, I),
+              Fn & " non-finite kind and input");
+         end loop;
+      end loop;
+   end Nonfinite_Inputs;
    generic
       type Real is digits <>;
       with package P is new Ricemath_Psychro.Si_Units (Real);
@@ -154,12 +178,18 @@ package body Si_Replay is
       Edges_64;
       Edges_32;
       for Fn of Names loop
+         declare Tested_Nonfinite : Boolean := False;
+         begin
          for Route of Routes loop
             declare Path : constant String := "tests/fixtures/" & Route.all & "/" & Fn.all & ".jsonl";
             begin
                if Ada.Directories.Exists (Path) then
                   for Row of Read_Rows (Path) loop
                      if Text (Get (Row, "variant")) = "si" then
+                        if not Tested_Nonfinite then
+                           Nonfinite_Inputs (Row, Fn.all);
+                           Tested_Nonfinite := True;
+                        end if;
                         Check_Row (Row, Config, Fn.all);
                         Count := Count + 1;
                      end if;
@@ -167,6 +197,7 @@ package body Si_Replay is
                end if;
             end;
          end loop;
+         end;
       end loop;
       Assert (Count > 0, "no SI rows replayed");
       Ada.Text_IO.Put_Line ("SI replay rows:" & Count'Image);
