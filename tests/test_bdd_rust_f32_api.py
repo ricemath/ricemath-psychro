@@ -8,7 +8,7 @@ from functools import partial
 from pathlib import Path
 
 import pytest
-from pytest_bdd import given, scenarios, then, when
+from pytest_bdd import given, parsers, scenarios, then, when
 
 ROOT = Path(__file__).resolve().parents[1]
 scenarios("features/rust_f32_api.feature")
@@ -32,59 +32,34 @@ def api_exists() -> None:
     assert (ROOT / "src/ip.rs").is_file()
 
 
-def run_contract(name: str) -> None:
-    """Run exactly one bounded Rust API contract test."""
+# New step: dispatch the three Rust API contracts through the same bounded runner.
+@when(parsers.re(
+    r"(?P<operation>a consumer compiles against the corresponding f32 modules"
+    r"|the f32 functions run|both APIs receive the same values)",
+))
+def exercise_contract(context: dict[str, bool | str], operation: str) -> None:
+    """Run the selected Rust contract and record its successful outcome."""
+    name = {
+        "a consumer compiles against the corresponding f32 modules": "public_inventory",
+        "the f32 functions run": "round_once",
+        "both APIs receive the same values": "domain_errors",
+    }[operation]
     result = run(
         ["nice", "-n", "10", "cargo", "test", "--offline", "-j", "4",
          "--test", "f32_api", name, "--", "--exact"],
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert "1 passed" in result.stdout, result.stdout
-
-
-# New step: compile and exercise the Rust inventory without importing a Python binding.
-@when("a consumer compiles against the corresponding f32 modules")
-def compile_inventory(context: dict[str, bool | str]) -> None:
-    """Compile and verify the public single-precision inventory."""
-    run_contract("public_inventory")
     context["inventory"] = True
 
 
-# New step: expose the observable Rust inventory check as a BDD outcome.
+# New step: report successful Rust contracts as observable BDD outcomes.
 @then("the public f32 inventory matches the f64 API")
-def inventory_matches(context: dict[str, bool | str]) -> None:
-    """Require the Rust inventory contract to have passed."""
-    assert context["inventory"]
-
-
-# New step: exercise all Rust f32 functions on existing fixture inputs.
-@when("the f32 functions run")
-def compute(context: dict[str, bool | str]) -> None:
-    """Check final rounding across the existing fixture inputs."""
-    run_contract("round_once")
-    context["rounding"] = True
-
-
-# New step: report the bitwise rounding contract, including an intermediate-rounding counterexample.
 @then("every numeric output matches final rounding of the widened f64 computation")
-def rounded_once(context: dict[str, bool | str]) -> None:
-    """Require the bitwise final-rounding contract to have passed."""
-    assert context["rounding"]
-
-
-# New step: compare Rust errors on identical widened inputs and neighboring f32 boundary values.
-@when("both APIs receive the same values")
-def compare_errors(context: dict[str, bool | str]) -> None:
-    """Check domain errors on widened inputs and boundary neighbors."""
-    run_contract("domain_errors")
-    context["errors"] = True
-
-
-# New step: report the full Error equality checks from the Rust boundary test.
 @then("their domain errors match including adjacent f32 values")
-def errors_match(context: dict[str, bool | str]) -> None:
-    """Require the Rust domain-error contract to have passed."""
-    assert context["errors"]
+def inventory_matches(context: dict[str, bool | str]) -> None:
+    """Require the selected Rust contract to have passed."""
+    assert context["inventory"]
 
 
 # New step: read the two documentation artifacts named by the acceptance criteria.
@@ -101,6 +76,8 @@ def docs_match(context: dict[str, bool | str]) -> None:
     """Check that the documents state the single-precision contract."""
     plan = context["plan"]
     spec_format = context["format"]
+    assert isinstance(plan, str)
+    assert isinstance(spec_format, str)
     assert "f32 (S13): **yes**" in plan
     assert "`si32`" in plan
     assert "`ip32`" in plan
