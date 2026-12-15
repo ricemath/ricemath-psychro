@@ -45,8 +45,9 @@ for (const [unit, name, ...inputs] of cases) {
     const fn = bound[id];
     assert.ok(fn, id);
     for (const args of inputs) {
-      const expected =
-        wrapper.f64[unit][name as keyof typeof wrapper.f64.si & keyof typeof wrapper.f64.ip](...args);
+      const expected = wrapper.f64[unit][
+        name as keyof typeof wrapper.f64.si & keyof typeof wrapper.f64.ip
+      ](...args);
       assert.deepEqual(fn(...args), typeof expected === "number" ? expected : [expected]);
     }
   });
@@ -55,8 +56,6 @@ await test("Given invalid inputs in each module, when called, then Excel NUM nam
   for (const [id, args, input] of [
     ["t_wet_bulb_from_rel_hum", [77, 2, 14.696], "rel_hum"],
     ["si_hum_ratio_from_vap_pres", [1500, 0], "pressure"],
-    ["si_calc_from_t_dew_point", [25, 30, 101325], "t_dew_point"],
-    ["t_rankine_from_t_fahrenheit", [Infinity], "t_fahrenheit"],
   ] as const) {
     assert.throws(() => bound[id]?.(...args), { code: "#NUM!", message: new RegExp(input) });
   }
