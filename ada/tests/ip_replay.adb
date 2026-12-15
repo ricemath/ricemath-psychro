@@ -159,11 +159,17 @@ package body Ip_Replay is
       Tiny : constant Float := From_Bits (1);
       Huge : constant Float := Float'Last;
       V : S.Value;
+      Halfway : constant Long_Float := 1.0 + 2.0 ** (-24);
       Endpoints : constant array (1 .. 2) of Float := [-148.0, 392.0];
       Humidities : constant array (1 .. 6) of Float :=
         [-Tiny, 0.0, Tiny, Float'Adjacent (1.0, 0.0), 1.0, Float'Adjacent (1.0, 2.0)];
       Pressures : constant array (1 .. 4) of Float := [-Tiny, -0.0, 0.0, Tiny];
    begin
+      --  Given a binary64 midpoint, when narrowed, then ties go to even.
+      Assert (Bits (S.Round (S.Wide.Value'(True, Halfway)).Data) =
+        16#3F80_0000#, "even lower midpoint");
+      Assert (Bits (S.Round (S.Wide.Value'(True, Halfway + 2.0 ** (-23))).Data) =
+        16#3F80_0002#, "even upper midpoint");
       --  Given coefficient arithmetic, when narrowed, then round once.
       Assert (Bits (S.Dry_Air_Enthalpy (Tiny).Data) = 0, "positive underflow");
       Assert (Bits (S.Dry_Air_Enthalpy (-Tiny).Data) = 16#8000_0000#, "negative underflow");
