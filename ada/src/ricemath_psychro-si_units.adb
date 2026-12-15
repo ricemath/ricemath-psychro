@@ -1,5 +1,6 @@
 with Ricemath_Psychro.Math;
 --  Float arithmetic is outside the proofs.
+
 package body Ricemath_Psychro.Si_Units
   with SPARK_Mode => Off
 is
@@ -12,7 +13,7 @@ is
    Molar_Ratio : constant Real := Real (Long_Float'(0.621_945));
    Min_Hum     : constant Real := Real (Long_Float'(1.0e-7));
    type Coefficients is array (Positive range 1 .. 7) of Long_Float;
-   Ice   : constant Coefficients :=
+   Ice         : constant Coefficients :=
      [-5.674_535_9E+03,
       6.392_524_7,
       -9.677_843E-03,
@@ -20,7 +21,7 @@ is
       2.074_782_5E-09,
       -9.484_024E-13,
       4.163_501_9];
-   Water : constant Coefficients :=
+   Water       : constant Coefficients :=
      [-5.800_220_6E+03,
       1.391_499_3,
       -4.864_023_9E-02,
@@ -80,7 +81,9 @@ is
           (Real (C (1)) / K + Real (C (2)) + Poly + Real (C (7)) * M.Ln (K));
    end Pws_Unchecked;
    function Pws (T : Real; Name : String) return Value
-   is (if T < T_Min or else T > T_Max
+   is (if not Finite (T)
+       then Fail (Non_Finite, Name)
+       elsif T < T_Min or else T > T_Max
        then Fail (Out_Of_Range, Name)
        else Good (Pws_Unchecked (T)));
    function Hum_Ratio_From_Pw (Pw, Pressure : Real) return Value is
@@ -104,11 +107,8 @@ is
          then Direct
          else Pressure * (W / (Molar_Ratio + W)));
    end Pw_From_Hum_Ratio;
-   function Sat_Vap_Pres (T_Dry_Bulb : Real) return Value is
-      C : constant Value := Check ("t_dry_bulb", T_Dry_Bulb);
-   begin
-      return (if C.Ok then Pws (T_Dry_Bulb, "t_dry_bulb") else C);
-   end Sat_Vap_Pres;
+   function Sat_Vap_Pres (T_Dry_Bulb : Real) return Value
+   is (Pws (T_Dry_Bulb, "t_dry_bulb"));
    function Vap_Pres_From_Rel_Hum (T_Dry_Bulb, Rel_Hum : Real) return Value is
       C : Value := Check ("t_dry_bulb", T_Dry_Bulb, "rel_hum", Rel_Hum);
    begin
@@ -130,11 +130,8 @@ is
       return
         (if C.Ok then Finite_Result (Vap_Pres / C.Data, "vap_pres") else C);
    end Rel_Hum_From_Vap_Pres;
-   function Vap_Pres_From_T_Dew_Point (T_Dew_Point : Real) return Value is
-      C : constant Value := Check ("t_dew_point", T_Dew_Point);
-   begin
-      return (if C.Ok then Pws (T_Dew_Point, "t_dew_point") else C);
-   end Vap_Pres_From_T_Dew_Point;
+   function Vap_Pres_From_T_Dew_Point (T_Dew_Point : Real) return Value
+   is (Pws (T_Dew_Point, "t_dew_point"));
    function Hum_Ratio_From_Vap_Pres (Vap_Pres, Pressure : Real) return Value is
       C : Value := Check ("vap_pres", Vap_Pres, "pressure", Pressure);
    begin

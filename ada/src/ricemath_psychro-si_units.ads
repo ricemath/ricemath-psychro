@@ -1,6 +1,7 @@
 --  The SI functions: degC, Pa, kg, m, J. Port of src/si.rs and of the part of
 --  src/system.rs that it calls. Each function returns a Value: a number or an
 --  Error, never an exception. Float arithmetic is outside the proofs.
+
 generic
    type Real is digits <>;
 package Ricemath_Psychro.Si_Units with SPARK_Mode => Off is
@@ -8,6 +9,7 @@ package Ricemath_Psychro.Si_Units with SPARK_Mode => Off is
       case Ok is
          when True =>
             Data : Real := 0.0;
+
          when False =>
             Failure : Error (Length => Max_Name);
       end case;
