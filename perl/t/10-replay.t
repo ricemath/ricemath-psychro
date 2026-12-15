@@ -19,10 +19,18 @@ for my $line ( @{$lines} ) {
     my $want = join q{,}, @{ $line->{out} };
     my $got  = join q{,}, @{$bits};
     my @bad;
-    push @bad, "code $code vs $line->{code}"       if $code != $line->{code};
-    push @bad, "bits $got vs $want"                if $got ne $want;
-    push @bad, "detail $detail vs $line->{detail}" if $detail ne $line->{detail};
-    push @bad, "kind $kind vs $line->{kind}"       if $code && $kind ne $line->{kind};
+    if ( $code != $line->{code} ) {
+        push @bad, "code $code vs $line->{code}";
+    }
+    if ( $got ne $want ) {
+        push @bad, "bits $got vs $want";
+    }
+    if ( $detail ne $line->{detail} ) {
+        push @bad, "detail $detail vs $line->{detail}";
+    }
+    if ( $code && $kind ne $line->{kind} ) {
+        push @bad, "kind $kind vs $line->{kind}";
+    }
     push @diff, "line $line->{no} " . function_name($line) . ": @bad" if @bad;
 }
 
