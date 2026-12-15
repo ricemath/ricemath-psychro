@@ -195,7 +195,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn t_kelvin_from_t_celsius(t_celsius: f64) -> Result<f64, Error>
   ```
 
@@ -235,7 +236,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn t_celsius_from_t_kelvin(t_kelvin: f64) -> Result<f64, Error>
   ```
 
@@ -275,7 +277,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `ip`, `f64`. The `ip32` module has `f32` types (and `MoistAir32`).
+  // Module `ip`, `f64`. The `ip32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn t_rankine_from_t_fahrenheit(
       t_fahrenheit: f64,
   ) -> Result<f64, Error>
@@ -318,8 +321,11 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `ip`, `f64`. The `ip32` module has `f32` types (and `MoistAir32`).
-  pub fn t_fahrenheit_from_t_rankine(t_rankine: f64) -> Result<f64, Error>
+  // Module `ip`, `f64`. The `ip32` module has `f32` types
+  // (and `MoistAir32`).
+  pub fn t_fahrenheit_from_t_rankine(
+      t_rankine: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `ip` (`f64`) and `ip32` (`f32`).
@@ -359,7 +365,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn sat_vap_pres(t_dry_bulb: f64) -> Result<f64, Error>
   ```
 
@@ -400,7 +407,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn vap_pres_from_rel_hum(
       t_dry_bulb: f64,
       rel_hum: f64,
@@ -445,7 +453,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn rel_hum_from_vap_pres(
       t_dry_bulb: f64,
       vap_pres: f64,
@@ -490,8 +499,11 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn vap_pres_from_t_dew_point(t_dew_point: f64) -> Result<f64, Error>
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
+  pub fn vap_pres_from_t_dew_point(
+      t_dew_point: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
@@ -531,7 +543,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn vap_pres_from_hum_ratio(
       hum_ratio: f64,
       pressure: f64,
@@ -576,7 +589,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn vapor_pressure_deficit(
       t_dry_bulb: f64,
       hum_ratio: f64,
@@ -623,7 +637,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn hum_ratio_from_vap_pres(
       vap_pres: f64,
       pressure: f64,
@@ -669,7 +684,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn hum_ratio_from_rel_hum(
       t_dry_bulb: f64,
       rel_hum: f64,
@@ -717,7 +733,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn rel_hum_from_hum_ratio(
       t_dry_bulb: f64,
       hum_ratio: f64,
@@ -764,7 +781,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn hum_ratio_from_t_dew_point(
       t_dew_point: f64,
       pressure: f64,
@@ -810,7 +828,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn hum_ratio_from_t_wet_bulb(
       t_dry_bulb: f64,
       t_wet_bulb: f64,
@@ -858,8 +877,11 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn specific_hum_from_hum_ratio(hum_ratio: f64) -> Result<f64, Error>
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
+  pub fn specific_hum_from_hum_ratio(
+      hum_ratio: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
@@ -899,7 +921,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn hum_ratio_from_specific_hum(
       specific_hum: f64,
   ) -> Result<f64, Error>
@@ -942,7 +965,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn sat_hum_ratio(
       t_dry_bulb: f64,
       pressure: f64,
@@ -988,7 +1012,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn degree_of_saturation(
       t_dry_bulb: f64,
       hum_ratio: f64,
@@ -1036,7 +1061,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn t_dew_point_from_rel_hum(
       t_dry_bulb: f64,
       rel_hum: f64,
@@ -1082,7 +1108,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn t_dew_point_from_vap_pres(
       t_dry_bulb: f64,
       vap_pres: f64,
@@ -1128,7 +1155,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn t_dew_point_from_hum_ratio(
       t_dry_bulb: f64,
       hum_ratio: f64,
@@ -1176,7 +1204,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn t_dew_point_from_t_wet_bulb(
       t_dry_bulb: f64,
       t_wet_bulb: f64,
@@ -1225,7 +1254,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn t_wet_bulb_from_rel_hum(
       t_dry_bulb: f64,
       rel_hum: f64,
@@ -1274,7 +1304,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn t_wet_bulb_from_hum_ratio(
       t_dry_bulb: f64,
       hum_ratio: f64,
@@ -1322,7 +1353,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn t_wet_bulb_from_t_dew_point(
       t_dry_bulb: f64,
       t_dew_point: f64,
@@ -1371,7 +1403,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn rel_hum_from_t_dew_point(
       t_dry_bulb: f64,
       t_dew_point: f64,
@@ -1417,7 +1450,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn rel_hum_from_t_wet_bulb(
       t_dry_bulb: f64,
       t_wet_bulb: f64,
@@ -1465,7 +1499,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn dry_air_enthalpy(t_dry_bulb: f64) -> Result<f64, Error>
   ```
 
@@ -1506,7 +1541,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn dry_air_volume(
       t_dry_bulb: f64,
       pressure: f64,
@@ -1551,7 +1587,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn dry_air_density(
       t_dry_bulb: f64,
       pressure: f64,
@@ -1596,7 +1633,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn moist_air_enthalpy(
       t_dry_bulb: f64,
       hum_ratio: f64,
@@ -1641,7 +1679,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn t_dry_bulb_from_enthalpy_and_hum_ratio(
       enthalpy: f64,
       hum_ratio: f64,
@@ -1667,7 +1706,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   ```rust
   use ricemath_psychro::si;
 
-  let value = si::t_dry_bulb_from_enthalpy_and_hum_ratio(50_000.0, 0.01)?;
+  let value =
+      si::t_dry_bulb_from_enthalpy_and_hum_ratio(50_000.0, 0.01)?;
   println!("{value}");
   ```
 
@@ -1686,7 +1726,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn hum_ratio_from_enthalpy_and_t_dry_bulb(
       enthalpy: f64,
       t_dry_bulb: f64,
@@ -1712,7 +1753,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   ```rust
   use ricemath_psychro::si;
 
-  let value = si::hum_ratio_from_enthalpy_and_t_dry_bulb(50_000.0, 25.0)?;
+  let value =
+      si::hum_ratio_from_enthalpy_and_t_dry_bulb(50_000.0, 25.0)?;
   println!("{value}");
   ```
 
@@ -1731,7 +1773,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn moist_air_volume(
       t_dry_bulb: f64,
       hum_ratio: f64,
@@ -1778,7 +1821,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn t_dry_bulb_from_moist_air_volume_and_hum_ratio(
       volume: f64,
       hum_ratio: f64,
@@ -1806,7 +1850,11 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
   ```rust
   use ricemath_psychro::si;
 
-  let value = si::t_dry_bulb_from_moist_air_volume_and_hum_ratio(0.86, 0.01, 101_325.0)?;
+  let value = si::t_dry_bulb_from_moist_air_volume_and_hum_ratio(
+      0.86,
+      0.01,
+      101_325.0,
+  )?;
   println!("{value}");
   ```
 
@@ -1825,7 +1873,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn moist_air_density(
       t_dry_bulb: f64,
       hum_ratio: f64,
@@ -1872,7 +1921,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn sat_air_enthalpy(
       t_dry_bulb: f64,
       pressure: f64,
@@ -1918,7 +1968,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn standard_atm_pressure(altitude: f64) -> Result<f64, Error>
   ```
 
@@ -1959,7 +2010,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn standard_atm_temperature(altitude: f64) -> Result<f64, Error>
   ```
 
@@ -1999,7 +2051,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn station_pressure(
       sea_level_pressure: f64,
       altitude: f64,
@@ -2046,7 +2099,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn sea_level_pressure(
       station_pressure: f64,
       altitude: f64,
@@ -2093,7 +2147,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn calc_from_rel_hum(
       t_dry_bulb: f64,
       rel_hum: f64,
@@ -2164,7 +2219,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn calc_from_t_dew_point(
       t_dry_bulb: f64,
       t_dew_point: f64,
@@ -2222,7 +2278,8 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 - **Call:**
 
   ```rust
-  // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
+  // Module `si`, `f64`. The `si32` module has `f32` types
+  // (and `MoistAir32`).
   pub fn calc_from_t_wet_bulb(
       t_dry_bulb: f64,
       t_wet_bulb: f64,
