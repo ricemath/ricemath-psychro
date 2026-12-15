@@ -30,10 +30,10 @@ sub from_status {
     my ( $class, $status, $kind_name, $names ) = @_;
     my $kind  = $status % 256;
     my $input = int( $status / 256 );
-    my $pos   = $input > 0   ? $input - 1     : undef;
-    my $field = defined $pos ? $names->[$pos] : undef;
-    my $sub   = $kind >= 1 ? $KIND[ $kind - 1 ] : undef;
-    my $cls   = defined $sub ? "${class}::$sub" : $class;
+    my $pos   = $input > 0   ? $input - 1         : undef;
+    my $field = defined $pos ? $names->[$pos]     : undef;
+    my $sub   = $kind >= 1   ? $KIND[ $kind - 1 ] : undef;
+    my $cls   = defined $sub ? "${class}::$sub"   : $class;
     return $cls->throw(
         status    => $status,
         kind      => $kind,
