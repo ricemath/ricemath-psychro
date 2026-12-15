@@ -13,3 +13,4 @@ Net task changes are now below 400 lines. Shared finite-result flooring removes 
 Review found a combined-invalid-input priority case: restored wet-first composite checks and pressure-first bundle checks, with three regression assertions.
 Final AUnit run passed in 8.98 seconds; formatting and whitespace checks pass. The full gate is completing Go cross-builds before the remaining language checks.
 - 2026-12-15T06:59:41Z launcher: no commit for 60 s; 758 s elapsed. Files changed so far: ada/src/ricemath_psychro-inch_pound.adb, ada/src/ricemath_psychro-inch_pound.ads, ada/src/ricemath_psychro-inch_pound_32.ads, ada/tests/ip_replay.adb, docs/worker-notes/demand-4d5ca9532c4c4b39b2e3c37ffb4cc344.md.
+The gate passed the language checks and documentation examples and reached final cross-binding verification; waiting for its exit status.
