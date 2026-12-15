@@ -33,3 +33,5 @@ SIMD fixture and integration checks are passing. Continued to wait for the requi
 - 2026-12-15T03:08:40Z launcher: no commit for 60 s; 791 s elapsed. Files changed so far: ada/src/ricemath_psychro-math.ads, ada/tests/fixture_checks.adb, ada/tests/fixture_checks.ads, ada/tests/fixture_json.adb, ada/tests/fixture_json.ads, ada/tests/reference.go, ada/tests/test_main.adb, docs/worker-notes/demand-9b5f8328d2fb4b3e83fe3ebd4a942e56.md.
 
 Native SIMD checks passed. The gate is building and testing the aarch64 configuration under QEMU.
+
+The aarch64 unit tests, batch tests, and 205 doctests passed. The gate is checking host/ARM contracts next.
