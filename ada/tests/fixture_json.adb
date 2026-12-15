@@ -188,14 +188,11 @@ package body Fixture_JSON is
       function From_Bits is new Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
       S : constant String := Ada.Characters.Handling.To_Lower (Text (Value));
    begin
-      if S = "nan" then
-         return From_Bits (16#7FF8_0000_0000_0000#);
-      elsif S = "inf" or else S = "+inf" or else S = "infinity" then
-         return From_Bits (16#7FF0_0000_0000_0000#);
-      elsif S = "-inf" or else S = "-infinity" then
-         return From_Bits (16#FFF0_0000_0000_0000#);
-      end if;
-      return Long_Float'Value (S);
+      return (case S is
+        when "nan" => From_Bits (16#7FF8_0000_0000_0000#),
+        when "inf" | "+inf" | "infinity" => From_Bits (16#7FF0_0000_0000_0000#),
+        when "-inf" | "-infinity" => From_Bits (16#FFF0_0000_0000_0000#),
+        when others => Long_Float'Value (S));
    exception
       when Constraint_Error => raise Fixture_Error with "not a number: " & S;
    end Number;
@@ -205,24 +202,18 @@ package body Fixture_JSON is
      (Got, Want : Long_Float; Quantity, Variant : String;
       Solver : Boolean := False) return Long_Float is
       D : constant Long_Float := abs (Got - Want);
-      Scale : Long_Float := 0.0;
+      Scale : constant Long_Float :=
+        (if Quantity in "hum_ratio" | "specific_hum" | "sat_hum_ratio" then 1.0e-7
+         elsif Quantity = "vapor_pressure_deficit" then 1.0e-9
+         elsif Quantity in "t_dry_bulb" | "t_dew_point" | "t_wet_bulb" | "t_celsius" |
+           "t_kelvin" | "t_fahrenheit" | "t_rankine" | "rel_hum" | "degree_of_saturation" |
+           "sat_air_enthalpy" | "dry_air_enthalpy" | "moist_air_enthalpy" | "enthalpy" |
+           "standard_atm_temperature" then 1.0 else 0.0);
    begin
       if D /= D then
          return Number (Parse ("""inf"""));
-      end if;
-      if Solver and then Quantity in "t_dew_point" | "t_wet_bulb" then
+      elsif Solver and then Quantity in "t_dew_point" | "t_wet_bulb" then
          return (if Variant = "ip" then D * 5.0 / 9.0 else D);
-      end if;
-      if Quantity in "hum_ratio" | "specific_hum" | "sat_hum_ratio" then
-         Scale := 1.0e-7;
-      elsif Quantity = "vapor_pressure_deficit" then
-         Scale := 1.0e-9;
-      elsif Quantity in "t_dry_bulb" | "t_dew_point" | "t_wet_bulb" | "t_celsius" |
-        "t_kelvin" | "t_fahrenheit" | "t_rankine" | "rel_hum" | "degree_of_saturation" |
-        "sat_air_enthalpy" | "dry_air_enthalpy" | "moist_air_enthalpy" | "enthalpy" |
-        "standard_atm_temperature"
-      then
-         Scale := 1.0;
       end if;
       return (if abs Want + Scale > 0.0 then D / (abs Want + Scale) else D);
    end Measure;

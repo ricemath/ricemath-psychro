@@ -1,4 +1,5 @@
 with Ada.Containers;
+with Ada.Directories;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
@@ -18,13 +19,12 @@ package body Fixture_Checks is
    begin
       --  Given malformed row 3, when read, then the error names its line.
       Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Path);
-      Ada.Text_IO.Put_Line (File, "{""header"":{}}" & ASCII.LF & "{""inputs"": [1,]}");
+      Ada.Text_IO.Put_Line (File, "{""header"":{}}" & ASCII.LF & ASCII.LF & "{""inputs"": [1,]}");
       Ada.Text_IO.Close (File);
       begin
          Assert (Read_Rows (Path).Is_Empty, "bad row accepted");
       exception
          when E : Fixture_Error =>
-            Ada.Text_IO.Put_Line (Ada.Exceptions.Exception_Message (E));
             Failed := Ada.Strings.Fixed.Index
               (Ada.Exceptions.Exception_Message (E), Path & ": line 3:") > 0;
       end;
@@ -63,12 +63,9 @@ package body Fixture_Checks is
                      declare
                         Expected : constant Document := Get (Row, "expected");
                         Quantity : constant String := Key (Expected, 1);
-                        Name : constant String := Ada.Strings.Fixed.Head
-                          (Path (Ada.Strings.Fixed.Index (Path, "/", Ada.Strings.Backward) + 1 ..
-                           Path'Last), Path'Last - Ada.Strings.Fixed.Index
-                             (Path, "/", Ada.Strings.Backward) - 6);
+                        File : constant String := Ada.Directories.Simple_Name (Path);
                      begin
-                        Assert (Matches (Row, Config, Name, Quantity,
+                        Assert (Matches (Row, Config, File (1 .. File'Last - 6), Quantity,
                           Number (Get (Expected, Quantity))), Path);
                      end;
                   end if;

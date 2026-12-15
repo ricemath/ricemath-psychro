@@ -1,7 +1,6 @@
 with Ada.Containers.Indefinite_Vectors;
 with Ada.Strings.Unbounded;
 with Ricemath_Psychro;
-
 --  Test-only JSONL reader and replay arithmetic use binary64 values.
 package Fixture_JSON with SPARK_Mode => Off is
    type Document is new Ada.Strings.Unbounded.Unbounded_String;
