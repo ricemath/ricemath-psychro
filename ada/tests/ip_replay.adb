@@ -50,15 +50,23 @@ package body Ip_Replay is
       return (Length => Name'Length, Kind => E.Kind, Input => Name);
    end Trimmed;
 
+   --  Bound of the f32 replay: the f32 result against the f64 result at the
+   --  same f32 inputs, measured as the replay measures a value.
+   F32_Bound : constant Long_Float := 1.0e-5;
+   --  Bound of the f32 result against the f64 result at the same f32 inputs.
+
    generic
       type Real is digits <>;
       with package P is new Ricemath_Psychro.Inch_Pound (Real);
-   procedure Replay_One (Row, Config : Document; Fn : String; Count : in out Natural);
+   function Dispatch (Row : Document; Fn : String; Round : Boolean) return P.Value;
 
-   procedure Replay_One (Row, Config : Document; Fn : String; Count : in out Natural) is
+   function Dispatch (Row : Document; Fn : String; Round : Boolean) return P.Value is
       Inputs : constant Document := Get (Row, "inputs");
-      function A (Name : String) return Real is (Real (Number (Get (Inputs, Name))));
-      function Call return P.Value is
+      function A (Name : String) return Real is
+        (if Round then Real (Float (Number (Get (Inputs, Name))))
+         else Real (Number (Get (Inputs, Name))));
+   begin
+      return
         (if Fn = "sat_vap_pres" then P.Sat_Vap_Pres (A ("t_dry_bulb"))
          elsif Fn = "vap_pres_from_rel_hum" then P.Vap_Pres_From_Rel_Hum (A ("t_dry_bulb"), A ("rel_hum"))
          elsif Fn = "rel_hum_from_vap_pres" then P.Rel_Hum_From_Vap_Pres (A ("t_dry_bulb"), A ("vap_pres"))
@@ -97,24 +105,33 @@ package body Ip_Replay is
            P.Station_Pressure (A ("sea_level_pressure"), A ("altitude"), A ("t_dry_bulb"))
          elsif Fn = "t_fahrenheit_from_t_rankine" then P.T_Fahrenheit_From_T_Rankine (A ("t_rankine"))
          else P.T_Rankine_From_T_Fahrenheit (A ("t_fahrenheit")));
-      V : constant P.Value := Call;
+   end Dispatch;
+
+   function Call_32 is new Dispatch (Float, P32);
+   function Call_64 is new Dispatch (Long_Float, P64);
+
+   procedure Replay_Row (Row, Config : Document; Fn : String) is
       Id : constant String := Text (Get (Row, "id"));
+      V64 : constant P64.Value := Call_64 (Row, Fn, False);
+      V32 : constant P32.Value := Call_32 (Row, Fn, False);
    begin
-      Count := Count + 1;
-      if V.Ok then
+      if V64.Ok then
          declare
             Quantity : constant String := Key (Get (Row, "expected"), 1);
+            Ref : constant P64.Value := Call_64 (Row, Fn, True);
          begin
-            Assert (Matches (Row, Config, Fn, Quantity, Long_Float (V.Data)),
-                    Id & " " & Real'Image (V.Data) & " want " & Text (Get (Get (Row, "expected"), Quantity)) & " digits" & Real'Digits'Image);
+            Assert (Matches (Row, Config, Fn, Quantity, V64.Data), Id & " f64");
+            --  Given f32 inputs, when replayed, then f32 stays near f64.
+            Assert (V32.Ok and then Ref.Ok, Id & " f32 error");
+            Assert (Measure (Long_Float (V32.Data), Ref.Data, Quantity, "ip") <= F32_Bound,
+                    Id & " f32 above bound");
          end;
       else
-         Assert (Matches_Error (Row, Trimmed (V.Failure)), Id & ": error kind or input");
+         Assert (Matches_Error (Row, Trimmed (V64.Failure)), Id & " f64 error");
+         Assert (not V32.Ok and then V32.Failure.Kind = V64.Failure.Kind
+                 and then Trimmed (V32.Failure) = Trimmed (V64.Failure), Id & " f32 error");
       end if;
-   end Replay_One;
-
-   procedure Run_32 is new Replay_One (Float, P32);
-   procedure Run_64 is new Replay_One (Long_Float, P64);
+   end Replay_Row;
 
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -132,8 +149,8 @@ package body Ip_Replay is
                if Ada.Directories.Exists (Path) then
                   for Row of Read_Rows (Path) loop
                      if Text (Get (Row, "variant")) = "ip" then
-                        Run_64 (Row, Config, Name.all, Count);
-                        Run_32 (Row, Config, Name.all, Count);
+                        Replay_Row (Row, Config, Name.all);
+                        Count := Count + 1;
                      end if;
                   end loop;
                end if;
