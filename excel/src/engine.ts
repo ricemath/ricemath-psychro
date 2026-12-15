@@ -22,7 +22,14 @@ export function call<T>(fn: () => T): T {
     return fn();
   } catch (error) {
     if (!(error instanceof PsychroError)) throw error;
-    const numeric = ["out_of_range", "non_finite", "inconsistent_inputs", "no_convergence", "invalid_input", "no_value"].includes(error.kind);
+    const numeric = [
+      "out_of_range",
+      "non_finite",
+      "inconsistent_inputs",
+      "no_convergence",
+      "invalid_input",
+      "no_value",
+    ].includes(error.kind);
     throw errorFactory(numeric ? "#NUM!" : "#VALUE!", error.message);
   }
 }

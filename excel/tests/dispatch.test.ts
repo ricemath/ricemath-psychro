@@ -6,7 +6,9 @@ import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 
 await test("Given no engine, when engine is read, then it throws", (): void => {
-  assert.throws((): void => { engine(); }, /engine/i);
+  assert.throws((): void => {
+    engine();
+  }, /engine/i);
 });
 const wasm = process.env.RICEMATH_PSYCHRO_WASM;
 assert.ok(wasm, "RICEMATH_PSYCHRO_WASM must name the wasm module");
@@ -14,31 +16,68 @@ const wrapper = await load(readFileSync(wasm));
 setEngine(wrapper);
 await test("Given IP inputs, when each custom function runs, then wrapper bits match", (): void => {
   for (const [name, second] of [
-    ["calc_from_rel_hum", 0.5], ["calc_from_t_dew_point", 55],
-    ["calc_from_t_wet_bulb", 65], ["degree_of_saturation", 0.01],
+    ["calc_from_rel_hum", 0.5],
+    ["calc_from_t_dew_point", 55],
+    ["calc_from_t_wet_bulb", 65],
+    ["degree_of_saturation", 0.01],
   ] as const) {
     const expected = wrapper.f64.ip[name](77, second, 14.696);
-    assert.deepEqual(functions[name](77, second, 14.696), typeof expected === "number" ? expected : [expected]);
+    assert.deepEqual(
+      functions[name](77, second, 14.696),
+      typeof expected === "number" ? expected : [expected],
+    );
   }
 });
 await test("Given invalid inputs, when called, then NUM names the input", (): void => {
   for (const rel_hum of [-1, 2, NaN, Infinity]) {
-    assert.throws((): void => { functions.calc_from_rel_hum(77, rel_hum, 14.696); },
-      { code: "#NUM!", message: /rel_hum/ });
+    assert.throws(
+      (): void => {
+        functions.calc_from_rel_hum(77, rel_hum, 14.696);
+      },
+      { code: "#NUM!", message: /rel_hum/ },
+    );
   }
-  assert.throws((): void => { functions.calc_from_t_wet_bulb(77, 90, 14.696); },
-    { code: "#NUM!", message: /t_wet_bulb/ });
+  assert.throws(
+    (): void => {
+      functions.calc_from_t_wet_bulb(77, 90, 14.696);
+    },
+    { code: "#NUM!", message: /t_wet_bulb/ },
+  );
 });
 await test("Given errors, when mapped, then only PsychroError uses the factory", (): void => {
   const original = new Error("original");
-  assert.throws((): never => call((): never => { throw original; }), (error: unknown): boolean => error === original);
-  for (const kind of ["out_of_range", "non_finite", "inconsistent_inputs", "no_convergence", "invalid_input", "no_value", "unknown_function"]) {
+  assert.throws(
+    (): never =>
+      call((): never => {
+        throw original;
+      }),
+    (error: unknown): boolean => error === original,
+  );
+  for (const kind of [
+    "out_of_range",
+    "non_finite",
+    "inconsistent_inputs",
+    "no_convergence",
+    "invalid_input",
+    "no_value",
+    "unknown_function",
+  ]) {
     const expected = kind === "unknown_function" ? "#VALUE!" : "#NUM!";
-    assert.throws((): never => call((): never => {
-      throw new PsychroError(1, kind, "pressure", "test", "ip");
-    }), { code: expected, message: /pressure/ });
+    assert.throws(
+      (): never =>
+        call((): never => {
+          throw new PsychroError(1, kind, "pressure", "test", "ip");
+        }),
+      { code: expected, message: /pressure/ },
+    );
   }
-  setErrorFactory((code, message): Error => Object.assign(new Error(message), { code, custom: true }));
-  assert.throws((): void => { functions.calc_from_rel_hum(77, -1, 14.696); },
-    { code: "#NUM!", custom: true });
+  setErrorFactory((code, message): Error =>
+    Object.assign(new Error(message), { code, custom: true }),
+  );
+  assert.throws(
+    (): void => {
+      functions.calc_from_rel_hum(77, -1, 14.696);
+    },
+    { code: "#NUM!", custom: true },
+  );
 });
