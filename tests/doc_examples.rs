@@ -518,8 +518,9 @@ fn check_function_examples(cases: &[(&'static str, String, String)]) {
         };
         let expected =
             format!("use ricemath_psychro::{module};let {var}={call}?;println!(\"{format}\");");
+        // A wrapped call has a trailing comma, the rustfmt way.
         assert_eq!(
-            compact(&code),
+            compact(&code).replace(",)", ")"),
             compact(&expected),
             "example differs: {name}"
         );

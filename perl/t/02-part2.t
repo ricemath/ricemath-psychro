@@ -120,7 +120,7 @@ subtest 'POD of every export' => sub {
     for my $n (@Math::RiceMath::Psychro::EXPORT_OK) {
         like( $text, qr/B<\Q$n\E>/x, "POD for $n" );
     }
-    is( scalar @Math::RiceMath::Psychro::EXPORT_OK, 129, '129 exports' );
+    is( scalar @Math::RiceMath::Psychro::EXPORT_OK, 172, '172 exports' );
 };
 
 done_testing;
