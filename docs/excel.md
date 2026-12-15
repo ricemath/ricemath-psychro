@@ -258,7 +258,7 @@ node --experimental-strip-types excel/examples/example.ts target/wasm32-unknown-
 =PSYCHRO.SAT_VAP_PRES(77) -> 0.459655793986
 =PSYCHRO.SI_SAT_VAP_PRES(25) -> 3169.21647014
 =PSYCHRO.SI_HUM_RATIO_FROM_REL_HUM(25, 0.5, 101325) -> 0.00988104369075
-=PSYCHRO.SI_T_DEW_POINT_FROM_REL_HUM(25, 0.5, 101325) -> 13.8639732695
+=PSYCHRO.SI_T_DEW_POINT_FROM_REL_HUM(25, 0.5) -> 13.8639732695
 =PSYCHRO.T_WET_BULB_FROM_REL_HUM(77, 0.5, 14.696) -> 64.1960550313
 =PSYCHRO.SI_HUM_RATIO_FROM_REL_HUM(25, 1.5, 101325) -> #NUM! hum_ratio_from_rel_hum (si): out_of_range on input rel_hum
 =PSYCHRO.NO_SUCH_FUNCTION(1) -> #VALUE! no_such_function (si): unknown_function
@@ -285,10 +285,7 @@ const rows: readonly [string, () => number][] = [
     "=PSYCHRO.SI_HUM_RATIO_FROM_REL_HUM(25, 0.5, 101325)",
     () => fns.si_hum_ratio_from_rel_hum(25, 0.5, 101325),
   ],
-  [
-    "=PSYCHRO.SI_T_DEW_POINT_FROM_REL_HUM(25, 0.5, 101325)",
-    () => fns.si_t_dew_point_from_rel_hum(25, 0.5, 101325),
-  ],
+  ["=PSYCHRO.SI_T_DEW_POINT_FROM_REL_HUM(25, 0.5)", () => fns.si_t_dew_point_from_rel_hum(25, 0.5)],
   [
     "=PSYCHRO.T_WET_BULB_FROM_REL_HUM(77, 0.5, 14.696)",
     () => fns.t_wet_bulb_from_rel_hum(77, 0.5, 14.696),

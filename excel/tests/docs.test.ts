@@ -32,7 +32,11 @@ await test("Given the example, when run, then each output line equals the docume
   assert.equal(run.status, 0, run.stderr);
   const actual = run.stdout.trimEnd().split("\n");
   for (const [index, line] of actual.entries()) {
-    assert.equal(expected[index], line, `output line ${index + 1} differs from docs/excel.md`);
+    assert.equal(
+      expected[index],
+      line,
+      `output line ${String(index + 1)} differs from docs/excel.md`,
+    );
   }
   assert.equal(expected.length, actual.length, "the number of output lines");
 });

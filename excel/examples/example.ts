@@ -16,10 +16,7 @@ const rows: readonly [string, () => number][] = [
     "=PSYCHRO.SI_HUM_RATIO_FROM_REL_HUM(25, 0.5, 101325)",
     () => fns.si_hum_ratio_from_rel_hum(25, 0.5, 101325),
   ],
-  [
-    "=PSYCHRO.SI_T_DEW_POINT_FROM_REL_HUM(25, 0.5, 101325)",
-    () => fns.si_t_dew_point_from_rel_hum(25, 0.5, 101325),
-  ],
+  ["=PSYCHRO.SI_T_DEW_POINT_FROM_REL_HUM(25, 0.5)", () => fns.si_t_dew_point_from_rel_hum(25, 0.5)],
   [
     "=PSYCHRO.T_WET_BULB_FROM_REL_HUM(77, 0.5, 14.696)",
     () => fns.t_wet_bulb_from_rel_hum(77, 0.5, 14.696),
