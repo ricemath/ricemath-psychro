@@ -5,7 +5,6 @@ import { load } from "../../wasm/js/psychro.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { fields, numberFromBits, results } from "./lib/fixtures.ts";
-
 const path = process.env.RICEMATH_PSYCHRO_RESULTS;
 assert.ok(path, "RICEMATH_PSYCHRO_RESULTS must name the native results file");
 const wasm = process.env.RICEMATH_PSYCHRO_WASM;

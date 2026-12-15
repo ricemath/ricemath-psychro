@@ -1,13 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-
 export function numberFromBits(hex: string): number {
   assert.match(hex, /^[\da-f]{16}$/i);
   const view = new DataView(new ArrayBuffer(8));
   view.setBigUint64(0, BigInt(`0x${hex}`));
   return view.getFloat64(0);
 }
-
 // The gate's fixture_bits producer uses whitespace; tabular producers use tabs.
 export function fields(text: string): string[][] {
   return text
@@ -15,7 +13,6 @@ export function fields(text: string): string[][] {
     .filter((line) => line.trim() && !line.startsWith("#"))
     .map((line) => (line.includes("\t") ? line.split("\t") : line.split(/\s+/)));
 }
-
 export function results(path: string): string[][] {
   const rows = fields(readFileSync(path, "utf8"));
   const end = rows.pop();
