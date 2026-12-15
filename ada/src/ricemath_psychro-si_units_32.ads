@@ -2,6 +2,7 @@ with Ricemath_Psychro.Si_Units;
 
 --  Port of src/si32.rs for the functions that Si_Units already ports. The
 --  other functions follow when Si_Units has them (continuation row).
+
 generic
    type Real is digits <>;
 package Ricemath_Psychro.Si_Units_32 with SPARK_Mode => Off is
@@ -35,7 +36,8 @@ package Ricemath_Psychro.Si_Units_32 with SPARK_Mode => Off is
    function Hum_Ratio_From_Rel_Hum (Dry, Rh, P : Real) return Value
    is (Round (Wide.Hum_Ratio_From_Rel_Hum (W (Dry), W (Rh), W (P)))); -- kg/kg
    function Rel_Hum_From_Hum_Ratio (Dry, Hum, P : Real) return Value
-   is (Round (Wide.Rel_Hum_From_Hum_Ratio (W (Dry), W (Hum), W (P)))); -- fraction
+   is (Round
+         (Wide.Rel_Hum_From_Hum_Ratio (W (Dry), W (Hum), W (P)))); -- fraction
    function Hum_Ratio_From_T_Dew_Point (Dew, P : Real) return Value
    is (Round (Wide.Hum_Ratio_From_T_Dew_Point (W (Dew), W (P)))); -- kg/kg
 end Ricemath_Psychro.Si_Units_32;
