@@ -19,125 +19,103 @@ package body Ip_Replay is
          when False => Failure : Error (Max_Name);
       end case;
    end record;
-   function Pack (V : P.Value) return Answer is
-     (if V.Ok then (True, [1 => V.Data, others => 0.0]) else (False, V.Failure));
-   function Pack (V : S.Value) return Answer is
-     (if V.Ok then (True, [1 => Long_Float (V.Data), others => 0.0]) else (False, V.Failure));
-   function Pack (V : P.State_Result) return Answer is
-     (if V.Ok then (True, [Long_Float (V.Value.Degree_Of_Saturation), Long_Float (V.Value.Hum_Ratio), Long_Float (V.Value.Moist_Air_Enthalpy), Long_Float (V.Value.Moist_Air_Volume), Long_Float (V.Value.Rel_Hum), Long_Float (V.Value.T_Dew_Point), Long_Float (V.Value.T_Wet_Bulb), Long_Float (V.Value.Vap_Pres)]) else (False, V.Failure));
-   function Pack (V : S.State_Result) return Answer is
-     (if V.Ok then (True, [Long_Float (V.Value.Degree_Of_Saturation), Long_Float (V.Value.Hum_Ratio), Long_Float (V.Value.Moist_Air_Enthalpy), Long_Float (V.Value.Moist_Air_Volume), Long_Float (V.Value.Rel_Hum), Long_Float (V.Value.T_Dew_Point), Long_Float (V.Value.T_Wet_Bulb), Long_Float (V.Value.Vap_Pres)]) else (False, V.Failure));
-   function Call_Tail (Row : Document; Fn : String; Narrow, Rounded : Boolean; Bad_Name : String := "";
-      Bad : Long_Float := 0.0) return Answer is
+   generic
+      type Real is digits <>;
+      with package P is new Ricemath_Psychro.Inch_Pound_32 (Real);
+   function Dispatch (Row : Document; Fn : String; Round : Boolean;
+      Bad_Name : String; Bad : Long_Float) return Answer;
+
+   function Dispatch (Row : Document; Fn : String; Round : Boolean;
+      Bad_Name : String; Bad : Long_Float) return Answer is
       Inputs : constant Document := Get (Row, "inputs");
-      function A (Name : String) return Long_Float is
-        (if Name = Bad_Name then Bad elsif Rounded then Long_Float (Float (Number (Get (Inputs, Name))))
-         else Number (Get (Inputs, Name)));
-   begin
-      if Fn = "sat_air_enthalpy" then
-         return (if Narrow then Pack (S.Sat_Air_Enthalpy (Float (A ("t_dry_bulb")), Float (A ("pressure")))) else Pack (P.Sat_Air_Enthalpy (A ("t_dry_bulb"), A ("pressure"))));
-      elsif Fn = "sat_hum_ratio" then
-         return (if Narrow then Pack (S.Sat_Hum_Ratio (Float (A ("t_dry_bulb")), Float (A ("pressure")))) else Pack (P.Sat_Hum_Ratio (A ("t_dry_bulb"), A ("pressure"))));
-      elsif Fn = "sat_vap_pres" then
-         return (if Narrow then Pack (S.Sat_Vap_Pres (Float (A ("t_dry_bulb")))) else Pack (P.Sat_Vap_Pres (A ("t_dry_bulb"))));
-      elsif Fn = "sea_level_pressure" then
-         return (if Narrow then Pack (S.Sea_Level_Pressure (Float (A ("station_pressure")), Float (A ("altitude")), Float (A ("t_dry_bulb")))) else Pack (P.Sea_Level_Pressure (A ("station_pressure"), A ("altitude"), A ("t_dry_bulb"))));
-      elsif Fn = "specific_hum_from_hum_ratio" then
-         return (if Narrow then Pack (S.Specific_Hum_From_Hum_Ratio (Float (A ("hum_ratio")))) else Pack (P.Specific_Hum_From_Hum_Ratio (A ("hum_ratio"))));
-      elsif Fn = "standard_atm_pressure" then
-         return (if Narrow then Pack (S.Standard_Atm_Pressure (Float (A ("altitude")))) else Pack (P.Standard_Atm_Pressure (A ("altitude"))));
-      elsif Fn = "standard_atm_temperature" then
-         return (if Narrow then Pack (S.Standard_Atm_Temperature (Float (A ("altitude")))) else Pack (P.Standard_Atm_Temperature (A ("altitude"))));
-      elsif Fn = "station_pressure" then
-         return (if Narrow then Pack (S.Station_Pressure (Float (A ("sea_level_pressure")), Float (A ("altitude")), Float (A ("t_dry_bulb")))) else Pack (P.Station_Pressure (A ("sea_level_pressure"), A ("altitude"), A ("t_dry_bulb"))));
-      elsif Fn = "t_dew_point_from_hum_ratio" then
-         return (if Narrow then Pack (S.T_Dew_Point_From_Hum_Ratio (Float (A ("t_dry_bulb")), Float (A ("hum_ratio")), Float (A ("pressure")))) else Pack (P.T_Dew_Point_From_Hum_Ratio (A ("t_dry_bulb"), A ("hum_ratio"), A ("pressure"))));
-      elsif Fn = "t_dew_point_from_rel_hum" then
-         return (if Narrow then Pack (S.T_Dew_Point_From_Rel_Hum (Float (A ("t_dry_bulb")), Float (A ("rel_hum")))) else Pack (P.T_Dew_Point_From_Rel_Hum (A ("t_dry_bulb"), A ("rel_hum"))));
-      elsif Fn = "t_dew_point_from_t_wet_bulb" then
-         return (if Narrow then Pack (S.T_Dew_Point_From_T_Wet_Bulb (Float (A ("t_dry_bulb")), Float (A ("t_wet_bulb")), Float (A ("pressure")))) else Pack (P.T_Dew_Point_From_T_Wet_Bulb (A ("t_dry_bulb"), A ("t_wet_bulb"), A ("pressure"))));
-      elsif Fn = "t_dew_point_from_vap_pres" then
-         return (if Narrow then Pack (S.T_Dew_Point_From_Vap_Pres (Float (A ("t_dry_bulb")), Float (A ("vap_pres")))) else Pack (P.T_Dew_Point_From_Vap_Pres (A ("t_dry_bulb"), A ("vap_pres"))));
-      elsif Fn = "t_dry_bulb_from_enthalpy_and_hum_ratio" then
-         return (if Narrow then Pack (S.T_Dry_Bulb_From_Enthalpy_And_Hum_Ratio (Float (A ("enthalpy")), Float (A ("hum_ratio")))) else Pack (P.T_Dry_Bulb_From_Enthalpy_And_Hum_Ratio (A ("enthalpy"), A ("hum_ratio"))));
-      elsif Fn = "t_dry_bulb_from_moist_air_volume_and_hum_ratio" then
-         return (if Narrow then Pack (S.T_Dry_Bulb_From_Moist_Air_Volume_And_Hum_Ratio (Float (A ("volume")), Float (A ("hum_ratio")), Float (A ("pressure")))) else Pack (P.T_Dry_Bulb_From_Moist_Air_Volume_And_Hum_Ratio (A ("volume"), A ("hum_ratio"), A ("pressure"))));
-      elsif Fn = "t_fahrenheit_from_t_rankine" then
-         return (if Narrow then Pack (S.T_Fahrenheit_From_T_Rankine (Float (A ("t_rankine")))) else Pack (P.T_Fahrenheit_From_T_Rankine (A ("t_rankine"))));
-      elsif Fn = "t_rankine_from_t_fahrenheit" then
-         return (if Narrow then Pack (S.T_Rankine_From_T_Fahrenheit (Float (A ("t_fahrenheit")))) else Pack (P.T_Rankine_From_T_Fahrenheit (A ("t_fahrenheit"))));
-      elsif Fn = "t_wet_bulb_from_hum_ratio" then
-         return (if Narrow then Pack (S.T_Wet_Bulb_From_Hum_Ratio (Float (A ("t_dry_bulb")), Float (A ("hum_ratio")), Float (A ("pressure")))) else Pack (P.T_Wet_Bulb_From_Hum_Ratio (A ("t_dry_bulb"), A ("hum_ratio"), A ("pressure"))));
-      elsif Fn = "t_wet_bulb_from_rel_hum" then
-         return (if Narrow then Pack (S.T_Wet_Bulb_From_Rel_Hum (Float (A ("t_dry_bulb")), Float (A ("rel_hum")), Float (A ("pressure")))) else Pack (P.T_Wet_Bulb_From_Rel_Hum (A ("t_dry_bulb"), A ("rel_hum"), A ("pressure"))));
-      elsif Fn = "t_wet_bulb_from_t_dew_point" then
-         return (if Narrow then Pack (S.T_Wet_Bulb_From_T_Dew_Point (Float (A ("t_dry_bulb")), Float (A ("t_dew_point")), Float (A ("pressure")))) else Pack (P.T_Wet_Bulb_From_T_Dew_Point (A ("t_dry_bulb"), A ("t_dew_point"), A ("pressure"))));
-      elsif Fn = "vap_pres_from_hum_ratio" then
-         return (if Narrow then Pack (S.Vap_Pres_From_Hum_Ratio (Float (A ("hum_ratio")), Float (A ("pressure")))) else Pack (P.Vap_Pres_From_Hum_Ratio (A ("hum_ratio"), A ("pressure"))));
-      elsif Fn = "vap_pres_from_rel_hum" then
-         return (if Narrow then Pack (S.Vap_Pres_From_Rel_Hum (Float (A ("t_dry_bulb")), Float (A ("rel_hum")))) else Pack (P.Vap_Pres_From_Rel_Hum (A ("t_dry_bulb"), A ("rel_hum"))));
-      elsif Fn = "vap_pres_from_t_dew_point" then
-         return (if Narrow then Pack (S.Vap_Pres_From_T_Dew_Point (Float (A ("t_dew_point")))) else Pack (P.Vap_Pres_From_T_Dew_Point (A ("t_dew_point"))));
-      elsif Fn = "vapor_pressure_deficit" then
-         return (if Narrow then Pack (S.Vapor_Pressure_Deficit (Float (A ("t_dry_bulb")), Float (A ("hum_ratio")), Float (A ("pressure")))) else Pack (P.Vapor_Pressure_Deficit (A ("t_dry_bulb"), A ("hum_ratio"), A ("pressure"))));
-      else raise Fixture_Error with "unknown IP32 function " & Fn;
-      end if;
-   end Call_Tail;
-   function Call (Row : Document; Fn : String; Narrow, Rounded : Boolean; Bad_Name : String := "";
-      Bad : Long_Float := 0.0) return Answer is
-      Inputs : constant Document := Get (Row, "inputs");
-      function A (Name : String) return Long_Float is
-        (if Name = Bad_Name then Bad elsif Rounded then Long_Float (Float (Number (Get (Inputs, Name))))
-         else Number (Get (Inputs, Name)));
+      function A (Name : String) return Real is
+        (if Name = Bad_Name then Real (Bad)
+         elsif Round then Real (Float (Number (Get (Inputs, Name))))
+         else Real (Number (Get (Inputs, Name))));
+      function Pack (V : P.Value) return Answer is
+        (if V.Ok then (True, [1 => Long_Float (V.Data), others => 0.0])
+         else (False, V.Failure));
+      function Pack (V : P.State_Result) return Answer is
+        (if V.Ok then (True, [Long_Float (V.Value.Degree_Of_Saturation), Long_Float (V.Value.Hum_Ratio), Long_Float (V.Value.Moist_Air_Enthalpy), Long_Float (V.Value.Moist_Air_Volume), Long_Float (V.Value.Rel_Hum), Long_Float (V.Value.T_Dew_Point), Long_Float (V.Value.T_Wet_Bulb), Long_Float (V.Value.Vap_Pres)])
+         else (False, V.Failure));
    begin
       if Fn = "calc_from_rel_hum" then
-         return (if Narrow then Pack (S.Calc_From_Rel_Hum (Float (A ("t_dry_bulb")), Float (A ("rel_hum")), Float (A ("pressure")))) else Pack (P.Calc_From_Rel_Hum (A ("t_dry_bulb"), A ("rel_hum"), A ("pressure"))));
+         return Pack (P.Calc_From_Rel_Hum (A ("t_dry_bulb"), A ("rel_hum"), A ("pressure")));
       elsif Fn = "calc_from_t_dew_point" then
-         return (if Narrow then Pack (S.Calc_From_T_Dew_Point (Float (A ("t_dry_bulb")), Float (A ("t_dew_point")), Float (A ("pressure")))) else Pack (P.Calc_From_T_Dew_Point (A ("t_dry_bulb"), A ("t_dew_point"), A ("pressure"))));
+         return Pack (P.Calc_From_T_Dew_Point (A ("t_dry_bulb"), A ("t_dew_point"), A ("pressure")));
       elsif Fn = "calc_from_t_wet_bulb" then
-         return (if Narrow then Pack (S.Calc_From_T_Wet_Bulb (Float (A ("t_dry_bulb")), Float (A ("t_wet_bulb")), Float (A ("pressure")))) else Pack (P.Calc_From_T_Wet_Bulb (A ("t_dry_bulb"), A ("t_wet_bulb"), A ("pressure"))));
-      elsif Fn = "degree_of_saturation" then
-         return (if Narrow then Pack (S.Degree_Of_Saturation (Float (A ("t_dry_bulb")), Float (A ("hum_ratio")), Float (A ("pressure")))) else Pack (P.Degree_Of_Saturation (A ("t_dry_bulb"), A ("hum_ratio"), A ("pressure"))));
-      elsif Fn = "dry_air_density" then
-         return (if Narrow then Pack (S.Dry_Air_Density (Float (A ("t_dry_bulb")), Float (A ("pressure")))) else Pack (P.Dry_Air_Density (A ("t_dry_bulb"), A ("pressure"))));
-      elsif Fn = "dry_air_enthalpy" then
-         return (if Narrow then Pack (S.Dry_Air_Enthalpy (Float (A ("t_dry_bulb")))) else Pack (P.Dry_Air_Enthalpy (A ("t_dry_bulb"))));
-      elsif Fn = "dry_air_volume" then
-         return (if Narrow then Pack (S.Dry_Air_Volume (Float (A ("t_dry_bulb")), Float (A ("pressure")))) else Pack (P.Dry_Air_Volume (A ("t_dry_bulb"), A ("pressure"))));
-      elsif Fn = "hum_ratio_from_enthalpy_and_t_dry_bulb" then
-         return (if Narrow then Pack (S.Hum_Ratio_From_Enthalpy_And_T_Dry_Bulb (Float (A ("enthalpy")), Float (A ("t_dry_bulb")))) else Pack (P.Hum_Ratio_From_Enthalpy_And_T_Dry_Bulb (A ("enthalpy"), A ("t_dry_bulb"))));
-      elsif Fn = "hum_ratio_from_rel_hum" then
-         return (if Narrow then Pack (S.Hum_Ratio_From_Rel_Hum (Float (A ("t_dry_bulb")), Float (A ("rel_hum")), Float (A ("pressure")))) else Pack (P.Hum_Ratio_From_Rel_Hum (A ("t_dry_bulb"), A ("rel_hum"), A ("pressure"))));
-      elsif Fn = "hum_ratio_from_specific_hum" then
-         return (if Narrow then Pack (S.Hum_Ratio_From_Specific_Hum (Float (A ("specific_hum")))) else Pack (P.Hum_Ratio_From_Specific_Hum (A ("specific_hum"))));
-      elsif Fn = "hum_ratio_from_t_dew_point" then
-         return (if Narrow then Pack (S.Hum_Ratio_From_T_Dew_Point (Float (A ("t_dew_point")), Float (A ("pressure")))) else Pack (P.Hum_Ratio_From_T_Dew_Point (A ("t_dew_point"), A ("pressure"))));
-      elsif Fn = "hum_ratio_from_t_wet_bulb" then
-         return (if Narrow then Pack (S.Hum_Ratio_From_T_Wet_Bulb (Float (A ("t_dry_bulb")), Float (A ("t_wet_bulb")), Float (A ("pressure")))) else Pack (P.Hum_Ratio_From_T_Wet_Bulb (A ("t_dry_bulb"), A ("t_wet_bulb"), A ("pressure"))));
-      elsif Fn = "hum_ratio_from_vap_pres" then
-         return (if Narrow then Pack (S.Hum_Ratio_From_Vap_Pres (Float (A ("vap_pres")), Float (A ("pressure")))) else Pack (P.Hum_Ratio_From_Vap_Pres (A ("vap_pres"), A ("pressure"))));
-      elsif Fn = "moist_air_density" then
-         return (if Narrow then Pack (S.Moist_Air_Density (Float (A ("t_dry_bulb")), Float (A ("hum_ratio")), Float (A ("pressure")))) else Pack (P.Moist_Air_Density (A ("t_dry_bulb"), A ("hum_ratio"), A ("pressure"))));
-      elsif Fn = "moist_air_enthalpy" then
-         return (if Narrow then Pack (S.Moist_Air_Enthalpy (Float (A ("t_dry_bulb")), Float (A ("hum_ratio")))) else Pack (P.Moist_Air_Enthalpy (A ("t_dry_bulb"), A ("hum_ratio"))));
-      elsif Fn = "moist_air_volume" then
-         return (if Narrow then Pack (S.Moist_Air_Volume (Float (A ("t_dry_bulb")), Float (A ("hum_ratio")), Float (A ("pressure")))) else Pack (P.Moist_Air_Volume (A ("t_dry_bulb"), A ("hum_ratio"), A ("pressure"))));
-      elsif Fn = "rel_hum_from_hum_ratio" then
-         return (if Narrow then Pack (S.Rel_Hum_From_Hum_Ratio (Float (A ("t_dry_bulb")), Float (A ("hum_ratio")), Float (A ("pressure")))) else Pack (P.Rel_Hum_From_Hum_Ratio (A ("t_dry_bulb"), A ("hum_ratio"), A ("pressure"))));
-      elsif Fn = "rel_hum_from_t_dew_point" then
-         return (if Narrow then Pack (S.Rel_Hum_From_T_Dew_Point (Float (A ("t_dry_bulb")), Float (A ("t_dew_point")))) else Pack (P.Rel_Hum_From_T_Dew_Point (A ("t_dry_bulb"), A ("t_dew_point"))));
-      elsif Fn = "rel_hum_from_t_wet_bulb" then
-         return (if Narrow then Pack (S.Rel_Hum_From_T_Wet_Bulb (Float (A ("t_dry_bulb")), Float (A ("t_wet_bulb")), Float (A ("pressure")))) else Pack (P.Rel_Hum_From_T_Wet_Bulb (A ("t_dry_bulb"), A ("t_wet_bulb"), A ("pressure"))));
-      elsif Fn = "rel_hum_from_vap_pres" then
-         return (if Narrow then Pack (S.Rel_Hum_From_Vap_Pres (Float (A ("t_dry_bulb")), Float (A ("vap_pres")))) else Pack (P.Rel_Hum_From_Vap_Pres (A ("t_dry_bulb"), A ("vap_pres"))));
-      else return Call_Tail (Row, Fn, Narrow, Rounded, Bad_Name, Bad);
+         return Pack (P.Calc_From_T_Wet_Bulb (A ("t_dry_bulb"), A ("t_wet_bulb"), A ("pressure")));
+      else
+         return Pack
+           (if Fn = "degree_of_saturation" then P.Degree_Of_Saturation (A ("t_dry_bulb"), A ("hum_ratio"), A ("pressure"))
+            elsif Fn = "dry_air_density" then P.Dry_Air_Density (A ("t_dry_bulb"), A ("pressure"))
+            elsif Fn = "dry_air_enthalpy" then P.Dry_Air_Enthalpy (A ("t_dry_bulb"))
+            elsif Fn = "dry_air_volume" then P.Dry_Air_Volume (A ("t_dry_bulb"), A ("pressure"))
+            elsif Fn = "hum_ratio_from_enthalpy_and_t_dry_bulb" then P.Hum_Ratio_From_Enthalpy_And_T_Dry_Bulb (A ("enthalpy"), A ("t_dry_bulb"))
+            elsif Fn = "hum_ratio_from_rel_hum" then P.Hum_Ratio_From_Rel_Hum (A ("t_dry_bulb"), A ("rel_hum"), A ("pressure"))
+            elsif Fn = "hum_ratio_from_specific_hum" then P.Hum_Ratio_From_Specific_Hum (A ("specific_hum"))
+            elsif Fn = "hum_ratio_from_t_dew_point" then P.Hum_Ratio_From_T_Dew_Point (A ("t_dew_point"), A ("pressure"))
+            elsif Fn = "hum_ratio_from_t_wet_bulb" then P.Hum_Ratio_From_T_Wet_Bulb (A ("t_dry_bulb"), A ("t_wet_bulb"), A ("pressure"))
+            elsif Fn = "hum_ratio_from_vap_pres" then P.Hum_Ratio_From_Vap_Pres (A ("vap_pres"), A ("pressure"))
+            elsif Fn = "moist_air_density" then P.Moist_Air_Density (A ("t_dry_bulb"), A ("hum_ratio"), A ("pressure"))
+            elsif Fn = "moist_air_enthalpy" then P.Moist_Air_Enthalpy (A ("t_dry_bulb"), A ("hum_ratio"))
+            elsif Fn = "moist_air_volume" then P.Moist_Air_Volume (A ("t_dry_bulb"), A ("hum_ratio"), A ("pressure"))
+            elsif Fn = "rel_hum_from_hum_ratio" then P.Rel_Hum_From_Hum_Ratio (A ("t_dry_bulb"), A ("hum_ratio"), A ("pressure"))
+            elsif Fn = "rel_hum_from_t_dew_point" then P.Rel_Hum_From_T_Dew_Point (A ("t_dry_bulb"), A ("t_dew_point"))
+            elsif Fn = "rel_hum_from_t_wet_bulb" then P.Rel_Hum_From_T_Wet_Bulb (A ("t_dry_bulb"), A ("t_wet_bulb"), A ("pressure"))
+            elsif Fn = "rel_hum_from_vap_pres" then P.Rel_Hum_From_Vap_Pres (A ("t_dry_bulb"), A ("vap_pres"))
+            elsif Fn = "sat_air_enthalpy" then P.Sat_Air_Enthalpy (A ("t_dry_bulb"), A ("pressure"))
+            elsif Fn = "sat_hum_ratio" then P.Sat_Hum_Ratio (A ("t_dry_bulb"), A ("pressure"))
+            elsif Fn = "sat_vap_pres" then P.Sat_Vap_Pres (A ("t_dry_bulb"))
+            elsif Fn = "sea_level_pressure" then P.Sea_Level_Pressure (A ("station_pressure"), A ("altitude"), A ("t_dry_bulb"))
+            elsif Fn = "specific_hum_from_hum_ratio" then P.Specific_Hum_From_Hum_Ratio (A ("hum_ratio"))
+            elsif Fn = "standard_atm_pressure" then P.Standard_Atm_Pressure (A ("altitude"))
+            elsif Fn = "standard_atm_temperature" then P.Standard_Atm_Temperature (A ("altitude"))
+            elsif Fn = "station_pressure" then P.Station_Pressure (A ("sea_level_pressure"), A ("altitude"), A ("t_dry_bulb"))
+            elsif Fn = "t_dew_point_from_hum_ratio" then P.T_Dew_Point_From_Hum_Ratio (A ("t_dry_bulb"), A ("hum_ratio"), A ("pressure"))
+            elsif Fn = "t_dew_point_from_rel_hum" then P.T_Dew_Point_From_Rel_Hum (A ("t_dry_bulb"), A ("rel_hum"))
+            elsif Fn = "t_dew_point_from_t_wet_bulb" then P.T_Dew_Point_From_T_Wet_Bulb (A ("t_dry_bulb"), A ("t_wet_bulb"), A ("pressure"))
+            elsif Fn = "t_dew_point_from_vap_pres" then P.T_Dew_Point_From_Vap_Pres (A ("t_dry_bulb"), A ("vap_pres"))
+            elsif Fn = "t_dry_bulb_from_enthalpy_and_hum_ratio" then P.T_Dry_Bulb_From_Enthalpy_And_Hum_Ratio (A ("enthalpy"), A ("hum_ratio"))
+            elsif Fn = "t_dry_bulb_from_moist_air_volume_and_hum_ratio" then P.T_Dry_Bulb_From_Moist_Air_Volume_And_Hum_Ratio (A ("volume"), A ("hum_ratio"), A ("pressure"))
+            elsif Fn = "t_fahrenheit_from_t_rankine" then P.T_Fahrenheit_From_T_Rankine (A ("t_rankine"))
+            elsif Fn = "t_rankine_from_t_fahrenheit" then P.T_Rankine_From_T_Fahrenheit (A ("t_fahrenheit"))
+            elsif Fn = "t_wet_bulb_from_hum_ratio" then P.T_Wet_Bulb_From_Hum_Ratio (A ("t_dry_bulb"), A ("hum_ratio"), A ("pressure"))
+            elsif Fn = "t_wet_bulb_from_rel_hum" then P.T_Wet_Bulb_From_Rel_Hum (A ("t_dry_bulb"), A ("rel_hum"), A ("pressure"))
+            elsif Fn = "t_wet_bulb_from_t_dew_point" then P.T_Wet_Bulb_From_T_Dew_Point (A ("t_dry_bulb"), A ("t_dew_point"), A ("pressure"))
+            elsif Fn = "vap_pres_from_hum_ratio" then P.Vap_Pres_From_Hum_Ratio (A ("hum_ratio"), A ("pressure"))
+            elsif Fn = "vap_pres_from_rel_hum" then P.Vap_Pres_From_Rel_Hum (A ("t_dry_bulb"), A ("rel_hum"))
+            elsif Fn = "vap_pres_from_t_dew_point" then P.Vap_Pres_From_T_Dew_Point (A ("t_dew_point"))
+            elsif Fn = "vapor_pressure_deficit" then P.Vapor_Pressure_Deficit (A ("t_dry_bulb"), A ("hum_ratio"), A ("pressure"))
+            else raise Fixture_Error with "unknown IP32 function " & Fn));
       end if;
-   end Call;
-   function Trimmed (E : Error) return Error is
-      N : constant String := Ada.Strings.Fixed.Trim (E.Input, Ada.Strings.Right);
+   end Dispatch;
+   package P64 is new Ricemath_Psychro.Inch_Pound_32 (Long_Float);
+   function Call_32 is new Dispatch (Float, S);
+   function Call_64 is new Dispatch (Long_Float, P64);
+   function Call (Row : Document; Fn : String; Narrow, Rounded : Boolean;
+      Bad_Name : String := ""; Bad : Long_Float := 0.0) return Answer is
+     (if Narrow then Call_32 (Row, Fn, Rounded, Bad_Name, Bad)
+      else Call_64 (Row, Fn, Rounded, Bad_Name, Bad));
+   function Read_All (Path : String) return String is
+      File : Ada.Text_IO.File_Type;
+      Text : Ada.Strings.Unbounded.Unbounded_String;
    begin
-      return (N'Length, E.Kind, N);
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         Ada.Strings.Unbounded.Append (Text, Ada.Text_IO.Get_Line (File));
+      end loop;
+      Ada.Text_IO.Close (File);
+      return Ada.Strings.Unbounded.To_String (Text);
+   end Read_All;
+
+   --  The error of a row, with the input name cut to its own length.
+   function Trimmed (E : Error) return Error is
+      Name : constant String := Ada.Strings.Fixed.Trim (E.Input, Ada.Strings.Right);
+   begin
+      return (Length => Name'Length, Kind => E.Kind, Input => Name);
    end Trimmed;
+
    function Ulps (Fn, Route : String) return Long_Float is
       File : Ada.Text_IO.File_Type;
       Active : Boolean := False;
@@ -216,21 +194,6 @@ package body Ip_Replay is
          Assert (S32.Failure = Ref.Failure, Id & " f32 error kind and input");
       end if;
    end Check_Row;
-   function Read_Config return Document is
-      File : Ada.Text_IO.File_Type;
-   begin
-      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "wasm/replay-config.json");
-      declare
-         Line : Ada.Strings.Unbounded.Unbounded_String;
-         use Ada.Strings.Unbounded;
-      begin
-         while not Ada.Text_IO.End_Of_File (File) loop
-            Append (Line, Ada.Text_IO.Get_Line (File));
-         end loop;
-         Ada.Text_IO.Close (File);
-         return Parse (To_String (Line));
-      end;
-   end Read_Config;
    procedure Nonfinite (Row : Document; Fn : String) is
       Inputs : constant Document := Get (Row, "inputs");
       Bad_Values : constant array (1 .. 3) of Long_Float :=
@@ -283,7 +246,7 @@ package body Ip_Replay is
    end Edges;
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Config : constant Document := Read_Config;
+      Config : constant Document := Parse (Read_All ("wasm/replay-config.json"));
       Search : Ada.Directories.Search_Type;
       Entry_Item : Ada.Directories.Directory_Entry_Type;
       type Str is access constant String;
@@ -315,6 +278,8 @@ package body Ip_Replay is
       Assert (Count > 0, "no IP32 fixtures");
       Edges;
       Assert (Bits (S.Dry_Air_Enthalpy (1.5).Data) /= Bits (Multiply (0.240, 1.5)), "wide coefficient");
+      Assert (Bits (S.Dry_Air_Enthalpy (1.5).Data) = Bits (Float (P.Dry_Air_Enthalpy (1.5).Data)),
+              "wide result");
       Ada.Text_IO.Put_Line ("IP32 replay and round-once rows:" & Count'Image);
    end Run;
 end Ip_Replay;
