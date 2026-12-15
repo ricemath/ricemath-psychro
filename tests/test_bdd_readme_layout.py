@@ -43,13 +43,20 @@ LINK = re.compile(r"\[(?P<name>`[^`]+`)\]\((?P<target>#[^)]+)\)")
 def versions() -> tuple[str, str]:
     """Return the README before and after the conversion."""
     run = {"cwd": ROOT, "text": True, "timeout": 30}
-    head = subprocess.check_output(["git", "show", "HEAD:README.md"], **run)
-    if HEADERS[0] in head:  # The conversion is not committed yet.
-        return head, (ROOT / "README.md").read_text()
-    log = ["git", "log", "-1", "--format=%H", "-S", HEADERS[0], "--", "README.md"]
-    commit = subprocess.check_output(log, **run).strip()
-    before = subprocess.check_output(["git", "show", f"{commit}^:README.md"], **run)
-    return before, subprocess.check_output(["git", "show", f"{commit}:README.md"], **run)
+    # The last commit that added or removed the old table header is the conversion.
+    commit = subprocess.check_output(
+        ["/usr/bin/git", "log", "-1", "--format=%H", "-S| Function | Returns (units) |",
+         "--", "README.md"],
+        **run,
+    ).strip()
+    # Revisions go through stdin, so each command line is fixed. Drop the object header line.
+    before, after = (
+        subprocess.check_output(
+            ["/usr/bin/git", "cat-file", "--batch"], input=f"{revision}:README.md\n", **run
+        ).split("\n", 1)[1][:-1]
+        for revision in (f"{commit}^", commit)
+    )
+    return before, after
 
 
 def split_tables(text: str) -> tuple[list[list[str]], str]:
@@ -155,7 +162,8 @@ def remainders(both: tuple[str, str]) -> tuple[str, str]:
 @bdd.then("no table has four or more columns")
 def narrow(widths: list[int]) -> None:
     """Require every table to have fewer than four columns."""
-    assert widths and max(widths) < 4, widths
+    assert widths
+    assert max(widths) < 4, widths
 
 
 # New step: compare each item with its old row: form, anchor, cell texts and full stops.
@@ -171,7 +179,8 @@ def pairs_match(pairs: list[tuple[list[str], str]]) -> None:
             assert cell in ("", "-") or cell.rstrip(".") in line, (cell, line)
         old, new = LINK.fullmatch(row[0]), LINK.match(line[2:])
         if old:
-            assert new and new["target"] == old["target"], line
+            assert new, line
+            assert new["target"] == old["target"], line
         else:
             assert "](" not in line.split(": returns ")[0], line
 
