@@ -20,3 +20,4 @@ First gate stopped at staticcheck: its default cache is read-only. Rerunning wit
 All 38 Excel tests now pass together, including the native-fixture replay across every currently bound function. Gate rerun is using a writable cache.
 Gate rerun has rechecked workspace and no_std tests and advanced through SIMD tests with no failures.
 Gate rerun passed aarch64 SIMD tests again and is finishing host/ARM checks; no code or test failures.
+Gate rerun returned to Go static analysis using the writable cache; every preceding stage passed again.
