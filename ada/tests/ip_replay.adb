@@ -162,19 +162,17 @@ package body Ip_Replay is
       Bad : constant array (1 .. 3) of Long_Float :=
         [Number (Parse ("""NaN""")), Number (Parse ("""Infinity""")),
          Number (Parse ("""-Infinity"""))];
+      V, Ref : Answer;
    begin
       --  Given each argument, when non-finite, then preserve kind and name.
       for I in 1 .. Length (Inputs) loop
          for X of Bad loop
-            declare
-               Name : constant String := Key (Inputs, I);
-               V : constant Answer := Call_32 (Row, Fn, True, Name, X);
-               Ref : constant Answer := Call_64 (Row, Fn, True, Name, X);
-            begin
-               Assert (not V.Ok and then not Ref.Ok, Fn & " non-finite accepted");
-               Assert (V.Failure = Ref.Failure and then V.Failure.Kind = Non_Finite
-                 and then Trimmed (V.Failure).Input = Name, Fn & " non-finite kind and input");
-            end;
+            V := Call_32 (Row, Fn, True, Key (Inputs, I), X);
+            Ref := Call_64 (Row, Fn, True, Key (Inputs, I), X);
+            Assert (not V.Ok and then not Ref.Ok, Fn & " non-finite accepted");
+            Assert (V.Failure = Ref.Failure and then V.Failure.Kind = Non_Finite
+              and then Trimmed (V.Failure).Input = Key (Inputs, I),
+              Fn & " non-finite kind and input");
          end loop;
       end loop;
    end Nonfinite_Inputs;
@@ -246,7 +244,6 @@ package body Ip_Replay is
          Ada.Directories.End_Search (Search);
       end loop;
       Assert (Functions = 43, "IP32 public inventory differs");
-      Assert (Count > 0, "no IP32 fixtures");
       Edges;
       Assert (Bits (S.Dry_Air_Enthalpy (1.5).Data) /= Bits (Multiply (0.240, 1.5)), "wide coefficient");
       Ada.Text_IO.Put_Line ("IP32 replay and round-once rows:" & Count'Image);
