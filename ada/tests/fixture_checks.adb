@@ -69,6 +69,43 @@ package body Fixture_Checks is
       Assert (Measure (0.0, 0.0, "pressure", "si") = 0.0, "zero denominator");
    end Test_Comparisons;
 
+   procedure Test_Parser is
+      procedure Reject (Source : String) is
+         Failed : Boolean := False;
+      begin
+         begin
+            declare
+               Doc : constant Document := Parse (Source);
+            begin
+               Assert (Length (Doc) = 0, "invalid JSON accepted");
+            end;
+         exception
+            when Fixture_Error => Failed := True;
+         end;
+         Assert (Failed, "invalid JSON must fail: " & Source);
+      end Reject;
+      Row : constant Document := Parse
+        ("{""error"": {""kind"": ""non_finite"", ""input"": ""x""}}");
+   begin
+      --  Given JSON syntax edges, when decoded, then valid values survive.
+      Reject ("");
+      Reject ("[1,]");
+      Reject ("{""x"":}");
+      Reject ("01");
+      Reject ("1e");
+      Reject ("1.");
+      Reject ("true false");
+      Reject ("# comment");
+      Assert (Length (Parse (ASCII.HT & "[]" & ASCII.CR)) = 0, "JSON whitespace");
+      Assert (Number (Parse ("-0")) = 0.0, "negative zero");
+      Assert (Matches_Error (Row,
+        (Length => 1, Kind => Ricemath_Psychro.Non_Finite, Input => "x")), "error value");
+      Assert (not Matches_Error (Row,
+        (Length => 1, Kind => Ricemath_Psychro.Out_Of_Range, Input => "x")), "error kind");
+      Assert (not Matches_Error (Row,
+        (Length => 1, Kind => Ricemath_Psychro.Non_Finite, Input => "y")), "error input");
+   end Test_Parser;
+
    procedure Test_Math (Samples : Document; Bound : Long_Float) is
    begin
       --  Given Go math values, when helpers run, then fixture bounds hold.
@@ -108,6 +145,7 @@ package body Fixture_Checks is
       Assert (Long_Float (Length (Counts)) = Number
         (Get (Get (Load ("tests/fixtures/measurements.json"), "totals"), "files")), "fixture files");
       Test_Bad_Rows;
+      Test_Parser;
       Test_Comparisons (Config);
       --  Given each fixture, when decoded, then its count equals the Go reader.
       for I in 1 .. Length (Counts) loop

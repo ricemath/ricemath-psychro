@@ -130,16 +130,23 @@ package body Fixture_JSON is
    end Scan;
 
    function Parse (Source : String) return Document is
-      S : constant String := Ada.Strings.Fixed.Trim (Source, Ada.Strings.Both);
-      P : Positive := S'First;
+      P : Positive := Source'First;
+      Start, Finish : Positive;
    begin
-      Scan (S, P);
-      Skip (S, P);
-      if P <= S'Last then
+      Skip (Source, P);
+      Start := P;
+      Scan (Source, P);
+      Finish := P;
+      Skip (Source, P);
+      if P <= Source'Last then
          raise Fixture_Error with "trailing text";
       end if;
-      return Document'(To_Unbounded_String (S));
+      return Document'(To_Unbounded_String (Source (Start .. Finish - 1)));
    end Parse;
+
+   function Is_Object (Value : Document) return Boolean is
+     (Length (Unbounded_String (Value)) > 0 and then
+      Element (Unbounded_String (Value), 1) = '{');
 
    function Text (Value : Document) return String is
       S : constant String := To_String (Unbounded_String (Value));
@@ -247,15 +254,14 @@ package body Fixture_JSON is
          begin
             Line := Line + 1;
             if Line = 1 then
-               if Text (Get (Parse (S), "header"))'Length = 0 or else
-                 Text (Get (Parse (S), "header")) (1) /= '{' then
+               if not Is_Object (Get (Parse (S), "header")) then
                   raise Fixture_Error with "missing header object";
                end if;
             elsif Ada.Strings.Fixed.Trim (S, Ada.Strings.Both) /= "" then
                declare
                   Row : constant Document := Parse (S);
                begin
-                  if Text (Row) (1) /= '{' then
+                  if not Is_Object (Row) then
                      raise Fixture_Error with "expected row object";
                   end if;
                   Rows.Append (Row);
@@ -321,6 +327,13 @@ package body Fixture_JSON is
       end if;
       return (if abs Want + Scale > 0.0 then D / (abs Want + Scale) else D);
    end Measure;
+
+   function Matches_Error (Row : Document; Failure : Ricemath_Psychro.Error) return Boolean is
+      Expected : constant Document := Get (Row, "error");
+   begin
+      return Text (Get (Expected, "kind")) = Ricemath_Psychro.Kind_Name (Failure.Kind)
+        and then Text (Get (Expected, "input")) = Failure.Input;
+   end Matches_Error;
 
    function Matches
      (Row, Config : Document; Function_Name, Quantity : String;
