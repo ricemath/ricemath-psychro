@@ -6,3 +6,4 @@ Moved IP32 wrappers to expression functions; shared moisture conversion and sequ
 AUnit passed all 4,987 replay rows after wrapper changes; formatter expansion leaves the task above budget, so continue consolidating shared arithmetic.
 Consolidated repeated humidity checks and barometric calculations; retained arithmetic order, error names, and all replay assertions.
 Fixture coverage is unchanged. Consolidated finite checks and pressure/moisture validation; the full gate is running with workspace caches.
+All shared calculations keep Rust operation order; final focused replay is running. Current net change is near 400 lines including required notes.

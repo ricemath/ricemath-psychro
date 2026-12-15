@@ -86,9 +86,6 @@ package body Ip_Replay is
    package P64 is new Ricemath_Psychro.Inch_Pound_32 (Long_Float);
    function Call_32 is new Dispatch (Float, S);
    function Call_64 is new Dispatch (Long_Float, P64);
-   function Call (Row : Document; Fn : String; Narrow, Rounded : Boolean) return Answer is
-     (if Narrow then Call_32 (Row, Fn, Rounded)
-      else Call_64 (Row, Fn, Rounded));
    function Read_All (Path : String) return String is
       File : Ada.Text_IO.File_Type;
       Text : Ada.Strings.Unbounded.Unbounded_String;
@@ -114,9 +111,9 @@ package body Ip_Replay is
       return Long_Float'Value (Spec (Pos .. Last - 1));
    end Ulps;
    procedure Check_Row (Row, Config : Document; Fn : String) is
-      V : constant Answer := Call (Row, Fn, False, False);
-      S32 : constant Answer := Call (Row, Fn, True, True);
-      Ref : constant Answer := Call (Row, Fn, False, True);
+      V : constant Answer := Call_64 (Row, Fn, False);
+      S32 : constant Answer := Call_32 (Row, Fn, True);
+      Ref : constant Answer := Call_64 (Row, Fn, True);
       Inputs : constant Document := Get (Row, "inputs");
       Exact : Boolean := True;
       Id : constant String := Fn & " " & Text (Get (Row, "id"));

@@ -344,11 +344,8 @@ is
    end Moist_Air_Enthalpy;
 
    function Sat_Air_Enthalpy (T_Dry_Bulb, Pressure : Real) return Value is
-      C : Value := Check ("t_dry_bulb", T_Dry_Bulb, "pressure", Pressure);
+      C : constant Value := Sat_Hum_Ratio (T_Dry_Bulb, Pressure);
    begin
-      if C.Ok then
-         C := Sat_Hum_Ratio (T_Dry_Bulb, Pressure);
-      end if;
       return (if C.Ok then Moist_Air_Enthalpy (T_Dry_Bulb, C.Data) else C);
    end Sat_Air_Enthalpy;
 
@@ -375,9 +372,6 @@ is
       W                               : constant Long_Float :=
         Long_Float'Max (Long_Float (Hum_Ratio), 1.0E-7);
    begin
-      if C.Ok then
-         C := Rel_Hum_From_Hum_Ratio (T_Dry_Bulb, Hum_Ratio, Pressure);
-      end if;
       if not C.Ok then
          return C;
       end if;
@@ -459,15 +453,9 @@ is
    function Moist_Air_Density
      (T_Dry_Bulb, Hum_Ratio, Pressure : Real) return Value
    is
-      C : Value := Hum_Checks (T_Dry_Bulb, Hum_Ratio, Pressure);
+      C : constant Value := Moist_Air_Volume (T_Dry_Bulb, Hum_Ratio, Pressure);
       W : constant Real := Floor_Hum (Hum_Ratio);
    begin
-      if C.Ok then
-         C := Pressure_Ok (Pressure);
-      end if;
-      if C.Ok then
-         C := Moist_Air_Volume (T_Dry_Bulb, W, Pressure);
-      end if;
       return
         (if C.Ok then Finite_Result ((1.0 + W) / C.Data, "pressure") else C);
    end Moist_Air_Density;
