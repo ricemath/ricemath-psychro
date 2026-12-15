@@ -48,7 +48,7 @@ for (const [name, ...inputs] of cases) {
     const fn = bound[id];
     assert.ok(fn, id);
     for (const args of inputs) {
-      const expected = wrapper.f64.si[name](...args);
+      const expected = wrapper.f64.si[name as keyof typeof wrapper.f64.si](...args);
       assert.equal(typeof expected, "number");
       const actual = fn(...args);
       assert.equal(typeof actual, "number");
