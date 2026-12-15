@@ -218,6 +218,38 @@ package body Ip_Replay is
          end loop;
       end loop;
    end Nonfinite;
+   procedure Edges is
+      function From_Bits is new Ada.Unchecked_Conversion (Interfaces.Unsigned_32, Float);
+      Tiny : constant Float := From_Bits (1);
+      Huge : constant Float := Float'Last;
+      V : S.Value;
+      Endpoints : constant array (1 .. 2) of Float := [-148.0, 392.0];
+      Humidities : constant array (1 .. 6) of Float :=
+        [-Tiny, 0.0, Tiny, Float'Adjacent (1.0, 0.0), 1.0, Float'Adjacent (1.0, 2.0)];
+      Pressures : constant array (1 .. 4) of Float := [-Tiny, -0.0, 0.0, Tiny];
+   begin
+      --  Given coefficient arithmetic, when narrowed, then round once.
+      Assert (Bits (S.Dry_Air_Enthalpy (Tiny).Data) = 0, "positive underflow");
+      Assert (Bits (S.Dry_Air_Enthalpy (-Tiny).Data) = 16#8000_0000#, "negative underflow");
+      V := S.Moist_Air_Enthalpy (Huge, Huge);
+      Assert (V.Ok and then Bits (V.Data) = 16#7F80_0000#, "overflow rounds to infinity");
+      for Endpoint of Endpoints loop
+         V := S.Sat_Vap_Pres (Endpoint);
+         Assert (V.Ok, "closed endpoint");
+         V := S.Sat_Vap_Pres (Float'Adjacent (Endpoint, 0.0));
+         Assert (V.Ok, "inside endpoint");
+         V := S.Sat_Vap_Pres (Float'Adjacent (Endpoint, Endpoint * 2.0));
+         Assert (not V.Ok and then V.Failure.Kind = Out_Of_Range, "outside endpoint");
+      end loop;
+      for RH of Humidities loop
+         V := S.Vap_Pres_From_Rel_Hum (25.0, RH);
+         Assert (V.Ok = (RH >= 0.0 and then RH <= 1.0), "relative humidity boundary");
+      end loop;
+      for Pressure of Pressures loop
+         V := S.Dry_Air_Density (25.0, Pressure);
+         Assert (V.Ok = (Pressure > 0.0), "pressure boundary");
+      end loop;
+   end Edges;
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Config : constant Document := Read_Config;
@@ -250,6 +282,7 @@ package body Ip_Replay is
          Ada.Directories.End_Search (Search);
       end loop;
       Assert (Count > 0, "no IP32 fixtures");
+      Edges;
       Assert (Bits (S.Dry_Air_Enthalpy (1.5).Data) /= Bits (Multiply (0.240, 1.5)), "wide coefficient");
       Ada.Text_IO.Put_Line ("IP32 replay and round-once rows:" & Count'Image);
    end Run;
