@@ -2,9 +2,86 @@ package Math::RiceMath::Psychro;
 
 use strict;
 use warnings;
+use Exporter 'import';
+use Math::RiceMath::Psychro::Error;
+use Math::RiceMath::Psychro::FFI;
 
-our $VERSION   = '0.1.1';
-our @EXPORT_OK = ();
+our $VERSION = '0.1.1';
+
+# One line per function: name: inputs > outputs of the C export rm_psychro_<name>_ip.
+our @TABLE = map { [ $_->[0], [ split ' ', $_->[1] ], [ split ' ', $_->[2] ] ] }
+    map { [m/^(\w+):([^>]*)>(.*)$/x] } split /\n/x, <<'END_TABLE';
+calc_from_rel_hum: t_dry_bulb rel_hum pressure > hum_ratio t_wet_bulb t_dew_point vap_pres moist_air_enthalpy moist_air_volume degree_of_saturation
+calc_from_t_dew_point: t_dry_bulb t_dew_point pressure > hum_ratio t_wet_bulb rel_hum vap_pres moist_air_enthalpy moist_air_volume degree_of_saturation
+calc_from_t_wet_bulb: t_dry_bulb t_wet_bulb pressure > hum_ratio t_dew_point rel_hum vap_pres moist_air_enthalpy moist_air_volume degree_of_saturation
+degree_of_saturation: t_dry_bulb hum_ratio pressure > degree_of_saturation
+dry_air_density: t_dry_bulb pressure > dry_air_density
+dry_air_enthalpy: t_dry_bulb > dry_air_enthalpy
+dry_air_volume: t_dry_bulb pressure > dry_air_volume
+hum_ratio_from_enthalpy_and_t_dry_bulb: enthalpy t_dry_bulb > hum_ratio
+hum_ratio_from_rel_hum: t_dry_bulb rel_hum pressure > hum_ratio
+hum_ratio_from_specific_hum: specific_hum > hum_ratio
+hum_ratio_from_t_dew_point: t_dew_point pressure > hum_ratio
+hum_ratio_from_t_wet_bulb: t_dry_bulb t_wet_bulb pressure > hum_ratio
+hum_ratio_from_vap_pres: vap_pres pressure > hum_ratio
+moist_air_density: t_dry_bulb hum_ratio pressure > moist_air_density
+moist_air_enthalpy: t_dry_bulb hum_ratio > moist_air_enthalpy
+moist_air_volume: t_dry_bulb hum_ratio pressure > moist_air_volume
+rel_hum_from_hum_ratio: t_dry_bulb hum_ratio pressure > rel_hum
+rel_hum_from_t_dew_point: t_dry_bulb t_dew_point > rel_hum
+rel_hum_from_t_wet_bulb: t_dry_bulb t_wet_bulb pressure > rel_hum
+rel_hum_from_vap_pres: t_dry_bulb vap_pres > rel_hum
+sat_air_enthalpy: t_dry_bulb pressure > sat_air_enthalpy
+sat_hum_ratio: t_dry_bulb pressure > sat_hum_ratio
+sat_vap_pres: t_dry_bulb > sat_vap_pres
+sea_level_pressure: station_pressure altitude t_dry_bulb > sea_level_pressure
+specific_hum_from_hum_ratio: hum_ratio > specific_hum
+standard_atm_pressure: altitude > standard_atm_pressure
+standard_atm_temperature: altitude > standard_atm_temperature
+station_pressure: sea_level_pressure altitude t_dry_bulb > station_pressure
+t_dew_point_from_hum_ratio: t_dry_bulb hum_ratio pressure > t_dew_point
+t_dew_point_from_rel_hum: t_dry_bulb rel_hum > t_dew_point
+t_dew_point_from_t_wet_bulb: t_dry_bulb t_wet_bulb pressure > t_dew_point
+t_dew_point_from_vap_pres: t_dry_bulb vap_pres > t_dew_point
+t_dry_bulb_from_enthalpy_and_hum_ratio: enthalpy hum_ratio > t_dry_bulb
+t_dry_bulb_from_moist_air_volume_and_hum_ratio: volume hum_ratio pressure > t_dry_bulb
+t_fahrenheit_from_t_rankine: t_rankine > t_fahrenheit
+t_rankine_from_t_fahrenheit: t_fahrenheit > t_rankine
+t_wet_bulb_from_hum_ratio: t_dry_bulb hum_ratio pressure > t_wet_bulb
+t_wet_bulb_from_rel_hum: t_dry_bulb rel_hum pressure > t_wet_bulb
+t_wet_bulb_from_t_dew_point: t_dry_bulb t_dew_point pressure > t_wet_bulb
+vap_pres_from_hum_ratio: hum_ratio pressure > vap_pres
+vap_pres_from_rel_hum: t_dry_bulb rel_hum > vap_pres
+vap_pres_from_t_dew_point: t_dew_point > vap_pres
+vapor_pressure_deficit: t_dry_bulb hum_ratio pressure > vapor_pressure_deficit
+END_TABLE
+
+our @EXPORT_OK = map {"$_->[0]_ip"} @TABLE;
+
+sub _make {
+    my ( $name, $in, $out ) = @_;
+    my $call = Math::RiceMath::Psychro::FFI::attach(
+        "rm_psychro_${name}_ip",
+        scalar @{$in},
+        scalar @{$out}
+    );
+    return sub {
+        my ( $status, @val ) = $call->(@_);
+        if ($status) {
+            my $kn = Math::RiceMath::Psychro::FFI::kind_name($status);
+            Math::RiceMath::Psychro::Error->from_status( $status, $kn, $in );
+        }
+        return $val[0] if @{$out} == 1;
+        my %res;
+        @res{ @{$out} } = @val;
+        return \%res;
+    };
+}
+
+my $stash = \%Math::RiceMath::Psychro::;
+for my $row (@TABLE) {
+    $stash->{"$row->[0]_ip"} = _make( @{$row} );
+}
 
 1;
 
@@ -14,18 +91,40 @@ __END__
 
 Math::RiceMath::Psychro - psychrometric functions over the ricemath C library
 
-=head1 SYNOPSIS
-
-    use Math::RiceMath::Psychro ();
-    print $Math::RiceMath::Psychro::VERSION, "\n";
-
 =head1 DESCRIPTION
 
-This module binds the C library of ricemath-psychro with FFI::Platypus.
-Later versions add the functions.
+FFI::Platypus binding of the ricemath-psychro C library. A function gives a number, or a hash
+reference when the C function has more than one output.
 
-=head1 LICENSE
+=head1 FUNCTIONS
 
-MIT OR Apache-2.0
+The arguments of each function are the arguments of the Rust function of the same name,
+in the same order, in IP units. These functions exist:
+
+B<calc_from_rel_hum_ip>, B<calc_from_t_dew_point_ip>, B<calc_from_t_wet_bulb_ip>, ,
+B<degree_of_saturation_ip>, B<dry_air_density_ip>, B<dry_air_enthalpy_ip>, ,
+B<dry_air_volume_ip>, B<hum_ratio_from_enthalpy_and_t_dry_bulb_ip>, ,
+B<hum_ratio_from_rel_hum_ip>, B<hum_ratio_from_specific_hum_ip>, ,
+B<hum_ratio_from_t_dew_point_ip>, B<hum_ratio_from_t_wet_bulb_ip>, ,
+B<hum_ratio_from_vap_pres_ip>, B<moist_air_density_ip>, B<moist_air_enthalpy_ip>, ,
+B<moist_air_volume_ip>, B<rel_hum_from_hum_ratio_ip>, B<rel_hum_from_t_dew_point_ip>, ,
+B<rel_hum_from_t_wet_bulb_ip>, B<rel_hum_from_vap_pres_ip>, B<sat_air_enthalpy_ip>, ,
+B<sat_hum_ratio_ip>, B<sat_vap_pres_ip>, B<sea_level_pressure_ip>, ,
+B<specific_hum_from_hum_ratio_ip>, B<standard_atm_pressure_ip>, B<standard_atm_temperature_ip>, ,
+B<station_pressure_ip>, B<t_dew_point_from_hum_ratio_ip>, B<t_dew_point_from_rel_hum_ip>, ,
+B<t_dew_point_from_t_wet_bulb_ip>, B<t_dew_point_from_vap_pres_ip>, ,
+B<t_dry_bulb_from_enthalpy_and_hum_ratio_ip>, ,
+B<t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip>, B<t_fahrenheit_from_t_rankine_ip>, ,
+B<t_rankine_from_t_fahrenheit_ip>, B<t_wet_bulb_from_hum_ratio_ip>, ,
+B<t_wet_bulb_from_rel_hum_ip>, B<t_wet_bulb_from_t_dew_point_ip>, ,
+B<vap_pres_from_hum_ratio_ip>, B<vap_pres_from_rel_hum_ip>, B<vap_pres_from_t_dew_point_ip>, ,
+B<vapor_pressure_deficit_ip>.
+
+=head1 ERRORS
+
+A non-zero C status throws an object of Math::RiceMath::Psychro::Error or of
+one subclass (OutOfRange, InconsistentInputs, NoConvergence, NonFinite,
+NullPointer). It has C<status>, C<kind>, C<kind_name>, C<field> and C<position>.
+A missing C library throws Math::RiceMath::Psychro::Error::LibraryNotFound.
 
 =cut
