@@ -2,3 +2,4 @@ Review the existing Ada IP32 implementation and the reported 633-line budget fai
 Reduce duplication within ada/ while keeping public contracts and fixture coverage.
 Run the Ada checks and project gate; record results and any remaining limits.
 Confirmed 633 net added lines; reduce wrapper declaration duplication and share bundle/composite steps, preserving replay assertions.
+Moved IP32 wrappers to expression functions; shared moisture conversion and sequential bundle field evaluation without changing error order.
