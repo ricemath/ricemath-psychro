@@ -59,11 +59,13 @@ package Ricemath_Psychro.Si_Units with SPARK_Mode => Off is
 
    --  min(T, inverse Pws(Pw)), degC; finite inputs, pressure then dry-bulb
    --  range checks. Errors: non_finite, out_of_range, no_convergence.
-   function T_Dew_Point_From_Vap_Pres (T_Dry_Bulb, Vap_Pres : Real) return Value;
+   function T_Dew_Point_From_Vap_Pres
+     (T_Dry_Bulb, Vap_Pres : Real) return Value;
 
    --  Pws(Tdp) / Pws(T), fraction. Errors: non_finite, inconsistent_inputs
    --  (dew point above dry bulb), out_of_range (dew point then dry bulb).
-   function Rel_Hum_From_T_Dew_Point (T_Dry_Bulb, T_Dew_Point : Real) return Value;
+   function Rel_Hum_From_T_Dew_Point
+     (T_Dry_Bulb, T_Dew_Point : Real) return Value;
 
    --  Invert Rel_Hum * Pws(T), degC. Errors: non_finite, out_of_range
    --  (rel_hum, dry bulb, dew point below range), no_convergence.

@@ -1,7 +1,9 @@
 with Ricemath_Psychro.Math;
 --  Float arithmetic is outside the proofs.
 
-package body Ricemath_Psychro.Si_Units with SPARK_Mode => Off is
+package body Ricemath_Psychro.Si_Units
+  with SPARK_Mode => Off
+is
 
    package M is new Ricemath_Psychro.Math (Real);
 
@@ -73,14 +75,16 @@ package body Ricemath_Psychro.Si_Units with SPARK_Mode => Off is
       if T < T_Triple then
          return
            M.Exp
-             (Ice_Inv / K
+             (Ice_Inv
+              / K
               + Ice_Const
               + K * (Ice_Lin + K * (Ice_Sq + K * (Ice_Cube + K * Ice_Four)))
               + Ice_Log * M.Ln (K));
       end if;
       return
         M.Exp
-          (Wat_Inv / K
+          (Wat_Inv
+           / K
            + Wat_Const
            + K * (Wat_Lin + K * (Wat_Sq + K * (Wat_Cube + K * 0.0)))
            + Wat_Log * M.Ln (K));
@@ -157,8 +161,7 @@ package body Ricemath_Psychro.Si_Units with SPARK_Mode => Off is
       return (if C.Ok then Hum_Ratio_From_Pw (Vap_Pres, Pressure) else C);
    end Hum_Ratio_From_Vap_Pres;
 
-   function Vap_Pres_From_Hum_Ratio
-     (Hum_Ratio, Pressure : Real) return Value
+   function Vap_Pres_From_Hum_Ratio (Hum_Ratio, Pressure : Real) return Value
    is
       C : Value := Check ("hum_ratio", Hum_Ratio, "pressure", Pressure);
    begin
@@ -190,7 +193,11 @@ package body Ricemath_Psychro.Si_Units with SPARK_Mode => Off is
    is
       C : Value :=
         Check
-          ("t_dry_bulb", T_Dry_Bulb, "hum_ratio", Hum_Ratio, "pressure",
+          ("t_dry_bulb",
+           T_Dry_Bulb,
+           "hum_ratio",
+           Hum_Ratio,
+           "pressure",
            Pressure);
    begin
       C := (if C.Ok then Not_Negative ("hum_ratio", Hum_Ratio) else C);
@@ -222,11 +229,12 @@ package body Ricemath_Psychro.Si_Units with SPARK_Mode => Off is
    function Dew_Point_From_Pw
      (T_Dry_Bulb, Vap_Pres : Real; Name : String) return Value
    is
-      Lo : Real := T_Min;
-      Hi : Real := T_Max;
+      Lo  : Real := T_Min;
+      Hi  : Real := T_Max;
       Mid : Real;
    begin
-      if Vap_Pres < Pws_Unchecked (Lo) or else Vap_Pres > Pws_Unchecked (Hi) then
+      if Vap_Pres < Pws_Unchecked (Lo) or else Vap_Pres > Pws_Unchecked (Hi)
+      then
          return Fail (Out_Of_Range, Name);
       end if;
       if T_Dry_Bulb < T_Min or else T_Dry_Bulb > T_Max then
@@ -246,14 +254,23 @@ package body Ricemath_Psychro.Si_Units with SPARK_Mode => Off is
       return Fail (No_Convergence, Name);
    end Dew_Point_From_Pw;
 
-   function T_Dew_Point_From_Vap_Pres (T_Dry_Bulb, Vap_Pres : Real) return Value is
-      C : constant Value := Check ("t_dry_bulb", T_Dry_Bulb, "vap_pres", Vap_Pres);
+   function T_Dew_Point_From_Vap_Pres
+     (T_Dry_Bulb, Vap_Pres : Real) return Value
+   is
+      C : constant Value :=
+        Check ("t_dry_bulb", T_Dry_Bulb, "vap_pres", Vap_Pres);
    begin
-      return (if C.Ok then Dew_Point_From_Pw (T_Dry_Bulb, Vap_Pres, "vap_pres") else C);
+      return
+        (if C.Ok
+         then Dew_Point_From_Pw (T_Dry_Bulb, Vap_Pres, "vap_pres")
+         else C);
    end T_Dew_Point_From_Vap_Pres;
 
-   function Rel_Hum_From_T_Dew_Point (T_Dry_Bulb, T_Dew_Point : Real) return Value is
-      C : constant Value := Check ("t_dry_bulb", T_Dry_Bulb, "t_dew_point", T_Dew_Point);
+   function Rel_Hum_From_T_Dew_Point
+     (T_Dry_Bulb, T_Dew_Point : Real) return Value
+   is
+      C      : constant Value :=
+        Check ("t_dry_bulb", T_Dry_Bulb, "t_dew_point", T_Dew_Point);
       Pw, Ps : Value;
    begin
       if not C.Ok then
@@ -270,22 +287,36 @@ package body Ricemath_Psychro.Si_Units with SPARK_Mode => Off is
       return (if Ps.Ok then Good (Pw.Data / Ps.Data) else Ps);
    end Rel_Hum_From_T_Dew_Point;
 
-   function T_Dew_Point_From_Rel_Hum (T_Dry_Bulb, Rel_Hum : Real) return Value is
+   function T_Dew_Point_From_Rel_Hum (T_Dry_Bulb, Rel_Hum : Real) return Value
+   is
       C : constant Value := Vap_Pres_From_Rel_Hum (T_Dry_Bulb, Rel_Hum);
    begin
-      return (if C.Ok then Dew_Point_From_Pw (T_Dry_Bulb, C.Data, "rel_hum") else C);
+      return
+        (if C.Ok
+         then Dew_Point_From_Pw (T_Dry_Bulb, C.Data, "rel_hum")
+         else C);
    end T_Dew_Point_From_Rel_Hum;
 
    function T_Dew_Point_From_Hum_Ratio
      (T_Dry_Bulb, Hum_Ratio, Pressure : Real) return Value
    is
-      C : Value := Check
-        ("t_dry_bulb", T_Dry_Bulb, "hum_ratio", Hum_Ratio, "pressure", Pressure);
+      C : Value :=
+        Check
+          ("t_dry_bulb",
+           T_Dry_Bulb,
+           "hum_ratio",
+           Hum_Ratio,
+           "pressure",
+           Pressure);
    begin
       C := (if C.Ok then Not_Negative ("hum_ratio", Hum_Ratio) else C);
       C := (if C.Ok then Pressure_Ok (Pressure) else C);
-      return (if C.Ok then Dew_Point_From_Pw
-        (T_Dry_Bulb, Pw_From_Hum_Ratio (Hum_Ratio, Pressure), "hum_ratio") else C);
+      return
+        (if C.Ok
+         then
+           Dew_Point_From_Pw
+             (T_Dry_Bulb, Pw_From_Hum_Ratio (Hum_Ratio, Pressure), "hum_ratio")
+         else C);
    end T_Dew_Point_From_Hum_Ratio;
 
    function Specific_Hum_From_Hum_Ratio (Hum_Ratio : Real) return Value is
@@ -306,9 +337,10 @@ package body Ricemath_Psychro.Si_Units with SPARK_Mode => Off is
       if not C.Ok then
          return C;
       end if;
-      return (if Specific_Hum < 0.0 or else Specific_Hum >= 1.0
-        then Fail (Out_Of_Range, "specific_hum")
-        else Good (Floor_Hum (Specific_Hum / (1.0 - Specific_Hum))));
+      return
+        (if Specific_Hum < 0.0 or else Specific_Hum >= 1.0
+         then Fail (Out_Of_Range, "specific_hum")
+         else Good (Floor_Hum (Specific_Hum / (1.0 - Specific_Hum))));
    end Hum_Ratio_From_Specific_Hum;
 
    function Shift (X, Delta_T : Real; Name : String) return Value is
