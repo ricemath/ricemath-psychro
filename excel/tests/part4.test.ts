@@ -56,22 +56,11 @@ for (const [name, ...inputs] of cases) {
     }
   });
 }
-for (const [name, inputs] of [
-  [
-    "calc_from_rel_hum",
-    [
-      [77.123456789, 0.5123456789, 14.696],
-      [14, 1, 13],
-    ],
-  ],
-  [
-    "calc_from_t_dew_point",
-    [
-      [77.123456789, 55.123456789, 14.696],
-      [14, 14, 13],
-    ],
-  ],
-] as const) {
+for (const name of ["calc_from_rel_hum", "calc_from_t_dew_point"] as const) {
+  const inputs = [
+    [77.123456789, name === "calc_from_rel_hum" ? 0.5123456789 : 55.123456789, 14.696],
+    [14, name === "calc_from_rel_hum" ? 1 : 14, 13],
+  ] as const;
   const id = `ip32_${name}` as const;
   await test(`Given two IP32 inputs, when ${id} runs, then wrapper bits and row shape match`, (): void => {
     for (const [t_dry_bulb, second, pressure] of inputs) {
