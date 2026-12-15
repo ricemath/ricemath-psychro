@@ -95,7 +95,8 @@ subtest 'library not found' => sub {
 };
 
 subtest 'POD of every export' => sub {
-    open my $fh, '<', 'perl/lib/Math/RiceMath/Psychro.pm' or open $fh, '<', 'lib/Math/RiceMath/Psychro.pm' or die "pm: $!";
+    my $path = -f 'perl/lib/Math/RiceMath/Psychro.pm' ? 'perl/lib/Math/RiceMath/Psychro.pm' : 'lib/Math/RiceMath/Psychro.pm';
+    open my $fh, '<', $path or die "pm: $!";
     my $text = do { local $/ = undef; <$fh> };
     close $fh or die "close: $!";
     for my $n (@Math::RiceMath::Psychro::EXPORT_OK) {
