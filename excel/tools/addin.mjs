@@ -4,7 +4,8 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFi
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+// ADDIN_ROOT lets the tests point the tool at a scratch copy of the repository layout.
+const root = process.env.ADDIN_ROOT ?? resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const at = (...parts) => join(root, ...parts);
 const JSON_PATH = "excel/generated/functions.json";
 const WASM = "ricemath_psychro_wasm.wasm";

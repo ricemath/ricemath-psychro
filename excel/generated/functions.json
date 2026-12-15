@@ -1,0 +1,4200 @@
+{
+  "functions": [
+    {
+      "id": "CALC_FROM_REL_HUM",
+      "name": "CALC_FROM_REL_HUM",
+      "description": "All IP moist-air properties from relative humidity.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature in degF, -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_hum",
+          "description": "Relative humidity fraction, 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CALC_FROM_T_DEW_POINT",
+      "name": "CALC_FROM_T_DEW_POINT",
+      "description": "All IP moist-air properties from dew-point temperature.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature in degF, -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_dew_point",
+          "description": "Dew-point temperature in degF, -148 to 392, at most the dry bulb.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CALC_FROM_T_WET_BULB",
+      "name": "CALC_FROM_T_WET_BULB",
+      "description": "All IP moist-air properties from wet-bulb temperature.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature in degF, -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_wet_bulb",
+          "description": "Wet-bulb temperature in degF, -148 to 392, at most the dry bulb.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DEGREE_OF_SATURATION",
+      "name": "DEGREE_OF_SATURATION",
+      "description": "IP humidity ratio divided by saturated humidity ratio.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature in degF, -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in lb/lb, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DRY_AIR_DENSITY",
+      "name": "DRY_AIR_DENSITY",
+      "description": "Density of dry air from dry-bulb temperature and pressure.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature, in degF. The source states no range. Tested from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DRY_AIR_ENTHALPY",
+      "name": "DRY_AIR_ENTHALPY",
+      "description": "Enthalpy of dry air from dry-bulb temperature.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature, in degF. The source states no range. Tested from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DRY_AIR_VOLUME",
+      "name": "DRY_AIR_VOLUME",
+      "description": "Specific volume of dry air from dry-bulb temperature and pressure.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature, in degF. The source states no range. Tested from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB",
+      "name": "HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB",
+      "description": "Humidity ratio from moist-air enthalpy and dry-bulb temperature.",
+      "parameters": [
+        {
+          "name": "enthalpy",
+          "description": "Enthalpy of moist air per mass of dry air, in Btu/lb. The source states no range. Tested from -15 to 1010.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature, in degF. The source states no range. Tested from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HUM_RATIO_FROM_REL_HUM",
+      "name": "HUM_RATIO_FROM_REL_HUM",
+      "description": "Humidity ratio from dry-bulb temperature, relative humidity and pressure.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature, in degF. Valid from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_hum",
+          "description": "Relative humidity, fraction, in 1. Valid from 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HUM_RATIO_FROM_SPECIFIC_HUM",
+      "name": "HUM_RATIO_FROM_SPECIFIC_HUM",
+      "description": "Humidity ratio from specific humidity.",
+      "parameters": [
+        {
+          "name": "specific_hum",
+          "description": "Specific humidity, mass of water per mass of moist air, in lb/lb. Valid from 0 to 1 (the upper limit is excluded).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HUM_RATIO_FROM_T_DEW_POINT",
+      "name": "HUM_RATIO_FROM_T_DEW_POINT",
+      "description": "Humidity ratio from dew-point temperature and pressure.",
+      "parameters": [
+        {
+          "name": "t_dew_point",
+          "description": "Dew-point temperature, in degF. Valid from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HUM_RATIO_FROM_T_WET_BULB",
+      "name": "HUM_RATIO_FROM_T_WET_BULB",
+      "description": "Humidity ratio from dry-bulb and wet-bulb temperatures and pressure.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature, in degF. The source states no range. Tested from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_wet_bulb",
+          "description": "Wet-bulb temperature, in degF. Valid from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HUM_RATIO_FROM_VAP_PRES",
+      "name": "HUM_RATIO_FROM_VAP_PRES",
+      "description": "Humidity ratio from vapour pressure and total pressure.",
+      "parameters": [
+        {
+          "name": "vap_pres",
+          "description": "Partial pressure of water vapour in moist air, in psi. Valid from 0 upward.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MOIST_AIR_DENSITY",
+      "name": "MOIST_AIR_DENSITY",
+      "description": "Density of moist air: mass of dry air plus water per volume.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature, in degF. The source states no range. Tested from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio, mass of water per mass of dry air, in lb/lb. Valid from 0 upward.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MOIST_AIR_ENTHALPY",
+      "name": "MOIST_AIR_ENTHALPY",
+      "description": "Enthalpy of moist air per mass of dry air.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature, in degF. The source states no range. Tested from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio, mass of water per mass of dry air, in lb/lb. Valid from 0 upward.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MOIST_AIR_VOLUME",
+      "name": "MOIST_AIR_VOLUME",
+      "description": "Specific volume of moist air per mass of dry air.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature, in degF. The source states no range. Tested from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio, mass of water per mass of dry air, in lb/lb. Valid from 0 upward.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REL_HUM_FROM_HUM_RATIO",
+      "name": "REL_HUM_FROM_HUM_RATIO",
+      "description": "Relative humidity from dry-bulb temperature, humidity ratio and pressure.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature, in degF. Valid from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio, mass of water per mass of dry air, in lb/lb. Valid from 0 upward.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REL_HUM_FROM_T_DEW_POINT",
+      "name": "REL_HUM_FROM_T_DEW_POINT",
+      "description": "Relative humidity from dry-bulb and dew-point temperatures.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature, in degF. Valid from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_dew_point",
+          "description": "Dew-point temperature, in degF. Valid from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REL_HUM_FROM_T_WET_BULB",
+      "name": "REL_HUM_FROM_T_WET_BULB",
+      "description": "Relative humidity from dry-bulb and wet-bulb temperatures and pressure.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature, in degF. Valid from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_wet_bulb",
+          "description": "Wet-bulb temperature, in degF. Valid from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REL_HUM_FROM_VAP_PRES",
+      "name": "REL_HUM_FROM_VAP_PRES",
+      "description": "Relative humidity from dry-bulb temperature and vapour pressure.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature, in degF. Valid from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vap_pres",
+          "description": "Partial pressure of water vapour in moist air, in psi. Valid from 0 upward.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SAT_AIR_ENTHALPY",
+      "name": "SAT_AIR_ENTHALPY",
+      "description": "Enthalpy of saturated air from dry-bulb temperature and pressure.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature, in degF. Valid from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SAT_HUM_RATIO",
+      "name": "SAT_HUM_RATIO",
+      "description": "Humidity ratio of saturated air from dry-bulb temperature and pressure.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature, in degF. Valid from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SAT_VAP_PRES",
+      "name": "SAT_VAP_PRES",
+      "description": "Saturation vapour pressure of water over ice or liquid water, from dry-bulb temperature.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature, in degF. Valid from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SEA_LEVEL_PRESSURE",
+      "name": "SEA_LEVEL_PRESSURE",
+      "description": "Sea-level pressure from station pressure, altitude and dry-bulb temperature.",
+      "parameters": [
+        {
+          "name": "station_pressure",
+          "description": "Observed pressure at the station altitude, in psi. The source states no range. Tested from 4.4 to 16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "altitude",
+          "description": "Altitude above sea level, in ft. The source states no range. Tested from -1000 to 30000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature, in degF. The source states no range. Tested from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SPECIFIC_HUM_FROM_HUM_RATIO",
+      "name": "SPECIFIC_HUM_FROM_HUM_RATIO",
+      "description": "Specific humidity (water per mass of moist air) from humidity ratio.",
+      "parameters": [
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio, mass of water per mass of dry air, in lb/lb. Valid from 0 upward.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STANDARD_ATM_PRESSURE",
+      "name": "STANDARD_ATM_PRESSURE",
+      "description": "Pressure of the standard atmosphere at an altitude.",
+      "parameters": [
+        {
+          "name": "altitude",
+          "description": "Altitude above sea level, in ft. The source states no range. Tested from -1000 to 30000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STANDARD_ATM_TEMPERATURE",
+      "name": "STANDARD_ATM_TEMPERATURE",
+      "description": "Temperature of the standard atmosphere at an altitude.",
+      "parameters": [
+        {
+          "name": "altitude",
+          "description": "Altitude above sea level, in ft. The source states no range. Tested from -1000 to 30000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STATION_PRESSURE",
+      "name": "STATION_PRESSURE",
+      "description": "Station pressure from sea-level pressure, altitude and dry-bulb temperature (inverse of `sea_level_pressure`).",
+      "parameters": [
+        {
+          "name": "sea_level_pressure",
+          "description": "Pressure reduced to sea level, in psi. The source states no range. Tested from 4.4 to 16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "altitude",
+          "description": "Altitude above sea level, in ft. The source states no range. Tested from -1000 to 30000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature, in degF. The source states no range. Tested from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "T_DEW_POINT_FROM_HUM_RATIO",
+      "name": "T_DEW_POINT_FROM_HUM_RATIO",
+      "description": "Dew-point temperature from dry-bulb temperature, humidity ratio and pressure.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature, in degF. Valid from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio, mass of water per mass of dry air, in lb/lb. Valid from 0 upward.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "T_DEW_POINT_FROM_REL_HUM",
+      "name": "T_DEW_POINT_FROM_REL_HUM",
+      "description": "Dew-point temperature from dry-bulb temperature and relative humidity.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature, in degF. Valid from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_hum",
+          "description": "Relative humidity, fraction, in 1. Valid from 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "T_DEW_POINT_FROM_T_WET_BULB",
+      "name": "T_DEW_POINT_FROM_T_WET_BULB",
+      "description": "Dew-point temperature from dry-bulb and wet-bulb temperatures and pressure.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature, in degF. Valid from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_wet_bulb",
+          "description": "Wet-bulb temperature, in degF. Valid from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "T_DEW_POINT_FROM_VAP_PRES",
+      "name": "T_DEW_POINT_FROM_VAP_PRES",
+      "description": "Dew-point temperature from vapour pressure, by inverting `PsychroLib` `GetSatVapPres`.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature, in degF. Valid from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vap_pres",
+          "description": "Partial pressure of water vapour in moist air, in psi. Valid from 2.03793e-07 to 225.544.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO",
+      "name": "T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO",
+      "description": "Dry-bulb temperature from moist-air enthalpy and humidity ratio.",
+      "parameters": [
+        {
+          "name": "enthalpy",
+          "description": "Enthalpy in Btu/lb; no stated range (tested -15 to 1010).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in lb/lb, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO",
+      "name": "T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO",
+      "description": "Dry-bulb temperature from moist-air specific volume, humidity ratio and pressure.",
+      "parameters": [
+        {
+          "name": "volume",
+          "description": "Specific volume in ft3/lb; no stated range (tested 8 to 25).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in lb/lb, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "T_FAHRENHEIT_FROM_T_RANKINE",
+      "name": "T_FAHRENHEIT_FROM_T_RANKINE",
+      "description": "Convert a temperature from degrees Rankine to degrees Fahrenheit.",
+      "parameters": [
+        {
+          "name": "t_rankine",
+          "description": "Rankine in degR; no stated range (tested 311.67 to 851.67).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "T_RANKINE_FROM_T_FAHRENHEIT",
+      "name": "T_RANKINE_FROM_T_FAHRENHEIT",
+      "description": "Convert a temperature from degrees Fahrenheit to degrees Rankine.",
+      "parameters": [
+        {
+          "name": "t_fahrenheit",
+          "description": "Fahrenheit in degF; no stated range (tested -148 to 392).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "T_WET_BULB_FROM_HUM_RATIO",
+      "name": "T_WET_BULB_FROM_HUM_RATIO",
+      "description": "Wet-bulb temperature from dry-bulb temperature, humidity ratio and pressure.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degF; -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in lb/lb, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "T_WET_BULB_FROM_REL_HUM",
+      "name": "T_WET_BULB_FROM_REL_HUM",
+      "description": "Wet-bulb temperature from dry-bulb temperature, relative humidity and pressure.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degF; -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_hum",
+          "description": "Relative humidity fraction (1), 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "T_WET_BULB_FROM_T_DEW_POINT",
+      "name": "T_WET_BULB_FROM_T_DEW_POINT",
+      "description": "Wet-bulb temperature from dry-bulb and dew-point temperatures and pressure.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degF; -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_dew_point",
+          "description": "Dew point in degF; -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "VAP_PRES_FROM_HUM_RATIO",
+      "name": "VAP_PRES_FROM_HUM_RATIO",
+      "description": "Vapour pressure from humidity ratio and total pressure.",
+      "parameters": [
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in lb/lb, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "VAP_PRES_FROM_REL_HUM",
+      "name": "VAP_PRES_FROM_REL_HUM",
+      "description": "Partial pressure of water vapour from dry-bulb temperature and relative humidity.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degF; -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_hum",
+          "description": "Relative humidity fraction (1), 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "VAP_PRES_FROM_T_DEW_POINT",
+      "name": "VAP_PRES_FROM_T_DEW_POINT",
+      "description": "Vapour pressure from dew-point temperature (the saturation pressure at the dew point).",
+      "parameters": [
+        {
+          "name": "t_dew_point",
+          "description": "Dew point in degF; -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "VAPOR_PRESSURE_DEFICIT",
+      "name": "VAPOR_PRESSURE_DEFICIT",
+      "description": "Vapour pressure deficit: saturation pressure minus actual vapour pressure.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degF; -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in lb/lb, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_CALC_FROM_REL_HUM",
+      "name": "SI_CALC_FROM_REL_HUM",
+      "description": "All main properties from dry-bulb temperature, relative humidity and pressure.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_hum",
+          "description": "Relative humidity fraction (1), 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SI_CALC_FROM_T_DEW_POINT",
+      "name": "SI_CALC_FROM_T_DEW_POINT",
+      "description": "All main properties from dry-bulb temperature, dew-point temperature and pressure.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_dew_point",
+          "description": "Dew point in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SI_CALC_FROM_T_WET_BULB",
+      "name": "SI_CALC_FROM_T_WET_BULB",
+      "description": "All main properties from dry-bulb temperature, wet-bulb temperature and pressure.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_wet_bulb",
+          "description": "Wet bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SI_DEGREE_OF_SATURATION",
+      "name": "SI_DEGREE_OF_SATURATION",
+      "description": "Humidity ratio divided by saturated humidity ratio.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in kg/kg, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_DRY_AIR_DENSITY",
+      "name": "SI_DRY_AIR_DENSITY",
+      "description": "Density of dry air from dry-bulb temperature and pressure.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; no stated range (tested -100 to 200).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_DRY_AIR_ENTHALPY",
+      "name": "SI_DRY_AIR_ENTHALPY",
+      "description": "Enthalpy of dry air from dry-bulb temperature.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; no stated range (tested -100 to 200).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_DRY_AIR_VOLUME",
+      "name": "SI_DRY_AIR_VOLUME",
+      "description": "Specific volume of dry air from dry-bulb temperature and pressure.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; no stated range (tested -100 to 200).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB",
+      "name": "SI_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB",
+      "description": "Humidity ratio from moist-air enthalpy and dry-bulb temperature.",
+      "parameters": [
+        {
+          "name": "enthalpy",
+          "description": "Enthalpy in J/kg; no stated range (tested -60000 to 2400000).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; no stated range (tested -100 to 200).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_HUM_RATIO_FROM_REL_HUM",
+      "name": "SI_HUM_RATIO_FROM_REL_HUM",
+      "description": "Humidity ratio from dry-bulb temperature, relative humidity and pressure.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_hum",
+          "description": "Relative humidity fraction (1), 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_HUM_RATIO_FROM_SPECIFIC_HUM",
+      "name": "SI_HUM_RATIO_FROM_SPECIFIC_HUM",
+      "description": "Humidity ratio from specific humidity.",
+      "parameters": [
+        {
+          "name": "specific_hum",
+          "description": "Specific humidity in kg/kg, 0 to less than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_HUM_RATIO_FROM_T_DEW_POINT",
+      "name": "SI_HUM_RATIO_FROM_T_DEW_POINT",
+      "description": "Humidity ratio from dew-point temperature and pressure.",
+      "parameters": [
+        {
+          "name": "t_dew_point",
+          "description": "Dew point in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_HUM_RATIO_FROM_T_WET_BULB",
+      "name": "SI_HUM_RATIO_FROM_T_WET_BULB",
+      "description": "Humidity ratio from dry-bulb and wet-bulb temperatures and pressure.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; no stated range (tested -100 to 200).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_wet_bulb",
+          "description": "Wet bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_HUM_RATIO_FROM_VAP_PRES",
+      "name": "SI_HUM_RATIO_FROM_VAP_PRES",
+      "description": "Humidity ratio from vapour pressure and total pressure.",
+      "parameters": [
+        {
+          "name": "vap_pres",
+          "description": "Vapour pressure in Pa, 0 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_MOIST_AIR_DENSITY",
+      "name": "SI_MOIST_AIR_DENSITY",
+      "description": "Density of moist air: mass of dry air plus water per volume.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; no stated range (tested -100 to 200).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in kg/kg, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_MOIST_AIR_ENTHALPY",
+      "name": "SI_MOIST_AIR_ENTHALPY",
+      "description": "Enthalpy of moist air per mass of dry air.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; no stated range (tested -100 to 200).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in kg/kg, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_MOIST_AIR_VOLUME",
+      "name": "SI_MOIST_AIR_VOLUME",
+      "description": "Specific volume of moist air per mass of dry air.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; no stated range (tested -100 to 200).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in kg/kg, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_REL_HUM_FROM_HUM_RATIO",
+      "name": "SI_REL_HUM_FROM_HUM_RATIO",
+      "description": "Relative humidity from dry-bulb temperature, humidity ratio and pressure.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in kg/kg, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_REL_HUM_FROM_T_DEW_POINT",
+      "name": "SI_REL_HUM_FROM_T_DEW_POINT",
+      "description": "Relative humidity from dry-bulb and dew-point temperatures.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_dew_point",
+          "description": "Dew point in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_REL_HUM_FROM_T_WET_BULB",
+      "name": "SI_REL_HUM_FROM_T_WET_BULB",
+      "description": "Relative humidity from dry-bulb and wet-bulb temperatures and pressure.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_wet_bulb",
+          "description": "Wet bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_REL_HUM_FROM_VAP_PRES",
+      "name": "SI_REL_HUM_FROM_VAP_PRES",
+      "description": "Relative humidity from dry-bulb temperature and vapour pressure.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vap_pres",
+          "description": "Vapour pressure in Pa, 0 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_SAT_AIR_ENTHALPY",
+      "name": "SI_SAT_AIR_ENTHALPY",
+      "description": "Enthalpy of saturated air from dry-bulb temperature and pressure.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_SAT_HUM_RATIO",
+      "name": "SI_SAT_HUM_RATIO",
+      "description": "Humidity ratio of saturated air from dry-bulb temperature and pressure.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_SAT_VAP_PRES",
+      "name": "SI_SAT_VAP_PRES",
+      "description": "Saturation vapour pressure from dry-bulb temperature.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_SEA_LEVEL_PRESSURE",
+      "name": "SI_SEA_LEVEL_PRESSURE",
+      "description": "Sea-level pressure from station pressure, altitude and dry-bulb temperature.",
+      "parameters": [
+        {
+          "name": "station_pressure",
+          "description": "Pressure at the station altitude, in Pa.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "altitude",
+          "description": "Altitude above sea level, in m. No range stated in the source.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC. No range stated in the source.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_SPECIFIC_HUM_FROM_HUM_RATIO",
+      "name": "SI_SPECIFIC_HUM_FROM_HUM_RATIO",
+      "description": "Specific humidity (water per mass of moist air) from humidity ratio.",
+      "parameters": [
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in kg/kg, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_STANDARD_ATM_PRESSURE",
+      "name": "SI_STANDARD_ATM_PRESSURE",
+      "description": "Pressure of the standard atmosphere at an altitude.",
+      "parameters": [
+        {
+          "name": "altitude",
+          "description": "Altitude above sea level, in m. No range stated in the source.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_STANDARD_ATM_TEMPERATURE",
+      "name": "SI_STANDARD_ATM_TEMPERATURE",
+      "description": "Temperature of the standard atmosphere at an altitude.",
+      "parameters": [
+        {
+          "name": "altitude",
+          "description": "Altitude above sea level, in m. No range stated in the source.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_STATION_PRESSURE",
+      "name": "SI_STATION_PRESSURE",
+      "description": "Station pressure from sea-level pressure, altitude and dry-bulb temperature.",
+      "parameters": [
+        {
+          "name": "sea_level_pressure",
+          "description": "Pressure reduced to sea level, in Pa.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "altitude",
+          "description": "Altitude above sea level, in m. No range stated in the source.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC. No range stated in the source.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_T_CELSIUS_FROM_T_KELVIN",
+      "name": "SI_T_CELSIUS_FROM_T_KELVIN",
+      "description": "Temperature in degC from temperature in K.",
+      "parameters": [
+        {
+          "name": "t_kelvin",
+          "description": "Temperature in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_T_DEW_POINT_FROM_HUM_RATIO",
+      "name": "SI_T_DEW_POINT_FROM_HUM_RATIO",
+      "description": "Dew-point temperature from dry-bulb temperature, humidity ratio and pressure.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in kg/kg, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_T_DEW_POINT_FROM_REL_HUM",
+      "name": "SI_T_DEW_POINT_FROM_REL_HUM",
+      "description": "Dew-point temperature from dry-bulb temperature and relative humidity.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_hum",
+          "description": "Relative humidity fraction (1), 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_T_DEW_POINT_FROM_T_WET_BULB",
+      "name": "SI_T_DEW_POINT_FROM_T_WET_BULB",
+      "description": "Dew-point temperature from dry-bulb and wet-bulb temperatures and pressure.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_wet_bulb",
+          "description": "Wet bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_T_DEW_POINT_FROM_VAP_PRES",
+      "name": "SI_T_DEW_POINT_FROM_VAP_PRES",
+      "description": "Dew-point temperature from dry-bulb temperature and vapour pressure.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vap_pres",
+          "description": "Vapour pressure in Pa, 0.0014051 to 1555074.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO",
+      "name": "SI_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO",
+      "description": "Dry-bulb temperature from moist-air enthalpy and humidity ratio.",
+      "parameters": [
+        {
+          "name": "enthalpy",
+          "description": "Enthalpy of moist air per mass of dry air, in J/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in kg/kg, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO",
+      "name": "SI_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO",
+      "description": "Dry-bulb temperature from moist-air volume, humidity ratio and pressure.",
+      "parameters": [
+        {
+          "name": "volume",
+          "description": "Specific volume of moist air, in m3/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in kg/kg, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_T_KELVIN_FROM_T_CELSIUS",
+      "name": "SI_T_KELVIN_FROM_T_CELSIUS",
+      "description": "Temperature in K from temperature in degC.",
+      "parameters": [
+        {
+          "name": "t_celsius",
+          "description": "Temperature in degC.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_T_WET_BULB_FROM_HUM_RATIO",
+      "name": "SI_T_WET_BULB_FROM_HUM_RATIO",
+      "description": "Wet-bulb temperature from dry-bulb temperature, humidity ratio and pressure.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in kg/kg, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_T_WET_BULB_FROM_REL_HUM",
+      "name": "SI_T_WET_BULB_FROM_REL_HUM",
+      "description": "Wet-bulb temperature from dry-bulb temperature, relative humidity and pressure.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_hum",
+          "description": "Relative humidity fraction (1), 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_T_WET_BULB_FROM_T_DEW_POINT",
+      "name": "SI_T_WET_BULB_FROM_T_DEW_POINT",
+      "description": "Wet-bulb temperature from dry-bulb and dew-point temperatures and pressure.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_dew_point",
+          "description": "Dew point in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_VAP_PRES_FROM_HUM_RATIO",
+      "name": "SI_VAP_PRES_FROM_HUM_RATIO",
+      "description": "Vapour pressure from humidity ratio and total pressure.",
+      "parameters": [
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in kg/kg, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_VAP_PRES_FROM_REL_HUM",
+      "name": "SI_VAP_PRES_FROM_REL_HUM",
+      "description": "Vapour pressure from dry-bulb temperature and relative humidity.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_hum",
+          "description": "Relative humidity fraction (1), 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_VAP_PRES_FROM_T_DEW_POINT",
+      "name": "SI_VAP_PRES_FROM_T_DEW_POINT",
+      "description": "Vapour pressure from dew-point temperature.",
+      "parameters": [
+        {
+          "name": "t_dew_point",
+          "description": "Dew point in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_VAPOR_PRESSURE_DEFICIT",
+      "name": "SI_VAPOR_PRESSURE_DEFICIT",
+      "description": "Vapour pressure deficit from dry-bulb temperature, humidity ratio and pressure.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in kg/kg, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_CALC_FROM_REL_HUM",
+      "name": "IP32_CALC_FROM_REL_HUM",
+      "description": "All IP moist-air properties from relative humidity, with f32 inputs and results.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature in degF, -148 to 392; rounded to f32.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_hum",
+          "description": "Relative humidity fraction, 0 to 1; rounded to f32.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0 and dry-bulb saturation pressure; rounded to f32.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "IP32_CALC_FROM_T_DEW_POINT",
+      "name": "IP32_CALC_FROM_T_DEW_POINT",
+      "description": "All IP moist-air properties from dew-point temperature, with f32 inputs and results.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature in degF, -148 to 392; rounded to f32.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_dew_point",
+          "description": "Dew-point temperature in degF, -148 to 392, at most the dry bulb; rounded to f32.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0 and dry-bulb saturation pressure; rounded to f32.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "IP32_CALC_FROM_T_WET_BULB",
+      "name": "IP32_CALC_FROM_T_WET_BULB",
+      "description": "All IP moist-air properties from wet-bulb temperature, with f32 inputs and results.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature in degF, -148 to 392; rounded to f32.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_wet_bulb",
+          "description": "Wet-bulb temperature in degF, -148 to 392, at most the dry bulb; rounded to f32.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0; rounded to f32.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "IP32_DEGREE_OF_SATURATION",
+      "name": "IP32_DEGREE_OF_SATURATION",
+      "description": "IP degree of saturation, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature in degF, -148 to 392; rounded to f32.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in lb/lb, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_DRY_AIR_DENSITY",
+      "name": "IP32_DRY_AIR_DENSITY",
+      "description": "Density of dry air, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature in degF. Tested from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_DRY_AIR_ENTHALPY",
+      "name": "IP32_DRY_AIR_ENTHALPY",
+      "description": "Enthalpy of dry air, with f32 input and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature in degF. Tested from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_DRY_AIR_VOLUME",
+      "name": "IP32_DRY_AIR_VOLUME",
+      "description": "Specific volume of dry air, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature in degF. Tested from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB",
+      "name": "IP32_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB",
+      "description": "Humidity ratio from moist-air enthalpy and dry-bulb temperature, with f32 values.",
+      "parameters": [
+        {
+          "name": "enthalpy",
+          "description": "Enthalpy of moist air per mass of dry air, in Btu/lb. Tested from -15 to 1010.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature in degF. Tested from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_HUM_RATIO_FROM_REL_HUM",
+      "name": "IP32_HUM_RATIO_FROM_REL_HUM",
+      "description": "Humidity ratio from dry-bulb temperature, relative humidity and pressure, with f32 values.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature in degF, -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_hum",
+          "description": "Relative humidity fraction (1), 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_HUM_RATIO_FROM_SPECIFIC_HUM",
+      "name": "IP32_HUM_RATIO_FROM_SPECIFIC_HUM",
+      "description": "Humidity ratio from specific humidity, with f32 input and result.",
+      "parameters": [
+        {
+          "name": "specific_hum",
+          "description": "Specific humidity in lb/lb, 0 to 1 (1 excluded).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_HUM_RATIO_FROM_T_DEW_POINT",
+      "name": "IP32_HUM_RATIO_FROM_T_DEW_POINT",
+      "description": "Humidity ratio from dew-point temperature and pressure, with f32 values.",
+      "parameters": [
+        {
+          "name": "t_dew_point",
+          "description": "Dew-point temperature in degF, -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_HUM_RATIO_FROM_T_WET_BULB",
+      "name": "IP32_HUM_RATIO_FROM_T_WET_BULB",
+      "description": "Humidity ratio from dry-bulb and wet-bulb temperatures and pressure, with f32 values.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature in degF. Tested from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_wet_bulb",
+          "description": "Wet-bulb temperature in degF, -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_HUM_RATIO_FROM_VAP_PRES",
+      "name": "IP32_HUM_RATIO_FROM_VAP_PRES",
+      "description": "Humidity ratio from vapour pressure and total pressure, with f32 values.",
+      "parameters": [
+        {
+          "name": "vap_pres",
+          "description": "Partial pressure of water vapour in psi, 0 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_MOIST_AIR_DENSITY",
+      "name": "IP32_MOIST_AIR_DENSITY",
+      "description": "Density of moist air, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature in degF. Tested from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in lb/lb, 0 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_MOIST_AIR_ENTHALPY",
+      "name": "IP32_MOIST_AIR_ENTHALPY",
+      "description": "Enthalpy of moist air per mass of dry air, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature in degF. Tested from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in lb/lb, 0 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_MOIST_AIR_VOLUME",
+      "name": "IP32_MOIST_AIR_VOLUME",
+      "description": "Specific volume of moist air per mass of dry air, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature in degF. Tested from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in lb/lb, 0 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_REL_HUM_FROM_HUM_RATIO",
+      "name": "IP32_REL_HUM_FROM_HUM_RATIO",
+      "description": "Relative humidity from dry-bulb temperature, humidity ratio and pressure, with f32 values.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature in degF, -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in lb/lb, 0 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_REL_HUM_FROM_T_DEW_POINT",
+      "name": "IP32_REL_HUM_FROM_T_DEW_POINT",
+      "description": "Relative humidity from dry-bulb and dew-point temperatures, with f32 values.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature in degF, -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_dew_point",
+          "description": "Dew-point temperature in degF, -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_REL_HUM_FROM_T_WET_BULB",
+      "name": "IP32_REL_HUM_FROM_T_WET_BULB",
+      "description": "Relative humidity from dry-bulb and wet-bulb temperatures and pressure, with f32 values.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature in degF, -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_wet_bulb",
+          "description": "Wet-bulb temperature in degF, -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_REL_HUM_FROM_VAP_PRES",
+      "name": "IP32_REL_HUM_FROM_VAP_PRES",
+      "description": "Relative humidity from dry-bulb temperature and vapour pressure, with f32 values.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature in degF, -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vap_pres",
+          "description": "Partial pressure of water vapour in psi, 0 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_SAT_AIR_ENTHALPY",
+      "name": "IP32_SAT_AIR_ENTHALPY",
+      "description": "Enthalpy of saturated air, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature in degF, -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_SAT_HUM_RATIO",
+      "name": "IP32_SAT_HUM_RATIO",
+      "description": "Humidity ratio of saturated air, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature in degF, -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_SAT_VAP_PRES",
+      "name": "IP32_SAT_VAP_PRES",
+      "description": "Saturation vapour pressure of water, with f32 input and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature in degF, -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_SEA_LEVEL_PRESSURE",
+      "name": "IP32_SEA_LEVEL_PRESSURE",
+      "description": "Sea-level pressure from station pressure, altitude and temperature, with f32 values.",
+      "parameters": [
+        {
+          "name": "station_pressure",
+          "description": "Observed pressure at the station altitude, in psi. Tested from 4.4 to 16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "altitude",
+          "description": "Altitude above sea level, in ft. Tested from -1000 to 30000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature in degF. Tested from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_SPECIFIC_HUM_FROM_HUM_RATIO",
+      "name": "IP32_SPECIFIC_HUM_FROM_HUM_RATIO",
+      "description": "Specific humidity from humidity ratio, with f32 input and result.",
+      "parameters": [
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in lb/lb, 0 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_STANDARD_ATM_PRESSURE",
+      "name": "IP32_STANDARD_ATM_PRESSURE",
+      "description": "Pressure of the standard atmosphere at an altitude, with f32 input and result.",
+      "parameters": [
+        {
+          "name": "altitude",
+          "description": "Altitude above sea level, in ft. Tested from -1000 to 30000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_STANDARD_ATM_TEMPERATURE",
+      "name": "IP32_STANDARD_ATM_TEMPERATURE",
+      "description": "Temperature of the standard atmosphere at an altitude, with f32 input and result.",
+      "parameters": [
+        {
+          "name": "altitude",
+          "description": "Altitude above sea level, in ft. Tested from -1000 to 30000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_STATION_PRESSURE",
+      "name": "IP32_STATION_PRESSURE",
+      "description": "Station pressure from sea-level pressure, altitude and temperature, with f32 values.",
+      "parameters": [
+        {
+          "name": "sea_level_pressure",
+          "description": "Pressure reduced to sea level, in psi. Tested from 4.4 to 16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "altitude",
+          "description": "Altitude above sea level, in ft. Tested from -1000 to 30000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature in degF. Tested from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_T_DEW_POINT_FROM_HUM_RATIO",
+      "name": "IP32_T_DEW_POINT_FROM_HUM_RATIO",
+      "description": "Dew-point temperature from dry-bulb temperature, humidity ratio and pressure, with f32 values.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature in degF, -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in lb/lb, 0 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_T_DEW_POINT_FROM_REL_HUM",
+      "name": "IP32_T_DEW_POINT_FROM_REL_HUM",
+      "description": "Dew-point temperature from dry-bulb temperature and relative humidity, with f32 values.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature in degF, -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_hum",
+          "description": "Relative humidity fraction (1), 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_T_DEW_POINT_FROM_T_WET_BULB",
+      "name": "IP32_T_DEW_POINT_FROM_T_WET_BULB",
+      "description": "Dew-point temperature from dry-bulb and wet-bulb temperatures and pressure, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature, in degF. Valid from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_wet_bulb",
+          "description": "Wet-bulb temperature, in degF. Valid from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_T_DEW_POINT_FROM_VAP_PRES",
+      "name": "IP32_T_DEW_POINT_FROM_VAP_PRES",
+      "description": "Dew-point temperature from vapour pressure, by inverting `PsychroLib` `GetSatVapPres`, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry-bulb temperature, in degF. Valid from -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vap_pres",
+          "description": "Partial pressure of water vapour in moist air, in psi. Valid from 2.03793e-07 to 225.544.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO",
+      "name": "IP32_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO",
+      "description": "Dry-bulb temperature from moist-air enthalpy and humidity ratio, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "enthalpy",
+          "description": "Enthalpy in Btu/lb; no stated range (tested -15 to 1010).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in lb/lb, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO",
+      "name": "IP32_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO",
+      "description": "Dry-bulb temperature from moist-air specific volume, humidity ratio and pressure, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "volume",
+          "description": "Specific volume in ft3/lb; no stated range (tested 8 to 25).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in lb/lb, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_T_FAHRENHEIT_FROM_T_RANKINE",
+      "name": "IP32_T_FAHRENHEIT_FROM_T_RANKINE",
+      "description": "Convert a temperature from degrees Rankine to degrees Fahrenheit, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_rankine",
+          "description": "Rankine in degR; no stated range (tested 311.67 to 851.67).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_T_RANKINE_FROM_T_FAHRENHEIT",
+      "name": "IP32_T_RANKINE_FROM_T_FAHRENHEIT",
+      "description": "Convert a temperature from degrees Fahrenheit to degrees Rankine, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_fahrenheit",
+          "description": "Fahrenheit in degF; no stated range (tested -148 to 392).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_T_WET_BULB_FROM_HUM_RATIO",
+      "name": "IP32_T_WET_BULB_FROM_HUM_RATIO",
+      "description": "Wet-bulb temperature from dry-bulb temperature, humidity ratio and pressure, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degF; -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in lb/lb, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_T_WET_BULB_FROM_REL_HUM",
+      "name": "IP32_T_WET_BULB_FROM_REL_HUM",
+      "description": "Wet-bulb temperature from dry-bulb temperature, relative humidity and pressure, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degF; -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_hum",
+          "description": "Relative humidity fraction (1), 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_T_WET_BULB_FROM_T_DEW_POINT",
+      "name": "IP32_T_WET_BULB_FROM_T_DEW_POINT",
+      "description": "Wet-bulb temperature from dry-bulb and dew-point temperatures and pressure, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degF; -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_dew_point",
+          "description": "Dew point in degF; -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_VAP_PRES_FROM_HUM_RATIO",
+      "name": "IP32_VAP_PRES_FROM_HUM_RATIO",
+      "description": "Vapour pressure from humidity ratio and total pressure, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in lb/lb, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_VAP_PRES_FROM_REL_HUM",
+      "name": "IP32_VAP_PRES_FROM_REL_HUM",
+      "description": "Partial pressure of water vapour from dry-bulb temperature and relative humidity, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degF; -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_hum",
+          "description": "Relative humidity fraction (1), 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_VAP_PRES_FROM_T_DEW_POINT",
+      "name": "IP32_VAP_PRES_FROM_T_DEW_POINT",
+      "description": "Vapour pressure from dew-point temperature (the saturation pressure at the dew point), with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dew_point",
+          "description": "Dew point in degF; -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IP32_VAPOR_PRESSURE_DEFICIT",
+      "name": "IP32_VAPOR_PRESSURE_DEFICIT",
+      "description": "Vapour pressure deficit: saturation pressure minus actual vapour pressure, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degF; -148 to 392.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in lb/lb, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_CALC_FROM_REL_HUM",
+      "name": "SI32_CALC_FROM_REL_HUM",
+      "description": "All main properties from dry-bulb temperature, relative humidity and pressure, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_hum",
+          "description": "Relative humidity fraction (1), 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SI32_CALC_FROM_T_DEW_POINT",
+      "name": "SI32_CALC_FROM_T_DEW_POINT",
+      "description": "All main properties from dry-bulb temperature, dew-point temperature and pressure, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_dew_point",
+          "description": "Dew point in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SI32_CALC_FROM_T_WET_BULB",
+      "name": "SI32_CALC_FROM_T_WET_BULB",
+      "description": "All main properties from dry-bulb temperature, wet-bulb temperature and pressure, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_wet_bulb",
+          "description": "Wet bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SI32_DEGREE_OF_SATURATION",
+      "name": "SI32_DEGREE_OF_SATURATION",
+      "description": "Humidity ratio divided by saturated humidity ratio, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in kg/kg, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_DRY_AIR_DENSITY",
+      "name": "SI32_DRY_AIR_DENSITY",
+      "description": "Density of dry air from dry-bulb temperature and pressure, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; no stated range (tested -100 to 200).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_DRY_AIR_ENTHALPY",
+      "name": "SI32_DRY_AIR_ENTHALPY",
+      "description": "Enthalpy of dry air from dry-bulb temperature, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; no stated range (tested -100 to 200).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_DRY_AIR_VOLUME",
+      "name": "SI32_DRY_AIR_VOLUME",
+      "description": "Specific volume of dry air from dry-bulb temperature and pressure, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; no stated range (tested -100 to 200).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB",
+      "name": "SI32_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB",
+      "description": "Humidity ratio from moist-air enthalpy and dry-bulb temperature, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "enthalpy",
+          "description": "Enthalpy in J/kg; no stated range (tested -60000 to 2400000).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; no stated range (tested -100 to 200).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_HUM_RATIO_FROM_REL_HUM",
+      "name": "SI32_HUM_RATIO_FROM_REL_HUM",
+      "description": "Humidity ratio from dry-bulb temperature, relative humidity and pressure, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_hum",
+          "description": "Relative humidity fraction (1), 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_HUM_RATIO_FROM_SPECIFIC_HUM",
+      "name": "SI32_HUM_RATIO_FROM_SPECIFIC_HUM",
+      "description": "Humidity ratio from specific humidity, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "specific_hum",
+          "description": "Specific humidity in kg/kg, 0 to less than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_HUM_RATIO_FROM_T_DEW_POINT",
+      "name": "SI32_HUM_RATIO_FROM_T_DEW_POINT",
+      "description": "Humidity ratio from dew-point temperature and pressure, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dew_point",
+          "description": "Dew point in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_HUM_RATIO_FROM_T_WET_BULB",
+      "name": "SI32_HUM_RATIO_FROM_T_WET_BULB",
+      "description": "Humidity ratio from dry-bulb and wet-bulb temperatures and pressure, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; no stated range (tested -100 to 200).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_wet_bulb",
+          "description": "Wet bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_HUM_RATIO_FROM_VAP_PRES",
+      "name": "SI32_HUM_RATIO_FROM_VAP_PRES",
+      "description": "Humidity ratio from vapour pressure and total pressure, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "vap_pres",
+          "description": "Vapour pressure in Pa, 0 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_MOIST_AIR_DENSITY",
+      "name": "SI32_MOIST_AIR_DENSITY",
+      "description": "Density of moist air: mass of dry air plus water per volume, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; no stated range (tested -100 to 200).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in kg/kg, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_MOIST_AIR_ENTHALPY",
+      "name": "SI32_MOIST_AIR_ENTHALPY",
+      "description": "Enthalpy of moist air per mass of dry air, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; no stated range (tested -100 to 200).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in kg/kg, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_MOIST_AIR_VOLUME",
+      "name": "SI32_MOIST_AIR_VOLUME",
+      "description": "Specific volume of moist air per mass of dry air, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; no stated range (tested -100 to 200).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in kg/kg, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_REL_HUM_FROM_HUM_RATIO",
+      "name": "SI32_REL_HUM_FROM_HUM_RATIO",
+      "description": "Relative humidity from dry-bulb temperature, humidity ratio and pressure, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in kg/kg, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_REL_HUM_FROM_T_DEW_POINT",
+      "name": "SI32_REL_HUM_FROM_T_DEW_POINT",
+      "description": "Relative humidity from dry-bulb and dew-point temperatures, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_dew_point",
+          "description": "Dew point in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_REL_HUM_FROM_T_WET_BULB",
+      "name": "SI32_REL_HUM_FROM_T_WET_BULB",
+      "description": "Relative humidity from dry-bulb and wet-bulb temperatures and pressure, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_wet_bulb",
+          "description": "Wet bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_REL_HUM_FROM_VAP_PRES",
+      "name": "SI32_REL_HUM_FROM_VAP_PRES",
+      "description": "Relative humidity from dry-bulb temperature and vapour pressure, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vap_pres",
+          "description": "Vapour pressure in Pa, 0 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_SAT_AIR_ENTHALPY",
+      "name": "SI32_SAT_AIR_ENTHALPY",
+      "description": "Enthalpy of saturated air from dry-bulb temperature and pressure, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_SAT_HUM_RATIO",
+      "name": "SI32_SAT_HUM_RATIO",
+      "description": "Humidity ratio of saturated air from dry-bulb temperature and pressure, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_SAT_VAP_PRES",
+      "name": "SI32_SAT_VAP_PRES",
+      "description": "Saturation vapour pressure from dry-bulb temperature, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_SEA_LEVEL_PRESSURE",
+      "name": "SI32_SEA_LEVEL_PRESSURE",
+      "description": "Sea-level pressure from station pressure, altitude and dry-bulb temperature, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "station_pressure",
+          "description": "Pressure at the station altitude, in Pa.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "altitude",
+          "description": "Altitude above sea level, in m. No range stated in the source.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC. No range stated in the source.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_SPECIFIC_HUM_FROM_HUM_RATIO",
+      "name": "SI32_SPECIFIC_HUM_FROM_HUM_RATIO",
+      "description": "Specific humidity (water per mass of moist air) from humidity ratio, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in kg/kg, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_STANDARD_ATM_PRESSURE",
+      "name": "SI32_STANDARD_ATM_PRESSURE",
+      "description": "Pressure of the standard atmosphere at an altitude, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "altitude",
+          "description": "Altitude above sea level, in m. No range stated in the source.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_STANDARD_ATM_TEMPERATURE",
+      "name": "SI32_STANDARD_ATM_TEMPERATURE",
+      "description": "Temperature of the standard atmosphere at an altitude, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "altitude",
+          "description": "Altitude above sea level, in m. No range stated in the source.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_STATION_PRESSURE",
+      "name": "SI32_STATION_PRESSURE",
+      "description": "Station pressure from sea-level pressure, altitude and dry-bulb temperature, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "sea_level_pressure",
+          "description": "Pressure reduced to sea level, in Pa.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "altitude",
+          "description": "Altitude above sea level, in m. No range stated in the source.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC. No range stated in the source.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_T_CELSIUS_FROM_T_KELVIN",
+      "name": "SI32_T_CELSIUS_FROM_T_KELVIN",
+      "description": "Temperature in degC from temperature in K, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_kelvin",
+          "description": "Temperature in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_T_DEW_POINT_FROM_HUM_RATIO",
+      "name": "SI32_T_DEW_POINT_FROM_HUM_RATIO",
+      "description": "Dew-point temperature from dry-bulb temperature, humidity ratio and pressure, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in kg/kg, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_T_DEW_POINT_FROM_REL_HUM",
+      "name": "SI32_T_DEW_POINT_FROM_REL_HUM",
+      "description": "Dew-point temperature from dry-bulb temperature and relative humidity, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_hum",
+          "description": "Relative humidity fraction (1), 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_T_DEW_POINT_FROM_T_WET_BULB",
+      "name": "SI32_T_DEW_POINT_FROM_T_WET_BULB",
+      "description": "Dew-point temperature from dry-bulb and wet-bulb temperatures and pressure, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_wet_bulb",
+          "description": "Wet bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_T_DEW_POINT_FROM_VAP_PRES",
+      "name": "SI32_T_DEW_POINT_FROM_VAP_PRES",
+      "description": "Dew-point temperature from dry-bulb temperature and vapour pressure, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vap_pres",
+          "description": "Vapour pressure in Pa, 0.0014051 to 1555074.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO",
+      "name": "SI32_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO",
+      "description": "Dry-bulb temperature from moist-air enthalpy and humidity ratio, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "enthalpy",
+          "description": "Enthalpy of moist air per mass of dry air, in J/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in kg/kg, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO",
+      "name": "SI32_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO",
+      "description": "Dry-bulb temperature from moist-air volume, humidity ratio and pressure, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "volume",
+          "description": "Specific volume of moist air, in m3/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in kg/kg, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_T_KELVIN_FROM_T_CELSIUS",
+      "name": "SI32_T_KELVIN_FROM_T_CELSIUS",
+      "description": "Temperature in K from temperature in degC, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_celsius",
+          "description": "Temperature in degC.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_T_WET_BULB_FROM_HUM_RATIO",
+      "name": "SI32_T_WET_BULB_FROM_HUM_RATIO",
+      "description": "Wet-bulb temperature from dry-bulb temperature, humidity ratio and pressure, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in kg/kg, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_T_WET_BULB_FROM_REL_HUM",
+      "name": "SI32_T_WET_BULB_FROM_REL_HUM",
+      "description": "Wet-bulb temperature from dry-bulb temperature, relative humidity and pressure, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_hum",
+          "description": "Relative humidity fraction (1), 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_T_WET_BULB_FROM_T_DEW_POINT",
+      "name": "SI32_T_WET_BULB_FROM_T_DEW_POINT",
+      "description": "Wet-bulb temperature from dry-bulb and dew-point temperatures and pressure, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_dew_point",
+          "description": "Dew point in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_VAP_PRES_FROM_HUM_RATIO",
+      "name": "SI32_VAP_PRES_FROM_HUM_RATIO",
+      "description": "Vapour pressure from humidity ratio and total pressure, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in kg/kg, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_VAP_PRES_FROM_REL_HUM",
+      "name": "SI32_VAP_PRES_FROM_REL_HUM",
+      "description": "Vapour pressure from dry-bulb temperature and relative humidity, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_hum",
+          "description": "Relative humidity fraction (1), 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_VAP_PRES_FROM_T_DEW_POINT",
+      "name": "SI32_VAP_PRES_FROM_T_DEW_POINT",
+      "description": "Vapour pressure from dew-point temperature, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dew_point",
+          "description": "Dew point in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI32_VAPOR_PRESSURE_DEFICIT",
+      "name": "SI32_VAPOR_PRESSURE_DEFICIT",
+      "description": "Vapour pressure deficit from dry-bulb temperature, humidity ratio and pressure, with f32 inputs and result.",
+      "parameters": [
+        {
+          "name": "t_dry_bulb",
+          "description": "Dry bulb in degC; -100 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hum_ratio",
+          "description": "Humidity ratio in kg/kg, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
