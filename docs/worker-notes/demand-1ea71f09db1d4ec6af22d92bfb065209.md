@@ -1,0 +1,1 @@
+- Cut 1 line from si_replay.ads (comment merged) to meet 400 budget. Remaining functions stay for continuation row.
