@@ -69,7 +69,7 @@ package Ricemath_Psychro.Inch_Pound_32 with SPARK_Mode => Off is
    function Specific_Hum_From_Hum_Ratio (Hum : Real) return Value;
    --  psi: round (Inch_Pound.Standard_Atm_Pressure); same input errors.
    function Standard_Atm_Pressure (Z : Real) return Value;
-   --  fraction: round (Inch_Pound.Standard_Atm_Temperature); same input errors.
+   --  degF: round (Inch_Pound.Standard_Atm_Temperature); same input errors.
    function Standard_Atm_Temperature (Z : Real) return Value;
    --  psi: round (Inch_Pound.Station_Pressure); same input errors.
    function Station_Pressure (Sea, Z, Dry : Real) return Value;
@@ -89,7 +89,7 @@ package Ricemath_Psychro.Inch_Pound_32 with SPARK_Mode => Off is
      (V, Hum, P : Real) return Value;
    --  degF: round (Inch_Pound.T_Fahrenheit_From_T_Rankine); same input errors.
    function T_Fahrenheit_From_T_Rankine (Rankine : Real) return Value;
-   --  degF: round (Inch_Pound.T_Rankine_From_T_Fahrenheit); same input errors.
+   --  degR: round (Inch_Pound.T_Rankine_From_T_Fahrenheit); same input errors.
    function T_Rankine_From_T_Fahrenheit (Fahrenheit : Real) return Value;
    --  degF: round (Inch_Pound.T_Wet_Bulb_From_Hum_Ratio); same input errors.
    function T_Wet_Bulb_From_Hum_Ratio (Dry, Hum, P : Real) return Value;
