@@ -16,3 +16,5 @@ Writable-cache gate rerun continues; checking streamed results for failures and 
 Writable-cache gate rerun continues; checking streamed results for failures and final GATE GREEN.
 Writable-cache gate rerun continues; checking streamed results for failures and final GATE GREEN.
 Writable-cache gate rerun continues; checking streamed results for failures and final GATE GREEN.
+Writable-cache gate rerun continues; checking streamed results for failures and final GATE GREEN.
+Final: full gate completed with GATE GREEN using writable XDG_CACHE_HOME; focused Ruff and Pyright passed, function count is 12/12, and 16 focused Rust tests passed. Python BDD scenarios could not collect because pytest-bdd is absent; no API, arithmetic, or fixture changes.
