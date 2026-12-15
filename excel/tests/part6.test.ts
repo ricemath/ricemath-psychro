@@ -63,10 +63,7 @@ for (const [variant, cases] of [
         const out = Object.values(wrapper.call32(name, variant, named(name, args)));
         const actual = fn(...args);
         if (name.startsWith("calc_from_")) {
-          assert.deepEqual(
-            (actual as number[][])[0]?.map(bits),
-            out.map(bits),
-          );
+          assert.deepEqual((actual as number[][])[0]?.map(bits), out.map(bits));
         } else {
           assert.equal(out.length, 1);
           assert.equal(bits(Number(actual)), bits(Number(out[0])));
