@@ -1770,7 +1770,11 @@ export function si32_t_dry_bulb_from_moist_air_volume_and_hum_ratio(
   hum_ratio: number,
   pressure: number,
 ): number {
-  return scalar32("t_dry_bulb_from_moist_air_volume_and_hum_ratio", { volume, hum_ratio, pressure }, "si");
+  return scalar32(
+    "t_dry_bulb_from_moist_air_volume_and_hum_ratio",
+    { volume, hum_ratio, pressure },
+    "si",
+  );
 }
 /** Temperature in K from temperature in degC, with f32 inputs and result.
  * @customfunction SI32_T_KELVIN_FROM_T_CELSIUS
