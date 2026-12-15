@@ -47,12 +47,48 @@ for wf in sorted((ROOT / ".github/workflows").glob("*.yml")):
     yaml.safe_load(text)
     if re.search(r"(password|api[_-]?token|secrets\.)", text, re.IGNORECASE) and "CARGO_REGISTRY_TOKEN" not in text:
         problems.append(f"{wf.name}: mentions a secret or password")
-    if re.search(r"secrets\.", text):
-        problems.append(f"{wf.name}: uses secrets.*; release uses trusted publishing only")
+    if wf.name != "release.yml" and re.search(r"secrets\.", text):
+        problems.append(f"{wf.name}: uses secrets.*; only release.yml may use the crates.io token")
+
+
+def release_problems(rel: str) -> list[str]:
+    """Problems in the text of release.yml: the token is only in the env of the publish step."""
+    out = [
+        f"release.yml lacks: {must}"
+        for must in ("environment: crates-io", 'tags: ["v*"]', "contents: read", "needs: check")
+        if must not in rel
+    ]
+    for bad in ("id-token", "crates-io-auth-action"):
+        if bad in rel:
+            out.append(f"release.yml has {bad}")
+    if rel.count("secrets.") != 1:
+        out.append("release.yml: secrets. must occur exactly once")
+    steps = yaml.safe_load(rel).get("jobs", {}).get("publish-crate", {}).get("steps", [])
+    pub = [s for s in steps if "cargo publish --locked" in str(s.get("run", ""))]
+    if len(pub) != 1:
+        out.append("release.yml: publish-crate needs one cargo publish --locked step")
+    else:
+        if pub[0].get("env") != {"CARGO_REGISTRY_TOKEN": "${{ secrets.CARGO_REGISTRY_TOKEN }}"}:
+            out.append("release.yml: publish step env is not only CARGO_REGISTRY_TOKEN from secrets")
+        if pub[0].get("if") != "steps.exists.outputs.found == 'false'":
+            out.append("release.yml: publish step lacks the found == 'false' condition")
+    return out
+
+
 rel = (ROOT / ".github/workflows/release.yml").read_text()
-for must in ("id-token: write", "environment: crates-io", 'tags: ["v*"]'):
-    if must not in rel:
-        problems.append(f"release.yml lacks: {must}")
+problems += release_problems(rel)
+# Negative self-test: the token at job level, or in a second step, must fail the check.
+_tok = "          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n"
+_job = rel.replace(_tok, "").replace(
+    "    needs: check\n", "    needs: check\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n"
+)
+_second = rel.replace(
+    "      - name: Publish\n",
+    "      - name: Other\n        run: echo\n        env:\n" + _tok + "      - name: Publish\n",
+)
+for _name, _bad in (("job level", _job), ("second step", _second)):
+    if _bad == rel or not release_problems(_bad):
+        problems.append(f"release check self-test: the {_name} token copy is not rejected")
 
 # The version of Cargo.toml is the version of CITATION.cff, .zenodo.json and the CHANGELOG entry
 # (this check was in tools/py_release_mode.py, which went with the Python package).
