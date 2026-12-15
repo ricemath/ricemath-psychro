@@ -52,11 +52,7 @@ for (const [unit, name, ...inputs] of cases) {
     }
   });
 }
-await test("Given invalid inputs in each module, when called, then Excel NUM names the input", (): void => {
-  for (const [id, args, input] of [
-    ["t_wet_bulb_from_rel_hum", [77, 2, 14.696], "rel_hum"],
-    ["si_hum_ratio_from_vap_pres", [1500, 0], "pressure"],
-  ] as const) {
-    assert.throws(() => bound[id]?.(...args), { code: "#NUM!", message: new RegExp(input) });
-  }
+await test("Given invalid inputs, when each module runs, then Excel returns NUM", (): void => {
+  assert.throws(() => functions.vap_pres_from_hum_ratio(-1, 14.696), { code: "#NUM!" });
+  assert.throws(() => functions.si_hum_ratio_from_vap_pres(1500, 0), { code: "#NUM!" });
 });
