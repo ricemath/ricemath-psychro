@@ -91,7 +91,12 @@ for (const name of ["calc_from_rel_hum", "calc_from_t_dew_point"] as const) {
       const fullPrecision = wrapper.call(name, "ip", parameters);
       if (t_dry_bulb === inputs[0][0]) {
         assert.ok(
-          fields.some((field) => bits(expected[field]) !== bits(fullPrecision[field])),
+          fields.some((field) => {
+            const rounded = expected[field];
+            const full = fullPrecision[field];
+            assert.ok(typeof rounded === "number" && typeof full === "number");
+            return bits(rounded) !== bits(full);
+          }),
           "fractional inputs distinguish the f32 path from the f64 path",
         );
       }
