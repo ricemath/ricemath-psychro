@@ -20,3 +20,4 @@ The cache-adjusted rerun has passed workspace and no_std suites plus Cortex-M bu
 Cache-adjusted gate rerun passed host SIMD and forced-scalar tests again and reached aarch64 emulation. Scoped lint cleanup remains complete; awaiting the gate stages after Go cache validation.
 Rerun passed all aarch64 tests, 173 host/ARM output records, and the spec checker (45 specs, 103 fixture files, 10,404 rows, zero problems). Docs and validation report checks passed; wasm/C checks repeat next.
 Redirected caches resolved the gate failure: Go staticcheck and golangci-lint passed with zero issues. Wasm/C replays, threading, package, and release checks passed again. Gate is running Go race tests and remaining bindings checks.
+Go race-detector tests and one-iteration benchmarks passed. Gate now cross-builds the Go module for its configured platforms; lint changes and fixtures remain unchanged.
