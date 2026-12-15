@@ -77,16 +77,17 @@ package body Ricemath_Psychro.Inch_Pound_32 is
    is (Narrow (Wide.Sat_Hum_Ratio (Widen (Dry), Widen (P))));
    function Sat_Vap_Pres (Dry : Real) return Value
    is (Narrow (Wide.Sat_Vap_Pres (Widen (Dry))));
-   function Sea (Station, Z, Dry : Real) return Value
-   is (Narrow (Wide.Sea (Widen (Station), Widen (Z), Widen (Dry))));
+   function Sea_Level_Pressure (Station, Z, Dry : Real) return Value
+   is (Narrow
+         (Wide.Sea_Level_Pressure (Widen (Station), Widen (Z), Widen (Dry))));
    function Specific_Hum_From_Hum_Ratio (Hum : Real) return Value
    is (Narrow (Wide.Specific_Hum_From_Hum_Ratio (Widen (Hum))));
    function Standard_Atm_Pressure (Z : Real) return Value
    is (Narrow (Wide.Standard_Atm_Pressure (Widen (Z))));
    function Standard_Atm_Temperature (Z : Real) return Value
    is (Narrow (Wide.Standard_Atm_Temperature (Widen (Z))));
-   function Station (Sea, Z, Dry : Real) return Value
-   is (Narrow (Wide.Station (Widen (Sea), Widen (Z), Widen (Dry))));
+   function Station_Pressure (Sea, Z, Dry : Real) return Value
+   is (Narrow (Wide.Station_Pressure (Widen (Sea), Widen (Z), Widen (Dry))));
    function T_Dew_Point_From_Hum_Ratio (Dry, Hum, P : Real) return Value
    is (Narrow
          (Wide.T_Dew_Point_From_Hum_Ratio

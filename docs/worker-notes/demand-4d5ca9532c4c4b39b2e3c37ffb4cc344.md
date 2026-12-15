@@ -14,3 +14,4 @@ Consolidated the replay into the existing Ip_Replay AUnit test. The project gate
 All IP fixture computations now pass in f64 and bit-for-bit widened f32. Added exact-input fixture tolerance checks and nonfinite tests for every argument; correcting the explicit coefficient test to force Float arithmetic.
 Added ports of Rust round-once and domain-boundary tests, including signed-zero underflow and overflow. Full fixture replay remains the independent numerical route.
 All 4,987 rows and edge tests pass in about 9 seconds, including overflow to infinity and signed-zero underflow. Tightening documentation and the row line budget before final checks.
+Kept conventional short parameter names while preserving the Rust parameter order and full error input names. The complete source change is now below 800 net added lines.
