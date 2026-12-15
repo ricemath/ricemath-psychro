@@ -13,7 +13,7 @@ Nothing is published: not on AppSource and not on npm. The add-in runs under Off
 
 ## Functions
 
-The namespace is `PSYCHRO`. A function is typed as `=PSYCHRO.<ID>(...)`. There are 172 functions. The set with no prefix uses IP units (degF, psi, Btu/lb). The prefix `SI_` is for SI units (degC, Pa, J/kg). The prefixes `IP32_` and `SI32_` are the same functions with inputs rounded to single precision, for comparison with embedded code. The result is always a double precision number. Functions that give several values return one row of cells.
+The namespace is `PSYCHRO`. A function is typed as `=PSYCHRO.<ID>(...)`. There are 172 functions. The set with no prefix uses IP units (degF, psi, Btu/lb). The prefix `SI_` is for SI units (degC, Pa, J/kg). The prefixes `IP32_` and `SI32_` are the same functions with inputs rounded to single precision. The result is always a double precision number. Functions that give several values return one row of cells.
 
 The ranges in the table are those of the JSDoc of `excel/src/functions.ts`. The Rust function is in the crate `ricemath_psychro`.
 
@@ -201,7 +201,7 @@ The add-in maps a failure of the module to an Excel error.
 | `out_of_range`, `non_finite`, `inconsistent_inputs`, `no_convergence`, `invalid_input`, `no_value` | `#NUM!` |
 | any other kind (for example `unknown_function`) | `#VALUE!` |
 
-The message of the error is the text of the module, for example `hum_ratio_from_rel_hum (si): out_of_range on input rel_hum`. The add-in gives it to Excel with the error. Excel shows an argument that is not a number as `#VALUE!` before the add-in runs.
+The message of the error is the text of the module, for example `hum_ratio_from_rel_hum (si): out_of_range on input rel_hum`. The add-in gives it to Excel with the error.
 
 ## How it works
 
