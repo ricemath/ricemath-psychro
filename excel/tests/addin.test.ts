@@ -11,7 +11,10 @@ const excel = join(import.meta.dirname, "..");
 
 // A scratch copy of the files the tool reads; the tool is pointed at it with ADDIN_ROOT.
 // Run the tool on a scratch copy of the files it reads (ADDIN_ROOT); `edit` is [file, from, to].
-function scratch(command: string[], edit?: [string, string, string]): { status: number; text: string } {
+function scratch(
+  command: string[],
+  edit?: [string, string, string],
+): { status: number; text: string } {
   const root = mkdtempSync(join(tmpdir(), "addin-"));
   try {
     for (const name of ["src", "generated", "manifest.xml", "package.json"])
@@ -38,11 +41,18 @@ const fns = join(excel, "generated/functions.json");
 void test("functions.json matches the JSDoc and holds 172 functions", () => {
   const run = scratch(check);
   assert.equal(run.status, 0, run.text);
-  assert.equal((JSON.parse(readFileSync(fns, "utf8")) as { functions: unknown[] }).functions.length, 172);
+  assert.equal(
+    (JSON.parse(readFileSync(fns, "utf8")) as { functions: unknown[] }).functions.length,
+    172,
+  );
 });
 
 void test("a changed @param makes --check fail and name the function", () => {
-  const run = scratch(check, ["src/functions.ts", "Relative humidity fraction, 0 to 1.", "Changed."]);
+  const run = scratch(check, [
+    "src/functions.ts",
+    "Relative humidity fraction, 0 to 1.",
+    "Changed.",
+  ]);
   assert.notEqual(run.status, 0);
   assert.match(run.text, /CALC_FROM_REL_HUM/);
 });
@@ -63,7 +73,12 @@ void test("the manifest passes check-manifest", () => {
 
 const bad: [string, string, string, RegExp][] = [
   ["a wrong namespace", 'DefaultValue="PSYCHRO"', 'DefaultValue="OTHER"', /namespace/],
-  ["a resource the build does not write", "excel/src/register.js", "excel/src/missing.js", /missing\.js/],
+  [
+    "a resource the build does not write",
+    "excel/src/register.js",
+    "excel/src/missing.js",
+    /missing\.js/,
+  ],
   ["a version that differs from package.json", "<Version>0.1.0.0", "<Version>0.2.0.0", /Version/],
 ];
 for (const [name, from, to, re] of bad)
