@@ -532,7 +532,6 @@ if [ -f excel/tools/addin.mjs ]; then
 else
   echo "SKIPPED: excel/tools/addin.mjs (added by the add-in build row)"
 fi
-
 step "Excel: tsc --strict --noEmit"
 require_tool tsc
 tsc -p excel/tsconfig.json --noEmit
@@ -540,7 +539,6 @@ tsc -p excel/tsconfig.json --noEmit
 tsc --noEmit --strict --target ES2022 --module NodeNext --erasableSyntaxOnly \
   --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
   --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
-
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
 require_tool eslint
 require_tool prettier
@@ -552,14 +550,12 @@ if grep -Rn 'eslint-disable' excel --include='*.ts' --include='*.mjs' \
 fi
 eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 prettier --config excel/package.json --check excel
-
 step "Excel: manifest check"
 if [ -f excel/manifest.xml ]; then
   node excel/tools/addin.mjs check-manifest
 else
   echo "SKIPPED: excel/manifest.xml (added by the add-in build row)"
 fi
-
 step "Excel: custom functions under Node over the wasm module"
 require_tool node
 excel_wasm="$PWD/target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm"
@@ -570,7 +566,6 @@ cp target/gate/wasm-fixture-bits.txt target/wasm/fixture_results.tsv
 RICEMATH_PSYCHRO_WASM="$PWD/target/wasm/ricemath_psychro_wasm.wasm" \
 RICEMATH_PSYCHRO_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
   node --experimental-strip-types --test excel/tests/*.test.ts
-
 step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ]; then
   require_tool tsc
@@ -579,5 +574,4 @@ else
   echo "SKIPPED: excel/tools/addin.mjs (added by the add-in build row)"
 fi
 printf 'Excel steps: %s seconds\n' "$((SECONDS - excel_start))"
-
 printf '\nGATE GREEN\n'

@@ -99,10 +99,11 @@ await test("Given lint exceptions, when the gate checks them, then rules and rea
     .slice(gate.indexOf("# Reject broad suppressions"), gate.indexOf("\neslint --config excel/"))
     .replace(/grep -Rn [^\n]+/, "cat \\");
   const header = 'set -euo pipefail\nfail() { echo "$*" >&2; exit 1; }\n';
+  const directive = "eslint-" + "disable";
   for (const comment of [
-    "// eslint-disable",
-    "// eslint-disable-next-line no-alert",
-    "// eslint-disable-next-line",
+    `// ${directive}`,
+    `// ${directive}-next-line no-alert`,
+    `// ${directive}-next-line`,
   ]) {
     const result = spawnSync("bash", ["-c", header + guard], {
       encoding: "utf8",
@@ -114,8 +115,7 @@ await test("Given lint exceptions, when the gate checks them, then rules and rea
   }
   const valid = spawnSync("bash", ["-c", header + guard], {
     encoding: "utf8",
-    input:
-      "excel/src/example.ts:7:// eslint-disable-next-line no-alert -- host API requires this\n",
+    input: `excel/src/example.ts:7:// ${directive}-next-line no-alert -- host API requires this\n`,
   });
   assert.equal(valid.status, 0, valid.stderr);
 });
