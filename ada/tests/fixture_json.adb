@@ -5,17 +5,14 @@ with GNAT.Regpat;
 with Ada.Text_IO;
 with Ada.Unchecked_Conversion;
 with Interfaces;
-
 package body Fixture_JSON is
    use Ada.Strings.Unbounded;
-
    procedure Skip (S : String; P : in out Positive) is
    begin
       while P <= S'Last and then S (P) in ' ' | ASCII.HT | ASCII.LF | ASCII.CR loop
          P := P + 1;
       end loop;
    end Skip;
-
    procedure Need (S : String; P : in out Positive; C : Character) is
    begin
       Skip (S, P);
@@ -24,79 +21,55 @@ package body Fixture_JSON is
       end if;
       P := P + 1;
    end Need;
-
-   procedure Scan_String (S : String; P : in out Positive) is
-   begin
-      Need (S, P, '"');
-      while P <= S'Last and then S (P) /= '"' loop
-         if S (P) < ' ' then
-            raise Fixture_Error with "control character in string";
-         elsif S (P) = '\' then
-            P := P + 1;
-            if P > S'Last or else S (P) not in '"' | '\' | '/' | 'b' | 'f' | 'n' | 'r' | 't' | 'u' then
-               raise Fixture_Error with "bad string escape";
-            end if;
-            if S (P) = 'u' then
-               for I in 1 .. 4 loop
-                  P := P + 1;
-                  if P > S'Last or else S (P) not in '0' .. '9' | 'a' .. 'f' | 'A' .. 'F' then
-                     raise Fixture_Error with "bad unicode escape";
-                  end if;
-               end loop;
-            end if;
-         end if;
-         P := P + 1;
-      end loop;
-      Need (S, P, '"');
-   end Scan_String;
-
+   Token : constant GNAT.Regpat.Pattern_Matcher := GNAT.Regpat.Compile
+     ("^(""([^""\\]|\\([""\\/bfnrt]|u[0-9a-fA-F]{4}))*""|" &
+      "-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?|true|false|null)");
    procedure Scan (S : String; P : in out Positive; Depth : Natural := 0) is
+      M : GNAT.Regpat.Match_Array (0 .. 0);
       Closing : Character;
       Object : Boolean;
-      Start : Positive;
-      Scalar : constant GNAT.Regpat.Pattern_Matcher := GNAT.Regpat.Compile
-        ("^(-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?|true|false|null)$");
    begin
       Skip (S, P);
       if P > S'Last or else Depth > 64 then
          raise Fixture_Error with "missing value or excessive nesting";
       end if;
-      case S (P) is
-         when '"' => Scan_String (S, P);
-         when '{' | '[' =>
-            Object := S (P) = '{';
-            Closing := (if Object then '}' else ']');
+      if S (P) in '{' | '[' then
+         Object := S (P) = '{';
+         Closing := (if Object then '}' else ']');
+         P := P + 1;
+         Skip (S, P);
+         if P <= S'Last and then S (P) = Closing then
             P := P + 1;
-            Skip (S, P);
-            if P <= S'Last and then S (P) = Closing then
-               P := P + 1;
-               return;
-            end if;
-            loop
-               if Object then
-                  Scan_String (S, P);
-                  Need (S, P, ':');
+            return;
+         end if;
+         loop
+            if Object then
+               Skip (S, P);
+               if P > S'Last or else S (P) /= '"' then
+                  raise Fixture_Error with "expected key";
                end if;
                Scan (S, P, Depth + 1);
-               Skip (S, P);
-               exit when P > S'Last or else S (P) /= ',';
-               P := P + 1;
-               Skip (S, P);
-            end loop;
-            Need (S, P, Closing);
-         when others =>
-            Start := P;
-            while P <= S'Last and then S (P) not in
-              ' ' | ASCII.HT | ASCII.LF | ASCII.CR | ',' | ']' | '}'
-            loop
-               P := P + 1;
-            end loop;
-            if not GNAT.Regpat.Match (Scalar, S (Start .. P - 1)) then
-               raise Fixture_Error with "bad scalar at column" & Start'Image;
+               Need (S, P, ':');
             end if;
-      end case;
+            Scan (S, P, Depth + 1);
+            Skip (S, P);
+            exit when P > S'Last or else S (P) /= ',';
+            P := P + 1;
+         end loop;
+         Need (S, P, Closing);
+      else
+         GNAT.Regpat.Match (Token, S (P .. S'Last), M);
+         if M (0).First /= P then
+            raise Fixture_Error with "bad token at column" & P'Image;
+         end if;
+         for C of S (P .. M (0).Last) loop
+            if C < ' ' then
+               raise Fixture_Error with "control character in token";
+            end if;
+         end loop;
+         P := M (0).Last + 1;
+      end if;
    end Scan;
-
    function Parse (Source : String) return Document is
       P : Positive := Source'First;
       Start, Finish : Positive;
@@ -111,11 +84,9 @@ package body Fixture_JSON is
       end if;
       return Document'(To_Unbounded_String (Source (Start .. Finish - 1)));
    end Parse;
-
    function Is_Object (Value : Document) return Boolean is
      (Length (Unbounded_String (Value)) > 0 and then
       Element (Unbounded_String (Value), 1) = '{');
-
    function Text (Value : Document) return String is
       S : constant String := To_String (Unbounded_String (Value));
    begin
@@ -124,7 +95,6 @@ package body Fixture_JSON is
       end if;
       return S;
    end Text;
-
    function Select_Member
      (Value : Document; Index : Natural; Name : String; Return_Key : Boolean := False)
       return Document is
@@ -141,8 +111,8 @@ package body Fixture_JSON is
       while P < S'Last loop
          if S (S'First) = '{' then
             Start := P;
-            Scan_String (S, P);
-            K := Parse (S (Start .. P - 1));
+            Scan (S, P);
+            K := Document (To_Unbounded_String (S (Start .. P - 1)));
             Need (S, P, ':');
          end if;
          Skip (S, P);
@@ -163,17 +133,14 @@ package body Fixture_JSON is
       end if;
       raise Fixture_Error with "missing member " & Name & Index'Image;
    end Select_Member;
-
    function Get (Value : Document; Name : String) return Document is
      (Select_Member (Value, 0, Name));
    function Item (Value : Document; Index : Positive) return Document is
      (Select_Member (Value, Index, ""));
    function Key (Value : Document; Index : Positive) return String is
      (Text (Select_Member (Value, Index, "", True)));
-
    function Length (Value : Document) return Natural is
      (Natural'Value (Text (Select_Member (Value, 0, ""))));
-
    function Load (Path : String) return Document is
       File : Ada.Text_IO.File_Type;
       Source : Unbounded_String;
@@ -191,7 +158,6 @@ package body Fixture_JSON is
          end if;
          raise;
    end Load;
-
    function Read_Rows (Path : String) return Documents.Vector is
       File : Ada.Text_IO.File_Type;
       Rows : Documents.Vector;
@@ -232,7 +198,6 @@ package body Fixture_JSON is
          raise Fixture_Error with Path & ": line" & Line'Image & ": " &
            Ada.Exceptions.Exception_Message (E);
    end Read_Rows;
-
    function Number (Value : Document) return Long_Float is
       function From_Bits is new Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
       S : constant String := Ada.Characters.Handling.To_Lower (Text (Value));
@@ -248,10 +213,8 @@ package body Fixture_JSON is
    exception
       when Constraint_Error => raise Fixture_Error with "not a number: " & S;
    end Number;
-
    function Close (Got, Want, Tolerance : Long_Float) return Boolean is
      (abs (Got - Want) <= Tolerance * abs Want);
-
    function Measure
      (Got, Want : Long_Float; Quantity, Variant : String;
       Solver : Boolean := False) return Long_Float is
@@ -277,14 +240,12 @@ package body Fixture_JSON is
       end if;
       return (if abs Want + Scale > 0.0 then D / (abs Want + Scale) else D);
    end Measure;
-
    function Matches_Error (Row : Document; Failure : Ricemath_Psychro.Error) return Boolean is
       Expected : constant Document := Get (Row, "error");
    begin
       return Text (Get (Expected, "kind")) = Ricemath_Psychro.Kind_Name (Failure.Kind)
         and then Text (Get (Expected, "input")) = Failure.Input;
    end Matches_Error;
-
    function Matches
      (Row, Config : Document; Function_Name, Quantity : String;
       Got : Long_Float) return Boolean is
