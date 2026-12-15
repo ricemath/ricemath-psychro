@@ -75,7 +75,7 @@ for (const [name, inputs] of [
   const id = `ip32_${name}` as const;
   await test(`Given two IP32 inputs, when ${id} runs, then wrapper bits and row shape match`, (): void => {
     for (const [t_dry_bulb, second, pressure] of inputs) {
-      const parameters =
+      const parameters: Record<string, number> =
         name === "calc_from_rel_hum"
           ? { t_dry_bulb, rel_hum: second, pressure }
           : { t_dry_bulb, t_dew_point: second, pressure };
@@ -85,8 +85,12 @@ for (const [name, inputs] of [
       const fields = wrapper.functions[name].outputs;
       assert.equal(actual[0]?.length, fields.length);
       assert.deepEqual(
-        actual[0]?.map(bits),
-        fields.map((field) => bits(expected[field]!)),
+        actual[0].map(bits),
+        fields.map((field) => {
+          const value = expected[field];
+          assert.ok(typeof value === "number");
+          return bits(value);
+        }),
       );
     }
   });
