@@ -656,3 +656,294 @@ export function si_rel_hum_from_hum_ratio(
 ): number {
   return call(() => engine().f64.si.rel_hum_from_hum_ratio(t_dry_bulb, hum_ratio, pressure));
 }
+/** Relative humidity from dry-bulb and dew-point temperatures.
+ * @customfunction SI_REL_HUM_FROM_T_DEW_POINT
+ * @param t_dry_bulb Dry bulb in degC; -100 to 200.
+ * @param t_dew_point Dew point in degC; -100 to 200.
+ * @returns Relative humidity, fraction, in 1. */
+export function si_rel_hum_from_t_dew_point(t_dry_bulb: number, t_dew_point: number): number {
+  return call(() => engine().f64.si.rel_hum_from_t_dew_point(t_dry_bulb, t_dew_point));
+}
+/** Relative humidity from dry-bulb and wet-bulb temperatures and pressure.
+ * @customfunction SI_REL_HUM_FROM_T_WET_BULB
+ * @param t_dry_bulb Dry bulb in degC; -100 to 200.
+ * @param t_wet_bulb Wet bulb in degC; -100 to 200.
+ * @param pressure Total pressure in Pa, above 0.
+ * @returns Relative humidity, fraction, in 1. */
+export function si_rel_hum_from_t_wet_bulb(
+  t_dry_bulb: number,
+  t_wet_bulb: number,
+  pressure: number,
+): number {
+  return call(() => engine().f64.si.rel_hum_from_t_wet_bulb(t_dry_bulb, t_wet_bulb, pressure));
+}
+/** Relative humidity from dry-bulb temperature and vapour pressure.
+ * @customfunction SI_REL_HUM_FROM_VAP_PRES
+ * @param t_dry_bulb Dry bulb in degC; -100 to 200.
+ * @param vap_pres Vapour pressure in Pa, 0 or more.
+ * @returns Relative humidity, fraction, in 1. */
+export function si_rel_hum_from_vap_pres(t_dry_bulb: number, vap_pres: number): number {
+  return call(() => engine().f64.si.rel_hum_from_vap_pres(t_dry_bulb, vap_pres));
+}
+/** Enthalpy of saturated air from dry-bulb temperature and pressure.
+ * @customfunction SI_SAT_AIR_ENTHALPY
+ * @param t_dry_bulb Dry bulb in degC; -100 to 200.
+ * @param pressure Total pressure in Pa, above 0.
+ * @returns Enthalpy of saturated air per mass of dry air, in J/kg. */
+export function si_sat_air_enthalpy(t_dry_bulb: number, pressure: number): number {
+  return call(() => engine().f64.si.sat_air_enthalpy(t_dry_bulb, pressure));
+}
+/** Humidity ratio of saturated air from dry-bulb temperature and pressure.
+ * @customfunction SI_SAT_HUM_RATIO
+ * @param t_dry_bulb Dry bulb in degC; -100 to 200.
+ * @param pressure Total pressure in Pa, above 0.
+ * @returns Humidity ratio of saturated air, in kg/kg. */
+export function si_sat_hum_ratio(t_dry_bulb: number, pressure: number): number {
+  return call(() => engine().f64.si.sat_hum_ratio(t_dry_bulb, pressure));
+}
+/** Saturation vapour pressure from dry-bulb temperature.
+ * @customfunction SI_SAT_VAP_PRES
+ * @param t_dry_bulb Dry bulb in degC; -100 to 200.
+ * @returns Saturation vapour pressure, in Pa. */
+export function si_sat_vap_pres(t_dry_bulb: number): number {
+  return call(() => engine().f64.si.sat_vap_pres(t_dry_bulb));
+}
+/** Sea-level pressure from station pressure, altitude and dry-bulb temperature.
+ * @customfunction SI_SEA_LEVEL_PRESSURE
+ * @param station_pressure Pressure at the station altitude, in Pa.
+ * @param altitude Altitude above sea level, in m. No range stated in the source.
+ * @param t_dry_bulb Dry bulb in degC. No range stated in the source.
+ * @returns Pressure reduced to sea level, in Pa. */
+export function si_sea_level_pressure(
+  station_pressure: number,
+  altitude: number,
+  t_dry_bulb: number,
+): number {
+  return call(() => engine().f64.si.sea_level_pressure(station_pressure, altitude, t_dry_bulb));
+}
+/** Specific humidity (water per mass of moist air) from humidity ratio.
+ * @customfunction SI_SPECIFIC_HUM_FROM_HUM_RATIO
+ * @param hum_ratio Humidity ratio in kg/kg, 0 or more; floored at 1e-7.
+ * @returns Specific humidity, in kg/kg. */
+export function si_specific_hum_from_hum_ratio(hum_ratio: number): number {
+  return call(() => engine().f64.si.specific_hum_from_hum_ratio(hum_ratio));
+}
+/** Pressure of the standard atmosphere at an altitude.
+ * @customfunction SI_STANDARD_ATM_PRESSURE
+ * @param altitude Altitude above sea level, in m. No range stated in the source.
+ * @returns Pressure of the standard atmosphere, in Pa. */
+export function si_standard_atm_pressure(altitude: number): number {
+  return call(() => engine().f64.si.standard_atm_pressure(altitude));
+}
+/** Temperature of the standard atmosphere at an altitude.
+ * @customfunction SI_STANDARD_ATM_TEMPERATURE
+ * @param altitude Altitude above sea level, in m. No range stated in the source.
+ * @returns Temperature of the standard atmosphere, in degC. */
+export function si_standard_atm_temperature(altitude: number): number {
+  return call(() => engine().f64.si.standard_atm_temperature(altitude));
+}
+/** Station pressure from sea-level pressure, altitude and dry-bulb temperature.
+ * @customfunction SI_STATION_PRESSURE
+ * @param sea_level_pressure Pressure reduced to sea level, in Pa.
+ * @param altitude Altitude above sea level, in m. No range stated in the source.
+ * @param t_dry_bulb Dry bulb in degC. No range stated in the source.
+ * @returns Pressure at the station altitude, in Pa. */
+export function si_station_pressure(
+  sea_level_pressure: number,
+  altitude: number,
+  t_dry_bulb: number,
+): number {
+  return call(() => engine().f64.si.station_pressure(sea_level_pressure, altitude, t_dry_bulb));
+}
+/** Temperature in degC from temperature in K.
+ * @customfunction SI_T_CELSIUS_FROM_T_KELVIN
+ * @param t_kelvin Temperature in K.
+ * @returns Temperature, in degC. */
+export function si_t_celsius_from_t_kelvin(t_kelvin: number): number {
+  return call(() => engine().f64.si.t_celsius_from_t_kelvin(t_kelvin));
+}
+/** Dew-point temperature from dry-bulb temperature, humidity ratio and pressure.
+ * @customfunction SI_T_DEW_POINT_FROM_HUM_RATIO
+ * @param t_dry_bulb Dry bulb in degC; -100 to 200.
+ * @param hum_ratio Humidity ratio in kg/kg, 0 or more; floored at 1e-7.
+ * @param pressure Total pressure in Pa, above 0.
+ * @returns Dew-point temperature, in degC. */
+export function si_t_dew_point_from_hum_ratio(
+  t_dry_bulb: number,
+  hum_ratio: number,
+  pressure: number,
+): number {
+  return call(() => engine().f64.si.t_dew_point_from_hum_ratio(t_dry_bulb, hum_ratio, pressure));
+}
+/** Dew-point temperature from dry-bulb temperature and relative humidity.
+ * @customfunction SI_T_DEW_POINT_FROM_REL_HUM
+ * @param t_dry_bulb Dry bulb in degC; -100 to 200.
+ * @param rel_hum Relative humidity fraction (1), 0 to 1.
+ * @returns Dew-point temperature, in degC. */
+export function si_t_dew_point_from_rel_hum(t_dry_bulb: number, rel_hum: number): number {
+  return call(() => engine().f64.si.t_dew_point_from_rel_hum(t_dry_bulb, rel_hum));
+}
+/** Dew-point temperature from dry-bulb and wet-bulb temperatures and pressure.
+ * @customfunction SI_T_DEW_POINT_FROM_T_WET_BULB
+ * @param t_dry_bulb Dry bulb in degC; -100 to 200.
+ * @param t_wet_bulb Wet bulb in degC; -100 to 200.
+ * @param pressure Total pressure in Pa, above 0.
+ * @returns Dew-point temperature, in degC. */
+export function si_t_dew_point_from_t_wet_bulb(
+  t_dry_bulb: number,
+  t_wet_bulb: number,
+  pressure: number,
+): number {
+  return call(() => engine().f64.si.t_dew_point_from_t_wet_bulb(t_dry_bulb, t_wet_bulb, pressure));
+}
+/** Dew-point temperature from dry-bulb temperature and vapour pressure.
+ * @customfunction SI_T_DEW_POINT_FROM_VAP_PRES
+ * @param t_dry_bulb Dry bulb in degC; -100 to 200.
+ * @param vap_pres Vapour pressure in Pa, 0.0014051 to 1555074.
+ * @returns Dew-point temperature, in degC. */
+export function si_t_dew_point_from_vap_pres(t_dry_bulb: number, vap_pres: number): number {
+  return call(() => engine().f64.si.t_dew_point_from_vap_pres(t_dry_bulb, vap_pres));
+}
+/** Dry-bulb temperature from moist-air enthalpy and humidity ratio.
+ * @customfunction SI_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO
+ * @param enthalpy Enthalpy of moist air per mass of dry air, in J/kg.
+ * @param hum_ratio Humidity ratio in kg/kg, 0 or more; floored at 1e-7.
+ * @returns Dry-bulb temperature, in degC. */
+export function si_t_dry_bulb_from_enthalpy_and_hum_ratio(
+  enthalpy: number,
+  hum_ratio: number,
+): number {
+  return call(() => engine().f64.si.t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy, hum_ratio));
+}
+/** Dry-bulb temperature from moist-air volume, humidity ratio and pressure.
+ * @customfunction SI_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO
+ * @param volume Specific volume of moist air, in m3/kg.
+ * @param hum_ratio Humidity ratio in kg/kg, 0 or more; floored at 1e-7.
+ * @param pressure Total pressure in Pa, above 0.
+ * @returns Dry-bulb temperature, in degC. */
+export function si_t_dry_bulb_from_moist_air_volume_and_hum_ratio(
+  volume: number,
+  hum_ratio: number,
+  pressure: number,
+): number {
+  return call(() =>
+    engine().f64.si.t_dry_bulb_from_moist_air_volume_and_hum_ratio(volume, hum_ratio, pressure),
+  );
+}
+/** Temperature in K from temperature in degC.
+ * @customfunction SI_T_KELVIN_FROM_T_CELSIUS
+ * @param t_celsius Temperature in degC.
+ * @returns Temperature, in K. */
+export function si_t_kelvin_from_t_celsius(t_celsius: number): number {
+  return call(() => engine().f64.si.t_kelvin_from_t_celsius(t_celsius));
+}
+/** Wet-bulb temperature from dry-bulb temperature, humidity ratio and pressure.
+ * @customfunction SI_T_WET_BULB_FROM_HUM_RATIO
+ * @param t_dry_bulb Dry bulb in degC; -100 to 200.
+ * @param hum_ratio Humidity ratio in kg/kg, 0 or more; floored at 1e-7.
+ * @param pressure Total pressure in Pa, above 0.
+ * @returns Wet-bulb temperature, in degC. */
+export function si_t_wet_bulb_from_hum_ratio(
+  t_dry_bulb: number,
+  hum_ratio: number,
+  pressure: number,
+): number {
+  return call(() => engine().f64.si.t_wet_bulb_from_hum_ratio(t_dry_bulb, hum_ratio, pressure));
+}
+/** Wet-bulb temperature from dry-bulb temperature, relative humidity and pressure.
+ * @customfunction SI_T_WET_BULB_FROM_REL_HUM
+ * @param t_dry_bulb Dry bulb in degC; -100 to 200.
+ * @param rel_hum Relative humidity fraction (1), 0 to 1.
+ * @param pressure Total pressure in Pa, above 0.
+ * @returns Wet-bulb temperature, in degC. */
+export function si_t_wet_bulb_from_rel_hum(
+  t_dry_bulb: number,
+  rel_hum: number,
+  pressure: number,
+): number {
+  return call(() => engine().f64.si.t_wet_bulb_from_rel_hum(t_dry_bulb, rel_hum, pressure));
+}
+/** Wet-bulb temperature from dry-bulb and dew-point temperatures and pressure.
+ * @customfunction SI_T_WET_BULB_FROM_T_DEW_POINT
+ * @param t_dry_bulb Dry bulb in degC; -100 to 200.
+ * @param t_dew_point Dew point in degC; -100 to 200.
+ * @param pressure Total pressure in Pa, above 0.
+ * @returns Wet-bulb temperature, in degC. */
+export function si_t_wet_bulb_from_t_dew_point(
+  t_dry_bulb: number,
+  t_dew_point: number,
+  pressure: number,
+): number {
+  return call(() => engine().f64.si.t_wet_bulb_from_t_dew_point(t_dry_bulb, t_dew_point, pressure));
+}
+/** Vapour pressure from humidity ratio and total pressure.
+ * @customfunction SI_VAP_PRES_FROM_HUM_RATIO
+ * @param hum_ratio Humidity ratio in kg/kg, 0 or more; floored at 1e-7.
+ * @param pressure Total pressure in Pa, above 0.
+ * @returns Vapour pressure, in Pa. */
+export function si_vap_pres_from_hum_ratio(hum_ratio: number, pressure: number): number {
+  return call(() => engine().f64.si.vap_pres_from_hum_ratio(hum_ratio, pressure));
+}
+/** Vapour pressure from dry-bulb temperature and relative humidity.
+ * @customfunction SI_VAP_PRES_FROM_REL_HUM
+ * @param t_dry_bulb Dry bulb in degC; -100 to 200.
+ * @param rel_hum Relative humidity fraction (1), 0 to 1.
+ * @returns Vapour pressure, in Pa. */
+export function si_vap_pres_from_rel_hum(t_dry_bulb: number, rel_hum: number): number {
+  return call(() => engine().f64.si.vap_pres_from_rel_hum(t_dry_bulb, rel_hum));
+}
+/** Vapour pressure from dew-point temperature.
+ * @customfunction SI_VAP_PRES_FROM_T_DEW_POINT
+ * @param t_dew_point Dew point in degC; -100 to 200.
+ * @returns Vapour pressure, in Pa. */
+export function si_vap_pres_from_t_dew_point(t_dew_point: number): number {
+  return call(() => engine().f64.si.vap_pres_from_t_dew_point(t_dew_point));
+}
+/** Vapour pressure deficit from dry-bulb temperature, humidity ratio and pressure.
+ * @customfunction SI_VAPOR_PRESSURE_DEFICIT
+ * @param t_dry_bulb Dry bulb in degC; -100 to 200.
+ * @param hum_ratio Humidity ratio in kg/kg, 0 or more; floored at 1e-7.
+ * @param pressure Total pressure in Pa, above 0.
+ * @returns Vapour pressure deficit, in Pa. */
+export function si_vapor_pressure_deficit(
+  t_dry_bulb: number,
+  hum_ratio: number,
+  pressure: number,
+): number {
+  return call(() => engine().f64.si.vapor_pressure_deficit(t_dry_bulb, hum_ratio, pressure));
+}
+
+/** All IP moist-air properties from relative humidity, with f32 inputs and results.
+ * @customfunction IP32_CALC_FROM_REL_HUM
+ * @param t_dry_bulb Dry-bulb temperature in degF, -148 to 392; rounded to f32.
+ * @param rel_hum Relative humidity fraction, 0 to 1; rounded to f32.
+ * @param pressure Total pressure in psi, above 0 and dry-bulb saturation pressure; rounded to f32.
+ * @returns Row: hum_ratio (lb/lb), t_wet_bulb (degF), t_dew_point (degF), rel_hum (1), vap_pres (psi), moist_air_enthalpy (Btu/lb), moist_air_volume (ft3/lb), degree_of_saturation (1).
+ */
+export function ip32_calc_from_rel_hum(
+  t_dry_bulb: number,
+  rel_hum: number,
+  pressure: number,
+): number[][] {
+  return call(() => [
+    Object.values(engine().call32("calc_from_rel_hum", "ip", { t_dry_bulb, rel_hum, pressure })),
+  ]);
+}
+/** All IP moist-air properties from dew-point temperature, with f32 inputs and results.
+ * @customfunction IP32_CALC_FROM_T_DEW_POINT
+ * @param t_dry_bulb Dry-bulb temperature in degF, -148 to 392; rounded to f32.
+ * @param t_dew_point Dew-point temperature in degF, -148 to 392, at most the dry bulb; rounded to f32.
+ * @param pressure Total pressure in psi, above 0 and dry-bulb saturation pressure; rounded to f32.
+ * @returns Row: hum_ratio (lb/lb), t_wet_bulb (degF), t_dew_point (degF), rel_hum (1), vap_pres (psi), moist_air_enthalpy (Btu/lb), moist_air_volume (ft3/lb), degree_of_saturation (1).
+ */
+export function ip32_calc_from_t_dew_point(
+  t_dry_bulb: number,
+  t_dew_point: number,
+  pressure: number,
+): number[][] {
+  return call(() => [
+    Object.values(
+      engine().call32("calc_from_t_dew_point", "ip", { t_dry_bulb, t_dew_point, pressure }),
+    ),
+  ]);
+}
