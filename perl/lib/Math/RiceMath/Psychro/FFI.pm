@@ -33,14 +33,14 @@ sub ffi {
 # Name of an error kind, from the C library.
 sub kind_name {
     my ($status) = @_;
-    my $f = ffi()->function( 'rm_psychro_error_kind_name' => ['int32'] => 'string' );
+    my $f = ffi()->function( 'rm_psychro_error_kind_name' => ['sint32'] => 'string' );
     return $f->call($status);
 }
 
 # Attach one export: takes the inputs, gives ($status, @outputs).
 sub attach {
     my ( $c_name, $n_in, $n_out ) = @_;
-    my $f = ffi()->function( $c_name => [ ('double') x $n_in, ('double*') x $n_out ] => 'int32' );
+    my $f = ffi()->function( $c_name => [ ('double') x $n_in, ('double*') x $n_out ] => 'sint32' );
     return sub {
         my @out = (0) x $n_out;
         my $status = $f->call( @_[ 0 .. $n_in - 1 ], map { \$_ } @out );
