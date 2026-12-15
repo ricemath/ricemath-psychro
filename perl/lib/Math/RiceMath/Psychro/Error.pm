@@ -2,6 +2,8 @@ package Math::RiceMath::Psychro::Error;
 
 use strict;
 use warnings;
+use Carp qw(croak);
+use Symbol qw(qualify_to_ref);
 
 our $VERSION = '0.1.1';
 
@@ -25,7 +27,7 @@ sub new {
 
 sub throw {
     my ( $class, %arg ) = @_;
-    die $class->new(%arg);
+    croak $class->new(%arg);
 }
 
 # Build the error of a non-zero status. $kind_name comes from the C library;
@@ -47,27 +49,6 @@ sub from_status {
     );
 }
 
-sub status {
-    my ($self) = @_;
-    return $self->{status};
-}
-sub kind {
-    my ($self) = @_;
-    return $self->{kind};
-}
-sub kind_name {
-    my ($self) = @_;
-    return $self->{kind_name};
-}
-sub field {
-    my ($self) = @_;
-    return $self->{field};
-}
-sub position {
-    my ($self) = @_;
-    return $self->{position};
-}
-
 sub message {
     my ($self) = @_;
     return $self->{message} if defined $self->{message};
@@ -76,28 +57,14 @@ sub message {
     return $text;
 }
 
-package Math::RiceMath::Psychro::Error::OutOfRange {
-    use parent -norequire, 'Math::RiceMath::Psychro::Error';
+# Accessors for the error information that the C status gives.
+for my $name (qw(status kind kind_name field position)) {
+    *{ qualify_to_ref( $name, __PACKAGE__ ) } = sub { my ($self) = @_; return $self->{$name} };
 }
 
-package Math::RiceMath::Psychro::Error::InconsistentInputs {
-    use parent -norequire, 'Math::RiceMath::Psychro::Error';
-}
-
-package Math::RiceMath::Psychro::Error::NoConvergence {
-    use parent -norequire, 'Math::RiceMath::Psychro::Error';
-}
-
-package Math::RiceMath::Psychro::Error::NonFinite {
-    use parent -norequire, 'Math::RiceMath::Psychro::Error';
-}
-
-package Math::RiceMath::Psychro::Error::NullPointer {
-    use parent -norequire, 'Math::RiceMath::Psychro::Error';
-}
-
-package Math::RiceMath::Psychro::Error::LibraryNotFound {
-    use parent -norequire, 'Math::RiceMath::Psychro::Error';
+# One subclass per C kind, and one for a missing library.
+for my $name (qw(OutOfRange InconsistentInputs NoConvergence NonFinite NullPointer LibraryNotFound)) {
+    *{ qualify_to_ref( 'ISA', __PACKAGE__ . "::$name" ) } = [__PACKAGE__];
 }
 
 1;
