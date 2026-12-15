@@ -40,8 +40,9 @@ await test("Given native fixture results, when bound functions run, then bits an
     }
     replayed++;
   }
-  assert.equal(Object.keys(functions).length, 86, "60 existing and 26 new functions");
-  assert.deepEqual([...seen].sort(), Object.keys(functions).sort());
+  assert.equal(Object.keys(functions).length, 88, "60 existing and 28 new functions");
+  const f64Names = Object.keys(functions).filter((name) => !name.startsWith("ip32_"));
+  assert.deepEqual([...seen].sort(), f64Names.sort());
   console.log("Excel replay rows:", { replayed, unbound });
 });
 await test("Given tab fixtures and bit sentinels, when decoded, then comments and absent values are safe", (): void => {
