@@ -115,13 +115,12 @@ package body Ip_Replay is
       V64 : constant P64.Value := Call_64 (Row, Fn, False);
       V32 : constant P32.Value := Call_32 (Row, Fn, False);
       Ref : constant P64.Value := Call_64 (Row, Fn, True);
+      Separator : constant Natural := Ada.Strings.Fixed.Index (Fn, "_from_");
+      Quantity : constant String :=
+        (if Separator = 0 then Fn else Fn (Fn'First .. Separator - 1));
    begin
       if V64.Ok then
-         declare
-            Quantity : constant String := Key (Get (Row, "expected"), 1);
-         begin
-            Assert (Matches (Row, Config, Fn, Quantity, V64.Data), Id & " f64");
-         end;
+         Assert (Matches (Row, Config, Fn, Quantity, V64.Data), Id & " f64");
       else
          Assert (Matches_Error (Row, Trimmed (V64.Failure)), Id & " f64 error");
       end if;
@@ -129,7 +128,7 @@ package body Ip_Replay is
       --  Rounding can change either the result or the first failed check.
       Assert (V32.Ok = Ref.Ok, Id & " f32 result kind");
       if Ref.Ok then
-         Assert (Measure (Long_Float (V32.Data), Ref.Data, Fn, "ip") <= F32_Bound,
+         Assert (Measure (Long_Float (V32.Data), Ref.Data, Quantity, "ip") <= F32_Bound,
                  Id & " f32 above bound" & Float'Image (V32.Data) & Long_Float'Image (Ref.Data));
       else
          Assert (Trimmed (V32.Failure) = Trimmed (Ref.Failure), Id & " f32 error kind and input");
