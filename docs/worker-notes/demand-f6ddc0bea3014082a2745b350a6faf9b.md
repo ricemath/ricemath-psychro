@@ -22,3 +22,4 @@ Rerun passed all aarch64 tests, 173 host/ARM output records, and the spec checke
 Redirected caches resolved the gate failure: Go staticcheck and golangci-lint passed with zero issues. Wasm/C replays, threading, package, and release checks passed again. Gate is running Go race tests and remaining bindings checks.
 Go race-detector tests and one-iteration benchmarks passed. Gate now cross-builds the Go module for its configured platforms; lint changes and fixtures remain unchanged.
 Go cross-platform builds and standalone-module tests passed. Gate reached Python binding generation, lint, and package tests; the absent pytest_bdd affects only the separately attempted historical BDD modules.
+All 241 ctypes package tests passed. Compiled Python binding clippy and its two Rust tests passed; the gate is building and validating the local wheel without publishing.
