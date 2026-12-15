@@ -31,7 +31,7 @@ package body Fixture_Checks is
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Args : GNAT.OS_Lib.Argument_List := [new String'("run"), new String'("ada/tests/reference.go")];
-   Status : aliased Integer;
+      Status : aliased Integer;
       Reference : constant String := GNAT.Expect.Get_Command_Output
         ("go", Args, "", Status'Access);
       Doc : constant Document := Parse (Reference);
@@ -57,16 +57,16 @@ package body Fixture_Checks is
             --  Given expected values, when replayed, then bounds accept equality.
             for Row of Rows loop
                if Ada.Strings.Fixed.Index (Path, "/table/") > 0 then
-                     declare
-                        Expected : constant Document := Get (Row, "expected");
-                        Quantity : constant String := Key (Expected, 1);
-                        File : constant String := Ada.Directories.Simple_Name (Path);
-                     begin
-                        Assert (Matches (Row, Config, File (1 .. File'Last - 6), Quantity,
-                          Number (Get (Expected, Quantity))), Path);
-                        Assert (not Matches (Row, Config, File (1 .. File'Last - 6), Quantity,
-                          Number (Get (Expected, Quantity)) * 2.0 + 1.0), "reject wrong value");
-                     end;
+                  declare
+                     Expected : constant Document := Get (Row, "expected");
+                     Quantity : constant String := Key (Expected, 1);
+                     File : constant String := Ada.Directories.Simple_Name (Path);
+                  begin
+                     Assert (Matches (Row, Config, File (1 .. File'Last - 6), Quantity,
+                       Number (Get (Expected, Quantity))), Path);
+                     Assert (not Matches (Row, Config, File (1 .. File'Last - 6), Quantity,
+                       Number (Get (Expected, Quantity)) * 2.0 + 1.0), "reject wrong value");
+                  end;
                end if;
             end loop;
          end;

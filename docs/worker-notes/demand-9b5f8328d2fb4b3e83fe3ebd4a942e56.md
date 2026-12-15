@@ -8,3 +8,4 @@ The focused build now succeeds. Replay checks cover expected fixture values; I a
 AUnit passes after shared parsing and traversal. I removed the redundant registration wrapper and retained native math and fixture tolerance handling; the final budget and gate checks are next.
 The Ada additions now total 400 lines against the prerequisite. The full gate is running. I removed an unused use clause reported by warnings-as-errors.
 The final code is 395 added Ada/reference lines. AUnit passes in under one second, including malformed-row, NaN, wrong-value, row-count, and math checks. The full gate has passed Rust and C checks so far.
+The final formatting check passes. The gate continues through SIMD and cross-target checks; fixtures, specs, generators, and generated STATUS.md remain unchanged.
