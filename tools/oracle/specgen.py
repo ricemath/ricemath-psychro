@@ -111,7 +111,7 @@ def f32_ulp(x: float) -> float:
 
 
 def f32_ulp_term(
-    value: float, quantity: str, unit: str, solver_output: bool, ulps: int = F32_ULPS
+    value: float, quantity: str, unit: str, solver_output: int, ulps: int = F32_ULPS
 ) -> float:
     """`ulps` binary32 units in the last place of `value`, in the unit of the route tolerance."""
     d = ulps * f32_ulp(value)
@@ -122,9 +122,12 @@ def f32_ulp_term(
 
 
 def f32_tolerance(
-    f64_tol: float, value: float, quantity: str, unit: str, solver_output: bool
+    f64_tol: float, value: float, quantity: str, unit: str, solver_output: int
 ) -> float:
-    """Return the f32 tolerance: the greater of `f64_tol` and `F32_ULPS` f32 ULPs."""
+    """Return the f32 tolerance: the greater of `f64_tol` and `F32_ULPS` f32 ULPs.
+
+    `solver_output` is truthy for a solver output (a bool from `solver_output()`).
+    """
     return max(float(f64_tol), f32_ulp_term(value, quantity, unit, solver_output, F32_ULPS))
 
 
@@ -529,7 +532,7 @@ def _solver_text(f: Func) -> str:
     )
 
 
-def _branch_points_text(g: dict[str, bool], step: Any) -> str:
+def _branch_points_text(g: dict[str, bool], step: Spec | None) -> str:
     """Return the branch-points behaviour text."""
     br = []
     if g["pws"]:
@@ -1022,6 +1025,10 @@ def _refresh_variants(spec: Spec, f: Func) -> None:
                 constant["source"] = "PsychroLib GetHumRatioFromTWetBulb, " + name
             else:
                 constant["source"] = "PsychroLib " + f["upstream"] + ", " + name
+
+
+def _refresh_behaviour(spec: Spec) -> None:
+    """Replace the old equation-number wording in the behaviour text of `spec`."""
     replacements = {
         "Saturation pressure switches from eqn 5 (ice) to eqn 6 (liquid)": (
             "Following PsychroLib GetSatVapPres, saturation pressure switches from ice to liquid"
@@ -1045,6 +1052,15 @@ def _refresh_variants(spec: Spec, f: Func) -> None:
             for old, new in replacements.items():
                 updated = updated.replace(old, new)
             spec["behaviour"][key] = updated
+
+
+def refresh_citations(text: str, f: Func) -> str:
+    """Refresh citation text only, retaining later spec corrections and all numbers."""
+    original = yaml.safe_load(text)
+    spec = copy.deepcopy(original)
+    spec["citations"] = citations(f)
+    _refresh_variants(spec, f)
+    _refresh_behaviour(spec)
     for route in spec["validation"]:
         if route["kind"] == "T":
             route["partner"] = "table values parsed from the PsychroLib tests"
@@ -1068,7 +1084,7 @@ def _refresh_variants(spec: Spec, f: Func) -> None:
     return text
 
 
-def refresh_exclusions(text, f):
+def refresh_exclusions(text: str, f: Func) -> str:
     """Replace only exclusion prose; preserve every other field and scalar spelling."""
     spec = yaml.safe_load(text)
     node = yaml.compose(text)
@@ -1086,7 +1102,8 @@ def refresh_exclusions(text, f):
     return text
 
 
-def main():
+def main() -> None:
+    """Run the command line: write the specs or refresh parts of them."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--fixtures", default="tests/fixtures")
     ap.add_argument("--out", default="spec/psychro")
@@ -1130,8 +1147,6 @@ def main():
             )
         print("refreshed citations in", len(fx.FUNCTIONS), "specs")
         return
-    import psychro_model as pm
-
     meas = json.loads((fdir / "measurements.json").read_text(encoding="utf-8"))
     vp = {u: pm.Model(u).vap_pres_range() for u in ("si", "ip")}
     vp = {u: (float(v[0]), float(v[1])) for u, v in vp.items()}
