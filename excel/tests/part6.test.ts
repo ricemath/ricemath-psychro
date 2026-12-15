@@ -65,7 +65,7 @@ for (const [variant, cases] of [
         if (name.startsWith("calc_from_")) {
           assert.deepEqual(
             (actual as number[][])[0]?.map(bits),
-            out.map((v) => bits(Number(v))),
+            out.map(bits),
           );
         } else {
           assert.equal(out.length, 1);
