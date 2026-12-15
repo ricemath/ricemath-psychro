@@ -56,11 +56,32 @@ for (const [name, ...inputs] of cases) {
     }
   });
 }
-await test("Given IP inputs, when the IP calc rows run, then they match the wrapper", (): void => {
-  const a = wrapper.f64.ip.calc_from_rel_hum(77, 0.5, 14.696);
-  assert.deepEqual(functions.calc_from_rel_hum(77, 0.5, 14.696)[0]?.map(bits), a.map(bits));
-  const b = wrapper.f64.ip.calc_from_t_dew_point(77, 55, 14.696);
-  assert.deepEqual(functions.calc_from_t_dew_point(77, 55, 14.696)[0]?.map(bits), b.map(bits));
+for (const [name, inputs] of [
+  ["calc_from_rel_hum", [[77.123456789, 0.5123456789, 14.696], [14, 1, 13]]],
+  ["calc_from_t_dew_point", [[77.123456789, 55.123456789, 14.696], [14, 14, 13]]],
+] as const) {
+  const id = `ip32_${name}` as const;
+  await test(`Given two IP32 inputs, when ${id} runs, then wrapper bits and row shape match`, (): void => {
+    for (const [t_dry_bulb, second, pressure] of inputs) {
+      const parameters = name === "calc_from_rel_hum"
+        ? { t_dry_bulb, rel_hum: second, pressure }
+        : { t_dry_bulb, t_dew_point: second, pressure };
+      const expected = wrapper.call32(name, "ip", parameters);
+      const actual = functions[id](t_dry_bulb, second, pressure);
+      assert.equal(actual.length, 1, "bundles spill into one row");
+      const fields = wrapper.functions[name].outputs;
+      assert.equal(actual[0]?.length, fields.length);
+      assert.deepEqual(actual[0]?.map(bits), fields.map((field) => bits(expected[field]!)));
+    }
+  });
+}
+await test("Given invalid IP32 inputs, when bundles run, then NUM names the input", (): void => {
+  assert.throws(() => functions.ip32_calc_from_rel_hum(77, -1, 14.696), {
+    code: "#NUM!", message: /rel_hum/,
+  });
+  assert.throws(() => functions.ip32_calc_from_t_dew_point(77, 90, 14.696), {
+    code: "#NUM!", message: /t_dew_point/,
+  });
 });
 await test("Given zero SI pressure, when saturated humidity runs, then NUM names pressure", (): void => {
   assert.throws(() => functions.si_sat_hum_ratio(25, 0), { code: "#NUM!", message: /pressure/ });
