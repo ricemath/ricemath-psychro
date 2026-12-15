@@ -1,6 +1,4 @@
 with Ricemath_Psychro.Inch_Pound;
---  IP32 widens inputs to binary64 and rounds completed outputs once.
---  IP errors keep their kind, input name and text. State fields use IP units.
 
 generic
    type Real is digits <>;
