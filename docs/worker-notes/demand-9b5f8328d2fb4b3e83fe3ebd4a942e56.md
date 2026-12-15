@@ -11,3 +11,5 @@ Added tests first, then JSON parsing and elementary wrappers; focused AUnit buil
 Focused AUnit tests pass, including all fixture counts, math bounds, malformed line diagnostics, and replay edge cases. Running the full gate next.
 
 All focused tests pass for Float and Long_Float against Go math; the gate has passed clippy and lint checks.
+
+Extended malformed JSON, whitespace, error-value matching, and nonfinite rejection tests; focused suite stays under 10 seconds.
