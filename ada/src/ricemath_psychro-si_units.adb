@@ -12,8 +12,6 @@ package body Ricemath_Psychro.Si_Units with SPARK_Mode => Off is
    T_Triple    : constant Real := Real (0.01);
    Molar_Ratio : constant Real := Real (0.621_945);
    Min_Hum     : constant Real := Real (1.0e-7);
-   Bracket     : constant Real := Real (1.0e-14);
-   Max_Iter    : constant := 200;
 
    Ice_Inv   : constant Real := Real (-5.674_535_9E+03);
    Ice_Const : constant Real := Real (6.392_524_7);
@@ -124,39 +122,6 @@ package body Ricemath_Psychro.Si_Units with SPARK_Mode => Off is
          else Pressure * (W / (Molar_Ratio + W)));
    end Pw_From_Hum_Ratio;
 
-   --  Bisection on Pws, as in the Rust bisect.
-   function Dew_Point_From_Pw
-     (T_Dry_Bulb, Vap_Pres : Real; Name : String) return Value
-   is
-      Lo : Real := T_Min;
-      Hi : Real := T_Max;
-   begin
-      if Vap_Pres < Pws_Unchecked (T_Min)
-        or else Vap_Pres > Pws_Unchecked (T_Max)
-      then
-         return Fail (Out_Of_Range, Name);
-      elsif T_Dry_Bulb < T_Min or else T_Dry_Bulb > T_Max then
-         return Fail (Out_Of_Range, "t_dry_bulb");
-      end if;
-      for Step in 1 .. Max_Iter loop
-         declare
-            Sum : constant Real := Lo + Hi;
-            Mid : constant Real :=
-              (if Finite (Sum) then 0.5 * Sum else 0.5 * Lo + 0.5 * Hi);
-         begin
-            if Hi - Lo <= Bracket or else Mid <= Lo or else Mid >= Hi then
-               return Good (Real'Min (Mid, T_Dry_Bulb));
-            end if;
-            if Pws_Unchecked (Mid) >= Vap_Pres then
-               Hi := Mid;
-            else
-               Lo := Mid;
-            end if;
-         end;
-      end loop;
-      return Fail (No_Convergence, Name);
-   end Dew_Point_From_Pw;
-
    function Sat_Vap_Pres (T_Dry_Bulb : Real) return Value is
       C : constant Value := Check ("t_dry_bulb", T_Dry_Bulb);
    begin
@@ -262,106 +227,4 @@ package body Ricemath_Psychro.Si_Units with SPARK_Mode => Off is
       return (if C.Ok then Hum_Ratio_From_Pw (C.Data, Pressure) else C);
    end Hum_Ratio_From_T_Dew_Point;
 
-   function Rel_Hum_From_T_Dew_Point
-     (T_Dry_Bulb, T_Dew_Point : Real) return Value
-   is
-      C  : constant Value :=
-        Check ("t_dry_bulb", T_Dry_Bulb, "t_dew_point", T_Dew_Point);
-      Pw : Value;
-      Ps : Value;
-   begin
-      if not C.Ok then
-         return C;
-      elsif T_Dew_Point > T_Dry_Bulb then
-         return Fail (Inconsistent_Inputs, "t_dew_point");
-      end if;
-      Pw := Pws (T_Dew_Point, "t_dew_point");
-      if not Pw.Ok then
-         return Pw;
-      end if;
-      Ps := Pws (T_Dry_Bulb, "t_dry_bulb");
-      return (if Ps.Ok then Good (Pw.Data / Ps.Data) else Ps);
-   end Rel_Hum_From_T_Dew_Point;
-
-   function Specific_Hum_From_Hum_Ratio (Hum_Ratio : Real) return Value is
-      C : Value := Check ("hum_ratio", Hum_Ratio);
-   begin
-      C := (if C.Ok then Not_Negative ("hum_ratio", Hum_Ratio) else C);
-      if not C.Ok then
-         return C;
-      end if;
-      declare
-         W : constant Real := Floor_Hum (Hum_Ratio);
-      begin
-         return Good (W / (1.0 + W));
-      end;
-   end Specific_Hum_From_Hum_Ratio;
-
-   function Hum_Ratio_From_Specific_Hum (Specific_Hum : Real) return Value is
-      C : constant Value := Check ("specific_hum", Specific_Hum);
-   begin
-      if not C.Ok then
-         return C;
-      elsif Specific_Hum < 0.0 or else Specific_Hum >= 1.0 then
-         return Fail (Out_Of_Range, "specific_hum");
-      end if;
-      return Good (Floor_Hum (Specific_Hum / (1.0 - Specific_Hum)));
-   end Hum_Ratio_From_Specific_Hum;
-
-   function T_Dew_Point_From_Vap_Pres
-     (T_Dry_Bulb, Vap_Pres : Real) return Value
-   is
-      C : constant Value :=
-        Check ("t_dry_bulb", T_Dry_Bulb, "vap_pres", Vap_Pres);
-   begin
-      return
-        (if C.Ok
-         then Dew_Point_From_Pw (T_Dry_Bulb, Vap_Pres, "vap_pres")
-         else C);
-   end T_Dew_Point_From_Vap_Pres;
-
-   function T_Dew_Point_From_Rel_Hum (T_Dry_Bulb, Rel_Hum : Real) return Value
-   is
-      C : Value := Check ("t_dry_bulb", T_Dry_Bulb, "rel_hum", Rel_Hum);
-   begin
-      C := (if C.Ok then Rel_Hum_Ok (Rel_Hum) else C);
-      if not C.Ok then
-         return C;
-      end if;
-      C := Pws (T_Dry_Bulb, "t_dry_bulb");
-      return
-        (if C.Ok
-         then Dew_Point_From_Pw (T_Dry_Bulb, Rel_Hum * C.Data, "rel_hum")
-         else C);
-   end T_Dew_Point_From_Rel_Hum;
-
-   function T_Dew_Point_From_Hum_Ratio
-     (T_Dry_Bulb, Hum_Ratio, Pressure : Real) return Value
-   is
-      C : Value :=
-        Check
-          ("t_dry_bulb", T_Dry_Bulb, "hum_ratio", Hum_Ratio, "pressure",
-           Pressure);
-   begin
-      C := (if C.Ok then Not_Negative ("hum_ratio", Hum_Ratio) else C);
-      C := (if C.Ok then Pressure_Ok (Pressure) else C);
-      return
-        (if C.Ok
-         then
-           Dew_Point_From_Pw
-             (T_Dry_Bulb, Pw_From_Hum_Ratio (Hum_Ratio, Pressure), "hum_ratio")
-         else C);
-   end T_Dew_Point_From_Hum_Ratio;
-
-   function Shift (Name : String; X, Delta_T : Real) return Value is
-      C : constant Value := Check (Name, X);
-   begin
-      return (if C.Ok then Finite_Result (X + Delta_T, Name) else C);
-   end Shift;
-
-   function T_Celsius_From_T_Kelvin (T_Kelvin : Real) return Value
-   is (Shift ("t_kelvin", T_Kelvin, -Zero_Offset));
-
-   function T_Kelvin_From_T_Celsius (T_Celsius : Real) return Value
-   is (Shift ("t_celsius", T_Celsius, Zero_Offset));
 end Ricemath_Psychro.Si_Units;
