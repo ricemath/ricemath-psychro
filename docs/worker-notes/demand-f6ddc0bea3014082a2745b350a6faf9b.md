@@ -13,3 +13,4 @@ The gate rerun uses a temporary writable cache and is progressing through the sa
 The rerun passed lint checks and continues through workspace/no_std tests with no failures. No code changes have been made since focused verification passed.
 The rerun continues through SIMD and cross-target checks without failure; I am waiting for the full gate rather than changing unrelated code.
 The gate rerun has passed the repeated SIMD/ARM test groups and is continuing to binding and tooling checks. The reported Vulture finding remains cleared with no added functions.
+Cross-target tests and doctests are passing on the rerun; final verification is still in progress. No unrelated source or generated status edits have been retained.
