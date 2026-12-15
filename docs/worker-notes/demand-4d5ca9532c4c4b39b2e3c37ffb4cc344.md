@@ -12,3 +12,4 @@ The Ada tests now compile with warnings as errors. Running the complete suite; a
 First full run passed existing tests and found an error-row parsing mistake in the new replay. Fixed that test path, mapped bundle outputs by field name, and factored repeated composites to meet size limits.
 Consolidated the replay into the existing Ip_Replay AUnit test. The project gate is building; the focused Ada replay is running against all IP fixtures.
 All IP fixture computations now pass in f64 and bit-for-bit widened f32. Added exact-input fixture tolerance checks and nonfinite tests for every argument; correcting the explicit coefficient test to force Float arithmetic.
+Added ports of Rust round-once and domain-boundary tests, including signed-zero underflow and overflow. Full fixture replay remains the independent numerical route.
