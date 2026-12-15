@@ -14,3 +14,4 @@ Waiting for remaining gate builds; no failures reported, and the targeted Excel 
 Gate passed no_std tests, 205 no_std doctests and Cortex-M builds; SIMD checks are now running.
 Full gate still running beyond the core and embedded checks; no source changes or validation failures so far.
 SIMD x86 tests and forced scalar replay passed; aarch64 Clippy/build passed and qemu tests are compiling.
+All aarch64 QEMU tests and 205 doctests passed; gate is comparing fresh host/ARM result bits and nonfinite contracts.
