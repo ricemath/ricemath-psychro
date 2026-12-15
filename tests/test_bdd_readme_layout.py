@@ -13,29 +13,43 @@ bdd = importlib.import_module("pytest_bdd")
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 bdd.scenarios("features/readme_layout.feature")
 
+# pytest-bdd calls the steps through their decorators; this list tells vulture they are used.
+__all__ = [
+    "former_rows",
+    "identical",
+    "narrow",
+    "pairs_match",
+    "read_items",
+    "remainders",
+    "synthetic_row",
+    "table_widths",
+    "written_is",
+]
+
 # The header rows of the two converted tables.
 HEADERS = (
-    "| Function | Returns (units) | Main inputs in parameter order (units) "
-    "| Note and availability |",
+    (
+        "| Function | Returns (units) | Main inputs in parameter order (units) "
+        "| Note and availability |"
+    ),
     "| Batch function | Returns or writes (units) | Main inputs (units) | Note |",
 )
 LINK = re.compile(r"\[(?P<name>`[^`]+`)\]\((?P<target>#[^)]+)\)")
 
 
-def git(*args: str) -> str:
-    """Run one bounded read-only git command."""
-    return subprocess.run(
-        ["git", *args], cwd=ROOT, capture_output=True, text=True, timeout=30, check=True
-    ).stdout
-
-
+# New step: load the README before and after the conversion; also used as a helper.
+@bdd.given("the README", target_fixture="both")
+@bdd.given("the README before the conversion", target_fixture="both")
 def versions() -> tuple[str, str]:
     """Return the README before and after the conversion."""
-    head = git("show", "HEAD:README.md")
+    run = {"cwd": ROOT, "text": True, "timeout": 30}
+    head = subprocess.check_output(["git", "show", "HEAD:README.md"], **run)
     if HEADERS[0] in head:  # The conversion is not committed yet.
         return head, (ROOT / "README.md").read_text()
-    commit = git("log", "-1", "--format=%H", "-S", HEADERS[0], "--", "README.md").strip()
-    return git("show", f"{commit}^:README.md"), git("show", f"{commit}:README.md")
+    log = ["git", "log", "-1", "--format=%H", "-S", HEADERS[0], "--", "README.md"]
+    commit = subprocess.check_output(log, **run).strip()
+    before = subprocess.check_output(["git", "show", f"{commit}^:README.md"], **run)
+    return before, subprocess.check_output(["git", "show", f"{commit}:README.md"], **run)
 
 
 def split_tables(text: str) -> tuple[list[list[str]], str]:
@@ -54,9 +68,11 @@ def split_tables(text: str) -> tuple[list[list[str]], str]:
     return rows, "\n".join(rest)
 
 
-def item(cells: list[str]) -> str:
+# New step: apply the list-item rule; the README comparisons use it too.
+@bdd.when("the row is written as a list item", target_fixture="written")
+def item(row: list[str]) -> str:
     """Write one row (name, returns, inputs, note) as a list item."""
-    name, returns, inputs, note = cells
+    name, returns, inputs, note = row
     text = f"- {name}: returns {returns}"
     if inputs:
         text += f"; inputs {inputs}"
@@ -66,65 +82,49 @@ def item(cells: list[str]) -> str:
     return text
 
 
-def former_rows() -> list[list[str]]:
-    """Read the rows of the former tables."""
+# New step: select all former rows, or those with or without a link.
+@bdd.given(
+    bdd.parsers.re(r"(all|the) former summary-table rows(?P<link> with a link| without a link)?"),
+    target_fixture="rows",
+)
+def former_rows(link: str | None) -> list[list[str]]:
+    """Return the selected rows of the former tables."""
     rows = split_tables(versions()[0])[0]
+    if link:
+        wanted = link == " with a link"
+        rows = [row for row in rows if bool(LINK.fullmatch(row[0])) == wanted]
     assert rows
     return rows
 
 
-# New step: read the current page, so a new wide table fails.
-@bdd.given("the README", target_fixture="page")
-def readme() -> str:
-    """Read the current README."""
-    return (ROOT / "README.md").read_text()
+# New step: the former tables have no empty inputs or note, so make a row for these edge cases.
+@bdd.given(
+    bdd.parsers.re(r'a row with (an empty inputs cell|the note "(?P<note>.*)")'),
+    target_fixture="row",
+)
+def synthetic_row(note: str | None) -> list[str]:
+    """Return a row without inputs, or a row with the given note."""
+    if note is None:
+        return ["`name`", "value", "", "Note."]
+    return ["`name`", "value", "`x`.", note]
 
 
 # New step: count the columns of each table from its delimiter row.
 @bdd.when("every Markdown table is listed", target_fixture="widths")
-def table_widths(page: str) -> list[int]:
-    """Return the column count of every table."""
+def table_widths() -> list[int]:
+    """Return the column count of every table in the current README."""
     delimiter = re.compile(r"^\s*\|?(\s*:?-+:?\s*\|)+(\s*:?-+:?\s*)?$")
     return [
         len(line.strip().strip("|").split("|"))
-        for line in page.splitlines()
+        for line in (ROOT / "README.md").read_text().splitlines()
         if "|" in line and delimiter.match(line)
     ]
-
-
-# New step: state the width limit of the task.
-@bdd.then("no table has four or more columns")
-def narrow(widths: list[int]) -> None:
-    """Require every table to have fewer than four columns."""
-    assert widths and max(widths) < 4, widths
-
-
-# New step: select the former rows whose name is a link.
-@bdd.given("the former summary-table rows with a link", target_fixture="rows")
-def linked_rows() -> list[list[str]]:
-    """Return the linked rows."""
-    return [row for row in former_rows() if LINK.fullmatch(row[0])]
-
-
-# New step: select the former rows whose name has no link.
-@bdd.given("the former summary-table rows without a link", target_fixture="rows")
-def unlinked_rows() -> list[list[str]]:
-    """Return the rows without a link."""
-    return [row for row in former_rows() if not LINK.fullmatch(row[0])]
-
-
-# New step: take every former row for the text comparison.
-@bdd.given("all former summary-table rows", target_fixture="rows")
-def all_rows() -> list[list[str]]:
-    """Return every former row."""
-    return former_rows()
 
 
 # New step: find the single new list item of each former row.
 @bdd.when("each row is read in the converted README", target_fixture="pairs")
 def read_items(rows: list[list[str]]) -> list[tuple[list[str], str]]:
     """Pair each row with its list item."""
-    assert rows
     lines = versions()[1].splitlines()
     pairs = []
     for row in rows:
@@ -134,80 +134,8 @@ def read_items(rows: list[list[str]]) -> list[tuple[list[str], str]]:
     return pairs
 
 
-# New step: compare the anchor and the item form with the old row.
-@bdd.then("it is a list item whose anchor is the old link target")
-def linked(pairs: list[tuple[list[str], str]]) -> None:
-    """Check the form and the anchor."""
-    for row, line in pairs:
-        target = LINK.fullmatch(row[0])["target"]
-        assert LINK.match(line[2:])["target"] == target
-        assert line == item(row)
-
-
-# New step: an unlinked name stays unlinked.
-@bdd.then("the name is written without a link")
-def unlinked(pairs: list[tuple[list[str], str]]) -> None:
-    """Check that the name is plain code text."""
-    for row, line in pairs:
-        assert line.startswith(f"- `{row[0].strip('`')}`: returns ")
-        assert "](" not in line.split(": returns ")[0]
-        assert line == item(row)
-
-
-# New step: every cell must survive, with only a final full stop allowed to merge.
-@bdd.then("every non-empty cell text is in its item")
-def kept(pairs: list[tuple[list[str], str]]) -> None:
-    """Check that no row text was lost and no full stop was doubled."""
-    for row, line in pairs:
-        for cell in row:
-            assert cell in ("", "-") or cell.rstrip(".") in line, (cell, line)
-        assert ".." not in line, line
-
-
-# New step: no former row has empty inputs, so use a synthetic row for this edge case.
-@bdd.given("a row with an empty inputs cell", target_fixture="row")
-def no_inputs() -> list[str]:
-    """Return a row without inputs."""
-    return ["`name`", "value", "", "Note."]
-
-
-# New step: no former row has an empty note, so use a synthetic row for this edge case.
-@bdd.given(bdd.parsers.re(r'a row with the note "(?P<note>.*)"'), target_fixture="row")
-def with_note(note: str) -> list[str]:
-    """Return a row with the given note."""
-    return ["`name`", "value", "`x`.", note]
-
-
-# New step: apply the list-item rule that the README comparisons use.
-@bdd.when("the row is written as a list item", target_fixture="written")
-def write_item(row: list[str]) -> str:
-    """Write the row."""
-    return item(row)
-
-
-# New step: observe that the inputs part is left out.
-@bdd.then("the item has no inputs part")
-def without_inputs(written: str) -> None:
-    """Check the item without inputs."""
-    assert written == "- `name`: returns value. Note."
-
-
-# New step: observe that the note is left out without a doubled full stop.
-@bdd.then("the item ends after the inputs with one full stop")
-def without_note(written: str) -> None:
-    """Check the item without a note."""
-    assert written == "- `name`: returns value; inputs `x`."
-
-
-# New step: load both versions for the unchanged-text comparison.
-@bdd.given("the README before the conversion", target_fixture="both")
-def both_versions() -> tuple[str, str]:
-    """Return the two versions."""
-    return versions()
-
-
 # New step: replace each old table and each new list with the same marker.
-@bdd.when("the converted tables are removed from both versions", target_fixture="remainders")
+@bdd.when("the converted tables are removed from both versions", target_fixture="texts")
 def remainders(both: tuple[str, str]) -> tuple[str, str]:
     """Remove the old tables from one version and the new items from the other."""
     rows, before = split_tables(both[0])
@@ -223,8 +151,40 @@ def remainders(both: tuple[str, str]) -> tuple[str, str]:
     return before, "\n".join(after)
 
 
+# New step: state the width limit of the task.
+@bdd.then("no table has four or more columns")
+def narrow(widths: list[int]) -> None:
+    """Require every table to have fewer than four columns."""
+    assert widths and max(widths) < 4, widths
+
+
+# New step: compare each item with its old row: form, anchor, cell texts and full stops.
+@bdd.then("it is a list item whose anchor is the old link target")
+@bdd.then("the name is written without a link")
+@bdd.then("every non-empty cell text is in its item")
+def pairs_match(pairs: list[tuple[list[str], str]]) -> None:
+    """Check each item against its row."""
+    for row, line in pairs:
+        assert line == item(row)
+        assert ".." not in line, line
+        for cell in row:
+            assert cell in ("", "-") or cell.rstrip(".") in line, (cell, line)
+        old, new = LINK.fullmatch(row[0]), LINK.match(line[2:])
+        if old:
+            assert new and new["target"] == old["target"], line
+        else:
+            assert "](" not in line.split(": returns ")[0], line
+
+
+# New step: compare a written edge-case item with the exact expected text.
+@bdd.then(bdd.parsers.re(r'the item is "(?P<text>.*)"'))
+def written_is(written: str, text: str) -> None:
+    """Check the written item."""
+    assert written == text
+
+
 # New step: headings, anchors, input lists and other text must be the same.
 @bdd.then("the remaining text is identical")
-def identical(remainders: tuple[str, str]) -> None:
+def identical(texts: tuple[str, str]) -> None:
     """Compare the remaining text."""
-    assert remainders[0] == remainders[1]
+    assert texts[0] == texts[1]

@@ -18,12 +18,12 @@ Feature: README summary tables are lists
   Scenario: Empty inputs cell
     Given a row with an empty inputs cell
     When the row is written as a list item
-    Then the item has no inputs part
+    Then the item is "- `name`: returns value. Note."
 
   Scenario Outline: Empty note
     Given a row with the note "<note>"
     When the row is written as a list item
-    Then the item ends after the inputs with one full stop
+    Then the item is "- `name`: returns value; inputs `x`."
 
     Examples:
       | note |
