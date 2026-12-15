@@ -96,8 +96,11 @@ sub _make {
 }
 
 my $stash = \%Math::RiceMath::Psychro::;
-for my $row (@TABLE) {
-    $stash->{"$row->[0]_ip"} = _make( @{$row} );
+for my $module (@MODULES) {
+    my ( $suffix, $c_suffix, $type, $rows ) = @{$module};
+    for my $row ( @{$rows} ) {
+        $stash->{"$row->[0]_$suffix"} = _make( @{$row}, $c_suffix, $type );
+    }
 }
 
 1;
@@ -136,6 +139,46 @@ B<t_rankine_from_t_fahrenheit_ip>, B<t_wet_bulb_from_hum_ratio_ip>, ,
 B<t_wet_bulb_from_rel_hum_ip>, B<t_wet_bulb_from_t_dew_point_ip>, ,
 B<vap_pres_from_hum_ratio_ip>, B<vap_pres_from_rel_hum_ip>, B<vap_pres_from_t_dew_point_ip>, ,
 B<vapor_pressure_deficit_ip>.
+
+The functions of C<_si> take SI units and those of C<_ip32> take IP units in single precision (the C<_f32> exports); a result of C<_ip32> is the 32-bit value widened to a Perl number. The C<_ip32> functions have the names of the C<_ip> functions. These C<_si> functions exist:
+
+B<calc_from_rel_hum_si>, B<calc_from_t_dew_point_si>, B<calc_from_t_wet_bulb_si>,
+B<degree_of_saturation_si>, B<dry_air_density_si>, B<dry_air_enthalpy_si>, B<dry_air_volume_si>,
+B<hum_ratio_from_enthalpy_and_t_dry_bulb_si>, B<hum_ratio_from_rel_hum_si>,
+B<hum_ratio_from_specific_hum_si>, B<hum_ratio_from_t_dew_point_si>,
+B<hum_ratio_from_t_wet_bulb_si>, B<hum_ratio_from_vap_pres_si>, B<moist_air_density_si>,
+B<moist_air_enthalpy_si>, B<moist_air_volume_si>, B<rel_hum_from_hum_ratio_si>,
+B<rel_hum_from_t_dew_point_si>, B<rel_hum_from_t_wet_bulb_si>, B<rel_hum_from_vap_pres_si>,
+B<sat_air_enthalpy_si>, B<sat_hum_ratio_si>, B<sat_vap_pres_si>, B<sea_level_pressure_si>,
+B<specific_hum_from_hum_ratio_si>, B<standard_atm_pressure_si>, B<standard_atm_temperature_si>,
+B<station_pressure_si>, B<t_celsius_from_t_kelvin_si>, B<t_dew_point_from_hum_ratio_si>,
+B<t_dew_point_from_rel_hum_si>, B<t_dew_point_from_t_wet_bulb_si>,
+B<t_dew_point_from_vap_pres_si>, B<t_dry_bulb_from_enthalpy_and_hum_ratio_si>,
+B<t_dry_bulb_from_moist_air_volume_and_hum_ratio_si>, B<t_kelvin_from_t_celsius_si>,
+B<t_wet_bulb_from_hum_ratio_si>, B<t_wet_bulb_from_rel_hum_si>,
+B<t_wet_bulb_from_t_dew_point_si>, B<vap_pres_from_hum_ratio_si>, B<vap_pres_from_rel_hum_si>,
+B<vap_pres_from_t_dew_point_si>, B<vapor_pressure_deficit_si>.
+
+These C<_ip32> functions exist:
+
+B<calc_from_rel_hum_ip32>, B<calc_from_t_dew_point_ip32>, B<calc_from_t_wet_bulb_ip32>,
+B<degree_of_saturation_ip32>, B<dry_air_density_ip32>, B<dry_air_enthalpy_ip32>,
+B<dry_air_volume_ip32>, B<hum_ratio_from_enthalpy_and_t_dry_bulb_ip32>,
+B<hum_ratio_from_rel_hum_ip32>, B<hum_ratio_from_specific_hum_ip32>,
+B<hum_ratio_from_t_dew_point_ip32>, B<hum_ratio_from_t_wet_bulb_ip32>,
+B<hum_ratio_from_vap_pres_ip32>, B<moist_air_density_ip32>, B<moist_air_enthalpy_ip32>,
+B<moist_air_volume_ip32>, B<rel_hum_from_hum_ratio_ip32>, B<rel_hum_from_t_dew_point_ip32>,
+B<rel_hum_from_t_wet_bulb_ip32>, B<rel_hum_from_vap_pres_ip32>, B<sat_air_enthalpy_ip32>,
+B<sat_hum_ratio_ip32>, B<sat_vap_pres_ip32>, B<sea_level_pressure_ip32>,
+B<specific_hum_from_hum_ratio_ip32>, B<standard_atm_pressure_ip32>,
+B<standard_atm_temperature_ip32>, B<station_pressure_ip32>, B<t_dew_point_from_hum_ratio_ip32>,
+B<t_dew_point_from_rel_hum_ip32>, B<t_dew_point_from_t_wet_bulb_ip32>,
+B<t_dew_point_from_vap_pres_ip32>, B<t_dry_bulb_from_enthalpy_and_hum_ratio_ip32>,
+B<t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip32>, B<t_fahrenheit_from_t_rankine_ip32>,
+B<t_rankine_from_t_fahrenheit_ip32>, B<t_wet_bulb_from_hum_ratio_ip32>,
+B<t_wet_bulb_from_rel_hum_ip32>, B<t_wet_bulb_from_t_dew_point_ip32>,
+B<vap_pres_from_hum_ratio_ip32>, B<vap_pres_from_rel_hum_ip32>,
+B<vap_pres_from_t_dew_point_ip32>, B<vapor_pressure_deficit_ip32>.
 
 =head1 ERRORS
 
