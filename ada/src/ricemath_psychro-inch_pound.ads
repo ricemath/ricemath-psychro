@@ -1,11 +1,10 @@
 --  The IP functions: degF, psi, lb, ft, Btu. Port of src/ip.rs and of the part
 --  of src/system.rs that it calls. Each function returns a Value: a number or
---  an Error, never an exception.
+--  an Error, never an exception. Float arithmetic is outside the proofs.
+
 generic
    type Real is digits <>;
-package Ricemath_Psychro.Inch_Pound
-  with SPARK_Mode => Off  --  Float arithmetic is outside the proofs.
-is
+package Ricemath_Psychro.Inch_Pound with SPARK_Mode => Off is
 
    type Value (Ok : Boolean := False) is record
       case Ok is
