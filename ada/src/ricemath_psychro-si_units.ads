@@ -6,7 +6,7 @@
 
 generic
    type Real is digits <>;
-package Ricemath_Psychro.Si with SPARK_Mode => Off is
+package Ricemath_Psychro.Si_Units with SPARK_Mode => Off is
 
    type Value (Ok : Boolean := False) is record
       case Ok is
@@ -95,4 +95,4 @@ package Ricemath_Psychro.Si with SPARK_Mode => Off is
    --  T_Kelvin_From_T_Celsius: t + 273.15, K. Errors: non_finite,
    --  out_of_range (t_celsius, on overflow).
    function T_Kelvin_From_T_Celsius (T_Celsius : Real) return Value;
-end Ricemath_Psychro.Si;
+end Ricemath_Psychro.Si_Units;

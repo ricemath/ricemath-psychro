@@ -3,10 +3,10 @@ with Ada.Text_IO;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixture_JSON; use Fixture_JSON;
 with Ricemath_Psychro; use Ricemath_Psychro;
-with Ricemath_Psychro.Si;
+with Ricemath_Psychro.Si_Units;
 package body Si_Replay is
-   package S64 is new Ricemath_Psychro.Si (Long_Float);
-   package S32 is new Ricemath_Psychro.Si (Float);
+   package S64 is new Ricemath_Psychro.Si_Units (Long_Float);
+   package S32 is new Ricemath_Psychro.Si_Units (Float);
    type Str is access constant String;
    Names : constant array (1 .. 15) of Str :=
      [new String'("sat_vap_pres"), new String'("vap_pres_from_rel_hum"),
@@ -21,7 +21,7 @@ package body Si_Replay is
      [new String'("oracle"), new String'("psychrolib"), new String'("table")];
    generic
       type Real is digits <>;
-      with package P is new Ricemath_Psychro.Si (Real);
+      with package P is new Ricemath_Psychro.Si_Units (Real);
    function Call (Row : Document; Fn : String; Round : Boolean) return P.Value;
    function Call (Row : Document; Fn : String; Round : Boolean) return P.Value is
       Inputs : constant Document := Get (Row, "inputs");

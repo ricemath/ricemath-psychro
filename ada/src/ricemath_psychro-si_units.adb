@@ -1,7 +1,7 @@
 with Ricemath_Psychro.Math;
 --  Float arithmetic is outside the proofs.
 
-package body Ricemath_Psychro.Si with SPARK_Mode => Off is
+package body Ricemath_Psychro.Si_Units with SPARK_Mode => Off is
 
    package M is new Ricemath_Psychro.Math (Real);
 
@@ -364,4 +364,4 @@ package body Ricemath_Psychro.Si with SPARK_Mode => Off is
 
    function T_Kelvin_From_T_Celsius (T_Celsius : Real) return Value
    is (Shift ("t_celsius", T_Celsius, Zero_Offset));
-end Ricemath_Psychro.Si;
+end Ricemath_Psychro.Si_Units;
