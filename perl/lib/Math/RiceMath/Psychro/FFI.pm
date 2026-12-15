@@ -21,9 +21,9 @@ sub library_path {
     my $root = abs_path( File::Spec->catdir( dirname( abs_path(__FILE__) ), $up ) );
     my $file = File::Spec->catfile( $root, 'target', 'release', "libricemath_psychro_capi.$ext" );
     return $file if -f $file;
-    my $set = defined $env ? "RICEMATH_PSYCHRO_LIB=$env" : 'RICEMATH_PSYCHRO_LIB (not set)';
+    my $tried = defined $env ? "RICEMATH_PSYCHRO_LIB=$env" : 'RICEMATH_PSYCHRO_LIB (not set)';
     return Math::RiceMath::Psychro::Error::LibraryNotFound->throw(
-        message => "C library not found: tried $set and $file" );
+        message => "C library not found: tried $tried and $file" );
 }
 
 sub ffi {
