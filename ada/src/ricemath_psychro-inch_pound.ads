@@ -138,50 +138,35 @@ package Ricemath_Psychro.Inch_Pound with SPARK_Mode => Off is
 
    package Types is new Generic_Types (Real);
    subtype State_Result is Types.Result;
-   --  State from W, dew and wet solvers; degF, psi, lb/lb, Btu/lb, ft3/lb.
-   --  Errors: non_finite, out_of_range, inconsistent_inputs, no_convergence.
+   --  IP state = W and dew/wet solvers; errors F,R,I,C.
    function Calc_From_Rel_Hum (Dry, Rh, P : Real) return State_Result;
-   --  State from W, dew and wet solvers; degF, psi, lb/lb, Btu/lb, ft3/lb.
-   --  Errors: non_finite, out_of_range, inconsistent_inputs, no_convergence.
+   --  IP state = W and dew/wet solvers; errors F,R,I,C.
    function Calc_From_T_Dew_Point (Dry, Dew, P : Real) return State_Result;
-   --  State from W, dew and wet solvers; degF, psi, lb/lb, Btu/lb, ft3/lb.
-   --  Errors: non_finite, out_of_range, inconsistent_inputs, no_convergence.
+   --  IP state = W and dew/wet solvers; errors F,R,I,C.
    function Calc_From_T_Wet_Bulb (Dry, Wet, P : Real) return State_Result;
-   --  W = 0.621945 Pw / (P - Pw), or the wet equation; lb/lb.
-   --  Errors: non_finite, out_of_range, inconsistent_inputs.
+   --  lb/lb = 0.621945 Pws(dew)/(P-Pws(dew)); errors F,R,I.
    function Hum_Ratio_From_T_Dew_Point (Dew, P : Real) return Value;
-   --  W = 0.621945 Pw / (P - Pw), or the wet equation; lb/lb.
-   --  Errors: non_finite, out_of_range, inconsistent_inputs.
+   --  lb/lb = wet equation; errors F,R,I.
    function Hum_Ratio_From_T_Wet_Bulb (Dry, Wet, P : Real) return Value;
-   --  Rh = Pw / Pws(dry); fraction.
-   --  Errors: non_finite, out_of_range, inconsistent_inputs.
+   --  fraction = Pws(dew)/Pws(dry); errors F,R,I.
    function Rel_Hum_From_T_Dew_Point (Dry, Dew : Real) return Value;
-   --  Rh = Pw / Pws(dry); fraction.
-   --  Errors: non_finite, out_of_range, inconsistent_inputs.
+   --  fraction = Pw/Pws(dry); errors F,R,I.
    function Rel_Hum_From_T_Wet_Bulb (Dry, Wet, P : Real) return Value;
-   --  Invert Pws or W(wet); degF. Errors: non_finite, out_of_range,
-   --  inconsistent_inputs or no_convergence from the component calls.
+   --  degF = min(dry, inverse Pws); errors F,R,C.
    function T_Dew_Point_From_Hum_Ratio (Dry, Hum, P : Real) return Value;
-   --  Invert Pws or W(wet); degF. Errors: non_finite, out_of_range,
-   --  inconsistent_inputs or no_convergence from the component calls.
+   --  degF = min(dry, inverse Pws); errors F,R,C.
    function T_Dew_Point_From_Rel_Hum (Dry, Rh : Real) return Value;
-   --  Invert Pws or W(wet); degF. Errors: non_finite, out_of_range,
-   --  inconsistent_inputs or no_convergence from the component calls.
+   --  degF = min(dry, inverse Pws); errors F,R,I,C.
    function T_Dew_Point_From_T_Wet_Bulb (Dry, Wet, P : Real) return Value;
-   --  Invert Pws or W(wet); degF. Errors: non_finite, out_of_range,
-   --  inconsistent_inputs or no_convergence from the component calls.
+   --  degF = min(dry, inverse Pws); errors F,R,C.
    function T_Dew_Point_From_Vap_Pres (Dry, Pw : Real) return Value;
-   --  T = V 144 P / (53.350 (1 + 1.607858 W)) - 459.67; degF.
-   --  Errors: non_finite, out_of_range (hum_ratio, pressure, volume).
+   --  degF = V 144 P/(53.350(1+1.607858W))-459.67; errors F,R.
    function T_Dry_Bulb_From_Moist_Air_Volume_And_Hum_Ratio
      (V, Hum, P : Real) return Value;
-   --  Invert Pws or W(wet); degF. Errors: non_finite, out_of_range,
-   --  inconsistent_inputs or no_convergence from the component calls.
+   --  degF = inverse W(wet); errors F,R,C.
    function T_Wet_Bulb_From_Hum_Ratio (Dry, Hum, P : Real) return Value;
-   --  Invert Pws or W(wet); degF. Errors: non_finite, out_of_range,
-   --  inconsistent_inputs or no_convergence from the component calls.
+   --  degF = inverse W(wet); errors F,R,I,C.
    function T_Wet_Bulb_From_Rel_Hum (Dry, Rh, P : Real) return Value;
-   --  Invert Pws or W(wet); degF. Errors: non_finite, out_of_range,
-   --  inconsistent_inputs or no_convergence from the component calls.
+   --  degF = inverse W(wet); errors F,R,I,C.
    function T_Wet_Bulb_From_T_Dew_Point (Dry, Dew, P : Real) return Value;
 end Ricemath_Psychro.Inch_Pound;
