@@ -24,6 +24,7 @@ package body Fixture_Checks is
          Assert (Read_Rows (Path).Is_Empty, "bad row accepted");
       exception
          when E : Fixture_Error =>
+            Ada.Text_IO.Put_Line (Ada.Exceptions.Exception_Message (E));
             Failed := Ada.Strings.Fixed.Index
               (Ada.Exceptions.Exception_Message (E), Path & ": line 3:") > 0;
       end;
