@@ -7,7 +7,6 @@ with Interfaces;
 
 package body Fixture_JSON is
    use Ada.Strings.Unbounded;
-   use type Interfaces.Unsigned_64;
 
    procedure Skip (S : String; P : in out Positive) is
    begin
@@ -248,14 +247,15 @@ package body Fixture_JSON is
          begin
             Line := Line + 1;
             if Line = 1 then
-               if Text (Get (Parse (S), "header")) = "null" then
+               if Text (Get (Parse (S), "header"))'Length = 0 or else
+                 Text (Get (Parse (S), "header")) (1) /= '{' then
                   raise Fixture_Error with "missing header object";
                end if;
             elsif Ada.Strings.Fixed.Trim (S, Ada.Strings.Both) /= "" then
                declare
                   Row : constant Document := Parse (S);
                begin
-                  if S (S'First) /= '{' then
+                  if Text (Row) (1) /= '{' then
                      raise Fixture_Error with "expected row object";
                   end if;
                   Rows.Append (Row);

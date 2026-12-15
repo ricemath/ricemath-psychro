@@ -1,4 +1,7 @@
 with Ada.Containers;
+with Ada.Exceptions;
+with Ada.Strings.Fixed;
+with Ada.Text_IO;
 with AUnit.Assertions; use AUnit.Assertions;
 with GNAT.Expect;
 with GNAT.OS_Lib;
@@ -9,6 +12,62 @@ package body Fixture_Checks is
    use type Ada.Containers.Count_Type;
    package F32 is new Ricemath_Psychro.Math (Float);
    package F64 is new Ricemath_Psychro.Math (Long_Float);
+
+   procedure Test_Bad_Rows is
+      File : Ada.Text_IO.File_Type;
+      Path : constant String := "target/ada/bad-row.jsonl";
+      Raised : Boolean := False;
+   begin
+      --  Given malformed row 3, when read, then the error names its line.
+      Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Path);
+      Ada.Text_IO.Put_Line (File, "{""header"":{}}");
+      Ada.Text_IO.New_Line (File);
+      Ada.Text_IO.Put_Line (File, "{""inputs"": [1,]}");
+      Ada.Text_IO.Close (File);
+      begin
+         declare
+            Rows : constant Documents.Vector := Read_Rows (Path);
+         begin
+            Assert (Rows.Is_Empty, "bad row was accepted");
+         end;
+      exception
+         when E : Fixture_Error =>
+            Raised := True;
+            Assert (Ada.Strings.Fixed.Index
+              (Ada.Exceptions.Exception_Message (E), Path & ": line 3:") > 0,
+              "bad row diagnostic lacks path and line");
+      end;
+      Assert (Raised, "bad row must fail");
+   end Test_Bad_Rows;
+
+   procedure Test_Comparisons (Config : Document) is
+      NaN : constant Long_Float := Number (Parse ("""NaN"""));
+      Inf : constant Long_Float := Number (Parse ("""inf"""));
+      Rows : constant Documents.Vector := Read_Rows
+        ("tests/fixtures/table/sat_vap_pres.jsonl");
+   begin
+      --  Given table rows, when replayed, then row bounds accept and reject.
+      for Row of Rows loop
+         declare
+            Want : constant Long_Float := Number (Get (Get (Row, "expected"), "sat_vap_pres"));
+         begin
+            Assert (Matches (Row, Config, "sat_vap_pres", "sat_vap_pres", Want), "equal table");
+            Assert (not Matches (Row, Config, "sat_vap_pres", "sat_vap_pres", Want * 2.0),
+              "wrong table value");
+         end;
+      end loop;
+      Assert (not Close (NaN, 1.0, 1.0), "NaN must fail");
+      Assert (not Close (Inf, Inf, 1.0), "infinite difference must fail");
+      Assert (Inf > Long_Float'Last, "positive infinity");
+      Assert (Number (Parse ("""-inf""")) < Long_Float'First, "negative infinity");
+      Assert (Text (Get (Parse ("{""empty"":""""}"), "empty")) = "", "empty string");
+      Assert (Measure (11.0, 2.0, "t_dew_point", "ip", True) = 5.0, "solver IP");
+      Assert (Measure (11.0, 2.0, "t_wet_bulb", "si", True) = 9.0, "solver SI");
+      Assert (Measure (2.0, 1.0, "rel_hum", "si") = 0.5, "scale one");
+      Assert (Measure (1.0e-7, 0.0, "hum_ratio", "si") = 1.0, "humidity floor");
+      Assert (Measure (1.0e-9, 0.0, "vapor_pressure_deficit", "si") = 1.0, "pressure floor");
+      Assert (Measure (0.0, 0.0, "pressure", "si") = 0.0, "zero denominator");
+   end Test_Comparisons;
 
    procedure Run is
       Args : GNAT.OS_Lib.Argument_List :=
@@ -28,6 +87,10 @@ package body Fixture_Checks is
          GNAT.OS_Lib.Free (Arg);
       end loop;
       Assert (Status = 0, "Go reference failed");
+      Assert (Long_Float (Length (Counts)) = Number
+        (Get (Get (Load ("tests/fixtures/measurements.json"), "totals"), "files")), "fixture files");
+      Test_Bad_Rows;
+      Test_Comparisons (Config);
       --  Given each fixture, when decoded, then its count equals the Go reader.
       for I in 1 .. Length (Counts) loop
          declare

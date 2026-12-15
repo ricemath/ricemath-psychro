@@ -1,4 +1,5 @@
 with Ada.Text_IO;
+with Ada.Command_Line;
 with Fixture_Checks;
 with AUnit.Assertions;
 with AUnit.Reporter.Text;
@@ -11,6 +12,7 @@ with Ricemath_Psychro; use Ricemath_Psychro;
 procedure Test_Main is
 
    use AUnit.Assertions;
+   use type AUnit.Status;
 
    type Crate_Case is new AUnit.Test_Cases.Test_Case with null record;
 
@@ -160,10 +162,14 @@ procedure Test_Main is
       return The_Suite'Unchecked_Access;
    end Suite;
 
-   procedure Run is new AUnit.Run.Test_Runner (Suite);
+   function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
 
    Reporter : AUnit.Reporter.Text.Text_Reporter;
 
 begin
-   Run (Reporter);
+   if Run (Reporter) = AUnit.Success then
+      Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Success);
+   else
+      Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
+   end if;
 end Test_Main;
