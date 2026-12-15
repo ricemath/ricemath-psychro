@@ -1,5 +1,0 @@
-
-== required tools and Rust targets
-
-== public text describes user-visible behavior
-grep: ./docs/worker-notes/g.log: input file is also the output
