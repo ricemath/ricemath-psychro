@@ -69,6 +69,28 @@ package body Fixture_Checks is
       Assert (Measure (0.0, 0.0, "pressure", "si") = 0.0, "zero denominator");
    end Test_Comparisons;
 
+   procedure Test_Oracle (Config : Document) is
+      Rows : constant Documents.Vector := Read_Rows
+        ("tests/fixtures/oracle/sat_vap_pres.jsonl");
+   begin
+      --  Given oracle rows, when compared, then spec bounds reject wrong values.
+      for Row of Rows loop
+         for I in 1 .. Length (Row) loop
+            if Key (Row, I) = "expected" then
+               declare
+                  Want : constant Long_Float := Number
+                    (Get (Get (Row, "expected"), "sat_vap_pres"));
+               begin
+                  Assert (Matches (Row, Config, "sat_vap_pres", "sat_vap_pres", Want),
+                    "equal oracle value");
+                  Assert (not Matches (Row, Config, "sat_vap_pres", "sat_vap_pres", Want * 2.0),
+                    "wrong oracle value");
+               end;
+            end if;
+         end loop;
+      end loop;
+   end Test_Oracle;
+
    procedure Test_Parser is
       procedure Reject (Source : String) is
          Failed : Boolean := False;
@@ -147,6 +169,7 @@ package body Fixture_Checks is
       Test_Bad_Rows;
       Test_Parser;
       Test_Comparisons (Config);
+      Test_Oracle (Config);
       --  Given each fixture, when decoded, then its count equals the Go reader.
       for I in 1 .. Length (Counts) loop
          declare

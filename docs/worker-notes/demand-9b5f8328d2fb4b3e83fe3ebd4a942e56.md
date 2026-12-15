@@ -13,3 +13,5 @@ Focused AUnit tests pass, including all fixture counts, math bounds, malformed l
 All focused tests pass for Float and Long_Float against Go math; the gate has passed clippy and lint checks.
 
 Extended malformed JSON, whitespace, error-value matching, and nonfinite rejection tests; focused suite stays under 10 seconds.
+
+Added oracle-route acceptance and rejection checks using unchanged spec-derived bounds; focused AUnit run passes.
