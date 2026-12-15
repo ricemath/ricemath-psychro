@@ -51,7 +51,7 @@ for wf in sorted((ROOT / ".github/workflows").glob("*.yml")):
         problems.append(f"{wf.name}: uses secrets.*; only release.yml may use the crates.io token")
 
 
-def release_problems(rel):
+def release_problems(rel: str) -> list[str]:
     """Problems in the text of release.yml: the token is only in the env of the publish step."""
     out = []
     for must in ("environment: crates-io", 'tags: ["v*"]', "contents: read", "needs: check"):
