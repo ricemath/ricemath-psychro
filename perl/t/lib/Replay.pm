@@ -2,7 +2,7 @@ package Replay;
 
 use strict;
 use warnings;
-no warnings 'portable';
+no warnings 'portable';    ## no critic (TestingAndDebugging::ProhibitNoWarnings) -- hex of 64-bit values
 use Carp qw(croak);
 use Exporter 'import';
 use Math::RiceMath::Psychro ();
