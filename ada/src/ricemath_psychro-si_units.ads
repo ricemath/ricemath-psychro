@@ -57,38 +57,4 @@ package Ricemath_Psychro.Si_Units with SPARK_Mode => Off is
    function Hum_Ratio_From_T_Dew_Point
      (T_Dew_Point, Pressure : Real) return Value;
 
-   --  min(T, inverse Pws(Pw)), degC; finite inputs, pressure then dry-bulb
-   --  range checks. Errors: non_finite, out_of_range, no_convergence.
-   function T_Dew_Point_From_Vap_Pres
-     (T_Dry_Bulb, Vap_Pres : Real) return Value;
-
-   --  Pws(Tdp) / Pws(T), fraction. Errors: non_finite, inconsistent_inputs
-   --  (dew point above dry bulb), out_of_range (dew point then dry bulb).
-   function Rel_Hum_From_T_Dew_Point
-     (T_Dry_Bulb, T_Dew_Point : Real) return Value;
-
-   --  Invert Rel_Hum * Pws(T), degC. Errors: non_finite, out_of_range
-   --  (rel_hum, dry bulb, dew point below range), no_convergence.
-   function T_Dew_Point_From_Rel_Hum (T_Dry_Bulb, Rel_Hum : Real) return Value;
-
-   --  Invert p*w/(0.621945+w), degC; w floored at 1e-7 kg/kg.
-   --  Errors: non_finite, out_of_range (hum_ratio, pressure, dry bulb),
-   --  no_convergence. A vapour pressure outside Pws range names hum_ratio.
-   function T_Dew_Point_From_Hum_Ratio
-     (T_Dry_Bulb, Hum_Ratio, Pressure : Real) return Value;
-
-   --  w/(1+w), kg/kg moist air; w floored at 1e-7 kg/kg dry air.
-   --  Errors: non_finite, out_of_range (hum_ratio below zero).
-   function Specific_Hum_From_Hum_Ratio (Hum_Ratio : Real) return Value;
-
-   --  max(q/(1-q), 1e-7), kg/kg dry air. Errors: non_finite,
-   --  out_of_range (specific_hum outside [0,1)).
-   function Hum_Ratio_From_Specific_Hum (Specific_Hum : Real) return Value;
-
-   --  T + 273.15, K from degC. Errors: non_finite, out_of_range (overflow).
-   function T_Kelvin_From_T_Celsius (T_Celsius : Real) return Value;
-
-   --  T - 273.15, degC from K. Errors: non_finite, out_of_range (overflow).
-   function T_Celsius_From_T_Kelvin (T_Kelvin : Real) return Value;
-
 end Ricemath_Psychro.Si_Units;
