@@ -1580,7 +1580,11 @@ export function si32_moist_air_enthalpy(t_dry_bulb: number, hum_ratio: number): 
  * @param hum_ratio Humidity ratio in kg/kg, 0 or more; floored at 1e-7.
  * @param pressure Total pressure in Pa, above 0.
  * @returns Specific volume of moist air per mass of dry air, in m3/kg. */
-export function si32_moist_air_volume(t_dry_bulb: number, hum_ratio: number, pressure: number): number {
+export function si32_moist_air_volume(
+  t_dry_bulb: number,
+  hum_ratio: number,
+  pressure: number,
+): number {
   return scalar32("moist_air_volume", { t_dry_bulb, hum_ratio, pressure }, "si");
 }
 /** Relative humidity from dry-bulb temperature, humidity ratio and pressure, with f32 inputs and result.
@@ -1589,7 +1593,11 @@ export function si32_moist_air_volume(t_dry_bulb: number, hum_ratio: number, pre
  * @param hum_ratio Humidity ratio in kg/kg, 0 or more; floored at 1e-7.
  * @param pressure Total pressure in Pa, above 0.
  * @returns Relative humidity, fraction, in 1. */
-export function si32_rel_hum_from_hum_ratio(t_dry_bulb: number, hum_ratio: number, pressure: number): number {
+export function si32_rel_hum_from_hum_ratio(
+  t_dry_bulb: number,
+  hum_ratio: number,
+  pressure: number,
+): number {
   return scalar32("rel_hum_from_hum_ratio", { t_dry_bulb, hum_ratio, pressure }, "si");
 }
 /** Relative humidity from dry-bulb and dew-point temperatures, with f32 inputs and result.
@@ -1606,7 +1614,11 @@ export function si32_rel_hum_from_t_dew_point(t_dry_bulb: number, t_dew_point: n
  * @param t_wet_bulb Wet bulb in degC; -100 to 200.
  * @param pressure Total pressure in Pa, above 0.
  * @returns Relative humidity, fraction, in 1. */
-export function si32_rel_hum_from_t_wet_bulb(t_dry_bulb: number, t_wet_bulb: number, pressure: number): number {
+export function si32_rel_hum_from_t_wet_bulb(
+  t_dry_bulb: number,
+  t_wet_bulb: number,
+  pressure: number,
+): number {
   return scalar32("rel_hum_from_t_wet_bulb", { t_dry_bulb, t_wet_bulb, pressure }, "si");
 }
 /** Relative humidity from dry-bulb temperature and vapour pressure, with f32 inputs and result.
@@ -1646,7 +1658,11 @@ export function si32_sat_vap_pres(t_dry_bulb: number): number {
  * @param altitude Altitude above sea level, in m. No range stated in the source.
  * @param t_dry_bulb Dry bulb in degC. No range stated in the source.
  * @returns Pressure reduced to sea level, in Pa. */
-export function si32_sea_level_pressure(station_pressure: number, altitude: number, t_dry_bulb: number): number {
+export function si32_sea_level_pressure(
+  station_pressure: number,
+  altitude: number,
+  t_dry_bulb: number,
+): number {
   return scalar32("sea_level_pressure", { station_pressure, altitude, t_dry_bulb }, "si");
 }
 /** Specific humidity (water per mass of moist air) from humidity ratio, with f32 inputs and result.
@@ -1676,7 +1692,11 @@ export function si32_standard_atm_temperature(altitude: number): number {
  * @param altitude Altitude above sea level, in m. No range stated in the source.
  * @param t_dry_bulb Dry bulb in degC. No range stated in the source.
  * @returns Pressure at the station altitude, in Pa. */
-export function si32_station_pressure(sea_level_pressure: number, altitude: number, t_dry_bulb: number): number {
+export function si32_station_pressure(
+  sea_level_pressure: number,
+  altitude: number,
+  t_dry_bulb: number,
+): number {
   return scalar32("station_pressure", { sea_level_pressure, altitude, t_dry_bulb }, "si");
 }
 /** Temperature in degC from temperature in K, with f32 inputs and result.
@@ -1692,7 +1712,11 @@ export function si32_t_celsius_from_t_kelvin(t_kelvin: number): number {
  * @param hum_ratio Humidity ratio in kg/kg, 0 or more; floored at 1e-7.
  * @param pressure Total pressure in Pa, above 0.
  * @returns Dew-point temperature, in degC. */
-export function si32_t_dew_point_from_hum_ratio(t_dry_bulb: number, hum_ratio: number, pressure: number): number {
+export function si32_t_dew_point_from_hum_ratio(
+  t_dry_bulb: number,
+  hum_ratio: number,
+  pressure: number,
+): number {
   return scalar32("t_dew_point_from_hum_ratio", { t_dry_bulb, hum_ratio, pressure }, "si");
 }
 /** Dew-point temperature from dry-bulb temperature and relative humidity, with f32 inputs and result.
@@ -1709,7 +1733,11 @@ export function si32_t_dew_point_from_rel_hum(t_dry_bulb: number, rel_hum: numbe
  * @param t_wet_bulb Wet bulb in degC; -100 to 200.
  * @param pressure Total pressure in Pa, above 0.
  * @returns Dew-point temperature, in degC. */
-export function si32_t_dew_point_from_t_wet_bulb(t_dry_bulb: number, t_wet_bulb: number, pressure: number): number {
+export function si32_t_dew_point_from_t_wet_bulb(
+  t_dry_bulb: number,
+  t_wet_bulb: number,
+  pressure: number,
+): number {
   return scalar32("t_dew_point_from_t_wet_bulb", { t_dry_bulb, t_wet_bulb, pressure }, "si");
 }
 /** Dew-point temperature from dry-bulb temperature and vapour pressure, with f32 inputs and result.
@@ -1725,7 +1753,10 @@ export function si32_t_dew_point_from_vap_pres(t_dry_bulb: number, vap_pres: num
  * @param enthalpy Enthalpy of moist air per mass of dry air, in J/kg.
  * @param hum_ratio Humidity ratio in kg/kg, 0 or more; floored at 1e-7.
  * @returns Dry-bulb temperature, in degC. */
-export function si32_t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy: number, hum_ratio: number): number {
+export function si32_t_dry_bulb_from_enthalpy_and_hum_ratio(
+  enthalpy: number,
+  hum_ratio: number,
+): number {
   return scalar32("t_dry_bulb_from_enthalpy_and_hum_ratio", { enthalpy, hum_ratio }, "si");
 }
 /** Dry-bulb temperature from moist-air volume, humidity ratio and pressure, with f32 inputs and result.
@@ -1734,7 +1765,11 @@ export function si32_t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy: number, hu
  * @param hum_ratio Humidity ratio in kg/kg, 0 or more; floored at 1e-7.
  * @param pressure Total pressure in Pa, above 0.
  * @returns Dry-bulb temperature, in degC. */
-export function si32_t_dry_bulb_from_moist_air_volume_and_hum_ratio(volume: number, hum_ratio: number, pressure: number): number {
+export function si32_t_dry_bulb_from_moist_air_volume_and_hum_ratio(
+  volume: number,
+  hum_ratio: number,
+  pressure: number,
+): number {
   return scalar32("t_dry_bulb_from_moist_air_volume_and_hum_ratio", { volume, hum_ratio, pressure }, "si");
 }
 /** Temperature in K from temperature in degC, with f32 inputs and result.
@@ -1750,7 +1785,11 @@ export function si32_t_kelvin_from_t_celsius(t_celsius: number): number {
  * @param hum_ratio Humidity ratio in kg/kg, 0 or more; floored at 1e-7.
  * @param pressure Total pressure in Pa, above 0.
  * @returns Wet-bulb temperature, in degC. */
-export function si32_t_wet_bulb_from_hum_ratio(t_dry_bulb: number, hum_ratio: number, pressure: number): number {
+export function si32_t_wet_bulb_from_hum_ratio(
+  t_dry_bulb: number,
+  hum_ratio: number,
+  pressure: number,
+): number {
   return scalar32("t_wet_bulb_from_hum_ratio", { t_dry_bulb, hum_ratio, pressure }, "si");
 }
 /** Wet-bulb temperature from dry-bulb temperature, relative humidity and pressure, with f32 inputs and result.
@@ -1759,7 +1798,11 @@ export function si32_t_wet_bulb_from_hum_ratio(t_dry_bulb: number, hum_ratio: nu
  * @param rel_hum Relative humidity fraction (1), 0 to 1.
  * @param pressure Total pressure in Pa, above 0.
  * @returns Wet-bulb temperature, in degC. */
-export function si32_t_wet_bulb_from_rel_hum(t_dry_bulb: number, rel_hum: number, pressure: number): number {
+export function si32_t_wet_bulb_from_rel_hum(
+  t_dry_bulb: number,
+  rel_hum: number,
+  pressure: number,
+): number {
   return scalar32("t_wet_bulb_from_rel_hum", { t_dry_bulb, rel_hum, pressure }, "si");
 }
 /** Wet-bulb temperature from dry-bulb and dew-point temperatures and pressure, with f32 inputs and result.
@@ -1768,7 +1811,11 @@ export function si32_t_wet_bulb_from_rel_hum(t_dry_bulb: number, rel_hum: number
  * @param t_dew_point Dew point in degC; -100 to 200.
  * @param pressure Total pressure in Pa, above 0.
  * @returns Wet-bulb temperature, in degC. */
-export function si32_t_wet_bulb_from_t_dew_point(t_dry_bulb: number, t_dew_point: number, pressure: number): number {
+export function si32_t_wet_bulb_from_t_dew_point(
+  t_dry_bulb: number,
+  t_dew_point: number,
+  pressure: number,
+): number {
   return scalar32("t_wet_bulb_from_t_dew_point", { t_dry_bulb, t_dew_point, pressure }, "si");
 }
 /** Vapour pressure from humidity ratio and total pressure, with f32 inputs and result.
@@ -1800,6 +1847,10 @@ export function si32_vap_pres_from_t_dew_point(t_dew_point: number): number {
  * @param hum_ratio Humidity ratio in kg/kg, 0 or more; floored at 1e-7.
  * @param pressure Total pressure in Pa, above 0.
  * @returns Vapour pressure deficit, in Pa. */
-export function si32_vapor_pressure_deficit(t_dry_bulb: number, hum_ratio: number, pressure: number): number {
+export function si32_vapor_pressure_deficit(
+  t_dry_bulb: number,
+  hum_ratio: number,
+  pressure: number,
+): number {
   return scalar32("vapor_pressure_deficit", { t_dry_bulb, hum_ratio, pressure }, "si");
 }
