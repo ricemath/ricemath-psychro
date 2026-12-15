@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { load } from "../../wasm/js/psychro.js";
-import type { FunctionName } from "../../wasm/js/psychro.js";
+import { load, type FunctionName } from "../../wasm/js/psychro.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 const wasm = process.env.RICEMATH_PSYCHRO_WASM;
@@ -46,9 +45,8 @@ for (const [unit, name, ...inputs] of cases) {
     const fn = bound[id];
     assert.ok(fn, id);
     for (const args of inputs) {
-      const member =
-        wrapper.f64[unit][name as keyof typeof wrapper.f64.si & keyof typeof wrapper.f64.ip];
-      const expected = member(...args);
+      const expected =
+        wrapper.f64[unit][name as keyof typeof wrapper.f64.si & keyof typeof wrapper.f64.ip](...args);
       assert.deepEqual(fn(...args), typeof expected === "number" ? expected : [expected]);
     }
   });
@@ -60,8 +58,6 @@ await test("Given invalid inputs in each module, when called, then Excel NUM nam
     ["si_calc_from_t_dew_point", [25, 30, 101325], "t_dew_point"],
     ["t_rankine_from_t_fahrenheit", [Infinity], "t_fahrenheit"],
   ] as const) {
-    const fn = bound[id];
-    assert.ok(fn, id);
-    assert.throws(() => fn(...args), { code: "#NUM!", message: new RegExp(input) });
+    assert.throws(() => bound[id]?.(...args), { code: "#NUM!", message: new RegExp(input) });
   }
 });
