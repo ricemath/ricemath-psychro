@@ -11,3 +11,4 @@ The full gate passed the workspace suite and is running the no_std suite; no fai
 Gate has advanced through no_std, SIMD, ARM tests, and doctests without failures; now comparing fresh host/ARM outputs. No implementation, public API, or fixture changes were needed.
 Gate passed Rust/ARM, 10,404-row Rust and wasm replays, JS bit comparisons, and native C checks; stopped only because staticcheck cache is read-only. Rerunning with XDG_CACHE_HOME under writable target/.
 Writable-cache gate rerun continues; checking streamed results for failures and final GATE GREEN.
+Writable-cache gate rerun continues; checking streamed results for failures and final GATE GREEN.
