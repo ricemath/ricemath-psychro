@@ -16,3 +16,4 @@ Fix perlcritic ProhibitComplexMappings in Psychro.pm via _names helper; run gate
 - 2026-12-15T21:04:41Z launcher: no commit for 60 s; 935 s elapsed. Files changed so far: docs/worker-notes/demand-41dbcab6bfb94e55b8a2cb88012627b4.md, perl/lib/Math/RiceMath/Psychro.pm.
 - 2026-12-15T21:06:11Z launcher: no commit for 60 s; 1026 s elapsed. Files changed so far: docs/worker-notes/demand-41dbcab6bfb94e55b8a2cb88012627b4.md, perl/lib/Math/RiceMath/Psychro.pm, perl/lib/Math/RiceMath/Psychro/FFI.pm.
 - 2026-12-15T21:07:12Z launcher: no commit for 60 s; 1086 s elapsed. Files changed so far: docs/worker-notes/demand-41dbcab6bfb94e55b8a2cb88012627b4.md, perl/lib/Math/RiceMath/Psychro.pm, perl/lib/Math/RiceMath/Psychro/FFI.pm.
+- 2026-12-15T21:08:12Z launcher: no commit for 60 s; 1147 s elapsed. Files changed so far: docs/worker-notes/demand-41dbcab6bfb94e55b8a2cb88012627b4.md, perl/lib/Math/RiceMath/Psychro.pm, perl/lib/Math/RiceMath/Psychro/FFI.pm.
