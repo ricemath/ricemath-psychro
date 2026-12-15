@@ -41,3 +41,5 @@ Host/ARM contracts, spec checking, and C fixture replays passed. The gate report
 The full gate stopped at Go staticcheck because its default cache is read-only. Rerunning with writable tool caches under target/.
 
 The gate rerun is using writable caches. Cached Rust checks are running again; focused Ada tests remain green.
+
+The rerun passed lint checks and standard Rust tests again. Waiting for no_std, SIMD, and language checks with writable caches.
