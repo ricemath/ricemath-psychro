@@ -10,6 +10,7 @@ package body Ip_Replay is
    package P is new Ricemath_Psychro.Inch_Pound (Long_Float);
    package S is new Ricemath_Psychro.Inch_Pound_32 (Float);
    use type Interfaces.Unsigned_32;
+   function Multiply (A, B : Float) return Float is (A * B);
    function Bits is new Ada.Unchecked_Conversion (Float, Interfaces.Unsigned_32);
    type Values is array (Positive range 1 .. 8) of Long_Float;
    type Answer (Ok : Boolean := False) is record
@@ -26,10 +27,11 @@ package body Ip_Replay is
      (if V.Ok then (True, [Long_Float (V.Value.Degree_Of_Saturation), Long_Float (V.Value.Hum_Ratio), Long_Float (V.Value.Moist_Air_Enthalpy), Long_Float (V.Value.Moist_Air_Volume), Long_Float (V.Value.Rel_Hum), Long_Float (V.Value.T_Dew_Point), Long_Float (V.Value.T_Wet_Bulb), Long_Float (V.Value.Vap_Pres)]) else (False, V.Failure));
    function Pack (V : S.State_Result) return Answer is
      (if V.Ok then (True, [Long_Float (V.Value.Degree_Of_Saturation), Long_Float (V.Value.Hum_Ratio), Long_Float (V.Value.Moist_Air_Enthalpy), Long_Float (V.Value.Moist_Air_Volume), Long_Float (V.Value.Rel_Hum), Long_Float (V.Value.T_Dew_Point), Long_Float (V.Value.T_Wet_Bulb), Long_Float (V.Value.Vap_Pres)]) else (False, V.Failure));
-   function Call (Row : Document; Fn : String; Narrow, Rounded : Boolean) return Answer is
+   function Call (Row : Document; Fn : String; Narrow, Rounded : Boolean; Bad_Name : String := "";
+      Bad : Long_Float := 0.0) return Answer is
       Inputs : constant Document := Get (Row, "inputs");
       function A (Name : String) return Long_Float is
-        (if Rounded then Long_Float (Float (Number (Get (Inputs, Name))))
+        (if Name = Bad_Name then Bad elsif Rounded then Long_Float (Float (Number (Get (Inputs, Name))))
          else Number (Get (Inputs, Name)));
    begin
       if Fn = "calc_from_rel_hum" then
@@ -130,9 +132,18 @@ package body Ip_Replay is
       V : constant Answer := Call (Row, Fn, False, False);
       S32 : constant Answer := Call (Row, Fn, True, True);
       Ref : constant Answer := Call (Row, Fn, False, True);
+      Inputs : constant Document := Get (Row, "inputs");
+      Exact : Boolean := True;
       Id : constant String := Fn & " " & Text (Get (Row, "id"));
 
    begin
+      for I in 1 .. Length (Inputs) loop
+         declare
+            X : constant Long_Float := Number (Get (Inputs, Key (Inputs, I)));
+         begin
+            Exact := Exact and then (X /= X or else Long_Float (Float (X)) = X);
+         end;
+      end loop;
       if V.Ok then
          declare
             Expected : constant Document := Get (Row, "expected");
@@ -148,6 +159,17 @@ package body Ip_Replay is
                       elsif Q = "t_wet_bulb" then 7 else 8));
                begin
                   Assert (Matches (Row, Config, Fn, Q, V.Data (Index)), Id & " f64 " & Q);
+                  if Exact then
+                     declare
+                        Want : constant Long_Float := Number (Get (Expected, Q));
+                        X : constant Float := abs Float (Want);
+                        ULP : constant Long_Float := Long_Float (Float'Adjacent (X, Float'Last))
+                          - Long_Float (X);
+                     begin
+                        Assert (S32.Ok and then (Matches (Row, Config, Fn, Q, S32.Data (Index))
+                          or else abs (S32.Data (Index) - Want) <= 2.0 * ULP), Id & " f32 fixture");
+                     end;
+                  end if;
                end;
             end loop;
          end;
@@ -178,6 +200,24 @@ package body Ip_Replay is
          return Parse (To_String (Line));
       end;
    end Read_Config;
+   procedure Nonfinite (Row : Document; Fn : String) is
+      Inputs : constant Document := Get (Row, "inputs");
+      Bad_Values : constant array (1 .. 3) of Long_Float :=
+        [Number (Parse ("""NaN""")), Number (Parse ("""inf""")), Number (Parse ("""-inf"""))];
+   begin
+      for I in 1 .. Length (Inputs) loop
+         for Bad of Bad_Values loop
+            declare
+               Name : constant String := Key (Inputs, I);
+               A : constant Answer := Call (Row, Fn, True, True, Name, Bad);
+               B : constant Answer := Call (Row, Fn, False, True, Name, Bad);
+            begin
+               Assert (not A.Ok and then not B.Ok and then A.Failure = B.Failure
+                 and then A.Failure.Kind = Non_Finite, Fn & " nonfinite " & Name);
+            end;
+         end loop;
+      end loop;
+   end Nonfinite;
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Config : constant Document := Read_Config;
@@ -194,10 +234,14 @@ package body Ip_Replay is
             Ada.Directories.Get_Next_Entry (Search, Entry_Item);
             declare
                Name : constant String := Ada.Directories.Simple_Name (Entry_Item);
+               Checked : Boolean := False;
             begin
                for Row of Read_Rows (Ada.Directories.Full_Name (Entry_Item)) loop
                   if Text (Get (Row, "variant")) = "ip" then
                      Check_Row (Row, Config, Name (1 .. Name'Last - 6));
+                     if not Checked then
+                        Nonfinite (Row, Name (1 .. Name'Last - 6)); Checked := True;
+                     end if;
                      Count := Count + 1;
                   end if;
                end loop;
@@ -206,7 +250,7 @@ package body Ip_Replay is
          Ada.Directories.End_Search (Search);
       end loop;
       Assert (Count > 0, "no IP32 fixtures");
-      Assert (Bits (S.Dry_Air_Enthalpy (1.5).Data) /= Bits (0.240 * 1.5), "wide coefficient");
+      Assert (Bits (S.Dry_Air_Enthalpy (1.5).Data) /= Bits (Multiply (0.240, 1.5)), "wide coefficient");
       Ada.Text_IO.Put_Line ("IP32 replay and round-once rows:" & Count'Image);
    end Run;
 end Ip_Replay;
