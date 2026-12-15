@@ -2,3 +2,4 @@
 Head already has the Perl files; findings were tidy, critic, test 3 and gate exit.
 Plan: tidy/critic checked clean now; run tools/gate.sh in the background, fix what fails.
 - 2026-12-15T23:50:09Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-e31d40a8d2c347b4b6b2a9e1b4736acf.md, tests/doc_examples.rs.
+- 2026-12-15T23:51:11Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-e31d40a8d2c347b4b6b2a9e1b4736acf.md, tests/doc_examples.rs.
