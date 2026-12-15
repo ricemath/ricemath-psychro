@@ -2,6 +2,7 @@ package Replay;
 
 use strict;
 use warnings;
+no warnings 'portable';
 use Carp qw(croak);
 use Exporter 'import';
 use Math::RiceMath::Psychro ();
