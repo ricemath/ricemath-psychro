@@ -698,8 +698,7 @@ is
       return (if C.Ok then Dew (Dry, Pw, "vap_pres") else C);
    end T_Dew_Point_From_Vap_Pres;
    function Rel_Hum_From_T_Dew_Point (Dry, Dew : Real) return Value is
-      C  : Value := Check ("t_dry_bulb", Dry, "t_dew_point", Dew);
-      Pw : Real;
+      C : Value := Check ("t_dry_bulb", Dry, "t_dew_point", Dew);
    begin
       if not C.Ok then
          return C;
@@ -711,38 +710,22 @@ is
       if not C.Ok then
          return C;
       end if;
-      Pw := C.Data;
-      C := Pws (Dry, "t_dry_bulb");
-      return (if C.Ok then Good (Pw / C.Data) else C);
+      return (if C.Ok then Rel_Hum_From_Vap_Pres (Dry, C.Data) else C);
    end Rel_Hum_From_T_Dew_Point;
    function T_Dew_Point_From_Rel_Hum (Dry, Rh : Real) return Value is
       C : constant Value := Vap_Pres_From_Rel_Hum (Dry, Rh);
    begin
       return (if C.Ok then Dew (Dry, C.Data, "rel_hum") else C);
    end T_Dew_Point_From_Rel_Hum;
-   function Hum_Ratio_From_T_Dew_Point (Dew, P : Real) return Value is
-      C : Value := Check ("t_dew_point", Dew, "pressure", P);
-   begin
-      if C.Ok then
-         C := Pressure_Ok (P);
-      end if;
-      if C.Ok then
-         C := Pws (Dew, "t_dew_point");
-      end if;
-      return (if C.Ok then Hum_Ratio_From_Pw (C.Data, P) else C);
-   end Hum_Ratio_From_T_Dew_Point;
+   function Hum_Ratio_From_T_Dew_Point (Dew, P : Real) return Value
+   is (Renamed (Sat_Hum_Ratio (Dew, P), "t_dry_bulb", "t_dew_point"));
    function T_Dew_Point_From_Hum_Ratio (Dry, Hum, P : Real) return Value is
       C : Value := Check ("t_dry_bulb", Dry, "hum_ratio", Hum, "pressure", P);
    begin
-      if C.Ok then
-         C := Not_Negative ("hum_ratio", Hum);
-      end if;
-      if C.Ok then
-         C := Pressure_Ok (P);
-      end if;
+      if C.Ok then C := Vap_Pres_From_Hum_Ratio (Hum, P); end if;
       return
         (if C.Ok
-         then Dew (Dry, Pw_From_Hum_Ratio (Hum, P), "hum_ratio")
+         then Dew (Dry, C.Data, "hum_ratio")
          else C);
    end T_Dew_Point_From_Hum_Ratio;
    --  W = ((a - b wet) Ws - c (dry - wet)) / (a + d dry - e wet), lb/lb.

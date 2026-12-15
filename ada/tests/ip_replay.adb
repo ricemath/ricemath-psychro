@@ -24,7 +24,6 @@ package body Ip_Replay is
       with package P is new Ricemath_Psychro.Inch_Pound_32 (Real);
    function Dispatch (Row : Document; Fn : String; Round : Boolean;
       Bad_Name : String; Bad : Long_Float) return Answer;
-
    function Dispatch (Row : Document; Fn : String; Round : Boolean;
       Bad_Name : String; Bad : Long_Float) return Answer is
       Inputs : constant Document := Get (Row, "inputs");
@@ -38,8 +37,7 @@ package body Ip_Replay is
       function Pack (V : P.State_Result) return Answer is
         (if V.Ok then (True, [Long_Float (V.Value.Degree_Of_Saturation), Long_Float (V.Value.Hum_Ratio), Long_Float (V.Value.Moist_Air_Enthalpy), Long_Float (V.Value.Moist_Air_Volume), Long_Float (V.Value.Rel_Hum), Long_Float (V.Value.T_Dew_Point), Long_Float (V.Value.T_Wet_Bulb), Long_Float (V.Value.Vap_Pres)])
          else (False, V.Failure));
-   begin
-      if Fn = "calc_from_rel_hum" then
+   begin if Fn = "calc_from_rel_hum" then
          return Pack (P.Calc_From_Rel_Hum (A ("t_dry_bulb"), A ("rel_hum"), A ("pressure")));
       elsif Fn = "calc_from_t_dew_point" then
          return Pack (P.Calc_From_T_Dew_Point (A ("t_dry_bulb"), A ("t_dew_point"), A ("pressure")));
@@ -100,39 +98,31 @@ package body Ip_Replay is
    function Read_All (Path : String) return String is
       File : Ada.Text_IO.File_Type;
       Text : Ada.Strings.Unbounded.Unbounded_String;
-   begin
-      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+   begin Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
       while not Ada.Text_IO.End_Of_File (File) loop
          Ada.Strings.Unbounded.Append (Text, Ada.Text_IO.Get_Line (File));
       end loop;
       Ada.Text_IO.Close (File);
       return Ada.Strings.Unbounded.To_String (Text);
    end Read_All;
-
    --  The error of a row, with the input name cut to its own length.
    function Trimmed (E : Error) return Error is
       Name : constant String := Ada.Strings.Fixed.Trim (E.Input, Ada.Strings.Right);
-   begin
-      return (Length => Name'Length, Kind => E.Kind, Input => Name);
+   begin return (Length => Name'Length, Kind => E.Kind, Input => Name);
    end Trimmed;
-
    function Ulps (Fn, Route : String) return Long_Float is
       File : Ada.Text_IO.File_Type;
       Active : Boolean := False;
-   begin
-      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "spec/psychro/" & Fn & ".yaml");
+   begin Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "spec/psychro/" & Fn & ".yaml");
       while not Ada.Text_IO.End_Of_File (File) loop
-         declare
-            Line : constant String := Ada.Text_IO.Get_Line (File);
+         declare Line : constant String := Ada.Text_IO.Get_Line (File);
             Pos : constant Natural := Ada.Strings.Fixed.Index (Line, "f32_ulps:");
-         begin
-            if Ada.Strings.Fixed.Index (Line, "- kind:") > 0 then
+         begin if Ada.Strings.Fixed.Index (Line, "- kind:") > 0 then
                Active := Ada.Strings.Fixed.Index (Line, "- kind: " & Route) > 0;
             elsif Active and then Pos > 0 then
                Ada.Text_IO.Close (File);
                return Long_Float'Value (Line (Pos + 9 .. Line'Last));
-            end if;
-         end;
+            end if; end;
       end loop;
       Ada.Text_IO.Close (File);
       raise Fixture_Error with "missing f32 tolerance " & Fn & Route;
@@ -144,42 +134,30 @@ package body Ip_Replay is
       Inputs : constant Document := Get (Row, "inputs");
       Exact : Boolean := True;
       Id : constant String := Fn & " " & Text (Get (Row, "id"));
-
-   begin
-      for I in 1 .. Length (Inputs) loop
-         declare
-            X : constant Long_Float := Number (Get (Inputs, Key (Inputs, I)));
-         begin
-            Exact := Exact and then (X /= X or else Long_Float (Float (X)) = X);
-         end;
+   begin for I in 1 .. Length (Inputs) loop
+         Exact := Exact and then Number (Get (Inputs, Key (Inputs, I))) =
+           Long_Float (Float (Number (Get (Inputs, Key (Inputs, I)))));
       end loop;
       if V.Ok then
-         declare
-            Expected : constant Document := Get (Row, "expected");
-         begin
-            for I in 1 .. Length (Expected) loop
-               declare
-                  Q : constant String := Key (Expected, I);
+         declare Expected : constant Document := Get (Row, "expected");
+         begin for I in 1 .. Length (Expected) loop
+               declare Q : constant String := Key (Expected, I);
                   Index : constant Positive :=
                     (if Fn (Fn'First .. Fn'First + 3) /= "calc" then 1 else
                      (if Q = "degree_of_saturation" then 1 elsif Q = "hum_ratio" then 2
                       elsif Q = "moist_air_enthalpy" then 3 elsif Q = "moist_air_volume" then 4
                       elsif Q = "rel_hum" then 5 elsif Q = "t_dew_point" then 6
                       elsif Q = "t_wet_bulb" then 7 else 8));
-               begin
-                  Assert (Matches (Row, Config, Fn, Q, V.Data (Index)), Id & " f64 " & Q);
+               begin Assert (Matches (Row, Config, Fn, Q, V.Data (Index)), Id & " f64 " & Q);
                   if Exact then
-                     declare
-                        Want : constant Long_Float := Number (Get (Expected, Q));
+                     declare Want : constant Long_Float := Number (Get (Expected, Q));
                         X : constant Float := abs Float (Want);
                         ULP : constant Long_Float := Long_Float (Float'Adjacent (X, Float'Last))
                           - Long_Float (X);
-                     begin
-                        Assert (S32.Ok and then (Matches (Row, Config, Fn, Q, S32.Data (Index))
+                     begin Assert (S32.Ok and then (Matches (Row, Config, Fn, Q, S32.Data (Index))
                           or else abs (S32.Data (Index) - Want) <= Ulps (Fn, Text (Get (Row, "route"))) * ULP), Id & " f32 fixture");
                      end;
-                  end if;
-               end;
+                  end if; end;
             end loop;
          end;
       else
@@ -198,19 +176,15 @@ package body Ip_Replay is
       Inputs : constant Document := Get (Row, "inputs");
       Bad_Values : constant array (1 .. 3) of Long_Float :=
         [Number (Parse ("""NaN""")), Number (Parse ("""inf""")), Number (Parse ("""-inf"""))];
-   begin
-      for I in 1 .. Length (Inputs) loop
+   begin for I in 1 .. Length (Inputs) loop
          for Bad of Bad_Values loop
-            declare
-               Name : constant String := Key (Inputs, I);
+            declare Name : constant String := Key (Inputs, I);
                A : constant Answer := Call (Row, Fn, True, True, Name, Bad);
                B : constant Answer := Call (Row, Fn, False, True, Name, Bad);
-            begin
-               Assert (not A.Ok and then not B.Ok and then A.Failure = B.Failure
+            begin Assert (not A.Ok and then not B.Ok and then A.Failure = B.Failure
                  and then A.Failure.Kind = Non_Finite, Fn & " nonfinite " & Name);
             end;
-         end loop;
-      end loop;
+         end loop; end loop;
    end Nonfinite;
    procedure Edges is
       function From_Bits is new Ada.Unchecked_Conversion (Interfaces.Unsigned_32, Float);
@@ -253,24 +227,20 @@ package body Ip_Replay is
       Dirs : constant array (1 .. 3) of Str :=
         [new String'("oracle"), new String'("psychrolib"), new String'("table")];
       Count : Natural := 0;
-   begin
-      for Route of Dirs loop
+   begin for Route of Dirs loop
          Ada.Directories.Start_Search (Search, "tests/fixtures/" & Route.all, "*.jsonl");
          while Ada.Directories.More_Entries (Search) loop
             Ada.Directories.Get_Next_Entry (Search, Entry_Item);
-            declare
-               Name : constant String := Ada.Directories.Simple_Name (Entry_Item);
+            declare Name : constant String := Ada.Directories.Simple_Name (Entry_Item);
                Checked : Boolean := False;
-            begin
-               for Row of Read_Rows (Ada.Directories.Full_Name (Entry_Item)) loop
+            begin for Row of Read_Rows (Ada.Directories.Full_Name (Entry_Item)) loop
                   if Text (Get (Row, "variant")) = "ip" then
                      Check_Row (Row, Config, Name (1 .. Name'Last - 6));
                      if not Checked then
                         Nonfinite (Row, Name (1 .. Name'Last - 6)); Checked := True;
                      end if;
                      Count := Count + 1;
-                  end if;
-               end loop;
+                  end if; end loop;
             end;
          end loop;
          Ada.Directories.End_Search (Search);
