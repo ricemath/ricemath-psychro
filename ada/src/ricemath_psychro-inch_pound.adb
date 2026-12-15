@@ -188,9 +188,6 @@ is
          else Pressure * (W / (Molar_Ratio + W)));
    end Pw_From_Hum_Ratio;
 
-   --  Early return of the first failed check.
-   --  Use as: C := Check (...); if not C.Ok then return C; end if;
-
    function Sat_Vap_Pres (T_Dry_Bulb : Real) return Value is
       C : constant Value := Check ("t_dry_bulb", T_Dry_Bulb);
    begin
