@@ -1,6 +1,7 @@
 with Ada.Characters.Handling;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
+with GNAT.Regpat;
 with Ada.Text_IO;
 with Ada.Unchecked_Conversion;
 with Interfaces;
@@ -49,43 +50,12 @@ package body Fixture_JSON is
       Need (S, P, '"');
    end Scan_String;
 
-   procedure Digits_At (S : String; P : in out Positive) is
-      Start : constant Positive := P;
-   begin
-      while P <= S'Last and then S (P) in '0' .. '9' loop
-         P := P + 1;
-      end loop;
-      if P = Start then
-         raise Fixture_Error with "expected digits";
-      end if;
-   end Digits_At;
-
-   procedure Scan_Number (S : String; P : in out Positive) is
-   begin
-      if S (P) = '-' then
-         P := P + 1;
-      end if;
-      if P <= S'Last and then S (P) = '0' then
-         P := P + 1;
-      else
-         Digits_At (S, P);
-      end if;
-      if P <= S'Last and then S (P) = '.' then
-         P := P + 1;
-         Digits_At (S, P);
-      end if;
-      if P <= S'Last and then S (P) in 'e' | 'E' then
-         P := P + 1;
-         if P <= S'Last and then S (P) in '+' | '-' then
-            P := P + 1;
-         end if;
-         Digits_At (S, P);
-      end if;
-   end Scan_Number;
-
    procedure Scan (S : String; P : in out Positive; Depth : Natural := 0) is
       Closing : Character;
       Object : Boolean;
+      Start : Positive;
+      Scalar : constant GNAT.Regpat.Pattern_Matcher := GNAT.Regpat.Compile
+        ("^(-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?|true|false|null)$");
    begin
       Skip (S, P);
       if P > S'Last or else Depth > 64 then
@@ -114,18 +84,16 @@ package body Fixture_JSON is
                Skip (S, P);
             end loop;
             Need (S, P, Closing);
-         when 't' | 'f' | 'n' =>
-            declare
-               Word : constant String :=
-                 (case S (P) is when 't' => "true", when 'f' => "false", when others => "null");
-            begin
-               if P + Word'Length - 1 > S'Last or else S (P .. P + Word'Length - 1) /= Word then
-                  raise Fixture_Error with "bad literal";
-               end if;
-               P := P + Word'Length;
-            end;
-         when '-' | '0' .. '9' => Scan_Number (S, P);
-         when others => raise Fixture_Error with "bad value at column" & P'Image;
+         when others =>
+            Start := P;
+            while P <= S'Last and then S (P) not in
+              ' ' | ASCII.HT | ASCII.LF | ASCII.CR | ',' | ']' | '}'
+            loop
+               P := P + 1;
+            end loop;
+            if not GNAT.Regpat.Match (Scalar, S (Start .. P - 1)) then
+               raise Fixture_Error with "bad scalar at column" & Start'Image;
+            end if;
       end case;
    end Scan;
 
@@ -157,33 +125,12 @@ package body Fixture_JSON is
       return S;
    end Text;
 
-   procedure Member
-     (S : String; P : in out Positive; Name, Value : out Document) is
-      Start : Positive;
-   begin
-      Skip (S, P);
-      Name := Document (Null_Unbounded_String);
-      if S (S'First) = '{' then
-         Start := P;
-         Scan_String (S, P);
-         Name := Parse (S (Start .. P - 1));
-         Need (S, P, ':');
-      end if;
-      Skip (S, P);
-      Start := P;
-      Scan (S, P);
-      Value := Parse (S (Start .. P - 1));
-      Skip (S, P);
-      if P <= S'Last and then S (P) = ',' then
-         P := P + 1;
-      end if;
-   end Member;
-
    function Select_Member
      (Value : Document; Index : Natural; Name : String; Return_Key : Boolean := False)
       return Document is
       S : constant String := To_String (Unbounded_String (Value));
       P : Positive := S'First + 1;
+      Start : Positive;
       K, V : Document;
       N : Natural := 0;
    begin
@@ -192,13 +139,28 @@ package body Fixture_JSON is
       end if;
       Skip (S, P);
       while P < S'Last loop
-         Member (S, P, K, V);
+         if S (S'First) = '{' then
+            Start := P;
+            Scan_String (S, P);
+            K := Parse (S (Start .. P - 1));
+            Need (S, P, ':');
+         end if;
+         Skip (S, P);
+         Start := P;
+         Scan (S, P);
+         V := Document (To_Unbounded_String (S (Start .. P - 1)));
          N := N + 1;
-         if (Index > 0 and then N = Index) or else (Index = 0 and then Text (K) = Name) then
+         if (Index > 0 and then N = Index) or else (Name /= "" and then Text (K) = Name) then
             return (if Return_Key then K else V);
          end if;
          Skip (S, P);
+         exit when S (P) /= ',';
+         P := P + 1;
+         Skip (S, P);
       end loop;
+      if Index = 0 and then Name = "" then
+         return Document (To_Unbounded_String (N'Image));
+      end if;
       raise Fixture_Error with "missing member " & Name & Index'Image;
    end Select_Member;
 
@@ -210,19 +172,7 @@ package body Fixture_JSON is
      (Text (Select_Member (Value, Index, "", True)));
 
    function Length (Value : Document) return Natural is
-      S : constant String := To_String (Unbounded_String (Value));
-      P : Positive := S'First + 1;
-      K, V : Document;
-      N : Natural := 0;
-   begin
-      Skip (S, P);
-      while P < S'Last loop
-         Member (S, P, K, V);
-         N := N + 1;
-         Skip (S, P);
-      end loop;
-      return N;
-   end Length;
+     (Natural'Value (Text (Select_Member (Value, 0, ""))));
 
    function Load (Path : String) return Document is
       File : Ada.Text_IO.File_Type;
