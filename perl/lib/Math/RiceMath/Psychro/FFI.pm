@@ -39,8 +39,9 @@ sub kind_name {
 
 # Attach one export: takes the inputs, gives ($status, @outputs).
 sub attach {
-    my ( $c_name, $n_in, $n_out ) = @_;
-    my $f = ffi()->function( $c_name => [ ('double') x $n_in, ('double*') x $n_out ] => 'sint32' );
+    my ( $c_name, $n_in, $n_out, $type ) = @_;
+    $type //= 'double';    # 'float' for the _f32 exports
+    my $f = ffi()->function( $c_name => [ ($type) x $n_in, ("$type*") x $n_out ] => 'sint32' );
     return sub {
         my @out    = (0) x $n_out;
         my $status = $f->call( @_[ 0 .. $n_in - 1 ], map { \$_ } @out );
