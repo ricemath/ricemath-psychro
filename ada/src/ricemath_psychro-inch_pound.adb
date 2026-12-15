@@ -118,6 +118,13 @@ is
    function Pressure_Ok (P : Real) return Value
    is (if P <= 0.0 then Fail (Out_Of_Range, "pressure") else Good (0.0));
 
+   function Hum_Checks (Dry, Hum, P : Real) return Value is
+      C : constant Value :=
+        Check ("t_dry_bulb", Dry, "hum_ratio", Hum, "pressure", P);
+   begin
+      return (if C.Ok then Not_Negative ("hum_ratio", Hum) else C);
+   end Hum_Checks;
+
    function Rel_Hum_Ok (Rel_Hum : Real) return Value
    is (if Rel_Hum < 0.0 or else Rel_Hum > 1.0
        then Fail (Out_Of_Range, "rel_hum")
@@ -128,6 +135,12 @@ is
 
    function Floor_Hum (W : Real) return Real
    is (if W > Min_Hum then W else Min_Hum);
+
+   function Hum_Result (X : Real; Name : String) return Value is
+      V : constant Value := Finite_Result (X, Name);
+   begin
+      return (if V.Ok then Good (Floor_Hum (V.Data)) else V);
+   end Hum_Result;
 
    --  ln p_ws at the absolute temperature T, in the order of src/system.rs.
    function Ln_Pws (T : Real; Water : Boolean) return Real is
@@ -161,12 +174,7 @@ is
       if Pw >= Pressure then
          return Fail (Inconsistent_Inputs, "pressure");
       end if;
-      declare
-         W : constant Value :=
-           Finite_Result (Molar_Ratio * Pw / (Pressure - Pw), "pressure");
-      begin
-         return (if W.Ok then Good (Floor_Hum (W.Data)) else W);
-      end;
+      return Hum_Result (Molar_Ratio * Pw / (Pressure - Pw), "pressure");
    end Hum_Ratio_From_Pw;
 
    function Pw_From_Hum_Ratio (Hum_Ratio, Pressure : Real) return Real is
@@ -270,18 +278,8 @@ is
    function Rel_Hum_From_Hum_Ratio
      (T_Dry_Bulb, Hum_Ratio, Pressure : Real) return Value
    is
-      C : Value :=
-        Check
-          ("t_dry_bulb",
-           T_Dry_Bulb,
-           "hum_ratio",
-           Hum_Ratio,
-           "pressure",
-           Pressure);
+      C : Value := Hum_Checks (T_Dry_Bulb, Hum_Ratio, Pressure);
    begin
-      if C.Ok then
-         C := Not_Negative ("hum_ratio", Hum_Ratio);
-      end if;
       if C.Ok then
          C := Pressure_Ok (Pressure);
       end if;
@@ -369,18 +367,8 @@ is
    function Degree_Of_Saturation
      (T_Dry_Bulb, Hum_Ratio, Pressure : Real) return Value
    is
-      C : Value :=
-        Check
-          ("t_dry_bulb",
-           T_Dry_Bulb,
-           "hum_ratio",
-           Hum_Ratio,
-           "pressure",
-           Pressure);
+      C : Value := Hum_Checks (T_Dry_Bulb, Hum_Ratio, Pressure);
    begin
-      if C.Ok then
-         C := Not_Negative ("hum_ratio", Hum_Ratio);
-      end if;
       if C.Ok then
          C := Sat_Hum_Ratio (T_Dry_Bulb, Pressure);
       end if;
@@ -394,20 +382,11 @@ is
      (T_Dry_Bulb, Hum_Ratio, Pressure : Real) return Value
    is
       C                               : Value :=
-        Check
-          ("t_dry_bulb",
-           T_Dry_Bulb,
-           "hum_ratio",
-           Hum_Ratio,
-           "pressure",
-           Pressure);
+        Hum_Checks (T_Dry_Bulb, Hum_Ratio, Pressure);
       Pws_Wide, Pw, Relative_Humidity : Long_Float;
       W                               : constant Long_Float :=
         Long_Float'Max (Long_Float (Hum_Ratio), 1.0E-7);
    begin
-      if C.Ok then
-         C := Not_Negative ("hum_ratio", Hum_Ratio);
-      end if;
       if C.Ok then
          C := Rel_Hum_From_Hum_Ratio (T_Dry_Bulb, Hum_Ratio, Pressure);
       end if;
@@ -469,18 +448,8 @@ is
    function Moist_Air_Volume
      (T_Dry_Bulb, Hum_Ratio, Pressure : Real) return Value
    is
-      C : Value :=
-        Check
-          ("t_dry_bulb",
-           T_Dry_Bulb,
-           "hum_ratio",
-           Hum_Ratio,
-           "pressure",
-           Pressure);
+      C : Value := Hum_Checks (T_Dry_Bulb, Hum_Ratio, Pressure);
    begin
-      if C.Ok then
-         C := Not_Negative ("hum_ratio", Hum_Ratio);
-      end if;
       if C.Ok then
          C := Pressure_Ok (Pressure);
       end if;
@@ -502,19 +471,9 @@ is
    function Moist_Air_Density
      (T_Dry_Bulb, Hum_Ratio, Pressure : Real) return Value
    is
-      C : Value :=
-        Check
-          ("t_dry_bulb",
-           T_Dry_Bulb,
-           "hum_ratio",
-           Hum_Ratio,
-           "pressure",
-           Pressure);
+      C : Value := Hum_Checks (T_Dry_Bulb, Hum_Ratio, Pressure);
       W : constant Real := Floor_Hum (Hum_Ratio);
    begin
-      if C.Ok then
-         C := Not_Negative ("hum_ratio", Hum_Ratio);
-      end if;
       if C.Ok then
          C := Pressure_Ok (Pressure);
       end if;
@@ -558,14 +517,9 @@ is
       elsif Denominator <= 0.0 then
          return Fail (Out_Of_Range, "t_dry_bulb");
       end if;
-      declare
-         W : constant Value :=
-           Finite_Result
-             ((Enthalpy / 1.0 - Cp_Air * T_Dry_Bulb) / Denominator,
-              "enthalpy");
-      begin
-         return (if W.Ok then Good (Floor_Hum (W.Data)) else W);
-      end;
+      return
+        Hum_Result
+          ((Enthalpy / 1.0 - Cp_Air * T_Dry_Bulb) / Denominator, "enthalpy");
    end Hum_Ratio_From_Enthalpy_And_T_Dry_Bulb;
 
    function Standard_Atm_Pressure (Altitude : Real) return Value is
@@ -736,15 +690,13 @@ is
       E   : constant Real :=
         (if Wet >= 32.0 then Coeff (1.0) else Coeff (0.48));
       Den : constant Real := A + Cp_Vapour * Dry - E * Wet;
-      V   : Value;
    begin
       if Den <= 0.0 then
          return Fail (Out_Of_Range, "t_dry_bulb");
       end if;
-      V :=
-        Finite_Result
+      return
+        Hum_Result
           (((A - B * Wet) * Ws - Cp_Air * (Dry - Wet)) / Den, "t_dry_bulb");
-      return (if V.Ok then Good (Floor_Hum (V.Data)) else V);
    end Wet_Equation;
    function Hum_Ratio_From_T_Wet_Bulb (Dry, Wet, P : Real) return Value is
       C : Value := Check ("t_dry_bulb", Dry, "t_wet_bulb", Wet, "pressure", P);
@@ -881,13 +833,14 @@ is
    end T_Dry_Bulb_From_Moist_Air_Volume_And_Hum_Ratio;
    function Bundle (Dry, Moisture, P : Real; Name : String) return State_Result
    is
-      V : Types.Moist_Air;
-      C : Value := Moisture_Ratio (Dry, Moisture, P, Name);
+      Fields : array (1 .. 7) of Real;
+      W      : Real;
+      C      : Value := Moisture_Ratio (Dry, Moisture, P, Name);
    begin
       if not C.Ok then
          return (False, C.Failure);
       end if;
-      V.Hum_Ratio := C.Data;
+      W := C.Data;
       --  Evaluate fields in the Rust order. Stop at the first error.
       for Field in 1 .. 7 loop
          C :=
@@ -895,46 +848,34 @@ is
               when 1      =>
                 (if Name = "t_wet_bulb"
                  then Good (Moisture)
-                 else T_Wet_Bulb_From_Hum_Ratio (Dry, V.Hum_Ratio, P)),
+                 else T_Wet_Bulb_From_Hum_Ratio (Dry, W, P)),
               when 2      =>
                 (if Name = "t_dew_point"
                  then Good (Moisture)
-                 else T_Dew_Point_From_Hum_Ratio (Dry, V.Hum_Ratio, P)),
+                 else T_Dew_Point_From_Hum_Ratio (Dry, W, P)),
               when 3      =>
                 (if Name = "rel_hum"
                  then Good (Moisture)
-                 else Rel_Hum_From_Hum_Ratio (Dry, V.Hum_Ratio, P)),
-              when 4      => Vap_Pres_From_Hum_Ratio (V.Hum_Ratio, P),
-              when 5      => Moist_Air_Enthalpy (Dry, V.Hum_Ratio),
-              when 6      => Moist_Air_Volume (Dry, V.Hum_Ratio, P),
-              when others => Degree_Of_Saturation (Dry, V.Hum_Ratio, P));
+                 else Rel_Hum_From_Hum_Ratio (Dry, W, P)),
+              when 4      => Vap_Pres_From_Hum_Ratio (W, P),
+              when 5      => Moist_Air_Enthalpy (Dry, W),
+              when 6      => Moist_Air_Volume (Dry, W, P),
+              when others => Degree_Of_Saturation (Dry, W, P));
          if not C.Ok then
             return (False, Renamed (C, "hum_ratio", Name).Failure);
          end if;
-         case Field is
-            when 1      =>
-               V.T_Wet_Bulb := C.Data;
-
-            when 2      =>
-               V.T_Dew_Point := C.Data;
-
-            when 3      =>
-               V.Rel_Hum := C.Data;
-
-            when 4      =>
-               V.Vap_Pres := C.Data;
-
-            when 5      =>
-               V.Moist_Air_Enthalpy := C.Data;
-
-            when 6      =>
-               V.Moist_Air_Volume := C.Data;
-
-            when others =>
-               V.Degree_Of_Saturation := C.Data;
-         end case;
+         Fields (Field) := C.Data;
       end loop;
-      return (True, V);
+      return
+        (True,
+         (W,
+          Fields (1),
+          Fields (2),
+          Fields (3),
+          Fields (4),
+          Fields (5),
+          Fields (6),
+          Fields (7)));
    end Bundle;
    function Calc_From_Rel_Hum (Dry, Rh, P : Real) return State_Result
    is (Bundle (Dry, Rh, P, "rel_hum"));
