@@ -21,3 +21,4 @@ All 38 Excel tests now pass together, including the native-fixture replay across
 Gate rerun has rechecked workspace and no_std tests and advanced through SIMD tests with no failures.
 Gate rerun passed aarch64 SIMD tests again and is finishing host/ARM checks; no code or test failures.
 Gate rerun returned to Go static analysis using the writable cache; every preceding stage passed again.
+Writable cache resolved staticcheck: Go lint reports 0 issues. Go race tests/benchmarks are still running before the final language and Excel stages.
