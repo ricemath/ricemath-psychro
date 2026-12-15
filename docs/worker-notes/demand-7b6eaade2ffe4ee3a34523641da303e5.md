@@ -24,3 +24,4 @@ Gate rerun returned to Go static analysis using the writable cache; every preced
 Writable cache resolved staticcheck: Go lint reports 0 issues. Go race tests/benchmarks are still running before the final language and Excel stages.
 Go race tests, benchmarks and cross builds passed. Gate is testing the standalone Go module; no new failures.
 Standalone Go module passed; all 241 Python ctypes tests and pyo3 checks passed. Gate is building its local wheel for replay, with no publish action.
+Python wheel tests (33) and installed ctypes replay tests (241) passed; all 10 site example blocks passed. Gate is validating independent fresh values through bindings.
