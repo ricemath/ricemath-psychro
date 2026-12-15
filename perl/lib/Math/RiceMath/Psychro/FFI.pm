@@ -17,7 +17,7 @@ sub library_path {
     my $env = $ENV{RICEMATH_PSYCHRO_LIB};
     return $env if defined $env && -f $env;
     my $ext  = $^O eq 'darwin' ? 'dylib' : 'so';
-    my $up   = File::Spec->catdir( ( File::Spec->updir ) x 6 );
+    my $up   = File::Spec->catdir( ( File::Spec->updir ) x 5 );
     my $root = abs_path( File::Spec->catdir( dirname( abs_path(__FILE__) ), $up ) );
     my $file = File::Spec->catfile( $root, 'target', 'release', "libricemath_psychro_capi.$ext" );
     return $file if -f $file;
