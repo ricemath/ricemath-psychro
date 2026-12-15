@@ -1,7 +1,8 @@
 with Ricemath_Psychro.Math;
+--  Float arithmetic is outside the proofs.
 
 package body Ricemath_Psychro.Inch_Pound
-  with SPARK_Mode => Off  --  Float arithmetic is outside the proofs.
+  with SPARK_Mode => Off
 is
 
    package M is new Ricemath_Psychro.Math (Real);

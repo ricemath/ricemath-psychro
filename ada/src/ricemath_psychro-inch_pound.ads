@@ -4,7 +4,9 @@
 
 generic
    type Real is digits <>;
-package Ricemath_Psychro.Inch_Pound with SPARK_Mode => Off is
+package Ricemath_Psychro.Inch_Pound
+  with SPARK_Mode => Off
+is
 
    type Value (Ok : Boolean := False) is record
       case Ok is
