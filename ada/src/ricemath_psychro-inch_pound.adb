@@ -118,6 +118,12 @@ is
    function Pressure_Ok (P : Real) return Value
    is (if P <= 0.0 then Fail (Out_Of_Range, "pressure") else Good (0.0));
 
+   function Hum_Checks (Name : String; X, Hum : Real) return Value is
+      C : constant Value := Check (Name, X, "hum_ratio", Hum);
+   begin
+      return (if C.Ok then Not_Negative ("hum_ratio", Hum) else C);
+   end Hum_Checks;
+
    function Hum_Checks (Dry, Hum, P : Real) return Value is
       C : constant Value :=
         Check ("t_dry_bulb", Dry, "hum_ratio", Hum, "pressure", P);
@@ -334,11 +340,8 @@ is
    end Sat_Hum_Ratio;
 
    function Moist_Air_Enthalpy (T_Dry_Bulb, Hum_Ratio : Real) return Value is
-      C : Value := Check ("t_dry_bulb", T_Dry_Bulb, "hum_ratio", Hum_Ratio);
+      C : constant Value := Hum_Checks ("t_dry_bulb", T_Dry_Bulb, Hum_Ratio);
    begin
-      if C.Ok then
-         C := Not_Negative ("hum_ratio", Hum_Ratio);
-      end if;
       if not C.Ok then
          return C;
       end if;
@@ -487,11 +490,8 @@ is
    function T_Dry_Bulb_From_Enthalpy_And_Hum_Ratio
      (Enthalpy, Hum_Ratio : Real) return Value
    is
-      C : Value := Check ("enthalpy", Enthalpy, "hum_ratio", Hum_Ratio);
+      C : constant Value := Hum_Checks ("enthalpy", Enthalpy, Hum_Ratio);
    begin
-      if C.Ok then
-         C := Not_Negative ("hum_ratio", Hum_Ratio);
-      end if;
       if not C.Ok then
          return C;
       end if;
@@ -551,51 +551,29 @@ is
       return (if T.Ok then Good (Scale_R * T.Data / 1.0) else T);
    end Scale_Height;
 
+   function Barometric (P, Z, Dry : Real; Inverse : Boolean) return Value is
+      Name   : constant String :=
+        (if Inverse then "sea_level_pressure" else "station_pressure");
+      C      : Value := Check (Name, P, "altitude", Z, "t_dry_bulb", Dry);
+      Factor : Real;
+   begin
+      if C.Ok then
+         C := Scale_Height (Z, Dry);
+      end if;
+      if not C.Ok then
+         return C;
+      end if;
+      Factor := M.Exp (Z / C.Data);
+      return
+        Finite_Result
+          ((if Inverse then P / Factor else P * Factor), "altitude");
+   end Barometric;
    function Sea_Level_Pressure
      (Station_Pressure, Altitude, T_Dry_Bulb : Real) return Value
-   is
-      C : Value :=
-        Check
-          ("station_pressure",
-           Station_Pressure,
-           "altitude",
-           Altitude,
-           "t_dry_bulb",
-           T_Dry_Bulb);
-   begin
-      if C.Ok then
-         C := Scale_Height (Altitude, T_Dry_Bulb);
-      end if;
-      return
-        (if C.Ok
-         then
-           Finite_Result
-             (Station_Pressure * M.Exp (Altitude / C.Data), "altitude")
-         else C);
-   end Sea_Level_Pressure;
-
+   is (Barometric (Station_Pressure, Altitude, T_Dry_Bulb, False));
    function Station_Pressure
      (Sea_Level_Pressure, Altitude, T_Dry_Bulb : Real) return Value
-   is
-      C : Value :=
-        Check
-          ("sea_level_pressure",
-           Sea_Level_Pressure,
-           "altitude",
-           Altitude,
-           "t_dry_bulb",
-           T_Dry_Bulb);
-   begin
-      if C.Ok then
-         C := Scale_Height (Altitude, T_Dry_Bulb);
-      end if;
-      return
-        (if C.Ok
-         then
-           Finite_Result
-             (Sea_Level_Pressure / M.Exp (Altitude / C.Data), "altitude")
-         else C);
-   end Station_Pressure;
+   is (Barometric (Sea_Level_Pressure, Altitude, T_Dry_Bulb, True));
 
    function T_Fahrenheit_From_T_Rankine (T_Rankine : Real) return Value is
       C : constant Value := Check ("t_rankine", T_Rankine);

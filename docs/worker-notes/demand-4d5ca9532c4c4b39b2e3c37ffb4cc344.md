@@ -4,3 +4,4 @@ Run the Ada checks and project gate; record results and any remaining limits.
 Confirmed 633 net added lines; reduce wrapper declaration duplication and share bundle/composite steps, preserving replay assertions.
 Moved IP32 wrappers to expression functions; shared moisture conversion and sequential bundle field evaluation without changing error order.
 AUnit passed all 4,987 replay rows after wrapper changes; formatter expansion leaves the task above budget, so continue consolidating shared arithmetic.
+Consolidated repeated humidity checks and barometric calculations; retained arithmetic order, error names, and all replay assertions.

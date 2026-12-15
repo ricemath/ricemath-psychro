@@ -20,14 +20,11 @@ package body Ip_Replay is
    generic
       type Real is digits <>;
       with package P is new Ricemath_Psychro.Inch_Pound_32 (Real);
-   function Dispatch (Row : Document; Fn : String; Round : Boolean;
-      Bad_Name : String; Bad : Long_Float) return Answer;
-   function Dispatch (Row : Document; Fn : String; Round : Boolean;
-      Bad_Name : String; Bad : Long_Float) return Answer is
+   function Dispatch (Row : Document; Fn : String; Round : Boolean) return Answer;
+   function Dispatch (Row : Document; Fn : String; Round : Boolean) return Answer is
       Inputs : constant Document := Get (Row, "inputs");
       function A (Name : String) return Real is
-        (if Name = Bad_Name then Real (Bad)
-         elsif Round then Real (Float (Number (Get (Inputs, Name))))
+        (if Round then Real (Float (Number (Get (Inputs, Name))))
          else Real (Number (Get (Inputs, Name))));
       function Pack (V : P.Value) return Answer is
         (if V.Ok then (True, [1 => Long_Float (V.Data), others => 0.0])
@@ -89,10 +86,9 @@ package body Ip_Replay is
    package P64 is new Ricemath_Psychro.Inch_Pound_32 (Long_Float);
    function Call_32 is new Dispatch (Float, S);
    function Call_64 is new Dispatch (Long_Float, P64);
-   function Call (Row : Document; Fn : String; Narrow, Rounded : Boolean;
-      Bad_Name : String := ""; Bad : Long_Float := 0.0) return Answer is
-     (if Narrow then Call_32 (Row, Fn, Rounded, Bad_Name, Bad)
-      else Call_64 (Row, Fn, Rounded, Bad_Name, Bad));
+   function Call (Row : Document; Fn : String; Narrow, Rounded : Boolean) return Answer is
+     (if Narrow then Call_32 (Row, Fn, Rounded)
+      else Call_64 (Row, Fn, Rounded));
    function Read_All (Path : String) return String is
       File : Ada.Text_IO.File_Type;
       Text : Ada.Strings.Unbounded.Unbounded_String;
