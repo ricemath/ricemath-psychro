@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { load, PsychroError } from "../../wasm/js/psychro.js";
@@ -91,4 +92,30 @@ await test("Given f64 members, when inspected, then metadata and arity are prese
   assert.throws((): void => {
     wrapper.f64.ip.calc_from_rel_hum(77);
   }, /input count/);
+});
+await test("Given lint exceptions, when the gate checks them, then rules and reasons are required", (): void => {
+  const gate = readFileSync(new URL("../../tools/gate.sh", import.meta.url), "utf8");
+  const guard = gate
+    .slice(gate.indexOf("# Reject broad suppressions"), gate.indexOf("\neslint --config excel/"))
+    .replace(/grep -Rn [^\n]+/, "cat \\");
+  const header = 'set -euo pipefail\nfail() { echo "$*" >&2; exit 1; }\n';
+  for (const comment of [
+    "// eslint-disable",
+    "// eslint-disable-next-line no-alert",
+    "// eslint-disable-next-line",
+  ]) {
+    const result = spawnSync("bash", ["-c", header + guard], {
+      encoding: "utf8",
+      input: `excel/src/example.ts:7:${comment}\n`,
+    });
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, /excel\/src\/example.ts:7:/);
+    assert.match(result.stderr, /named rules and a reason/);
+  }
+  const valid = spawnSync("bash", ["-c", header + guard], {
+    encoding: "utf8",
+    input:
+      "excel/src/example.ts:7:// eslint-disable-next-line no-alert -- host API requires this\n",
+  });
+  assert.equal(valid.status, 0, valid.stderr);
 });
