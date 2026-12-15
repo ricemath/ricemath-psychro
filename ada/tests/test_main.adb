@@ -1,4 +1,5 @@
 with Ada.Text_IO;
+with Fixture_Checks;
 with AUnit.Assertions;
 with AUnit.Reporter.Text;
 with AUnit.Run;
@@ -121,6 +122,12 @@ procedure Test_Main is
       Assert (not F.Ok, "failure");
    end Test_Result;
 
+   procedure Test_Fixtures (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Fixture_Checks.Run;
+   end Test_Fixtures;
+
    overriding
    function Name (T : Crate_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -132,6 +139,7 @@ procedure Test_Main is
    procedure Register_Tests (T : in out Crate_Case) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Test_Fixtures'Unrestricted_Access, "Fixture replay helpers");
       Register_Routine
         (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
       Register_Routine
