@@ -12,13 +12,7 @@ use overload
     fallback => 1;
 
 # Kind number of the C status code (kind + 256 * (input index + 1)) to class.
-my %CLASS = (
-    1 => 'OutOfRange',
-    2 => 'InconsistentInputs',
-    3 => 'NoConvergence',
-    4 => 'NonFinite',
-    5 => 'NullPointer',
-);
+my @KIND = qw(OutOfRange InconsistentInputs NoConvergence NonFinite NullPointer);
 
 sub new {
     my ( $class, %arg ) = @_;
@@ -38,7 +32,7 @@ sub from_status {
     my $input = int( $status / 256 );
     my $pos   = $input > 0   ? $input - 1     : undef;
     my $field = defined $pos ? $names->[$pos] : undef;
-    my $sub   = $CLASS{$kind};
+    my $sub   = $kind >= 1 ? $KIND[ $kind - 1 ] : undef;
     my $cls   = defined $sub ? "${class}::$sub" : $class;
     return $cls->throw(
         status    => $status,
@@ -63,8 +57,7 @@ for my $name (qw(status kind kind_name field position)) {
 }
 
 # One subclass per C kind, and one for a missing library.
-for my $name (qw(OutOfRange InconsistentInputs NoConvergence NonFinite NullPointer LibraryNotFound))
-{
+for my $name ( @KIND, 'LibraryNotFound' ) {
     *{ qualify_to_ref( 'ISA', __PACKAGE__ . "::$name" ) } = [__PACKAGE__];
 }
 
