@@ -131,12 +131,26 @@ package body Ip32_Replay is
       S32 : constant Answer := Call (Row, Fn, True, True);
       Ref : constant Answer := Call (Row, Fn, False, True);
       Id : constant String := Fn & " " & Text (Get (Row, "id"));
-      Expected : constant Document := Get (Row, "expected");
+
    begin
       if V.Ok then
-         for I in 1 .. Length (Expected) loop
-            Assert (Matches (Row, Config, Fn, Key (Expected, I), V.Data (I)), Id & " f64");
-         end loop;
+         declare
+            Expected : constant Document := Get (Row, "expected");
+         begin
+            for I in 1 .. Length (Expected) loop
+               declare
+                  Q : constant String := Key (Expected, I);
+                  Index : constant Positive :=
+                    (if Fn (1 .. 4) /= "calc" then 1 else
+                     (if Q = "degree_of_saturation" then 1 elsif Q = "hum_ratio" then 2
+                      elsif Q = "moist_air_enthalpy" then 3 elsif Q = "moist_air_volume" then 4
+                      elsif Q = "rel_hum" then 5 elsif Q = "t_dew_point" then 6
+                      elsif Q = "t_wet_bulb" then 7 else 8));
+               begin
+                  Assert (Matches (Row, Config, Fn, Q, V.Data (Index)), Id & " f64 " & Q);
+               end;
+            end loop;
+         end;
       else
          Assert (Matches_Error (Row, Trimmed (V.Failure)), Id & " f64 error");
       end if;
