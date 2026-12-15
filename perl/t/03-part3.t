@@ -142,8 +142,7 @@ for my $module (qw(si ip32)) {
             for my $s ( 0, 1 ) {
                 my $got = $f->( map { $in_of->{$_}[$s] } @{$in} );
                 my @got = @{$out} == 1 ? ($got) : @{$got}{ @{$out} };
-                is(
-                    join( ' ', map { bits( $module, $_ ) } @got ),
+                is( join( ' ', map { bits( $module, $_ ) } @got ),
                     $BITS{"$module $name"}[$s],
                     "inputs $s"
                 );
