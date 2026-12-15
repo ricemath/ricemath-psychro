@@ -302,6 +302,9 @@ package body Fixture_JSON is
       D : constant Long_Float := abs (Got - Want);
       Scale : Long_Float := 0.0;
    begin
+      if D /= D then
+         return Number (Parse ("""inf"""));
+      end if;
       if Solver and then Quantity in "t_dew_point" | "t_wet_bulb" then
          return (if Variant = "ip" then D * 5.0 / 9.0 else D);
       end if;

@@ -69,6 +69,24 @@ package body Fixture_Checks is
       Assert (Measure (0.0, 0.0, "pressure", "si") = 0.0, "zero denominator");
    end Test_Comparisons;
 
+   procedure Test_Math (Samples : Document; Bound : Long_Float) is
+   begin
+      --  Given Go math values, when helpers run, then fixture bounds hold.
+      for I in 1 .. Length (Samples) loop
+         declare
+            Sample : constant Document := Item (Samples, I);
+            X : constant Long_Float := Number (Get (Sample, "x"));
+         begin
+            Assert (Close (F64.Exp (X), Number (Get (Sample, "exp")), Bound), "exp");
+            Assert (Close (F64.Ln (X), Number (Get (Sample, "ln")), Bound), "ln");
+            Assert (Close (F64.Pow (X, 0.5), Number (Get (Sample, "pow")), Bound), "pow");
+            Assert (Close (Long_Float (F32.Exp (Float (X))), Number (Get (Sample, "exp32")), Bound), "single exp");
+            Assert (Close (Long_Float (F32.Pow (Float (X), 0.5)), Number (Get (Sample, "pow32")), Bound), "single pow");
+            Assert (Close (Long_Float (F32.Ln (Float (X))), Number (Get (Sample, "ln32")), Bound), "single ln");
+         end;
+      end loop;
+   end Test_Math;
+
    procedure Run is
       Args : GNAT.OS_Lib.Argument_List :=
         [new String'("run"), new String'("ada/tests/reference.go")];
@@ -108,19 +126,6 @@ package body Fixture_Checks is
       Assert (Long_Float (Total) = Number
         (Get (Get (Load ("tests/fixtures/measurements.json"), "totals"), "rows")),
         "total rows");
-      --  Given Go math values, when helpers run, then fixture bounds hold.
-      for I in 1 .. Length (Samples) loop
-         declare
-            Sample : constant Document := Item (Samples, I);
-            X : constant Long_Float := Number (Get (Sample, "x"));
-         begin
-            Assert (Close (F64.Exp (X), Number (Get (Sample, "exp")), Bound), "exp");
-            Assert (Close (F64.Ln (X), Number (Get (Sample, "ln")), Bound), "ln");
-            Assert (Close (F64.Pow (X, 0.5), Number (Get (Sample, "pow")), Bound), "pow");
-            Assert (F32.Exp (Float (X)) > 0.0, "single exp");
-            Assert (F32.Pow (Float (X), 0.5) > 0.0, "single pow");
-            Assert (F32.Ln (1.0) = 0.0, "single ln");
-         end;
-      end loop;
+      Test_Math (Samples, Bound);
    end Run;
 end Fixture_Checks;
