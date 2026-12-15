@@ -11,7 +11,8 @@ Range kinds (the second item of each input):
   NN  zero or more (checked upstream)
   Q   specific humidity in [0, 1)
   PR  pressure: no range upstream; ricemath adds the physical limit pressure > 0
-  VP  vapour pressure from GetSatVapPres at the temperature-range endpoints (GetTDewPointFromVapPres check)
+  VP  vapour pressure from GetSatVapPres at the temperature-range endpoints (GetTDewPointFromVapPres
+      check)
 """
 
 UPSTREAM_COMMIT = "3066345dc8cf91bf59134147cf917f982c1fce13"
@@ -168,18 +169,10 @@ NOMINAL = {
 ASHRAE = "ASHRAE Handbook - Fundamentals (2017), ch. 1"
 
 
-def F(name, upstream, cls, summary, inputs, outputs, loc, routes, tags, **kw):
-    d = dict(
-        name=name,
-        upstream=upstream,
-        cls=cls,
-        summary=summary,
-        inputs=inputs,
-        outputs=outputs,
-        loc=loc,
-        routes=routes,
-        tags=tags,
-    )
+def F(*args: object, **kw: object) -> dict[str, object]:
+    """Build one function record from nine positional fields and optional keyword fields."""
+    keys = ("name", "upstream", "cls", "summary", "inputs", "outputs", "loc", "routes", "tags")
+    d = dict(zip(keys, args, strict=True))
     d.update(kw)
     return d
 
@@ -1027,7 +1020,8 @@ FUNCTIONS = [
 ]
 
 BY_NAME = {f["name"]: f for f in FUNCTIONS}
-assert len(FUNCTIONS) == 45 and len(BY_NAME) == 45
+assert len(FUNCTIONS) == 45
+assert len(BY_NAME) == 45
 
 # Flags from reading the upstream code (not derived automatically).
 FLOOR = {  # the humidity ratio is floored at 1e-7 (design point P4)
