@@ -527,3 +527,159 @@ fn check_function_examples(cases: &[(&'static str, String, String)]) {
         assert_eq!(output.trim_end(), printed, "printed result differs: {name}");
     }
 }
+
+/// Names of the summary list items in a README text.
+fn summary_items(readme: &str) -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    for line in readme.lines() {
+        let Some(rest) = line.strip_prefix("- [`") else {
+            continue;
+        };
+        let Some((name, rest)) = rest.split_once("`](#") else {
+            continue;
+        };
+        let Some((anchor, tail)) = rest.split_once("): returns ") else {
+            continue;
+        };
+        if tail.contains("; inputs ") {
+            out.push((name.to_string(), anchor.to_string()));
+        }
+    }
+    out
+}
+
+fn check_summary_list(readme: &str) -> Result<(), String> {
+    let items = summary_items(readme);
+    if items.is_empty() {
+        return Err("no summary list items".into());
+    }
+    if readme
+        .lines()
+        .any(|l| l.starts_with('|') && l.matches('|').count() >= 5)
+    {
+        return Err("a table has four or more columns".into());
+    }
+    for (name, anchor) in &items {
+        if name != anchor {
+            return Err(format!("anchor of {name} is {anchor}"));
+        }
+        if !readme.contains(&format!("\n### `{name}`\n")) {
+            return Err(format!("no section for {name}"));
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn readme_summary_list_links_each_function_section() {
+    // Given the README summary list, when each item is read, then it links to a function section
+    // and no table has four or more columns.
+    assert_eq!(check_summary_list(&readme_text()), Ok(()));
+}
+
+#[test]
+fn readme_summary_list_check_fails_on_a_damaged_copy() {
+    // Given a README copy with a function section removed, when checked, then it fails.
+    let readme = readme_text();
+    let damaged = readme.replacen("\n### `sat_vap_pres`\n", "\n### `gone`\n", 1);
+    assert!(check_summary_list(&damaged).is_err());
+    let table = format!("{readme}\n| a | b | c | d |\n");
+    assert!(check_summary_list(&table).is_err());
+}
+
+/// Parameter names, in order, of each public scalar function of the `si` and `ip` modules.
+fn source_parameters() -> std::collections::BTreeMap<String, Vec<String>> {
+    let mut out = std::collections::BTreeMap::new();
+    for source in [include_str!("../src/si.rs"), include_str!("../src/ip.rs")] {
+        for function in source.split("\npub fn ").skip(1) {
+            let (name, rest) = function.split_once('(').expect("parameter list");
+            let (list, _) = rest.split_once(')').expect("end of parameters");
+            let names = list
+                .split(',')
+                .filter_map(|p| p.split_once(':'))
+                .map(|(p, _)| p.trim().to_string())
+                .collect();
+            out.entry(name.to_string()).or_insert(names);
+        }
+    }
+    out
+}
+
+/// The text after "- `name`: returns " as (returns, inputs, note).
+fn item_facts<'a>(readme: &'a str, start: &str) -> Option<(&'a str, &'a str, &'a str)> {
+    let line = readme.lines().find(|line| line.starts_with(start))?;
+    let (_, tail) = line.split_once(": returns ")?;
+    let (returns, tail) = tail.split_once("; inputs ")?;
+    // A list of inputs ends with its last unit; "None" and "output" have no unit.
+    let end = tail
+        .find("). ")
+        .filter(|_| tail.starts_with('`'))
+        .map(|at| at + 1)
+        .or_else(|| tail.find("output. ").map(|at| at + "output".len()))
+        .or_else(|| tail.find(". "))?;
+    Some((returns, &tail[..end], tail[end + 1..].trim()))
+}
+
+fn check_summary_facts(readme: &str) -> Result<(), String> {
+    for (name, parameters) in source_parameters() {
+        let start = format!("- [`{name}`](#{name}): returns ");
+        let (returns, inputs, note) =
+            item_facts(readme, &start).ok_or(format!("no complete item for {name}"))?;
+        let listed: Vec<_> = inputs.split('`').skip(1).step_by(2).collect();
+        if listed != parameters {
+            return Err(format!("inputs of {name}: {listed:?}"));
+        }
+        if returns.is_empty() || inputs.matches('(').count() != parameters.len() {
+            return Err(format!("no returns or units for {name}"));
+        }
+        if note.starts_with("Available in") || !note.contains(". Available in ") {
+            return Err(format!("no note or availability for {name}"));
+        }
+    }
+    for name in [
+        "batch_kernel",
+        "moist_air_enthalpy",
+        "t_dry_bulb_from_enthalpy_and_hum_ratio",
+        "moist_air_volume",
+        "moist_air_density",
+        "dry_air_density",
+        "hum_ratio_from_vap_pres",
+    ] {
+        let start = format!("- `batch::{name}`: returns ");
+        let (returns, inputs, note) =
+            item_facts(readme, &start).ok_or(format!("no complete item for batch::{name}"))?;
+        if returns.is_empty() || inputs.is_empty() || note.is_empty() {
+            return Err(format!("missing fact for batch::{name}"));
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn readme_summary_items_keep_returns_inputs_and_notes() {
+    // Given the README summary lists, when each item is read, then it has its returns text, the
+    // inputs of the source signature with units, and its note.
+    assert_eq!(check_summary_facts(&readme_text()), Ok(()));
+}
+
+#[test]
+fn readme_summary_facts_check_fails_when_a_fact_is_removed() {
+    // Given a README copy with one fact removed, when checked, then it fails.
+    let readme = readme_text();
+    for fact in [
+        "returns degree of saturation (1)",
+        "`hum_ratio` (kg/kg / lb/lb), ",
+        " Enthalpy of dry air from dry-bulb temperature.",
+        " Available in `si` / `si32`.",
+        "- [`dry_air_density`](#dry_air_density)",
+        " Reports the active lane kernel.",
+        "- `batch::dry_air_density`",
+    ] {
+        let damaged = readme.replacen(fact, "", 1);
+        assert_ne!(damaged, readme, "fact not in the README: {fact}");
+        assert!(
+            check_summary_facts(&damaged).is_err(),
+            "not detected: {fact}"
+        );
+    }
+}
