@@ -9,3 +9,4 @@ Gate has passed public text, page checks, function docs and rustfmt; workspace C
 Full gate continues through workspace checks; focused Excel tests and all Excel lint/type/format checks remain green.
 Gate passed Clippy plus C, JavaScript, Python and shell lint; workspace tests are compiling. No gate fault encountered.
 Continuing the full gate; the completed 28-function coverage uses exact binary64 comparisons and validates both module error mappings.
+Workspace tests and all 205 doctests passed. Gate has advanced to no_std fixture replay and error contracts.
