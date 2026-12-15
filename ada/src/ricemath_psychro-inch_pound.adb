@@ -6,6 +6,40 @@ package body Ricemath_Psychro.Inch_Pound
 is
 
    package M is new Ricemath_Psychro.Math (Real);
+   package Wide_Math is new Ricemath_Psychro.Math (Long_Float);
+
+   --  Keep binary64 intermediates where the deficit cancels near saturation,
+   --  as in the Rust f32 API. Round only the final deficit to Real.
+   function Wide_Pws (Temperature : Real) return Long_Float is
+      T                  : constant Long_Float :=
+        Long_Float (Temperature) + 459.67;
+      Poly, Log_Pressure : Long_Float;
+   begin
+      if Temperature >= Real (32.018) then
+         Poly :=
+           T
+           * (-2.702_235_5E-02
+              + T * (1.289_036_0E-05 + T * (-2.478_068_1E-09 + T * 0.0)));
+         Log_Pressure :=
+           -1.044_039_7E+04 / T
+           - 1.129_465_0E+01
+           + Poly
+           + 6.545_967_3 * Wide_Math.Ln (T);
+      else
+         Poly :=
+           T
+           * (-5.376_579_4E-03
+              + T
+                * (1.920_237_7E-07
+                   + T * (3.557_583_2E-10 + T * (-9.034_468_8E-14))));
+         Log_Pressure :=
+           -1.021_416_5E+04 / T
+           - 4.893_242_8
+           + Poly
+           + 4.163_501_9 * Wide_Math.Ln (T);
+      end if;
+      return Wide_Math.Exp (Log_Pressure);
+   end Wide_Pws;
 
    --  Constants that Rust builds from an f64 are built from a Long_Float.
    Zero_Offset  : constant Real := Real (459.67);
@@ -359,7 +393,7 @@ is
    function Vapor_Pressure_Deficit
      (T_Dry_Bulb, Hum_Ratio, Pressure : Real) return Value
    is
-      C       : Value :=
+      C                               : Value :=
         Check
           ("t_dry_bulb",
            T_Dry_Bulb,
@@ -367,7 +401,9 @@ is
            Hum_Ratio,
            "pressure",
            Pressure);
-      Rel_Hum : Real;
+      Pws_Wide, Pw, Relative_Humidity : Long_Float;
+      W                               : constant Long_Float :=
+        Long_Float'Max (Long_Float (Hum_Ratio), 1.0E-7);
    begin
       if C.Ok then
          C := Not_Negative ("hum_ratio", Hum_Ratio);
@@ -378,12 +414,15 @@ is
       if not C.Ok then
          return C;
       end if;
-      Rel_Hum := C.Data;
-      C := Pws (T_Dry_Bulb, "t_dry_bulb");
+      Pws_Wide := Wide_Pws (T_Dry_Bulb);
+      Pw := Long_Float (Pressure) * W / (0.621_945 + W);
+      if Pw /= Pw or else abs Pw > Long_Float'Last then
+         Pw := Long_Float (Pressure) * (W / (0.621_945 + W));
+      end if;
+      Relative_Humidity := Pw / Pws_Wide;
       return
-        (if C.Ok
-         then Finite_Result (C.Data * (1.0 - Rel_Hum), "pressure")
-         else C);
+        Finite_Result
+          (Real (Pws_Wide * (1.0 - Relative_Humidity)), "pressure");
    end Vapor_Pressure_Deficit;
 
    function Dry_Air_Enthalpy (T_Dry_Bulb : Real) return Value is
