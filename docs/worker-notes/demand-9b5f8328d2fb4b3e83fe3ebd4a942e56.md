@@ -26,3 +26,5 @@ The gate has passed the Rust library and integration tests. Waiting for the rema
 Rust doctests pass. The gate is now running no_std fixture replays; no failures have been reported.
 
 The gate continues through no_std and cross-target checks; the Ada implementation is complete and focused tests are green.
+
+The no_std tests and Cortex-M builds passed. The gate is checking SIMD; no implementation work remains.
