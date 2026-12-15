@@ -8,3 +8,4 @@ Focused Rust API, determinism, default/no_std errors, both-precision fixture rep
 - 2026-12-15T07:25:03Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-f6ddc0bea3014082a2745b350a6faf9b.md, tests/test_bdd_no_std.py, tests/test_bdd_portable_math.py, tests/test_bdd_rust_f32_api.py, tools/lint/ruff-baseline.toml.
 Workspace tests, no_std contracts, C lint, JavaScript lint, and Python lint have passed in the gate. SIMD validation is progressing; no fixture, API, or numerical source changes were needed.
 SIMD and ARM checks passed, with 173 matching host/ARM records. The gate has reached spec validation and the remaining bindings; BDD collection remains unavailable because pytest_bdd is absent.
+Gate passed Rust/C/JS fixture checks and failed in Go staticcheck because its default cache is read-only. I will rerun the unchanged gate with XDG_CACHE_HOME in the writable temporary directory.
