@@ -18,3 +18,4 @@ Kept conventional short parameter names while preserving the Rust parameter orde
 Final audit: preserved all 43 Rust entry points, kept subprograms under 80 lines, and corrected temperature-unit comments. Ada replay still passes after the size refactor.
 The f32 fixture bound now comes from each route in the existing spec, rather than a test constant. The full gate has passed the Rust workspace and no_std stages and is progressing through SIMD checks.
 Ada formatting checks pass. The implementation and replay are complete; waiting for the project gate to finish its broader cross-language checks.
+The final source audit reports 784 net added lines, two new Ada files, and no generated Ada build files in the change. Focused tests and formatting are green; the gate is at aarch64 validation.
