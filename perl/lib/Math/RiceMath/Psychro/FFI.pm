@@ -2,7 +2,7 @@ package Math::RiceMath::Psychro::FFI;
 
 use strict;
 use warnings;
-use Cwd qw(abs_path);
+use Cwd            qw(abs_path);
 use File::Basename qw(dirname);
 use File::Spec;
 use FFI::Platypus 2.00;
@@ -42,7 +42,7 @@ sub attach {
     my ( $c_name, $n_in, $n_out ) = @_;
     my $f = ffi()->function( $c_name => [ ('double') x $n_in, ('double*') x $n_out ] => 'sint32' );
     return sub {
-        my @out = (0) x $n_out;
+        my @out    = (0) x $n_out;
         my $status = $f->call( @_[ 0 .. $n_in - 1 ], map { \$_ } @out );
         return ( $status, @out );
     };
