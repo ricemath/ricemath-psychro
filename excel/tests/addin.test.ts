@@ -10,15 +10,18 @@ const tool = join(import.meta.dirname, "../tools/addin.mjs");
 const excel = join(import.meta.dirname, "..");
 
 // A scratch copy of the files the tool reads; the tool is pointed at it with ADDIN_ROOT.
-function scratch(
-  edit: (root: string) => void,
-  command: string[],
-): { status: number; text: string } {
+// Run the tool on a scratch copy of the files it reads (ADDIN_ROOT); `edit` is [file, from, to].
+function scratch(command: string[], edit?: [string, string, string]): { status: number; text: string } {
   const root = mkdtempSync(join(tmpdir(), "addin-"));
   try {
     for (const name of ["src", "generated", "manifest.xml", "package.json"])
       cpSync(join(excel, name), join(root, "excel", name), { recursive: true });
-    edit(root);
+    if (edit) {
+      const path = join(root, "excel", edit[0]);
+      const text = readFileSync(path, "utf8");
+      assert.ok(text.includes(edit[1]), `${edit[0]} holds ${edit[1]}`);
+      writeFileSync(path, text.replace(edit[1], edit[2]));
+    }
     const run = spawnSync("node", [tool, ...command], {
       env: { ...process.env, ADDIN_ROOT: root },
       encoding: "utf8",
@@ -29,90 +32,48 @@ function scratch(
   }
 }
 
-function replaceIn(root: string, file: string, from: string, to: string): void {
-  const path = join(root, file);
-  const text = readFileSync(path, "utf8");
-  assert.ok(text.includes(from), `${file} holds ${from}`);
-  writeFileSync(path, text.replace(from, to));
-}
+const check = ["functions-json", "--check"];
+const fns = join(excel, "generated/functions.json");
 
 test("functions.json matches the JSDoc and holds 172 functions", () => {
-  const run = scratch(() => undefined, ["functions-json", "--check"]);
+  const run = scratch(check);
   assert.equal(run.status, 0, run.text);
-  const json = JSON.parse(readFileSync(join(excel, "generated/functions.json"), "utf8")) as {
-    functions: unknown[];
-  };
-  assert.equal(json.functions.length, 172);
+  assert.equal((JSON.parse(readFileSync(fns, "utf8")) as { functions: unknown[] }).functions.length, 172);
 });
 
 test("a changed @param makes --check fail and name the function", () => {
-  const run = scratch(
-    (root) => {
-      replaceIn(root, "excel/src/functions.ts", "Relative humidity fraction, 0 to 1.", "Changed.");
-    },
-    ["functions-json", "--check"],
-  );
+  const run = scratch(check, ["src/functions.ts", "Relative humidity fraction, 0 to 1.", "Changed."]);
   assert.notEqual(run.status, 0);
   assert.match(run.text, /CALC_FROM_REL_HUM/);
 });
 
 test("a @param without text fails and names the function", () => {
-  const run = scratch(
-    (root) => {
-      replaceIn(
-        root,
-        "excel/src/functions.ts",
-        "@param rel_hum Relative humidity fraction, 0 to 1.",
-        "@param rel_hum",
-      );
-    },
-    ["functions-json", "--check"],
-  );
+  const run = scratch(check, [
+    "src/functions.ts",
+    "@param rel_hum Relative humidity fraction, 0 to 1.",
+    "@param rel_hum",
+  ]);
   assert.notEqual(run.status, 0);
   assert.match(run.text, /calc_from_rel_hum/);
 });
 
 test("the manifest passes check-manifest", () => {
-  assert.equal(scratch(() => undefined, ["check-manifest"]).status, 0);
+  assert.equal(scratch(["check-manifest"]).status, 0);
 });
 
-test("a wrong namespace fails check-manifest", () => {
-  const run = scratch(
-    (root) => {
-      replaceIn(root, "excel/manifest.xml", 'DefaultValue="PSYCHRO"', 'DefaultValue="OTHER"');
-    },
-    ["check-manifest"],
-  );
-  assert.notEqual(run.status, 0);
-  assert.match(run.text, /namespace/);
-});
-
-test("a resource the build does not write fails check-manifest", () => {
-  const run = scratch(
-    (root) => {
-      replaceIn(root, "excel/manifest.xml", "excel/src/register.js", "excel/src/missing.js");
-    },
-    ["check-manifest"],
-  );
-  assert.notEqual(run.status, 0);
-  assert.match(run.text, /missing\.js/);
-});
-
-test("a version that differs from package.json fails check-manifest", () => {
-  const run = scratch(
-    (root) => {
-      replaceIn(root, "excel/manifest.xml", "<Version>0.1.0.0", "<Version>0.2.0.0");
-    },
-    ["check-manifest"],
-  );
-  assert.notEqual(run.status, 0);
-  assert.match(run.text, /Version/);
-});
+const bad: [string, string, string, RegExp][] = [
+  ["a wrong namespace", 'DefaultValue="PSYCHRO"', 'DefaultValue="OTHER"', /namespace/],
+  ["a resource the build does not write", "excel/src/register.js", "excel/src/missing.js", /missing\.js/],
+  ["a version that differs from package.json", "<Version>0.1.0.0", "<Version>0.2.0.0", /Version/],
+];
+for (const [name, from, to, re] of bad)
+  test(`${name} fails check-manifest`, () => {
+    const run = scratch(["check-manifest"], ["manifest.xml", from, to]);
+    assert.notEqual(run.status, 0);
+    assert.match(run.text, re);
+  });
 
 test("the register map holds every id of functions.json and no other", () => {
-  const json = JSON.parse(readFileSync(join(excel, "generated/functions.json"), "utf8")) as {
-    functions: { id: string }[];
-  };
-  const ids = json.functions.map((f) => f.id).sort();
-  assert.deepEqual(Object.keys(functionMap).sort(), ids);
+  const json = JSON.parse(readFileSync(fns, "utf8")) as { functions: { id: string }[] };
+  assert.deepEqual(Object.keys(functionMap).sort(), json.functions.map((f) => f.id).sort());
 });
