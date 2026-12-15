@@ -40,7 +40,7 @@ await test("Given native fixture results, when bound functions run, then bits an
     }
     replayed++;
   }
-  assert.equal(Object.keys(functions).length, 60, "32 existing and 28 new functions");
+  assert.equal(Object.keys(functions).length, 86, "60 existing and 26 new functions");
   assert.deepEqual([...seen].sort(), Object.keys(functions).sort());
   console.log("Excel replay rows:", { replayed, unbound });
 });
