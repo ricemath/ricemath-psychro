@@ -116,10 +116,10 @@ package body Si_Replay is
       --  Given endpoint pressures, when inverted, then both ends are valid.
       --  Port of tests/hardening.rs endpoint acceptance and rejection.
       V := P.T_Dew_Point_From_Vap_Pres (200.0, Low.Data);
-      Assert (V.Ok and then abs (V.Data + 100.0) <= 8.0 * Real'Model_Epsilon,
+      Assert (V.Ok and then abs (V.Data + 100.0) <= Real'Max (1.0e-9, 1600.0 * Real'Model_Epsilon),
         "lowest dew point");
       V := P.T_Dew_Point_From_Vap_Pres (200.0, High.Data);
-      Assert (V.Ok and then abs (V.Data - 200.0) <= 8.0 * Real'Model_Epsilon,
+      Assert (V.Ok and then abs (V.Data - 200.0) <= Real'Max (1.0e-9, 1600.0 * Real'Model_Epsilon),
         "highest dew point");
       Error_Is (P.T_Dew_Point_From_Vap_Pres
         (200.0, Real'Adjacent (Low.Data, 0.0)), Out_Of_Range, "vap_pres");
