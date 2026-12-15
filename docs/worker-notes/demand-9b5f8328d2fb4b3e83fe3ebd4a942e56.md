@@ -4,3 +4,4 @@ I will run focused Ada tests and the project gate, and record any tool limits.
 The excess is in the general JSON reader and duplicate reference decoder; I will reuse the Go reader and share Ada traversal.
 I shared JSON file loading and member traversal, and replaced scalar scanning with GNAT.Regpat. The first focused build is running; I am reducing duplicate test loops next.
 The first test failure was a test setup error: its malformed row was on line 2 rather than line 3. I corrected the blank line and kept the reader diagnostic check.
+The focused build now succeeds. Replay checks cover expected fixture values; I am checking runtime and cutting the remaining lines before the full gate.

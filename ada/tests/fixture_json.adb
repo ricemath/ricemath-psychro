@@ -22,7 +22,7 @@ package body Fixture_JSON is
       P := P + 1;
    end Need;
    Token : constant GNAT.Regpat.Pattern_Matcher := GNAT.Regpat.Compile
-     ("^(""([^""\\]|\\([""\\/bfnrt]|u[0-9a-fA-F]{4}))*""|" &
+     ("^(""([^""\\" & ASCII.NUL & "-" & ASCII.US & "]|\\([""\\/bfnrt]|u[0-9a-fA-F]{4}))*""|" &
       "-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?|true|false|null)");
    procedure Scan (S : String; P : in out Positive; Depth : Natural := 0) is
       M : GNAT.Regpat.Match_Array (0 .. 0);
@@ -62,11 +62,6 @@ package body Fixture_JSON is
          if M (0).First /= P then
             raise Fixture_Error with "bad token at column" & P'Image;
          end if;
-         for C of S (P .. M (0).Last) loop
-            if C < ' ' then
-               raise Fixture_Error with "control character in token";
-            end if;
-         end loop;
          P := M (0).Last + 1;
       end if;
    end Scan;

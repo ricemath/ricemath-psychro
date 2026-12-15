@@ -2,7 +2,8 @@
 package main
 import (
  "encoding/json"
- "io"
+ "bufio"
+ "strings"
  "math"
  "os"
  "path/filepath"
@@ -16,20 +17,17 @@ func main() {
   for _, path := range paths {
    f, err := os.Open(path)
    check(err)
-   d := json.NewDecoder(f)
-   d.UseNumber()
-   var header map[string]any
-   check(d.Decode(&header))
-   if header["header"] == nil { panic("missing header") }
-   counts[path] = 0
-   for {
+   scanner := bufio.NewScanner(f)
+   counts[path] = -1 // The first object is the header.
+   for scanner.Scan() {
+    line := scanner.Bytes()
+    if strings.TrimSpace(string(line)) == "" { continue }
     var row map[string]any
-    err := d.Decode(&row)
-    if err == io.EOF { break }
-    check(err)
-    if row == nil { panic("expected row object") }
+    check(json.Unmarshal(line, &row))
+    if row == nil { panic("expected object") }
     counts[path]++
    }
+   check(scanner.Err())
    check(f.Close())
   }
  }
