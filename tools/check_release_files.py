@@ -53,10 +53,11 @@ for wf in sorted((ROOT / ".github/workflows").glob("*.yml")):
 
 def release_problems(rel: str) -> list[str]:
     """Problems in the text of release.yml: the token is only in the env of the publish step."""
-    out = []
-    for must in ("environment: crates-io", 'tags: ["v*"]', "contents: read", "needs: check"):
-        if must not in rel:
-            out.append(f"release.yml lacks: {must}")
+    out = [
+        f"release.yml lacks: {must}"
+        for must in ("environment: crates-io", 'tags: ["v*"]', "contents: read", "needs: check")
+        if must not in rel
+    ]
     for bad in ("id-token", "crates-io-auth-action"):
         if bad in rel:
             out.append(f"release.yml has {bad}")
