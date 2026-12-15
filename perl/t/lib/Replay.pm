@@ -19,9 +19,13 @@ sub value_of {
 
 sub bits_of {
     my ( $value, $width ) = @_;
-    my $hex = $width == 16
-        ? sprintf '%016x', unpack 'Q<', pack 'd<', $value
-        : sprintf '%08x',  unpack 'L<', pack 'f<', $value;
+    my $hex;
+    if ( $width == 16 ) {
+        $hex = sprintf '%016x', unpack 'Q<', pack 'd<', $value;
+    }
+    else {
+        $hex = sprintf '%08x', unpack 'L<', pack 'f<', $value;
+    }
     return $hex;
 }
 
