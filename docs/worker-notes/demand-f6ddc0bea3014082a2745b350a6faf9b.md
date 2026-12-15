@@ -23,3 +23,4 @@ Redirected caches resolved the gate failure: Go staticcheck and golangci-lint pa
 Go race-detector tests and one-iteration benchmarks passed. Gate now cross-builds the Go module for its configured platforms; lint changes and fixtures remain unchanged.
 Go cross-platform builds and standalone-module tests passed. Gate reached Python binding generation, lint, and package tests; the absent pytest_bdd affects only the separately attempted historical BDD modules.
 All 241 ctypes package tests passed. Compiled Python binding clippy and its two Rust tests passed; the gate is building and validating the local wheel without publishing.
+Built-wheel checks passed: 33 compiled-binding tests and all 241 ctypes tests. Gate is validating executable documentation examples and remaining language integrations.
