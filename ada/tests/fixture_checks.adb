@@ -36,7 +36,7 @@ package body Fixture_Checks is
         ("go", Args, "", Status'Access);
       Doc : constant Document := Parse (Reference);
       Counts : constant Document := Get (Doc, "counts");
-      Config : constant Document := Load ("wasm/replay-config.json");
+      Config : constant Document := Get (Doc, "config");
       Bound : constant Long_Float := Number
         (Get (Get (Get (Get (Config, "functions"), "sat_vap_pres"), "tol"), "O"));
       Samples : constant Document := Get (Doc, "math");
@@ -46,6 +46,7 @@ package body Fixture_Checks is
       end loop;
       Assert (Status = 0, "Go reference failed");
       Test_Bad_Row;
+      Assert (Measure (Number (Parse ("""NaN""")), 1.0, "pressure", "si") > Bound, "NaN");
       --  Given each fixture, when read, then its count equals the Go reader.
       for I in 1 .. Length (Counts) loop
          declare
@@ -63,6 +64,8 @@ package body Fixture_Checks is
                      begin
                         Assert (Matches (Row, Config, File (1 .. File'Last - 6), Quantity,
                           Number (Get (Expected, Quantity))), Path);
+                        Assert (not Matches (Row, Config, File (1 .. File'Last - 6), Quantity,
+                          Number (Get (Expected, Quantity)) * 2.0 + 1.0), "reject wrong value");
                      end;
                end if;
             end loop;

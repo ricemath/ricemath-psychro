@@ -132,10 +132,9 @@ package body Fixture_JSON is
      (Text (Select_Member (Value, Index, "", True)));
    function Length (Value : Document) return Natural is
      (Natural'Value (Text (Select_Member (Value, 0, ""))));
-   function Read_File (Path : String; JSONL : Boolean) return Documents.Vector is
+   function Read_Rows (Path : String) return Documents.Vector is
       File : Ada.Text_IO.File_Type;
       Rows : Documents.Vector;
-      Source : Unbounded_String;
       Line : Natural := 0;
    begin
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
@@ -144,9 +143,7 @@ package body Fixture_JSON is
             S : constant String := Ada.Text_IO.Get_Line (File);
          begin
             Line := Line + 1;
-            if not JSONL then
-               Append (Source, S & ASCII.LF);
-            elsif Line = 1 then
+            if Line = 1 then
                if not Is_Object (Get (Parse (S), "header")) then
                   raise Fixture_Error with "missing header object";
                end if;
@@ -158,9 +155,7 @@ package body Fixture_JSON is
             end if;
          end;
       end loop;
-      if not JSONL then
-         Rows.Append (Parse (To_String (Source)));
-      elsif Line = 0 then
+      if Line = 0 then
          raise Fixture_Error with "missing header";
       end if;
       Ada.Text_IO.Close (File);
@@ -172,9 +167,7 @@ package body Fixture_JSON is
          end if;
          raise Fixture_Error with Path & ": line" & Line'Image & ": " &
            Ada.Exceptions.Exception_Message (E);
-   end Read_File;
-   function Load (Path : String) return Document is (Read_File (Path, False).First_Element);
-   function Read_Rows (Path : String) return Documents.Vector is (Read_File (Path, True));
+   end Read_Rows;
    function Number (Value : Document) return Long_Float is
       function From_Bits is new Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
       S : constant String := Ada.Characters.Handling.To_Lower (Text (Value));

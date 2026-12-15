@@ -29,5 +29,7 @@ func main() {
    "pow32": float64(float32(math.Pow(float64(float32(x)), 0.5))),
   })
  }
- check(json.NewEncoder(os.Stdout).Encode(map[string]any{"counts": counts, "math": values}))
+ config, err := os.ReadFile("wasm/replay-config.json")
+ check(err)
+ check(json.NewEncoder(os.Stdout).Encode(map[string]any{"counts": counts, "math": values, "config": json.RawMessage(config)}))
 }

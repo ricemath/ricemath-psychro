@@ -7,7 +7,6 @@ package Fixture_JSON with SPARK_Mode => Off is
    package Documents is new Ada.Containers.Indefinite_Vectors (Positive, Document);
    Fixture_Error : exception;
    function Parse (Source : String) return Document;
-   function Load (Path : String) return Document;
    function Read_Rows (Path : String) return Documents.Vector;
    function Get (Value : Document; Name : String) return Document;
    function Item (Value : Document; Index : Positive) return Document;
