@@ -31,7 +31,6 @@ sub ffi {
     return $ffi //= FFI::Platypus->new( api => 2, lib => library_path() );
 }
 
-# Name of an error kind, from the C library.
 sub kind_name {
     my ($status) = @_;
     my $f = ffi()->function( 'rm_psychro_error_kind_name' => ['sint32'] => 'string' );
@@ -59,6 +58,6 @@ Math::RiceMath::Psychro::FFI - internal FFI::Platypus plumbing
 
 =head1 DESCRIPTION
 
-Internal. It finds the C library and attaches the exports that use output pointers.
+Internal: finds the C library and attaches its exports.
 
 =cut

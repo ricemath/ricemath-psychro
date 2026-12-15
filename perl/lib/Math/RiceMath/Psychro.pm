@@ -91,15 +91,9 @@ __END__
 
 Math::RiceMath::Psychro - psychrometric functions over the ricemath C library
 
-=head1 SYNOPSIS
-
-    use Math::RiceMath::Psychro qw(sat_vap_pres_ip);
-    my $pressure = sat_vap_pres_ip(70.0);
-
 =head1 DESCRIPTION
 
-This module binds the C library of ricemath-psychro with FFI::Platypus.
-Each function takes numbers in IP units and returns a number, or a hash
+FFI::Platypus binding of the ricemath-psychro C library. A function gives a number, or a hash
 reference when the C function has more than one output.
 
 =head1 FUNCTIONS
@@ -132,9 +126,5 @@ A non-zero C status throws an object of Math::RiceMath::Psychro::Error or of
 one subclass (OutOfRange, InconsistentInputs, NoConvergence, NonFinite,
 NullPointer). It has C<status>, C<kind>, C<kind_name>, C<field> and C<position>.
 A missing C library throws Math::RiceMath::Psychro::Error::LibraryNotFound.
-
-=head1 LICENSE
-
-MIT OR Apache-2.0
 
 =cut

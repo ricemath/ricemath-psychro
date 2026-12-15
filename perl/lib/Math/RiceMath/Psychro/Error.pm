@@ -51,12 +51,10 @@ sub message {
     return $text;
 }
 
-# Accessors for the error information that the C status gives.
 for my $name (qw(status kind kind_name field position)) {
     *{ qualify_to_ref( $name, __PACKAGE__ ) } = sub { my ($self) = @_; return $self->{$name} };
 }
 
-# One subclass per C kind, and one for a missing library.
 for my $name ( @KIND, 'LibraryNotFound' ) {
     *{ qualify_to_ref( 'ISA', __PACKAGE__ . "::$name" ) } = [__PACKAGE__];
 }
@@ -71,9 +69,7 @@ Math::RiceMath::Psychro::Error - errors of Math::RiceMath::Psychro
 
 =head1 DESCRIPTION
 
-The base class holds the error information that the C status gives: C<status>,
-C<kind>, C<kind_name>, C<field> and C<position>. The object stringifies to the
-message. One subclass exists for each C kind (OutOfRange, InconsistentInputs,
-NoConvergence, NonFinite, NullPointer) and one for LibraryNotFound.
+Holds C<status>, C<kind>, C<kind_name>, C<field> and C<position>; stringifies to the message.
+One subclass per C kind, and LibraryNotFound.
 
 =cut

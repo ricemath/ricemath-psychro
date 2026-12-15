@@ -7,23 +7,12 @@ use Test2::V0;
 use lib 'perl/lib', 'lib';
 use Math::RiceMath::Psychro qw();
 
-my %IN = (
-    t_dry_bulb         => [ 70.0,   50.0 ],
-    rel_hum            => [ 0.5,    0.3 ],
-    pressure           => [ 14.696, 12.0 ],
-    t_dew_point        => [ 50.0,   40.0 ],
-    t_wet_bulb         => [ 60.0,   45.0 ],
-    hum_ratio          => [ 0.01,   0.005 ],
-    enthalpy           => [ 30.0,   20.0 ],
-    specific_hum       => [ 0.01,   0.005 ],
-    vap_pres           => [ 0.3,    0.2 ],
-    altitude           => [ 1000.0, 3000.0 ],
-    station_pressure   => [ 14.0,   12.0 ],
-    sea_level_pressure => [ 14.696, 14.5 ],
-    volume             => [ 13.5,   13.0 ],
-    t_rankine          => [ 530.0,  500.0 ],
-    t_fahrenheit       => [ 70.0,   40.0 ]
-);
+my %IN = map { my ( $n, @v ) = split ' '; ( $n => \@v ) } split /;/x, <<'END_IN';
+t_dry_bulb 70 50; rel_hum 0.5 0.3; pressure 14.696 12; t_dew_point 50 40; t_wet_bulb 60 45;
+hum_ratio 0.01 0.005; enthalpy 30 20; specific_hum 0.01 0.005; vap_pres 0.3 0.2;
+altitude 1000 3000; station_pressure 14 12; sea_level_pressure 14.696 14.5; volume 13.5 13;
+t_rankine 530 500; t_fahrenheit 70 40
+END_IN
 
 # Expected bits: one run of the Rust function ricemath_psychro::ip::<name> on the same inputs
 # (the bits of each f64, big-endian hex, in the order of the C outputs).
@@ -91,15 +80,8 @@ for my $row (@Math::RiceMath::Psychro::TABLE) {
 subtest 'error out_of_range' => sub {
     my $e = dies { Math::RiceMath::Psychro::sat_vap_pres_ip(500.0) };
     isa_ok( $e, 'Math::RiceMath::Psychro::Error::OutOfRange' );
-    is( { map { $_ => $e->$_ } qw(status kind kind_name field position) },
-        {   status    => 257,
-            kind      => 1,
-            kind_name => 'out_of_range',
-            field     => 't_dry_bulb',
-            position  => 0
-        },
-        'fields',
-    );
+    is( [ map { $e->$_ } qw(status kind kind_name field position) ],
+        [ 257, 1, 'out_of_range', 't_dry_bulb', 0 ], 'fields' );
     like( "$e", qr/out_of_range/, 'stringifies to the message' );
 };
 
@@ -122,10 +104,7 @@ subtest 'library not found' => sub {
 };
 
 subtest 'POD of every export' => sub {
-    my $path
-        = -f 'perl/lib/Math/RiceMath/Psychro.pm'
-        ? 'perl/lib/Math/RiceMath/Psychro.pm'
-        : 'lib/Math/RiceMath/Psychro.pm';
+    my $path = $INC{'Math/RiceMath/Psychro.pm'};
     open my $fh, '<', $path or croak "pm: $!";
     my $text = do { local $/ = undef; <$fh> };
     close $fh or croak "close: $!";
