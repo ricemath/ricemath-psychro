@@ -81,3 +81,16 @@ await test("Given errors, when mapped, then only PsychroError uses the factory",
     { code: "#NUM!", custom: true },
   );
 });
+
+await test("Given f64 members, when inspected, then metadata and arity are preserved", (): void => {
+  assert.ok(Object.isFrozen(wrapper.f64) && Object.isFrozen(wrapper.f64.ip));
+  for (const variant of ["si", "ip"] as const) {
+    assert.deepEqual(
+      Object.keys(wrapper.f64[variant]),
+      wrapper.names.filter((name) => wrapper.has(name, variant)),
+    );
+  }
+  assert.throws((): void => {
+    wrapper.f64.ip.calc_from_rel_hum(77);
+  }, /input count/);
+});

@@ -88,8 +88,8 @@ export type F64Functions = {
 };
 
 export type F64Engine = {
-    readonly si: Omit<F64Functions, "t_rankine_from_t_fahrenheit" | "t_fahrenheit_from_t_rankine">;
-    readonly ip: Omit<F64Functions, "t_kelvin_from_t_celsius" | "t_celsius_from_t_kelvin">;
+  readonly si: Omit<F64Functions, "t_rankine_from_t_fahrenheit" | "t_fahrenheit_from_t_rankine">;
+  readonly ip: Omit<F64Functions, "t_kelvin_from_t_celsius" | "t_celsius_from_t_kelvin">;
 };
 
 export interface Psychro {
