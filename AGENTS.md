@@ -60,6 +60,8 @@
 10. The Perl dist `perl/` (Math::RiceMath::Psychro) binds the C library with FFI::Platypus (its only runtime dependency; tests use Test2::V0); Perl rows edit only `perl/` (the document row also `docs/perl.md` and `README.md`), add at most 6 new files, keep the Perl steps of `tools/gate.sh` green, and write a lint exception only as `## no critic (Policy::Name) -- reason`.
 11. The Ada crate `ada/` (`ricemath_psychro`, Ada 2022, generic over `Real`) ports the public API; Ada rows edit only `ada/` (the gate step and this item belong to row ADA-1; the document row also `docs/ada.md` and `README.md`), keep the Ada steps of `tools/gate.sh` green, return errors as values (never exceptions), and write a lint exception only as `pragma Annotate (GNATcheck, Exempt_On, "Rule", "reason")` (or `pragma Warnings (Off, ...; reason)`) with a one-line reason.
 
+12. The Excel add-in `excel/` holds Office.js custom functions over the wasm wrapper (erasable TypeScript, no runtime dependency, namespace `PSYCHRO`); Excel rows edit only `excel/` (the document row also `docs/excel.md` and `README.md`), add at most 6 new files, keep every file prettier clean and the Excel steps of `tools/gate.sh` green, never run `npm install` in the gate, and write a lint exception only as `// eslint-disable-next-line <rule> -- <reason>`.
+
 ## 5. Where things are
 
 | Path | Content |
