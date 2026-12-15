@@ -22,8 +22,8 @@ package body Si_Replay is
       new String'("hum_ratio_from_specific_hum"),
       new String'("t_kelvin_from_t_celsius"),
       new String'("t_celsius_from_t_kelvin")];
-   Routes : constant array (1 .. 3) of Str :=
-     [new String'("oracle"), new String'("psychrolib"), new String'("table")];
+   Routes : constant array (1 .. 4) of Str :=
+     [new String'("oracle"), new String'("psychrolib"), new String'("table"), new String'("coolprop")];
    generic
       type Real is digits <>;
       with package P is new Ricemath_Psychro.Si_Units (Real);
@@ -98,11 +98,61 @@ package body Si_Replay is
          end if;
       end if;
    end Check_Row;
+   generic
+      type Real is digits <>;
+      with package P is new Ricemath_Psychro.Si_Units (Real);
+   procedure Edges;
+   procedure Edges is
+      Low : constant P.Value := P.Sat_Vap_Pres (-100.0);
+      High : constant P.Value := P.Sat_Vap_Pres (200.0);
+      V, Q : P.Value;
+      W : Real;
+      procedure Error_Is (X : P.Value; Kind : Error_Kind; Name : String) is
+      begin
+         Assert (not X.Ok and then X.Failure.Kind = Kind
+           and then Trimmed (X.Failure).Input = Name, "SI error " & Name);
+      end Error_Is;
+   begin
+      --  Given endpoint pressures, when inverted, then both ends are valid.
+      --  Port of tests/hardening.rs endpoint acceptance and rejection.
+      V := P.T_Dew_Point_From_Vap_Pres (200.0, Low.Data);
+      Assert (V.Ok and then abs (V.Data + 100.0) <= 8.0 * Real'Model_Epsilon,
+        "lowest dew point");
+      V := P.T_Dew_Point_From_Vap_Pres (200.0, High.Data);
+      Assert (V.Ok and then abs (V.Data - 200.0) <= 8.0 * Real'Model_Epsilon,
+        "highest dew point");
+      Error_Is (P.T_Dew_Point_From_Vap_Pres
+        (200.0, Real'Adjacent (Low.Data, 0.0)), Out_Of_Range, "vap_pres");
+      Error_Is (P.T_Dew_Point_From_Vap_Pres
+        (200.0, Real'Adjacent (High.Data, Real'Last)), Out_Of_Range, "vap_pres");
+      --  Given conflicting invalid inputs, when checked, then Rust order holds.
+      Error_Is (P.T_Dew_Point_From_Vap_Pres (201.0, 0.0), Out_Of_Range, "vap_pres");
+      Error_Is (P.T_Dew_Point_From_Vap_Pres (201.0, 1000.0), Out_Of_Range, "t_dry_bulb");
+      Error_Is (P.Rel_Hum_From_T_Dew_Point (201.0, 202.0), Inconsistent_Inputs, "t_dew_point");
+      Error_Is (P.T_Dew_Point_From_Hum_Ratio (201.0, -1.0, 0.0), Out_Of_Range, "hum_ratio");
+      Error_Is (P.T_Dew_Point_From_Rel_Hum (20.0, 0.0), Out_Of_Range, "rel_hum");
+      Error_Is (P.Hum_Ratio_From_Specific_Hum (1.0), Out_Of_Range, "specific_hum");
+      --  Given humidity ratios, when converted and inverted, then mass is kept.
+      --  Port of tests/properties.rs specific_hum_round_trip, at each precision.
+      for I in 1 .. 100 loop
+         W := Real (I) / 1000.0;
+         Q := P.Specific_Hum_From_Hum_Ratio (W);
+         V := P.Hum_Ratio_From_Specific_Hum (Q.Data);
+         Assert (V.Ok and then abs (V.Data - W) <=
+           8.0 * Real'Model_Epsilon * W * (1.0 + W), "specific humidity round trip");
+      end loop;
+      V := P.T_Celsius_From_T_Kelvin (P.T_Kelvin_From_T_Celsius (20.0).Data);
+      Assert (V.Ok and then V.Data = 20.0, "temperature round trip");
+   end Edges;
+   procedure Edges_64 is new Edges (Long_Float, S64);
+   procedure Edges_32 is new Edges (Float, S32);
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Config : constant Document := Parse (Read_All ("wasm/replay-config.json"));
       Count : Natural := 0;
    begin
+      Edges_64;
+      Edges_32;
       for Fn of Names loop
          for Route of Routes loop
             declare Path : constant String := "tests/fixtures/" & Route.all & "/" & Fn.all & ".jsonl";
