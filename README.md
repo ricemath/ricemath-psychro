@@ -202,9 +202,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_celsius` | `f64` (`f32` in `si32`) | degC | temperature in degrees Celsius | no limit in the code; the tests cover -100 to 200. |
+  - `t_celsius` (`f64` (`f32` in `si32`), unit degC): temperature in degrees Celsius. Limits: no limit in the code; the tests cover -100 to 200.
 
 - **Result:** `Result<f64, Error>`. Temperature in kelvin, in K.
 
@@ -244,9 +242,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_kelvin` | `f64` (`f32` in `si32`) | K | temperature in kelvin | no limit in the code; the tests cover 173.15 to 473.15. |
+  - `t_kelvin` (`f64` (`f32` in `si32`), unit K): temperature in kelvin. Limits: no limit in the code; the tests cover 173.15 to 473.15.
 
 - **Result:** `Result<f64, Error>`. Temperature in degrees Celsius, in degC.
 
@@ -279,16 +275,16 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `ip`, `f64`. The `ip32` module has `f32` types (and `MoistAir32`).
-  pub fn t_rankine_from_t_fahrenheit(t_fahrenheit: f64) -> Result<f64, Error>
+  pub fn t_rankine_from_t_fahrenheit(
+      t_fahrenheit: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `ip` (`f64`) and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_fahrenheit` | `f64` (`f32` in `ip32`) | degF | temperature in degrees Fahrenheit | no limit in the code; the tests cover -148 to 392. |
+  - `t_fahrenheit` (`f64` (`f32` in `ip32`), unit degF): temperature in degrees Fahrenheit. Limits: no limit in the code; the tests cover -148 to 392.
 
 - **Result:** `Result<f64, Error>`. Temperature in degrees Rankine, in degR.
 
@@ -329,9 +325,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_rankine` | `f64` (`f32` in `ip32`) | degR | temperature in degrees Rankine | no limit in the code; the tests cover 311.67 to 851.67. |
+  - `t_rankine` (`f64` (`f32` in `ip32`), unit degR): temperature in degrees Rankine. Limits: no limit in the code; the tests cover 311.67 to 851.67.
 
 - **Result:** `Result<f64, Error>`. Temperature in degrees Fahrenheit, in degF.
 
@@ -372,9 +366,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
+  - `t_dry_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dry-bulb temperature (the air temperature that an ordinary thermometer shows). Limits: -100 to 200.
 
 - **Result:** `Result<f64, Error>`. Saturation vapour pressure, in Pa.
 
@@ -408,17 +400,18 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn vap_pres_from_rel_hum(t_dry_bulb: f64, rel_hum: f64) -> Result<f64, Error>
+  pub fn vap_pres_from_rel_hum(
+      t_dry_bulb: f64,
+      rel_hum: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
-  | `rel_hum` | `f64` (`f32` in `si32`) | 1 | relative humidity, as a fraction (0.5 means 50 %) | 0 to 1. |
+  - `t_dry_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dry-bulb temperature (the air temperature that an ordinary thermometer shows). Limits: -100 to 200.
+  - `rel_hum` (`f64` (`f32` in `si32`), unit 1): relative humidity, as a fraction (0.5 means 50 %). Limits: 0 to 1.
 
 - **Result:** `Result<f64, Error>`. Vapour pressure, in Pa.
 
@@ -452,17 +445,18 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn rel_hum_from_vap_pres(t_dry_bulb: f64, vap_pres: f64) -> Result<f64, Error>
+  pub fn rel_hum_from_vap_pres(
+      t_dry_bulb: f64,
+      vap_pres: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
-  | `vap_pres` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | partial pressure of the water vapour in the air | 0 or more. |
+  - `t_dry_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dry-bulb temperature (the air temperature that an ordinary thermometer shows). Limits: -100 to 200.
+  - `vap_pres` (`f64` (`f32` in `si32`), unit Pa (SI); psi (IP)): partial pressure of the water vapour in the air. Limits: 0 or more.
 
 - **Result:** `Result<f64, Error>`. Relative humidity, as a fraction, in 1.
 
@@ -503,9 +497,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_dew_point` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dew-point temperature (the temperature at which the air starts to drop water) | -100 to 200. |
+  - `t_dew_point` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dew-point temperature (the temperature at which the air starts to drop water). Limits: -100 to 200.
 
 - **Result:** `Result<f64, Error>`. Vapour pressure, in Pa.
 
@@ -539,17 +531,18 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn vap_pres_from_hum_ratio(hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+  pub fn vap_pres_from_hum_ratio(
+      hum_ratio: f64,
+      pressure: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `hum_ratio` | `f64` (`f32` in `si32`) | kg/kg (SI); lb/lb (IP) | humidity ratio (kg of water per kg of dry air) | 0 or more. |
-  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+  - `hum_ratio` (`f64` (`f32` in `si32`), unit kg/kg (SI); lb/lb (IP)): humidity ratio (kg of water per kg of dry air). Limits: 0 or more.
+  - `pressure` (`f64` (`f32` in `si32`), unit Pa (SI); psi (IP)): total air pressure. Limits: above 0; the tests cover 1000 to 1000000.
 
 - **Result:** `Result<f64, Error>`. Vapour pressure, in Pa.
 
@@ -583,18 +576,20 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn vapor_pressure_deficit(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+  pub fn vapor_pressure_deficit(
+      t_dry_bulb: f64,
+      hum_ratio: f64,
+      pressure: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
-  | `hum_ratio` | `f64` (`f32` in `si32`) | kg/kg (SI); lb/lb (IP) | humidity ratio (kg of water per kg of dry air) | 0 or more. |
-  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+  - `t_dry_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dry-bulb temperature (the air temperature that an ordinary thermometer shows). Limits: -100 to 200.
+  - `hum_ratio` (`f64` (`f32` in `si32`), unit kg/kg (SI); lb/lb (IP)): humidity ratio (kg of water per kg of dry air). Limits: 0 or more.
+  - `pressure` (`f64` (`f32` in `si32`), unit Pa (SI); psi (IP)): total air pressure. Limits: above 0; the tests cover 1000 to 1000000.
 
 - **Result:** `Result<f64, Error>`. Vapour pressure deficit, in Pa.
 
@@ -628,17 +623,18 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn hum_ratio_from_vap_pres(vap_pres: f64, pressure: f64) -> Result<f64, Error>
+  pub fn hum_ratio_from_vap_pres(
+      vap_pres: f64,
+      pressure: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `vap_pres` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | partial pressure of the water vapour in the air | 0 or more. |
-  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+  - `vap_pres` (`f64` (`f32` in `si32`), unit Pa (SI); psi (IP)): partial pressure of the water vapour in the air. Limits: 0 or more.
+  - `pressure` (`f64` (`f32` in `si32`), unit Pa (SI); psi (IP)): total air pressure. Limits: above 0; the tests cover 1000 to 1000000.
 
 - **Result:** `Result<f64, Error>`. Humidity ratio, in kg/kg.
 
@@ -673,18 +669,20 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn hum_ratio_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> Result<f64, Error>
+  pub fn hum_ratio_from_rel_hum(
+      t_dry_bulb: f64,
+      rel_hum: f64,
+      pressure: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
-  | `rel_hum` | `f64` (`f32` in `si32`) | 1 | relative humidity, as a fraction (0.5 means 50 %) | 0 to 1. |
-  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+  - `t_dry_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dry-bulb temperature (the air temperature that an ordinary thermometer shows). Limits: -100 to 200.
+  - `rel_hum` (`f64` (`f32` in `si32`), unit 1): relative humidity, as a fraction (0.5 means 50 %). Limits: 0 to 1.
+  - `pressure` (`f64` (`f32` in `si32`), unit Pa (SI); psi (IP)): total air pressure. Limits: above 0; the tests cover 1000 to 1000000.
 
 - **Result:** `Result<f64, Error>`. Humidity ratio, in kg/kg.
 
@@ -719,18 +717,20 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn rel_hum_from_hum_ratio(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+  pub fn rel_hum_from_hum_ratio(
+      t_dry_bulb: f64,
+      hum_ratio: f64,
+      pressure: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
-  | `hum_ratio` | `f64` (`f32` in `si32`) | kg/kg (SI); lb/lb (IP) | humidity ratio (kg of water per kg of dry air) | 0 or more. |
-  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+  - `t_dry_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dry-bulb temperature (the air temperature that an ordinary thermometer shows). Limits: -100 to 200.
+  - `hum_ratio` (`f64` (`f32` in `si32`), unit kg/kg (SI); lb/lb (IP)): humidity ratio (kg of water per kg of dry air). Limits: 0 or more.
+  - `pressure` (`f64` (`f32` in `si32`), unit Pa (SI); psi (IP)): total air pressure. Limits: above 0; the tests cover 1000 to 1000000.
 
 - **Result:** `Result<f64, Error>`. Relative humidity, as a fraction, in 1.
 
@@ -764,17 +764,18 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn hum_ratio_from_t_dew_point(t_dew_point: f64, pressure: f64) -> Result<f64, Error>
+  pub fn hum_ratio_from_t_dew_point(
+      t_dew_point: f64,
+      pressure: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_dew_point` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dew-point temperature (the temperature at which the air starts to drop water) | -100 to 200. |
-  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+  - `t_dew_point` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dew-point temperature (the temperature at which the air starts to drop water). Limits: -100 to 200.
+  - `pressure` (`f64` (`f32` in `si32`), unit Pa (SI); psi (IP)): total air pressure. Limits: above 0; the tests cover 1000 to 1000000.
 
 - **Result:** `Result<f64, Error>`. Humidity ratio, in kg/kg.
 
@@ -809,18 +810,20 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn hum_ratio_from_t_wet_bulb(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64) -> Result<f64, Error>
+  pub fn hum_ratio_from_t_wet_bulb(
+      t_dry_bulb: f64,
+      t_wet_bulb: f64,
+      pressure: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | no limit in the code; the tests cover -100 to 200. |
-  | `t_wet_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | wet-bulb temperature (what a thermometer with a wet cloth on its tip shows) | -100 to 200, and not above the dry-bulb temperature. |
-  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+  - `t_dry_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dry-bulb temperature (the air temperature that an ordinary thermometer shows). Limits: no limit in the code; the tests cover -100 to 200.
+  - `t_wet_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Limits: -100 to 200, and not above the dry-bulb temperature.
+  - `pressure` (`f64` (`f32` in `si32`), unit Pa (SI); psi (IP)): total air pressure. Limits: above 0; the tests cover 1000 to 1000000.
 
 - **Result:** `Result<f64, Error>`. Humidity ratio, in kg/kg.
 
@@ -862,9 +865,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `hum_ratio` | `f64` (`f32` in `si32`) | kg/kg (SI); lb/lb (IP) | humidity ratio (kg of water per kg of dry air) | 0 or more. |
+  - `hum_ratio` (`f64` (`f32` in `si32`), unit kg/kg (SI); lb/lb (IP)): humidity ratio (kg of water per kg of dry air). Limits: 0 or more.
 
 - **Result:** `Result<f64, Error>`. Specific humidity, in kg/kg.
 
@@ -898,16 +899,16 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn hum_ratio_from_specific_hum(specific_hum: f64) -> Result<f64, Error>
+  pub fn hum_ratio_from_specific_hum(
+      specific_hum: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `specific_hum` | `f64` (`f32` in `si32`) | kg/kg (SI); lb/lb (IP) | specific humidity (kg of water per kg of moist air) | 0 or more and below 1. |
+  - `specific_hum` (`f64` (`f32` in `si32`), unit kg/kg (SI); lb/lb (IP)): specific humidity (kg of water per kg of moist air). Limits: 0 or more and below 1.
 
 - **Result:** `Result<f64, Error>`. Humidity ratio, in kg/kg.
 
@@ -941,17 +942,18 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn sat_hum_ratio(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error>
+  pub fn sat_hum_ratio(
+      t_dry_bulb: f64,
+      pressure: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
-  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+  - `t_dry_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dry-bulb temperature (the air temperature that an ordinary thermometer shows). Limits: -100 to 200.
+  - `pressure` (`f64` (`f32` in `si32`), unit Pa (SI); psi (IP)): total air pressure. Limits: above 0; the tests cover 1000 to 1000000.
 
 - **Result:** `Result<f64, Error>`. Humidity ratio of saturated air, in kg/kg.
 
@@ -986,18 +988,20 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn degree_of_saturation(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+  pub fn degree_of_saturation(
+      t_dry_bulb: f64,
+      hum_ratio: f64,
+      pressure: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
-  | `hum_ratio` | `f64` (`f32` in `si32`) | kg/kg (SI); lb/lb (IP) | humidity ratio (kg of water per kg of dry air) | 0 or more. |
-  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+  - `t_dry_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dry-bulb temperature (the air temperature that an ordinary thermometer shows). Limits: -100 to 200.
+  - `hum_ratio` (`f64` (`f32` in `si32`), unit kg/kg (SI); lb/lb (IP)): humidity ratio (kg of water per kg of dry air). Limits: 0 or more.
+  - `pressure` (`f64` (`f32` in `si32`), unit Pa (SI); psi (IP)): total air pressure. Limits: above 0; the tests cover 1000 to 1000000.
 
 - **Result:** `Result<f64, Error>`. Degree of saturation, in 1.
 
@@ -1032,17 +1036,18 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn t_dew_point_from_rel_hum(t_dry_bulb: f64, rel_hum: f64) -> Result<f64, Error>
+  pub fn t_dew_point_from_rel_hum(
+      t_dry_bulb: f64,
+      rel_hum: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
-  | `rel_hum` | `f64` (`f32` in `si32`) | 1 | relative humidity, as a fraction (0.5 means 50 %) | 0 to 1. |
+  - `t_dry_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dry-bulb temperature (the air temperature that an ordinary thermometer shows). Limits: -100 to 200.
+  - `rel_hum` (`f64` (`f32` in `si32`), unit 1): relative humidity, as a fraction (0.5 means 50 %). Limits: 0 to 1.
 
 - **Result:** `Result<f64, Error>`. Dew-point temperature, in degC.
 
@@ -1077,17 +1082,18 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn t_dew_point_from_vap_pres(t_dry_bulb: f64, vap_pres: f64) -> Result<f64, Error>
+  pub fn t_dew_point_from_vap_pres(
+      t_dry_bulb: f64,
+      vap_pres: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
-  | `vap_pres` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | partial pressure of the water vapour in the air | 0.0014051 to 1555074. |
+  - `t_dry_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dry-bulb temperature (the air temperature that an ordinary thermometer shows). Limits: -100 to 200.
+  - `vap_pres` (`f64` (`f32` in `si32`), unit Pa (SI); psi (IP)): partial pressure of the water vapour in the air. Limits: 0.0014051 to 1555074.
 
 - **Result:** `Result<f64, Error>`. Dew-point temperature, in degC.
 
@@ -1122,18 +1128,20 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn t_dew_point_from_hum_ratio(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+  pub fn t_dew_point_from_hum_ratio(
+      t_dry_bulb: f64,
+      hum_ratio: f64,
+      pressure: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
-  | `hum_ratio` | `f64` (`f32` in `si32`) | kg/kg (SI); lb/lb (IP) | humidity ratio (kg of water per kg of dry air) | 0 or more. |
-  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+  - `t_dry_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dry-bulb temperature (the air temperature that an ordinary thermometer shows). Limits: -100 to 200.
+  - `hum_ratio` (`f64` (`f32` in `si32`), unit kg/kg (SI); lb/lb (IP)): humidity ratio (kg of water per kg of dry air). Limits: 0 or more.
+  - `pressure` (`f64` (`f32` in `si32`), unit Pa (SI); psi (IP)): total air pressure. Limits: above 0; the tests cover 1000 to 1000000.
 
 - **Result:** `Result<f64, Error>`. Dew-point temperature, in degC.
 
@@ -1168,18 +1176,20 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn t_dew_point_from_t_wet_bulb(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64) -> Result<f64, Error>
+  pub fn t_dew_point_from_t_wet_bulb(
+      t_dry_bulb: f64,
+      t_wet_bulb: f64,
+      pressure: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
-  | `t_wet_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | wet-bulb temperature (what a thermometer with a wet cloth on its tip shows) | -100 to 200, and not above the dry-bulb temperature. |
-  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+  - `t_dry_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dry-bulb temperature (the air temperature that an ordinary thermometer shows). Limits: -100 to 200.
+  - `t_wet_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Limits: -100 to 200, and not above the dry-bulb temperature.
+  - `pressure` (`f64` (`f32` in `si32`), unit Pa (SI); psi (IP)): total air pressure. Limits: above 0; the tests cover 1000 to 1000000.
 
 - **Result:** `Result<f64, Error>`. Dew-point temperature, in degC.
 
@@ -1215,18 +1225,20 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn t_wet_bulb_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> Result<f64, Error>
+  pub fn t_wet_bulb_from_rel_hum(
+      t_dry_bulb: f64,
+      rel_hum: f64,
+      pressure: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
-  | `rel_hum` | `f64` (`f32` in `si32`) | 1 | relative humidity, as a fraction (0.5 means 50 %) | 0 to 1. |
-  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+  - `t_dry_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dry-bulb temperature (the air temperature that an ordinary thermometer shows). Limits: -100 to 200.
+  - `rel_hum` (`f64` (`f32` in `si32`), unit 1): relative humidity, as a fraction (0.5 means 50 %). Limits: 0 to 1.
+  - `pressure` (`f64` (`f32` in `si32`), unit Pa (SI); psi (IP)): total air pressure. Limits: above 0; the tests cover 1000 to 1000000.
 
 - **Result:** `Result<f64, Error>`. Wet-bulb temperature, in degC.
 
@@ -1262,18 +1274,20 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn t_wet_bulb_from_hum_ratio(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+  pub fn t_wet_bulb_from_hum_ratio(
+      t_dry_bulb: f64,
+      hum_ratio: f64,
+      pressure: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
-  | `hum_ratio` | `f64` (`f32` in `si32`) | kg/kg (SI); lb/lb (IP) | humidity ratio (kg of water per kg of dry air) | 0 or more. |
-  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+  - `t_dry_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dry-bulb temperature (the air temperature that an ordinary thermometer shows). Limits: -100 to 200.
+  - `hum_ratio` (`f64` (`f32` in `si32`), unit kg/kg (SI); lb/lb (IP)): humidity ratio (kg of water per kg of dry air). Limits: 0 or more.
+  - `pressure` (`f64` (`f32` in `si32`), unit Pa (SI); psi (IP)): total air pressure. Limits: above 0; the tests cover 1000 to 1000000.
 
 - **Result:** `Result<f64, Error>`. Wet-bulb temperature, in degC.
 
@@ -1308,18 +1322,20 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn t_wet_bulb_from_t_dew_point(t_dry_bulb: f64, t_dew_point: f64, pressure: f64) -> Result<f64, Error>
+  pub fn t_wet_bulb_from_t_dew_point(
+      t_dry_bulb: f64,
+      t_dew_point: f64,
+      pressure: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
-  | `t_dew_point` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dew-point temperature (the temperature at which the air starts to drop water) | -100 to 200, and not above the dry-bulb temperature. |
-  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+  - `t_dry_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dry-bulb temperature (the air temperature that an ordinary thermometer shows). Limits: -100 to 200.
+  - `t_dew_point` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dew-point temperature (the temperature at which the air starts to drop water). Limits: -100 to 200, and not above the dry-bulb temperature.
+  - `pressure` (`f64` (`f32` in `si32`), unit Pa (SI); psi (IP)): total air pressure. Limits: above 0; the tests cover 1000 to 1000000.
 
 - **Result:** `Result<f64, Error>`. Wet-bulb temperature, in degC.
 
@@ -1355,17 +1371,18 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn rel_hum_from_t_dew_point(t_dry_bulb: f64, t_dew_point: f64) -> Result<f64, Error>
+  pub fn rel_hum_from_t_dew_point(
+      t_dry_bulb: f64,
+      t_dew_point: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
-  | `t_dew_point` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dew-point temperature (the temperature at which the air starts to drop water) | -100 to 200, and not above the dry-bulb temperature. |
+  - `t_dry_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dry-bulb temperature (the air temperature that an ordinary thermometer shows). Limits: -100 to 200.
+  - `t_dew_point` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dew-point temperature (the temperature at which the air starts to drop water). Limits: -100 to 200, and not above the dry-bulb temperature.
 
 - **Result:** `Result<f64, Error>`. Relative humidity, as a fraction, in 1.
 
@@ -1400,18 +1417,20 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn rel_hum_from_t_wet_bulb(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64) -> Result<f64, Error>
+  pub fn rel_hum_from_t_wet_bulb(
+      t_dry_bulb: f64,
+      t_wet_bulb: f64,
+      pressure: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
-  | `t_wet_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | wet-bulb temperature (what a thermometer with a wet cloth on its tip shows) | -100 to 200, and not above the dry-bulb temperature. |
-  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+  - `t_dry_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dry-bulb temperature (the air temperature that an ordinary thermometer shows). Limits: -100 to 200.
+  - `t_wet_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Limits: -100 to 200, and not above the dry-bulb temperature.
+  - `pressure` (`f64` (`f32` in `si32`), unit Pa (SI); psi (IP)): total air pressure. Limits: above 0; the tests cover 1000 to 1000000.
 
 - **Result:** `Result<f64, Error>`. Relative humidity, as a fraction, in 1.
 
@@ -1453,9 +1472,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | no limit in the code; the tests cover -100 to 200. |
+  - `t_dry_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dry-bulb temperature (the air temperature that an ordinary thermometer shows). Limits: no limit in the code; the tests cover -100 to 200.
 
 - **Result:** `Result<f64, Error>`. Enthalpy of dry air, in J/kg.
 
@@ -1489,17 +1506,18 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn dry_air_volume(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error>
+  pub fn dry_air_volume(
+      t_dry_bulb: f64,
+      pressure: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | no limit in the code; the tests cover -100 to 200. |
-  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+  - `t_dry_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dry-bulb temperature (the air temperature that an ordinary thermometer shows). Limits: no limit in the code; the tests cover -100 to 200.
+  - `pressure` (`f64` (`f32` in `si32`), unit Pa (SI); psi (IP)): total air pressure. Limits: above 0; the tests cover 1000 to 1000000.
 
 - **Result:** `Result<f64, Error>`. Volume of dry air, in m3/kg.
 
@@ -1533,17 +1551,18 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn dry_air_density(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error>
+  pub fn dry_air_density(
+      t_dry_bulb: f64,
+      pressure: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | no limit in the code; the tests cover -100 to 200. |
-  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+  - `t_dry_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dry-bulb temperature (the air temperature that an ordinary thermometer shows). Limits: no limit in the code; the tests cover -100 to 200.
+  - `pressure` (`f64` (`f32` in `si32`), unit Pa (SI); psi (IP)): total air pressure. Limits: above 0; the tests cover 1000 to 1000000.
 
 - **Result:** `Result<f64, Error>`. Density of dry air, in kg/m3.
 
@@ -1577,17 +1596,18 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn moist_air_enthalpy(t_dry_bulb: f64, hum_ratio: f64) -> Result<f64, Error>
+  pub fn moist_air_enthalpy(
+      t_dry_bulb: f64,
+      hum_ratio: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | no limit in the code; the tests cover -100 to 200. |
-  | `hum_ratio` | `f64` (`f32` in `si32`) | kg/kg (SI); lb/lb (IP) | humidity ratio (kg of water per kg of dry air) | 0 or more. |
+  - `t_dry_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dry-bulb temperature (the air temperature that an ordinary thermometer shows). Limits: no limit in the code; the tests cover -100 to 200.
+  - `hum_ratio` (`f64` (`f32` in `si32`), unit kg/kg (SI); lb/lb (IP)): humidity ratio (kg of water per kg of dry air). Limits: 0 or more.
 
 - **Result:** `Result<f64, Error>`. Enthalpy of moist air per kg of dry air, in J/kg.
 
@@ -1621,17 +1641,18 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy: f64, hum_ratio: f64) -> Result<f64, Error>
+  pub fn t_dry_bulb_from_enthalpy_and_hum_ratio(
+      enthalpy: f64,
+      hum_ratio: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `enthalpy` | `f64` (`f32` in `si32`) | J/kg (SI); Btu/lb (IP) | enthalpy of the moist air (heat content) per kg of dry air | no limit in the code; the tests cover -60000 to 2400000. |
-  | `hum_ratio` | `f64` (`f32` in `si32`) | kg/kg (SI); lb/lb (IP) | humidity ratio (kg of water per kg of dry air) | 0 or more. |
+  - `enthalpy` (`f64` (`f32` in `si32`), unit J/kg (SI); Btu/lb (IP)): enthalpy of the moist air (heat content) per kg of dry air. Limits: no limit in the code; the tests cover -60000 to 2400000.
+  - `hum_ratio` (`f64` (`f32` in `si32`), unit kg/kg (SI); lb/lb (IP)): humidity ratio (kg of water per kg of dry air). Limits: 0 or more.
 
 - **Result:** `Result<f64, Error>`. Dry-bulb temperature, in degC.
 
@@ -1665,17 +1686,18 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn hum_ratio_from_enthalpy_and_t_dry_bulb(enthalpy: f64, t_dry_bulb: f64) -> Result<f64, Error>
+  pub fn hum_ratio_from_enthalpy_and_t_dry_bulb(
+      enthalpy: f64,
+      t_dry_bulb: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `enthalpy` | `f64` (`f32` in `si32`) | J/kg (SI); Btu/lb (IP) | enthalpy of the moist air (heat content) per kg of dry air | no limit in the code; the tests cover -60000 to 2400000. |
-  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | no limit in the code; the tests cover -100 to 200. |
+  - `enthalpy` (`f64` (`f32` in `si32`), unit J/kg (SI); Btu/lb (IP)): enthalpy of the moist air (heat content) per kg of dry air. Limits: no limit in the code; the tests cover -60000 to 2400000.
+  - `t_dry_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dry-bulb temperature (the air temperature that an ordinary thermometer shows). Limits: no limit in the code; the tests cover -100 to 200.
 
 - **Result:** `Result<f64, Error>`. Humidity ratio, in kg/kg.
 
@@ -1709,18 +1731,20 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn moist_air_volume(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+  pub fn moist_air_volume(
+      t_dry_bulb: f64,
+      hum_ratio: f64,
+      pressure: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | no limit in the code; the tests cover -100 to 200. |
-  | `hum_ratio` | `f64` (`f32` in `si32`) | kg/kg (SI); lb/lb (IP) | humidity ratio (kg of water per kg of dry air) | 0 or more. |
-  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+  - `t_dry_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dry-bulb temperature (the air temperature that an ordinary thermometer shows). Limits: no limit in the code; the tests cover -100 to 200.
+  - `hum_ratio` (`f64` (`f32` in `si32`), unit kg/kg (SI); lb/lb (IP)): humidity ratio (kg of water per kg of dry air). Limits: 0 or more.
+  - `pressure` (`f64` (`f32` in `si32`), unit Pa (SI); psi (IP)): total air pressure. Limits: above 0; the tests cover 1000 to 1000000.
 
 - **Result:** `Result<f64, Error>`. Volume of moist air per kg of dry air, in m3/kg.
 
@@ -1754,18 +1778,20 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn t_dry_bulb_from_moist_air_volume_and_hum_ratio(volume: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+  pub fn t_dry_bulb_from_moist_air_volume_and_hum_ratio(
+      volume: f64,
+      hum_ratio: f64,
+      pressure: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `volume` | `f64` (`f32` in `si32`) | m3/kg (SI); ft3/lb (IP) | volume of the moist air per kg of dry air | no limit in the code; the tests cover 0.5 to 1.5. |
-  | `hum_ratio` | `f64` (`f32` in `si32`) | kg/kg (SI); lb/lb (IP) | humidity ratio (kg of water per kg of dry air) | 0 or more. |
-  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+  - `volume` (`f64` (`f32` in `si32`), unit m3/kg (SI); ft3/lb (IP)): volume of the moist air per kg of dry air. Limits: no limit in the code; the tests cover 0.5 to 1.5.
+  - `hum_ratio` (`f64` (`f32` in `si32`), unit kg/kg (SI); lb/lb (IP)): humidity ratio (kg of water per kg of dry air). Limits: 0 or more.
+  - `pressure` (`f64` (`f32` in `si32`), unit Pa (SI); psi (IP)): total air pressure. Limits: above 0; the tests cover 1000 to 1000000.
 
 - **Result:** `Result<f64, Error>`. Dry-bulb temperature, in degC.
 
@@ -1799,18 +1825,20 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn moist_air_density(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+  pub fn moist_air_density(
+      t_dry_bulb: f64,
+      hum_ratio: f64,
+      pressure: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | no limit in the code; the tests cover -100 to 200. |
-  | `hum_ratio` | `f64` (`f32` in `si32`) | kg/kg (SI); lb/lb (IP) | humidity ratio (kg of water per kg of dry air) | 0 or more. |
-  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+  - `t_dry_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dry-bulb temperature (the air temperature that an ordinary thermometer shows). Limits: no limit in the code; the tests cover -100 to 200.
+  - `hum_ratio` (`f64` (`f32` in `si32`), unit kg/kg (SI); lb/lb (IP)): humidity ratio (kg of water per kg of dry air). Limits: 0 or more.
+  - `pressure` (`f64` (`f32` in `si32`), unit Pa (SI); psi (IP)): total air pressure. Limits: above 0; the tests cover 1000 to 1000000.
 
 - **Result:** `Result<f64, Error>`. Density of moist air, in kg/m3.
 
@@ -1844,17 +1872,18 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn sat_air_enthalpy(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error>
+  pub fn sat_air_enthalpy(
+      t_dry_bulb: f64,
+      pressure: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
-  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+  - `t_dry_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dry-bulb temperature (the air temperature that an ordinary thermometer shows). Limits: -100 to 200.
+  - `pressure` (`f64` (`f32` in `si32`), unit Pa (SI); psi (IP)): total air pressure. Limits: above 0; the tests cover 1000 to 1000000.
 
 - **Result:** `Result<f64, Error>`. Enthalpy of saturated air per kg of dry air, in J/kg.
 
@@ -1896,9 +1925,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `altitude` | `f64` (`f32` in `si32`) | m (SI); ft (IP) | height above sea level | no limit in the code; the tests cover -500 to 10000. |
+  - `altitude` (`f64` (`f32` in `si32`), unit m (SI); ft (IP)): height above sea level. Limits: no limit in the code; the tests cover -500 to 10000.
 
 - **Result:** `Result<f64, Error>`. Pressure of the standard atmosphere, in Pa.
 
@@ -1939,9 +1966,7 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `altitude` | `f64` (`f32` in `si32`) | m (SI); ft (IP) | height above sea level | no limit in the code; the tests cover -500 to 10000. |
+  - `altitude` (`f64` (`f32` in `si32`), unit m (SI); ft (IP)): height above sea level. Limits: no limit in the code; the tests cover -500 to 10000.
 
 - **Result:** `Result<f64, Error>`. Temperature of the standard atmosphere, in degC.
 
@@ -1974,18 +1999,20 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn station_pressure(sea_level_pressure: f64, altitude: f64, t_dry_bulb: f64) -> Result<f64, Error>
+  pub fn station_pressure(
+      sea_level_pressure: f64,
+      altitude: f64,
+      t_dry_bulb: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `sea_level_pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | pressure reduced to sea level | no limit in the code; the tests cover 30000 to 110000. |
-  | `altitude` | `f64` (`f32` in `si32`) | m (SI); ft (IP) | height above sea level | no limit in the code; the tests cover -500 to 10000. |
-  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | no limit in the code; the tests cover -100 to 200. |
+  - `sea_level_pressure` (`f64` (`f32` in `si32`), unit Pa (SI); psi (IP)): pressure reduced to sea level. Limits: no limit in the code; the tests cover 30000 to 110000.
+  - `altitude` (`f64` (`f32` in `si32`), unit m (SI); ft (IP)): height above sea level. Limits: no limit in the code; the tests cover -500 to 10000.
+  - `t_dry_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dry-bulb temperature (the air temperature that an ordinary thermometer shows). Limits: no limit in the code; the tests cover -100 to 200.
 
 - **Result:** `Result<f64, Error>`. Pressure at the station, in Pa.
 
@@ -2019,18 +2046,20 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn sea_level_pressure(station_pressure: f64, altitude: f64, t_dry_bulb: f64) -> Result<f64, Error>
+  pub fn sea_level_pressure(
+      station_pressure: f64,
+      altitude: f64,
+      t_dry_bulb: f64,
+  ) -> Result<f64, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `station_pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | pressure that a barometer shows at the station | no limit in the code; the tests cover 30000 to 110000. |
-  | `altitude` | `f64` (`f32` in `si32`) | m (SI); ft (IP) | height above sea level | no limit in the code; the tests cover -500 to 10000. |
-  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | no limit in the code; the tests cover -100 to 200. |
+  - `station_pressure` (`f64` (`f32` in `si32`), unit Pa (SI); psi (IP)): pressure that a barometer shows at the station. Limits: no limit in the code; the tests cover 30000 to 110000.
+  - `altitude` (`f64` (`f32` in `si32`), unit m (SI); ft (IP)): height above sea level. Limits: no limit in the code; the tests cover -500 to 10000.
+  - `t_dry_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dry-bulb temperature (the air temperature that an ordinary thermometer shows). Limits: no limit in the code; the tests cover -100 to 200.
 
 - **Result:** `Result<f64, Error>`. Pressure reduced to sea level, in Pa.
 
@@ -2064,18 +2093,20 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn calc_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> Result<MoistAir, Error>
+  pub fn calc_from_rel_hum(
+      t_dry_bulb: f64,
+      rel_hum: f64,
+      pressure: f64,
+  ) -> Result<MoistAir, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
-  | `rel_hum` | `f64` (`f32` in `si32`) | 1 | relative humidity, as a fraction (0.5 means 50 %) | 0 to 1. |
-  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+  - `t_dry_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dry-bulb temperature (the air temperature that an ordinary thermometer shows). Limits: -100 to 200.
+  - `rel_hum` (`f64` (`f32` in `si32`), unit 1): relative humidity, as a fraction (0.5 means 50 %). Limits: 0 to 1.
+  - `pressure` (`f64` (`f32` in `si32`), unit Pa (SI); psi (IP)): total air pressure. Limits: above 0; the tests cover 1000 to 1000000.
 
 - **Result:** `Result<MoistAir, Error>`. A `MoistAir` state with `hum_ratio`, `t_wet_bulb`, `t_dew_point`, `vap_pres`, `moist_air_enthalpy`, `moist_air_volume` and `degree_of_saturation`. The field `rel_hum` holds your input.
 
@@ -2133,18 +2164,20 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn calc_from_t_dew_point(t_dry_bulb: f64, t_dew_point: f64, pressure: f64) -> Result<MoistAir, Error>
+  pub fn calc_from_t_dew_point(
+      t_dry_bulb: f64,
+      t_dew_point: f64,
+      pressure: f64,
+  ) -> Result<MoistAir, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
-  | `t_dew_point` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dew-point temperature (the temperature at which the air starts to drop water) | -100 to 200, and not above the dry-bulb temperature. |
-  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+  - `t_dry_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dry-bulb temperature (the air temperature that an ordinary thermometer shows). Limits: -100 to 200.
+  - `t_dew_point` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dew-point temperature (the temperature at which the air starts to drop water). Limits: -100 to 200, and not above the dry-bulb temperature.
+  - `pressure` (`f64` (`f32` in `si32`), unit Pa (SI); psi (IP)): total air pressure. Limits: above 0; the tests cover 1000 to 1000000.
 
 - **Result:** `Result<MoistAir, Error>`. A `MoistAir` state with `hum_ratio`, `t_wet_bulb`, `rel_hum`, `vap_pres`, `moist_air_enthalpy`, `moist_air_volume` and `degree_of_saturation`. The field `t_dew_point` holds your input.
 
@@ -2189,18 +2222,20 @@ For tasks, see [the how-to guide index and function map](https://github.com/rice
 
   ```rust
   // Module `si`, `f64`. The `si32` module has `f32` types (and `MoistAir32`).
-  pub fn calc_from_t_wet_bulb(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64) -> Result<MoistAir, Error>
+  pub fn calc_from_t_wet_bulb(
+      t_dry_bulb: f64,
+      t_wet_bulb: f64,
+      pressure: f64,
+  ) -> Result<MoistAir, Error>
   ```
 
   Modules: `si` and `ip` (`f64`), `si32` and `ip32` (`f32`).
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_dry_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | dry-bulb temperature (the air temperature that an ordinary thermometer shows) | -100 to 200. |
-  | `t_wet_bulb` | `f64` (`f32` in `si32`) | degC (SI); degF (IP) | wet-bulb temperature (what a thermometer with a wet cloth on its tip shows) | -100 to 200, and not above the dry-bulb temperature. |
-  | `pressure` | `f64` (`f32` in `si32`) | Pa (SI); psi (IP) | total air pressure | above 0; the tests cover 1000 to 1000000. |
+  - `t_dry_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): dry-bulb temperature (the air temperature that an ordinary thermometer shows). Limits: -100 to 200.
+  - `t_wet_bulb` (`f64` (`f32` in `si32`), unit degC (SI); degF (IP)): wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Limits: -100 to 200, and not above the dry-bulb temperature.
+  - `pressure` (`f64` (`f32` in `si32`), unit Pa (SI); psi (IP)): total air pressure. Limits: above 0; the tests cover 1000 to 1000000.
 
 - **Result:** `Result<MoistAir, Error>`. A `MoistAir` state with `hum_ratio`, `t_dew_point`, `rel_hum`, `vap_pres`, `moist_air_enthalpy`, `moist_air_volume` and `degree_of_saturation`. The field `t_wet_bulb` holds your input.
 
