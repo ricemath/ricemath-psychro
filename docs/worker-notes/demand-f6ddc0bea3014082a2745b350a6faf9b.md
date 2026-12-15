@@ -11,3 +11,4 @@ SIMD and ARM checks passed, with 173 matching host/ARM records. The gate has rea
 Gate passed Rust/C/JS fixture checks and failed in Go staticcheck because its default cache is read-only. I will rerun the unchanged gate with XDG_CACHE_HOME in the writable temporary directory.
 The gate rerun uses a temporary writable cache and is progressing through the same checks; the code change remains limited to explicit registration of existing Rust f32 BDD steps.
 The rerun passed lint checks and continues through workspace/no_std tests with no failures. No code changes have been made since focused verification passed.
+The rerun continues through SIMD and cross-target checks without failure; I am waiting for the full gate rather than changing unrelated code.
