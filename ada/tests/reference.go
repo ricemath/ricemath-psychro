@@ -1,21 +1,37 @@
-// Reference counts and values come from the existing Go reader and standard math.
+// Counts follow the Go reader; math values use the Go standard library.
 package main
-
 import (
  "encoding/json"
+ "io"
  "math"
  "os"
- "ricemath.local/psychro/internal/fixture"
+ "path/filepath"
 )
-
+func check(err error) { if err != nil { panic(err) } }
 func main() {
- paths, err := fixture.Files("tests/fixtures")
- if err != nil { panic(err) }
  counts := map[string]int{}
- for _, path := range paths {
-  _, rows, err := fixture.ReadJSONL(path)
-  if err != nil { panic(err) }
-  counts[path] = len(rows)
+ for _, route := range []string{"oracle", "psychrolib", "table", "coolprop"} {
+  paths, err := filepath.Glob("tests/fixtures/" + route + "/*.jsonl")
+  check(err)
+  for _, path := range paths {
+   f, err := os.Open(path)
+   check(err)
+   d := json.NewDecoder(f)
+   d.UseNumber()
+   var header map[string]any
+   check(d.Decode(&header))
+   if header["header"] == nil { panic("missing header") }
+   counts[path] = 0
+   for {
+    var row map[string]any
+    err := d.Decode(&row)
+    if err == io.EOF { break }
+    check(err)
+    if row == nil { panic("expected row object") }
+    counts[path]++
+   }
+   check(f.Close())
+  }
  }
  values := []map[string]float64{}
  for _, x := range []float64{0.1, 0.3, 0.5, 0.8, 1, 25, 50} {
@@ -26,5 +42,5 @@ func main() {
   }
   values = append(values, sample)
  }
- if err := json.NewEncoder(os.Stdout).Encode(map[string]any{"counts": counts, "math": values}); err != nil { panic(err) }
+ check(json.NewEncoder(os.Stdout).Encode(map[string]any{"counts": counts, "math": values}))
 }
