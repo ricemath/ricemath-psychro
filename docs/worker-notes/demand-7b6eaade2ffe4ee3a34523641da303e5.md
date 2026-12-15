@@ -13,3 +13,4 @@ Workspace tests and all 205 doctests passed. Gate has advanced to no_std fixture
 Waiting for remaining gate builds; no failures reported, and the targeted Excel checks are complete.
 Gate passed no_std tests, 205 no_std doctests and Cortex-M builds; SIMD checks are now running.
 Full gate still running beyond the core and embedded checks; no source changes or validation failures so far.
+SIMD x86 tests and forced scalar replay passed; aarch64 Clippy/build passed and qemu tests are compiling.
