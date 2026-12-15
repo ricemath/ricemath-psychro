@@ -10,7 +10,7 @@ our $VERSION = '0.1.1';
 
 # One line per function: name: inputs > outputs of the C export rm_psychro_<name>_ip.
 our @TABLE = map { [ $_->[0], [ split ' ', $_->[1] ], [ split ' ', $_->[2] ] ] }
-    map { [ m/^(\w+):([^>]*)>(.*)$/x ] } split /\n/, <<'END_TABLE';
+    map { [ m/^(\w+):([^>]*)>(.*)$/x ] } split /\n/x, <<'END_TABLE';
 calc_from_rel_hum: t_dry_bulb rel_hum pressure > hum_ratio t_wet_bulb t_dew_point vap_pres moist_air_enthalpy moist_air_volume degree_of_saturation
 calc_from_t_dew_point: t_dry_bulb t_dew_point pressure > hum_ratio t_wet_bulb rel_hum vap_pres moist_air_enthalpy moist_air_volume degree_of_saturation
 calc_from_t_wet_bulb: t_dry_bulb t_wet_bulb pressure > hum_ratio t_dew_point rel_hum vap_pres moist_air_enthalpy moist_air_volume degree_of_saturation
