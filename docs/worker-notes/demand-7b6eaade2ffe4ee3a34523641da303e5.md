@@ -8,3 +8,4 @@ Reviewed all 28 Rust argument/return contracts: current Excel help agrees; no wr
 Gate has passed public text, page checks, function docs and rustfmt; workspace Clippy is in progress. Launcher snapshots account for the clean working diff.
 Full gate continues through workspace checks; focused Excel tests and all Excel lint/type/format checks remain green.
 Gate passed Clippy plus C, JavaScript, Python and shell lint; workspace tests are compiling. No gate fault encountered.
+Continuing the full gate; the completed 28-function coverage uses exact binary64 comparisons and validates both module error mappings.
