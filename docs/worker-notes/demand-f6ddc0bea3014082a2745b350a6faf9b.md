@@ -16,3 +16,4 @@ The gate rerun has passed the repeated SIMD/ARM test groups and is continuing to
 Cross-target tests and doctests are passing on the rerun; final verification is still in progress. No unrelated source or generated status edits have been retained.
 The rerun passed the spec checker and Rust/C/JavaScript fixture replay, including all 10404 rows in each precision through C and native/wasm bit comparisons; remaining language-tool checks continue.
 The temporary cache resolved the environmental failure: Go staticcheck and golangci-lint pass with zero issues. The gate continues through Go tests and remaining bindings.
+Go tests, cross builds, standalone module checks, and 241 Python ctypes tests passed. The gate is now validating the compiled Python wrapper; no further code changes were needed.
