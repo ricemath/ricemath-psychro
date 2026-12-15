@@ -56,7 +56,7 @@ for (const [name, ...inputs] of cases) {
       assert.equal(out.length, 1);
       const actual = fn(...args);
       assert.equal(typeof actual, "number");
-      assert.equal(bits(actual as number), bits(out[0]!));
+      assert.equal(bits(Number(actual)), bits(Number(out[0])));
     }
   });
   await test(`Given a nonfinite input, when ${id} runs, then Excel returns NUM`, (): void => {
@@ -82,7 +82,7 @@ await test("Given two IP32 inputs, when ip32_calc_from_t_wet_bulb runs, then row
     assert.equal(actual.length, 1, "bundles spill into one row");
     assert.deepEqual(
       actual[0]?.map(bits),
-      fields.map((field) => bits(expected[field]!)),
+      fields.map((field) => bits(Number(expected[field]))),
     );
   }
 });
