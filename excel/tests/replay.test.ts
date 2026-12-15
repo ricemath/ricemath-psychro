@@ -10,24 +10,21 @@ assert.ok(path, "RICEMATH_PSYCHRO_RESULTS must name the native results file");
 const wasm = process.env.RICEMATH_PSYCHRO_WASM;
 assert.ok(wasm, "RICEMATH_PSYCHRO_WASM must name the wasm module");
 setEngine(await load(readFileSync(wasm)));
-await test("Given native fixture results, when bound IP functions run, then bits and Excel errors match", (): void => {
+await test("Given native fixture results, when bound functions run, then bits and Excel errors match", (): void => {
   const bound: Record<string, (...args: number[]) => number | number[][]> = functions;
   const seen = new Set<string>();
   let replayed = 0;
   let unbound = 0;
-  let otherUnits = 0;
   for (const row of results(path)) {
     const [, name = "", variant, inputs = "", status, outputs = "", kind = "", input = "-"] = row;
-    if (variant !== "ip") {
-      otherUnits++;
-      continue;
-    }
-    const fn = bound[name];
+    const id = variant === "si" ? `si_${name}` : name;
+    assert.ok(variant === "ip" || variant === "si", "known unit system");
+    const fn = bound[id];
     if (!fn) {
       unbound++;
       continue;
     }
-    seen.add(name);
+    seen.add(id);
     const args = inputs.split(",").map(numberFromBits);
     if (status === "0") {
       const got = fn(...args);
@@ -38,14 +35,14 @@ await test("Given native fixture results, when bound IP functions run, then bits
       assert.equal(outputs, "-", "errors have no result bits");
       assert.throws(() => fn(...args), {
         code: "#NUM!",
-        message: `${name} (ip): ${kind}${input === "-" ? "" : ` on input ${input}`}`,
+        message: `${name} (${variant}): ${kind}${input === "-" ? "" : ` on input ${input}`}`,
       });
     }
     replayed++;
   }
-  assert.equal(Object.keys(functions).length, 32, "four existing and 28 new functions");
+  assert.equal(Object.keys(functions).length, 60, "32 existing and 28 new functions");
   assert.deepEqual([...seen].sort(), Object.keys(functions).sort());
-  console.log("Excel replay rows:", { replayed, unbound, otherUnits });
+  console.log("Excel replay rows:", { replayed, unbound });
 });
 await test("Given tab fixtures and bit sentinels, when decoded, then comments and absent values are safe", (): void => {
   assert.deepEqual(fields("# generator\na\tb\n"), [["a", "b"]]);
