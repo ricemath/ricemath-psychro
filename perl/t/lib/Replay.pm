@@ -29,17 +29,21 @@ sub bits_of {
 sub read_results {
     my ($path) = @_;
     open my $fh, '<', $path or croak "cannot open $path: $!";
+    my @text = <$fh>;
+    close $fh or croak "cannot close $path: $!";
     my ( @lines, $end );
-    while ( my $text = <$fh> ) {
+    my $no = 0;
+    for my $text (@text) {
+        $no++;
         chomp $text;
         my @f = split ' ', $text;
         next if !@f;
         if ( $f[0] eq 'END' ) { $end = $f[1]; next }
-        croak "bad line $.: $text" if @f != 8 || $f[0] !~ m/\A F(?:64|32) \z/x;
+        croak "bad line $no: $text" if @f != 8 || $f[0] !~ m/\A F(?:64|32) \z/x;
         my ( $prec, $name, $variant, $in, $code, $out, $kind, $detail ) = @f;
         push @lines,
             {
-            no      => $.,
+            no      => $no,
             prec    => $prec,
             width   => $prec eq 'F64' ? 16 : 8,
             name    => $name,
@@ -51,7 +55,6 @@ sub read_results {
             detail  => $detail,
             };
     }
-    close $fh or croak "cannot close $path: $!";
     return ( \@lines, $end );
 }
 
