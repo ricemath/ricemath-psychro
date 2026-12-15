@@ -17,3 +17,4 @@ Gate stopped at Go staticcheck because its default cache is outside the writable
 - 2026-12-15T06:59:15Z launcher: no commit for 60 s; 666 s elapsed. Files changed so far: docs/worker-notes/demand-f6ddc0bea3014082a2745b350a6faf9b.md, tests/test_bdd_no_std.py, tests/test_bdd_portable_math.py, tests/test_bdd_rust_f32_api.py, tools/lint/ruff-baseline.toml.
 Rerun passes all lint stages again and is replaying cached Rust suites. Final diff checks are clean and confirm only five intended paths changed; generated STATUS.md is unchanged.
 The cache-adjusted rerun has passed workspace and no_std suites plus Cortex-M builds again. It is entering SIMD checks; no source edits have been necessary since the initial lint cleanup.
+Cache-adjusted gate rerun passed host SIMD and forced-scalar tests again and reached aarch64 emulation. Scoped lint cleanup remains complete; awaiting the gate stages after Go cache validation.
