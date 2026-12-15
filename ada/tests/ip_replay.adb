@@ -1,4 +1,4 @@
-with Ada.Strings.Unbounded;
+with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Ada.Directories; with Ada.Strings.Fixed; with Ada.Text_IO;
 with Ada.Unchecked_Conversion; with Interfaces;
 with AUnit.Assertions; use AUnit.Assertions;
@@ -163,18 +163,15 @@ package body Ip_Replay is
       for I in 1 .. Length (Inputs) loop
          for X of Bad loop
             declare
-               Changed : Ada.Strings.Unbounded.Unbounded_String;
+               Changed : Unbounded_String := To_Unbounded_String ("{""inputs"":{");
             begin
-               Ada.Strings.Unbounded.Append (Changed, "{""inputs"":{");
                for J in 1 .. Length (Inputs) loop
-                  if J > 1 then Ada.Strings.Unbounded.Append (Changed, ","); end if;
-                  Ada.Strings.Unbounded.Append (Changed, """" & Key (Inputs, J) & """:");
-                  Ada.Strings.Unbounded.Append (Changed,
-                    Ada.Strings.Unbounded.To_String
-                      (Ada.Strings.Unbounded.Unbounded_String
-                         (if I = J then X else Get (Inputs, Key (Inputs, J)))));
+                  if J > 1 then Append (Changed, ","); end if;
+                  Append (Changed, """" & Key (Inputs, J) & """:");
+                  Append (Changed, To_String (Unbounded_String
+                    (if I = J then X else Get (Inputs, Key (Inputs, J)))));
                end loop;
-               Ada.Strings.Unbounded.Append (Changed, "}}");
+               Append (Changed, "}}");
                declare
                   Probe : constant Document := Document (Changed);
                   V : constant Answer := Call_32 (Probe, Fn, True);
