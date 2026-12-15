@@ -2,6 +2,7 @@ package main;
 
 use strict;
 use warnings;
+use Carp qw(croak);
 use Test2::V0;
 use lib 'perl/lib', 'lib';
 use Math::RiceMath::Psychro qw();
@@ -56,7 +57,7 @@ my %BITS = (
     vapor_pressure_deficit => [[qw(3fc0bb9a4d5ec9b0)], [qw(3fb51863d34a5030)]],
 );
 
-sub bits { return unpack 'H16', pack 'd>', $_[0] }
+sub bits { my ($value) = @_; return unpack 'H16', pack 'd>', $value }
 
 for my $row (@Math::RiceMath::Psychro::TABLE) {
     my ( $name, $in, $out ) = @{$row};
@@ -91,16 +92,16 @@ subtest 'library not found' => sub {
     local $ENV{RICEMATH_PSYCHRO_LIB} = '/nonexistent/lib.so';
     my $e = dies { Math::RiceMath::Psychro::FFI::library_path() };
     isa_ok( $e, 'Math::RiceMath::Psychro::Error::LibraryNotFound' );
-    like( "$e", qr{RICEMATH_PSYCHRO_LIB=/nonexistent/lib.so.*target/release}, 'names both places' );
+    like( "$e", qr{RICEMATH_PSYCHRO_LIB=/nonexistent/lib[.]so.*target/release}x, 'names both places' );
 };
 
 subtest 'POD of every export' => sub {
     my $path = -f 'perl/lib/Math/RiceMath/Psychro.pm' ? 'perl/lib/Math/RiceMath/Psychro.pm' : 'lib/Math/RiceMath/Psychro.pm';
-    open my $fh, '<', $path or die "pm: $!";
+    open my $fh, '<', $path or croak "pm: $!";
     my $text = do { local $/ = undef; <$fh> };
-    close $fh or die "close: $!";
+    close $fh or croak "close: $!";
     for my $n (@Math::RiceMath::Psychro::EXPORT_OK) {
-        like( $text, qr/^=item B<\Q$n\E>/m, "POD for $n" );
+        like( $text, qr/^=item[ ]B<\Q$n\E>/mx, "POD for $n" );
     }
     is( scalar @Math::RiceMath::Psychro::EXPORT_OK, 43, '43 exports' );
 };
