@@ -35,19 +35,19 @@ function scratch(command: string[], edit?: [string, string, string]): { status: 
 const check = ["functions-json", "--check"];
 const fns = join(excel, "generated/functions.json");
 
-test("functions.json matches the JSDoc and holds 172 functions", () => {
+void test("functions.json matches the JSDoc and holds 172 functions", () => {
   const run = scratch(check);
   assert.equal(run.status, 0, run.text);
   assert.equal((JSON.parse(readFileSync(fns, "utf8")) as { functions: unknown[] }).functions.length, 172);
 });
 
-test("a changed @param makes --check fail and name the function", () => {
+void test("a changed @param makes --check fail and name the function", () => {
   const run = scratch(check, ["src/functions.ts", "Relative humidity fraction, 0 to 1.", "Changed."]);
   assert.notEqual(run.status, 0);
   assert.match(run.text, /CALC_FROM_REL_HUM/);
 });
 
-test("a @param without text fails and names the function", () => {
+void test("a @param without text fails and names the function", () => {
   const run = scratch(check, [
     "src/functions.ts",
     "@param rel_hum Relative humidity fraction, 0 to 1.",
@@ -57,7 +57,7 @@ test("a @param without text fails and names the function", () => {
   assert.match(run.text, /calc_from_rel_hum/);
 });
 
-test("the manifest passes check-manifest", () => {
+void test("the manifest passes check-manifest", () => {
   assert.equal(scratch(["check-manifest"]).status, 0);
 });
 
@@ -67,13 +67,13 @@ const bad: [string, string, string, RegExp][] = [
   ["a version that differs from package.json", "<Version>0.1.0.0", "<Version>0.2.0.0", /Version/],
 ];
 for (const [name, from, to, re] of bad)
-  test(`${name} fails check-manifest`, () => {
+  void test(`${name} fails check-manifest`, () => {
     const run = scratch(["check-manifest"], ["manifest.xml", from, to]);
     assert.notEqual(run.status, 0);
     assert.match(run.text, re);
   });
 
-test("the register map holds every id of functions.json and no other", () => {
+void test("the register map holds every id of functions.json and no other", () => {
   const json = JSON.parse(readFileSync(fns, "utf8")) as { functions: { id: string }[] };
   assert.deepEqual(Object.keys(functionMap).sort(), json.functions.map((f) => f.id).sort());
 });
