@@ -114,25 +114,25 @@ package body Ip_Replay is
       Id : constant String := Text (Get (Row, "id"));
       V64 : constant P64.Value := Call_64 (Row, Fn, False);
       V32 : constant P32.Value := Call_32 (Row, Fn, False);
+      Ref : constant P64.Value := Call_64 (Row, Fn, True);
    begin
       if V64.Ok then
          declare
             Quantity : constant String := Key (Get (Row, "expected"), 1);
-            Ref : constant P64.Value := Call_64 (Row, Fn, True);
          begin
             Assert (Matches (Row, Config, Fn, Quantity, V64.Data), Id & " f64");
-            --  Given f32 inputs, when replayed, then f32 stays near f64.
-            --  Rounding an input to f32 can cross a range edge: compare only
-            --  when both results are numbers.
-            if V32.Ok and then Ref.Ok then
-               Assert (Measure (Long_Float (V32.Data), Ref.Data, Quantity, "ip") <= F32_Bound,
-                       Id & " f32 above bound" & Float'Image (V32.Data) & Long_Float'Image (Ref.Data));
-            end if;
          end;
       else
          Assert (Matches_Error (Row, Trimmed (V64.Failure)), Id & " f64 error");
-         --  An input that f32 rounds onto the range edge can pass in f32.
-         Assert (V32.Ok or else V32.Failure.Kind = V64.Failure.Kind, Id & " f32 error");
+      end if;
+      --  Given rounded inputs, compare with the f64 reference at those inputs.
+      --  Rounding can change either the result or the first failed check.
+      Assert (V32.Ok = Ref.Ok, Id & " f32 result kind");
+      if Ref.Ok then
+         Assert (Measure (Long_Float (V32.Data), Ref.Data, Fn, "ip") <= F32_Bound,
+                 Id & " f32 above bound" & Float'Image (V32.Data) & Long_Float'Image (Ref.Data));
+      else
+         Assert (Trimmed (V32.Failure) = Trimmed (Ref.Failure), Id & " f32 error kind and input");
       end if;
    end Replay_Row;
 
