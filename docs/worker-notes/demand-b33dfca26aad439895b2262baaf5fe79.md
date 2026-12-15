@@ -1,0 +1,1 @@
+Replay test and Replay.pm were already written and MANIFEST lists them. Produced fixture_results.tsv (21517 lines) and built the C lib. Running prove was blocked by the sandbox (env vars / sh needed approval), so the test is unrun here.
