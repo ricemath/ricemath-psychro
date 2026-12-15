@@ -302,6 +302,7 @@ is
 
    function Specific_Hum_From_Hum_Ratio (Hum_Ratio : Real) return Value is
       C : Value := Check ("hum_ratio", Hum_Ratio);
+      W : constant Real := Floor_Hum (Hum_Ratio);
    begin
       if C.Ok then
          C := Not_Negative ("hum_ratio", Hum_Ratio);
@@ -309,11 +310,7 @@ is
       if not C.Ok then
          return C;
       end if;
-      declare
-         W : constant Real := Floor_Hum (Hum_Ratio);
-      begin
-         return Good (W / (1.0 + W));
-      end;
+      return Good (W / (1.0 + W));
    end Specific_Hum_From_Hum_Ratio;
 
    function Hum_Ratio_From_Specific_Hum (Specific_Hum : Real) return Value is
@@ -341,21 +338,18 @@ is
 
    function Moist_Air_Enthalpy (T_Dry_Bulb, Hum_Ratio : Real) return Value is
       C : constant Value := Hum_Checks ("t_dry_bulb", T_Dry_Bulb, Hum_Ratio);
+      W : constant Real := Floor_Hum (Hum_Ratio);
    begin
       if not C.Ok then
          return C;
       end if;
-      declare
-         W : constant Real := Floor_Hum (Hum_Ratio);
-      begin
-         return
-           Finite_Result
-             (1.0
-              * (Cp_Air
-                 * T_Dry_Bulb
-                 + W * (Latent_Heat + Cp_Vapour * T_Dry_Bulb)),
-              "t_dry_bulb");
-      end;
+      return
+        Finite_Result
+          (1.0
+           * (Cp_Air
+              * T_Dry_Bulb
+              + W * (Latent_Heat + Cp_Vapour * T_Dry_Bulb)),
+           "t_dry_bulb");
    end Moist_Air_Enthalpy;
 
    function Sat_Air_Enthalpy (T_Dry_Bulb, Pressure : Real) return Value is
@@ -491,18 +485,15 @@ is
      (Enthalpy, Hum_Ratio : Real) return Value
    is
       C : constant Value := Hum_Checks ("enthalpy", Enthalpy, Hum_Ratio);
+      W : constant Real := Floor_Hum (Hum_Ratio);
    begin
       if not C.Ok then
          return C;
       end if;
-      declare
-         W : constant Real := Floor_Hum (Hum_Ratio);
-      begin
-         return
-           Finite_Result
-             ((Enthalpy / 1.0 - Latent_Heat * W) / (Cp_Air + Cp_Vapour * W),
-              "enthalpy");
-      end;
+      return
+        Finite_Result
+          ((Enthalpy / 1.0 - Latent_Heat * W) / (Cp_Air + Cp_Vapour * W),
+           "enthalpy");
    end T_Dry_Bulb_From_Enthalpy_And_Hum_Ratio;
 
    function Hum_Ratio_From_Enthalpy_And_T_Dry_Bulb
@@ -639,9 +630,6 @@ is
          return Fail (Inconsistent_Inputs, "t_dew_point");
       end if;
       C := Pws (Dew, "t_dew_point");
-      if not C.Ok then
-         return C;
-      end if;
       return (if C.Ok then Rel_Hum_From_Vap_Pres (Dry, C.Data) else C);
    end Rel_Hum_From_T_Dew_Point;
    function T_Dew_Point_From_Rel_Hum (Dry, Rh : Real) return Value is
