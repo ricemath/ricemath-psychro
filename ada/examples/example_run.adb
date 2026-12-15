@@ -7,13 +7,13 @@ package body Example_Run is
 
    package Si is new Ricemath_Psychro.Si_Units (Long_Float);
 
-   function Show (V : Si.Value) return String is
+   function Show (V : Si.Value; Aft : Natural) return String is
       Text : String (1 .. 24);
    begin
       if not V.Ok then
          return "error: " & Ricemath_Psychro.Text (V.Failure);
       end if;
-      Ada.Long_Float_Text_IO.Put (Text, V.Data, Aft => 6, Exp => 0);
+      Ada.Long_Float_Text_IO.Put (Text, V.Data, Aft => Aft, Exp => 0);
       return Ada.Strings.Fixed.Trim (Text, Ada.Strings.Both);
    end Show;
 
@@ -25,9 +25,9 @@ package body Example_Run is
       Bad : constant Si.Value := Si.Vap_Pres_From_Rel_Hum (25.0, 1.5);
    begin
       return
-        "saturation pressure " & Show (Pws) & " Pa" & LF
-        & "humidity ratio " & Show (W) & " kg/kg" & LF
-        & Show (Bad) & LF;
+        "saturation pressure " & Show (Pws, 2) & " Pa" & LF
+        & "humidity ratio " & Show (W, 6) & " kg/kg" & LF
+        & Show (Bad, 0) & LF;
    end Output;
 
 end Example_Run;
