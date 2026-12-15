@@ -135,7 +135,7 @@ procedure Test_Main is
    procedure Register_Tests (T : in out Crate_Case) is
       use AUnit.Test_Cases.Registration;
    begin
-      Register_Routine (T, Fixture_Checks'Access, "Fixture replay helpers");
+      Register_Routine (T, Fixture_Checks.Run'Access, "Fixture replay helpers");
       Register_Routine
         (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
       Register_Routine

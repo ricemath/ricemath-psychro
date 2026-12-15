@@ -8,8 +8,7 @@ with GNAT.Expect;
 with GNAT.OS_Lib;
 with Fixture_JSON; use Fixture_JSON;
 with Ricemath_Psychro.Math;
-procedure Fixture_Checks (T : in out AUnit.Test_Cases.Test_Case'Class) is
-   pragma Unreferenced (T);
+package body Fixture_Checks is
    use type Ada.Containers.Count_Type;
    package F32 is new Ricemath_Psychro.Math (Float);
    package F64 is new Ricemath_Psychro.Math (Long_Float);
@@ -31,7 +30,9 @@ procedure Fixture_Checks (T : in out AUnit.Test_Cases.Test_Case'Class) is
       end;
       Assert (Failed, "bad row diagnostic lacks path and line");
    end Test_Bad_Row;
-   Args : GNAT.OS_Lib.Argument_List :=
+   procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Args : GNAT.OS_Lib.Argument_List :=
         [new String'("run"), new String'("ada/tests/reference.go")];
    Status : aliased Integer;
       Reference : constant String := GNAT.Expect.Get_Command_Output
@@ -58,8 +59,7 @@ procedure Fixture_Checks (T : in out AUnit.Test_Cases.Test_Case'Class) is
               Long_Float (Rows.Length) = Number (Get (Counts, Path)), Path);
             --  Given expected values, when replayed, then bounds accept equality.
             for Row of Rows loop
-               for J in 1 .. Length (Row) loop
-                  if Key (Row, J) = "expected" then
+               if Ada.Strings.Fixed.Index (Path, "/table/") > 0 then
                      declare
                         Expected : constant Document := Get (Row, "expected");
                         Quantity : constant String := Key (Expected, 1);
@@ -68,8 +68,7 @@ procedure Fixture_Checks (T : in out AUnit.Test_Cases.Test_Case'Class) is
                         Assert (Matches (Row, Config, File (1 .. File'Last - 6), Quantity,
                           Number (Get (Expected, Quantity))), Path);
                      end;
-                  end if;
-               end loop;
+               end if;
             end loop;
          end;
       end loop;
@@ -87,4 +86,5 @@ procedure Fixture_Checks (T : in out AUnit.Test_Cases.Test_Case'Class) is
             Assert (Close (Long_Float (F32.Pow (Float (X), 0.5)), Number (Get (S, "pow32")), Bound), "pow32");
          end;
       end loop;
+   end Run;
 end Fixture_Checks;

@@ -1,5 +1,6 @@
 with Ada.Numerics.Generic_Elementary_Functions;
 --  Float operations are outside the SPARK proofs.
+
 generic
    type Real is digits <>;
 package Ricemath_Psychro.Math with SPARK_Mode => Off, Pure is

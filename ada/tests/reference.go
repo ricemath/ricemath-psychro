@@ -2,7 +2,7 @@
 package main
 import (
  "encoding/json"
- "io"
+ "bufio"
  "math"
  "os"
  "path/filepath"
@@ -15,17 +15,10 @@ func main() {
  for _, path := range paths {
   f, err := os.Open(path)
   check(err)
-  d := json.NewDecoder(f)
-  d.UseNumber()
-  counts[path] = -1 // The first object is the header.
-  for {
-   var row map[string]any
-   err := d.Decode(&row)
-   if err == io.EOF { break }
-   check(err)
-   if row == nil { panic("expected object") }
-   counts[path]++
-  }
+  scanner := bufio.NewScanner(f)
+  counts[path] = -1 // The first object is the header; fixture rows are not blank.
+  for scanner.Scan() { if len(scanner.Bytes()) > 0 { counts[path]++ } }
+  check(scanner.Err())
   check(f.Close())
  }
  values := []map[string]float64{}

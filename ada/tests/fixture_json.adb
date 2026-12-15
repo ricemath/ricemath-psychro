@@ -83,13 +83,10 @@ package body Fixture_JSON is
      (Length (Unbounded_String (Value)) > 0 and then
       Element (Unbounded_String (Value), 1) = '{');
    function Text (Value : Document) return String is
-      S : constant String := To_String (Unbounded_String (Value));
-   begin
-      if S'Length >= 2 and then S (S'First) = '"' then
-         return S (S'First + 1 .. S'Last - 1);
-      end if;
-      return S;
-   end Text;
+     (if Length (Unbounded_String (Value)) >= 2 and then
+       Element (Unbounded_String (Value), 1) = '"' then
+       Slice (Unbounded_String (Value), 2, Length (Unbounded_String (Value)) - 1)
+      else To_String (Unbounded_String (Value)));
    function Select_Member
      (Value : Document; Index : Natural; Name : String; Return_Key : Boolean := False)
       return Document is
@@ -123,10 +120,9 @@ package body Fixture_JSON is
          P := P + 1;
          Skip (S, P);
       end loop;
-      if Index = 0 and then Name = "" then
-         return Document'(To_Unbounded_String (N'Image));
-      end if;
-      raise Fixture_Error with "missing member " & Name & Index'Image;
+      return (if Index = 0 and then Name = "" then
+        Document'(To_Unbounded_String (N'Image)) else
+        raise Fixture_Error with "missing member " & Name & Index'Image);
    end Select_Member;
    function Get (Value : Document; Name : String) return Document is
      (Select_Member (Value, 0, Name));
@@ -212,11 +208,8 @@ package body Fixture_JSON is
       return (if abs Want + Scale > 0.0 then D / (abs Want + Scale) else D);
    end Measure;
    function Matches_Error (Row : Document; Failure : Ricemath_Psychro.Error) return Boolean is
-      Expected : constant Document := Get (Row, "error");
-   begin
-      return Text (Get (Expected, "kind")) = Ricemath_Psychro.Kind_Name (Failure.Kind)
-        and then Text (Get (Expected, "input")) = Failure.Input;
-   end Matches_Error;
+     (Text (Get (Get (Row, "error"), "kind")) = Ricemath_Psychro.Kind_Name (Failure.Kind)
+      and then Text (Get (Get (Row, "error"), "input")) = Failure.Input);
    function Matches
      (Row, Config : Document; Function_Name, Quantity : String;
       Got : Long_Float) return Boolean is
