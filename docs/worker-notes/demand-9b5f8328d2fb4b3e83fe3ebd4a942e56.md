@@ -57,3 +57,7 @@ Writable caches resolved the Go staticcheck failure. Go lint reports zero issues
 Go cross builds and standalone-module tests passed. The gate passed 241 Python tests and is building the existing wheel checks.
 
 The pyo3 checks and wheel build passed. Waiting for wheel replay, Perl, and the final Ada gate steps.
+
+Wheel replay, binding comparisons, examples, and Perl tests passed. The gate has reached the final Ada checks.
+
+Completed: full gate exited 0 with GATE GREEN using writable caches. All six AUnit tests passed; GNATprove proved 28 checks. gnatcheck was unavailable and skipped by the gate.
