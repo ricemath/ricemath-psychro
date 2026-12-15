@@ -6,26 +6,26 @@ package body Ricemath_Psychro.Si_Units with SPARK_Mode => Off is
    package M is new Ricemath_Psychro.Math (Real);
 
    --  Constants that Rust builds from an f64 are built from a Long_Float.
-   Zero_Offset : constant Real := Real (273.15);
-   T_Min       : constant Real := Real (-100.0);
-   T_Max       : constant Real := Real (200.0);
-   T_Triple    : constant Real := Real (0.01);
-   Molar_Ratio : constant Real := Real (0.621_945);
-   Min_Hum     : constant Real := Real (1.0e-7);
+   Zero_Offset : constant Real := Real (Long_Float'(273.15));
+   T_Min       : constant Real := Real (Long_Float'(-100.0));
+   T_Max       : constant Real := Real (Long_Float'(200.0));
+   T_Triple    : constant Real := Real (Long_Float'(0.01));
+   Molar_Ratio : constant Real := Real (Long_Float'(0.621_945));
+   Min_Hum     : constant Real := Real (Long_Float'(1.0e-7));
 
-   Ice_Inv   : constant Real := Real (-5.674_535_9E+03);
-   Ice_Const : constant Real := Real (6.392_524_7);
-   Ice_Lin   : constant Real := Real (-9.677_843E-03);
-   Ice_Sq    : constant Real := Real (6.221_570_1E-07);
-   Ice_Cube  : constant Real := Real (2.074_782_5E-09);
-   Ice_Four  : constant Real := Real (-9.484_024E-13);
-   Ice_Log   : constant Real := Real (4.163_501_9);
-   Wat_Inv   : constant Real := Real (-5.800_220_6E+03);
-   Wat_Const : constant Real := Real (1.391_499_3);
-   Wat_Lin   : constant Real := Real (-4.864_023_9E-02);
-   Wat_Sq    : constant Real := Real (4.176_476_8E-05);
-   Wat_Cube  : constant Real := Real (-1.445_209_3E-08);
-   Wat_Log   : constant Real := Real (6.545_967_3);
+   Ice_Inv   : constant Real := Real (Long_Float'(-5.674_535_9E+03));
+   Ice_Const : constant Real := Real (Long_Float'(6.392_524_7));
+   Ice_Lin   : constant Real := Real (Long_Float'(-9.677_843E-03));
+   Ice_Sq    : constant Real := Real (Long_Float'(6.221_570_1E-07));
+   Ice_Cube  : constant Real := Real (Long_Float'(2.074_782_5E-09));
+   Ice_Four  : constant Real := Real (Long_Float'(-9.484_024E-13));
+   Ice_Log   : constant Real := Real (Long_Float'(4.163_501_9));
+   Wat_Inv   : constant Real := Real (Long_Float'(-5.800_220_6E+03));
+   Wat_Const : constant Real := Real (Long_Float'(1.391_499_3));
+   Wat_Lin   : constant Real := Real (Long_Float'(-4.864_023_9E-02));
+   Wat_Sq    : constant Real := Real (Long_Float'(4.176_476_8E-05));
+   Wat_Cube  : constant Real := Real (Long_Float'(-1.445_209_3E-08));
+   Wat_Log   : constant Real := Real (Long_Float'(6.545_967_3));
 
    function Fail (Kind : Error_Kind; Name : String) return Value is
       Text : String (1 .. Max_Name) := [others => ' '];
@@ -218,5 +218,109 @@ package body Ricemath_Psychro.Si_Units with SPARK_Mode => Off is
       C := Pws (T_Dew_Point, "t_dew_point");
       return (if C.Ok then Hum_Ratio_From_Pw (C.Data, Pressure) else C);
    end Hum_Ratio_From_T_Dew_Point;
+
+   function Dew_Point_From_Pw
+     (T_Dry_Bulb, Vap_Pres : Real; Name : String) return Value
+   is
+      Lo : Real := T_Min;
+      Hi : Real := T_Max;
+      Mid : Real;
+   begin
+      if Vap_Pres < Pws_Unchecked (Lo) or else Vap_Pres > Pws_Unchecked (Hi) then
+         return Fail (Out_Of_Range, Name);
+      end if;
+      if T_Dry_Bulb < T_Min or else T_Dry_Bulb > T_Max then
+         return Fail (Out_Of_Range, "t_dry_bulb");
+      end if;
+      for I in 1 .. 200 loop
+         Mid := 0.5 * (Lo + Hi);
+         if Hi - Lo <= Real (1.0e-14) or else Mid <= Lo or else Mid >= Hi then
+            return Good (Real'Min (Mid, T_Dry_Bulb));
+         end if;
+         if Pws_Unchecked (Mid) >= Vap_Pres then
+            Hi := Mid;
+         else
+            Lo := Mid;
+         end if;
+      end loop;
+      return Fail (No_Convergence, Name);
+   end Dew_Point_From_Pw;
+
+   function T_Dew_Point_From_Vap_Pres (T_Dry_Bulb, Vap_Pres : Real) return Value is
+      C : constant Value := Check ("t_dry_bulb", T_Dry_Bulb, "vap_pres", Vap_Pres);
+   begin
+      return (if C.Ok then Dew_Point_From_Pw (T_Dry_Bulb, Vap_Pres, "vap_pres") else C);
+   end T_Dew_Point_From_Vap_Pres;
+
+   function Rel_Hum_From_T_Dew_Point (T_Dry_Bulb, T_Dew_Point : Real) return Value is
+      C : constant Value := Check ("t_dry_bulb", T_Dry_Bulb, "t_dew_point", T_Dew_Point);
+      Pw, Ps : Value;
+   begin
+      if not C.Ok then
+         return C;
+      end if;
+      if T_Dew_Point > T_Dry_Bulb then
+         return Fail (Inconsistent_Inputs, "t_dew_point");
+      end if;
+      Pw := Pws (T_Dew_Point, "t_dew_point");
+      if not Pw.Ok then
+         return Pw;
+      end if;
+      Ps := Pws (T_Dry_Bulb, "t_dry_bulb");
+      return (if Ps.Ok then Good (Pw.Data / Ps.Data) else Ps);
+   end Rel_Hum_From_T_Dew_Point;
+
+   function T_Dew_Point_From_Rel_Hum (T_Dry_Bulb, Rel_Hum : Real) return Value is
+      C : constant Value := Vap_Pres_From_Rel_Hum (T_Dry_Bulb, Rel_Hum);
+   begin
+      return (if C.Ok then Dew_Point_From_Pw (T_Dry_Bulb, C.Data, "rel_hum") else C);
+   end T_Dew_Point_From_Rel_Hum;
+
+   function T_Dew_Point_From_Hum_Ratio
+     (T_Dry_Bulb, Hum_Ratio, Pressure : Real) return Value
+   is
+      C : Value := Check
+        ("t_dry_bulb", T_Dry_Bulb, "hum_ratio", Hum_Ratio, "pressure", Pressure);
+   begin
+      C := (if C.Ok then Not_Negative ("hum_ratio", Hum_Ratio) else C);
+      C := (if C.Ok then Pressure_Ok (Pressure) else C);
+      return (if C.Ok then Dew_Point_From_Pw
+        (T_Dry_Bulb, Pw_From_Hum_Ratio (Hum_Ratio, Pressure), "hum_ratio") else C);
+   end T_Dew_Point_From_Hum_Ratio;
+
+   function Specific_Hum_From_Hum_Ratio (Hum_Ratio : Real) return Value is
+      C : Value := Check ("hum_ratio", Hum_Ratio);
+      W : Real;
+   begin
+      C := (if C.Ok then Not_Negative ("hum_ratio", Hum_Ratio) else C);
+      if not C.Ok then
+         return C;
+      end if;
+      W := Floor_Hum (Hum_Ratio);
+      return Good (W / (1.0 + W));
+   end Specific_Hum_From_Hum_Ratio;
+
+   function Hum_Ratio_From_Specific_Hum (Specific_Hum : Real) return Value is
+      C : constant Value := Check ("specific_hum", Specific_Hum);
+   begin
+      if not C.Ok then
+         return C;
+      end if;
+      return (if Specific_Hum < 0.0 or else Specific_Hum >= 1.0
+        then Fail (Out_Of_Range, "specific_hum")
+        else Good (Floor_Hum (Specific_Hum / (1.0 - Specific_Hum))));
+   end Hum_Ratio_From_Specific_Hum;
+
+   function Shift (X, Delta_T : Real; Name : String) return Value is
+      C : constant Value := Check (Name, X);
+   begin
+      return (if C.Ok then Finite_Result (X + Delta_T, Name) else C);
+   end Shift;
+
+   function T_Kelvin_From_T_Celsius (T_Celsius : Real) return Value
+   is (Shift (T_Celsius, Zero_Offset, "t_celsius"));
+
+   function T_Celsius_From_T_Kelvin (T_Kelvin : Real) return Value
+   is (Shift (T_Kelvin, -Zero_Offset, "t_kelvin"));
 
 end Ricemath_Psychro.Si_Units;
