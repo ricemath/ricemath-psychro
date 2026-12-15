@@ -164,9 +164,12 @@ package body Ip32_Replay is
       Config : constant Document := Read_Config;
       Search : Ada.Directories.Search_Type;
       Entry_Item : Ada.Directories.Directory_Entry_Type;
+      type Str is access constant String;
+      Dirs : constant array (1 .. 3) of Str :=
+        [new String'("oracle"), new String'("psychrolib"), new String'("table")];
       Count : Natural := 0;
    begin
-      for Route of [new String'("oracle"), new String'("psychrolib"), new String'("table")] loop
+      for Route of Dirs loop
          Ada.Directories.Start_Search (Search, "tests/fixtures/" & Route.all, "*.jsonl");
          while Ada.Directories.More_Entries (Search) loop
             Ada.Directories.Get_Next_Entry (Search, Entry_Item);
