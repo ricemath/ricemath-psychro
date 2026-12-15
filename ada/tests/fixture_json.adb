@@ -112,13 +112,13 @@ package body Fixture_JSON is
          if S (S'First) = '{' then
             Start := P;
             Scan (S, P);
-            K := Document (To_Unbounded_String (S (Start .. P - 1)));
+            K := Document'(To_Unbounded_String (S (Start .. P - 1)));
             Need (S, P, ':');
          end if;
          Skip (S, P);
          Start := P;
          Scan (S, P);
-         V := Document (To_Unbounded_String (S (Start .. P - 1)));
+         V := Document'(To_Unbounded_String (S (Start .. P - 1)));
          N := N + 1;
          if (Index > 0 and then N = Index) or else (Name /= "" and then Text (K) = Name) then
             return (if Return_Key then K else V);
@@ -129,7 +129,7 @@ package body Fixture_JSON is
          Skip (S, P);
       end loop;
       if Index = 0 and then Name = "" then
-         return Document (To_Unbounded_String (N'Image));
+         return Document'(To_Unbounded_String (N'Image));
       end if;
       raise Fixture_Error with "missing member " & Name & Index'Image;
    end Select_Member;

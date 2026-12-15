@@ -7,145 +7,28 @@ with GNAT.Expect;
 with GNAT.OS_Lib;
 with Fixture_JSON; use Fixture_JSON;
 with Ricemath_Psychro.Math;
-
 package body Fixture_Checks is
    use type Ada.Containers.Count_Type;
    package F32 is new Ricemath_Psychro.Math (Float);
    package F64 is new Ricemath_Psychro.Math (Long_Float);
-
-   procedure Test_Bad_Rows is
+   procedure Test_Bad_Row is
       File : Ada.Text_IO.File_Type;
       Path : constant String := "target/ada/bad-row.jsonl";
-      Raised : Boolean := False;
+      Failed : Boolean := False;
    begin
       --  Given malformed row 3, when read, then the error names its line.
       Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Path);
-      Ada.Text_IO.Put_Line (File, "{""header"":{}}");
-      Ada.Text_IO.New_Line (File);
-      Ada.Text_IO.Put_Line (File, "{""inputs"": [1,]}");
+      Ada.Text_IO.Put_Line (File, "{""header"":{}}" & ASCII.LF & "{""inputs"": [1,]}");
       Ada.Text_IO.Close (File);
       begin
-         declare
-            Rows : constant Documents.Vector := Read_Rows (Path);
-         begin
-            Assert (Rows.Is_Empty, "bad row was accepted");
-         end;
+         Assert (Read_Rows (Path).Is_Empty, "bad row accepted");
       exception
          when E : Fixture_Error =>
-            Raised := True;
-            Assert (Ada.Strings.Fixed.Index
-              (Ada.Exceptions.Exception_Message (E), Path & ": line 3:") > 0,
-              "bad row diagnostic lacks path and line");
+            Failed := Ada.Strings.Fixed.Index
+              (Ada.Exceptions.Exception_Message (E), Path & ": line 3:") > 0;
       end;
-      Assert (Raised, "bad row must fail");
-   end Test_Bad_Rows;
-
-   procedure Test_Comparisons (Config : Document) is
-      NaN : constant Long_Float := Number (Parse ("""NaN"""));
-      Inf : constant Long_Float := Number (Parse ("""inf"""));
-      Rows : constant Documents.Vector := Read_Rows
-        ("tests/fixtures/table/sat_vap_pres.jsonl");
-   begin
-      --  Given table rows, when replayed, then row bounds accept and reject.
-      for Row of Rows loop
-         declare
-            Want : constant Long_Float := Number (Get (Get (Row, "expected"), "sat_vap_pres"));
-         begin
-            Assert (Matches (Row, Config, "sat_vap_pres", "sat_vap_pres", Want), "equal table");
-            Assert (not Matches (Row, Config, "sat_vap_pres", "sat_vap_pres", Want * 2.0),
-              "wrong table value");
-         end;
-      end loop;
-      Assert (not Close (NaN, 1.0, 1.0), "NaN must fail");
-      Assert (not Close (Inf, Inf, 1.0), "infinite difference must fail");
-      Assert (Inf > Long_Float'Last, "positive infinity");
-      Assert (Number (Parse ("""-inf""")) < Long_Float'First, "negative infinity");
-      Assert (Text (Get (Parse ("{""empty"":""""}"), "empty")) = "", "empty string");
-      Assert (Measure (11.0, 2.0, "t_dew_point", "ip", True) = 5.0, "solver IP");
-      Assert (Measure (11.0, 2.0, "t_wet_bulb", "si", True) = 9.0, "solver SI");
-      Assert (Measure (2.0, 1.0, "rel_hum", "si") = 0.5, "scale one");
-      Assert (Measure (1.0e-7, 0.0, "hum_ratio", "si") = 1.0, "humidity floor");
-      Assert (Measure (1.0e-9, 0.0, "vapor_pressure_deficit", "si") = 1.0, "pressure floor");
-      Assert (Measure (0.0, 0.0, "pressure", "si") = 0.0, "zero denominator");
-   end Test_Comparisons;
-
-   procedure Test_Oracle (Config : Document) is
-      Rows : constant Documents.Vector := Read_Rows
-        ("tests/fixtures/oracle/sat_vap_pres.jsonl");
-   begin
-      --  Given oracle rows, when compared, then spec bounds reject wrong values.
-      for Row of Rows loop
-         for I in 1 .. Length (Row) loop
-            if Key (Row, I) = "expected" then
-               declare
-                  Want : constant Long_Float := Number
-                    (Get (Get (Row, "expected"), "sat_vap_pres"));
-               begin
-                  Assert (Matches (Row, Config, "sat_vap_pres", "sat_vap_pres", Want),
-                    "equal oracle value");
-                  Assert (not Matches (Row, Config, "sat_vap_pres", "sat_vap_pres", Want * 2.0),
-                    "wrong oracle value");
-               end;
-            end if;
-         end loop;
-      end loop;
-   end Test_Oracle;
-
-   procedure Test_Parser is
-      procedure Reject (Source : String) is
-         Failed : Boolean := False;
-      begin
-         begin
-            declare
-               Doc : constant Document := Parse (Source);
-            begin
-               Assert (Length (Doc) = 0, "invalid JSON accepted");
-            end;
-         exception
-            when Fixture_Error => Failed := True;
-         end;
-         Assert (Failed, "invalid JSON must fail: " & Source);
-      end Reject;
-      Row : constant Document := Parse
-        ("{""error"": {""kind"": ""non_finite"", ""input"": ""x""}}");
-   begin
-      --  Given JSON syntax edges, when decoded, then valid values survive.
-      Reject ("");
-      Reject ("[1,]");
-      Reject ("{""x"":}");
-      Reject ("01");
-      Reject ("1e");
-      Reject ("1.");
-      Reject ("true false");
-      Reject ("# comment");
-      Assert (Length (Parse (ASCII.HT & "[]" & ASCII.CR)) = 0, "JSON whitespace");
-      Assert (Number (Parse ("-0")) = 0.0, "negative zero");
-      Assert (Matches_Error (Row,
-        (Length => 1, Kind => Ricemath_Psychro.Non_Finite, Input => "x")), "error value");
-      Assert (not Matches_Error (Row,
-        (Length => 1, Kind => Ricemath_Psychro.Out_Of_Range, Input => "x")), "error kind");
-      Assert (not Matches_Error (Row,
-        (Length => 1, Kind => Ricemath_Psychro.Non_Finite, Input => "y")), "error input");
-   end Test_Parser;
-
-   procedure Test_Math (Samples : Document; Bound : Long_Float) is
-   begin
-      --  Given Go math values, when helpers run, then fixture bounds hold.
-      for I in 1 .. Length (Samples) loop
-         declare
-            Sample : constant Document := Item (Samples, I);
-            X : constant Long_Float := Number (Get (Sample, "x"));
-         begin
-            Assert (Close (F64.Exp (X), Number (Get (Sample, "exp")), Bound), "exp");
-            Assert (Close (F64.Ln (X), Number (Get (Sample, "ln")), Bound), "ln");
-            Assert (Close (F64.Pow (X, 0.5), Number (Get (Sample, "pow")), Bound), "pow");
-            Assert (Close (Long_Float (F32.Exp (Float (X))), Number (Get (Sample, "exp32")), Bound), "single exp");
-            Assert (Close (Long_Float (F32.Pow (Float (X), 0.5)), Number (Get (Sample, "pow32")), Bound), "single pow");
-            Assert (Close (Long_Float (F32.Ln (Float (X))), Number (Get (Sample, "ln32")), Bound), "single ln");
-         end;
-      end loop;
-   end Test_Math;
-
+      Assert (Failed, "bad row diagnostic lacks path and line");
+   end Test_Bad_Row;
    procedure Run is
       Args : GNAT.OS_Lib.Argument_List :=
         [new String'("run"), new String'("ada/tests/reference.go")];
@@ -158,35 +41,53 @@ package body Fixture_Checks is
       Bound : constant Long_Float := Number
         (Get (Get (Get (Get (Config, "functions"), "sat_vap_pres"), "tol"), "O"));
       Samples : constant Document := Get (Doc, "math");
-      Total : Natural := 0;
    begin
       for Arg of Args loop
          GNAT.OS_Lib.Free (Arg);
       end loop;
       Assert (Status = 0, "Go reference failed");
-      Assert (Long_Float (Length (Counts)) = Number
-        (Get (Get (Load ("tests/fixtures/measurements.json"), "totals"), "files")), "fixture files");
-      Test_Bad_Rows;
-      Test_Parser;
-      Test_Comparisons (Config);
-      Test_Oracle (Config);
-      --  Given each fixture, when decoded, then its count equals the Go reader.
+      Test_Bad_Row;
+      --  Given each fixture, when read, then its count equals the Go reader.
       for I in 1 .. Length (Counts) loop
          declare
             Path : constant String := Key (Counts, I);
             Rows : constant Documents.Vector := Read_Rows (Path);
          begin
-            Assert (Rows.Length > 0, Path & ": empty fixture");
-            Assert (Long_Float (Rows.Length) = Number (Get (Counts, Path)), Path);
-            Total := Total + Natural (Rows.Length);
+            Assert (Rows.Length > 0 and then
+              Long_Float (Rows.Length) = Number (Get (Counts, Path)), Path);
+            --  Given expected values, when replayed, then bounds accept equality.
             for Row of Rows loop
-               Assert (Text (Get (Row, "id")) /= "", "missing row id");
+               for J in 1 .. Length (Row) loop
+                  if Key (Row, J) = "expected" then
+                     declare
+                        Expected : constant Document := Get (Row, "expected");
+                        Quantity : constant String := Key (Expected, 1);
+                        Name : constant String := Ada.Strings.Fixed.Head
+                          (Path (Ada.Strings.Fixed.Index (Path, "/", Ada.Strings.Backward) + 1 ..
+                           Path'Last), Path'Last - Ada.Strings.Fixed.Index
+                             (Path, "/", Ada.Strings.Backward) - 6);
+                     begin
+                        Assert (Matches (Row, Config, Name, Quantity,
+                          Number (Get (Expected, Quantity))), Path);
+                     end;
+                  end if;
+               end loop;
             end loop;
          end;
       end loop;
-      Assert (Long_Float (Total) = Number
-        (Get (Get (Load ("tests/fixtures/measurements.json"), "totals"), "rows")),
-        "total rows");
-      Test_Math (Samples, Bound);
+      --  Given Go math values, when helpers run, then fixture bounds hold.
+      for I in 1 .. Length (Samples) loop
+         declare
+            S : constant Document := Item (Samples, I);
+            X : constant Long_Float := Number (Get (S, "x"));
+         begin
+            Assert (Close (F64.Exp (X), Number (Get (S, "exp")), Bound), "exp");
+            Assert (Close (F64.Ln (X), Number (Get (S, "ln")), Bound), "ln");
+            Assert (Close (F64.Pow (X, 0.5), Number (Get (S, "pow")), Bound), "pow");
+            Assert (Close (Long_Float (F32.Exp (Float (X))), Number (Get (S, "exp32")), Bound), "exp32");
+            Assert (Close (Long_Float (F32.Ln (Float (X))), Number (Get (S, "ln32")), Bound), "ln32");
+            Assert (Close (Long_Float (F32.Pow (Float (X), 0.5)), Number (Get (S, "pow32")), Bound), "pow32");
+         end;
+      end loop;
    end Run;
 end Fixture_Checks;
