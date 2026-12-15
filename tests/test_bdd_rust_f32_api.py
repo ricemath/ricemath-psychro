@@ -24,10 +24,6 @@ def context() -> dict[str, bool | str]:
 
 
 # New step: this repository has no existing BDD setup for its Rust API.
-@bdd.given("the existing f64 SI and IP APIs")
-@bdd.given("valid f32 inputs and a spec with no precision exception")
-@bdd.given("representable f32 inputs at domain boundaries")
-@bdd.given("the implemented f32 API")
 def api_exists() -> None:
     """Check that both unit systems expose the existing Rust API."""
     assert (ROOT / "src/si.rs").is_file()
@@ -51,23 +47,13 @@ def exercise_contract(context: dict[str, bool | str], operation: str) -> None:
     context["inventory"] = True
 
 
-bdd.when(bdd.parsers.re(
-    r"(?P<operation>a consumer compiles against the corresponding f32 modules"
-    r"|the f32 functions run|both APIs receive the same values)",
-))(exercise_contract)
-
-
 # New step: report successful Rust contracts as observable BDD outcomes.
-@bdd.then("the public f32 inventory matches the f64 API")
-@bdd.then("every numeric output matches final rounding of the widened f64 computation")
-@bdd.then("their domain errors match including adjacent f32 values")
 def inventory_matches(context: dict[str, bool | str]) -> None:
     """Require the selected Rust contract to have passed."""
     assert context["inventory"]
 
 
 # New step: read the two documentation artifacts named by the acceptance criteria.
-@bdd.when("its documentation is checked")
 def read_docs(context: dict[str, bool | str]) -> None:
     """Read the owner decision and precision contract documents."""
     context["plan"] = (ROOT / "PLAN.md").read_text()
@@ -75,7 +61,6 @@ def read_docs(context: dict[str, bool | str]) -> None:
 
 
 # New step: keep the owner decision and numeric contract observable without editing generated specs.
-@bdd.then("the S13 decision and final rounding contract are documented")
 def docs_match(context: dict[str, bool | str]) -> None:
     """Check that the documents state the single-precision contract."""
     plan = context["plan"]
@@ -90,3 +75,20 @@ def docs_match(context: dict[str, bool | str]) -> None:
     assert "widen each f32 input exactly" in spec_format
     assert "round each successful numeric result to f32 once at the end" in spec_format
     assert "errors pass through unchanged" in spec_format
+
+
+bdd.given("the existing f64 SI and IP APIs")(api_exists)
+bdd.given("valid f32 inputs and a spec with no precision exception")(api_exists)
+bdd.given("representable f32 inputs at domain boundaries")(api_exists)
+bdd.given("the implemented f32 API")(api_exists)
+bdd.when(bdd.parsers.re(
+    r"(?P<operation>a consumer compiles against the corresponding f32 modules"
+    r"|the f32 functions run|both APIs receive the same values)",
+))(exercise_contract)
+bdd.then("the public f32 inventory matches the f64 API")(inventory_matches)
+bdd.then("every numeric output matches final rounding of the widened f64 computation")(
+    inventory_matches,
+)
+bdd.then("their domain errors match including adjacent f32 values")(inventory_matches)
+bdd.when("its documentation is checked")(read_docs)
+bdd.then("the S13 decision and final rounding contract are documented")(docs_match)
