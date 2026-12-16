@@ -10,6 +10,10 @@ use Math::RiceMath::Psychro ();
 our $VERSION   = '0.1.1';
 our @EXPORT_OK = qw(read_results bits_of value_of replay_line function_name);
 
+# The fields of the Rust state of calc_from_*, in the order of the results file.
+my @STATE = qw(hum_ratio t_wet_bulb t_dew_point rel_hum vap_pres
+    moist_air_enthalpy moist_air_volume degree_of_saturation);
+
 # Bit helpers: the hex text is the big-endian bits; $width is 16 (f64) or 8 (f32).
 sub value_of {
     my ( $hex, $width ) = @_;
@@ -80,13 +84,18 @@ sub replay_line {
         croak "$err" if !ref $err || !$err->can('status');
         return ( $err->kind, [], $err->field // q{-}, $err->kind_name );
     }
-    my @vals = ref $res ? _ordered( $line, $res ) : ($res);
+    my @vals = ref $res ? _ordered( $line, $res, \@args ) : ($res);
     return ( 0, [ map { bits_of( $_, $line->{width} ) } @vals ], q{-}, q{-} );
 }
 
-# The outputs of a hash result in the order of the C outputs.
+# The outputs of a hash result in the order of the results file. The C export of
+# calc_from_<given> does not repeat the given value, so it is the second argument.
 sub _ordered {
-    my ( $line, $res ) = @_;
+    my ( $line, $res, $args ) = @_;
+    if ( $line->{name} =~ m/\A calc_from_ (\w+) \z/x ) {
+        my $given = $1;
+        return map { $_ eq $given ? $args->[1] : $res->{$_} } @STATE;
+    }
     my ($row) = grep { $_->[0] eq $line->{name} } @Math::RiceMath::Psychro::TABLE_SI,
         @Math::RiceMath::Psychro::TABLE;
     return map { $res->{$_} } @{ $row->[2] };
