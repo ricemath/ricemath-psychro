@@ -27,14 +27,17 @@ my $source = slurp($script);
 # The block after the marker.
 my $marker = '<!-- expected output of perl/examples/example.pl -->';
 my ($expected) = $text =~ m/\Q$marker\E\n```text\n(.*?)```/sx;
-ok( defined $expected, 'the document has the marker and a text block' ) or bail_out('no expected block');
+ok( defined $expected, 'the document has the marker and a text block' )
+    or bail_out('no expected block');
 
 # Run the example with the same perl and the same library path.
 my @inc = map {"-I$_"} grep { -d $_ } 'perl/lib', "$root/lib";
-my $out = qx{"$Config{perlpath}" @inc "$script" 2>&1};
-is( $? >> 8, 0, 'the example exits 0' );
+open my $run, '-|', $Config{perlpath}, @inc, $script or croak "run: $!";
+my @got    = <$run>;
+my $closed = close $run;
+chomp @got;
+ok( $closed, 'the example exits 0' );
 
-my @got  = split /\n/x, $out;
 my @want = split /\n/x, $expected;
 for my $i ( 0 .. ( @got > @want ? $#got : $#want ) ) {
     my $g = $got[$i]  // '(no line)';

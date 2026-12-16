@@ -25,17 +25,17 @@ sub run_in {
     croak "fork: $!" if !defined $pid;
     if ( !$pid ) {
         chdir $dir or croak "chdir: $!";
-        open STDOUT, '>', "$tmp/out.log" or croak "log: $!";
-        open STDERR, '>&', \*STDOUT or croak "log: $!";
+        open STDOUT, '>',  "$tmp/out.log" or croak "log: $!";
+        open STDERR, '>&', \*STDOUT       or croak "log: $!";
         exec @cmd or croak "exec: $!";
     }
     waitpid $pid, 0;
     return $? >> 8;
 }
 
-is( run_in( $copy, $^X, 'Makefile.PL' ), 0, 'perl Makefile.PL works' );
-is( run_in( $copy, $make, 'distcheck' ), 0, 'make distcheck works' );
-is( run_in( $copy, $make, 'dist' ),      0, 'make dist works' );
+is( run_in( $copy, $^X,   'Makefile.PL' ), 0, 'perl Makefile.PL works' );
+is( run_in( $copy, $make, 'distcheck' ),   0, 'make distcheck works' );
+is( run_in( $copy, $make, 'dist' ),        0, 'make dist works' );
 my @tar = glob "$copy/*.tar.gz";
 is( scalar @tar, 1, 'make dist made one tarball' );
 

@@ -94,7 +94,7 @@ The script `perl/examples/example.pl`:
 #!/usr/bin/perl
 use strict;
 use warnings;
-use Carp qw(croak);
+use Carp                    qw(croak);
 use Math::RiceMath::Psychro qw(
     sat_vap_pres_ip
     hum_ratio_from_rel_hum_si
