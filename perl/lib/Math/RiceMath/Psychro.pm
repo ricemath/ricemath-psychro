@@ -232,79 +232,39 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<rel_hum>: Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<rel_hum>
-
-Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A hash reference with these fields. All fields are numbers. It does not contain C<<< rel_hum >>>, because you gave that value.
 
 Fields of the hash reference:
 
-=over 4
+C<hum_ratio>: Unit: kg/kg (IP: lb/lb).
 
-=item C<hum_ratio>
+C<t_wet_bulb>: Unit: degC (IP: degF).
 
-Unit: kg/kg (IP: lb/lb).
+C<t_dew_point>: Unit: degC (IP: degF).
 
-=item C<t_wet_bulb>
+C<vap_pres>: Unit: Pa (IP: psi).
 
-Unit: degC (IP: degF).
+C<moist_air_enthalpy>: Unit: J/kg (IP: Btu/lb).
 
-=item C<t_dew_point>
+C<moist_air_volume>: Unit: m3/kg (IP: ft3/lb).
 
-Unit: degC (IP: degF).
-
-=item C<vap_pres>
-
-Unit: Pa (IP: psi).
-
-=item C<moist_air_enthalpy>
-
-Unit: J/kg (IP: Btu/lb).
-
-=item C<moist_air_volume>
-
-Unit: m3/kg (IP: ft3/lb).
-
-=item C<degree_of_saturation>
-
-Unit: none.
-
-=back
+C<degree_of_saturation>: Unit: none.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: An input is outside its range, or the dew point of the state is below -100. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: The vapour pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-An input is outside its range, or the dew point of the state is below -100. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-The vapour pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -321,79 +281,39 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<t_dew_point>: Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<t_dew_point>
-
-Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A hash reference with these fields. All fields are numbers. It does not contain C<<< t_dew_point >>>, because you gave that value.
 
 Fields of the hash reference:
 
-=over 4
+C<hum_ratio>: Unit: kg/kg (IP: lb/lb).
 
-=item C<hum_ratio>
+C<t_wet_bulb>: Unit: degC (IP: degF).
 
-Unit: kg/kg (IP: lb/lb).
+C<rel_hum>: Unit: none.
 
-=item C<t_wet_bulb>
+C<vap_pres>: Unit: Pa (IP: psi).
 
-Unit: degC (IP: degF).
+C<moist_air_enthalpy>: Unit: J/kg (IP: Btu/lb).
 
-=item C<rel_hum>
+C<moist_air_volume>: Unit: m3/kg (IP: ft3/lb).
 
-Unit: none.
-
-=item C<vap_pres>
-
-Unit: Pa (IP: psi).
-
-=item C<moist_air_enthalpy>
-
-Unit: J/kg (IP: Btu/lb).
-
-=item C<moist_air_volume>
-
-Unit: m3/kg (IP: ft3/lb).
-
-=item C<degree_of_saturation>
-
-Unit: none.
-
-=back
+C<degree_of_saturation>: Unit: none.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: A temperature is outside -100 to 200, or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: C<<< t_dew_point >>> is above C<<< t_dry_bulb >>>, or the saturation pressure at the dew point is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-A temperature is outside -100 to 200, or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-C<<< t_dew_point >>> is above C<<< t_dry_bulb >>>, or the saturation pressure at the dew point is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -410,79 +330,39 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<t_wet_bulb>: Wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<t_wet_bulb>
-
-Wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A hash reference with these fields. All fields are numbers. It does not contain C<<< t_wet_bulb >>>, because you gave that value.
 
 Fields of the hash reference:
 
-=over 4
+C<hum_ratio>: Unit: kg/kg (IP: lb/lb).
 
-=item C<hum_ratio>
+C<t_dew_point>: Unit: degC (IP: degF).
 
-Unit: kg/kg (IP: lb/lb).
+C<rel_hum>: Unit: none.
 
-=item C<t_dew_point>
+C<vap_pres>: Unit: Pa (IP: psi).
 
-Unit: degC (IP: degF).
+C<moist_air_enthalpy>: Unit: J/kg (IP: Btu/lb).
 
-=item C<rel_hum>
+C<moist_air_volume>: Unit: m3/kg (IP: ft3/lb).
 
-Unit: none.
-
-=item C<vap_pres>
-
-Unit: Pa (IP: psi).
-
-=item C<moist_air_enthalpy>
-
-Unit: J/kg (IP: Btu/lb).
-
-=item C<moist_air_volume>
-
-Unit: m3/kg (IP: ft3/lb).
-
-=item C<degree_of_saturation>
-
-Unit: none.
-
-=back
+C<degree_of_saturation>: Unit: none.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: A temperature is outside -100 to 200, C<<< pressure >>> is 0 or below, or the dew point of the state is below -100. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: C<<< t_wet_bulb >>> is above C<<< t_dry_bulb >>>, or a saturation or vapour pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-A temperature is outside -100 to 200, C<<< pressure >>> is 0 or below, or the dew point of the state is below -100. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-C<<< t_wet_bulb >>> is above C<<< t_dry_bulb >>>, or a saturation or vapour pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -499,41 +379,21 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Degree of saturation. Unit: none.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dry_bulb >>> is outside -100 to 200, C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dry_bulb >>> is outside -100 to 200, C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-The saturation pressure at C<<< t_dry_bulb >>> is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: The saturation pressure at C<<< t_dry_bulb >>> is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -550,33 +410,17 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Density of dry air. Unit: kg/m3 (IP: lb/ft3).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is at or below -273.15, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is at or below -273.15, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -593,29 +437,15 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=back
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
 A number. Enthalpy of dry air. Unit: J/kg (IP: Btu/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-The result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: The result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -632,33 +462,17 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Volume of dry air. Unit: m3/kg (IP: ft3/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is at or below -273.15, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is at or below -273.15, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -675,33 +489,17 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<enthalpy>: Enthalpy of the moist air (heat content) per kg of dry air. Unit: J/kg (IP: Btu/lb). Limits: no limit in the code; tested: -60000 to 2400000 J/kg, -15 to 1010 Btu/lb.
 
-=item C<enthalpy>
-
-Enthalpy of the moist air (heat content) per kg of dry air. Unit: J/kg (IP: Btu/lb). Limits: no limit in the code; tested: -60000 to 2400000 J/kg, -15 to 1010 Btu/lb.
-
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=back
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
 A number. Humidity ratio. Unit: kg/kg (IP: lb/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dry_bulb >>> is so low (below about -1344) that the latent term is not positive, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dry_bulb >>> is so low (below about -1344) that the latent term is not positive, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -718,41 +516,21 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<rel_hum>: Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<rel_hum>
-
-Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Humidity ratio. Unit: kg/kg (IP: lb/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: An input is outside its allowed range. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-An input is outside its allowed range. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-The vapour pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: The vapour pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -769,29 +547,15 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<specific_hum>
-
-Specific humidity (kg of water per kg of moist air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more and below 1.
-
-=back
+C<specific_hum>: Specific humidity (kg of water per kg of moist air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more and below 1.
 
 A number. Humidity ratio. Unit: kg/kg (IP: lb/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< specific_hum >>> is below 0, or is 1 or above. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< specific_hum >>> is below 0, or is 1 or above. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -808,37 +572,19 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dew_point>: Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dew_point>
-
-Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Humidity ratio. Unit: kg/kg (IP: lb/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dew_point >>> is outside -100 to 200 or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dew_point >>> is outside -100 to 200 or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-The saturation pressure at the dew point is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: The saturation pressure at the dew point is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -855,41 +601,21 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<t_wet_bulb>: Wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=item C<t_wet_bulb>
-
-Wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Humidity ratio. Unit: kg/kg (IP: lb/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_wet_bulb >>> is outside -100 to 200, C<<< pressure >>> is 0 or below, or an extreme C<<< t_dry_bulb >>> makes the equation undefined. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_wet_bulb >>> is outside -100 to 200, C<<< pressure >>> is 0 or below, or an extreme C<<< t_dry_bulb >>> makes the equation undefined. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-C<<< t_wet_bulb >>> is above C<<< t_dry_bulb >>>, or the saturation pressure at the wet bulb is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: C<<< t_wet_bulb >>> is above C<<< t_dry_bulb >>>, or the saturation pressure at the wet bulb is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -906,37 +632,19 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<vap_pres>: Partial pressure of the water vapour in the air. Unit: Pa (IP: psi). Limits: 0 or more.
 
-=item C<vap_pres>
-
-Partial pressure of the water vapour in the air. Unit: Pa (IP: psi). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Humidity ratio. Unit: kg/kg (IP: lb/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< vap_pres >>> is negative, C<<< pressure >>> is 0 or below, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< vap_pres >>> is negative, C<<< pressure >>> is 0 or below, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-C<<< vap_pres >>> is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: C<<< vap_pres >>> is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -953,37 +661,19 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Density of moist air. Unit: kg/m3 (IP: lb/ft3).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is at or below -273.15, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is at or below -273.15, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -1000,33 +690,17 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=back
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
 A number. Enthalpy of moist air per kg of dry air. Unit: J/kg (IP: Btu/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -1043,37 +717,19 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Volume of moist air per kg of dry air. Unit: m3/kg (IP: ft3/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is at or below absolute zero, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is at or below absolute zero, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -1090,37 +746,19 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Relative humidity, as a fraction. Unit: none.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is outside -100 to 200, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is outside -100 to 200, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -1137,37 +775,19 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<t_dew_point>
-
-Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
-
-=back
+C<t_dew_point>: Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
 
 A number. Relative humidity, as a fraction. Unit: none.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: A temperature is outside -100 to 200. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-A temperature is outside -100 to 200. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-C<<< t_dew_point >>> is above C<<< t_dry_bulb >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: C<<< t_dew_point >>> is above C<<< t_dry_bulb >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -1184,41 +804,21 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<t_wet_bulb>: Wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<t_wet_bulb>
-
-Wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Relative humidity, as a fraction. Unit: none.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: A temperature is outside -100 to 200 or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-A temperature is outside -100 to 200 or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-C<<< t_wet_bulb >>> is above C<<< t_dry_bulb >>>, or the saturation pressure at the wet bulb is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: C<<< t_wet_bulb >>> is above C<<< t_dry_bulb >>>, or the saturation pressure at the wet bulb is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -1235,33 +835,17 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<vap_pres>
-
-Partial pressure of the water vapour in the air. Unit: Pa (IP: psi). Limits: 0 or more.
-
-=back
+C<vap_pres>: Partial pressure of the water vapour in the air. Unit: Pa (IP: psi). Limits: 0 or more.
 
 A number. Relative humidity, as a fraction. Unit: none.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< vap_pres >>> is negative, C<<< t_dry_bulb >>> is outside -100 to 200, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< vap_pres >>> is negative, C<<< t_dry_bulb >>> is outside -100 to 200, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -1278,37 +862,19 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Enthalpy of saturated air per kg of dry air. Unit: J/kg (IP: Btu/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: An input is outside its allowed range. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-An input is outside its allowed range. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-The saturation pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: The saturation pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -1325,37 +891,19 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Humidity ratio of saturated air. Unit: kg/kg (IP: lb/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: An input is outside its allowed range. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-An input is outside its allowed range. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-The saturation pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: The saturation pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -1372,29 +920,15 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=back
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
 A number. Saturation vapour pressure. Unit: Pa (IP: psi).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dry_bulb >>> is outside -100 to 200. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dry_bulb >>> is outside -100 to 200. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -1411,37 +945,19 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<station_pressure>: Pressure that a barometer shows at the station. Unit: Pa (IP: psi). Limits: SI: no limit in the code; the tests cover 30000 to 110000.
 
-=item C<station_pressure>
+C<altitude>: Height above sea level. Unit: m (IP: ft). Limits: no limit in the code; tested: -500 to 10000 m, -1000 to 30000 ft.
 
-Pressure that a barometer shows at the station. Unit: Pa (IP: psi). Limits: SI: no limit in the code; the tests cover 30000 to 110000.
-
-=item C<altitude>
-
-Height above sea level. Unit: m (IP: ft). Limits: no limit in the code; tested: -500 to 10000 m, -1000 to 30000 ft.
-
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=back
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
 A number. Pressure reduced to sea level. Unit: Pa (IP: psi).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-The mean temperature of the air column, found from C<<< t_dry_bulb >>> and C<<< altitude >>>, is at or below absolute zero, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: The mean temperature of the air column, found from C<<< t_dry_bulb >>> and C<<< altitude >>>, is at or below absolute zero, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -1458,29 +974,15 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=back
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
 A number. Specific humidity. Unit: kg/kg (IP: lb/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -1497,29 +999,15 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<altitude>
-
-Height above sea level. Unit: m (IP: ft). Limits: no limit in the code; tested: -500 to 10000 m, -1000 to 30000 ft.
-
-=back
+C<altitude>: Height above sea level. Unit: m (IP: ft). Limits: no limit in the code; tested: -500 to 10000 m, -1000 to 30000 ft.
 
 A number. Pressure of the standard atmosphere. Unit: Pa (IP: psi).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< altitude >>> is so high that the base of the formula is negative, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< altitude >>> is so high that the base of the formula is negative, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -1536,25 +1024,13 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<altitude>
-
-Height above sea level. Unit: m (IP: ft). Limits: no limit in the code; tested: -500 to 10000 m, -1000 to 30000 ft.
-
-=back
+C<altitude>: Height above sea level. Unit: m (IP: ft). Limits: no limit in the code; tested: -500 to 10000 m, -1000 to 30000 ft.
 
 A number. Temperature of the standard atmosphere. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
-
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=back
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
 Example:
 
@@ -1571,37 +1047,19 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<sea_level_pressure>: Pressure reduced to sea level. Unit: Pa (IP: psi). Limits: SI: no limit in the code; the tests cover 30000 to 110000.
 
-=item C<sea_level_pressure>
+C<altitude>: Height above sea level. Unit: m (IP: ft). Limits: no limit in the code; tested: -500 to 10000 m, -1000 to 30000 ft.
 
-Pressure reduced to sea level. Unit: Pa (IP: psi). Limits: SI: no limit in the code; the tests cover 30000 to 110000.
-
-=item C<altitude>
-
-Height above sea level. Unit: m (IP: ft). Limits: no limit in the code; tested: -500 to 10000 m, -1000 to 30000 ft.
-
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=back
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
 A number. Pressure at the station. Unit: Pa (IP: psi).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-The mean temperature of the air column, found from C<<< t_dry_bulb >>> and C<<< altitude >>>, is at or below absolute zero, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: The mean temperature of the air column, found from C<<< t_dry_bulb >>> and C<<< altitude >>>, is at or below absolute zero, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -1618,41 +1076,21 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Dew-point temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is outside -100 to 200, or the vapour pressure has no dew point in -100 to 200. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is outside -100 to 200, or the vapour pressure has no dew point in -100 to 200. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -1669,37 +1107,19 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<rel_hum>
-
-Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
-
-=back
+C<rel_hum>: Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
 
 A number. Dew-point temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dry_bulb >>> or C<<< rel_hum >>> is outside its range, or C<<< rel_hum >>> gives a vapour pressure below saturation at -100 degC. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dry_bulb >>> or C<<< rel_hum >>> is outside its range, or C<<< rel_hum >>> gives a vapour pressure below saturation at -100 degC. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -1716,45 +1136,23 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<t_wet_bulb>: Wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<t_wet_bulb>
-
-Wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Dew-point temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: A temperature that the calculation needs is outside -100 to 200 degC, or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: C<<< t_wet_bulb >>> is above C<<< t_dry_bulb >>>, or C<<< pressure >>> is not above the saturation pressure that the calculation needs. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-A temperature that the calculation needs is outside -100 to 200 degC, or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-C<<< t_wet_bulb >>> is above C<<< t_dry_bulb >>>, or C<<< pressure >>> is not above the saturation pressure that the calculation needs. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -1771,37 +1169,19 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<vap_pres>
-
-Partial pressure of the water vapour in the air. Unit: Pa (IP: psi). Limits: SI: 0.0014051 to 1555074.
-
-=back
+C<vap_pres>: Partial pressure of the water vapour in the air. Unit: Pa (IP: psi). Limits: SI: 0.0014051 to 1555074.
 
 A number. Dew-point temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< vap_pres >>> or C<<< t_dry_bulb >>> is outside its range. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< vap_pres >>> or C<<< t_dry_bulb >>> is outside its range. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -1818,33 +1198,17 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<enthalpy>: Enthalpy of the moist air (heat content) per kg of dry air. Unit: J/kg (IP: Btu/lb). Limits: no limit in the code; tested: -60000 to 2400000 J/kg, -15 to 1010 Btu/lb.
 
-=item C<enthalpy>
-
-Enthalpy of the moist air (heat content) per kg of dry air. Unit: J/kg (IP: Btu/lb). Limits: no limit in the code; tested: -60000 to 2400000 J/kg, -15 to 1010 Btu/lb.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=back
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
 A number. Dry-bulb temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative or the result is not finite. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative or the result is not finite. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -1861,37 +1225,19 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<volume>: Volume of the moist air per kg of dry air. Unit: m3/kg (IP: ft3/lb). Limits: SI: no limit in the code; the tests cover 0.5 to 1.5.
 
-=item C<volume>
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-Volume of the moist air per kg of dry air. Unit: m3/kg (IP: ft3/lb). Limits: SI: no limit in the code; the tests cover 0.5 to 1.5.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Dry-bulb temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, or the result is not finite. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, or the result is not finite. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -1908,29 +1254,15 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<t_rankine>
-
-Temperature in degrees Rankine. Unit: degR. Limits: no limit in the code; the tests cover 311.67 to 851.67.
-
-=back
+C<t_rankine>: Temperature in degrees Rankine. Unit: degR. Limits: no limit in the code; the tests cover 311.67 to 851.67.
 
 A number. Temperature in degrees Fahrenheit. Unit: degF.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-The shift gives a result that is not finite. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: The shift gives a result that is not finite. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -1947,29 +1279,15 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<t_fahrenheit>
-
-Temperature in degrees Fahrenheit. Unit: degF. Limits: no limit in the code; the tests cover -148 to 392.
-
-=back
+C<t_fahrenheit>: Temperature in degrees Fahrenheit. Unit: degF. Limits: no limit in the code; the tests cover -148 to 392.
 
 A number. Temperature in degrees Rankine. Unit: degR.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-The shift gives a result that is not finite. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: The shift gives a result that is not finite. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -1986,41 +1304,21 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Wet-bulb temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, a temperature that the solver needs is outside -100 to 200 degC, or the vapour pressure has no dew point in that range. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, a temperature that the solver needs is outside -100 to 200 degC, or the vapour pressure has no dew point in that range. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -2037,45 +1335,23 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<rel_hum>: Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<rel_hum>
-
-Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Wet-bulb temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dry_bulb >>> or C<<< rel_hum >>> is outside its range, C<<< pressure >>> is 0 or below, or the solver needs a temperature outside -100 to 200 degC. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: The vapour pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dry_bulb >>> or C<<< rel_hum >>> is outside its range, C<<< pressure >>> is 0 or below, or the solver needs a temperature outside -100 to 200 degC. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-The vapour pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -2092,45 +1368,23 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<t_dew_point>: Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<t_dew_point>
-
-Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Wet-bulb temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: A temperature that the calculation needs is outside -100 to 200 degC, or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: C<<< t_dew_point >>> is above C<<< t_dry_bulb >>>, or C<<< pressure >>> is not above the saturation pressure that the calculation needs. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-A temperature that the calculation needs is outside -100 to 200 degC, or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-C<<< t_dew_point >>> is above C<<< t_dry_bulb >>>, or C<<< pressure >>> is not above the saturation pressure that the calculation needs. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -2147,33 +1401,17 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Vapour pressure. Unit: Pa (IP: psi).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -2190,33 +1428,17 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<rel_hum>
-
-Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
-
-=back
+C<rel_hum>: Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
 
 A number. Vapour pressure. Unit: Pa (IP: psi).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dry_bulb >>> or C<<< rel_hum >>> is outside its range. A common cause is 50 for 50 %. Pass 0.5. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dry_bulb >>> or C<<< rel_hum >>> is outside its range. A common cause is 50 for 50 %. Pass 0.5. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -2233,29 +1455,15 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<t_dew_point>
-
-Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=back
+C<t_dew_point>: Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
 A number. Vapour pressure. Unit: Pa (IP: psi).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dew_point >>> is outside -100 to 200. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dew_point >>> is outside -100 to 200. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -2272,37 +1480,19 @@ This form takes IP units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Vapour pressure deficit. Unit: Pa (IP: psi).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dry_bulb >>> is outside its range, C<<< hum_ratio >>> is negative, or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dry_bulb >>> is outside its range, C<<< hum_ratio >>> is negative, or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -2319,79 +1509,39 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<rel_hum>: Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<rel_hum>
-
-Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A hash reference with these fields. All fields are numbers. It does not contain C<<< rel_hum >>>, because you gave that value.
 
 Fields of the hash reference:
 
-=over 4
+C<hum_ratio>: Unit: kg/kg (IP: lb/lb).
 
-=item C<hum_ratio>
+C<t_wet_bulb>: Unit: degC (IP: degF).
 
-Unit: kg/kg (IP: lb/lb).
+C<t_dew_point>: Unit: degC (IP: degF).
 
-=item C<t_wet_bulb>
+C<vap_pres>: Unit: Pa (IP: psi).
 
-Unit: degC (IP: degF).
+C<moist_air_enthalpy>: Unit: J/kg (IP: Btu/lb).
 
-=item C<t_dew_point>
+C<moist_air_volume>: Unit: m3/kg (IP: ft3/lb).
 
-Unit: degC (IP: degF).
-
-=item C<vap_pres>
-
-Unit: Pa (IP: psi).
-
-=item C<moist_air_enthalpy>
-
-Unit: J/kg (IP: Btu/lb).
-
-=item C<moist_air_volume>
-
-Unit: m3/kg (IP: ft3/lb).
-
-=item C<degree_of_saturation>
-
-Unit: none.
-
-=back
+C<degree_of_saturation>: Unit: none.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: An input is outside its range, or the dew point of the state is below -100. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: The vapour pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-An input is outside its range, or the dew point of the state is below -100. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-The vapour pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -2408,79 +1558,39 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<t_dew_point>: Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<t_dew_point>
-
-Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A hash reference with these fields. All fields are numbers. It does not contain C<<< t_dew_point >>>, because you gave that value.
 
 Fields of the hash reference:
 
-=over 4
+C<hum_ratio>: Unit: kg/kg (IP: lb/lb).
 
-=item C<hum_ratio>
+C<t_wet_bulb>: Unit: degC (IP: degF).
 
-Unit: kg/kg (IP: lb/lb).
+C<rel_hum>: Unit: none.
 
-=item C<t_wet_bulb>
+C<vap_pres>: Unit: Pa (IP: psi).
 
-Unit: degC (IP: degF).
+C<moist_air_enthalpy>: Unit: J/kg (IP: Btu/lb).
 
-=item C<rel_hum>
+C<moist_air_volume>: Unit: m3/kg (IP: ft3/lb).
 
-Unit: none.
-
-=item C<vap_pres>
-
-Unit: Pa (IP: psi).
-
-=item C<moist_air_enthalpy>
-
-Unit: J/kg (IP: Btu/lb).
-
-=item C<moist_air_volume>
-
-Unit: m3/kg (IP: ft3/lb).
-
-=item C<degree_of_saturation>
-
-Unit: none.
-
-=back
+C<degree_of_saturation>: Unit: none.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: A temperature is outside -100 to 200, or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: C<<< t_dew_point >>> is above C<<< t_dry_bulb >>>, or the saturation pressure at the dew point is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-A temperature is outside -100 to 200, or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-C<<< t_dew_point >>> is above C<<< t_dry_bulb >>>, or the saturation pressure at the dew point is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -2497,79 +1607,39 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<t_wet_bulb>: Wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<t_wet_bulb>
-
-Wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A hash reference with these fields. All fields are numbers. It does not contain C<<< t_wet_bulb >>>, because you gave that value.
 
 Fields of the hash reference:
 
-=over 4
+C<hum_ratio>: Unit: kg/kg (IP: lb/lb).
 
-=item C<hum_ratio>
+C<t_dew_point>: Unit: degC (IP: degF).
 
-Unit: kg/kg (IP: lb/lb).
+C<rel_hum>: Unit: none.
 
-=item C<t_dew_point>
+C<vap_pres>: Unit: Pa (IP: psi).
 
-Unit: degC (IP: degF).
+C<moist_air_enthalpy>: Unit: J/kg (IP: Btu/lb).
 
-=item C<rel_hum>
+C<moist_air_volume>: Unit: m3/kg (IP: ft3/lb).
 
-Unit: none.
-
-=item C<vap_pres>
-
-Unit: Pa (IP: psi).
-
-=item C<moist_air_enthalpy>
-
-Unit: J/kg (IP: Btu/lb).
-
-=item C<moist_air_volume>
-
-Unit: m3/kg (IP: ft3/lb).
-
-=item C<degree_of_saturation>
-
-Unit: none.
-
-=back
+C<degree_of_saturation>: Unit: none.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: A temperature is outside -100 to 200, C<<< pressure >>> is 0 or below, or the dew point of the state is below -100. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: C<<< t_wet_bulb >>> is above C<<< t_dry_bulb >>>, or a saturation or vapour pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-A temperature is outside -100 to 200, C<<< pressure >>> is 0 or below, or the dew point of the state is below -100. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-C<<< t_wet_bulb >>> is above C<<< t_dry_bulb >>>, or a saturation or vapour pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -2586,41 +1656,21 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Degree of saturation. Unit: none.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dry_bulb >>> is outside -100 to 200, C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dry_bulb >>> is outside -100 to 200, C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-The saturation pressure at C<<< t_dry_bulb >>> is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: The saturation pressure at C<<< t_dry_bulb >>> is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -2637,33 +1687,17 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Density of dry air. Unit: kg/m3 (IP: lb/ft3).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is at or below -273.15, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is at or below -273.15, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -2680,29 +1714,15 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=back
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
 A number. Enthalpy of dry air. Unit: J/kg (IP: Btu/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-The result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: The result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -2719,33 +1739,17 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Volume of dry air. Unit: m3/kg (IP: ft3/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is at or below -273.15, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is at or below -273.15, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -2762,33 +1766,17 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<enthalpy>: Enthalpy of the moist air (heat content) per kg of dry air. Unit: J/kg (IP: Btu/lb). Limits: no limit in the code; tested: -60000 to 2400000 J/kg, -15 to 1010 Btu/lb.
 
-=item C<enthalpy>
-
-Enthalpy of the moist air (heat content) per kg of dry air. Unit: J/kg (IP: Btu/lb). Limits: no limit in the code; tested: -60000 to 2400000 J/kg, -15 to 1010 Btu/lb.
-
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=back
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
 A number. Humidity ratio. Unit: kg/kg (IP: lb/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dry_bulb >>> is so low (below about -1344) that the latent term is not positive, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dry_bulb >>> is so low (below about -1344) that the latent term is not positive, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -2805,41 +1793,21 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<rel_hum>: Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<rel_hum>
-
-Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Humidity ratio. Unit: kg/kg (IP: lb/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: An input is outside its allowed range. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-An input is outside its allowed range. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-The vapour pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: The vapour pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -2856,29 +1824,15 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<specific_hum>
-
-Specific humidity (kg of water per kg of moist air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more and below 1.
-
-=back
+C<specific_hum>: Specific humidity (kg of water per kg of moist air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more and below 1.
 
 A number. Humidity ratio. Unit: kg/kg (IP: lb/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< specific_hum >>> is below 0, or is 1 or above. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< specific_hum >>> is below 0, or is 1 or above. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -2895,37 +1849,19 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dew_point>: Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dew_point>
-
-Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Humidity ratio. Unit: kg/kg (IP: lb/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dew_point >>> is outside -100 to 200 or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dew_point >>> is outside -100 to 200 or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-The saturation pressure at the dew point is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: The saturation pressure at the dew point is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -2942,41 +1878,21 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<t_wet_bulb>: Wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=item C<t_wet_bulb>
-
-Wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Humidity ratio. Unit: kg/kg (IP: lb/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_wet_bulb >>> is outside -100 to 200, C<<< pressure >>> is 0 or below, or an extreme C<<< t_dry_bulb >>> makes the equation undefined. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_wet_bulb >>> is outside -100 to 200, C<<< pressure >>> is 0 or below, or an extreme C<<< t_dry_bulb >>> makes the equation undefined. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-C<<< t_wet_bulb >>> is above C<<< t_dry_bulb >>>, or the saturation pressure at the wet bulb is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: C<<< t_wet_bulb >>> is above C<<< t_dry_bulb >>>, or the saturation pressure at the wet bulb is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -2993,37 +1909,19 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<vap_pres>: Partial pressure of the water vapour in the air. Unit: Pa (IP: psi). Limits: 0 or more.
 
-=item C<vap_pres>
-
-Partial pressure of the water vapour in the air. Unit: Pa (IP: psi). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Humidity ratio. Unit: kg/kg (IP: lb/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< vap_pres >>> is negative, C<<< pressure >>> is 0 or below, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< vap_pres >>> is negative, C<<< pressure >>> is 0 or below, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-C<<< vap_pres >>> is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: C<<< vap_pres >>> is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -3040,37 +1938,19 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Density of moist air. Unit: kg/m3 (IP: lb/ft3).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is at or below -273.15, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is at or below -273.15, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -3087,33 +1967,17 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=back
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
 A number. Enthalpy of moist air per kg of dry air. Unit: J/kg (IP: Btu/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -3130,37 +1994,19 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Volume of moist air per kg of dry air. Unit: m3/kg (IP: ft3/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is at or below absolute zero, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is at or below absolute zero, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -3177,37 +2023,19 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Relative humidity, as a fraction. Unit: none.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is outside -100 to 200, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is outside -100 to 200, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -3224,37 +2052,19 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<t_dew_point>
-
-Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
-
-=back
+C<t_dew_point>: Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
 
 A number. Relative humidity, as a fraction. Unit: none.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: A temperature is outside -100 to 200. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-A temperature is outside -100 to 200. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-C<<< t_dew_point >>> is above C<<< t_dry_bulb >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: C<<< t_dew_point >>> is above C<<< t_dry_bulb >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -3271,41 +2081,21 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<t_wet_bulb>: Wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<t_wet_bulb>
-
-Wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Relative humidity, as a fraction. Unit: none.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: A temperature is outside -100 to 200 or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-A temperature is outside -100 to 200 or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-C<<< t_wet_bulb >>> is above C<<< t_dry_bulb >>>, or the saturation pressure at the wet bulb is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: C<<< t_wet_bulb >>> is above C<<< t_dry_bulb >>>, or the saturation pressure at the wet bulb is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -3322,33 +2112,17 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<vap_pres>
-
-Partial pressure of the water vapour in the air. Unit: Pa (IP: psi). Limits: 0 or more.
-
-=back
+C<vap_pres>: Partial pressure of the water vapour in the air. Unit: Pa (IP: psi). Limits: 0 or more.
 
 A number. Relative humidity, as a fraction. Unit: none.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< vap_pres >>> is negative, C<<< t_dry_bulb >>> is outside -100 to 200, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< vap_pres >>> is negative, C<<< t_dry_bulb >>> is outside -100 to 200, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -3365,37 +2139,19 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Enthalpy of saturated air per kg of dry air. Unit: J/kg (IP: Btu/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: An input is outside its allowed range. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-An input is outside its allowed range. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-The saturation pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: The saturation pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -3412,37 +2168,19 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Humidity ratio of saturated air. Unit: kg/kg (IP: lb/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: An input is outside its allowed range. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-An input is outside its allowed range. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-The saturation pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: The saturation pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -3459,29 +2197,15 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=back
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
 A number. Saturation vapour pressure. Unit: Pa (IP: psi).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dry_bulb >>> is outside -100 to 200. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dry_bulb >>> is outside -100 to 200. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -3498,37 +2222,19 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<station_pressure>: Pressure that a barometer shows at the station. Unit: Pa (IP: psi). Limits: SI: no limit in the code; the tests cover 30000 to 110000.
 
-=item C<station_pressure>
+C<altitude>: Height above sea level. Unit: m (IP: ft). Limits: no limit in the code; tested: -500 to 10000 m, -1000 to 30000 ft.
 
-Pressure that a barometer shows at the station. Unit: Pa (IP: psi). Limits: SI: no limit in the code; the tests cover 30000 to 110000.
-
-=item C<altitude>
-
-Height above sea level. Unit: m (IP: ft). Limits: no limit in the code; tested: -500 to 10000 m, -1000 to 30000 ft.
-
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=back
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
 A number. Pressure reduced to sea level. Unit: Pa (IP: psi).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-The mean temperature of the air column, found from C<<< t_dry_bulb >>> and C<<< altitude >>>, is at or below absolute zero, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: The mean temperature of the air column, found from C<<< t_dry_bulb >>> and C<<< altitude >>>, is at or below absolute zero, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -3545,29 +2251,15 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=back
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
 A number. Specific humidity. Unit: kg/kg (IP: lb/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -3584,29 +2276,15 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<altitude>
-
-Height above sea level. Unit: m (IP: ft). Limits: no limit in the code; tested: -500 to 10000 m, -1000 to 30000 ft.
-
-=back
+C<altitude>: Height above sea level. Unit: m (IP: ft). Limits: no limit in the code; tested: -500 to 10000 m, -1000 to 30000 ft.
 
 A number. Pressure of the standard atmosphere. Unit: Pa (IP: psi).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< altitude >>> is so high that the base of the formula is negative, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< altitude >>> is so high that the base of the formula is negative, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -3623,25 +2301,13 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<altitude>
-
-Height above sea level. Unit: m (IP: ft). Limits: no limit in the code; tested: -500 to 10000 m, -1000 to 30000 ft.
-
-=back
+C<altitude>: Height above sea level. Unit: m (IP: ft). Limits: no limit in the code; tested: -500 to 10000 m, -1000 to 30000 ft.
 
 A number. Temperature of the standard atmosphere. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
-
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=back
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
 Example:
 
@@ -3658,37 +2324,19 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<sea_level_pressure>: Pressure reduced to sea level. Unit: Pa (IP: psi). Limits: SI: no limit in the code; the tests cover 30000 to 110000.
 
-=item C<sea_level_pressure>
+C<altitude>: Height above sea level. Unit: m (IP: ft). Limits: no limit in the code; tested: -500 to 10000 m, -1000 to 30000 ft.
 
-Pressure reduced to sea level. Unit: Pa (IP: psi). Limits: SI: no limit in the code; the tests cover 30000 to 110000.
-
-=item C<altitude>
-
-Height above sea level. Unit: m (IP: ft). Limits: no limit in the code; tested: -500 to 10000 m, -1000 to 30000 ft.
-
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=back
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
 A number. Pressure at the station. Unit: Pa (IP: psi).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-The mean temperature of the air column, found from C<<< t_dry_bulb >>> and C<<< altitude >>>, is at or below absolute zero, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: The mean temperature of the air column, found from C<<< t_dry_bulb >>> and C<<< altitude >>>, is at or below absolute zero, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -3705,41 +2353,21 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Dew-point temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is outside -100 to 200, or the vapour pressure has no dew point in -100 to 200. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is outside -100 to 200, or the vapour pressure has no dew point in -100 to 200. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -3756,37 +2384,19 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<rel_hum>
-
-Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
-
-=back
+C<rel_hum>: Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
 
 A number. Dew-point temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dry_bulb >>> or C<<< rel_hum >>> is outside its range, or C<<< rel_hum >>> gives a vapour pressure below saturation at -100 degC. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dry_bulb >>> or C<<< rel_hum >>> is outside its range, or C<<< rel_hum >>> gives a vapour pressure below saturation at -100 degC. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -3803,45 +2413,23 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<t_wet_bulb>: Wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<t_wet_bulb>
-
-Wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Dew-point temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: A temperature that the calculation needs is outside -100 to 200 degC, or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: C<<< t_wet_bulb >>> is above C<<< t_dry_bulb >>>, or C<<< pressure >>> is not above the saturation pressure that the calculation needs. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-A temperature that the calculation needs is outside -100 to 200 degC, or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-C<<< t_wet_bulb >>> is above C<<< t_dry_bulb >>>, or C<<< pressure >>> is not above the saturation pressure that the calculation needs. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -3858,37 +2446,19 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<vap_pres>
-
-Partial pressure of the water vapour in the air. Unit: Pa (IP: psi). Limits: SI: 0.0014051 to 1555074.
-
-=back
+C<vap_pres>: Partial pressure of the water vapour in the air. Unit: Pa (IP: psi). Limits: SI: 0.0014051 to 1555074.
 
 A number. Dew-point temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< vap_pres >>> or C<<< t_dry_bulb >>> is outside its range. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< vap_pres >>> or C<<< t_dry_bulb >>> is outside its range. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -3905,33 +2475,17 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<enthalpy>: Enthalpy of the moist air (heat content) per kg of dry air. Unit: J/kg (IP: Btu/lb). Limits: no limit in the code; tested: -60000 to 2400000 J/kg, -15 to 1010 Btu/lb.
 
-=item C<enthalpy>
-
-Enthalpy of the moist air (heat content) per kg of dry air. Unit: J/kg (IP: Btu/lb). Limits: no limit in the code; tested: -60000 to 2400000 J/kg, -15 to 1010 Btu/lb.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=back
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
 A number. Dry-bulb temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative or the result is not finite. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative or the result is not finite. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -3948,37 +2502,19 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<volume>: Volume of the moist air per kg of dry air. Unit: m3/kg (IP: ft3/lb). Limits: SI: no limit in the code; the tests cover 0.5 to 1.5.
 
-=item C<volume>
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-Volume of the moist air per kg of dry air. Unit: m3/kg (IP: ft3/lb). Limits: SI: no limit in the code; the tests cover 0.5 to 1.5.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Dry-bulb temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, or the result is not finite. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, or the result is not finite. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -3995,41 +2531,21 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Wet-bulb temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, a temperature that the solver needs is outside -100 to 200 degC, or the vapour pressure has no dew point in that range. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, a temperature that the solver needs is outside -100 to 200 degC, or the vapour pressure has no dew point in that range. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -4046,45 +2562,23 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<rel_hum>: Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<rel_hum>
-
-Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Wet-bulb temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dry_bulb >>> or C<<< rel_hum >>> is outside its range, C<<< pressure >>> is 0 or below, or the solver needs a temperature outside -100 to 200 degC. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: The vapour pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dry_bulb >>> or C<<< rel_hum >>> is outside its range, C<<< pressure >>> is 0 or below, or the solver needs a temperature outside -100 to 200 degC. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-The vapour pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -4101,45 +2595,23 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<t_dew_point>: Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<t_dew_point>
-
-Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Wet-bulb temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: A temperature that the calculation needs is outside -100 to 200 degC, or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: C<<< t_dew_point >>> is above C<<< t_dry_bulb >>>, or C<<< pressure >>> is not above the saturation pressure that the calculation needs. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-A temperature that the calculation needs is outside -100 to 200 degC, or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-C<<< t_dew_point >>> is above C<<< t_dry_bulb >>>, or C<<< pressure >>> is not above the saturation pressure that the calculation needs. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -4156,33 +2628,17 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Vapour pressure. Unit: Pa (IP: psi).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -4199,33 +2655,17 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<rel_hum>
-
-Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
-
-=back
+C<rel_hum>: Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
 
 A number. Vapour pressure. Unit: Pa (IP: psi).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dry_bulb >>> or C<<< rel_hum >>> is outside its range. A common cause is 50 for 50 %. Pass 0.5. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dry_bulb >>> or C<<< rel_hum >>> is outside its range. A common cause is 50 for 50 %. Pass 0.5. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -4242,29 +2682,15 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<t_dew_point>
-
-Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=back
+C<t_dew_point>: Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
 A number. Vapour pressure. Unit: Pa (IP: psi).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dew_point >>> is outside -100 to 200. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dew_point >>> is outside -100 to 200. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -4281,37 +2707,19 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Vapour pressure deficit. Unit: Pa (IP: psi).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dry_bulb >>> is outside its range, C<<< hum_ratio >>> is negative, or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dry_bulb >>> is outside its range, C<<< hum_ratio >>> is negative, or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -4328,25 +2736,13 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<t_kelvin>
-
-Temperature in kelvin. Unit: K. Limits: no limit in the code; the tests cover 173.15 to 473.15.
-
-=back
+C<t_kelvin>: Temperature in kelvin. Unit: K. Limits: no limit in the code; the tests cover 173.15 to 473.15.
 
 A number. Temperature in degrees Celsius. Unit: degC.
 
 Errors thrown:
 
-=over 4
-
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=back
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
 Example:
 
@@ -4363,25 +2759,13 @@ This form takes SI units (double precision).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<t_celsius>
-
-Temperature in degrees Celsius. Unit: degC. Limits: no limit in the code; the tests cover -100 to 200.
-
-=back
+C<t_celsius>: Temperature in degrees Celsius. Unit: degC. Limits: no limit in the code; the tests cover -100 to 200.
 
 A number. Temperature in kelvin. Unit: K.
 
 Errors thrown:
 
-=over 4
-
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=back
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
 Example:
 
@@ -4398,79 +2782,39 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<rel_hum>: Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<rel_hum>
-
-Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A hash reference with these fields. All fields are numbers. It does not contain C<<< rel_hum >>>, because you gave that value.
 
 Fields of the hash reference:
 
-=over 4
+C<hum_ratio>: Unit: kg/kg (IP: lb/lb).
 
-=item C<hum_ratio>
+C<t_wet_bulb>: Unit: degC (IP: degF).
 
-Unit: kg/kg (IP: lb/lb).
+C<t_dew_point>: Unit: degC (IP: degF).
 
-=item C<t_wet_bulb>
+C<vap_pres>: Unit: Pa (IP: psi).
 
-Unit: degC (IP: degF).
+C<moist_air_enthalpy>: Unit: J/kg (IP: Btu/lb).
 
-=item C<t_dew_point>
+C<moist_air_volume>: Unit: m3/kg (IP: ft3/lb).
 
-Unit: degC (IP: degF).
-
-=item C<vap_pres>
-
-Unit: Pa (IP: psi).
-
-=item C<moist_air_enthalpy>
-
-Unit: J/kg (IP: Btu/lb).
-
-=item C<moist_air_volume>
-
-Unit: m3/kg (IP: ft3/lb).
-
-=item C<degree_of_saturation>
-
-Unit: none.
-
-=back
+C<degree_of_saturation>: Unit: none.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: An input is outside its range, or the dew point of the state is below -100. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: The vapour pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-An input is outside its range, or the dew point of the state is below -100. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-The vapour pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -4487,79 +2831,39 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<t_dew_point>: Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<t_dew_point>
-
-Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A hash reference with these fields. All fields are numbers. It does not contain C<<< t_dew_point >>>, because you gave that value.
 
 Fields of the hash reference:
 
-=over 4
+C<hum_ratio>: Unit: kg/kg (IP: lb/lb).
 
-=item C<hum_ratio>
+C<t_wet_bulb>: Unit: degC (IP: degF).
 
-Unit: kg/kg (IP: lb/lb).
+C<rel_hum>: Unit: none.
 
-=item C<t_wet_bulb>
+C<vap_pres>: Unit: Pa (IP: psi).
 
-Unit: degC (IP: degF).
+C<moist_air_enthalpy>: Unit: J/kg (IP: Btu/lb).
 
-=item C<rel_hum>
+C<moist_air_volume>: Unit: m3/kg (IP: ft3/lb).
 
-Unit: none.
-
-=item C<vap_pres>
-
-Unit: Pa (IP: psi).
-
-=item C<moist_air_enthalpy>
-
-Unit: J/kg (IP: Btu/lb).
-
-=item C<moist_air_volume>
-
-Unit: m3/kg (IP: ft3/lb).
-
-=item C<degree_of_saturation>
-
-Unit: none.
-
-=back
+C<degree_of_saturation>: Unit: none.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: A temperature is outside -100 to 200, or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: C<<< t_dew_point >>> is above C<<< t_dry_bulb >>>, or the saturation pressure at the dew point is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-A temperature is outside -100 to 200, or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-C<<< t_dew_point >>> is above C<<< t_dry_bulb >>>, or the saturation pressure at the dew point is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -4576,79 +2880,39 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<t_wet_bulb>: Wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<t_wet_bulb>
-
-Wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A hash reference with these fields. All fields are numbers. It does not contain C<<< t_wet_bulb >>>, because you gave that value.
 
 Fields of the hash reference:
 
-=over 4
+C<hum_ratio>: Unit: kg/kg (IP: lb/lb).
 
-=item C<hum_ratio>
+C<t_dew_point>: Unit: degC (IP: degF).
 
-Unit: kg/kg (IP: lb/lb).
+C<rel_hum>: Unit: none.
 
-=item C<t_dew_point>
+C<vap_pres>: Unit: Pa (IP: psi).
 
-Unit: degC (IP: degF).
+C<moist_air_enthalpy>: Unit: J/kg (IP: Btu/lb).
 
-=item C<rel_hum>
+C<moist_air_volume>: Unit: m3/kg (IP: ft3/lb).
 
-Unit: none.
-
-=item C<vap_pres>
-
-Unit: Pa (IP: psi).
-
-=item C<moist_air_enthalpy>
-
-Unit: J/kg (IP: Btu/lb).
-
-=item C<moist_air_volume>
-
-Unit: m3/kg (IP: ft3/lb).
-
-=item C<degree_of_saturation>
-
-Unit: none.
-
-=back
+C<degree_of_saturation>: Unit: none.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: A temperature is outside -100 to 200, C<<< pressure >>> is 0 or below, or the dew point of the state is below -100. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: C<<< t_wet_bulb >>> is above C<<< t_dry_bulb >>>, or a saturation or vapour pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-A temperature is outside -100 to 200, C<<< pressure >>> is 0 or below, or the dew point of the state is below -100. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-C<<< t_wet_bulb >>> is above C<<< t_dry_bulb >>>, or a saturation or vapour pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -4665,41 +2929,21 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Degree of saturation. Unit: none.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dry_bulb >>> is outside -100 to 200, C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dry_bulb >>> is outside -100 to 200, C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-The saturation pressure at C<<< t_dry_bulb >>> is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: The saturation pressure at C<<< t_dry_bulb >>> is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -4716,33 +2960,17 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Density of dry air. Unit: kg/m3 (IP: lb/ft3).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is at or below -273.15, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is at or below -273.15, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -4759,29 +2987,15 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=back
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
 A number. Enthalpy of dry air. Unit: J/kg (IP: Btu/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-The result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: The result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -4798,33 +3012,17 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Volume of dry air. Unit: m3/kg (IP: ft3/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is at or below -273.15, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is at or below -273.15, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -4841,33 +3039,17 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<enthalpy>: Enthalpy of the moist air (heat content) per kg of dry air. Unit: J/kg (IP: Btu/lb). Limits: no limit in the code; tested: -60000 to 2400000 J/kg, -15 to 1010 Btu/lb.
 
-=item C<enthalpy>
-
-Enthalpy of the moist air (heat content) per kg of dry air. Unit: J/kg (IP: Btu/lb). Limits: no limit in the code; tested: -60000 to 2400000 J/kg, -15 to 1010 Btu/lb.
-
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=back
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
 A number. Humidity ratio. Unit: kg/kg (IP: lb/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dry_bulb >>> is so low (below about -1344) that the latent term is not positive, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dry_bulb >>> is so low (below about -1344) that the latent term is not positive, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -4884,41 +3066,21 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<rel_hum>: Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<rel_hum>
-
-Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Humidity ratio. Unit: kg/kg (IP: lb/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: An input is outside its allowed range. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-An input is outside its allowed range. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-The vapour pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: The vapour pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -4935,29 +3097,15 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<specific_hum>
-
-Specific humidity (kg of water per kg of moist air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more and below 1.
-
-=back
+C<specific_hum>: Specific humidity (kg of water per kg of moist air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more and below 1.
 
 A number. Humidity ratio. Unit: kg/kg (IP: lb/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< specific_hum >>> is below 0, or is 1 or above. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< specific_hum >>> is below 0, or is 1 or above. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -4974,37 +3122,19 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dew_point>: Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dew_point>
-
-Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Humidity ratio. Unit: kg/kg (IP: lb/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dew_point >>> is outside -100 to 200 or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dew_point >>> is outside -100 to 200 or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-The saturation pressure at the dew point is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: The saturation pressure at the dew point is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -5021,41 +3151,21 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<t_wet_bulb>: Wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=item C<t_wet_bulb>
-
-Wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Humidity ratio. Unit: kg/kg (IP: lb/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_wet_bulb >>> is outside -100 to 200, C<<< pressure >>> is 0 or below, or an extreme C<<< t_dry_bulb >>> makes the equation undefined. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_wet_bulb >>> is outside -100 to 200, C<<< pressure >>> is 0 or below, or an extreme C<<< t_dry_bulb >>> makes the equation undefined. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-C<<< t_wet_bulb >>> is above C<<< t_dry_bulb >>>, or the saturation pressure at the wet bulb is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: C<<< t_wet_bulb >>> is above C<<< t_dry_bulb >>>, or the saturation pressure at the wet bulb is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -5072,37 +3182,19 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<vap_pres>: Partial pressure of the water vapour in the air. Unit: Pa (IP: psi). Limits: 0 or more.
 
-=item C<vap_pres>
-
-Partial pressure of the water vapour in the air. Unit: Pa (IP: psi). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Humidity ratio. Unit: kg/kg (IP: lb/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< vap_pres >>> is negative, C<<< pressure >>> is 0 or below, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< vap_pres >>> is negative, C<<< pressure >>> is 0 or below, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-C<<< vap_pres >>> is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: C<<< vap_pres >>> is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -5119,37 +3211,19 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Density of moist air. Unit: kg/m3 (IP: lb/ft3).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is at or below -273.15, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is at or below -273.15, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -5166,33 +3240,17 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=back
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
 A number. Enthalpy of moist air per kg of dry air. Unit: J/kg (IP: Btu/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -5209,37 +3267,19 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Volume of moist air per kg of dry air. Unit: m3/kg (IP: ft3/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is at or below absolute zero, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is at or below absolute zero, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -5256,37 +3296,19 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Relative humidity, as a fraction. Unit: none.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is outside -100 to 200, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is outside -100 to 200, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -5303,37 +3325,19 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<t_dew_point>
-
-Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
-
-=back
+C<t_dew_point>: Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
 
 A number. Relative humidity, as a fraction. Unit: none.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: A temperature is outside -100 to 200. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-A temperature is outside -100 to 200. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-C<<< t_dew_point >>> is above C<<< t_dry_bulb >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: C<<< t_dew_point >>> is above C<<< t_dry_bulb >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -5350,41 +3354,21 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<t_wet_bulb>: Wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<t_wet_bulb>
-
-Wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Relative humidity, as a fraction. Unit: none.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: A temperature is outside -100 to 200 or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-A temperature is outside -100 to 200 or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-C<<< t_wet_bulb >>> is above C<<< t_dry_bulb >>>, or the saturation pressure at the wet bulb is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: C<<< t_wet_bulb >>> is above C<<< t_dry_bulb >>>, or the saturation pressure at the wet bulb is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -5401,33 +3385,17 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<vap_pres>
-
-Partial pressure of the water vapour in the air. Unit: Pa (IP: psi). Limits: 0 or more.
-
-=back
+C<vap_pres>: Partial pressure of the water vapour in the air. Unit: Pa (IP: psi). Limits: 0 or more.
 
 A number. Relative humidity, as a fraction. Unit: none.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< vap_pres >>> is negative, C<<< t_dry_bulb >>> is outside -100 to 200, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< vap_pres >>> is negative, C<<< t_dry_bulb >>> is outside -100 to 200, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -5444,37 +3412,19 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Enthalpy of saturated air per kg of dry air. Unit: J/kg (IP: Btu/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: An input is outside its allowed range. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-An input is outside its allowed range. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-The saturation pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: The saturation pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -5491,37 +3441,19 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Humidity ratio of saturated air. Unit: kg/kg (IP: lb/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: An input is outside its allowed range. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-An input is outside its allowed range. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-The saturation pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: The saturation pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -5538,29 +3470,15 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=back
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
 A number. Saturation vapour pressure. Unit: Pa (IP: psi).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dry_bulb >>> is outside -100 to 200. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dry_bulb >>> is outside -100 to 200. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -5577,37 +3495,19 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<station_pressure>: Pressure that a barometer shows at the station. Unit: Pa (IP: psi). Limits: SI: no limit in the code; the tests cover 30000 to 110000.
 
-=item C<station_pressure>
+C<altitude>: Height above sea level. Unit: m (IP: ft). Limits: no limit in the code; tested: -500 to 10000 m, -1000 to 30000 ft.
 
-Pressure that a barometer shows at the station. Unit: Pa (IP: psi). Limits: SI: no limit in the code; the tests cover 30000 to 110000.
-
-=item C<altitude>
-
-Height above sea level. Unit: m (IP: ft). Limits: no limit in the code; tested: -500 to 10000 m, -1000 to 30000 ft.
-
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=back
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
 A number. Pressure reduced to sea level. Unit: Pa (IP: psi).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-The mean temperature of the air column, found from C<<< t_dry_bulb >>> and C<<< altitude >>>, is at or below absolute zero, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: The mean temperature of the air column, found from C<<< t_dry_bulb >>> and C<<< altitude >>>, is at or below absolute zero, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -5624,29 +3524,15 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=back
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
 A number. Specific humidity. Unit: kg/kg (IP: lb/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -5663,29 +3549,15 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<altitude>
-
-Height above sea level. Unit: m (IP: ft). Limits: no limit in the code; tested: -500 to 10000 m, -1000 to 30000 ft.
-
-=back
+C<altitude>: Height above sea level. Unit: m (IP: ft). Limits: no limit in the code; tested: -500 to 10000 m, -1000 to 30000 ft.
 
 A number. Pressure of the standard atmosphere. Unit: Pa (IP: psi).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< altitude >>> is so high that the base of the formula is negative, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< altitude >>> is so high that the base of the formula is negative, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -5702,25 +3574,13 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<altitude>
-
-Height above sea level. Unit: m (IP: ft). Limits: no limit in the code; tested: -500 to 10000 m, -1000 to 30000 ft.
-
-=back
+C<altitude>: Height above sea level. Unit: m (IP: ft). Limits: no limit in the code; tested: -500 to 10000 m, -1000 to 30000 ft.
 
 A number. Temperature of the standard atmosphere. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
-
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=back
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
 Example:
 
@@ -5737,37 +3597,19 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<sea_level_pressure>: Pressure reduced to sea level. Unit: Pa (IP: psi). Limits: SI: no limit in the code; the tests cover 30000 to 110000.
 
-=item C<sea_level_pressure>
+C<altitude>: Height above sea level. Unit: m (IP: ft). Limits: no limit in the code; tested: -500 to 10000 m, -1000 to 30000 ft.
 
-Pressure reduced to sea level. Unit: Pa (IP: psi). Limits: SI: no limit in the code; the tests cover 30000 to 110000.
-
-=item C<altitude>
-
-Height above sea level. Unit: m (IP: ft). Limits: no limit in the code; tested: -500 to 10000 m, -1000 to 30000 ft.
-
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=back
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
 A number. Pressure at the station. Unit: Pa (IP: psi).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-The mean temperature of the air column, found from C<<< t_dry_bulb >>> and C<<< altitude >>>, is at or below absolute zero, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: The mean temperature of the air column, found from C<<< t_dry_bulb >>> and C<<< altitude >>>, is at or below absolute zero, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -5784,41 +3626,21 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Dew-point temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is outside -100 to 200, or the vapour pressure has no dew point in -100 to 200. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is outside -100 to 200, or the vapour pressure has no dew point in -100 to 200. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -5835,37 +3657,19 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<rel_hum>
-
-Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
-
-=back
+C<rel_hum>: Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
 
 A number. Dew-point temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dry_bulb >>> or C<<< rel_hum >>> is outside its range, or C<<< rel_hum >>> gives a vapour pressure below saturation at -100 degC. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dry_bulb >>> or C<<< rel_hum >>> is outside its range, or C<<< rel_hum >>> gives a vapour pressure below saturation at -100 degC. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -5882,45 +3686,23 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<t_wet_bulb>: Wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<t_wet_bulb>
-
-Wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Dew-point temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: A temperature that the calculation needs is outside -100 to 200 degC, or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: C<<< t_wet_bulb >>> is above C<<< t_dry_bulb >>>, or C<<< pressure >>> is not above the saturation pressure that the calculation needs. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-A temperature that the calculation needs is outside -100 to 200 degC, or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-C<<< t_wet_bulb >>> is above C<<< t_dry_bulb >>>, or C<<< pressure >>> is not above the saturation pressure that the calculation needs. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -5937,37 +3719,19 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<vap_pres>
-
-Partial pressure of the water vapour in the air. Unit: Pa (IP: psi). Limits: SI: 0.0014051 to 1555074.
-
-=back
+C<vap_pres>: Partial pressure of the water vapour in the air. Unit: Pa (IP: psi). Limits: SI: 0.0014051 to 1555074.
 
 A number. Dew-point temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< vap_pres >>> or C<<< t_dry_bulb >>> is outside its range. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< vap_pres >>> or C<<< t_dry_bulb >>> is outside its range. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -5984,33 +3748,17 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<enthalpy>: Enthalpy of the moist air (heat content) per kg of dry air. Unit: J/kg (IP: Btu/lb). Limits: no limit in the code; tested: -60000 to 2400000 J/kg, -15 to 1010 Btu/lb.
 
-=item C<enthalpy>
-
-Enthalpy of the moist air (heat content) per kg of dry air. Unit: J/kg (IP: Btu/lb). Limits: no limit in the code; tested: -60000 to 2400000 J/kg, -15 to 1010 Btu/lb.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=back
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
 A number. Dry-bulb temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative or the result is not finite. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative or the result is not finite. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -6027,37 +3775,19 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<volume>: Volume of the moist air per kg of dry air. Unit: m3/kg (IP: ft3/lb). Limits: SI: no limit in the code; the tests cover 0.5 to 1.5.
 
-=item C<volume>
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-Volume of the moist air per kg of dry air. Unit: m3/kg (IP: ft3/lb). Limits: SI: no limit in the code; the tests cover 0.5 to 1.5.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Dry-bulb temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, or the result is not finite. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, or the result is not finite. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -6074,29 +3804,15 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<t_rankine>
-
-Temperature in degrees Rankine. Unit: degR. Limits: no limit in the code; the tests cover 311.67 to 851.67.
-
-=back
+C<t_rankine>: Temperature in degrees Rankine. Unit: degR. Limits: no limit in the code; the tests cover 311.67 to 851.67.
 
 A number. Temperature in degrees Fahrenheit. Unit: degF.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-The shift gives a result that is not finite. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: The shift gives a result that is not finite. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -6113,29 +3829,15 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<t_fahrenheit>
-
-Temperature in degrees Fahrenheit. Unit: degF. Limits: no limit in the code; the tests cover -148 to 392.
-
-=back
+C<t_fahrenheit>: Temperature in degrees Fahrenheit. Unit: degF. Limits: no limit in the code; the tests cover -148 to 392.
 
 A number. Temperature in degrees Rankine. Unit: degR.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-The shift gives a result that is not finite. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: The shift gives a result that is not finite. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -6152,41 +3854,21 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Wet-bulb temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, a temperature that the solver needs is outside -100 to 200 degC, or the vapour pressure has no dew point in that range. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, a temperature that the solver needs is outside -100 to 200 degC, or the vapour pressure has no dew point in that range. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -6203,45 +3885,23 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<rel_hum>: Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<rel_hum>
-
-Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Wet-bulb temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dry_bulb >>> or C<<< rel_hum >>> is outside its range, C<<< pressure >>> is 0 or below, or the solver needs a temperature outside -100 to 200 degC. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: The vapour pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dry_bulb >>> or C<<< rel_hum >>> is outside its range, C<<< pressure >>> is 0 or below, or the solver needs a temperature outside -100 to 200 degC. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-The vapour pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -6258,45 +3918,23 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<t_dew_point>: Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<t_dew_point>
-
-Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Wet-bulb temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: A temperature that the calculation needs is outside -100 to 200 degC, or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: C<<< t_dew_point >>> is above C<<< t_dry_bulb >>>, or C<<< pressure >>> is not above the saturation pressure that the calculation needs. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-A temperature that the calculation needs is outside -100 to 200 degC, or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-C<<< t_dew_point >>> is above C<<< t_dry_bulb >>>, or C<<< pressure >>> is not above the saturation pressure that the calculation needs. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -6313,33 +3951,17 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Vapour pressure. Unit: Pa (IP: psi).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -6356,33 +3978,17 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<rel_hum>
-
-Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
-
-=back
+C<rel_hum>: Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
 
 A number. Vapour pressure. Unit: Pa (IP: psi).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dry_bulb >>> or C<<< rel_hum >>> is outside its range. A common cause is 50 for 50 %. Pass 0.5. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dry_bulb >>> or C<<< rel_hum >>> is outside its range. A common cause is 50 for 50 %. Pass 0.5. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -6399,29 +4005,15 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<t_dew_point>
-
-Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=back
+C<t_dew_point>: Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
 A number. Vapour pressure. Unit: Pa (IP: psi).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dew_point >>> is outside -100 to 200. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dew_point >>> is outside -100 to 200. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -6438,37 +4030,19 @@ This form takes IP units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Vapour pressure deficit. Unit: Pa (IP: psi).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dry_bulb >>> is outside its range, C<<< hum_ratio >>> is negative, or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dry_bulb >>> is outside its range, C<<< hum_ratio >>> is negative, or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -6485,79 +4059,39 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<rel_hum>: Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<rel_hum>
-
-Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A hash reference with these fields. All fields are numbers. It does not contain C<<< rel_hum >>>, because you gave that value.
 
 Fields of the hash reference:
 
-=over 4
+C<hum_ratio>: Unit: kg/kg (IP: lb/lb).
 
-=item C<hum_ratio>
+C<t_wet_bulb>: Unit: degC (IP: degF).
 
-Unit: kg/kg (IP: lb/lb).
+C<t_dew_point>: Unit: degC (IP: degF).
 
-=item C<t_wet_bulb>
+C<vap_pres>: Unit: Pa (IP: psi).
 
-Unit: degC (IP: degF).
+C<moist_air_enthalpy>: Unit: J/kg (IP: Btu/lb).
 
-=item C<t_dew_point>
+C<moist_air_volume>: Unit: m3/kg (IP: ft3/lb).
 
-Unit: degC (IP: degF).
-
-=item C<vap_pres>
-
-Unit: Pa (IP: psi).
-
-=item C<moist_air_enthalpy>
-
-Unit: J/kg (IP: Btu/lb).
-
-=item C<moist_air_volume>
-
-Unit: m3/kg (IP: ft3/lb).
-
-=item C<degree_of_saturation>
-
-Unit: none.
-
-=back
+C<degree_of_saturation>: Unit: none.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: An input is outside its range, or the dew point of the state is below -100. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: The vapour pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-An input is outside its range, or the dew point of the state is below -100. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-The vapour pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -6574,79 +4108,39 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<t_dew_point>: Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<t_dew_point>
-
-Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A hash reference with these fields. All fields are numbers. It does not contain C<<< t_dew_point >>>, because you gave that value.
 
 Fields of the hash reference:
 
-=over 4
+C<hum_ratio>: Unit: kg/kg (IP: lb/lb).
 
-=item C<hum_ratio>
+C<t_wet_bulb>: Unit: degC (IP: degF).
 
-Unit: kg/kg (IP: lb/lb).
+C<rel_hum>: Unit: none.
 
-=item C<t_wet_bulb>
+C<vap_pres>: Unit: Pa (IP: psi).
 
-Unit: degC (IP: degF).
+C<moist_air_enthalpy>: Unit: J/kg (IP: Btu/lb).
 
-=item C<rel_hum>
+C<moist_air_volume>: Unit: m3/kg (IP: ft3/lb).
 
-Unit: none.
-
-=item C<vap_pres>
-
-Unit: Pa (IP: psi).
-
-=item C<moist_air_enthalpy>
-
-Unit: J/kg (IP: Btu/lb).
-
-=item C<moist_air_volume>
-
-Unit: m3/kg (IP: ft3/lb).
-
-=item C<degree_of_saturation>
-
-Unit: none.
-
-=back
+C<degree_of_saturation>: Unit: none.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: A temperature is outside -100 to 200, or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: C<<< t_dew_point >>> is above C<<< t_dry_bulb >>>, or the saturation pressure at the dew point is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-A temperature is outside -100 to 200, or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-C<<< t_dew_point >>> is above C<<< t_dry_bulb >>>, or the saturation pressure at the dew point is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -6663,79 +4157,39 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<t_wet_bulb>: Wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<t_wet_bulb>
-
-Wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A hash reference with these fields. All fields are numbers. It does not contain C<<< t_wet_bulb >>>, because you gave that value.
 
 Fields of the hash reference:
 
-=over 4
+C<hum_ratio>: Unit: kg/kg (IP: lb/lb).
 
-=item C<hum_ratio>
+C<t_dew_point>: Unit: degC (IP: degF).
 
-Unit: kg/kg (IP: lb/lb).
+C<rel_hum>: Unit: none.
 
-=item C<t_dew_point>
+C<vap_pres>: Unit: Pa (IP: psi).
 
-Unit: degC (IP: degF).
+C<moist_air_enthalpy>: Unit: J/kg (IP: Btu/lb).
 
-=item C<rel_hum>
+C<moist_air_volume>: Unit: m3/kg (IP: ft3/lb).
 
-Unit: none.
-
-=item C<vap_pres>
-
-Unit: Pa (IP: psi).
-
-=item C<moist_air_enthalpy>
-
-Unit: J/kg (IP: Btu/lb).
-
-=item C<moist_air_volume>
-
-Unit: m3/kg (IP: ft3/lb).
-
-=item C<degree_of_saturation>
-
-Unit: none.
-
-=back
+C<degree_of_saturation>: Unit: none.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: A temperature is outside -100 to 200, C<<< pressure >>> is 0 or below, or the dew point of the state is below -100. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: C<<< t_wet_bulb >>> is above C<<< t_dry_bulb >>>, or a saturation or vapour pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-A temperature is outside -100 to 200, C<<< pressure >>> is 0 or below, or the dew point of the state is below -100. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-C<<< t_wet_bulb >>> is above C<<< t_dry_bulb >>>, or a saturation or vapour pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -6752,41 +4206,21 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Degree of saturation. Unit: none.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dry_bulb >>> is outside -100 to 200, C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dry_bulb >>> is outside -100 to 200, C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-The saturation pressure at C<<< t_dry_bulb >>> is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: The saturation pressure at C<<< t_dry_bulb >>> is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -6803,33 +4237,17 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Density of dry air. Unit: kg/m3 (IP: lb/ft3).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is at or below -273.15, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is at or below -273.15, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -6846,29 +4264,15 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=back
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
 A number. Enthalpy of dry air. Unit: J/kg (IP: Btu/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-The result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: The result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -6885,33 +4289,17 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Volume of dry air. Unit: m3/kg (IP: ft3/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is at or below -273.15, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is at or below -273.15, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -6928,33 +4316,17 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<enthalpy>: Enthalpy of the moist air (heat content) per kg of dry air. Unit: J/kg (IP: Btu/lb). Limits: no limit in the code; tested: -60000 to 2400000 J/kg, -15 to 1010 Btu/lb.
 
-=item C<enthalpy>
-
-Enthalpy of the moist air (heat content) per kg of dry air. Unit: J/kg (IP: Btu/lb). Limits: no limit in the code; tested: -60000 to 2400000 J/kg, -15 to 1010 Btu/lb.
-
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=back
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
 A number. Humidity ratio. Unit: kg/kg (IP: lb/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dry_bulb >>> is so low (below about -1344) that the latent term is not positive, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dry_bulb >>> is so low (below about -1344) that the latent term is not positive, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -6971,41 +4343,21 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<rel_hum>: Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<rel_hum>
-
-Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Humidity ratio. Unit: kg/kg (IP: lb/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: An input is outside its allowed range. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-An input is outside its allowed range. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-The vapour pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: The vapour pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -7022,29 +4374,15 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<specific_hum>
-
-Specific humidity (kg of water per kg of moist air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more and below 1.
-
-=back
+C<specific_hum>: Specific humidity (kg of water per kg of moist air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more and below 1.
 
 A number. Humidity ratio. Unit: kg/kg (IP: lb/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< specific_hum >>> is below 0, or is 1 or above. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< specific_hum >>> is below 0, or is 1 or above. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -7061,37 +4399,19 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dew_point>: Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dew_point>
-
-Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Humidity ratio. Unit: kg/kg (IP: lb/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dew_point >>> is outside -100 to 200 or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dew_point >>> is outside -100 to 200 or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-The saturation pressure at the dew point is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: The saturation pressure at the dew point is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -7108,41 +4428,21 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<t_wet_bulb>: Wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=item C<t_wet_bulb>
-
-Wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Humidity ratio. Unit: kg/kg (IP: lb/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_wet_bulb >>> is outside -100 to 200, C<<< pressure >>> is 0 or below, or an extreme C<<< t_dry_bulb >>> makes the equation undefined. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_wet_bulb >>> is outside -100 to 200, C<<< pressure >>> is 0 or below, or an extreme C<<< t_dry_bulb >>> makes the equation undefined. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-C<<< t_wet_bulb >>> is above C<<< t_dry_bulb >>>, or the saturation pressure at the wet bulb is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: C<<< t_wet_bulb >>> is above C<<< t_dry_bulb >>>, or the saturation pressure at the wet bulb is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -7159,37 +4459,19 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<vap_pres>: Partial pressure of the water vapour in the air. Unit: Pa (IP: psi). Limits: 0 or more.
 
-=item C<vap_pres>
-
-Partial pressure of the water vapour in the air. Unit: Pa (IP: psi). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Humidity ratio. Unit: kg/kg (IP: lb/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< vap_pres >>> is negative, C<<< pressure >>> is 0 or below, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< vap_pres >>> is negative, C<<< pressure >>> is 0 or below, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-C<<< vap_pres >>> is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: C<<< vap_pres >>> is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -7206,37 +4488,19 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Density of moist air. Unit: kg/m3 (IP: lb/ft3).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is at or below -273.15, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is at or below -273.15, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -7253,33 +4517,17 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=back
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
 A number. Enthalpy of moist air per kg of dry air. Unit: J/kg (IP: Btu/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -7296,37 +4544,19 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Volume of moist air per kg of dry air. Unit: m3/kg (IP: ft3/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is at or below absolute zero, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is at or below absolute zero, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -7343,37 +4573,19 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Relative humidity, as a fraction. Unit: none.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is outside -100 to 200, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is outside -100 to 200, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -7390,37 +4602,19 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<t_dew_point>
-
-Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
-
-=back
+C<t_dew_point>: Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
 
 A number. Relative humidity, as a fraction. Unit: none.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: A temperature is outside -100 to 200. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-A temperature is outside -100 to 200. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-C<<< t_dew_point >>> is above C<<< t_dry_bulb >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: C<<< t_dew_point >>> is above C<<< t_dry_bulb >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -7437,41 +4631,21 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<t_wet_bulb>: Wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<t_wet_bulb>
-
-Wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Relative humidity, as a fraction. Unit: none.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: A temperature is outside -100 to 200 or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-A temperature is outside -100 to 200 or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-C<<< t_wet_bulb >>> is above C<<< t_dry_bulb >>>, or the saturation pressure at the wet bulb is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: C<<< t_wet_bulb >>> is above C<<< t_dry_bulb >>>, or the saturation pressure at the wet bulb is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -7488,33 +4662,17 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<vap_pres>
-
-Partial pressure of the water vapour in the air. Unit: Pa (IP: psi). Limits: 0 or more.
-
-=back
+C<vap_pres>: Partial pressure of the water vapour in the air. Unit: Pa (IP: psi). Limits: 0 or more.
 
 A number. Relative humidity, as a fraction. Unit: none.
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< vap_pres >>> is negative, C<<< t_dry_bulb >>> is outside -100 to 200, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< vap_pres >>> is negative, C<<< t_dry_bulb >>> is outside -100 to 200, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -7531,37 +4689,19 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Enthalpy of saturated air per kg of dry air. Unit: J/kg (IP: Btu/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: An input is outside its allowed range. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-An input is outside its allowed range. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-The saturation pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: The saturation pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -7578,37 +4718,19 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Humidity ratio of saturated air. Unit: kg/kg (IP: lb/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: An input is outside its allowed range. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-An input is outside its allowed range. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-The saturation pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=back
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: The saturation pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
 Example:
 
@@ -7625,29 +4747,15 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=back
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
 A number. Saturation vapour pressure. Unit: Pa (IP: psi).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dry_bulb >>> is outside -100 to 200. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dry_bulb >>> is outside -100 to 200. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -7664,37 +4772,19 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<station_pressure>: Pressure that a barometer shows at the station. Unit: Pa (IP: psi). Limits: SI: no limit in the code; the tests cover 30000 to 110000.
 
-=item C<station_pressure>
+C<altitude>: Height above sea level. Unit: m (IP: ft). Limits: no limit in the code; tested: -500 to 10000 m, -1000 to 30000 ft.
 
-Pressure that a barometer shows at the station. Unit: Pa (IP: psi). Limits: SI: no limit in the code; the tests cover 30000 to 110000.
-
-=item C<altitude>
-
-Height above sea level. Unit: m (IP: ft). Limits: no limit in the code; tested: -500 to 10000 m, -1000 to 30000 ft.
-
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=back
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
 A number. Pressure reduced to sea level. Unit: Pa (IP: psi).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-The mean temperature of the air column, found from C<<< t_dry_bulb >>> and C<<< altitude >>>, is at or below absolute zero, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: The mean temperature of the air column, found from C<<< t_dry_bulb >>> and C<<< altitude >>>, is at or below absolute zero, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -7711,29 +4801,15 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=back
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
 A number. Specific humidity. Unit: kg/kg (IP: lb/lb).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -7750,29 +4826,15 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<altitude>
-
-Height above sea level. Unit: m (IP: ft). Limits: no limit in the code; tested: -500 to 10000 m, -1000 to 30000 ft.
-
-=back
+C<altitude>: Height above sea level. Unit: m (IP: ft). Limits: no limit in the code; tested: -500 to 10000 m, -1000 to 30000 ft.
 
 A number. Pressure of the standard atmosphere. Unit: Pa (IP: psi).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< altitude >>> is so high that the base of the formula is negative, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< altitude >>> is so high that the base of the formula is negative, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -7789,25 +4851,13 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<altitude>
-
-Height above sea level. Unit: m (IP: ft). Limits: no limit in the code; tested: -500 to 10000 m, -1000 to 30000 ft.
-
-=back
+C<altitude>: Height above sea level. Unit: m (IP: ft). Limits: no limit in the code; tested: -500 to 10000 m, -1000 to 30000 ft.
 
 A number. Temperature of the standard atmosphere. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
-
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=back
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
 Example:
 
@@ -7824,37 +4874,19 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<sea_level_pressure>: Pressure reduced to sea level. Unit: Pa (IP: psi). Limits: SI: no limit in the code; the tests cover 30000 to 110000.
 
-=item C<sea_level_pressure>
+C<altitude>: Height above sea level. Unit: m (IP: ft). Limits: no limit in the code; tested: -500 to 10000 m, -1000 to 30000 ft.
 
-Pressure reduced to sea level. Unit: Pa (IP: psi). Limits: SI: no limit in the code; the tests cover 30000 to 110000.
-
-=item C<altitude>
-
-Height above sea level. Unit: m (IP: ft). Limits: no limit in the code; tested: -500 to 10000 m, -1000 to 30000 ft.
-
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
-
-=back
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: no limit in the code; the tests cover SI: -100 to 200; IP: -148 to 392.
 
 A number. Pressure at the station. Unit: Pa (IP: psi).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-The mean temperature of the air column, found from C<<< t_dry_bulb >>> and C<<< altitude >>>, is at or below absolute zero, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: The mean temperature of the air column, found from C<<< t_dry_bulb >>> and C<<< altitude >>>, is at or below absolute zero, or the result overflows. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -7871,41 +4903,21 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Dew-point temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is outside -100 to 200, or the vapour pressure has no dew point in -100 to 200. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, C<<< t_dry_bulb >>> is outside -100 to 200, or the vapour pressure has no dew point in -100 to 200. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -7922,37 +4934,19 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<rel_hum>
-
-Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
-
-=back
+C<rel_hum>: Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
 
 A number. Dew-point temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dry_bulb >>> or C<<< rel_hum >>> is outside its range, or C<<< rel_hum >>> gives a vapour pressure below saturation at -100 degC. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dry_bulb >>> or C<<< rel_hum >>> is outside its range, or C<<< rel_hum >>> gives a vapour pressure below saturation at -100 degC. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -7969,45 +4963,23 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<t_wet_bulb>: Wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<t_wet_bulb>
-
-Wet-bulb temperature (what a thermometer with a wet cloth on its tip shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Dew-point temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: A temperature that the calculation needs is outside -100 to 200 degC, or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: C<<< t_wet_bulb >>> is above C<<< t_dry_bulb >>>, or C<<< pressure >>> is not above the saturation pressure that the calculation needs. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-A temperature that the calculation needs is outside -100 to 200 degC, or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-C<<< t_wet_bulb >>> is above C<<< t_dry_bulb >>>, or C<<< pressure >>> is not above the saturation pressure that the calculation needs. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -8024,37 +4996,19 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<vap_pres>
-
-Partial pressure of the water vapour in the air. Unit: Pa (IP: psi). Limits: SI: 0.0014051 to 1555074.
-
-=back
+C<vap_pres>: Partial pressure of the water vapour in the air. Unit: Pa (IP: psi). Limits: SI: 0.0014051 to 1555074.
 
 A number. Dew-point temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< vap_pres >>> or C<<< t_dry_bulb >>> is outside its range. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< vap_pres >>> or C<<< t_dry_bulb >>> is outside its range. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -8071,33 +5025,17 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<enthalpy>: Enthalpy of the moist air (heat content) per kg of dry air. Unit: J/kg (IP: Btu/lb). Limits: no limit in the code; tested: -60000 to 2400000 J/kg, -15 to 1010 Btu/lb.
 
-=item C<enthalpy>
-
-Enthalpy of the moist air (heat content) per kg of dry air. Unit: J/kg (IP: Btu/lb). Limits: no limit in the code; tested: -60000 to 2400000 J/kg, -15 to 1010 Btu/lb.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=back
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
 A number. Dry-bulb temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative or the result is not finite. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative or the result is not finite. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -8114,37 +5052,19 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<volume>: Volume of the moist air per kg of dry air. Unit: m3/kg (IP: ft3/lb). Limits: SI: no limit in the code; the tests cover 0.5 to 1.5.
 
-=item C<volume>
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-Volume of the moist air per kg of dry air. Unit: m3/kg (IP: ft3/lb). Limits: SI: no limit in the code; the tests cover 0.5 to 1.5.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Dry-bulb temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, or the result is not finite. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, or the result is not finite. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -8161,41 +5081,21 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Wet-bulb temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, a temperature that the solver needs is outside -100 to 200 degC, or the vapour pressure has no dew point in that range. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative, C<<< pressure >>> is 0 or below, a temperature that the solver needs is outside -100 to 200 degC, or the vapour pressure has no dew point in that range. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -8212,45 +5112,23 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<rel_hum>: Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<rel_hum>
-
-Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Wet-bulb temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dry_bulb >>> or C<<< rel_hum >>> is outside its range, C<<< pressure >>> is 0 or below, or the solver needs a temperature outside -100 to 200 degC. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: The vapour pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dry_bulb >>> or C<<< rel_hum >>> is outside its range, C<<< pressure >>> is 0 or below, or the solver needs a temperature outside -100 to 200 degC. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-The vapour pressure is not below C<<< pressure >>>. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -8267,45 +5145,23 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<t_dew_point>: Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<t_dew_point>
-
-Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392, and not above the dry-bulb temperature.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Wet-bulb temperature. Unit: degC (IP: degF).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
+C<Math::RiceMath::Psychro::Error::OutOfRange>: A temperature that the calculation needs is outside -100 to 200 degC, or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
 
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: C<<< t_dew_point >>> is above C<<< t_dry_bulb >>>, or C<<< pressure >>> is not above the saturation pressure that the calculation needs. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
 
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-A temperature that the calculation needs is outside -100 to 200 degC, or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
-
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
-
-C<<< t_dew_point >>> is above C<<< t_dry_bulb >>>, or C<<< pressure >>> is not above the saturation pressure that the calculation needs. Fix: Give values that can exist in the same sample of air. Check the pressure and the units.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
-
-=back
+C<Math::RiceMath::Psychro::Error::NoConvergence>: The search for the answer does not reach its aim. The search always ends, so this error is very rare. Fix: Check the inputs. Report the values on the issues page.
 
 Example:
 
@@ -8322,33 +5178,17 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Vapour pressure. Unit: Pa (IP: psi).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< hum_ratio >>> is negative or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< hum_ratio >>> is negative or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -8365,33 +5205,17 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
-
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<rel_hum>
-
-Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
-
-=back
+C<rel_hum>: Relative humidity, as a fraction (0.5 means 50 %). Unit: none. Limits: 0 to 1.
 
 A number. Vapour pressure. Unit: Pa (IP: psi).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dry_bulb >>> or C<<< rel_hum >>> is outside its range. A common cause is 50 for 50 %. Pass 0.5. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dry_bulb >>> or C<<< rel_hum >>> is outside its range. A common cause is 50 for 50 %. Pass 0.5. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -8408,29 +5232,15 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<t_dew_point>
-
-Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=back
+C<t_dew_point>: Dew-point temperature (the temperature at which the air starts to drop water). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
 A number. Vapour pressure. Unit: Pa (IP: psi).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dew_point >>> is outside -100 to 200. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dew_point >>> is outside -100 to 200. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -8447,37 +5257,19 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
+C<t_dry_bulb>: Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
 
-=item C<t_dry_bulb>
+C<hum_ratio>: Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
 
-Dry-bulb temperature (the air temperature that an ordinary thermometer shows). Unit: degC (IP: degF). Limits: SI: -100 to 200; IP: -148 to 392.
-
-=item C<hum_ratio>
-
-Humidity ratio (kg of water per kg of dry air). Unit: kg/kg (IP: lb/lb). Limits: 0 or more.
-
-=item C<pressure>
-
-Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
-
-=back
+C<pressure>: Total air pressure. Unit: Pa (IP: psi). Limits: above 0; tested: 1000 to 1000000 Pa, 0.145 to 145 psi.
 
 A number. Vapour pressure deficit. Unit: Pa (IP: psi).
 
 Errors thrown:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
-
-C<<< t_dry_bulb >>> is outside its range, C<<< hum_ratio >>> is negative, or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
-
-=back
+C<Math::RiceMath::Psychro::Error::OutOfRange>: C<<< t_dry_bulb >>> is outside its range, C<<< hum_ratio >>> is negative, or C<<< pressure >>> is 0 or below. Fix: Give a value inside the limits in the Inputs table.
 
 Example:
 
@@ -8494,25 +5286,13 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<t_kelvin>
-
-Temperature in kelvin. Unit: K. Limits: no limit in the code; the tests cover 173.15 to 473.15.
-
-=back
+C<t_kelvin>: Temperature in kelvin. Unit: K. Limits: no limit in the code; the tests cover 173.15 to 473.15.
 
 A number. Temperature in degrees Celsius. Unit: degC.
 
 Errors thrown:
 
-=over 4
-
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=back
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
 Example:
 
@@ -8529,25 +5309,13 @@ This form takes SI units (32-bit numbers).
 
 Inputs, in call order:
 
-=over 4
-
-=item C<t_celsius>
-
-Temperature in degrees Celsius. Unit: degC. Limits: no limit in the code; the tests cover -100 to 200.
-
-=back
+C<t_celsius>: Temperature in degrees Celsius. Unit: degC. Limits: no limit in the code; the tests cover -100 to 200.
 
 A number. Temperature in kelvin. Unit: K.
 
 Errors thrown:
 
-=over 4
-
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite. Fix: Give a finite number.
-
-=back
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite. Fix: Give a finite number.
 
 Example:
 
@@ -8576,64 +5344,34 @@ This program prints C<bad input: rel_hum>.
 
 These classes exist:
 
-=over 4
+C<Math::RiceMath::Psychro::Error::OutOfRange>: An input is outside its limits.
 
-=item C<Math::RiceMath::Psychro::Error::OutOfRange>
+C<Math::RiceMath::Psychro::Error::InconsistentInputs>: The inputs do not make one possible state of air.
 
-An input is outside its limits.
+C<Math::RiceMath::Psychro::Error::NonFinite>: An input is NaN (not a number) or infinite.
 
-=item C<Math::RiceMath::Psychro::Error::InconsistentInputs>
+C<Math::RiceMath::Psychro::Error::NoConvergence>: A search for the answer did not reach its aim.
 
-The inputs do not make one possible state of air.
-
-=item C<Math::RiceMath::Psychro::Error::NonFinite>
-
-An input is NaN (not a number) or infinite.
-
-=item C<Math::RiceMath::Psychro::Error::NoConvergence>
-
-A search for the answer did not reach its aim.
-
-=item C<Math::RiceMath::Psychro::Error::NullPointer>
-
-The C library got no place for a result.
+C<Math::RiceMath::Psychro::Error::NullPointer>: The C library got no place for a result.
 The Perl module always gives one.
 
-=item C<Math::RiceMath::Psychro::Error::LibraryNotFound>
-
-Perl cannot find the C library.
+C<Math::RiceMath::Psychro::Error::LibraryNotFound>: Perl cannot find the C library.
 This error occurs at the C<use> line.
 Build the library, or set C<RICEMATH_PSYCHRO_LIB>.
 
-=back
-
 Each error object has these methods:
 
-=over 4
+C<status>: The status number from the C library.
 
-=item C<status>
+C<kind>: The number of the error kind.
 
-The status number from the C library.
+C<kind_name>: The name of the error kind, for example C<out_of_range>.
 
-=item C<kind>
-
-The number of the error kind.
-
-=item C<kind_name>
-
-The name of the error kind, for example C<out_of_range>.
-
-=item C<field>
-
-The name of the bad input.
+C<field>: The name of the bad input.
 It can be undefined.
 
-=item C<position>
-
-The position of the bad input, from 0.
+C<position>: The position of the bad input, from 0.
 It can be undefined.
-
-=back
 
 An error object prints as a short message.
 
