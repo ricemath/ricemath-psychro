@@ -6,7 +6,7 @@ use Carp qw(croak);
 use Test2::V0;
 use File::Find;
 
-my $root  = -d 'perl'                ? 'perl'                : '.';
+my $root  = -d 'perl' ? 'perl' : '.';
 my $cargo = "$root/../Cargo.toml";
 
 my %listed;
@@ -28,8 +28,8 @@ my @files;
 find( { no_chdir => 1, wanted => sub { push @files, $File::Find::name if -f $_ } }, $root );
 for my $f (@files) {
     ( my $rel = $f ) =~ s{^\Q$root\E/}{}x;
-    $rel =~ s{^[.]/}{}x;
-    next if $rel =~ m{^blib/}x || $generated{$rel};
+    $rel             =~ s{^[.]/}{}x;
+    next if $rel     =~ m{^blib/}x || $generated{$rel};
     ok( $listed{$rel}, "in MANIFEST: $rel" );
 }
 

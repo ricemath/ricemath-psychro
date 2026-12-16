@@ -23,19 +23,25 @@ ok( version::is_strict($Math::RiceMath::Psychro::FFI::VERSION), 'VERSION is stri
 is( $Math::RiceMath::Psychro::FFI::VERSION, 'v0.1.1', 'VERSION is v0.1.1' );
 
 is( [ Math::RiceMath::Psychro::FFI::library_names('MSWin32') ],
-    [qw(ricemath_psychro_capi.dll libricemath_psychro_capi.dll)], 'Windows names' );
+    [qw(ricemath_psychro_capi.dll libricemath_psychro_capi.dll)],
+    'Windows names'
+);
 is( [ Math::RiceMath::Psychro::FFI::library_names('darwin') ],
-    ['libricemath_psychro_capi.dylib'], 'macOS name' );
+    ['libricemath_psychro_capi.dylib'],
+    'macOS name'
+);
 is( [ Math::RiceMath::Psychro::FFI::library_names('linux') ],
-    ['libricemath_psychro_capi.so'], 'Linux name' );
+    ['libricemath_psychro_capi.so'],
+    'Linux name'
+);
 
 subtest 'a missing RICEMATH_PSYCHRO_LIB throws at once' => sub {
     local $ENV{RICEMATH_PSYCHRO_LIB} = File::Spec->catfile( tempdir( CLEANUP => 1 ), 'none' );
     my $e = dies { Math::RiceMath::Psychro::FFI::library_path() };
     isa_ok( $e, 'Math::RiceMath::Psychro::Error::LibraryNotFound' );
-    like( "$e", qr/RICEMATH_PSYCHRO_LIB=/x, 'names the variable' );
+    like( "$e", qr/RICEMATH_PSYCHRO_LIB=/x,    'names the variable' );
     like( "$e", qr/ricemath_psychro_capi[.]/x, 'names the file' );
-    like( "$e", qr/\Q$URL\E/x, 'names the releases page' );
+    like( "$e", qr/\Q$URL\E/x,                 'names the releases page' );
 };
 
 subtest 'RICEMATH_PSYCHRO_LIB wins' => sub {
@@ -51,8 +57,7 @@ subtest 'the share directory is searched' => sub {
         $path = File::Spec->catdir( $path, $part );
         mkdir $path or croak "mkdir: $!";
     }
-    my $file =
-        touch( File::Spec->catfile( $path, 'libricemath_psychro_capi.dll' ) );
+    my $file = touch( File::Spec->catfile( $path, 'libricemath_psychro_capi.dll' ) );
     local $ENV{RICEMATH_PSYCHRO_LIB} = q{};
     local @INC = ( @INC, $dir );
     is( Math::RiceMath::Psychro::FFI::library_path( $dir, 'MSWin32' ),

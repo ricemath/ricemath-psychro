@@ -19,7 +19,7 @@ sub library_names {
     my ($os) = @_;
     $os //= $^O;
     return qw(ricemath_psychro_capi.dll libricemath_psychro_capi.dll) if $os eq 'MSWin32';
-    return 'libricemath_psychro_capi.dylib'                          if $os eq 'darwin';
+    return 'libricemath_psychro_capi.dylib'                           if $os eq 'darwin';
     return 'libricemath_psychro_capi.so';
 }
 
@@ -42,7 +42,7 @@ sub _in_dirs {
 
 sub _from_alien {
     my ($names) = @_;
-    my %want    = map  { $_ => 1 } @{$names};
+    my %want    = map { $_ => 1 } @{$names};
     my @libs    = eval { require Alien::RiceMath; Alien::RiceMath->dynamic_libs };
     return _first_file( grep { $want{ basename($_) } } @libs );
 }
@@ -57,8 +57,8 @@ sub _from_checklib {
 
 sub _system_dirs {
     my ($os) = @_;
-    my $var =
-          $os eq 'MSWin32' ? 'PATH'
+    my $var
+        = $os eq 'MSWin32' ? 'PATH'
         : $os eq 'darwin'  ? 'DYLD_LIBRARY_PATH'
         :                    'LD_LIBRARY_PATH';
     my $sep  = $os eq 'MSWin32' ? q{;} : q{:};
@@ -90,12 +90,8 @@ sub library_path {
     my $up    = File::Spec->catdir( ( File::Spec->updir ) x 5 );
     my $root  = $given_root // abs_path( File::Spec->catdir( dirname( abs_path(__FILE__) ), $up ) );
     my $build = File::Spec->catdir( $root // File::Spec->curdir, 'target', 'release' );
-    return
-           _from_alien( \@names )
-        // _in_dirs( \@names, @share )
-        // _from_checklib()
-        // _in_dirs( \@names, _system_dirs($os) )
-        // _in_dirs( \@names, $build )
+    return _from_alien( \@names ) // _in_dirs( \@names, @share ) // _from_checklib()
+        // _in_dirs( \@names, _system_dirs($os) ) // _in_dirs( \@names, $build )
         // _not_found( "tried RICEMATH_PSYCHRO_LIB (not set), Alien::RiceMath, the share and "
             . "system directories and $build for $all" );
 }
