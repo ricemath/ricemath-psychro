@@ -224,6 +224,8 @@ Where a limit differs between SI and IP, the Limits text shows both.
 
 =head2 calc_from_rel_hum_ip
 
+Function: B<calc_from_rel_hum_ip>.
+
 Gives you the whole moist-air state in one call, when you know the temperature, the relative humidity and the pressure. Use it when you need many properties at once.
 
 This form takes IP units (double precision).
@@ -272,6 +274,8 @@ Example:
   my $air_ip = calc_from_rel_hum_ip(77, 0.5, 14.696);
 
 =head2 calc_from_t_dew_point_ip
+
+Function: B<calc_from_t_dew_point_ip>.
 
 Gives you the whole moist-air state in one call, when you know the temperature, the dew point and the pressure. Use it when you need many properties at once.
 
@@ -322,6 +326,8 @@ Example:
 
 =head2 calc_from_t_wet_bulb_ip
 
+Function: B<calc_from_t_wet_bulb_ip>.
+
 Gives you the whole moist-air state in one call, when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you need many properties at once.
 
 This form takes IP units (double precision).
@@ -371,6 +377,8 @@ Example:
 
 =head2 degree_of_saturation_ip
 
+Function: B<degree_of_saturation_ip>.
+
 Tells you how full of water the air is, compared with full air at the same temperature and pressure. The answer is 0 for dry air and 1 for full air.
 
 This form takes IP units (double precision).
@@ -402,6 +410,8 @@ Example:
 
 =head2 dry_air_density_ip
 
+Function: B<dry_air_density_ip>.
+
 Tells you the mass of 1 m3 of dry air, at a temperature and a pressure. Use it to turn an air flow in volume into a flow in mass.
 
 This form takes IP units (double precision).
@@ -429,6 +439,8 @@ Example:
 
 =head2 dry_air_enthalpy_ip
 
+Function: B<dry_air_enthalpy_ip>.
+
 Tells you the heat content of 1 kg of dry air at a temperature. Use it to size heating or cooling.
 
 This form takes IP units (double precision).
@@ -453,6 +465,8 @@ Example:
   printf "ip: %.6g\n", dry_air_enthalpy_ip(77);
 
 =head2 dry_air_volume_ip
+
+Function: B<dry_air_volume_ip>.
 
 Tells you how much space 1 kg of dry air takes, at a temperature and a pressure. Use it to size fans and ducts.
 
@@ -481,6 +495,8 @@ Example:
 
 =head2 hum_ratio_from_enthalpy_and_t_dry_bulb_ip
 
+Function: B<hum_ratio_from_enthalpy_and_t_dry_bulb_ip>.
+
 Tells you the humidity ratio when you know the heat content and the air temperature. Use it to undo a moist-air enthalpy calculation.
 
 This form takes IP units (double precision).
@@ -507,6 +523,8 @@ Example:
   printf "ip: %.6g\n", hum_ratio_from_enthalpy_and_t_dry_bulb_ip(30, 77);
 
 =head2 hum_ratio_from_rel_hum_ip
+
+Function: B<hum_ratio_from_rel_hum_ip>.
 
 Tells you how many kg of water the air holds for each kg of dry air, when you know the temperature, the relative humidity and the pressure. Use it when a sensor gives relative humidity.
 
@@ -539,6 +557,8 @@ Example:
 
 =head2 hum_ratio_from_specific_hum_ip
 
+Function: B<hum_ratio_from_specific_hum_ip>.
+
 Changes a specific humidity into a humidity ratio. Use it when your data counts water per kg of moist air.
 
 This form takes IP units (double precision).
@@ -563,6 +583,8 @@ Example:
   printf "ip: %.6g\n", hum_ratio_from_specific_hum_ip(0.0099);
 
 =head2 hum_ratio_from_t_dew_point_ip
+
+Function: B<hum_ratio_from_t_dew_point_ip>.
 
 Tells you the humidity ratio of the air when you know its dew point and the pressure. Use it when a dew-point sensor is your source.
 
@@ -592,6 +614,8 @@ Example:
   printf "ip: %.6g\n", hum_ratio_from_t_dew_point_ip(57, 14.696);
 
 =head2 hum_ratio_from_t_wet_bulb_ip
+
+Function: B<hum_ratio_from_t_wet_bulb_ip>.
 
 Tells you the humidity ratio when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you have a wet-bulb thermometer.
 
@@ -624,6 +648,8 @@ Example:
 
 =head2 hum_ratio_from_vap_pres_ip
 
+Function: B<hum_ratio_from_vap_pres_ip>.
+
 Tells you how many kg of water the air holds for each kg of dry air, when you know the vapour pressure. Use it to move from a pressure view to a mass view.
 
 This form takes IP units (double precision).
@@ -652,6 +678,8 @@ Example:
   printf "ip: %.6g\n", hum_ratio_from_vap_pres_ip(0.23, 14.696);
 
 =head2 moist_air_density_ip
+
+Function: B<moist_air_density_ip>.
 
 Tells you the mass of 1 m3 of moist air, water included. Use it to turn an air flow in volume into a flow in mass.
 
@@ -682,6 +710,8 @@ Example:
 
 =head2 moist_air_enthalpy_ip
 
+Function: B<moist_air_enthalpy_ip>.
+
 Tells you the heat content of moist air, for each kg of dry air in it. Use it to size heating, cooling and drying.
 
 This form takes IP units (double precision).
@@ -708,6 +738,8 @@ Example:
   printf "ip: %.6g\n", moist_air_enthalpy_ip(77, 0.01);
 
 =head2 moist_air_volume_ip
+
+Function: B<moist_air_volume_ip>.
 
 Tells you how much space moist air takes, for each kg of dry air in it. Use it to size fans and ducts.
 
@@ -738,6 +770,8 @@ Example:
 
 =head2 rel_hum_from_hum_ratio_ip
 
+Function: B<rel_hum_from_hum_ratio_ip>.
+
 Tells you the relative humidity when you know how much water the air holds by mass. Use it to show a humidity that people know.
 
 This form takes IP units (double precision).
@@ -767,6 +801,8 @@ Example:
 
 =head2 rel_hum_from_t_dew_point_ip
 
+Function: B<rel_hum_from_t_dew_point_ip>.
+
 Tells you the relative humidity when you know the air temperature and the dew point. Use it to turn a dew-point reading into a humidity that people know.
 
 This form takes IP units (double precision).
@@ -795,6 +831,8 @@ Example:
   printf "ip: %.6g\n", rel_hum_from_t_dew_point_ip(77, 57);
 
 =head2 rel_hum_from_t_wet_bulb_ip
+
+Function: B<rel_hum_from_t_wet_bulb_ip>.
 
 Tells you the relative humidity when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it with a wet-bulb thermometer.
 
@@ -827,6 +865,8 @@ Example:
 
 =head2 rel_hum_from_vap_pres_ip
 
+Function: B<rel_hum_from_vap_pres_ip>.
+
 Tells you how full of water the air is, as a fraction, when you know the vapour pressure. Use it to show a humidity that people know.
 
 This form takes IP units (double precision).
@@ -853,6 +893,8 @@ Example:
   printf "ip: %.6g\n", rel_hum_from_vap_pres_ip(77, 0.23);
 
 =head2 sat_air_enthalpy_ip
+
+Function: B<sat_air_enthalpy_ip>.
 
 Tells you the heat content of air that is full of water, at a given temperature and pressure. Use it for cooling-coil and drying work.
 
@@ -883,6 +925,8 @@ Example:
 
 =head2 sat_hum_ratio_ip
 
+Function: B<sat_hum_ratio_ip>.
+
 Tells you the most water that air can carry, in kg per kg of dry air, at a given temperature and pressure. Use it to know when air is full.
 
 This form takes IP units (double precision).
@@ -912,6 +956,8 @@ Example:
 
 =head2 sat_vap_pres_ip
 
+Function: B<sat_vap_pres_ip>.
+
 Tells you the most water vapour that air can hold at a given temperature, written as a pressure. Use it as the base of most humidity work.
 
 This form takes IP units (double precision).
@@ -936,6 +982,8 @@ Example:
   printf "ip: %.6g\n", sat_vap_pres_ip(77);
 
 =head2 sea_level_pressure_ip
+
+Function: B<sea_level_pressure_ip>.
 
 Tells you what the pressure would be at sea level, when you know the pressure at your height. Use it to compare readings from places at different heights.
 
@@ -966,6 +1014,8 @@ Example:
 
 =head2 specific_hum_from_hum_ratio_ip
 
+Function: B<specific_hum_from_hum_ratio_ip>.
+
 Changes a humidity ratio into a specific humidity. The first counts water per kg of dry air. The second counts water per kg of moist air.
 
 This form takes IP units (double precision).
@@ -990,6 +1040,8 @@ Example:
   printf "ip: %.6g\n", specific_hum_from_hum_ratio_ip(0.01);
 
 =head2 standard_atm_pressure_ip
+
+Function: B<standard_atm_pressure_ip>.
 
 Tells you the air pressure of a standard atmosphere at a height above sea level. Use it when you have no barometer reading.
 
@@ -1016,6 +1068,8 @@ Example:
 
 =head2 standard_atm_temperature_ip
 
+Function: B<standard_atm_temperature_ip>.
+
 Tells you the air temperature of a standard atmosphere at a height above sea level. Use it as a default when you have no measured temperature.
 
 This form takes IP units (double precision).
@@ -1038,6 +1092,8 @@ Example:
   printf "ip: %.6g\n", standard_atm_temperature_ip(3000);
 
 =head2 station_pressure_ip
+
+Function: B<station_pressure_ip>.
 
 Tells you the pressure that a barometer shows at your height, when you know the sea-level pressure of a weather report. It is the reverse of C<<< sea_level_pressure >>>.
 
@@ -1067,6 +1123,8 @@ Example:
   printf "ip: %.6g\n", station_pressure_ip(14.696, 3000, 77);
 
 =head2 t_dew_point_from_hum_ratio_ip
+
+Function: B<t_dew_point_from_hum_ratio_ip>.
 
 Tells you the dew point when you know how much water the air holds by mass. Use it when your data is a humidity ratio.
 
@@ -1099,6 +1157,8 @@ Example:
 
 =head2 t_dew_point_from_rel_hum_ip
 
+Function: B<t_dew_point_from_rel_hum_ip>.
+
 Tells you the temperature at which the air starts to drop water, when you know the temperature and the relative humidity. Use it to check if a wall or a pipe will get wet.
 
 This form takes IP units (double precision).
@@ -1127,6 +1187,8 @@ Example:
   printf "ip: %.6g\n", t_dew_point_from_rel_hum_ip(77, 0.5);
 
 =head2 t_dew_point_from_t_wet_bulb_ip
+
+Function: B<t_dew_point_from_t_wet_bulb_ip>.
 
 Tells you the dew point when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you have a wet-bulb thermometer.
 
@@ -1161,6 +1223,8 @@ Example:
 
 =head2 t_dew_point_from_vap_pres_ip
 
+Function: B<t_dew_point_from_vap_pres_ip>.
+
 Tells you the dew point when you know the vapour pressure. Use it when your data is a pressure of water vapour.
 
 This form takes IP units (double precision).
@@ -1190,6 +1254,8 @@ Example:
 
 =head2 t_dry_bulb_from_enthalpy_and_hum_ratio_ip
 
+Function: B<t_dry_bulb_from_enthalpy_and_hum_ratio_ip>.
+
 Tells you the air temperature when you know the heat content and the humidity ratio. Use it to undo a moist-air enthalpy calculation.
 
 This form takes IP units (double precision).
@@ -1216,6 +1282,8 @@ Example:
   printf "ip: %.6g\n", t_dry_bulb_from_enthalpy_and_hum_ratio_ip(30, 0.01);
 
 =head2 t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip
+
+Function: B<t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip>.
 
 Tells you the air temperature when you know the volume of the air and the humidity ratio. Use it to undo a moist-air volume calculation.
 
@@ -1246,6 +1314,8 @@ Example:
 
 =head2 t_fahrenheit_from_t_rankine_ip
 
+Function: B<t_fahrenheit_from_t_rankine_ip>.
+
 Changes a temperature from degrees Rankine to degrees Fahrenheit. Use it to show an absolute IP temperature in a common scale.
 
 This form takes IP units (double precision).
@@ -1271,6 +1341,8 @@ Example:
 
 =head2 t_rankine_from_t_fahrenheit_ip
 
+Function: B<t_rankine_from_t_fahrenheit_ip>.
+
 Changes a temperature from degrees Fahrenheit to degrees Rankine. Use it for work in inch-pound (IP) units.
 
 This form takes IP units (double precision).
@@ -1295,6 +1367,8 @@ Example:
   printf "ip: %.6g\n", t_rankine_from_t_fahrenheit_ip(77);
 
 =head2 t_wet_bulb_from_hum_ratio_ip
+
+Function: B<t_wet_bulb_from_hum_ratio_ip>.
 
 Tells you what a wet-bulb thermometer would show, when you know how much water the air holds by mass. Use it when your data is a humidity ratio.
 
@@ -1326,6 +1400,8 @@ Example:
   printf "ip: %.6g\n", t_wet_bulb_from_hum_ratio_ip(77, 0.01, 14.696);
 
 =head2 t_wet_bulb_from_rel_hum_ip
+
+Function: B<t_wet_bulb_from_rel_hum_ip>.
 
 Tells you what a wet-bulb thermometer would show, when you know the temperature, the relative humidity and the pressure. Use it for cooling and heat-stress work.
 
@@ -1360,6 +1436,8 @@ Example:
 
 =head2 t_wet_bulb_from_t_dew_point_ip
 
+Function: B<t_wet_bulb_from_t_dew_point_ip>.
+
 Tells you what a wet-bulb thermometer would show, when you know the dew point. Use it when a dew-point sensor is your source.
 
 This form takes IP units (double precision).
@@ -1393,6 +1471,8 @@ Example:
 
 =head2 vap_pres_from_hum_ratio_ip
 
+Function: B<vap_pres_from_hum_ratio_ip>.
+
 Tells you the vapour pressure of the air when you know the humidity ratio and the air pressure. Use it to move from a mass view to a pressure view of the water.
 
 This form takes IP units (double precision).
@@ -1419,6 +1499,8 @@ Example:
   printf "ip: %.6g\n", vap_pres_from_hum_ratio_ip(0.01, 14.696);
 
 =head2 vap_pres_from_rel_hum_ip
+
+Function: B<vap_pres_from_rel_hum_ip>.
 
 Tells you how much water vapour the air holds, as a pressure, when you know the temperature and the relative humidity. Use it when a sensor gives relative humidity.
 
@@ -1447,6 +1529,8 @@ Example:
 
 =head2 vap_pres_from_t_dew_point_ip
 
+Function: B<vap_pres_from_t_dew_point_ip>.
+
 Tells you how much water vapour the air holds when you know its dew point. Use it when a dew-point sensor is your source.
 
 This form takes IP units (double precision).
@@ -1471,6 +1555,8 @@ Example:
   printf "ip: %.6g\n", vap_pres_from_t_dew_point_ip(57);
 
 =head2 vapor_pressure_deficit_ip
+
+Function: B<vapor_pressure_deficit_ip>.
 
 Tells you how much more water vapour the air could still take. Use it for plants, drying and other work where dryness of the air matters.
 
@@ -1500,6 +1586,8 @@ Example:
   printf "ip: %.6g\n", vapor_pressure_deficit_ip(77, 0.01, 14.696);
 
 =head2 calc_from_rel_hum_si
+
+Function: B<calc_from_rel_hum_si>.
 
 Gives you the whole moist-air state in one call, when you know the temperature, the relative humidity and the pressure. Use it when you need many properties at once.
 
@@ -1550,6 +1638,8 @@ Example:
 
 =head2 calc_from_t_dew_point_si
 
+Function: B<calc_from_t_dew_point_si>.
+
 Gives you the whole moist-air state in one call, when you know the temperature, the dew point and the pressure. Use it when you need many properties at once.
 
 This form takes SI units (double precision).
@@ -1598,6 +1688,8 @@ Example:
   my $air_si = calc_from_t_dew_point_si(25, 14, 101_325);
 
 =head2 calc_from_t_wet_bulb_si
+
+Function: B<calc_from_t_wet_bulb_si>.
 
 Gives you the whole moist-air state in one call, when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you need many properties at once.
 
@@ -1648,6 +1740,8 @@ Example:
 
 =head2 degree_of_saturation_si
 
+Function: B<degree_of_saturation_si>.
+
 Tells you how full of water the air is, compared with full air at the same temperature and pressure. The answer is 0 for dry air and 1 for full air.
 
 This form takes SI units (double precision).
@@ -1679,6 +1773,8 @@ Example:
 
 =head2 dry_air_density_si
 
+Function: B<dry_air_density_si>.
+
 Tells you the mass of 1 m3 of dry air, at a temperature and a pressure. Use it to turn an air flow in volume into a flow in mass.
 
 This form takes SI units (double precision).
@@ -1706,6 +1802,8 @@ Example:
 
 =head2 dry_air_enthalpy_si
 
+Function: B<dry_air_enthalpy_si>.
+
 Tells you the heat content of 1 kg of dry air at a temperature. Use it to size heating or cooling.
 
 This form takes SI units (double precision).
@@ -1730,6 +1828,8 @@ Example:
   printf "si: %.6g\n", dry_air_enthalpy_si(25);
 
 =head2 dry_air_volume_si
+
+Function: B<dry_air_volume_si>.
 
 Tells you how much space 1 kg of dry air takes, at a temperature and a pressure. Use it to size fans and ducts.
 
@@ -1758,6 +1858,8 @@ Example:
 
 =head2 hum_ratio_from_enthalpy_and_t_dry_bulb_si
 
+Function: B<hum_ratio_from_enthalpy_and_t_dry_bulb_si>.
+
 Tells you the humidity ratio when you know the heat content and the air temperature. Use it to undo a moist-air enthalpy calculation.
 
 This form takes SI units (double precision).
@@ -1784,6 +1886,8 @@ Example:
   printf "si: %.6g\n", hum_ratio_from_enthalpy_and_t_dry_bulb_si(50_000, 25);
 
 =head2 hum_ratio_from_rel_hum_si
+
+Function: B<hum_ratio_from_rel_hum_si>.
 
 Tells you how many kg of water the air holds for each kg of dry air, when you know the temperature, the relative humidity and the pressure. Use it when a sensor gives relative humidity.
 
@@ -1816,6 +1920,8 @@ Example:
 
 =head2 hum_ratio_from_specific_hum_si
 
+Function: B<hum_ratio_from_specific_hum_si>.
+
 Changes a specific humidity into a humidity ratio. Use it when your data counts water per kg of moist air.
 
 This form takes SI units (double precision).
@@ -1840,6 +1946,8 @@ Example:
   printf "si: %.6g\n", hum_ratio_from_specific_hum_si(0.0099);
 
 =head2 hum_ratio_from_t_dew_point_si
+
+Function: B<hum_ratio_from_t_dew_point_si>.
 
 Tells you the humidity ratio of the air when you know its dew point and the pressure. Use it when a dew-point sensor is your source.
 
@@ -1869,6 +1977,8 @@ Example:
   printf "si: %.6g\n", hum_ratio_from_t_dew_point_si(14, 101_325);
 
 =head2 hum_ratio_from_t_wet_bulb_si
+
+Function: B<hum_ratio_from_t_wet_bulb_si>.
 
 Tells you the humidity ratio when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you have a wet-bulb thermometer.
 
@@ -1901,6 +2011,8 @@ Example:
 
 =head2 hum_ratio_from_vap_pres_si
 
+Function: B<hum_ratio_from_vap_pres_si>.
+
 Tells you how many kg of water the air holds for each kg of dry air, when you know the vapour pressure. Use it to move from a pressure view to a mass view.
 
 This form takes SI units (double precision).
@@ -1929,6 +2041,8 @@ Example:
   printf "si: %.6g\n", hum_ratio_from_vap_pres_si(1600, 101_325);
 
 =head2 moist_air_density_si
+
+Function: B<moist_air_density_si>.
 
 Tells you the mass of 1 m3 of moist air, water included. Use it to turn an air flow in volume into a flow in mass.
 
@@ -1959,6 +2073,8 @@ Example:
 
 =head2 moist_air_enthalpy_si
 
+Function: B<moist_air_enthalpy_si>.
+
 Tells you the heat content of moist air, for each kg of dry air in it. Use it to size heating, cooling and drying.
 
 This form takes SI units (double precision).
@@ -1985,6 +2101,8 @@ Example:
   printf "si: %.6g\n", moist_air_enthalpy_si(25, 0.01);
 
 =head2 moist_air_volume_si
+
+Function: B<moist_air_volume_si>.
 
 Tells you how much space moist air takes, for each kg of dry air in it. Use it to size fans and ducts.
 
@@ -2015,6 +2133,8 @@ Example:
 
 =head2 rel_hum_from_hum_ratio_si
 
+Function: B<rel_hum_from_hum_ratio_si>.
+
 Tells you the relative humidity when you know how much water the air holds by mass. Use it to show a humidity that people know.
 
 This form takes SI units (double precision).
@@ -2044,6 +2164,8 @@ Example:
 
 =head2 rel_hum_from_t_dew_point_si
 
+Function: B<rel_hum_from_t_dew_point_si>.
+
 Tells you the relative humidity when you know the air temperature and the dew point. Use it to turn a dew-point reading into a humidity that people know.
 
 This form takes SI units (double precision).
@@ -2072,6 +2194,8 @@ Example:
   printf "si: %.6g\n", rel_hum_from_t_dew_point_si(25, 14);
 
 =head2 rel_hum_from_t_wet_bulb_si
+
+Function: B<rel_hum_from_t_wet_bulb_si>.
 
 Tells you the relative humidity when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it with a wet-bulb thermometer.
 
@@ -2104,6 +2228,8 @@ Example:
 
 =head2 rel_hum_from_vap_pres_si
 
+Function: B<rel_hum_from_vap_pres_si>.
+
 Tells you how full of water the air is, as a fraction, when you know the vapour pressure. Use it to show a humidity that people know.
 
 This form takes SI units (double precision).
@@ -2130,6 +2256,8 @@ Example:
   printf "si: %.6g\n", rel_hum_from_vap_pres_si(25, 1600);
 
 =head2 sat_air_enthalpy_si
+
+Function: B<sat_air_enthalpy_si>.
 
 Tells you the heat content of air that is full of water, at a given temperature and pressure. Use it for cooling-coil and drying work.
 
@@ -2160,6 +2288,8 @@ Example:
 
 =head2 sat_hum_ratio_si
 
+Function: B<sat_hum_ratio_si>.
+
 Tells you the most water that air can carry, in kg per kg of dry air, at a given temperature and pressure. Use it to know when air is full.
 
 This form takes SI units (double precision).
@@ -2189,6 +2319,8 @@ Example:
 
 =head2 sat_vap_pres_si
 
+Function: B<sat_vap_pres_si>.
+
 Tells you the most water vapour that air can hold at a given temperature, written as a pressure. Use it as the base of most humidity work.
 
 This form takes SI units (double precision).
@@ -2213,6 +2345,8 @@ Example:
   printf "si: %.6g\n", sat_vap_pres_si(25);
 
 =head2 sea_level_pressure_si
+
+Function: B<sea_level_pressure_si>.
 
 Tells you what the pressure would be at sea level, when you know the pressure at your height. Use it to compare readings from places at different heights.
 
@@ -2243,6 +2377,8 @@ Example:
 
 =head2 specific_hum_from_hum_ratio_si
 
+Function: B<specific_hum_from_hum_ratio_si>.
+
 Changes a humidity ratio into a specific humidity. The first counts water per kg of dry air. The second counts water per kg of moist air.
 
 This form takes SI units (double precision).
@@ -2267,6 +2403,8 @@ Example:
   printf "si: %.6g\n", specific_hum_from_hum_ratio_si(0.01);
 
 =head2 standard_atm_pressure_si
+
+Function: B<standard_atm_pressure_si>.
 
 Tells you the air pressure of a standard atmosphere at a height above sea level. Use it when you have no barometer reading.
 
@@ -2293,6 +2431,8 @@ Example:
 
 =head2 standard_atm_temperature_si
 
+Function: B<standard_atm_temperature_si>.
+
 Tells you the air temperature of a standard atmosphere at a height above sea level. Use it as a default when you have no measured temperature.
 
 This form takes SI units (double precision).
@@ -2315,6 +2455,8 @@ Example:
   printf "si: %.6g\n", standard_atm_temperature_si(1000);
 
 =head2 station_pressure_si
+
+Function: B<station_pressure_si>.
 
 Tells you the pressure that a barometer shows at your height, when you know the sea-level pressure of a weather report. It is the reverse of C<<< sea_level_pressure >>>.
 
@@ -2344,6 +2486,8 @@ Example:
   printf "si: %.6g\n", station_pressure_si(101_325, 1000, 25);
 
 =head2 t_dew_point_from_hum_ratio_si
+
+Function: B<t_dew_point_from_hum_ratio_si>.
 
 Tells you the dew point when you know how much water the air holds by mass. Use it when your data is a humidity ratio.
 
@@ -2376,6 +2520,8 @@ Example:
 
 =head2 t_dew_point_from_rel_hum_si
 
+Function: B<t_dew_point_from_rel_hum_si>.
+
 Tells you the temperature at which the air starts to drop water, when you know the temperature and the relative humidity. Use it to check if a wall or a pipe will get wet.
 
 This form takes SI units (double precision).
@@ -2404,6 +2550,8 @@ Example:
   printf "si: %.6g\n", t_dew_point_from_rel_hum_si(25, 0.5);
 
 =head2 t_dew_point_from_t_wet_bulb_si
+
+Function: B<t_dew_point_from_t_wet_bulb_si>.
 
 Tells you the dew point when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you have a wet-bulb thermometer.
 
@@ -2438,6 +2586,8 @@ Example:
 
 =head2 t_dew_point_from_vap_pres_si
 
+Function: B<t_dew_point_from_vap_pres_si>.
+
 Tells you the dew point when you know the vapour pressure. Use it when your data is a pressure of water vapour.
 
 This form takes SI units (double precision).
@@ -2467,6 +2617,8 @@ Example:
 
 =head2 t_dry_bulb_from_enthalpy_and_hum_ratio_si
 
+Function: B<t_dry_bulb_from_enthalpy_and_hum_ratio_si>.
+
 Tells you the air temperature when you know the heat content and the humidity ratio. Use it to undo a moist-air enthalpy calculation.
 
 This form takes SI units (double precision).
@@ -2493,6 +2645,8 @@ Example:
   printf "si: %.6g\n", t_dry_bulb_from_enthalpy_and_hum_ratio_si(50_000, 0.01);
 
 =head2 t_dry_bulb_from_moist_air_volume_and_hum_ratio_si
+
+Function: B<t_dry_bulb_from_moist_air_volume_and_hum_ratio_si>.
 
 Tells you the air temperature when you know the volume of the air and the humidity ratio. Use it to undo a moist-air volume calculation.
 
@@ -2522,6 +2676,8 @@ Example:
   printf "si: %.6g\n", t_dry_bulb_from_moist_air_volume_and_hum_ratio_si(0.86, 0.01, 101_325);
 
 =head2 t_wet_bulb_from_hum_ratio_si
+
+Function: B<t_wet_bulb_from_hum_ratio_si>.
 
 Tells you what a wet-bulb thermometer would show, when you know how much water the air holds by mass. Use it when your data is a humidity ratio.
 
@@ -2553,6 +2709,8 @@ Example:
   printf "si: %.6g\n", t_wet_bulb_from_hum_ratio_si(25, 0.01, 101_325);
 
 =head2 t_wet_bulb_from_rel_hum_si
+
+Function: B<t_wet_bulb_from_rel_hum_si>.
 
 Tells you what a wet-bulb thermometer would show, when you know the temperature, the relative humidity and the pressure. Use it for cooling and heat-stress work.
 
@@ -2587,6 +2745,8 @@ Example:
 
 =head2 t_wet_bulb_from_t_dew_point_si
 
+Function: B<t_wet_bulb_from_t_dew_point_si>.
+
 Tells you what a wet-bulb thermometer would show, when you know the dew point. Use it when a dew-point sensor is your source.
 
 This form takes SI units (double precision).
@@ -2620,6 +2780,8 @@ Example:
 
 =head2 vap_pres_from_hum_ratio_si
 
+Function: B<vap_pres_from_hum_ratio_si>.
+
 Tells you the vapour pressure of the air when you know the humidity ratio and the air pressure. Use it to move from a mass view to a pressure view of the water.
 
 This form takes SI units (double precision).
@@ -2646,6 +2808,8 @@ Example:
   printf "si: %.6g\n", vap_pres_from_hum_ratio_si(0.01, 101_325);
 
 =head2 vap_pres_from_rel_hum_si
+
+Function: B<vap_pres_from_rel_hum_si>.
 
 Tells you how much water vapour the air holds, as a pressure, when you know the temperature and the relative humidity. Use it when a sensor gives relative humidity.
 
@@ -2674,6 +2838,8 @@ Example:
 
 =head2 vap_pres_from_t_dew_point_si
 
+Function: B<vap_pres_from_t_dew_point_si>.
+
 Tells you how much water vapour the air holds when you know its dew point. Use it when a dew-point sensor is your source.
 
 This form takes SI units (double precision).
@@ -2698,6 +2864,8 @@ Example:
   printf "si: %.6g\n", vap_pres_from_t_dew_point_si(14);
 
 =head2 vapor_pressure_deficit_si
+
+Function: B<vapor_pressure_deficit_si>.
 
 Tells you how much more water vapour the air could still take. Use it for plants, drying and other work where dryness of the air matters.
 
@@ -2728,6 +2896,8 @@ Example:
 
 =head2 t_celsius_from_t_kelvin_si
 
+Function: B<t_celsius_from_t_kelvin_si>.
+
 Changes a temperature from kelvin to degrees Celsius. Use it to show an absolute temperature in a common scale.
 
 This form takes SI units (double precision).
@@ -2751,6 +2921,8 @@ Example:
 
 =head2 t_kelvin_from_t_celsius_si
 
+Function: B<t_kelvin_from_t_celsius_si>.
+
 Changes a temperature from degrees Celsius to kelvin. Use it when a formula needs absolute temperature.
 
 This form takes SI units (double precision).
@@ -2773,6 +2945,8 @@ Example:
   printf "si: %.6g\n", t_kelvin_from_t_celsius_si(25);
 
 =head2 calc_from_rel_hum_ip32
+
+Function: B<calc_from_rel_hum_ip32>.
 
 Gives you the whole moist-air state in one call, when you know the temperature, the relative humidity and the pressure. Use it when you need many properties at once.
 
@@ -2823,6 +2997,8 @@ Example:
 
 =head2 calc_from_t_dew_point_ip32
 
+Function: B<calc_from_t_dew_point_ip32>.
+
 Gives you the whole moist-air state in one call, when you know the temperature, the dew point and the pressure. Use it when you need many properties at once.
 
 This form takes IP units (32-bit numbers).
@@ -2871,6 +3047,8 @@ Example:
   my $result = calc_from_t_dew_point_ip32($t_dry_bulb, $t_dew_point, $pressure);
 
 =head2 calc_from_t_wet_bulb_ip32
+
+Function: B<calc_from_t_wet_bulb_ip32>.
 
 Gives you the whole moist-air state in one call, when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you need many properties at once.
 
@@ -2921,6 +3099,8 @@ Example:
 
 =head2 degree_of_saturation_ip32
 
+Function: B<degree_of_saturation_ip32>.
+
 Tells you how full of water the air is, compared with full air at the same temperature and pressure. The answer is 0 for dry air and 1 for full air.
 
 This form takes IP units (32-bit numbers).
@@ -2952,6 +3132,8 @@ Example:
 
 =head2 dry_air_density_ip32
 
+Function: B<dry_air_density_ip32>.
+
 Tells you the mass of 1 m3 of dry air, at a temperature and a pressure. Use it to turn an air flow in volume into a flow in mass.
 
 This form takes IP units (32-bit numbers).
@@ -2979,6 +3161,8 @@ Example:
 
 =head2 dry_air_enthalpy_ip32
 
+Function: B<dry_air_enthalpy_ip32>.
+
 Tells you the heat content of 1 kg of dry air at a temperature. Use it to size heating or cooling.
 
 This form takes IP units (32-bit numbers).
@@ -3003,6 +3187,8 @@ Example:
   my $result = dry_air_enthalpy_ip32($t_dry_bulb);
 
 =head2 dry_air_volume_ip32
+
+Function: B<dry_air_volume_ip32>.
 
 Tells you how much space 1 kg of dry air takes, at a temperature and a pressure. Use it to size fans and ducts.
 
@@ -3031,6 +3217,8 @@ Example:
 
 =head2 hum_ratio_from_enthalpy_and_t_dry_bulb_ip32
 
+Function: B<hum_ratio_from_enthalpy_and_t_dry_bulb_ip32>.
+
 Tells you the humidity ratio when you know the heat content and the air temperature. Use it to undo a moist-air enthalpy calculation.
 
 This form takes IP units (32-bit numbers).
@@ -3057,6 +3245,8 @@ Example:
   my $result = hum_ratio_from_enthalpy_and_t_dry_bulb_ip32($enthalpy, $t_dry_bulb);
 
 =head2 hum_ratio_from_rel_hum_ip32
+
+Function: B<hum_ratio_from_rel_hum_ip32>.
 
 Tells you how many kg of water the air holds for each kg of dry air, when you know the temperature, the relative humidity and the pressure. Use it when a sensor gives relative humidity.
 
@@ -3089,6 +3279,8 @@ Example:
 
 =head2 hum_ratio_from_specific_hum_ip32
 
+Function: B<hum_ratio_from_specific_hum_ip32>.
+
 Changes a specific humidity into a humidity ratio. Use it when your data counts water per kg of moist air.
 
 This form takes IP units (32-bit numbers).
@@ -3113,6 +3305,8 @@ Example:
   my $result = hum_ratio_from_specific_hum_ip32($specific_hum);
 
 =head2 hum_ratio_from_t_dew_point_ip32
+
+Function: B<hum_ratio_from_t_dew_point_ip32>.
 
 Tells you the humidity ratio of the air when you know its dew point and the pressure. Use it when a dew-point sensor is your source.
 
@@ -3142,6 +3336,8 @@ Example:
   my $result = hum_ratio_from_t_dew_point_ip32($t_dew_point, $pressure);
 
 =head2 hum_ratio_from_t_wet_bulb_ip32
+
+Function: B<hum_ratio_from_t_wet_bulb_ip32>.
 
 Tells you the humidity ratio when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you have a wet-bulb thermometer.
 
@@ -3174,6 +3370,8 @@ Example:
 
 =head2 hum_ratio_from_vap_pres_ip32
 
+Function: B<hum_ratio_from_vap_pres_ip32>.
+
 Tells you how many kg of water the air holds for each kg of dry air, when you know the vapour pressure. Use it to move from a pressure view to a mass view.
 
 This form takes IP units (32-bit numbers).
@@ -3202,6 +3400,8 @@ Example:
   my $result = hum_ratio_from_vap_pres_ip32($vap_pres, $pressure);
 
 =head2 moist_air_density_ip32
+
+Function: B<moist_air_density_ip32>.
 
 Tells you the mass of 1 m3 of moist air, water included. Use it to turn an air flow in volume into a flow in mass.
 
@@ -3232,6 +3432,8 @@ Example:
 
 =head2 moist_air_enthalpy_ip32
 
+Function: B<moist_air_enthalpy_ip32>.
+
 Tells you the heat content of moist air, for each kg of dry air in it. Use it to size heating, cooling and drying.
 
 This form takes IP units (32-bit numbers).
@@ -3258,6 +3460,8 @@ Example:
   my $result = moist_air_enthalpy_ip32($t_dry_bulb, $hum_ratio);
 
 =head2 moist_air_volume_ip32
+
+Function: B<moist_air_volume_ip32>.
 
 Tells you how much space moist air takes, for each kg of dry air in it. Use it to size fans and ducts.
 
@@ -3288,6 +3492,8 @@ Example:
 
 =head2 rel_hum_from_hum_ratio_ip32
 
+Function: B<rel_hum_from_hum_ratio_ip32>.
+
 Tells you the relative humidity when you know how much water the air holds by mass. Use it to show a humidity that people know.
 
 This form takes IP units (32-bit numbers).
@@ -3317,6 +3523,8 @@ Example:
 
 =head2 rel_hum_from_t_dew_point_ip32
 
+Function: B<rel_hum_from_t_dew_point_ip32>.
+
 Tells you the relative humidity when you know the air temperature and the dew point. Use it to turn a dew-point reading into a humidity that people know.
 
 This form takes IP units (32-bit numbers).
@@ -3345,6 +3553,8 @@ Example:
   my $result = rel_hum_from_t_dew_point_ip32($t_dry_bulb, $t_dew_point);
 
 =head2 rel_hum_from_t_wet_bulb_ip32
+
+Function: B<rel_hum_from_t_wet_bulb_ip32>.
 
 Tells you the relative humidity when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it with a wet-bulb thermometer.
 
@@ -3377,6 +3587,8 @@ Example:
 
 =head2 rel_hum_from_vap_pres_ip32
 
+Function: B<rel_hum_from_vap_pres_ip32>.
+
 Tells you how full of water the air is, as a fraction, when you know the vapour pressure. Use it to show a humidity that people know.
 
 This form takes IP units (32-bit numbers).
@@ -3403,6 +3615,8 @@ Example:
   my $result = rel_hum_from_vap_pres_ip32($t_dry_bulb, $vap_pres);
 
 =head2 sat_air_enthalpy_ip32
+
+Function: B<sat_air_enthalpy_ip32>.
 
 Tells you the heat content of air that is full of water, at a given temperature and pressure. Use it for cooling-coil and drying work.
 
@@ -3433,6 +3647,8 @@ Example:
 
 =head2 sat_hum_ratio_ip32
 
+Function: B<sat_hum_ratio_ip32>.
+
 Tells you the most water that air can carry, in kg per kg of dry air, at a given temperature and pressure. Use it to know when air is full.
 
 This form takes IP units (32-bit numbers).
@@ -3462,6 +3678,8 @@ Example:
 
 =head2 sat_vap_pres_ip32
 
+Function: B<sat_vap_pres_ip32>.
+
 Tells you the most water vapour that air can hold at a given temperature, written as a pressure. Use it as the base of most humidity work.
 
 This form takes IP units (32-bit numbers).
@@ -3486,6 +3704,8 @@ Example:
   my $result = sat_vap_pres_ip32($t_dry_bulb);
 
 =head2 sea_level_pressure_ip32
+
+Function: B<sea_level_pressure_ip32>.
 
 Tells you what the pressure would be at sea level, when you know the pressure at your height. Use it to compare readings from places at different heights.
 
@@ -3516,6 +3736,8 @@ Example:
 
 =head2 specific_hum_from_hum_ratio_ip32
 
+Function: B<specific_hum_from_hum_ratio_ip32>.
+
 Changes a humidity ratio into a specific humidity. The first counts water per kg of dry air. The second counts water per kg of moist air.
 
 This form takes IP units (32-bit numbers).
@@ -3540,6 +3762,8 @@ Example:
   my $result = specific_hum_from_hum_ratio_ip32($hum_ratio);
 
 =head2 standard_atm_pressure_ip32
+
+Function: B<standard_atm_pressure_ip32>.
 
 Tells you the air pressure of a standard atmosphere at a height above sea level. Use it when you have no barometer reading.
 
@@ -3566,6 +3790,8 @@ Example:
 
 =head2 standard_atm_temperature_ip32
 
+Function: B<standard_atm_temperature_ip32>.
+
 Tells you the air temperature of a standard atmosphere at a height above sea level. Use it as a default when you have no measured temperature.
 
 This form takes IP units (32-bit numbers).
@@ -3588,6 +3814,8 @@ Example:
   my $result = standard_atm_temperature_ip32($altitude);
 
 =head2 station_pressure_ip32
+
+Function: B<station_pressure_ip32>.
 
 Tells you the pressure that a barometer shows at your height, when you know the sea-level pressure of a weather report. It is the reverse of C<<< sea_level_pressure >>>.
 
@@ -3617,6 +3845,8 @@ Example:
   my $result = station_pressure_ip32($sea_level_pressure, $altitude, $t_dry_bulb);
 
 =head2 t_dew_point_from_hum_ratio_ip32
+
+Function: B<t_dew_point_from_hum_ratio_ip32>.
 
 Tells you the dew point when you know how much water the air holds by mass. Use it when your data is a humidity ratio.
 
@@ -3649,6 +3879,8 @@ Example:
 
 =head2 t_dew_point_from_rel_hum_ip32
 
+Function: B<t_dew_point_from_rel_hum_ip32>.
+
 Tells you the temperature at which the air starts to drop water, when you know the temperature and the relative humidity. Use it to check if a wall or a pipe will get wet.
 
 This form takes IP units (32-bit numbers).
@@ -3677,6 +3909,8 @@ Example:
   my $result = t_dew_point_from_rel_hum_ip32($t_dry_bulb, $rel_hum);
 
 =head2 t_dew_point_from_t_wet_bulb_ip32
+
+Function: B<t_dew_point_from_t_wet_bulb_ip32>.
 
 Tells you the dew point when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you have a wet-bulb thermometer.
 
@@ -3711,6 +3945,8 @@ Example:
 
 =head2 t_dew_point_from_vap_pres_ip32
 
+Function: B<t_dew_point_from_vap_pres_ip32>.
+
 Tells you the dew point when you know the vapour pressure. Use it when your data is a pressure of water vapour.
 
 This form takes IP units (32-bit numbers).
@@ -3740,6 +3976,8 @@ Example:
 
 =head2 t_dry_bulb_from_enthalpy_and_hum_ratio_ip32
 
+Function: B<t_dry_bulb_from_enthalpy_and_hum_ratio_ip32>.
+
 Tells you the air temperature when you know the heat content and the humidity ratio. Use it to undo a moist-air enthalpy calculation.
 
 This form takes IP units (32-bit numbers).
@@ -3766,6 +4004,8 @@ Example:
   my $result = t_dry_bulb_from_enthalpy_and_hum_ratio_ip32($enthalpy, $hum_ratio);
 
 =head2 t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip32
+
+Function: B<t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip32>.
 
 Tells you the air temperature when you know the volume of the air and the humidity ratio. Use it to undo a moist-air volume calculation.
 
@@ -3796,6 +4036,8 @@ Example:
 
 =head2 t_fahrenheit_from_t_rankine_ip32
 
+Function: B<t_fahrenheit_from_t_rankine_ip32>.
+
 Changes a temperature from degrees Rankine to degrees Fahrenheit. Use it to show an absolute IP temperature in a common scale.
 
 This form takes IP units (32-bit numbers).
@@ -3821,6 +4063,8 @@ Example:
 
 =head2 t_rankine_from_t_fahrenheit_ip32
 
+Function: B<t_rankine_from_t_fahrenheit_ip32>.
+
 Changes a temperature from degrees Fahrenheit to degrees Rankine. Use it for work in inch-pound (IP) units.
 
 This form takes IP units (32-bit numbers).
@@ -3845,6 +4089,8 @@ Example:
   my $result = t_rankine_from_t_fahrenheit_ip32($t_fahrenheit);
 
 =head2 t_wet_bulb_from_hum_ratio_ip32
+
+Function: B<t_wet_bulb_from_hum_ratio_ip32>.
 
 Tells you what a wet-bulb thermometer would show, when you know how much water the air holds by mass. Use it when your data is a humidity ratio.
 
@@ -3876,6 +4122,8 @@ Example:
   my $result = t_wet_bulb_from_hum_ratio_ip32($t_dry_bulb, $hum_ratio, $pressure);
 
 =head2 t_wet_bulb_from_rel_hum_ip32
+
+Function: B<t_wet_bulb_from_rel_hum_ip32>.
 
 Tells you what a wet-bulb thermometer would show, when you know the temperature, the relative humidity and the pressure. Use it for cooling and heat-stress work.
 
@@ -3910,6 +4158,8 @@ Example:
 
 =head2 t_wet_bulb_from_t_dew_point_ip32
 
+Function: B<t_wet_bulb_from_t_dew_point_ip32>.
+
 Tells you what a wet-bulb thermometer would show, when you know the dew point. Use it when a dew-point sensor is your source.
 
 This form takes IP units (32-bit numbers).
@@ -3943,6 +4193,8 @@ Example:
 
 =head2 vap_pres_from_hum_ratio_ip32
 
+Function: B<vap_pres_from_hum_ratio_ip32>.
+
 Tells you the vapour pressure of the air when you know the humidity ratio and the air pressure. Use it to move from a mass view to a pressure view of the water.
 
 This form takes IP units (32-bit numbers).
@@ -3969,6 +4221,8 @@ Example:
   my $result = vap_pres_from_hum_ratio_ip32($hum_ratio, $pressure);
 
 =head2 vap_pres_from_rel_hum_ip32
+
+Function: B<vap_pres_from_rel_hum_ip32>.
 
 Tells you how much water vapour the air holds, as a pressure, when you know the temperature and the relative humidity. Use it when a sensor gives relative humidity.
 
@@ -3997,6 +4251,8 @@ Example:
 
 =head2 vap_pres_from_t_dew_point_ip32
 
+Function: B<vap_pres_from_t_dew_point_ip32>.
+
 Tells you how much water vapour the air holds when you know its dew point. Use it when a dew-point sensor is your source.
 
 This form takes IP units (32-bit numbers).
@@ -4021,6 +4277,8 @@ Example:
   my $result = vap_pres_from_t_dew_point_ip32($t_dew_point);
 
 =head2 vapor_pressure_deficit_ip32
+
+Function: B<vapor_pressure_deficit_ip32>.
 
 Tells you how much more water vapour the air could still take. Use it for plants, drying and other work where dryness of the air matters.
 
@@ -4050,6 +4308,8 @@ Example:
   my $result = vapor_pressure_deficit_ip32($t_dry_bulb, $hum_ratio, $pressure);
 
 =head2 calc_from_rel_hum_si32
+
+Function: B<calc_from_rel_hum_si32>.
 
 Gives you the whole moist-air state in one call, when you know the temperature, the relative humidity and the pressure. Use it when you need many properties at once.
 
@@ -4100,6 +4360,8 @@ Example:
 
 =head2 calc_from_t_dew_point_si32
 
+Function: B<calc_from_t_dew_point_si32>.
+
 Gives you the whole moist-air state in one call, when you know the temperature, the dew point and the pressure. Use it when you need many properties at once.
 
 This form takes SI units (32-bit numbers).
@@ -4148,6 +4410,8 @@ Example:
   my $result = calc_from_t_dew_point_si32($t_dry_bulb, $t_dew_point, $pressure);
 
 =head2 calc_from_t_wet_bulb_si32
+
+Function: B<calc_from_t_wet_bulb_si32>.
 
 Gives you the whole moist-air state in one call, when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you need many properties at once.
 
@@ -4198,6 +4462,8 @@ Example:
 
 =head2 degree_of_saturation_si32
 
+Function: B<degree_of_saturation_si32>.
+
 Tells you how full of water the air is, compared with full air at the same temperature and pressure. The answer is 0 for dry air and 1 for full air.
 
 This form takes SI units (32-bit numbers).
@@ -4229,6 +4495,8 @@ Example:
 
 =head2 dry_air_density_si32
 
+Function: B<dry_air_density_si32>.
+
 Tells you the mass of 1 m3 of dry air, at a temperature and a pressure. Use it to turn an air flow in volume into a flow in mass.
 
 This form takes SI units (32-bit numbers).
@@ -4256,6 +4524,8 @@ Example:
 
 =head2 dry_air_enthalpy_si32
 
+Function: B<dry_air_enthalpy_si32>.
+
 Tells you the heat content of 1 kg of dry air at a temperature. Use it to size heating or cooling.
 
 This form takes SI units (32-bit numbers).
@@ -4280,6 +4550,8 @@ Example:
   my $result = dry_air_enthalpy_si32($t_dry_bulb);
 
 =head2 dry_air_volume_si32
+
+Function: B<dry_air_volume_si32>.
 
 Tells you how much space 1 kg of dry air takes, at a temperature and a pressure. Use it to size fans and ducts.
 
@@ -4308,6 +4580,8 @@ Example:
 
 =head2 hum_ratio_from_enthalpy_and_t_dry_bulb_si32
 
+Function: B<hum_ratio_from_enthalpy_and_t_dry_bulb_si32>.
+
 Tells you the humidity ratio when you know the heat content and the air temperature. Use it to undo a moist-air enthalpy calculation.
 
 This form takes SI units (32-bit numbers).
@@ -4334,6 +4608,8 @@ Example:
   my $result = hum_ratio_from_enthalpy_and_t_dry_bulb_si32($enthalpy, $t_dry_bulb);
 
 =head2 hum_ratio_from_rel_hum_si32
+
+Function: B<hum_ratio_from_rel_hum_si32>.
 
 Tells you how many kg of water the air holds for each kg of dry air, when you know the temperature, the relative humidity and the pressure. Use it when a sensor gives relative humidity.
 
@@ -4366,6 +4642,8 @@ Example:
 
 =head2 hum_ratio_from_specific_hum_si32
 
+Function: B<hum_ratio_from_specific_hum_si32>.
+
 Changes a specific humidity into a humidity ratio. Use it when your data counts water per kg of moist air.
 
 This form takes SI units (32-bit numbers).
@@ -4390,6 +4668,8 @@ Example:
   my $result = hum_ratio_from_specific_hum_si32($specific_hum);
 
 =head2 hum_ratio_from_t_dew_point_si32
+
+Function: B<hum_ratio_from_t_dew_point_si32>.
 
 Tells you the humidity ratio of the air when you know its dew point and the pressure. Use it when a dew-point sensor is your source.
 
@@ -4419,6 +4699,8 @@ Example:
   my $result = hum_ratio_from_t_dew_point_si32($t_dew_point, $pressure);
 
 =head2 hum_ratio_from_t_wet_bulb_si32
+
+Function: B<hum_ratio_from_t_wet_bulb_si32>.
 
 Tells you the humidity ratio when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you have a wet-bulb thermometer.
 
@@ -4451,6 +4733,8 @@ Example:
 
 =head2 hum_ratio_from_vap_pres_si32
 
+Function: B<hum_ratio_from_vap_pres_si32>.
+
 Tells you how many kg of water the air holds for each kg of dry air, when you know the vapour pressure. Use it to move from a pressure view to a mass view.
 
 This form takes SI units (32-bit numbers).
@@ -4479,6 +4763,8 @@ Example:
   my $result = hum_ratio_from_vap_pres_si32($vap_pres, $pressure);
 
 =head2 moist_air_density_si32
+
+Function: B<moist_air_density_si32>.
 
 Tells you the mass of 1 m3 of moist air, water included. Use it to turn an air flow in volume into a flow in mass.
 
@@ -4509,6 +4795,8 @@ Example:
 
 =head2 moist_air_enthalpy_si32
 
+Function: B<moist_air_enthalpy_si32>.
+
 Tells you the heat content of moist air, for each kg of dry air in it. Use it to size heating, cooling and drying.
 
 This form takes SI units (32-bit numbers).
@@ -4535,6 +4823,8 @@ Example:
   my $result = moist_air_enthalpy_si32($t_dry_bulb, $hum_ratio);
 
 =head2 moist_air_volume_si32
+
+Function: B<moist_air_volume_si32>.
 
 Tells you how much space moist air takes, for each kg of dry air in it. Use it to size fans and ducts.
 
@@ -4565,6 +4855,8 @@ Example:
 
 =head2 rel_hum_from_hum_ratio_si32
 
+Function: B<rel_hum_from_hum_ratio_si32>.
+
 Tells you the relative humidity when you know how much water the air holds by mass. Use it to show a humidity that people know.
 
 This form takes SI units (32-bit numbers).
@@ -4594,6 +4886,8 @@ Example:
 
 =head2 rel_hum_from_t_dew_point_si32
 
+Function: B<rel_hum_from_t_dew_point_si32>.
+
 Tells you the relative humidity when you know the air temperature and the dew point. Use it to turn a dew-point reading into a humidity that people know.
 
 This form takes SI units (32-bit numbers).
@@ -4622,6 +4916,8 @@ Example:
   my $result = rel_hum_from_t_dew_point_si32($t_dry_bulb, $t_dew_point);
 
 =head2 rel_hum_from_t_wet_bulb_si32
+
+Function: B<rel_hum_from_t_wet_bulb_si32>.
 
 Tells you the relative humidity when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it with a wet-bulb thermometer.
 
@@ -4654,6 +4950,8 @@ Example:
 
 =head2 rel_hum_from_vap_pres_si32
 
+Function: B<rel_hum_from_vap_pres_si32>.
+
 Tells you how full of water the air is, as a fraction, when you know the vapour pressure. Use it to show a humidity that people know.
 
 This form takes SI units (32-bit numbers).
@@ -4680,6 +4978,8 @@ Example:
   my $result = rel_hum_from_vap_pres_si32($t_dry_bulb, $vap_pres);
 
 =head2 sat_air_enthalpy_si32
+
+Function: B<sat_air_enthalpy_si32>.
 
 Tells you the heat content of air that is full of water, at a given temperature and pressure. Use it for cooling-coil and drying work.
 
@@ -4710,6 +5010,8 @@ Example:
 
 =head2 sat_hum_ratio_si32
 
+Function: B<sat_hum_ratio_si32>.
+
 Tells you the most water that air can carry, in kg per kg of dry air, at a given temperature and pressure. Use it to know when air is full.
 
 This form takes SI units (32-bit numbers).
@@ -4739,6 +5041,8 @@ Example:
 
 =head2 sat_vap_pres_si32
 
+Function: B<sat_vap_pres_si32>.
+
 Tells you the most water vapour that air can hold at a given temperature, written as a pressure. Use it as the base of most humidity work.
 
 This form takes SI units (32-bit numbers).
@@ -4763,6 +5067,8 @@ Example:
   my $result = sat_vap_pres_si32($t_dry_bulb);
 
 =head2 sea_level_pressure_si32
+
+Function: B<sea_level_pressure_si32>.
 
 Tells you what the pressure would be at sea level, when you know the pressure at your height. Use it to compare readings from places at different heights.
 
@@ -4793,6 +5099,8 @@ Example:
 
 =head2 specific_hum_from_hum_ratio_si32
 
+Function: B<specific_hum_from_hum_ratio_si32>.
+
 Changes a humidity ratio into a specific humidity. The first counts water per kg of dry air. The second counts water per kg of moist air.
 
 This form takes SI units (32-bit numbers).
@@ -4817,6 +5125,8 @@ Example:
   my $result = specific_hum_from_hum_ratio_si32($hum_ratio);
 
 =head2 standard_atm_pressure_si32
+
+Function: B<standard_atm_pressure_si32>.
 
 Tells you the air pressure of a standard atmosphere at a height above sea level. Use it when you have no barometer reading.
 
@@ -4843,6 +5153,8 @@ Example:
 
 =head2 standard_atm_temperature_si32
 
+Function: B<standard_atm_temperature_si32>.
+
 Tells you the air temperature of a standard atmosphere at a height above sea level. Use it as a default when you have no measured temperature.
 
 This form takes SI units (32-bit numbers).
@@ -4865,6 +5177,8 @@ Example:
   my $result = standard_atm_temperature_si32($altitude);
 
 =head2 station_pressure_si32
+
+Function: B<station_pressure_si32>.
 
 Tells you the pressure that a barometer shows at your height, when you know the sea-level pressure of a weather report. It is the reverse of C<<< sea_level_pressure >>>.
 
@@ -4894,6 +5208,8 @@ Example:
   my $result = station_pressure_si32($sea_level_pressure, $altitude, $t_dry_bulb);
 
 =head2 t_dew_point_from_hum_ratio_si32
+
+Function: B<t_dew_point_from_hum_ratio_si32>.
 
 Tells you the dew point when you know how much water the air holds by mass. Use it when your data is a humidity ratio.
 
@@ -4926,6 +5242,8 @@ Example:
 
 =head2 t_dew_point_from_rel_hum_si32
 
+Function: B<t_dew_point_from_rel_hum_si32>.
+
 Tells you the temperature at which the air starts to drop water, when you know the temperature and the relative humidity. Use it to check if a wall or a pipe will get wet.
 
 This form takes SI units (32-bit numbers).
@@ -4954,6 +5272,8 @@ Example:
   my $result = t_dew_point_from_rel_hum_si32($t_dry_bulb, $rel_hum);
 
 =head2 t_dew_point_from_t_wet_bulb_si32
+
+Function: B<t_dew_point_from_t_wet_bulb_si32>.
 
 Tells you the dew point when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you have a wet-bulb thermometer.
 
@@ -4988,6 +5308,8 @@ Example:
 
 =head2 t_dew_point_from_vap_pres_si32
 
+Function: B<t_dew_point_from_vap_pres_si32>.
+
 Tells you the dew point when you know the vapour pressure. Use it when your data is a pressure of water vapour.
 
 This form takes SI units (32-bit numbers).
@@ -5017,6 +5339,8 @@ Example:
 
 =head2 t_dry_bulb_from_enthalpy_and_hum_ratio_si32
 
+Function: B<t_dry_bulb_from_enthalpy_and_hum_ratio_si32>.
+
 Tells you the air temperature when you know the heat content and the humidity ratio. Use it to undo a moist-air enthalpy calculation.
 
 This form takes SI units (32-bit numbers).
@@ -5043,6 +5367,8 @@ Example:
   my $result = t_dry_bulb_from_enthalpy_and_hum_ratio_si32($enthalpy, $hum_ratio);
 
 =head2 t_dry_bulb_from_moist_air_volume_and_hum_ratio_si32
+
+Function: B<t_dry_bulb_from_moist_air_volume_and_hum_ratio_si32>.
 
 Tells you the air temperature when you know the volume of the air and the humidity ratio. Use it to undo a moist-air volume calculation.
 
@@ -5072,6 +5398,8 @@ Example:
   my $result = t_dry_bulb_from_moist_air_volume_and_hum_ratio_si32($volume, $hum_ratio, $pressure);
 
 =head2 t_wet_bulb_from_hum_ratio_si32
+
+Function: B<t_wet_bulb_from_hum_ratio_si32>.
 
 Tells you what a wet-bulb thermometer would show, when you know how much water the air holds by mass. Use it when your data is a humidity ratio.
 
@@ -5103,6 +5431,8 @@ Example:
   my $result = t_wet_bulb_from_hum_ratio_si32($t_dry_bulb, $hum_ratio, $pressure);
 
 =head2 t_wet_bulb_from_rel_hum_si32
+
+Function: B<t_wet_bulb_from_rel_hum_si32>.
 
 Tells you what a wet-bulb thermometer would show, when you know the temperature, the relative humidity and the pressure. Use it for cooling and heat-stress work.
 
@@ -5137,6 +5467,8 @@ Example:
 
 =head2 t_wet_bulb_from_t_dew_point_si32
 
+Function: B<t_wet_bulb_from_t_dew_point_si32>.
+
 Tells you what a wet-bulb thermometer would show, when you know the dew point. Use it when a dew-point sensor is your source.
 
 This form takes SI units (32-bit numbers).
@@ -5170,6 +5502,8 @@ Example:
 
 =head2 vap_pres_from_hum_ratio_si32
 
+Function: B<vap_pres_from_hum_ratio_si32>.
+
 Tells you the vapour pressure of the air when you know the humidity ratio and the air pressure. Use it to move from a mass view to a pressure view of the water.
 
 This form takes SI units (32-bit numbers).
@@ -5196,6 +5530,8 @@ Example:
   my $result = vap_pres_from_hum_ratio_si32($hum_ratio, $pressure);
 
 =head2 vap_pres_from_rel_hum_si32
+
+Function: B<vap_pres_from_rel_hum_si32>.
 
 Tells you how much water vapour the air holds, as a pressure, when you know the temperature and the relative humidity. Use it when a sensor gives relative humidity.
 
@@ -5224,6 +5560,8 @@ Example:
 
 =head2 vap_pres_from_t_dew_point_si32
 
+Function: B<vap_pres_from_t_dew_point_si32>.
+
 Tells you how much water vapour the air holds when you know its dew point. Use it when a dew-point sensor is your source.
 
 This form takes SI units (32-bit numbers).
@@ -5248,6 +5586,8 @@ Example:
   my $result = vap_pres_from_t_dew_point_si32($t_dew_point);
 
 =head2 vapor_pressure_deficit_si32
+
+Function: B<vapor_pressure_deficit_si32>.
 
 Tells you how much more water vapour the air could still take. Use it for plants, drying and other work where dryness of the air matters.
 
@@ -5278,6 +5618,8 @@ Example:
 
 =head2 t_celsius_from_t_kelvin_si32
 
+Function: B<t_celsius_from_t_kelvin_si32>.
+
 Changes a temperature from kelvin to degrees Celsius. Use it to show an absolute temperature in a common scale.
 
 This form takes SI units (32-bit numbers).
@@ -5300,6 +5642,8 @@ Example:
   my $result = t_celsius_from_t_kelvin_si32($t_kelvin);
 
 =head2 t_kelvin_from_t_celsius_si32
+
+Function: B<t_kelvin_from_t_celsius_si32>.
 
 Changes a temperature from degrees Celsius to kelvin. Use it when a formula needs absolute temperature.
 
