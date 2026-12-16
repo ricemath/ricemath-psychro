@@ -23,11 +23,17 @@ You need a C library and the Perl module. The module calls the C library. It doe
 
 ## Setup
 
-<<<<<<< HEAD
 1. Build the C library: `cargo build --release -p ricemath-psychro-capi`.
 2. Install FFI::Platypus 2.00 or newer. The tests use Test2::V0. You need Perl 5.20 or newer, Linux or macOS, and the Rust tool `cargo` to build the C library.
 3. Set `RICEMATH_PSYCHRO_LIB` to the library file, or leave it unset. If it is unset, the module searches `Alien::RiceMath`, the share directory, `FFI::CheckLib`, the system library directories and `target/release` of the repository. The file name is `libricemath_psychro_capi.so`, `.dylib` on macOS, or `ricemath_psychro_capi.dll` on Windows.
 4. Run a script with `perl -Iperl/lib script.pl`.
+
+To build from a repository checkout instead of CPAN, run these commands in its root folder:
+
+```sh
+cpanm FFI::Platypus
+cargo build --release -p ricemath-psychro-capi
+```
 
 ## API
 
@@ -99,13 +105,6 @@ A lint exception is written on the line it covers, with a policy name and a reas
 
 ```perl
 ## no critic (Policy::Name) -- reason
-=======
-The module is not on CPAN. Get the repository, then run these commands in its root folder:
-
-```sh
-cpanm FFI::Platypus
-cargo build --release -p ricemath-psychro-capi
->>>>>>> 12feefe88858be40969b4565ec8ff1d42b242429
 ```
 
 To use a given library file, set the environment variable `RICEMATH_PSYCHRO_LIB` to its path. If it is unset, the module searches `Alien::RiceMath`, the share directory, `FFI::CheckLib`, the system library directories and `target/release` of the repository. The file name is `libricemath_psychro_capi.so`, `.dylib` on macOS, or `ricemath_psychro_capi.dll` on Windows.
