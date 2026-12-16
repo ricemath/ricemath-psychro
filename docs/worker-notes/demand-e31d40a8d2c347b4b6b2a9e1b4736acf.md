@@ -19,3 +19,4 @@ Cause of test 3: C calc_from_* omits the echoed input; Replay.pm now fills it fr
 - 2026-12-16T00:05:20Z launcher: no commit for 60 s; 1001 s elapsed. Files changed so far: docs/worker-notes/demand-e31d40a8d2c347b4b6b2a9e1b4736acf.md, perl/t/lib/Replay.pm, tests/doc_examples.rs.
 - 2026-12-16T00:06:21Z launcher: no commit for 60 s; 1061 s elapsed. Files changed so far: docs/worker-notes/demand-e31d40a8d2c347b4b6b2a9e1b4736acf.md, perl/t/lib/Replay.pm, tests/doc_examples.rs.
 - 2026-12-16T00:07:21Z launcher: no commit for 60 s; 1121 s elapsed. Files changed so far: docs/worker-notes/demand-e31d40a8d2c347b4b6b2a9e1b4736acf.md, perl/t/lib/Replay.pm, tests/doc_examples.rs.
+Last line: tools/gate.sh exit 0, GATE GREEN (397 s). Done.
