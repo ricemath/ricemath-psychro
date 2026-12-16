@@ -8,6 +8,21 @@ The Perl dist `perl/` (`Math::RiceMath::Psychro`) is in this repository only. It
 
 The dist calls the C library (`ricemath-psychro-capi`) with FFI::Platypus, its only runtime dependency. It does not use XS and has no copy of the maths. A Perl result has the same bits as the Rust result. See [the C page](c-api.md).
 
+## Install
+
+You need a C library and the Perl module. The module calls the C library. It does not contain the maths.
+
+1. Get the C library. Download a prebuilt file from [the releases page](https://github.com/ricemath/ricemath-psychro/releases). Put the file where the module can find it: set `RICEMATH_PSYCHRO_LIB` to the file, or install it in a system library directory. The file is `libricemath_psychro_capi.so`, `libricemath_psychro_capi.dylib` or `ricemath_psychro_capi.dll`.
+2. Install the Perl module from CPAN:
+
+   ```text
+   cpanm Math::RiceMath::Psychro
+   ```
+
+   The module page is on MetaCPAN: [https://metacpan.org/pod/Math::RiceMath::Psychro](https://metacpan.org/pod/Math::RiceMath::Psychro).
+
+3. To build from source instead, follow the steps in [Setup](#setup).
+
 ## Setup
 
 1. Build the C library: `cargo build --release -p ricemath-psychro-capi`.
