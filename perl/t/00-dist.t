@@ -71,14 +71,25 @@ sub check_cpan_workflow {
     like( $wf, qr/^\s*-\s*'perl-v\*'$/mx,    'cpan.yml triggers on perl-v* tags' );
     like( $wf, qr/^\s*workflow_dispatch:/mx, 'cpan.yml has workflow_dispatch' );
     like( $wf, qr/ricemath-psychro-capi/x,   'cpan.yml builds ricemath-psychro-capi' );
-    like( $wf, qr/RICEMATH_PSYCHRO_LIB/x,    'cpan.yml tests the tarball against the built library' );
-    like( $wf, qr/environment:\s*cpan\b/x,   'cpan.yml uses environment cpan' );
-    like( $wf, qr{fastapi[.]metacpan[.]org/v1/release/}x, 'cpan.yml checks MetaCPAN for duplicates' );
-    like( $wf, qr/startsWith\(github[.]ref,\s*'refs\/tags\/v'\)/x, 'cpan.yml gates the upload on v tags' );
+    like( $wf, qr/RICEMATH_PSYCHRO_LIB/x,  'cpan.yml tests the tarball against the built library' );
+    like( $wf, qr/environment:\s*cpan\b/x, 'cpan.yml uses environment cpan' );
+    like(
+        $wf,
+        qr{fastapi[.]metacpan[.]org/v1/release/}x,
+        'cpan.yml checks MetaCPAN for duplicates'
+    );
+    like(
+        $wf,
+        qr/startsWith\(github[.]ref,\s*'refs\/tags\/v'\)/x,
+        'cpan.yml gates the upload on v tags'
+    );
     like( $wf, qr/github[.]event_name\s*==\s*'push'/x, 'cpan.yml gates the upload on push events' );
     like( $wf, qr/cpan-upload\s+-u\s+"\$PAUSE_USER"/x, 'cpan.yml uploads with cpan-upload' );
     my @secrets = $wf =~ /secrets[.]([A-Za-z_]+)/gx;
-    is( [ sort @secrets ], [ 'PAUSE_PASSWORD', 'PAUSE_USER' ], 'cpan.yml uses only the two PAUSE secrets' );
+    is( [ sort @secrets ],
+        [ 'PAUSE_PASSWORD', 'PAUSE_USER' ],
+        'cpan.yml uses only the two PAUSE secrets'
+    );
     return;
 }
 
