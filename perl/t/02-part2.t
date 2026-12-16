@@ -5,6 +5,12 @@ use warnings;
 use Carp qw(croak);
 use Test2::V0;
 use lib 'perl/lib', 'lib';
+BEGIN {
+    require Math::RiceMath::Psychro::FFI;
+    skip_all('no native library is installed')
+        if !$ENV{RICEMATH_PSYCHRO_LIB}
+        && !eval { Math::RiceMath::Psychro::FFI::library_path(); 1 };
+}
 use Math::RiceMath::Psychro qw();
 
 sub parse_in {

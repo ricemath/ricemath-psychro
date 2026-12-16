@@ -7,6 +7,7 @@ use Config;
 use Test2::V0;
 
 my $root = -d 'perl' ? 'perl' : '.';
+skip_all('repository checkout required') if !-e "$root/../.git";
 my $doc  = "$root/../docs/perl.md";
 $doc = 'docs/perl.md' if !-f $doc;
 my $script = "$root/examples/example.pl";
