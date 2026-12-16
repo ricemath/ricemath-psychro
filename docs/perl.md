@@ -2551,7 +2551,12 @@ The Rust core was compared with a calculation with 50 digits, with PsychroLib va
 - The largest absolute error was 8.8e-7 J/kg, on an enthalpy of about 50000 J/kg. The relative error there was 2e-14.
 - The temperature conversions are exact up to 2.8e-14 degrees.
 
-The equations are those of the ASHRAE Handbook - Fundamentals (2017), chapter 1, as PsychroLib implements them. Nobody on the project has read the handbook. ASHRAE does not certify, approve or endorse this library. It does not replace a check of the result by a qualified person.
+The equations are those that PsychroLib implements.
+
+See also: ASHRAE Handbook, Fundamentals (2017), ch. 1, as cited by PsychroLib. Further reading only. Nobody on the project has read it.
+See also: ASHRAE does not certify, approve or endorse this library.
+
+The library does not replace a check of the result by a qualified person.
 
 See the [measured accuracy](https://github.com/ricemath/ricemath-psychro/blob/main/docs/accuracy-measured.md) for every function.
 
