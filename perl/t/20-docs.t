@@ -84,16 +84,26 @@ for my $name (@names) {
 is( \@faults, [], 'every exported function has a complete section' );
 
 # Page frame and banned words.
-like( $text, qr/\A\#[ ][^\n]+\n\n\*\*Languages:\*\*/x, 'title, then the Languages bar' );
+like( $text, qr/\A\#[ ][^\n]+\n\n\*\*Languages:\*\*/x,          'title, then the Languages bar' );
 like( $text, qr/justanyone\.com.*<!--[ ]user-page[ ]-->\n\z/sx, 'footer and user-page marker' );
-my @order = map { index $text, "\n## $_\n" }
-    ( 'Install', 'Quick start', 'Functions', 'Errors', 'Number types', 'Accuracy',
-    'Release notes', 'Help', 'Technical notes' );
+my @order = map { index $text, "\n## $_\n" } (
+    'Install',      'Quick start', 'Functions',     'Errors',
+    'Number types', 'Accuracy',    'Release notes', 'Help',
+    'Technical notes'
+);
 ok( $order[0] > 0, 'the page has an Install section' );
 is( \@order, [ sort { $a <=> $b } @order ], 'the sections are in order' );
 my @banned = (
-    '## Status', '## Why this route', '## Lint and tests', 'PLAN.md', 'dev-0', 'mutants',
-    'fixture',   'route O',           'route X',           'names no overlap'
+    '## Status',
+    '## Why this route',
+    '## Lint and tests',
+    'PLAN.md',
+    'dev-0',
+    'mutants',
+    'fixture',
+    'route O',
+    'route X',
+    'names no overlap'
 );
 is( [ grep { index( $text, $_ ) >= 0 } @banned ], [], 'no internal terms' );
 
