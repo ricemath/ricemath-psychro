@@ -6,7 +6,7 @@ use Exporter 'import';
 use Math::RiceMath::Psychro::Error;
 use Math::RiceMath::Psychro::FFI;
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.1';
 
 # One line per function: name: inputs > outputs of the C export rm_psychro_<name>_ip.
 our @TABLE = map { [ $_->[0], [ split ' ', $_->[1] ], [ split ' ', $_->[2] ] ] }

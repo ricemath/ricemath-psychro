@@ -8,6 +8,7 @@ use File::Temp qw(tempdir);
 use Test2::V0;
 
 my $root = -d 'perl' ? 'perl' : '.';
+skip_all('repository checkout required') if !-e "$root/../.git";
 
 # make is needed for the dist steps.
 my $make = $Config{make} || 'make';
@@ -37,7 +38,10 @@ is( run_in( $copy, $^X,   'Makefile.PL' ), 0, 'perl Makefile.PL works' );
 is( run_in( $copy, $make, 'distcheck' ),   0, 'make distcheck works' );
 is( run_in( $copy, $make, 'dist' ),        0, 'make dist works' );
 my @tar = glob "$copy/*.tar.gz";
-is( scalar @tar, 1, 'make dist made one tarball' );
+is( [ map { ( split m{/}x )[-1] } @tar ],
+    ['Math-RiceMath-Psychro-v0.1.1.tar.gz'],
+    'make dist made the tarball'
+);
 
 done_testing;
 

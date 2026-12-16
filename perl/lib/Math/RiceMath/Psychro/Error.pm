@@ -5,7 +5,7 @@ use warnings;
 use Carp   qw(croak);
 use Symbol qw(qualify_to_ref);
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.1';
 
 use overload
     q{""}    => sub { my ($self) = @_; return $self->message },

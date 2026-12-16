@@ -20,7 +20,7 @@ cpanm FFI::Platypus
 cargo build --release -p ricemath-psychro-capi
 ```
 
-The module looks for the library in `target/release`. To use a different file, set the environment variable `RICEMATH_PSYCHRO_LIB` to its path.
+To use a given library file, set the environment variable `RICEMATH_PSYCHRO_LIB` to its path. If it is unset, the module searches `Alien::RiceMath`, the share directory, `FFI::CheckLib`, the system library directories and `target/release` of the repository. The file name is `libricemath_psychro_capi.so`, `.dylib` on macOS, or `ricemath_psychro_capi.dll` on Windows.
 
 Add this line to your program. Name each function that you want:
 

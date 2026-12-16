@@ -5,6 +5,12 @@ use warnings;
 use FindBin qw($Bin);
 use Test2::V0;
 use lib "$Bin/lib", 'perl/lib', 'lib';
+
+BEGIN {
+    my $root = -d 'perl' ? 'perl' : '.';
+    skip_all('repository checkout or RICEMATH_PSYCHRO_RESULTS required')
+        if !defined $ENV{RICEMATH_PSYCHRO_RESULTS} && !-e "$root/../.git";
+}
 use Math::RiceMath::Psychro ();
 use Replay                  qw(read_results replay_line function_name);
 

@@ -8,7 +8,8 @@ use File::Temp qw(tempfile);
 use Test2::V0;
 
 my $root = -d 'perl' ? 'perl' : '.';
-my $doc  = "$root/../docs/perl.md";
+skip_all('repository checkout required') if !-e "$root/../.git";
+my $doc = "$root/../docs/perl.md";
 $doc = 'docs/perl.md' if !-f $doc;
 my $script = "$root/examples/example.pl";
 $script = 'perl/examples/example.pl' if !-f $script;

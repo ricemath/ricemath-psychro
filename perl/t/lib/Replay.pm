@@ -7,7 +7,7 @@ use Carp qw(croak);
 use Exporter 'import';
 use Math::RiceMath::Psychro ();
 
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.1';
 our @EXPORT_OK = qw(read_results bits_of value_of replay_line function_name);
 
 # The fields of the Rust state of calc_from_*, in the order of the results file.
