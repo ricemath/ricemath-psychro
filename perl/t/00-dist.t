@@ -9,29 +9,7 @@ use File::Find;
 my $root  = -d 'perl' ? 'perl' : '.';
 my $cargo = "$root/../Cargo.toml";
 
-my %listed;
-
-# Files that the build of an unpacked tarball makes.
-my %generated = map { $_ => 1 }
-    qw(pm_to_blib Makefile Makefile.old MYMETA.yml MYMETA.json META.yml META.json);
-open my $mh, '<', "$root/MANIFEST" or croak "MANIFEST: $!";
-while ( my $l = <$mh> ) {
-    chomp $l;
-    ($l) = split ' ', $l;    # make dist adds a comment after some names
-    next if !defined $l;
-    $listed{$l} = 1;
-    ok( -f "$root/$l", "MANIFEST line exists: $l" );
-}
-close $mh or croak "close: $!";
-
-my @files;
-find( { no_chdir => 1, wanted => sub { push @files, $File::Find::name if -f $_ } }, $root );
-for my $f (@files) {
-    ( my $rel = $f ) =~ s{^\Q$root\E/}{}x;
-    $rel             =~ s{^[.]/}{}x;
-    next if $rel     =~ m{^blib/}x || $generated{$rel};
-    ok( $listed{$rel}, "in MANIFEST: $rel" );
-}
+check_manifest($root);
 
 use lib 'perl/lib', 'lib';
 use Math::RiceMath::Psychro::FFI;
@@ -58,6 +36,35 @@ if ( -f $cargo ) {
 check_cpan_workflow("$root/../.github/workflows/cpan.yml") if -e "$root/../.git";
 
 done_testing;
+
+# Every line of MANIFEST names a file, and every file of the dist is listed.
+sub check_manifest {
+    my ($dir) = @_;
+    my %listed;
+
+    # Files that the build of an unpacked tarball makes.
+    my %generated = map { $_ => 1 }
+        qw(pm_to_blib Makefile Makefile.old MYMETA.yml MYMETA.json META.yml META.json);
+    open my $mh, '<', "$dir/MANIFEST" or croak "MANIFEST: $!";
+    while ( my $l = <$mh> ) {
+        chomp $l;
+        ($l) = split ' ', $l;    # make dist adds a comment after some names
+        next if !defined $l;
+        $listed{$l} = 1;
+        ok( -f "$dir/$l", "MANIFEST line exists: $l" );
+    }
+    close $mh or croak "close: $!";
+
+    my @files;
+    find( { no_chdir => 1, wanted => sub { push @files, $File::Find::name if -f $_ } }, $dir );
+    for my $f (@files) {
+        ( my $rel = $f ) =~ s{^\Q$dir\E/}{}x;
+        $rel             =~ s{^[.]/}{}x;
+        next if $rel     =~ m{^blib/}x || $generated{$rel};
+        ok( $listed{$rel}, "in MANIFEST: $rel" );
+    }
+    return;
+}
 
 # Checks of the CPAN publish workflow. This check runs in the repository only.
 sub check_cpan_workflow {

@@ -87,36 +87,6 @@ Each function takes plain numbers in the order of the Arguments column. The `_ip
 | - | `t_celsius_from_t_kelvin_si` | - | `t_celsius_from_t_kelvin_si32` | `t_kelvin` | number `t_celsius` |
 | - | `t_kelvin_from_t_celsius_si` | - | `t_kelvin_from_t_celsius_si32` | `t_celsius` | number `t_kelvin` |
 
-## Errors
-
-A call with a bad input throws an object of `Math::RiceMath::Psychro::Error`. It has these methods: `status`, `kind`, `kind_name`, `field` (the name of the input) and `position`. It stringifies to a message. Each C error kind has a subclass: `OutOfRange`, `InconsistentInputs`, `NoConvergence`, `NonFinite` and `NullPointer`. A missing C library throws `LibraryNotFound`. Catch an error with `eval` and test it with `->isa`.
-
-## Lint and tests
-
-`tools/gate.sh` runs these Perl steps:
-
-- `perl -c` on every file, and `podchecker` on every module.
-- `perlcritic` at severity 3 with `perl/.perlcriticrc`.
-- `perltidy -st` with `perl/.perltidyrc`: the output must equal the file.
-- `prove -I perl/lib -r perl/t`: the tests under `perl/t/`, including the replay of every data row, the check of this page (`20-docs.t`) and the dist check (`21-dist.t`).
-- A tarball check: `make dist`, then `perl Makefile.PL && make test` on the unpacked tarball outside the repository.
-
-A lint exception is written on the line it covers, with a policy name and a reason:
-
-```perl
-## no critic (Policy::Name) -- reason
-```
-
-To use a given library file, set the environment variable `RICEMATH_PSYCHRO_LIB` to its path. If it is unset, the module searches `Alien::RiceMath`, the share directory, `FFI::CheckLib`, the system library directories and `target/release` of the repository. The file name is `libricemath_psychro_capi.so`, `.dylib` on macOS, or `ricemath_psychro_capi.dll` on Windows.
-
-Add this line to your program. Name each function that you want:
-
-```perl
-use Math::RiceMath::Psychro qw(sat_vap_pres_si);
-```
-
-Run your program with `perl -Iperl/lib script.pl`.
-
 ## Quick start
 
 This program calculates some properties of air, then catches an error. It is the script `perl/examples/example.pl`:
