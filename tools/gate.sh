@@ -469,6 +469,23 @@ RICEMATH_PSYCHRO_LIB="$PWD/target/release/libricemath_psychro_capi.so" \
 RICEMATH_PSYCHRO_RESULTS="$PWD/target/perl/fixture_results.tsv" \
   prove -I perl/lib -r perl/t
 
+step "Perl: the CPAN tarball alone (make dist, then make test outside the repository)"
+perl_lib="$PWD/target/release/libricemath_psychro_capi.so"
+perl_tmp=$(mktemp -d)
+cp -R perl "$perl_tmp/src"
+mkdir "$perl_tmp/out"
+(cd "$perl_tmp/src"
+ perl Makefile.PL
+ make distcheck
+ make dist)
+tar -xzf "$perl_tmp/src/Math-RiceMath-Psychro-v0.1.1.tar.gz" -C "$perl_tmp/out"
+(cd "$perl_tmp/out/Math-RiceMath-Psychro-v0.1.1"
+ unset RICEMATH_PSYCHRO_RESULTS PERL_MM_OPT
+ export RICEMATH_PSYCHRO_LIB="$perl_lib"
+ perl Makefile.PL
+ make test)
+rm -r "$perl_tmp"
+
 ada_obj="$PWD/target/ada"
 ada_skip() { printf 'SKIPPED: %s\n' "$1"; }
 

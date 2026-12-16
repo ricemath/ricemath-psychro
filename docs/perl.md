@@ -79,6 +79,7 @@ A call with a bad input throws an object of `Math::RiceMath::Psychro::Error`. It
 - `perlcritic` at severity 3 with `perl/.perlcriticrc`.
 - `perltidy -st` with `perl/.perltidyrc`: the output must equal the file.
 - `prove -I perl/lib -r perl/t`: the tests under `perl/t/`, including the replay of every fixture row, the check of this page (`20-docs.t`) and the dist check (`21-dist.t`).
+- A tarball check: `make dist`, then `perl Makefile.PL && make test` on the unpacked tarball outside the repository.
 
 A lint exception is written on the line it covers, with a policy name and a reason:
 
