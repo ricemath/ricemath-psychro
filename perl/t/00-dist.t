@@ -55,23 +55,31 @@ if ( -f $cargo ) {
     is( $perl_version, $version, 'VERSION equals Cargo.toml' );
 }
 
-# The CPAN publish workflow. This check runs in the repository only.
-if ( -e "$root/../.git" ) {
-    my $wf_file = "$root/../.github/workflows/cpan.yml";
+check_cpan_workflow("$root/../.github/workflows/cpan.yml") if -e "$root/../.git";
+
+done_testing;
+
+# Checks of the CPAN publish workflow. This check runs in the repository only.
+sub check_cpan_workflow {
+    my ($wf_file) = @_;
     open my $wh, '<', $wf_file or croak "$wf_file: $!";
     local $/ = undef;
     my $wf = <$wh>;
     close $wh or croak "close: $!";
-    like( $wf, qr/^\s*-\s*'v\*'$/mx,        'cpan.yml triggers on v* tags' );
-    like( $wf, qr/^\s*-\s*'perl-v\*'$/mx,   'cpan.yml triggers on perl-v* tags' );
+    ok( -f $wf_file, 'cpan.yml exists' );
+    like( $wf, qr/^\s*-\s*'v\*'$/mx,         'cpan.yml triggers on v* tags' );
+    like( $wf, qr/^\s*-\s*'perl-v\*'$/mx,    'cpan.yml triggers on perl-v* tags' );
     like( $wf, qr/^\s*workflow_dispatch:/mx, 'cpan.yml has workflow_dispatch' );
-    like( $wf, qr/environment:\s*cpan\b/x, 'cpan.yml uses environment cpan' );
+    like( $wf, qr/ricemath-psychro-capi/x,   'cpan.yml builds ricemath-psychro-capi' );
+    like( $wf, qr/RICEMATH_PSYCHRO_LIB/x,    'cpan.yml tests the tarball against the built library' );
+    like( $wf, qr/environment:\s*cpan\b/x,   'cpan.yml uses environment cpan' );
     like( $wf, qr{fastapi[.]metacpan[.]org/v1/release/}x, 'cpan.yml checks MetaCPAN for duplicates' );
     like( $wf, qr/startsWith\(github[.]ref,\s*'refs\/tags\/v'\)/x, 'cpan.yml gates the upload on v tags' );
     like( $wf, qr/github[.]event_name\s*==\s*'push'/x, 'cpan.yml gates the upload on push events' );
     like( $wf, qr/cpan-upload\s+-u\s+"\$PAUSE_USER"/x, 'cpan.yml uploads with cpan-upload' );
+    my @secrets = $wf =~ /secrets[.]([A-Za-z_]+)/gx;
+    is( [ sort @secrets ], [ 'PAUSE_PASSWORD', 'PAUSE_USER' ], 'cpan.yml uses only the two PAUSE secrets' );
+    return;
 }
-
-done_testing;
 
 1;
