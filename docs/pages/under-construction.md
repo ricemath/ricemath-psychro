@@ -14,7 +14,7 @@ Under construction. The package for R will be an R package that gives you the fu
 
 ## Perl
 
-Under construction. The package for Perl will be a Perl module that gives you the functions as normal Perl subroutines. It will give you the same 45 functions as the other languages. Until then, use the [C page](https://github.com/ricemath/ricemath-psychro/blob/main/docs/c-api.md).
+The Perl page is ready: [Perl](https://github.com/ricemath/ricemath-psychro/blob/main/docs/perl.md).
 
 <a id="java"></a>
 
