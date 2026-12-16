@@ -43,7 +43,7 @@ for my $i ( 0 .. ( @got > @want ? $#got : $#want ) ) {
 }
 
 # The perl block equals the script.
-my ($block) = $text =~ m/\n```perl\n(.*?)```\n/sx;
+my ($block) = $text =~ m/example\.pl`:\n\n```perl\n(.*?)```\n/sx;
 is( $block, $source, 'the perl block equals perl/examples/example.pl' );
 
 # The document names every exported name.
