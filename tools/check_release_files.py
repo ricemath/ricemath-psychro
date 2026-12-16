@@ -42,13 +42,62 @@ for k in ("title", "version", "creators", "description", "upload_type"):
 if [c.get("name") for c in z.get("creators", [])] != ["Rice, Kevin J."]:
     problems.append(".zenodo.json: creators differ from CITATION.cff author")
 
+PAUSE_ENV = {
+    "PAUSE_USER": "${{ secrets.PAUSE_USER }}",
+    "PAUSE_PASSWORD": "${{ secrets.PAUSE_PASSWORD }}",
+}
+
+
+def cpan_problems(text: str) -> list[str]:
+    """Problems in the text of cpan.yml: only PAUSE_USER and PAUSE_PASSWORD, each once, in the
+    env of the single cpan-upload step of job publish; that job uses environment cpan and runs
+    only on tag pushes."""
+    out = []
+    found = re.findall(r"secrets\.[A-Za-z_]+", text)
+    if sorted(found) != sorted(f"secrets.{k}" for k in PAUSE_ENV):
+        out.append(f"cpan.yml: secrets.* must be exactly PAUSE_USER and PAUSE_PASSWORD, each once; found {found}")
+    job = yaml.safe_load(text).get("jobs", {}).get("publish", {})
+    if job.get("environment") != "cpan":
+        out.append("cpan.yml: publish job lacks environment: cpan")
+    cond = str(job.get("if", ""))
+    if "github.event_name == 'push'" not in cond or "refs/tags/" not in cond:
+        out.append("cpan.yml: publish job does not run only on tag pushes")
+    ups = [s for s in job.get("steps", []) if "cpan-upload" in str(s.get("run", ""))]
+    if len(ups) != 1:
+        out.append("cpan.yml: publish job needs one cpan-upload step")
+    elif ups[0].get("env") != PAUSE_ENV:
+        out.append("cpan.yml: cpan-upload step env is not only PAUSE_USER and PAUSE_PASSWORD from secrets")
+    return out
+
+
 for wf in sorted((ROOT / ".github/workflows").glob("*.yml")):
     text = wf.read_text()
     yaml.safe_load(text)
+    if wf.name == "cpan.yml":
+        problems += cpan_problems(text)
+        continue
     if re.search(r"(password|api[_-]?token|secrets\.)", text, re.IGNORECASE) and "CARGO_REGISTRY_TOKEN" not in text:
         problems.append(f"{wf.name}: mentions a secret or password")
     if wf.name != "release.yml" and re.search(r"secrets\.", text):
         problems.append(f"{wf.name}: uses secrets.*; only release.yml may use the crates.io token")
+
+# Negative self-tests for cpan.yml: the secrets at job level, or a third secret, must be rejected.
+_cpan = (ROOT / ".github/workflows/cpan.yml").read_text()
+_cpan_step = (
+    "        env:\n"
+    "          PAUSE_USER: ${{ secrets.PAUSE_USER }}\n"
+    "          PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}\n"
+)
+_cpan_job = _cpan.replace(_cpan_step, "").replace(
+    "    environment: cpan\n",
+    "    environment: cpan\n" + _cpan_step.replace("        env:\n", "    env:\n").replace("          ", "      "),
+)
+_cpan_third = _cpan.replace(
+    _cpan_step, _cpan_step + "          OTHER_TOKEN: ${{ secrets.OTHER_TOKEN }}\n"
+)
+for _name, _bad in (("job level", _cpan_job), ("third secret", _cpan_third)):
+    if _bad == _cpan or not cpan_problems(_bad):
+        problems.append(f"cpan check self-test: the {_name} copy is not rejected")
 
 
 def release_problems(rel: str) -> list[str]:
