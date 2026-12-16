@@ -13,3 +13,4 @@ Plan: tidy/critic checked clean now; run tools/gate.sh in the background, fix wh
 - 2026-12-15T23:59:16Z launcher: no commit for 60 s; 636 s elapsed. Files changed so far: docs/worker-notes/demand-e31d40a8d2c347b4b6b2a9e1b4736acf.md, tests/doc_examples.rs.
 - 2026-12-16T00:00:16Z launcher: no commit for 60 s; 697 s elapsed. Files changed so far: docs/worker-notes/demand-e31d40a8d2c347b4b6b2a9e1b4736acf.md, tests/doc_examples.rs.
 Cause of test 3: C calc_from_* omits the echoed input; Replay.pm now fills it from the argument. 21516 lines, 0 differences. Next: full gate.
+- 2026-12-16T00:02:18Z launcher: no commit for 60 s; 818 s elapsed. Files changed so far: docs/worker-notes/demand-e31d40a8d2c347b4b6b2a9e1b4736acf.md, perl/t/lib/Replay.pm, tests/doc_examples.rs.
