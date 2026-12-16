@@ -8,9 +8,6 @@ Air always holds some water. `ricemath-psychro` is a library that does the sums 
 
 ## Install
 
-<<<<<<< HEAD
-## Install
-
 You need a C library and the Perl module. The module calls the C library. It does not contain the maths.
 
 1. Get the C library. Download a prebuilt file from [the releases page](https://github.com/ricemath/ricemath-psychro/releases). Put the file where the module can find it: set `RICEMATH_PSYCHRO_LIB` to the file, or install it in a system library directory. The file is `libricemath_psychro_capi.so`, `libricemath_psychro_capi.dylib` or `ricemath_psychro_capi.dll`.
@@ -27,7 +24,7 @@ You need a C library and the Perl module. The module calls the C library. It doe
 ## Setup
 
 1. Build the C library: `cargo build --release -p ricemath-psychro-capi`.
-2. Install FFI::Platypus 2.00 or newer. The tests use Test2::V0.
+2. Install FFI::Platypus 2.00 or newer. The tests use Test2::V0. You need Perl 5.20 or newer, Linux or macOS, and the Rust tool `cargo` to build the C library.
 3. Set `RICEMATH_PSYCHRO_LIB` to the library file, or leave it unset. If it is unset, the module searches `Alien::RiceMath`, the share directory, `FFI::CheckLib`, the system library directories and `target/release` of the repository. The file name is `libricemath_psychro_capi.so`, `.dylib` on macOS, or `ricemath_psychro_capi.dll` on Windows.
 4. Run a script with `perl -Iperl/lib script.pl`.
 
@@ -101,18 +98,6 @@ A lint exception is written on the line it covers, with a policy name and a reas
 
 ```perl
 ## no critic (Policy::Name) -- reason
-=======
-- Perl 5.20 or newer.
-- FFI::Platypus 2.00 or newer.
-- Linux or macOS.
-- The Rust tool `cargo`, to build the C library.
-
-The module is not on CPAN. Get the repository, then run these commands in its root folder:
-
-```sh
-cpanm FFI::Platypus
-cargo build --release -p ricemath-psychro-capi
->>>>>>> 4da0d73c7a40c2bd74295c69de9a1471ef043bf1
 ```
 
 The module looks for the library in `target/release`. To use a different file, set the environment variable `RICEMATH_PSYCHRO_LIB` to its path.
