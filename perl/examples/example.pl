@@ -1,6 +1,7 @@
 #!/usr/bin/perl
 use strict;
 use warnings;
+use Carp qw(croak);
 use Math::RiceMath::Psychro qw(
     sat_vap_pres_ip
     hum_ratio_from_rel_hum_si
@@ -35,6 +36,6 @@ if ( !eval { rel_hum_from_vap_pres_ip( 70, -1 ); 1 } ) {
         printf "caught: %s (field %s)\n", ref $err, $err->field // 'none';
     }
     else {
-        die $err;
+        croak $err;
     }
 }
