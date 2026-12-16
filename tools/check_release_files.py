@@ -49,9 +49,11 @@ PAUSE_ENV = {
 
 
 def cpan_problems(text: str) -> list[str]:
-    """Problems in the text of cpan.yml: only PAUSE_USER and PAUSE_PASSWORD, each once, in the
-    env of the single cpan-upload step of job publish; that job uses environment cpan and runs
-    only on tag pushes."""
+    """Problems in the text of cpan.yml.
+
+    Only PAUSE_USER and PAUSE_PASSWORD may be used, each once, in the env of the single
+    cpan-upload step of job publish. That job uses environment cpan and runs only on tag pushes.
+    """
     out = []
     found = re.findall(r"secrets\.[A-Za-z_]+", text)
     if sorted(found) != sorted(f"secrets.{k}" for k in PAUSE_ENV):
