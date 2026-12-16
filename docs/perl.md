@@ -12,7 +12,7 @@ The dist calls the C library (`ricemath-psychro-capi`) with FFI::Platypus, its o
 
 1. Build the C library: `cargo build --release -p ricemath-psychro-capi`.
 2. Install FFI::Platypus 2.00 or newer. The tests use Test2::V0.
-3. Set `RICEMATH_PSYCHRO_LIB` to the library file, or leave it unset. The default is `target/release/libricemath_psychro_capi.so` (`.dylib` on macOS) under the repository root.
+3. Set `RICEMATH_PSYCHRO_LIB` to the library file, or leave it unset. If it is unset, the module searches `Alien::RiceMath`, the share directory, `FFI::CheckLib`, the system library directories and `target/release` of the repository. The file name is `libricemath_psychro_capi.so`, `.dylib` on macOS, or `ricemath_psychro_capi.dll` on Windows.
 4. Run a script with `perl -Iperl/lib script.pl`.
 
 ## API

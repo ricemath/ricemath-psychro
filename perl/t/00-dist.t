@@ -10,6 +10,10 @@ my $root  = -d 'perl'                ? 'perl'                : '.';
 my $cargo = "$root/../Cargo.toml";
 
 my %listed;
+
+# Files that the build of an unpacked tarball makes.
+my %generated = map { $_ => 1 }
+    qw(pm_to_blib Makefile Makefile.old MYMETA.yml MYMETA.json META.yml META.json);
 open my $mh, '<', "$root/MANIFEST" or croak "MANIFEST: $!";
 while ( my $l = <$mh> ) {
     chomp $l;
@@ -25,7 +29,7 @@ find( { no_chdir => 1, wanted => sub { push @files, $File::Find::name if -f $_ }
 for my $f (@files) {
     ( my $rel = $f ) =~ s{^\Q$root\E/}{}x;
     $rel =~ s{^[.]/}{}x;
-    next if $rel =~ m{^(?:blib/|pm_to_blib$|Makefile(?:[.]old)?$|MYMETA[.]|META[.](?:yml|json)$)}x;
+    next if $rel =~ m{^blib/}x || $generated{$rel};
     ok( $listed{$rel}, "in MANIFEST: $rel" );
 }
 
