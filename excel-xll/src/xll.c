@@ -102,8 +102,8 @@ static int register_udf(const XLOPER12 *module, const char *const texts[REGISTER
 
 XLL_EXPORT int WINAPI xlAutoOpen(void) {
     /* The cast through void (*)(void) is the accepted way to type a FARPROC. */
-    excel12v = (xll_callback12)(void (*)(void))GetProcAddress(GetModuleHandleW(NULL),
-                                                              "MdCallBack12");
+    FARPROC const found = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
+    excel12v = (xll_callback12)(void (*)(void))found;
     XLOPER12 module = {.xltype = xltypeMissing};
     if (excel12v == NULL || excel12v(xlGetName, 0, NULL, &module) != xlretSuccess) {
         return 0;

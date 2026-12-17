@@ -73,10 +73,7 @@ static void check_registered(const char *procedure, const char *excel_name) {
     check(matches == 1, "registered once", excel_name);
 }
 
-struct inputs {
-    double valid[3];
-    double invalid[3];
-};
+struct inputs { double valid[3], invalid[3]; };
 
 /* IP inputs: one valid and one invalid set for each UDF, named in_<name>. */
 static const struct inputs in_calc_from_rel_hum_ip = {{77, 0.5, 14.696}, {77, 1.5, 14.696}};
@@ -128,15 +125,12 @@ static void run_udf(HMODULE xll, const char *procedure, const struct inputs *in,
     }
 XLL_UDF_LIST(DEFINE_TEST)
 
-#define RUN_TEST(name, id, shape, args, help, h1, h2, h3) \
-    test_##name(xll), ++rows;
+#define RUN_TEST(name, id, shape, args, help, h1, h2, h3) test_##name(xll), ++rows;
 
 int main(int argc, char **argv) {
     XCHAR path[MAX_PATH];
-    HMODULE const xll =
-        argc < 2 || MultiByteToWideChar(CP_ACP, 0, argv[1], -1, path, MAX_PATH) == 0
-            ? NULL
-            : LoadLibraryW(path);
+    int const named = argc >= 2 && MultiByteToWideChar(CP_ACP, 0, argv[1], -1, path, MAX_PATH) != 0;
+    HMODULE const xll = named ? LoadLibraryW(path) : NULL;
     if (xll == NULL) {
         puts("FAIL: cannot load the XLL; usage: harness.exe <xll> [<results> <fixtures>]");
         return 1;
@@ -148,7 +142,6 @@ int main(int argc, char **argv) {
     XLL_UDF_LIST(RUN_TEST)
     check(seen_count == rows, "one registration for each row", "xlAutoOpen");
     check(close.automatic != NULL && close.automatic() == 1,"returns 1", "xlAutoClose");
-    /* msvcrt has no %zu. */
-    printf("XLL harness: %u UDFs, %d checks, %d failures\n", (unsigned)rows, checks, failures);
+    printf("XLL harness: %u UDFs, %d checks, %d failures\n", (unsigned)rows, checks, failures); // no %zu
     return failures == 0 ? 0 : 1;
 }
