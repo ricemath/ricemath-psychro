@@ -2302,7 +2302,7 @@ The functions without `_f32` take and give `double`. The `_f32` functions take a
 
 ## Accuracy
 
-The C library uses the ASHRAE equations as PsychroLib gives them. A `double` result has the same bits as the result of the Rust library for the same input. A `single` result is the `double` calculation, rounded once to `single`.
+The C library uses the equations of PsychroLib. A `double` result has the same bits as the result of the Rust library for the same input. A `single` result is the `double` calculation, rounded once to `single`.
 
 ## Release notes
 
