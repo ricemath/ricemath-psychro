@@ -318,6 +318,16 @@ python3 -I tools/check_platforms.py
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
 
+# A sandboxed run can have a Go build cache that it cannot write. Use one under target/ then.
+go_cache=$(go env GOCACHE)
+if mkdir -p "$go_cache" 2>/dev/null && go_probe=$(mktemp -d "$go_cache/gate-probe.XXXXXX" 2>/dev/null); then
+    rmdir "$go_probe"
+else
+    export GOCACHE="$PWD/target/go-build"
+    mkdir -p "$GOCACHE"
+    printf 'Go build cache %s is not writable; using %s\n' "$go_cache" "$GOCACHE"
+fi
+
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod || exit 1
