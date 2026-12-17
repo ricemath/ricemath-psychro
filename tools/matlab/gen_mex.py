@@ -27,7 +27,7 @@ LINE_MAX = 96
 class Export:
     """One C export: name, input names, output names, precision and its help."""
 
-    def __init__(self, name: str, params: str, doc: list[str]) -> None:  # noqa: D107
+    def __init__(self, name: str, params: str, doc: list[str]) -> None:
         self.name = name
         self.f32 = name.endswith("_f32")
         self.ctype = "float" if self.f32 else "double"
