@@ -1,5 +1,8 @@
 Changes for Math::RiceMath::Psychro
 
+v0.1.2
+    - Version number set to match the released crate 0.1.2.
+
 v0.1.1
     - First CPAN-ready version.
     - FFI::Platypus binding of the ricemath-psychro C library.
