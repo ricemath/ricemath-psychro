@@ -3,7 +3,6 @@
 //! Usage: `speccheck [--spec-dir DIR] [--fixtures DIR] [--expect-count N]`
 //! Run from the repository root. Exit code 0 means every spec and fixture passed.
 
-use std::io::Write as _;
 use std::path::PathBuf;
 use std::process::ExitCode;
 

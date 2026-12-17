@@ -12,9 +12,9 @@ fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
-fn read(rel: &str) -> String {
+fn read(rel: &str) -> std::io::Result<String> {
     let p = root().join(rel);
-    fs::read_to_string(&p).unwrap_or_else(|e| panic!("cannot read {}: {e}", p.display()))
+    fs::read_to_string(&p)
 }
 
 /// The text between the `(` that follows `head` and its closing `)`.
@@ -63,10 +63,61 @@ fn strings_in(block: &str) -> Vec<String> {
         .collect()
 }
 
+struct WasmCase<'a> {
+    name: &'a str,
+    u: &'a str,
+    bundle: bool,
+    inputs: &'a [String],
+    outputs: &'a [String],
+}
+
+fn check_wasm_entry(case: &WasmCase<'_>, e: &str, problems: &mut Vec<String>) {
+    let WasmCase {
+        name,
+        u,
+        bundle,
+        inputs,
+        outputs,
+    } = *case;
+    let ins = e
+        .split("inputs: &[")
+        .nth(1)
+        .and_then(|r| r.split(']').next())
+        .map(strings_in)
+        .unwrap_or_default();
+    if ins != inputs {
+        problems.push(format!("{name} {u}: wasm inputs {ins:?}"));
+    }
+    if !bundle {
+        let outs = e
+            .split("outputs: &[")
+            .nth(1)
+            .and_then(|r| r.split(']').next())
+            .map(strings_in)
+            .unwrap_or_default();
+        if outs != outputs {
+            problems.push(format!("{name} {u}: wasm outputs {outs:?}"));
+        }
+    }
+    let want: Vec<String> = (0..inputs.len()).map(|k| format!("a[{k}]")).collect();
+    match args_after(e, &format!("{u}::{name}(")) {
+        Some(a) if plain_names(a) == want => {}
+        other => problems.push(format!("{name} {u}: wasm call {other:?}")),
+    }
+    // Check the f32 delegate independently of the native/wasm table replay.
+    match args_after(e, &format!("{u}32::{name}(")) {
+        Some(a) if plain_names(a) == want => {}
+        other => problems.push(format!("{name} {u}: wasm f32 call {other:?}")),
+    }
+}
+
 #[test]
 fn rust_and_wasm_sources_follow_the_specs() {
-    let table = read("wasm/src/table.rs");
-    let rust = [("si", read("src/si.rs")), ("ip", read("src/ip.rs"))];
+    let table = read("wasm/src/table.rs").expect("source file is readable");
+    let rust = [
+        ("si", read("src/si.rs").expect("source file is readable")),
+        ("ip", read("src/ip.rs").expect("source file is readable")),
+    ];
     let mut problems: Vec<String> = Vec::new();
     let (mut variants_checked, mut specs) = (0, 0);
 
@@ -120,36 +171,14 @@ fn rust_and_wasm_sources_follow_the_specs() {
             match entry {
                 None => problems.push(format!("{name}: no wasm table entry")),
                 Some(e) => {
-                    let ins = e
-                        .split("inputs: &[")
-                        .nth(1)
-                        .and_then(|r| r.split(']').next())
-                        .map(strings_in)
-                        .unwrap_or_default();
-                    if ins != inputs {
-                        problems.push(format!("{name} {u}: wasm inputs {ins:?}"));
-                    }
-                    if !bundle {
-                        let outs = e
-                            .split("outputs: &[")
-                            .nth(1)
-                            .and_then(|r| r.split(']').next())
-                            .map(strings_in)
-                            .unwrap_or_default();
-                        if outs != outputs {
-                            problems.push(format!("{name} {u}: wasm outputs {outs:?}"));
-                        }
-                    }
-                    let want: Vec<String> = (0..inputs.len()).map(|k| format!("a[{k}]")).collect();
-                    match args_after(e, &format!("{u}::{name}(")) {
-                        Some(a) if plain_names(a) == want => {}
-                        other => problems.push(format!("{name} {u}: wasm call {other:?}")),
-                    }
-                    // Check the f32 delegate independently of the native/wasm table replay.
-                    match args_after(e, &format!("{u}32::{name}(")) {
-                        Some(a) if plain_names(a) == want => {}
-                        other => problems.push(format!("{name} {u}: wasm f32 call {other:?}")),
-                    }
+                    let case = WasmCase {
+                        name: &name,
+                        u,
+                        bundle,
+                        inputs: &inputs,
+                        outputs: &outputs,
+                    };
+                    check_wasm_entry(&case, e, &mut problems);
                 }
             }
         }
@@ -204,19 +233,26 @@ fn j7_the_gate_does_not_pipe_cargo_into_grep_q() {
 /// which the generator writes.
 #[test]
 fn the_readme_states_the_number_of_fixture_rows_that_the_generator_wrote() {
-    let m: serde_yaml_ng::Value =
-        serde_yaml_ng::from_str(&read("tests/fixtures/measurements.json")).expect("json");
+    let m: serde_yaml_ng::Value = serde_yaml_ng::from_str(
+        &read("tests/fixtures/measurements.json").expect("source file is readable"),
+    )
+    .expect("json");
     let rows = m["totals"]["rows"].as_u64().expect("rows");
     let shown = format!("{},{:03}", rows / 1000, rows % 1000);
     assert!(
-        read("README.md").contains(&format!("- {shown} fixture rows")),
+        read("README.md")
+            .expect("source file is readable")
+            .contains(&format!("- {shown} fixture rows")),
         "README.md does not say '{shown} fixture rows'"
     );
 }
 
 #[test]
 fn the_gate_builds_no_example_for_the_microcontroller_target() {
-    for line in read("tools/gate.sh").lines() {
+    for line in read("tools/gate.sh")
+        .expect("source file is readable")
+        .lines()
+    {
         if line.contains("--target thumbv7em-none-eabihf") {
             for flag in ["--example", "--tests", "--all-targets"] {
                 assert!(
@@ -227,7 +263,9 @@ fn the_gate_builds_no_example_for_the_microcontroller_target() {
         }
     }
     assert!(
-        !read("tools/no-std-check/Cargo.toml").contains("[dev-dependencies]"),
+        !read("tools/no-std-check/Cargo.toml")
+            .expect("source file is readable")
+            .contains("[dev-dependencies]"),
         "the embedded check crate must have no test dependencies"
     );
 }
