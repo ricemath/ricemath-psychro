@@ -197,7 +197,7 @@ def build() -> dict[str, str]:
     signatures = {v: rust_params(v) for v in ("si", "ip")}
     version = tomllib.loads((ROOT / "Cargo.toml").read_text())["package"]["version"]
     rust = [f"// {NOTE}", "", f'const CORE_VERSION: &core::ffi::CStr = c"{version}";', ""]
-    header = list(HEADER_TOP)
+    header = HEADER_TOP.copy()
     replay, table, funcs = [], [], []
     for v, sigs in signatures.items():
         assert set(sigs) == {n for n, s in specs.items() if v in s["variants"]}
