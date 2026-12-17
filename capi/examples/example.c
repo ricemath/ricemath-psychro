@@ -1,6 +1,6 @@
 /* Example of docs/c-api.md: moist air at 25 degC, 50 % relative humidity and
  * 101325 Pa (SI, f64 and f32), the same state in IP units, then one error. */
-#include "ricemath_psychro.h"
+#include "../generated/ricemath_psychro.h"
 #include <inttypes.h>
 #include <stdio.h>
 
