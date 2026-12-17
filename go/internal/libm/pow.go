@@ -111,7 +111,7 @@ func Pow(x, y float64) float64 {
 }
 
 // powLog computes log2(ax) as a high and low pair.
-func powLog(ax float64, ix int32) (float64, float64) {
+func powLog(ax float64, ix int32) (logHi, logLo float64) {
 	bp := [2]float64{1, 1.5}
 	dph := [2]float64{0, 5.84962487220764160156e-01}
 	dpl := [2]float64{0, 1.35003920212974897128e-08}
@@ -279,7 +279,7 @@ func powLargeExponent(s float64, hy, ix, iy int32) (float64, bool) {
 }
 
 // powLogNormalize selects the logarithm interval and removes the binary exponent.
-func powLogNormalize(ax float64, ix int32) (float64, int32, int32, int32) {
+func powLogNormalize(ax float64, ix int32) (outAx float64, outIx, outN, outK int32) {
 	var n int32
 	if ix < 0x00100000 {
 		ax *= 9007199254740992.0
@@ -303,7 +303,7 @@ func powLogNormalize(ax float64, ix int32) (float64, int32, int32, int32) {
 	return ax, ix, n, k
 }
 
-func powNearOneLog(ax float64) (float64, float64) {
+func powNearOneLog(ax float64) (logHi, logLo float64) {
 	// |1-x| <= 2**-20: log(x) by x-x²/2+x³/3-x⁴/4.
 	t := ax - 1
 	w := (t * t) * (0.5 - float64(t*(0.3333333333333333333333-float64(t*0.25))))
