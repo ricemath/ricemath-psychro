@@ -4,6 +4,7 @@ capi/generated/api.rs 12
 examples/accuracy.rs 4
 examples/ulp_accuracy.rs 4
 examples/validation_report.rs 7
+excel-xll/tests/harness.c 1
 go/internal/fixture/fixture.go 1
 src/lib.rs 1
 src/single_precision.rs 1
