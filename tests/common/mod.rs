@@ -10,7 +10,7 @@
         clippy::expect_used,
         clippy::indexing_slicing,
         clippy::panic,
-        reason = "lint standard v1 baseline: refactory clears it"
+        reason = "test helper: a failed assertion or a bad fixture index must abort the test"
     )
 )]
 // `!(e <= tol)` is deliberate: a NaN error must fail, which `e > tol` would not do.
