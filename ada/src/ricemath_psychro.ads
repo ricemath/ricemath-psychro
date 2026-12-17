@@ -5,7 +5,7 @@ package Ricemath_Psychro
   with SPARK_Mode => On, Pure
 is
 
-   Version : constant String := "0.1.1";
+   Version : constant String := "0.1.2";
    --  Same as the version in Cargo.toml.
 
    Batch_Chunk : constant := 64;

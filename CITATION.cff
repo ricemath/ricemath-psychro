@@ -7,7 +7,7 @@ abstract: >-
   specification, a measured numerical accuracy, and checks against a 50-digit calculation,
   PsychroLib values, table values and CoolProp values.
 type: software
-version: "0.1.1"
+version: "0.1.2"
 # date-released: the owner fills in when the tag is made (checklist step 9). Left out until then.
 authors:
   - family-names: "Rice"

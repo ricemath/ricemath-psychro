@@ -1,7 +1,7 @@
 package psychro
 
 // Version is the version shared with the Rust crate.
-const Version = "0.1.1"
+const Version = "0.1.2"
 
 // MoistAir holds a moist-air state in the selected unit system.
 type MoistAir struct {
