@@ -111,7 +111,6 @@ static const struct sample samples[] = {
     {"vap_pres", 0.2, 1400},  {"enthalpy", 30, 50000},        {"specific_hum", 0.01, 0.01},
     {"altitude", 1000, 300},  {"station_pressure", 14, 95000}, {"sea_level_pressure", 14.696, 101325},
     {"t_rankine", 537, 298},  {"t_fahrenheit", 77, 25},       {"volume", 13.5, 0.85},
-<<<<<<< ours
     {"t_kelvin", 537, 298},   {"t_celsius", 77, 25},
 };
 #define INVALID_INPUT (-1e30)
@@ -130,11 +129,6 @@ static int unit_si(const char *name) {
     return has_suffix(name, length, "_si");
 }
 
-=======
-};
-#define INVALID_INPUT (-1e30)
-
->>>>>>> theirs
 /* The values of the comma separated argument names `args`; `si` selects the unit system. */
 static void sample_inputs(const char *args, int si, double v[3]) {
     for (size_t n = 0; n < 3 && *args != '\0'; ++n) {
@@ -189,7 +183,6 @@ static void run_udf(HMODULE xll, const char *procedure, int nargs, const double 
 }
 
 #define DEFINE_TEST(name, id, shape, args, help, h1, h2, h3)                                     \
-<<<<<<< ours
     static int32_t c_##name(const double *v, double *out) {                                      \
         float fl[COUNT_B3R7] = {0.0F};                                                           \
         (void)fl;                                                                                \
@@ -199,13 +192,6 @@ static void run_udf(HMODULE xll, const char *procedure, int nargs, const double 
         double valid[3] = {0.0, 0.0, 0.0};                                                       \
         double invalid[3] = {INVALID_INPUT, INVALID_INPUT, INVALID_INPUT};                       \
         sample_inputs(args, unit_si(#name), valid);                                              \
-=======
-    static int32_t c_##name(const double *v, double *out) { return CALL_##shape(name, v, out); } \
-    static void test_##name(HMODULE xll) {                                                       \
-        double valid[3] = {0.0, 0.0, 0.0};                                                       \
-        double invalid[3] = {INVALID_INPUT, INVALID_INPUT, INVALID_INPUT};                       \
-        sample_inputs(args, strcmp(&#name[strlen(#name) - 2], "si") == 0, valid);                \
->>>>>>> theirs
         check_registered("xll_" #name, "PSYCHRO." id, TYPE_##shape);                             \
         run_udf(xll, "xll_" #name, NARGS_##shape, valid, invalid, c_##name, COUNT_##shape);      \
     }
@@ -213,7 +199,8 @@ XLL_UDF_LIST(DEFINE_TEST)
 
 #define RUN_TEST(name, id, shape, args, help, h1, h2, h3) test_##name(xll), ++rows;
 
-<<<<<<< ours
+#include "replay.c" // NOLINT(bugprone-suspicious-include)
+
 /* Numeric C exports end in _ip, _si, _ip_f32 or _si_f32. Error helpers and callbacks are not UDFs. */
 #define UDF_NAME(name, id, shape, args, help, h1, h2, h3) #name,
 static const char *const udf_names[] = {XLL_UDF_LIST(UDF_NAME)};
@@ -292,9 +279,6 @@ static void check_c_exports(void) {
     fclose(file);
     check(found == ARRAY_LEN(udf_names), "one row for each numeric export", path);
 }
-=======
-#include "replay.c" // NOLINT(bugprone-suspicious-include)
->>>>>>> theirs
 
 int main(int argc, char **argv) {
     XCHAR path[MAX_PATH];
@@ -311,13 +295,10 @@ int main(int argc, char **argv) {
     XLL_UDF_LIST(RUN_TEST)
     check(seen_count == rows, "one registration for each row", "xlAutoOpen");
     check(close.automatic != NULL && close.automatic() == 1,"returns 1", "xlAutoClose");
-<<<<<<< ours
     check_c_exports();
-=======
     if (argc >= 3) {
         replay_results(xll, argv[2]);
     }
->>>>>>> theirs
     printf("XLL harness: %u UDFs, %d checks, %d failures\n", (unsigned)rows, checks, failures); // no %zu
     return failures == 0 ? 0 : 1;
 }

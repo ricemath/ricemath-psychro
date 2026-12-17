@@ -8,35 +8,26 @@
 #define COUNT_B2R1 1
 #define COUNT_B3R1 1
 #define COUNT_B3R7 7
-<<<<<<< ours
 #define COUNT_F1R1 1
 #define COUNT_F2R1 1
 #define COUNT_F3R1 1
 #define COUNT_F3R7 7
-=======
->>>>>>> theirs
 #define NARGS_B1R1 1
 #define NARGS_B2R1 2
 #define NARGS_B3R1 3
 #define NARGS_B3R7 3
-<<<<<<< ours
 #define NARGS_F1R1 1
 #define NARGS_F2R1 2
 #define NARGS_F3R1 3
 #define NARGS_F3R7 3
-=======
->>>>>>> theirs
 #define TYPE_B1R1 "QB$"
 #define TYPE_B2R1 "QBB$"
 #define TYPE_B3R1 "QBBB$"
 #define TYPE_B3R7 "QBBB$"
-<<<<<<< ours
 #define TYPE_F1R1 "QB$"
 #define TYPE_F2R1 "QBB$"
 #define TYPE_F3R1 "QBBB$"
 #define TYPE_F3R7 "QBBB$"
-=======
->>>>>>> theirs
 #define CALL_B1R1(name, v, out) rm_psychro_##name((v)[0], &(out)[0])
 #define CALL_B2R1(name, v, out) rm_psychro_##name((v)[0], (v)[1], &(out)[0])
 #define CALL_B3R1(name, v, out) rm_psychro_##name((v)[0], (v)[1], (v)[2], &(out)[0])
@@ -44,7 +35,6 @@
     rm_psychro_##name((v)[0], (v)[1], (v)[2], &(out)[0], &(out)[1], &(out)[2], &(out)[3], &(out)[4], \
                       &(out)[5], &(out)[6])
 
-<<<<<<< ours
 /* The f32 shapes: the C function writes floats to `fl`; widen copies them to the doubles `out`. */
 #include <stdint.h>
 static inline int32_t widen(int32_t status, const float *fl, double *out, int count) {
@@ -63,8 +53,6 @@ static inline int32_t widen(int32_t status, const float *fl, double *out, int co
                             &fl[3], &fl[4], &fl[5], &fl[6]),                                      \
           fl, out, COUNT_F3R7)
 
-=======
->>>>>>> theirs
 #define XLL_UDF_LIST(X)                                                                                                      \
     X(calc_from_rel_hum_ip, "CALC_FROM_REL_HUM", B3R7, "t_dry_bulb,rel_hum,pressure", "All IP moist-air properties from relative humidity. Row: hum_ratio lb/lb, t_wet_bulb degF, t_dew_point degF, vap_pres psi, enthalpy Btu/lb, volume ft3/lb, degree_of_saturation.", "Dry-bulb temperature in degF, -148 to 392.", "Relative humidity fraction, 0 to 1.", "Total pressure in psi, above 0.") \
     X(calc_from_t_dew_point_ip, "CALC_FROM_T_DEW_POINT", B3R7, "t_dry_bulb,t_dew_point,pressure", "All IP moist-air properties from dew-point temperature. Row: hum_ratio lb/lb, t_wet_bulb degF, rel_hum, vap_pres psi, enthalpy Btu/lb, volume ft3/lb, degree_of_saturation.", "Dry-bulb temperature in degF, -148 to 392.", "Dew-point temperature in degF, -148 to 392, at most the dry bulb.", "Total pressure in psi, above 0.") \
@@ -125,7 +113,6 @@ static inline int32_t widen(int32_t status, const float *fl, double *out, int co
     X(moist_air_density_si, "SI_MOIST_AIR_DENSITY", B3R1, "t_dry_bulb,hum_ratio,pressure", "Density of moist air. Returns kg/m3.", "Dry-bulb temperature in degC.", "Humidity ratio in kg/kg, 0 or more.", "Total pressure in Pa, above 0.") \
     X(moist_air_enthalpy_si, "SI_MOIST_AIR_ENTHALPY", B2R1, "t_dry_bulb,hum_ratio", "Enthalpy of moist air. Returns J/kg.", "Dry-bulb temperature in degC.", "Humidity ratio in kg/kg, 0 or more.", NULL) \
     X(moist_air_volume_si, "SI_MOIST_AIR_VOLUME", B3R1, "t_dry_bulb,hum_ratio,pressure", "Specific volume of moist air. Returns m3/kg.", "Dry-bulb temperature in degC.", "Humidity ratio in kg/kg, 0 or more.", "Total pressure in Pa, above 0.") \
-<<<<<<< ours
     X(rel_hum_from_hum_ratio_si, "SI_REL_HUM_FROM_HUM_RATIO", B3R1, "t_dry_bulb,hum_ratio,pressure", "Relative humidity from humidity ratio. Returns a fraction (1).", "Dry-bulb temperature in degC, -100 to 200.", "Humidity ratio in kg/kg, 0 or more.", "Total pressure in Pa, above 0.") \
     X(rel_hum_from_t_dew_point_si, "SI_REL_HUM_FROM_T_DEW_POINT", B2R1, "t_dry_bulb,t_dew_point", "Relative humidity from dew-point temperature. Returns a fraction (1).", "Dry-bulb temperature in degC, -100 to 200.", "Dew-point temperature in degC, at most the dry bulb.", NULL) \
     X(rel_hum_from_t_wet_bulb_si, "SI_REL_HUM_FROM_T_WET_BULB", B3R1, "t_dry_bulb,t_wet_bulb,pressure", "Relative humidity from wet-bulb temperature. Returns a fraction (1).", "Dry-bulb temperature in degC, -100 to 200.", "Wet-bulb temperature in degC, at most the dry bulb.", "Total pressure in Pa, above 0.") \
@@ -239,8 +226,5 @@ static inline int32_t widen(int32_t status, const float *fl, double *out, int co
     X(vap_pres_from_rel_hum_si_f32, "SI32_VAP_PRES_FROM_REL_HUM", F2R1, "t_dry_bulb,rel_hum", "Vapour pressure from relative humidity. Returns Pa.", "Dry-bulb temperature in degC, -100 to 200.", "Relative humidity fraction, 0 to 1.", NULL) \
     X(vap_pres_from_t_dew_point_si_f32, "SI32_VAP_PRES_FROM_T_DEW_POINT", F1R1, "t_dew_point", "Vapour pressure from dew-point temperature. Returns Pa.", "Dew-point temperature in degC, -100 to 200.", NULL, NULL) \
     X(vapor_pressure_deficit_si_f32, "SI32_VAPOR_PRESSURE_DEFICIT", F3R1, "t_dry_bulb,hum_ratio,pressure", "Saturation vapour pressure minus vapour pressure. Returns Pa.", "Dry-bulb temperature in degC, -100 to 200.", "Humidity ratio in kg/kg, 0 or more.", "Total pressure in Pa, above 0.")
-=======
-    X(rel_hum_from_hum_ratio_si, "SI_REL_HUM_FROM_HUM_RATIO", B3R1, "t_dry_bulb,hum_ratio,pressure", "Relative humidity from humidity ratio. Returns a fraction (1).", "Dry-bulb temperature in degC, -100 to 200.", "Humidity ratio in kg/kg, 0 or more.", "Total pressure in Pa, above 0.")
->>>>>>> theirs
 
 #endif
