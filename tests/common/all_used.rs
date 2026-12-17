@@ -26,7 +26,6 @@ const _: () = {
         common::dim_of,
     );
     let _ = (common::is_solver_output, common::measure, common::si_to_ip);
-    let _ = (common::POUND, common::FOOT, common::INCH, common::G0);
     let _ = (findings::EXCEPTIONS, findings::bound_for);
     let _ = (replay::replay, replay::strings, replay::check_error);
     let _ = (

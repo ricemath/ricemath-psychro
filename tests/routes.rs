@@ -35,7 +35,8 @@ fn composed(variant: &str, function: &str, a: &Args) -> Option<Parts> {
         }
         _ => composed_saturation(variant, function, a)
             .or_else(|| composed_moisture(variant, function, a))
-            .or_else(|| composed_temperature(variant, function, a)),
+            .or_else(|| composed_dew_point(variant, function, a))
+            .or_else(|| composed_wet_bulb(variant, function, a)),
     }
 }
 
@@ -178,7 +179,7 @@ fn composed_moisture(variant: &str, function: &str, a: &Args) -> Option<Parts> {
     }
 }
 
-fn composed_temperature(variant: &str, function: &str, a: &Args) -> Option<Parts> {
+fn composed_dew_point(variant: &str, function: &str, a: &Args) -> Option<Parts> {
     let t = a.get("t_dry_bulb").copied();
     let p = a.get("pressure").copied();
     let w = a.get("hum_ratio").copied();
@@ -234,6 +235,16 @@ fn composed_temperature(variant: &str, function: &str, a: &Args) -> Option<Parts
                 ),
             )
         }
+        _ => None,
+    }
+}
+
+fn composed_wet_bulb(variant: &str, function: &str, a: &Args) -> Option<Parts> {
+    let t = a.get("t_dry_bulb").copied();
+    let p = a.get("pressure").copied();
+    let one = |name: &str, x: Option<f64>| x.map(|x| vec![(name.to_string(), x)]);
+    let v = |f: &str, i: &[(&str, f64)], o: &str| val(variant, f, i, o);
+    match function {
         "t_wet_bulb_from_rel_hum" => {
             let w = v(
                 "hum_ratio_from_rel_hum",
