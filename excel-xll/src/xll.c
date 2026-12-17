@@ -10,8 +10,7 @@
 #include "xll_abi.h"
 #define XLL_EXPORT __declspec(dllexport)
 #define ARRAY_LEN(a) (sizeof(a) / sizeof((a)[0]))
-/* A counted string holds at most 255 characters here. */
-#define TEXT_MAX 255
+#define TEXT_MAX 255 /* the most characters of a counted string here */
 #define ARGS_MAX 3
 #define REGISTER_COUNT (10 + ARGS_MAX)
 

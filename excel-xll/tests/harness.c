@@ -123,11 +123,10 @@ static void run_udf(HMODULE xll, const char *procedure, const struct inputs *in,
 XLL_UDF_LIST(DEFINE_TEST)
 
 #define RUN_TEST(name, id, shape, args, help, h1, h2, h3) \
-    test_##name(xll);                                     \
-    ++rows;
+    test_##name(xll), ++rows;
 
 int main(int argc, char **argv) {
-    wchar_t path[MAX_PATH];
+    XCHAR path[MAX_PATH];
     HMODULE const xll =
         argc < 2 || MultiByteToWideChar(CP_ACP, 0, argv[1], -1, path, MAX_PATH) == 0
             ? NULL
