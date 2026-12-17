@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Join the test log and the accuracy JSON of one target; print the rows of docs/platforms.md.
+r"""Join the test log and the accuracy JSON of one target; print the rows of docs/platforms.md.
 
-    python3 -I tools/platform_report.py make --target T --test-log test.log \\
+    python3 -I tools/platform_report.py make --target T --test-log test.log \
         --accuracy accuracy.json --out platform-T.json
     python3 -I tools/platform_report.py table DIR
 
