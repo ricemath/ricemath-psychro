@@ -1,0 +1,13 @@
+Package: ricemathpsychro
+Type: Package
+Title: Psychrometric Functions for Moist Air
+Version: 0.1.1
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre"))
+Description: Functions for the properties of moist air (humidity ratio, wet-bulb
+    and dew-point temperature, vapour pressure, enthalpy, volume), in SI and in
+    inch-pound units. The package calls the C library of ricemath-psychro.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
+NeedsCompilation: yes
