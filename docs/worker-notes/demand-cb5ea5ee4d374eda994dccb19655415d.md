@@ -9,3 +9,4 @@
 - 2026-12-17T08:43:40Z launcher: no commit for 60 s; 273 s elapsed. Files changed so far: docs/worker-notes/demand-cb5ea5ee4d374eda994dccb19655415d.md.
 - 2026-12-17T08:44:41Z launcher: no commit for 60 s; 334 s elapsed. Files changed so far: docs/worker-notes/demand-cb5ea5ee4d374eda994dccb19655415d.md.
 - 2026-12-17T08:46:12Z launcher: no commit for 60 s; 425 s elapsed. Files changed so far: docs/worker-notes/demand-cb5ea5ee4d374eda994dccb19655415d.md.
+- 2026-12-17T08:49:15Z launcher: no commit for 60 s; 608 s elapsed. Files changed so far: docs/worker-notes/demand-cb5ea5ee4d374eda994dccb19655415d.md, excel-xll/src/udf_list.h, excel-xll/tests/harness.c.
