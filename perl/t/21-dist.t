@@ -39,7 +39,7 @@ is( run_in( $copy, $make, 'distcheck' ),   0, 'make distcheck works' );
 is( run_in( $copy, $make, 'dist' ),        0, 'make dist works' );
 my @tar = glob "$copy/*.tar.gz";
 is( [ map { ( split m{/}x )[-1] } @tar ],
-    ['Math-RiceMath-Psychro-v0.1.1.tar.gz'],
+    ['Math-RiceMath-Psychro-v0.1.2.tar.gz'],
     'make dist made the tarball'
 );
 

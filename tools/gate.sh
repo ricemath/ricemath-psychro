@@ -488,8 +488,8 @@ mkdir "$perl_tmp/out"
  perl Makefile.PL
  make distcheck
  make dist)
-tar -xzf "$perl_tmp/src/Math-RiceMath-Psychro-v0.1.1.tar.gz" -C "$perl_tmp/out"
-(cd "$perl_tmp/out/Math-RiceMath-Psychro-v0.1.1"
+tar -xzf "$perl_tmp/src/Math-RiceMath-Psychro-v0.1.2.tar.gz" -C "$perl_tmp/out"
+(cd "$perl_tmp/out/Math-RiceMath-Psychro-v0.1.2"
  unset RICEMATH_PSYCHRO_RESULTS PERL_MM_OPT
  export RICEMATH_PSYCHRO_LIB="$perl_lib"
  perl Makefile.PL

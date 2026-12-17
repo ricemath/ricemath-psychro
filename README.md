@@ -51,7 +51,7 @@ ricemath-psychro = "0.1"
 - Rust versions: the crate needs Rust 1.85 or later.
 - Platforms: the crate runs on every Rust target that has `std`. [The platforms page](https://github.com/ricemath/ricemath-psychro/blob/main/docs/platforms.md) lists the nine targets that the project tests.
 - `no_std`: set `default-features = false` on the dependency.
-- Releases: `0.1.0` and `0.1.1` are on crates.io, both from 2026-12-08.
+- Releases: `0.1.0`, `0.1.1` and `0.1.2` are on crates.io. The first two are from 2026-12-08.
 
 Import the module for your units in your code:
 

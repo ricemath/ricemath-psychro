@@ -9,6 +9,10 @@ Before version 1.0, a change of the minor number can change the API.
 
 - The fast batch calculations can use SIMD (several numbers in one CPU step). This is an opt-in feature named `simd`. The default build does not use it, and the crate still has no unsafe code in the default build.
 
+## [0.1.2] (Rust crate)
+
+- Version number set to 0.1.2.
+
 ## Python package 0.1.1 - 2026-12-13
 
 First release of `pyrmathpsychro` on PyPI.
