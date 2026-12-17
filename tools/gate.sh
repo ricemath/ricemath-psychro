@@ -591,4 +591,40 @@ else
   echo "SKIPPED: excel/tools/addin.mjs (added by the add-in build row)"
 fi
 printf 'Excel steps: %s seconds\n' "$((SECONDS - excel_start))"
+
+matlab_start=$SECONDS
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+for tool in mh_style mh_lint mh_metric; do require_tool "$tool"; done
+matlab_bad=$(grep -rnE --include='*.m' 'mh:ignore_style|pragma Justify' matlab \
+  | grep -vE 'mh:ignore_style[^-]* -- [^ ]|pragma Justify\([^)]*, "[^"]+"\)' || true)
+[ -z "$matlab_bad" ] || fail "MATLAB lint exception without a reason: $matlab_bad"
+mh_style matlab
+mh_lint matlab
+mh_metric --ci matlab
+step "MATLAB: MEX gateway C lint"
+require_tool mkoctfile
+octave_inc=$(mkoctfile -p OCTINCLUDEDIR)
+M_INC="-Icapi/generated -Imatlab/src -Imatlab/generated"
+gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes \
+  -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion \
+  -Wvla -fanalyzer $M_INC -isystem "$octave_inc" -c matlab/src/mex_core.c -o /dev/null
+clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 \
+  $M_INC -isystem "$octave_inc"
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 \
+  --quiet $M_INC matlab/src/mex_core.c
+step "MATLAB: mkoctfile --mex build and Octave tests"
+require_tool octave
+cargo build --offline --locked $J --release -p ricemath-psychro-capi
+mkdir -p target/matlab
+CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/generated -Imatlab/src -Imatlab/generated \
+  matlab/src/mex_core.c target/release/libricemath_psychro_capi.a -ldl -lpthread -lm \
+  -o target/matlab/ricemath_psychro_mex.mex
+cargo run --offline --locked $J --quiet -p ricemath-psychro-wasm --example fixture_bits \
+  > target/matlab/fixture_results.tsv
+RICEMATH_PSYCHRO_RESULTS="$PWD/target/matlab/fixture_results.tsv" \
+  octave --no-gui --no-window-system --norc --quiet \
+  --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+printf 'MATLAB steps: %s seconds\n' "$((SECONDS - matlab_start))"
 printf '\nGATE GREEN\n'
