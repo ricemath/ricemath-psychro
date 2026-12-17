@@ -15,23 +15,14 @@
 //!
 //! The process exits with 1 when a fixture row fails (the files are written first).
 
-#![expect(
-    clippy::expect_used,
-    clippy::indexing_slicing,
-    clippy::panic,
-    clippy::print_stderr,
-    clippy::print_stdout,
-    clippy::too_many_lines,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
+#[path = "../tests/common/all_used.rs"]
+mod all_used;
 #[path = "../tests/common/mod.rs"]
-#[expect(
-    dead_code,
-    reason = "lint standard v1 baseline: shared helpers are only partially used by each target"
-)]
 mod common;
 
+use core::error::Error;
 use std::collections::BTreeMap;
+use std::io::Write;
 use std::process::{Command, exit};
 
 use common::replay::{Count, Dev, Report, Stat, replay};
@@ -39,12 +30,11 @@ use common::{findings, load_spec, read_rows};
 use serde_json::{Map, Value, json};
 
 /// Civil date (UTC) of today, from the system clock.
-fn today() -> String {
+fn today() -> Result<String, Box<dyn Error>> {
     let secs = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .expect("clock after 1970")
+        .duration_since(std::time::UNIX_EPOCH)?
         .as_secs();
-    let z = i64::try_from(secs / 86_400).expect("days") + 719_468;
+    let z = i64::try_from(secs / 86_400)? + 719_468;
     let era = z.div_euclid(146_097);
     let doe = z.rem_euclid(146_097);
     let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
@@ -53,7 +43,7 @@ fn today() -> String {
     let d = doy - (153 * mp + 2) / 5 + 1;
     let m = if mp < 10 { mp + 3 } else { mp - 9 };
     let y = yoe + era * 400 + i64::from(m <= 2);
-    format!("{y:04}-{m:02}-{d:02}")
+    Ok(format!("{y:04}-{m:02}-{d:02}"))
 }
 
 fn git(args: &[&str]) -> String {
@@ -90,11 +80,12 @@ fn num(x: f64) -> Value {
 /// Table coverage takes precedence when both independent routes are present.
 fn independent_data(spec: &common::Spec) -> &'static str {
     let has_route = |kind| {
-        spec.raw["validation"]
-            .as_array()
+        spec.raw
+            .get("validation")
+            .and_then(Value::as_array)
             .into_iter()
             .flatten()
-            .any(|route| route["kind"] == kind)
+            .any(|route| route.get("kind").is_some_and(|k| k == kind))
     };
     if has_route("T") {
         "yes (table)"
@@ -105,12 +96,11 @@ fn independent_data(spec: &common::Spec) -> &'static str {
     }
 }
 
-fn main() {
-    let args: Vec<String> = std::env::args().collect();
-    if args.len() != 3 {
-        eprintln!("usage: validation_report <validation-report.json> <replay-config.json>");
-        exit(2);
-    }
+/// Rows and passed rows of each route, over all functions.
+type Totals = BTreeMap<String, (usize, usize)>;
+
+/// Replays every fixture file: results per function, failure texts and the number of files.
+fn replay_all() -> (BTreeMap<String, PerFunction>, Vec<String>, usize) {
     let mut per: BTreeMap<String, PerFunction> = BTreeMap::new();
     let mut failures = Vec::new();
     let mut files = 0;
@@ -127,78 +117,145 @@ fn main() {
         merge(per.entry(function).or_default(), report);
     }
 
-    let mut functions = Map::new();
-    let mut config = Map::new();
-    let mut totals_route: BTreeMap<String, (usize, usize)> = BTreeMap::new();
-    for (name, p) in &per {
-        let spec = load_spec(name);
-        let mut variants = Map::new();
-        for variant in ["si", "ip"] {
-            let prefix = format!("{variant}/");
-            let mut routes = Map::new();
-            for (k, c) in &p.by_route {
-                if let Some(route) = k.strip_prefix(&prefix) {
-                    routes.insert(
-                        route.to_string(),
-                        json!({"rows": c.rows, "passed": c.rows - c.failed}),
-                    );
-                    let t = totals_route.entry(route.to_string()).or_default();
-                    t.0 += c.rows;
-                    t.1 += c.rows - c.failed;
-                }
-            }
-            if routes.is_empty() {
-                continue;
-            }
-            let mut numerical = Map::new();
-            for (k, s) in &p.stats {
-                if let Some(output) = k.strip_prefix(&prefix) {
-                    let (b_rel, b_abs) = spec.numerical.get(variant).copied().unwrap_or((0.0, 0.0));
-                    numerical.insert(
-                        output.to_string(),
-                        json!({
-                            "rows": s.rows, "max_abs": num(s.max_abs), "max_rel": num(s.max_rel),
-                            "bound_rel": num(b_rel), "bound_abs": num(b_abs),
-                            "within_bound": s.over_bound.is_empty(),
-                        }),
-                    );
-                }
-            }
-            let dev_of = |route: &str| {
-                let mut out = Map::new();
-                let pre = format!("{variant}/{route}/");
-                for (k, d) in &p.dev {
-                    if let Some(output) = k.strip_prefix(&pre) {
-                        out.insert(
-                            output.to_string(),
-                            json!({"rows": d.rows, "max_abs": num(d.max_abs), "max_rel": num(d.max_rel)}),
-                        );
-                    }
-                }
-                Value::Object(out)
-            };
-            variants.insert(
-                variant.to_string(),
+    (per, failures, files)
+}
+
+/// The routes of one unit system; adds their rows to `totals`.
+fn routes_of(p: &PerFunction, prefix: &str, totals: &mut Totals) -> Map<String, Value> {
+    let mut routes = Map::new();
+    for (k, c) in &p.by_route {
+        if let Some(route) = k.strip_prefix(prefix) {
+            routes.insert(
+                route.to_string(),
+                json!({"rows": c.rows, "passed": c.rows - c.failed}),
+            );
+            let t = totals.entry(route.to_string()).or_default();
+            t.0 += c.rows;
+            t.1 += c.rows - c.failed;
+        }
+    }
+    routes
+}
+
+/// The numerical accuracy of one unit system against route O.
+fn numerical_of(p: &PerFunction, spec: &common::Spec, variant: &str) -> Map<String, Value> {
+    let prefix = format!("{variant}/");
+    let mut numerical = Map::new();
+    for (k, s) in &p.stats {
+        if let Some(output) = k.strip_prefix(&prefix) {
+            let (b_rel, b_abs) = spec.numerical.get(variant).copied().unwrap_or((0.0, 0.0));
+            numerical.insert(
+                output.to_string(),
                 json!({
-                    "routes": routes,
-                    "numerical": numerical,
-                    "model": {"table": dev_of("T"), "coolprop": dev_of("M")},
-                    "cross_implementation": dev_of("X"),
+                    "rows": s.rows, "max_abs": num(s.max_abs), "max_rel": num(s.max_rel),
+                    "bound_rel": num(b_rel), "bound_abs": num(b_abs),
+                    "within_bound": s.over_bound.is_empty(),
                 }),
             );
         }
-        let exceptions: Vec<Value> = findings::EXCEPTIONS
-            .iter()
-            .filter(|e| e.row.split('/').next() == Some(name.as_str()))
-            .map(|e| json!({"finding": e.finding, "row": e.row, "bound": num(e.bound)}))
-            .collect();
-        functions.insert(
-            name.clone(),
+    }
+    numerical
+}
+
+/// The deviation from one independent route.
+fn deviation_of(p: &PerFunction, variant: &str, route: &str) -> Value {
+    let mut out = Map::new();
+    let pre = format!("{variant}/{route}/");
+    for (k, d) in &p.dev {
+        if let Some(output) = k.strip_prefix(&pre) {
+            out.insert(
+                output.to_string(),
+                json!({"rows": d.rows, "max_abs": num(d.max_abs), "max_rel": num(d.max_rel)}),
+            );
+        }
+    }
+    Value::Object(out)
+}
+
+/// The report entry of one function.
+fn function_entry(name: &str, p: &PerFunction, spec: &common::Spec, totals: &mut Totals) -> Value {
+    let mut variants = Map::new();
+    for variant in ["si", "ip"] {
+        let routes = routes_of(p, &format!("{variant}/"), totals);
+        if routes.is_empty() {
+            continue;
+        }
+        variants.insert(
+            variant.to_string(),
             json!({
-                "formula_checked_against_independent_data": independent_data(&spec),
-                "variants": variants, "exceptions": exceptions,
+                "routes": routes,
+                "numerical": numerical_of(p, spec, variant),
+                "model": {
+                    "table": deviation_of(p, variant, "T"),
+                    "coolprop": deviation_of(p, variant, "M"),
+                },
+                "cross_implementation": deviation_of(p, variant, "X"),
             }),
         );
+    }
+    let exceptions: Vec<Value> = findings::EXCEPTIONS
+        .iter()
+        .filter(|e| e.row.split('/').next() == Some(name))
+        .map(|e| json!({"finding": e.finding, "row": e.row, "bound": num(e.bound)}))
+        .collect();
+    json!({
+        "formula_checked_against_independent_data": independent_data(spec),
+        "variants": variants, "exceptions": exceptions,
+    })
+}
+
+/// The totals of the report.
+fn totals_entry(functions: usize, files: usize, totals: &Totals) -> Value {
+    let rows: usize = totals.values().map(|t| t.0).sum();
+    let passed: usize = totals.values().map(|t| t.1).sum();
+    let by_route: Map<String, Value> = totals
+        .iter()
+        .map(|(r, t)| (r.clone(), json!({"rows": t.0, "passed": t.1})))
+        .collect();
+    json!({
+        "functions": functions, "fixture_files": files, "rows": rows, "passed": passed,
+        "failed": rows - passed, "by_route": by_route,
+    })
+}
+
+/// True when the work tree differs from the commit, apart from the two written files.
+fn dirty() -> bool {
+    !git(&[
+        "status",
+        "--porcelain",
+        "--",
+        ".",
+        ":!validation-report.json",
+        ":!wasm/replay-config.json",
+    ])
+    .is_empty()
+}
+
+fn write_json(path: &str, value: &Value) -> Result<(), Box<dyn Error>> {
+    let mut text = serde_json::to_string_pretty(value)?;
+    text.push('\n');
+    std::fs::write(path, text).map_err(|e| format!("cannot write {path}: {e}"))?;
+    Ok(())
+}
+
+fn main() -> Result<(), Box<dyn Error>> {
+    let args: Vec<String> = std::env::args().collect();
+    let [_, report_path, config_path] = &args[..] else {
+        writeln!(
+            std::io::stderr(),
+            "usage: validation_report <validation-report.json> <replay-config.json>"
+        )?;
+        exit(2);
+    };
+    let (per, failures, files) = replay_all();
+
+    let mut functions = Map::new();
+    let mut config = Map::new();
+    let mut totals_route = Totals::new();
+    for (name, p) in &per {
+        let spec = load_spec(name);
+        let entry = function_entry(name, p, &spec, &mut totals_route);
+        functions.insert(name.clone(), entry);
         config.insert(
             name.clone(),
             json!({
@@ -208,31 +265,16 @@ fn main() {
             }),
         );
     }
+    let totals = totals_entry(per.len(), files, &totals_route);
     let rows: usize = totals_route.values().map(|t| t.0).sum();
     let passed: usize = totals_route.values().map(|t| t.1).sum();
-    let by_route: Map<String, Value> = totals_route
-        .iter()
-        .map(|(r, t)| (r.clone(), json!({"rows": t.0, "passed": t.1})))
-        .collect();
-    let dirty = !git(&[
-        "status",
-        "--porcelain",
-        "--",
-        ".",
-        ":!validation-report.json",
-        ":!wasm/replay-config.json",
-    ])
-    .is_empty();
     let report = json!({
         "schema": 1,
         "commit": git(&["rev-parse", "HEAD"]),
-        "dirty": dirty,
-        "date": today(),
+        "dirty": dirty(),
+        "date": today()?,
         "command": "cargo run --offline --release --example validation_report -- validation-report.json wasm/replay-config.json",
-        "totals": {
-            "functions": per.len(), "fixture_files": files, "rows": rows, "passed": passed,
-            "failed": rows - passed, "by_route": by_route,
-        },
+        "totals": totals,
         "functions": functions,
     });
     let exceptions: Map<String, Value> = findings::EXCEPTIONS
@@ -244,14 +286,18 @@ fn main() {
         "functions": config,
         "exceptions": exceptions,
     });
-    for (path, value) in [(&args[1], &report), (&args[2], &config)] {
-        let mut text = serde_json::to_string_pretty(value).expect("json");
-        text.push('\n');
-        std::fs::write(path, text).unwrap_or_else(|e| panic!("cannot write {path}: {e}"));
-    }
-    println!("{rows} rows, {passed} passed, {} functions", per.len());
+    write_json(report_path, &report)?;
+    write_json(config_path, &config)?;
+    let mut stdout = std::io::stdout();
+    writeln!(
+        stdout,
+        "{rows} rows, {passed} passed, {} functions",
+        per.len()
+    )?;
     if !failures.is_empty() {
-        eprintln!("{} rows failed:\n{}", failures.len(), failures.join("\n"));
+        let list = failures.join("\n");
+        writeln!(std::io::stderr(), "{} rows failed:\n{list}", failures.len())?;
         exit(1);
     }
+    Ok(())
 }

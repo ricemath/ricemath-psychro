@@ -1,19 +1,12 @@
 //! Measure maximum binary64 ULP distance from rounded oracle values per function.
 //! Run before and after a math backend change with `cargo run --offline --example ulp_accuracy`.
-#![expect(
-    clippy::expect_used,
-    clippy::indexing_slicing,
-    clippy::print_stdout,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
+#[path = "../tests/common/all_used.rs"]
+mod all_used;
 #[path = "../tests/common/mod.rs"]
-#[expect(
-    dead_code,
-    reason = "lint standard v1 baseline: shared helpers are only partially used by each target"
-)]
 mod common;
 
 use std::collections::BTreeMap;
+use std::io::Write;
 
 fn ordered(value: f64) -> u64 {
     let bits = value.to_bits();
@@ -24,7 +17,7 @@ fn ordered(value: f64) -> u64 {
     }
 }
 
-fn main() {
+fn main() -> Result<(), Box<dyn core::error::Error>> {
     let mut maxima = BTreeMap::<String, u64>::new();
     for (kind, function, path) in common::fixture_files() {
         if kind != "oracle" {
@@ -35,18 +28,25 @@ fn main() {
             if row.get("error").is_some() {
                 continue;
             }
-            let variant = row["variant"].as_str().expect("variant");
-            let got = common::call(variant, &function, &common::args_of(&row["inputs"]))
-                .expect("function")
-                .expect("successful oracle row");
-            for (output, want) in common::outputs_of(&row["expected"]) {
-                let have = got[&output];
+            let variant = row
+                .get("variant")
+                .and_then(|v| v.as_str())
+                .ok_or("variant")?;
+            let inputs = row.get("inputs").ok_or("inputs")?;
+            let got = common::call(variant, &function, &common::args_of(inputs))
+                .ok_or("function")?
+                .map_err(|e| format!("{e:?}"))?;
+            let expected = row.get("expected").ok_or("expected")?;
+            for (output, want) in common::outputs_of(expected) {
+                let have = *got.get(&output).ok_or("output")?;
                 assert!(have.is_finite() && want.is_finite());
                 *maximum = (*maximum).max(ordered(have).abs_diff(ordered(want)));
             }
         }
     }
+    let mut stdout = std::io::stdout().lock();
     for (function, maximum) in maxima {
-        println!("{function} {maximum}");
+        writeln!(stdout, "{function} {maximum}")?;
     }
+    Ok(())
 }
