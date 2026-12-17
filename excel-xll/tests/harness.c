@@ -88,10 +88,17 @@ union udf_fn {
 };
 
 static const XLOPER12 *call_udf(union udf_fn fn, int nargs, const double *v) {
-    if (nargs == 1) {
+    static const XLOPER12 none = {.xltype = xltypeMissing};
+    if (nargs == 1 && fn.one != NULL) {
         return fn.one(v[0]);
     }
-    return nargs == 2 ? fn.two(v[0], v[1]) : fn.three(v[0], v[1], v[2]);
+    if (nargs == 2 && fn.two != NULL) {
+        return fn.two(v[0], v[1]);
+    }
+    if (nargs == 3 && fn.three != NULL) {
+        return fn.three(v[0], v[1], v[2]);
+    }
+    return &none; /* no such UDF: the caller's check of the result type fails */
 }
 
 /* One valid input for each argument name, in IP and in SI units. */
