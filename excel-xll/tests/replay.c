@@ -17,6 +17,7 @@ static const struct replay_row replay_rows[] = {XLL_UDF_LIST(REPLAY_ROW)};
 
 struct replay_totals {
     unsigned lines, replayed, differences, unregistered, other_kind;
+    int ended;
 };
 
 /* Split `line` at spaces into `fields`; returns the field count. */
@@ -182,7 +183,7 @@ static void replay_results(HMODULE xll, const char *path) {
     FILE *file = fopen(path, "r");
     static char line[REPLAY_LINE_MAX];
     static union udf_fn found[ARRAY_LEN(replay_rows)];
-    struct replay_totals totals = {0, 0, 0, 0, 0};
+    struct replay_totals totals = {0, 0, 0, 0, 0, 0};
     check(file != NULL, "cannot open the results file", path);
     if (file == NULL) {
         return;
@@ -191,7 +192,7 @@ static void replay_results(HMODULE xll, const char *path) {
         replay_one(xll, line, &totals, found);
     }
     (void)fclose(file);
-    check(totals.lines > 1 && strncmp(line, "END ", 4) == 0, "results file ends with END", path);
+    check(totals.lines > 1 && totals.ended, "results file ends with END", path);
     printf("Replay: %u lines, %u replayed, %u differences, %u of functions not registered yet, "
            "%u other (F32, END)\n",
            totals.lines, totals.replayed, totals.differences, totals.unregistered,
