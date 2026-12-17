@@ -23,8 +23,7 @@ __declspec(dllexport) int MdCallBack12(int xlfn, int count, XLOPER12 **opers, XL
 static char seen[512][3][NAME_MAX_LEN];
 static size_t seen_count;
 static XCHAR module_name[] = L"\x07xll.xll";
-static int checks;
-static int failures;
+static int checks, failures;
 
 static void check(int passed, const char *what, const char *name) {
     ++checks;
