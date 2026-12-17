@@ -1,11 +1,10 @@
 /* One line for each UDF:
  * X(name, id, shape, argument names, function help, help of argument 1, 2, 3)
  * The C function is rm_psychro_<name>, the UDF export xll_<name>, the Excel name PSYCHRO.<id>.
- * Shapes: B3R1 = three doubles in, one value out; B3R7 = three doubles in, a row of seven. */
+ * Shapes: B3R1 = three doubles in, one value out; B3R7 = three doubles in, a row of seven.
+ * For each shape: the count of values, and the C function's output arguments in `out`. */
 #ifndef RICEMATH_PSYCHRO_UDF_LIST_H
 #define RICEMATH_PSYCHRO_UDF_LIST_H
-
-/* For each shape: the count of values, and the C function's output arguments in `out`. */
 #define COUNT_B3R1 1
 #define COUNT_B3R7 7
 #define OUT_B3R1 &out[0]

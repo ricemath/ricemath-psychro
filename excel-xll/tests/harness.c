@@ -8,7 +8,6 @@
 #include "ricemath_psychro.h" // IWYU pragma: keep (used through XLL_UDF_LIST)
 #include "udf_list.h"
 #include "xll_abi.h"
-
 #define ARRAY_LEN(a) (sizeof(a) / sizeof((a)[0]))
 #define NAME_MAX_LEN 64
 
