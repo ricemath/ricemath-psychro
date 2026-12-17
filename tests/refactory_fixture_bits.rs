@@ -5,7 +5,10 @@ const BASELINE: &str = include_str!("../tools/lint/baseline.txt");
 
 #[test]
 fn fixture_bits_keeps_its_documented_round_input_cast_expect() {
-    assert_eq!(SOURCE.matches("clippy::cast_possible_truncation").count(), 1);
+    assert_eq!(
+        SOURCE.matches("clippy::cast_possible_truncation").count(),
+        1
+    );
     let documented = concat!(
         "#[expect(\n",
         "    clippy::cast_possible_truncation,\n",
