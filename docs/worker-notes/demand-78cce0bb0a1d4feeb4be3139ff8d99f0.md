@@ -13,3 +13,4 @@ Resolved baseline.txt. Launcher merge had not applied XLL-2's excel-xll changes:
 - 2026-12-17T10:04:18Z launcher: no commit for 60 s; 756 s elapsed. Files changed so far: docs/worker-notes/demand-78cce0bb0a1d4feeb4be3139ff8d99f0.md, excel-xll/tests/harness.c, excel-xll/tests/replay.c, tools/lint/baseline.txt.
 XLL gate steps pass: 172 UDFs, 12226 checks, 0 failures, 10758 replayed, 0 differences. ~5-10 min: waiting on full gate.
 - 2026-12-17T10:05:50Z launcher: no commit for 60 s; 849 s elapsed. Files changed so far: docs/worker-notes/demand-78cce0bb0a1d4feeb4be3139ff8d99f0.md, excel-xll/tests/harness.c, excel-xll/tests/replay.c, tools/lint/baseline.txt.
+- 2026-12-17T10:06:51Z launcher: no commit for 60 s; 909 s elapsed. Files changed so far: docs/worker-notes/demand-78cce0bb0a1d4feeb4be3139ff8d99f0.md, excel-xll/tests/harness.c, excel-xll/tests/replay.c, tools/lint/baseline.txt.
