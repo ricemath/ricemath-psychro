@@ -24,7 +24,7 @@ func pwFromHumRatio(humRatio, pressure float64) float64 {
 	return pressure * (w / (molarMassRatio + w))
 }
 
-// HumRatioFromVapPres ports si::hum_ratio_from_vap_pres / ip::hum_ratio_from_vap_pres. Inputs: vapour and total pressure in Pa/psi; output: kg/kg or lb/lb. Errors: NonFinite, OutOfRange, InconsistentInputs if vapour pressure reaches pressure.
+// HumRatioFromVapPres ports si::hum_ratio_from_vap_pres / ip::hum_ratio_from_vap_pres. Inputs: vapor and total pressure in Pa/psi; output: kg/kg or lb/lb. Errors: NonFinite, OutOfRange, InconsistentInputs if vapor pressure reaches pressure.
 func (s *System) HumRatioFromVapPres(vapPres, pressure float64) (float64, error) {
 	if err := checkFinite(namedInput{"vap_pres", vapPres}, namedInput{"pressure", pressure}); err != nil {
 		return 0, err

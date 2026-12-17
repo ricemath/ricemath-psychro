@@ -1,6 +1,3 @@
 extend = "ruff.toml"
 
 [lint.extend-per-file-ignores]
-"tools/check_release_files.py" = ["E501", "E741", "EXE001", "PERF401"]
-"tools/gen_capi.py" = ["ANN201", "C901", "D103", "D205", "E501", "EM101", "PERF401", "RUF005", "TRY003"]
-"tools/status.py" = ["ANN001", "ANN201", "D103", "E501"]
