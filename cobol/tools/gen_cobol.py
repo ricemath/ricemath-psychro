@@ -5,13 +5,14 @@ Reads capi/generated/ricemath_psychro.h and docs/pages/functions.md. Writes
 cobol/copy/RMPSYTAB.cpy (the table of functions), cobol/test/callentry.cob (one CALL for each
 C function) and the function sections of cobol/README.md (between the two marker lines).
 """
+import importlib
 import re
 import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(REPO / "tools"))
-import check_pages  # noqa: E402
+check_pages = importlib.import_module("check_pages")
 
 PROTO = re.compile(r"^int32_t\s+(rm_psychro_\w+)\((.*)\);$")
 ENTRY = re.compile(r"^rm_psychro_(\w+?)_(si|ip)(_f32)?$")
