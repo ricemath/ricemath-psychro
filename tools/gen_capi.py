@@ -8,6 +8,7 @@ import re
 import sys
 import tomllib
 from pathlib import Path
+from typing import Any, NamedTuple
 
 # -I omits the script directory; import only the repository's existing readers.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -31,8 +32,10 @@ HEADER_TOP = [
     " * Kinds: 1 out_of_range, 2 inconsistent_inputs, 3 no_convergence, 4 non_finite.",
     " * On any error no output is written. Every output pointer is required.",
     " * Non-null pointers must be aligned and writable for one value of their type.",
-    " * Aliased outputs are written in declaration order."
-    " Independent calls are thread safe.",
+    (
+        " * Aliased outputs are written in declaration order."
+        " Independent calls are thread safe."
+    ),
     " * f32 inputs widen to f64; each successful output rounds once to f32.",
     " * All returned strings are static, NUL-terminated and must not be freed. */",
     "int32_t rm_psychro_error_kind(int32_t code);",
@@ -46,14 +49,23 @@ HELPERS = [
 ]
 
 
+class Fn(NamedTuple):
+    """One function of the spec in one unit system."""
+
+    name: str
+    spec: dict[str, Any]
+    variant: str
+    data: dict[str, Any]
+    params: list[str]
+
+
 def _backtick(m: re.Match[str]) -> str:
     return "`" + m[0] + "`"
 
 
-def rust_wrapper(
-    name: str, module: str, symbol: str, spec: dict, params: list, outputs: list, typ: str
-) -> list[str]:
+def rust_wrapper(fn: Fn, symbol: str, module: str, typ: str) -> list[str]:
     """Return the lines of the Rust entry point of one symbol."""
+    name, spec, params, outputs = fn.name, fn.spec, fn.params, fn.data["outputs"]
     args = [f"{p}: {typ}" for p in params]
     args += [f'out_{o["name"]}: *mut {typ}' for o in outputs]
     arg_text = ", ".join(args)
@@ -91,28 +103,29 @@ def rust_wrapper(
     return [*rust, "}", ""]
 
 
-def header_comment(spec: dict, variant: str, typ: str, params: list, data: dict) -> list[str]:
+def header_comment(fn: Fn, typ: str) -> list[str]:
     """Return the C comment lines of one function."""
+    spec, variant, params, data = fn.spec, fn.variant, fn.params, fn.data
     outputs = data["outputs"]
     comment = [spec["summary"].strip(), f"Units: {variant.upper()}; precision: {typ}."]
     ins = {i["name"]: i for i in data["inputs"]}
-    for p in params:
-        i = ins[p]
-        comment.append(f'Input {p}: {i["description"]}; unit {i["unit"]}. {range_text(i)}')
-    for o in outputs:
-        comment.append(
-            f'Output out_{o["name"]}: {o["description"]}; unit {o["unit"]}. {range_text(o)}'
-        )
+    comment.extend(
+        f'Input {p}: {ins[p]["description"]}; unit {ins[p]["unit"]}. {range_text(ins[p])}'
+        for p in params
+    )
+    comment.extend(
+        f'Output out_{o["name"]}: {o["description"]}; unit {o["unit"]}. {range_text(o)}'
+        for o in outputs
+    )
     comment.extend("Citation: " + cite_text(citation) for citation in spec["citations"])
     if "See also:" in spec["notes"]:
         comment.append("See also:" + spec["notes"].split("See also:", 1)[1])
     return ["/*", *(" * " + line.replace("*/", "* /") for line in comment), " */"]
 
 
-def one_symbol(
-    name: str, spec: dict, variant: str, data: dict, params: list, kind: tuple[str, str, str, str]
-) -> dict[str, list[str]]:
+def one_symbol(fn: Fn, kind: tuple[str, str, str, str]) -> dict[str, list[str]]:
     """Return the lines of every output file for one symbol."""
+    name, _spec, variant, data, params = fn
     typ, ctyp, suffix, module = kind
     outputs = data["outputs"]
     symbol = f"rm_psychro_{name}_{variant}{suffix}"
@@ -125,9 +138,9 @@ def one_symbol(
     call += [f"&out[{k}]" for k in range(len(outputs))]
     ptrs = f"{symbol}_r, 0" if typ == "f64" else f"0, {symbol}_r"
     return {
-        "rust": rust_wrapper(name, module, symbol, spec, params, outputs, typ),
+        "rust": rust_wrapper(fn, symbol, module, typ),
         "header": [
-            *header_comment(spec, variant, typ, params, data),
+            *header_comment(fn, typ),
             f'int32_t {symbol}({", ".join(cargs)});',
             "",
         ],
@@ -171,7 +184,8 @@ def funcs_file(funcs: list[str]) -> list[str]:
         "Inputs are in the order of the C signature. Outputs are the pointer arguments after",
         "the inputs, in spec order. The helpers return their value; the other functions",
         "return an `int32_t` code (0 for success).", "",
-        "| Function | Units | Precision | Inputs (unit) | Outputs (unit) |", "|---|---|---|---|---|",
+        "| Function | Units | Precision | Inputs (unit) | Outputs (unit) |",
+        "|---|---|---|---|---|",
         *(f"| `rm_psychro_{n}` | - | - | {i} | {o}, returned |" for n, i, o in HELPERS),
         *funcs, "",
     ]
@@ -195,7 +209,7 @@ def build() -> dict[str, str]:
                 ("f64", "double", "", variant),
                 ("f32", "float", "_f32", variant + "32"),
             ):
-                parts = one_symbol(name, spec, variant, data, params, kind)
+                parts = one_symbol(Fn(name, spec, variant, data, params), kind)
                 rust += parts["rust"]
                 header += parts["header"]
                 funcs += parts["funcs"]
@@ -204,7 +218,8 @@ def build() -> dict[str, str]:
     header += ["#ifdef __cplusplus", "}", "#endif", "", "#endif", ""]
     funcs = funcs_file(funcs)
     assert sum(line.startswith("| `rm_psychro_") for line in funcs) == sum(
-        line.startswith(("int32_t rm_psychro_", "const char *rm_psychro_")) for line in header
+        line.startswith(("int32_t rm_psychro_", "const char *rm_psychro_"))
+        for line in header
     )
     return {
         "capi/generated/api.rs": "\n".join(rust),

@@ -60,7 +60,7 @@ def render() -> str:
                 counts.append(str(max(sum(1 for _ in f.open(encoding="utf-8")) - 1, 0)))
             else:
                 counts.append("-")
-        # `implemented` when every listed variant has a public function of that name in src/<variant>.rs.
+        # `implemented` when each listed variant has a public function of that name.
         pattern = re.compile(rf"^pub fn {name}\(", re.MULTILINE)
         done = bool(variants) and all(
             pattern.search(sources[v]) for v in variants.split("/")
