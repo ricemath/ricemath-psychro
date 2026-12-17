@@ -68,7 +68,7 @@ static void run_call(const rm_entry *entry, mxArray *plhs[], int nrhs, const mxA
     const int shape = check_args(entry, nrhs, prhs);
     const mwSize nd = mxGetNumberOfDimensions(prhs[shape]);
     const mwSize *dims = mxGetDimensions(prhs[shape]);
-    const size_t count = (size_t)mxGetNumberOfElements(prhs[shape]);
+    const size_t count = mxGetNumberOfElements(prhs[shape]);
     mxArray *outs[RM_MAX_OUT] = {NULL};
     double *dst[RM_MAX_OUT] = {NULL};
     for (int q = 0; q < entry->nout; q++) {
