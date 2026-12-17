@@ -16,10 +16,6 @@ tests/hardening.rs 2
 tests/psy7.rs 2
 tests/routes.rs 5
 tools/docsgen/src/main.rs 8
-tools/no-std-check/src/lib.rs 1
-tools/speccheck/src/lib.rs 5
-tools/speccheck/src/main.rs 2
-tools/speccheck/tests/sources.rs 2
 wasm/examples/f32_contract.rs 5
 wasm/examples/fixture_bits.rs 1
 go/internal/libm/exp.go 1
