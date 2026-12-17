@@ -17,10 +17,10 @@
 //! cargo run --release --example accuracy -- --json accuracy.json --target x86_64-unknown-linux-gnu
 //! ```
 
-#[path = "../tests/common/mod.rs"]
-mod common;
 #[path = "../tests/common/all_used.rs"]
 mod all_used;
+#[path = "../tests/common/mod.rs"]
+mod common;
 
 use std::collections::BTreeMap;
 use std::io::Write;
@@ -91,7 +91,7 @@ fn write_json(
     std::fs::write(path, text)
 }
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> Result<(), Box<dyn core::error::Error>> {
     let mut table: BTreeMap<(String, String), Line> = BTreeMap::new();
     let mut files = 0;
     let mut rows = 0;

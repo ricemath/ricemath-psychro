@@ -1,7 +1,7 @@
 //! Contracts for the f32 surface: exact final rounding and unchanged f64 errors.
-mod common;
 #[path = "common/all_used.rs"]
 mod all_used;
+mod common;
 
 use common::replay32::round32;
 use common::{Args, call};

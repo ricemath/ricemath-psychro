@@ -4,9 +4,9 @@
 //! Tolerances come from the specs through `common`, or are written next to the test with the
 //! reason (they are bounds of a property, not fixture values).
 
-mod common;
 #[path = "common/all_used.rs"]
 mod all_used;
+mod common;
 
 use common::{Args, Called, args_of, call, read_rows};
 use ricemath_psychro::ErrorKind;

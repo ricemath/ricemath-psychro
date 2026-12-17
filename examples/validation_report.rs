@@ -15,13 +15,13 @@
 //!
 //! The process exits with 1 when a fixture row fails (the files are written first).
 
-#[path = "../tests/common/mod.rs"]
-mod common;
 #[path = "../tests/common/all_used.rs"]
 mod all_used;
+#[path = "../tests/common/mod.rs"]
+mod common;
 
+use core::error::Error;
 use std::collections::BTreeMap;
-use std::error::Error;
 use std::io::Write;
 use std::process::{Command, exit};
 
@@ -80,11 +80,12 @@ fn num(x: f64) -> Value {
 /// Table coverage takes precedence when both independent routes are present.
 fn independent_data(spec: &common::Spec) -> &'static str {
     let has_route = |kind| {
-        spec.raw["validation"]
-            .as_array()
+        spec.raw
+            .get("validation")
+            .and_then(Value::as_array)
             .into_iter()
             .flatten()
-            .any(|route| route["kind"] == kind)
+            .any(|route| route.get("kind").is_some_and(|k| k == kind))
     };
     if has_route("T") {
         "yes (table)"

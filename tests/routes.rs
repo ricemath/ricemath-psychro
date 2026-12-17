@@ -5,9 +5,9 @@
 //! define no property route, so the tolerances of the property tests below are the ones of the
 //! physical statement itself (an ordering has no tolerance).
 
-mod common;
 #[path = "common/all_used.rs"]
 mod all_used;
+mod common;
 
 use common::{Args, args_of, call, load_spec, measure, read_rows};
 use ricemath_psychro::{ip, si};
@@ -303,6 +303,31 @@ fn bundle_hum_ratio(variant: &str, function: &str, a: &Args, t: f64, p: f64) -> 
     Some(w)
 }
 
+/// The solver outputs of a bundle: those that are not its moisture input.
+fn bundle_solved(variant: &str, function: &str, twp: &[(&str, f64)]) -> Option<Parts> {
+    let v = |f: &str, i: &[(&str, f64)], o: &str| val(variant, f, i, o);
+    let mut out = Vec::new();
+    if function != "calc_from_t_wet_bulb" {
+        out.push((
+            "t_wet_bulb".to_string(),
+            v("t_wet_bulb_from_hum_ratio", twp, "t_wet_bulb")?,
+        ));
+    }
+    if function != "calc_from_t_dew_point" {
+        out.push((
+            "t_dew_point".to_string(),
+            v("t_dew_point_from_hum_ratio", twp, "t_dew_point")?,
+        ));
+    }
+    if function != "calc_from_rel_hum" {
+        out.push((
+            "rel_hum".to_string(),
+            v("rel_hum_from_hum_ratio", twp, "rel_hum")?,
+        ));
+    }
+    Some(out)
+}
+
 fn composed_bundle(variant: &str, function: &str, a: &Args) -> Option<Parts> {
     let t = a.get("t_dry_bulb").copied()?;
     let p = a.get("pressure").copied()?;
@@ -336,24 +361,7 @@ fn composed_bundle(variant: &str, function: &str, a: &Args) -> Option<Parts> {
             v("degree_of_saturation", &twp, "degree_of_saturation")?,
         ),
     ];
-    if function != "calc_from_t_wet_bulb" {
-        out.push((
-            "t_wet_bulb".to_string(),
-            v("t_wet_bulb_from_hum_ratio", &twp, "t_wet_bulb")?,
-        ));
-    }
-    if function != "calc_from_t_dew_point" {
-        out.push((
-            "t_dew_point".to_string(),
-            v("t_dew_point_from_hum_ratio", &twp, "t_dew_point")?,
-        ));
-    }
-    if function != "calc_from_rel_hum" {
-        out.push((
-            "rel_hum".to_string(),
-            v("rel_hum_from_hum_ratio", &twp, "rel_hum")?,
-        ));
-    }
+    out.extend(bundle_solved(variant, function, &twp)?);
     Some(out)
 }
 

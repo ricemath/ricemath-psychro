@@ -6,9 +6,9 @@
 //! only the check of a few states by hand; the fixture rows for the same region (made by the
 //! generator in `tools/oracle`) are checked by `fixtures_replay.rs`.
 
-mod common;
 #[path = "common/all_used.rs"]
 mod all_used;
+mod common;
 
 use ricemath_psychro::{Error, ErrorKind, ip, si};
 

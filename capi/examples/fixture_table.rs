@@ -6,22 +6,22 @@
 //! f32: the rows of the f32 check of the wasm build (`wasm/examples/f32_contract.rs`), expected
 //! bit for bit. Numbers have 17 (f64) or 9 (f32) digits: `strtod` reads back the same bits.
 
-#[path = "../../tests/common/mod.rs"]
-mod common;
 #[path = "../../tests/common/all_used.rs"]
 mod all_used;
+#[path = "../../tests/common/mod.rs"]
+mod common;
 #[path = "../../wasm/src/table.rs"]
 mod table;
 
 use common::{FIXTURE_KINDS, args_of, dim_of, outputs_of, parse_f64, read_rows, scale_of};
+use core::fmt::Write as _;
 use serde_json::Value;
-use std::fmt::Write as _;
 use std::io::Write as _;
 use std::{collections::BTreeMap, fs, path::Path};
 use table::{Entry, TABLE};
 
 /// The error of this tool: a text, or the error of a library.
-type Failure = Box<dyn std::error::Error>;
+type Failure = Box<dyn core::error::Error>;
 
 // This target runs only the f32 entry points: read the other fields of the shared table.
 const _: fn(&Entry) = |e| {
@@ -89,7 +89,7 @@ struct Row<'a> {
     config: &'a Value,
     specs: &'a Specs,
     entry: &'static Entry,
-    row: &'a Value,
+    json: &'a Value,
     id: &'a str,
     variant: &'a str,
     out: Vec<&'a str>,
@@ -104,7 +104,7 @@ impl Row<'_> {
 
     fn head(&self, kind: &str) -> Result<String, Failure> {
         let (e, id, variant) = (self.entry, self.id, self.variant);
-        let inputs = ins(e, at(self.row, "inputs"))?;
+        let inputs = ins(e, at(self.json, "inputs"))?;
         Ok(format!("{kind} {id} {} {variant} f64 {inputs}", e.name))
     }
 
@@ -124,7 +124,7 @@ impl Row<'_> {
     fn values(&self, route: &str) -> Result<String, Failure> {
         let short = self.id.trim_start_matches("thermo.psychro.");
         let t = at(at(self.config, "exceptions"), short).as_f64();
-        let exp = expect(&self.out, at(self.row, "expected"), |q| self.rules(q))?;
+        let exp = expect(&self.out, at(self.json, "expected"), |q| self.rules(q))?;
         let t = match t {
             Some(t) => t,
             None => self.tol(route)?,
@@ -133,12 +133,12 @@ impl Row<'_> {
     }
 
     fn table_values(&self) -> Result<String, Failure> {
-        let tolerance = at(self.row, "tolerance");
+        let tolerance = at(self.json, "tolerance");
         let (a, t) = match at(tolerance, "rel").as_f64() {
             Some(rel) => ("1 0", rel),
             None => ("0 1", at(tolerance, "abs").as_f64().ok_or("abs")?),
         };
-        let expected = at(self.row, "expected");
+        let expected = at(self.json, "expected");
         // d <= rel |want| equals the rule only for a nonzero table value.
         assert!(a == "0 1" || outputs_of(expected).values().all(|w| *w != 0.0));
         let exp = expect(&self.out, expected, |_| a.to_string())?;
@@ -146,7 +146,7 @@ impl Row<'_> {
     }
 
     fn round_trip(&self) -> Result<String, Failure> {
-        let rt = at(self.row, "round_trip");
+        let rt = at(self.json, "round_trip");
         let via = at(rt, "via").as_str().ok_or("via")?;
         let mut text = format!("{} {} {via}", self.head("I")?, g(self.tol("I")?));
         for n in entry(via)?.inputs {
@@ -180,7 +180,7 @@ impl Row<'_> {
         // The letters of the variants of `Dim`, in their order.
         let dim = |q: &&str| b"TPVDS".get(dim_of(q) as usize).map(|b| *b as char);
         let dims: Option<String> = self.out.iter().map(dim).collect();
-        let ip = ins(self.entry, at(at(self.row, "ip"), "inputs"))?;
+        let ip = ins(self.entry, at(at(self.json, "ip"), "inputs"))?;
         let dims = dims.ok_or("dimension")?;
         Ok(format!(
             "{} {} {ip} {dims}",
@@ -200,13 +200,13 @@ fn line(config: &Value, specs: &Specs, name: &str, row: &Value) -> Result<String
         config,
         specs,
         entry,
-        row,
+        json: row,
         id,
         variant,
         out,
         solver,
     };
-    if let Some(err) = row.row.get("error") {
+    if let Some(err) = row.json.get("error") {
         return row.error(err);
     }
     match route {

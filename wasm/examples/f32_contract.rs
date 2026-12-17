@@ -2,8 +2,9 @@
 #[path = "../src/table.rs"]
 mod table;
 
+use core::error::Error;
 use serde_json::{Value, json};
-use std::{error::Error, fs, io::Write, path::Path};
+use std::{fs, io::Write, path::Path};
 
 // This target runs only the f32 entry points: read the other fields of the shared table.
 const _: fn(&table::Entry) = |e| {
