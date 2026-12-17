@@ -111,6 +111,7 @@ static const struct sample samples[] = {
     {"vap_pres", 0.2, 1400},  {"enthalpy", 30, 50000},        {"specific_hum", 0.01, 0.01},
     {"altitude", 1000, 300},  {"station_pressure", 14, 95000}, {"sea_level_pressure", 14.696, 101325},
     {"t_rankine", 537, 298},  {"t_fahrenheit", 77, 25},       {"volume", 13.5, 0.85},
+    {"t_kelvin", 537, 298},   {"t_celsius", 77, 25},
 };
 #define INVALID_INPUT (-1e30)
 
@@ -168,7 +169,11 @@ static void run_udf(HMODULE xll, const char *procedure, int nargs, const double 
 }
 
 #define DEFINE_TEST(name, id, shape, args, help, h1, h2, h3)                                     \
-    static int32_t c_##name(const double *v, double *out) { return CALL_##shape(name, v, out); } \
+    static int32_t c_##name(const double *v, double *out) {                                      \
+        float fl[COUNT_B3R7] = {0.0F};                                                           \
+        (void)fl;                                                                                \
+        return CALL_##shape(name, v, out);                                                       \
+    }                                                                                            \
     static void test_##name(HMODULE xll) {                                                       \
         double valid[3] = {0.0, 0.0, 0.0};                                                       \
         double invalid[3] = {INVALID_INPUT, INVALID_INPUT, INVALID_INPUT};                       \
