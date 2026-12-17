@@ -41,7 +41,7 @@ function [result, err] = ricemath_psychro_call(name, varargin)
             error(err.identifier, '%s', err.message);
         end
         err = rmfield(err, 'identifier');
-        return;
+        return
     end
     if single_form
         result = to_single(result);
@@ -63,7 +63,7 @@ function err = status_struct(name, caught)
     tok = regexp(caught.message, 'status (\d+), input (\d+), element (\d+)', 'tokens', 'once');
     prefix = 'ricemath:psychro:';
     if isempty(tok) || ~strncmp(caught.identifier, prefix, numel(prefix))
-        return;
+        return
     end
     err.status = str2double(tok{1});
     err.kind_name = caught.identifier(numel(prefix) + 1:end);
@@ -85,7 +85,7 @@ function names = input_names(name)
     names = {};
     file = which(['ricemath.psychro.' name]);
     if isempty(file)
-        return;
+        return
     end
     head = strsplit(fileread(file), "\n"){1};
     tok = regexp(head, '\(([^)]*)\)', 'tokens', 'once');
