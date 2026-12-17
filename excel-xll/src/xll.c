@@ -3,7 +3,6 @@
 
 #include <stddef.h>
 #include <stdint.h>
-#include <string.h>
 
 #include "ricemath_psychro.h"
 #include "udf_list.h"
@@ -62,18 +61,18 @@ XLL_UDF_LIST(DEFINE_UDF)
 /* The arguments of xlfRegister for each UDF. "QBBB$" fits every shape so far; $ = thread safe.
  * NULL: the module name (the first), the function type (the sixth), else no value. */
 #define UDF_ROW(name, id, shape, args, help, h1, h2, h3)                              \
-    {NULL, "xll_" #name, "QBBB$", ("PSYCHRO." id), args, NULL, "ricemath psychro", NULL, \
+    {NULL, "xll_" #name, "QBBB$", id, args, NULL, "ricemath psychro", NULL, \
      NULL, help, h1, h2, h3},
 static const char *const udfs[][REGISTER_COUNT] = {XLL_UDF_LIST(UDF_ROW)};
 
-/* Make a counted string of ASCII text in `buffer`, cut at TEXT_MAX characters. */
-static XLOPER12 text(XCHAR buffer[TEXT_MAX + 1], const char *source) {
-    size_t length = strlen(source);
-    if (length > TEXT_MAX) {
-        length = TEXT_MAX;
+/* Make a counted string of the ASCII texts `prefix` and `source`, cut at TEXT_MAX characters. */
+static XLOPER12 text(XCHAR buffer[TEXT_MAX + 1], const char *prefix, const char *source) {
+    size_t length = 0;
+    for (; length < TEXT_MAX && *prefix != '\0'; ++prefix) {
+        buffer[++length] = (XCHAR)(unsigned char)*prefix;
     }
-    for (size_t i = 0; i < length; ++i) {
-        buffer[i + 1] = (XCHAR)(unsigned char)source[i];
+    for (; length < TEXT_MAX && *source != '\0'; ++source) {
+        buffer[++length] = (XCHAR)(unsigned char)*source;
     }
     buffer[0] = (XCHAR)length;
     return (XLOPER12){.val = {.str = buffer}, .xltype = xltypeStr};
@@ -86,7 +85,8 @@ static int register_udf(const XLOPER12 *module, const char *const texts[REGISTER
     XLOPER12 id = {.xltype = xltypeMissing};
 
     for (size_t i = 0; i < ARRAY_LEN(opers); ++i) {
-        opers[i] = texts[i] != NULL ? text(buffers[i], texts[i])
+        /* The fourth argument is the Excel name: the id of the row after "PSYCHRO.". */
+        opers[i] = texts[i] != NULL ? text(buffers[i], i == 3 ? "PSYCHRO." : "", texts[i])
                                     : (XLOPER12){.xltype = xltypeMissing};
         pointers[i] = &opers[i];
     }
@@ -122,6 +122,6 @@ XLL_EXPORT XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
                             (action->xltype == xltypeInt && action->val.w == 1))) {
         return error_result(xlerrValue);
     }
-    info = text(name, "ricemath psychro");
+    info = text(name, "", "ricemath psychro");
     return &info;
 }
