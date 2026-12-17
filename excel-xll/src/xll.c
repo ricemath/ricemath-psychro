@@ -50,18 +50,59 @@ static XLOPER12 *answer(int32_t status, const double *out, int32_t count) {
     return &result;
 }
 
-#define DEFINE_UDF(name, id, shape, args, help, h1, h2, h3)                 \
-    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c);   \
-    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c) {  \
-        double out[COUNT_##shape] = {0.0};                                  \
-        return answer(rm_psychro_##name(a, b, c, OUT_##shape), out, COUNT_##shape); \
+/* One helper per shape. The C function writes `out`; answer maps its status. */
+typedef int32_t (*rm_b1)(double, double *);
+typedef int32_t (*rm_b2)(double, double, double *);
+typedef int32_t (*rm_b3)(double, double, double, double *);
+typedef int32_t (*rm_b7)(double, double, double, double *, double *, double *, double *, double *,
+                         double *, double *);
+
+static XLOPER12 *helper_b1(rm_b1 fn, double a) {
+    double out = 0.0;
+    return answer(fn(a, &out), &out, COUNT_B1R1);
+}
+
+static XLOPER12 *helper_b2(rm_b2 fn, double a, double b) {
+    double out = 0.0;
+    return answer(fn(a, b, &out), &out, COUNT_B2R1);
+}
+
+static XLOPER12 *helper_b3(rm_b3 fn, double a, double b, double c) {
+    double out = 0.0;
+    return answer(fn(a, b, c, &out), &out, COUNT_B3R1);
+}
+
+static XLOPER12 *helper_b7(rm_b7 fn, double a, double b, double c) {
+    double out[COUNT_B3R7] = {0.0};
+    return answer(fn(a, b, c, &out[0], &out[1], &out[2], &out[3], &out[4], &out[5], &out[6]), out,
+                  COUNT_B3R7);
+}
+
+#define DEFINE_B1R1(name)                                                                    \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a);                                        \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a) { return helper_b1(rm_psychro_##name, a); }
+#define DEFINE_B2R1(name)                                                                           \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b);                                     \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b) {                                    \
+        return helper_b2(rm_psychro_##name, a, b);                                                  \
     }
+#define DEFINE_B3R1(name)                                                                      \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c);                      \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c) {                     \
+        return helper_b3(rm_psychro_##name, a, b, c);                                          \
+    }
+#define DEFINE_B3R7(name)                                                                      \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c);                      \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c) {                     \
+        return helper_b7(rm_psychro_##name, a, b, c);                                          \
+    }
+#define DEFINE_UDF(name, id, shape, args, help, h1, h2, h3) DEFINE_##shape(name)
 XLL_UDF_LIST(DEFINE_UDF)
 
-/* The arguments of xlfRegister for each UDF. "QBBB$" fits every shape so far; $ = thread safe.
+/* The arguments of xlfRegister. TYPE_ is Q, one B per input, and $ (thread safe).
  * NULL: the module name (the first), the function type (the sixth), else no value. */
-#define UDF_ROW(name, id, shape, args, help, h1, h2, h3)                              \
-    {NULL, #name, "QBBB$", id, args, NULL, "ricemath psychro", NULL, \
+#define UDF_ROW(name, id, shape, args, help, h1, h2, h3)                    \
+    {NULL, #name, TYPE_##shape, id, args, NULL, "ricemath psychro", NULL, \
      NULL, help, h1, h2, h3},
 static const char *const udfs[][REGISTER_COUNT] = {XLL_UDF_LIST(UDF_ROW)};
 
