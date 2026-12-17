@@ -185,8 +185,6 @@ XLL_UDF_LIST(DEFINE_TEST)
 
 #define RUN_TEST(name, id, shape, args, help, h1, h2, h3) test_##name(xll), ++rows;
 
-#include "replay.c" // NOLINT(bugprone-suspicious-include)
-
 int main(int argc, char **argv) {
     XCHAR path[MAX_PATH];
     int const named = argc >= 2 && MultiByteToWideChar(CP_ACP, 0, argv[1], -1, path, MAX_PATH) != 0;
@@ -202,9 +200,6 @@ int main(int argc, char **argv) {
     XLL_UDF_LIST(RUN_TEST)
     check(seen_count == rows, "one registration for each row", "xlAutoOpen");
     check(close.automatic != NULL && close.automatic() == 1,"returns 1", "xlAutoClose");
-    if (argc >= 3) {
-        replay_results(xll, argv[2]);
-    }
     printf("XLL harness: %u UDFs, %d checks, %d failures\n", (unsigned)rows, checks, failures); // no %zu
     return failures == 0 ? 0 : 1;
 }
