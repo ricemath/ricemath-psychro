@@ -4,3 +4,5 @@ HeaderFilterRegex: 'excel-xll/'
 CheckOptions:
   readability-function-cognitive-complexity.Threshold: 20
   readability-function-size.LineThreshold: 80
+  # windows.h is the public header of the Win32 names; its parts are not included one by one.
+  misc-include-cleaner.IgnoreHeaders: '.*api.*\.h;win.*\.h;minwindef\.h'
