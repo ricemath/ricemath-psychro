@@ -33,8 +33,9 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
                 .and_then(|v| v.as_str())
                 .ok_or("variant")?;
             let inputs = row.get("inputs").ok_or("inputs")?;
-            let got =
-                common::call(variant, &function, &common::args_of(inputs)).ok_or("function")??;
+            let got = common::call(variant, &function, &common::args_of(inputs))
+                .ok_or("function")?
+                .map_err(|e| format!("{e:?}"))?;
             let expected = row.get("expected").ok_or("expected")?;
             for (output, want) in common::outputs_of(expected) {
                 let have = *got.get(&output).ok_or("output")?;
