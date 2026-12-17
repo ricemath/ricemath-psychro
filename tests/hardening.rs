@@ -20,12 +20,12 @@ impl Lcg {
             .wrapping_add(1_442_695_040_888_963_407);
         self.0 >> 11
     }
-    #[expect(
-        clippy::cast_precision_loss,
-        reason = "the value is below 2^53, and 2^53 is a power of two: both conversions are exact"
-    )]
     fn next(&mut self) -> f64 {
-        self.step() as f64 / (1u64 << 53) as f64
+        let bits = self.step();
+        // Both 32-bit halves convert exactly, and their sum is below 2^53: no rounding.
+        let high = u32::try_from(bits >> 32).unwrap_or(0);
+        let low = u32::try_from(bits & 0xffff_ffff).unwrap_or(0);
+        (f64::from(high) * 4_294_967_296.0 + f64::from(low)) / 9_007_199_254_740_992.0
     }
     fn pick<'a, T>(&mut self, items: &'a [T]) -> &'a T {
         let len = u128::try_from(items.len()).unwrap_or(1);

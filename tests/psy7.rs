@@ -97,9 +97,18 @@ fn h9_the_public_humidity_ratio_functions_keep_the_pressure_guard() {
 /// named; `docs/psy-7-decisions.md`.)
 #[test]
 fn h1_each_composite_and_bundle_names_one_of_its_own_inputs() {
-    let hr = |e: Error| (e.kind(), e.input());
+    h1_bundles();
+    h1_temperature_from_temperature();
+    h1_wet_bulb_from_moisture();
+}
+
+/// The kind and the named input of an error.
+fn hr(e: Error) -> (ErrorKind, &'static str) {
+    (e.kind(), e.input())
+}
+
+fn h1_bundles() {
     let oor = ErrorKind::OutOfRange;
-    // bundles
     assert_eq!(
         hr(err(si::calc_from_rel_hum(-60.0, 5e-324, 1e300))),
         (oor, "rel_hum")
@@ -132,7 +141,11 @@ fn h1_each_composite_and_bundle_names_one_of_its_own_inputs() {
         hr(err(ip::calc_from_t_wet_bulb(1e300, 5e-324, 1.0))),
         (oor, "t_wet_bulb")
     );
-    // dew point and wet bulb from the other temperature
+}
+
+/// Dew point and wet bulb from the other temperature.
+fn h1_temperature_from_temperature() {
+    let oor = ErrorKind::OutOfRange;
     assert_eq!(
         hr(err(si::t_dew_point_from_t_wet_bulb(-60.0, -65.0, 1e300))),
         (oor, "t_wet_bulb")
@@ -165,7 +178,11 @@ fn h1_each_composite_and_bundle_names_one_of_its_own_inputs() {
         ))),
         (oor, "t_dry_bulb")
     );
-    // wet bulb from relative humidity and from the humidity ratio
+}
+
+/// Wet bulb from relative humidity and from the humidity ratio.
+fn h1_wet_bulb_from_moisture() {
+    let oor = ErrorKind::OutOfRange;
     assert_eq!(
         hr(err(si::t_wet_bulb_from_rel_hum(-60.0, 0.05, 1e300))),
         (oor, "rel_hum")
