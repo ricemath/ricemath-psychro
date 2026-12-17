@@ -613,7 +613,7 @@ gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Ws
 clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 \
   $M_INC -isystem "$octave_inc"
 cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 \
-  --quiet $M_INC -isystem "$octave_inc" matlab/src/mex_core.c
+  --quiet $M_INC matlab/src/mex_core.c
 step "MATLAB: mkoctfile --mex build and Octave tests"
 require_tool octave
 cargo build --offline --locked $J --release -p ricemath-psychro-capi
