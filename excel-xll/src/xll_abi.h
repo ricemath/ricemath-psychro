@@ -11,7 +11,6 @@
 
 typedef wchar_t XCHAR; /* UTF-16; a string is counted: element 0 holds the length */
 typedef struct xloper12 XLOPER12;
-
 struct xloper12 {
     union {
         double num;  /* xltypeNum */
@@ -32,15 +31,13 @@ struct xloper12 {
  * follows at 24; with tail padding to 8 bytes the whole is 32. */
 _Static_assert(sizeof(XLOPER12) == 32, "XLOPER12 is 32 bytes on 64-bit Windows");
 _Static_assert(offsetof(XLOPER12, xltype) == 24, "xltype follows the 24-byte union");
-
-/* Type codes. */
+/* Type codes, error values and the return code of a successful callback. */
 #define xltypeNum 0x0001U
 #define xltypeStr 0x0002U
 #define xltypeErr 0x0010U
 #define xltypeMulti 0x0040U
 #define xltypeMissing 0x0080U
 #define xltypeInt 0x0800U
-/* Error values, and the return code of a successful callback. */
 #define xlerrValue 15
 #define xlerrNum 36
 #define xlretSuccess 0
@@ -50,8 +47,6 @@ _Static_assert(offsetof(XLOPER12, xltype) == 24, "xltype follows the 24-byte uni
 #define xlCoerce (2 | xlSpecial)
 #define xlGetName (9 | xlSpecial)
 #define xlfRegister 149
-
 /* The entry point that the host process exports for Excel12v. */
 typedef int (*xll_callback12)(int xlfn, int count, XLOPER12 **opers, XLOPER12 *result);
-
 #endif

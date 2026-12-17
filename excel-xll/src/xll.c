@@ -21,7 +21,6 @@ XLL_EXPORT int WINAPI xlAutoClose(void);
 XLL_EXPORT XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
 
 static xll_callback12 excel12v;
-
 static _Thread_local XLOPER12 result;
 
 static XLOPER12 *error_result(int32_t error) {
@@ -58,8 +57,7 @@ static XLOPER12 *answer(int32_t status, const double *out, int32_t count) {
     XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c);   \
     XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c) {  \
         double out[COUNT_##shape] = {0.0};                                  \
-        int32_t const status = rm_psychro_##name(a, b, c, OUT_##shape);     \
-        return answer(status, out, COUNT_##shape);                          \
+        return answer(rm_psychro_##name(a, b, c, OUT_##shape), out, COUNT_##shape); \
     }
 XLL_UDF_LIST(DEFINE_UDF)
 
@@ -80,9 +78,7 @@ static XLOPER12 text(XCHAR buffer[TEXT_MAX + 1], const char *source) {
         buffer[i + 1] = (XCHAR)(unsigned char)source[i];
     }
     buffer[0] = (XCHAR)length;
-    XLOPER12 oper = {.xltype = xltypeStr};
-    oper.val.str = buffer;
-    return oper;
+    return (XLOPER12){.val = {.str = buffer}, .xltype = xltypeStr};
 }
 
 static int register_udf(const XLOPER12 *module, const char *const texts[REGISTER_COUNT]) {
@@ -119,17 +115,13 @@ XLL_EXPORT int WINAPI xlAutoOpen(void) {
     return registered;
 }
 
-XLL_EXPORT int WINAPI xlAutoClose(void) {
-    return 1;
-}
+XLL_EXPORT int WINAPI xlAutoClose(void) { return 1; }
 
 XLL_EXPORT XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
     static XCHAR name[TEXT_MAX + 1];
     static XLOPER12 info;
-    int const wants_name =
-        action != NULL && ((action->xltype == xltypeNum && (int32_t)action->val.num == 1) ||
-                           (action->xltype == xltypeInt && action->val.w == 1));
-    if (!wants_name) {
+    if (action == NULL || !((action->xltype == xltypeNum && (int32_t)action->val.num == 1) ||
+                            (action->xltype == xltypeInt && action->val.w == 1))) {
         return error_result(xlerrValue);
     }
     info = text(name, "ricemath psychro");

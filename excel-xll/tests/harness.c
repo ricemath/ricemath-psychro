@@ -1,12 +1,10 @@
 /* A stand-in for Excel: loads the XLL, records its registrations and calls its UDFs.
  * Usage: harness.exe <xll> [<fixture results> <fixture folder>] (the last two are for replay). */
 #include <windows.h> // IWYU pragma: keep
-
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-
 #include "ricemath_psychro.h" // IWYU pragma: keep (used through XLL_UDF_LIST)
 #include "udf_list.h"
 #include "xll_abi.h"
@@ -39,13 +37,10 @@ static void check(int passed, const char *what, const char *name) {
 
 /* Copy a counted string to a C string, cut to the size of `out`. */
 static void plain(const XLOPER12 *oper, char out[NAME_MAX_LEN]) {
+    size_t const counted = oper->xltype == xltypeStr ? (size_t)oper->val.str[0] : 0;
     size_t length = 0;
-    if (oper->xltype == xltypeStr) {
-        size_t const counted = (size_t)oper->val.str[0];
-        while (length < counted && length < NAME_MAX_LEN - 1) {
-            out[length] = (char)oper->val.str[length + 1];
-            ++length;
-        }
+    for (; length < counted && length < NAME_MAX_LEN - 1; ++length) {
+        out[length] = (char)oper->val.str[length + 1];
     }
     out[length] = '\0';
 }
@@ -79,29 +74,22 @@ static void check_registered(const char *procedure, const char *excel_name) {
     check(matches == 1, "registered once", excel_name);
 }
 
-static union entry find(HMODULE xll, const char *procedure) {
-    union entry const found = {.generic = GetProcAddress(xll, procedure)};
-    check(found.generic != NULL, "exported", procedure);
-    return found;
-}
-
 struct inputs {
     double valid[3];
     double invalid[3];
 };
 
 /* IP inputs: one valid and one invalid set for each UDF, named in_<name>. */
-static const struct inputs in_calc_from_rel_hum_ip = {{77.0, 0.5, 14.696}, {77.0, 1.5, 14.696}};
-static const struct inputs in_calc_from_t_dew_point_ip = {{77.0, 55.0, 14.696},
-                                                          {77.0, 90.0, 14.696}};
-static const struct inputs in_calc_from_t_wet_bulb_ip = {{77.0, 65.0, 14.696},
-                                                         {77.0, 90.0, 14.696}};
-static const struct inputs in_degree_of_saturation_ip = {{77.0, 0.01, 14.696},
-                                                         {77.0, -1.0, 14.696}};
+static const struct inputs in_calc_from_rel_hum_ip = {{77, 0.5, 14.696}, {77, 1.5, 14.696}};
+static const struct inputs in_calc_from_t_dew_point_ip = {{77, 55, 14.696}, {77, 90, 14.696}};
+static const struct inputs in_calc_from_t_wet_bulb_ip = {{77, 65, 14.696}, {77, 90, 14.696}};
+static const struct inputs in_degree_of_saturation_ip = {{77, 0.01, 14.696}, {77, -1, 14.696}};
 
 /* `out` holds the `count` values of the C function for the valid input. */
-static void run_udf(union entry found, const struct inputs *in, const double *out, size_t count,
-                    const char *name) {
+static void run_udf(HMODULE xll, const char *procedure, const struct inputs *in, const double *out,
+                    size_t count) {
+    union entry const found = {.generic = GetProcAddress(xll, procedure)};
+    check(found.generic != NULL, "exported", procedure);
     if (found.generic == NULL) {
         return;
     }
@@ -110,27 +98,27 @@ static void run_udf(union entry found, const struct inputs *in, const double *ou
     if (count > 1) {
         int const is_row = got->xltype == xltypeMulti && got->val.array.rows == 1 &&
                            got->val.array.columns == (int32_t)count;
-        check(is_row, "a row of values", name);
+        check(is_row, "a row of values", procedure);
         count = is_row ? count : 0;
         got = is_row ? got->val.array.lparray : got;
     }
     for (size_t i = 0; i < count; ++i) {
         check(got[i].xltype == xltypeNum && memcmp(&got[i].val.num, &out[i], sizeof out[i]) == 0,
-              "bits of the C function", name);
+              "bits of the C function", procedure);
     }
     v = in->invalid;
     got = found.udf(v[0], v[1], v[2]);
-    check(got->xltype == xltypeErr && got->val.err == xlerrNum, "#NUM! for invalid input", name);
+    check(got->xltype == xltypeErr && got->val.err == xlerrNum, "#NUM! for invalid input",
+          procedure);
 }
 
-#define DEFINE_TEST(name, id, shape, args, help, h1, h2, h3)                               \
-    static void test_##name(HMODULE xll) {                                                 \
-        const double *const v = in_##name.valid;                                           \
-        double out[COUNT_##shape] = {0.0};                                                 \
-        check_registered("xll_" #name, "PSYCHRO." id);                                     \
-        check(rm_psychro_##name(v[0], v[1], v[2], OUT_##shape) == 0,                       \
-              "C function accepts the input", #name);                                      \
-        run_udf(find(xll, "xll_" #name), &in_##name, out, COUNT_##shape, #name);           \
+#define DEFINE_TEST(name, id, shape, args, help, h1, h2, h3)                                \
+    static void test_##name(HMODULE xll) {                                                  \
+        const double *const v = in_##name.valid;                                            \
+        double out[COUNT_##shape] = {0.0};                                                  \
+        check_registered("xll_" #name, "PSYCHRO." id);                                      \
+        check(rm_psychro_##name(v[0], v[1], v[2], OUT_##shape) == 0, "C accepts", #name);   \
+        run_udf(xll, "xll_" #name, &in_##name, out, COUNT_##shape);                         \
     }
 XLL_UDF_LIST(DEFINE_TEST)
 
@@ -139,27 +127,22 @@ XLL_UDF_LIST(DEFINE_TEST)
     ++rows;
 
 int main(int argc, char **argv) {
-    if (argc < 2) {
-        puts("usage: harness.exe <xll> [<fixture results> <fixture folder>]");
-        return 2;
-    }
     wchar_t path[MAX_PATH];
-    HMODULE const xll = MultiByteToWideChar(CP_ACP, 0, argv[1], -1, path, MAX_PATH) == 0
-                            ? NULL
-                            : LoadLibraryW(path);
+    HMODULE const xll =
+        argc < 2 || MultiByteToWideChar(CP_ACP, 0, argv[1], -1, path, MAX_PATH) == 0
+            ? NULL
+            : LoadLibraryW(path);
     if (xll == NULL) {
-        printf("FAIL: cannot load %s (error %lu)\n", argv[1], GetLastError());
+        puts("FAIL: cannot load the XLL; usage: harness.exe <xll> [<results> <fixtures>]");
         return 1;
     }
-    union entry const open = find(xll, "xlAutoOpen");
-    union entry const close = find(xll, "xlAutoClose");
+    union entry const open = {.generic = GetProcAddress(xll, "xlAutoOpen")};
+    union entry const close = {.generic = GetProcAddress(xll, "xlAutoClose")};
     check(open.generic != NULL && open.automatic() == 1, "returns 1", "xlAutoOpen");
-
     size_t rows = 0;
     XLL_UDF_LIST(RUN_TEST)
     check(seen_count == rows, "one registration for each row", "xlAutoOpen");
     check(close.generic != NULL && close.automatic() == 1, "returns 1", "xlAutoClose");
-
     /* msvcrt has no %zu. */
     printf("XLL harness: %u UDFs, %d checks, %d failures\n", (unsigned)rows, checks, failures);
     return failures == 0 ? 0 : 1;
