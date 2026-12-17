@@ -22,18 +22,16 @@
 #define ARRAY_LEN(a) (sizeof(a) / sizeof((a)[0]))
 #define NAME_MAX_LEN 64
 
-typedef XLOPER12 *(*udf3)(double, double, double);
-typedef int (*auto_fn)(void);
+union entry {
+    FARPROC generic;
+    XLOPER12 *(*udf)(double, double, double);
+    int (*automatic)(void);
+};
 
 __declspec(dllexport) int MdCallBack12(int xlfn, int count, XLOPER12 **opers, XLOPER12 *result);
 
-struct registration {
-    char procedure[NAME_MAX_LEN];
-    char type_text[NAME_MAX_LEN];
-    char excel_name[NAME_MAX_LEN];
-};
-
-static struct registration seen[512];
+/* The procedure, type text and Excel name of each registration. */
+static char seen[512][3][NAME_MAX_LEN];
 static size_t seen_count;
 static XCHAR module_name[] = L"\x07xll.xll";
 static int checks;
@@ -65,9 +63,9 @@ __declspec(dllexport) int MdCallBack12(int xlfn, int count, XLOPER12 **opers, XL
         result->val.str = module_name;
         result->xltype = xltypeStr;
     } else if (xlfn == xlfRegister && count >= 4 && seen_count < ARRAY_LEN(seen)) {
-        plain(opers[1], seen[seen_count].procedure);
-        plain(opers[2], seen[seen_count].type_text);
-        plain(opers[3], seen[seen_count].excel_name);
+        for (size_t i = 0; i < 3; ++i) {
+            plain(opers[i + 1], seen[seen_count][i]);
+        }
         ++seen_count;
     } else if (xlfn == xlCoerce && count >= 1 && result != NULL) {
         *result = *opers[0];
@@ -80,35 +78,19 @@ __declspec(dllexport) int MdCallBack12(int xlfn, int count, XLOPER12 **opers, XL
 static void check_registered(const char *procedure, const char *excel_name) {
     size_t matches = 0;
     for (size_t i = 0; i < seen_count; ++i) {
-        if (strcmp(seen[i].excel_name, excel_name) == 0) {
+        if (strcmp(seen[i][2], excel_name) == 0) {
             ++matches;
-            check(strcmp(seen[i].procedure, procedure) == 0, "procedure name", excel_name);
-            check(strcmp(seen[i].type_text, "QBBB$") == 0, "type text", excel_name);
+            check(strcmp(seen[i][0], procedure) == 0, "procedure name", excel_name);
+            check(strcmp(seen[i][1], "QBBB$") == 0, "type text", excel_name);
         }
     }
     check(matches == 1, "registered once", excel_name);
 }
 
-static int same_bits(const XLOPER12 *cell, double expected) {
-    union {
-        double number;
-        uint64_t bits;
-    } const got = {.number = cell->val.num}, want = {.number = expected};
-    return cell->xltype == xltypeNum && got.bits == want.bits;
-}
-
-static int is_num_error(const XLOPER12 *cell) {
-    return cell->xltype == xltypeErr && cell->val.err == xlerrNum;
-}
-
-static udf3 find_udf(HMODULE xll, const char *procedure) {
-    union {
-        FARPROC generic;
-        udf3 typed;
-    } entry;
-    entry.generic = GetProcAddress(xll, procedure);
-    check(entry.typed != NULL, "exported", procedure);
-    return entry.typed;
+static union entry find(HMODULE xll, const char *procedure) {
+    union entry const found = {.generic = GetProcAddress(xll, procedure)};
+    check(found.generic != NULL, "exported", procedure);
+    return found;
 }
 
 struct inputs {
@@ -135,86 +117,70 @@ static const struct inputs *find_case(const char *name) {
     return NULL;
 }
 
-typedef int32_t (*fn_b3r1)(double, double, double, double *);
-typedef int32_t (*fn_b3r7)(double, double, double, double *, double *, double *, double *, double *,
-                           double *, double *);
-
-static void run_B3R1(udf3 udf, fn_b3r1 function, const struct inputs *in) {
+/* `out` holds the `count` values of the C function for the valid input. */
+static void run_udf(union entry found, const struct inputs *in, const double *out, size_t count) {
+    if (found.generic == NULL) {
+        return;
+    }
     const double *v = in->valid;
-    double out = 0.0;
-    check(function(v[0], v[1], v[2], &out) == 0, "C function accepts the input", in->name);
-    check(same_bits(udf(v[0], v[1], v[2]), out), "bits of the C function", in->name);
-    v = in->invalid;
-    check(is_num_error(udf(v[0], v[1], v[2])), "#NUM! for invalid input", in->name);
-}
-
-static void run_B3R7(udf3 udf, fn_b3r7 function, const struct inputs *in) {
-    const double *v = in->valid;
-    double out[7] = {0.0};
-    check(function(v[0], v[1], v[2], &out[0], &out[1], &out[2], &out[3], &out[4], &out[5],
-                   &out[6]) == 0,
-          "C function accepts the input", in->name);
-    const XLOPER12 *got = udf(v[0], v[1], v[2]);
-    int const is_row = got->xltype == xltypeMulti && got->val.array.rows == 1 &&
-                       got->val.array.columns == (int32_t)ARRAY_LEN(out);
-    check(is_row, "a row of seven", in->name);
-    for (size_t i = 0; is_row && i < ARRAY_LEN(out); ++i) {
-        check(same_bits(&got->val.array.lparray[i], out[i]), "bits of the C function", in->name);
+    const XLOPER12 *got = found.udf(v[0], v[1], v[2]);
+    if (count > 1) {
+        int const is_row = got->xltype == xltypeMulti && got->val.array.rows == 1 &&
+                           got->val.array.columns == (int32_t)count;
+        check(is_row, "a row of values", in->name);
+        count = is_row ? count : 0;
+        got = is_row ? got->val.array.lparray : got;
+    }
+    for (size_t i = 0; i < count; ++i) {
+        check(got[i].xltype == xltypeNum && memcmp(&got[i].val.num, &out[i], sizeof out[i]) == 0,
+              "bits of the C function", in->name);
     }
     v = in->invalid;
-    check(is_num_error(udf(v[0], v[1], v[2])), "#NUM! for invalid input", in->name);
+    got = found.udf(v[0], v[1], v[2]);
+    check(got->xltype == xltypeErr && got->val.err == xlerrNum, "#NUM! for invalid input",
+          in->name);
 }
 
-#define DEFINE_TEST(name, id, shape, args, help, h1, h2, h3)  \
-    static void test_##name(HMODULE xll) {                    \
-        check_registered("xll_" #name, "PSYCHRO." id);        \
-        udf3 const udf = find_udf(xll, "xll_" #name);         \
-        const struct inputs *const in = find_case(#name);     \
-        if (udf != NULL && in != NULL) {                      \
-            run_##shape(udf, rm_psychro_##name, in);          \
-        }                                                     \
+#define COUNT_B3R1 1
+#define COUNT_B3R7 7
+#define OUT_B3R1 &out[0]
+#define OUT_B3R7 &out[0], &out[1], &out[2], &out[3], &out[4], &out[5], &out[6]
+
+#define RUN_TEST(name, id, shape, args, help, h1, h2, h3)                            \
+    {                                                                                \
+        check_registered("xll_" #name, "PSYCHRO." id);                               \
+        const struct inputs *const in = find_case(#name);                            \
+        if (in != NULL) {                                                            \
+            const double *const v = in->valid;                                       \
+            double out[COUNT_##shape] = {0.0};                                       \
+            check(rm_psychro_##name(v[0], v[1], v[2], OUT_##shape) == 0,             \
+                  "C function accepts the input", in->name);                         \
+            run_udf(find(xll, "xll_" #name), in, out, COUNT_##shape);                \
+        }                                                                            \
+        ++rows;                                                                      \
     }
-XLL_UDF_LIST(DEFINE_TEST)
-
-#define RUN_TEST(name, id, shape, args, help, h1, h2, h3) \
-    test_##name(xll);                                     \
-    ++rows;
-
-static auto_fn find_auto(HMODULE xll, const char *procedure) {
-    union {
-        FARPROC generic;
-        auto_fn typed;
-    } entry;
-    entry.generic = GetProcAddress(xll, procedure);
-    return entry.typed;
-}
-
-static HMODULE load(const char *file) {
-    wchar_t path[MAX_PATH];
-    if (MultiByteToWideChar(CP_ACP, 0, file, -1, path, MAX_PATH) == 0) {
-        return NULL;
-    }
-    return LoadLibraryW(path);
-}
 
 int main(int argc, char **argv) {
     if (argc < 2) {
         puts("usage: harness.exe <xll> [<fixture results> <fixture folder>]");
         return 2;
     }
-    HMODULE const xll = load(argv[1]);
+    wchar_t path[MAX_PATH];
+    HMODULE const xll = MultiByteToWideChar(CP_ACP, 0, argv[1], -1, path, MAX_PATH) == 0
+                            ? NULL
+                            : LoadLibraryW(path);
     if (xll == NULL) {
         printf("FAIL: cannot load %s (error %lu)\n", argv[1], GetLastError());
         return 1;
     }
-    auto_fn const open = find_auto(xll, "xlAutoOpen");
-    auto_fn const close = find_auto(xll, "xlAutoClose");
-    check(open != NULL && open() == 1, "returns 1", "xlAutoOpen");
+    union entry const open = find(xll, "xlAutoOpen");
+    union entry const close = find(xll, "xlAutoClose");
+    check(open.generic != NULL && open.automatic() == 1, "returns 1", "xlAutoOpen");
 
     size_t rows = 0;
     XLL_UDF_LIST(RUN_TEST)
     check(seen_count == rows, "one registration for each row", "xlAutoOpen");
-    check(close != NULL && close() == 1, "returns 1", "xlAutoClose");
+    check(close.generic != NULL && close.automatic() == 1, "returns 1", "xlAutoClose");
 
     /* msvcrt has no %zu. */
     printf("XLL harness: %u UDFs, %d checks, %d failures\n", (unsigned)rows, checks, failures);

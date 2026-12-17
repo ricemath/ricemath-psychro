@@ -115,22 +115,19 @@ static int register_udf(const XLOPER12 *module, const struct udf *row) {
     XLOPER12 *pointers[REGISTER_COUNT];
     XLOPER12 id = {.xltype = xltypeMissing};
 
-    opers[0] = *module;
-    opers[1] = text(buffers[1], row->procedure);
-    opers[2] = text(buffers[2], "QBBB$"); /* every shape so far; $ = thread safe */
-    opers[3] = text(buffers[3], row->excel_name);
-    opers[4] = text(buffers[4], row->args);
-    opers[5] = (XLOPER12){.val = {.num = 1.0}, .xltype = xltypeNum}; /* a worksheet function */
-    opers[6] = text(buffers[6], "ricemath psychro");
-    opers[7] = (XLOPER12){.xltype = xltypeMissing}; /* no shortcut key */
-    opers[8] = (XLOPER12){.xltype = xltypeMissing}; /* no help topic */
-    opers[9] = text(buffers[9], row->help);
-    for (size_t i = 0; i < ARGS_MAX; ++i) {
-        opers[10 + i] = text(buffers[10 + i], row->arg_help[i]);
-    }
+    /* "QBBB$" fits every shape so far; $ = thread safe. NULL: set below or missing. */
+    const char *const texts[REGISTER_COUNT] = {
+        NULL,        row->procedure,   "QBBB$",          row->excel_name,  row->args,
+        NULL,        "ricemath psychro", NULL,           NULL,             row->help,
+        row->arg_help[0], row->arg_help[1], row->arg_help[2]};
+
     for (size_t i = 0; i < ARRAY_LEN(opers); ++i) {
+        opers[i] = texts[i] != NULL ? text(buffers[i], texts[i])
+                                    : (XLOPER12){.xltype = xltypeMissing};
         pointers[i] = &opers[i];
     }
+    opers[0] = *module;
+    opers[5] = (XLOPER12){.val = {.num = 1.0}, .xltype = xltypeNum}; /* a worksheet function */
     return excel12v(xlfRegister, REGISTER_COUNT, pointers, &id) == xlretSuccess &&
            id.xltype != xltypeErr;
 }
