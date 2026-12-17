@@ -178,7 +178,12 @@ int main(int argc, char **argv) {
         puts("usage: harness.exe <xll> [<fixture results> <fixture folder>]");
         return 2;
     }
-    HMODULE const xll = LoadLibraryA(argv[1]);
+    wchar_t path[MAX_PATH];
+    if (MultiByteToWideChar(CP_ACP, 0, argv[1], -1, path, MAX_PATH) == 0) {
+        printf("FAIL: path too long: %s\n", argv[1]);
+        return 1;
+    }
+    HMODULE const xll = LoadLibraryW(path);
     if (xll == NULL) {
         printf("FAIL: cannot load %s (error %lu)\n", argv[1], GetLastError());
         return 1;

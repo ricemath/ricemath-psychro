@@ -627,4 +627,58 @@ RICEMATH_PSYCHRO_RESULTS="$PWD/target/matlab/fixture_results.tsv" \
   octave --no-gui --no-window-system --norc --quiet \
   --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 printf 'MATLAB steps: %s seconds\n' "$((SECONDS - matlab_start))"
+
+# The XLL steps. Their tools are required: a missing one fails the step and is named.
+xll_start=$SECONDS
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_TARGET=x86_64-pc-windows-gnu
+xll_need() {
+  require_tool "$XLL_CC"
+  grep -qx "$XLL_TARGET" <<< "$installed_targets" \
+    || fail "required Rust target '$XLL_TARGET' is not installed; install it with rustup target add $XLL_TARGET"
+}
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow \
+  -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef \
+  -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/generated -Iexcel-xll/src"
+XLL_LIB="target/$XLL_TARGET/release/libricemath_psychro_capi.a"
+XLL_C="excel-xll/src/xll.c excel-xll/tests/harness.c"
+
+step "XLL: capi static library (windows-gnu)"
+xll_need
+cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-psychro-capi
+
+step "XLL: cross build with -Werror"
+xll_need
+mkdir -p target/xll
+XLL_NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-psychro-capi \
+  --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/^note: native-static-libs: //p')
+XLL_NATIVE=${XLL_NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
+# shellcheck disable=SC2086
+$XLL_CC $XLL_FLAGS -shared -static-libgcc excel-xll/src/xll.c "$XLL_LIB" $XLL_NATIVE \
+  -o target/xll/ricemath_psychro.xll
+# shellcheck disable=SC2086
+$XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $XLL_NATIVE \
+  -o target/xll/harness.exe
+
+step "XLL: clang-tidy and cppcheck"
+xll_need
+xll_inc="$(dirname "$($XLL_CC -print-file-name=libkernel32.a)")/../include"
+# shellcheck disable=SC2086
+clang-tidy --config-file=excel-xll/.clang-tidy --quiet $XLL_C -- --target=x86_64-w64-mingw32 \
+  -std=c11 -isystem "$xll_inc" -Icapi/generated -Iexcel-xll/src
+# shellcheck disable=SC2086
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 \
+  --platform=win64 --quiet -Icapi/generated -Iexcel-xll/src $XLL_C
+
+step "XLL: UDF harness under wine"
+xll_need
+require_tool wine
+mkdir -p target/xll/run target/xll/tmp
+chmod 700 target/xll/run
+cargo run --offline --locked $J --quiet -p ricemath-psychro-wasm --example fixture_bits \
+  > target/xll/fixture_results.tsv
+XDG_RUNTIME_DIR="$PWD/target/xll/run" TMPDIR="$PWD/target/xll/tmp" \
+  WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" \
+  wine target/xll/harness.exe target/xll/ricemath_psychro.xll target/xll/fixture_results.tsv tests/fixtures
+printf 'XLL steps: %s seconds\n' "$((SECONDS - xll_start))"
 printf '\nGATE GREEN\n'

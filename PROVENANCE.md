@@ -42,6 +42,12 @@ Open sources that the plan names (U.S. Standard Atmosphere 1976, IAPWS releases,
 papers, Stull's free online text) were not read in row PSY-1. They are listed in `PLAN.md` as
 work for the checkpoint, and no spec cites them.
 
+## Public interface documentation
+
+| Source | Use |
+|---|---|
+| Microsoft Excel C API reference (public documentation on Microsoft Learn) | used for interoperability facts only (XLOPER12 type layout, xltype* and xlf*/xlc* constants, Excel12/Excel12v and xlAutoOpen/xlAutoClose/xlAutoFree12 signatures, calling convention). No documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04. |
+
 ## Rules for later rows
 
 1. Do not read or cite a code source that is not in the table above without adding it here first.
