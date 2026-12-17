@@ -1,0 +1,316 @@
+# Excel add-in
+
+The Excel add-in is a set of worksheet functions over the WebAssembly module of the crate. It has no formula of its own, and it is not published.
+
+## Status
+
+Nothing is published: not on AppSource and not on npm. The add-in runs under Office.js (a web page that Excel loads). The XLL chain (a native add-in for Excel on Windows) follows in later rows.
+
+| Part | Content | Status |
+|---|---|---|
+| 1 to 8 | functions, errors, `functions.json`, manifest, runtime page, build | done |
+| 9 | this document, a checked example, the README line | done |
+
+## Functions
+
+The namespace is `PSYCHRO`. A function is typed as `=PSYCHRO.<ID>(...)`. There are 172 functions. The set with no prefix uses IP units (degF, psi, Btu/lb). The prefix `SI_` is for SI units (degC, Pa, J/kg). The prefixes `IP32_` and `SI32_` are the same functions with inputs rounded to single precision. The result is always a double precision number. Functions that give several values return one row of cells.
+
+The ranges in the table are those of the JSDoc of `excel/src/functions.ts`. The Rust function is in the crate `ricemath_psychro`.
+
+| Excel name | Arguments | Rust function |
+|---|---|---|
+| `PSYCHRO.CALC_FROM_REL_HUM` | `t_dry_bulb`: Dry-bulb temperature in degF, -148 to 392.<br>`rel_hum`: Relative humidity fraction, 0 to 1.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip::calc_from_rel_hum` |
+| `PSYCHRO.CALC_FROM_T_DEW_POINT` | `t_dry_bulb`: Dry-bulb temperature in degF, -148 to 392.<br>`t_dew_point`: Dew-point temperature in degF, -148 to 392, at most the dry bulb.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip::calc_from_t_dew_point` |
+| `PSYCHRO.CALC_FROM_T_WET_BULB` | `t_dry_bulb`: Dry-bulb temperature in degF, -148 to 392.<br>`t_wet_bulb`: Wet-bulb temperature in degF, -148 to 392, at most the dry bulb.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip::calc_from_t_wet_bulb` |
+| `PSYCHRO.DEGREE_OF_SATURATION` | `t_dry_bulb`: Dry-bulb temperature in degF, -148 to 392.<br>`hum_ratio`: Humidity ratio in lb/lb, 0 or more; floored at 1e-7.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip::degree_of_saturation` |
+| `PSYCHRO.DRY_AIR_DENSITY` | `t_dry_bulb`: Dry-bulb temperature, in degF. The source states no range. Tested from -148 to 392.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip::dry_air_density` |
+| `PSYCHRO.DRY_AIR_ENTHALPY` | `t_dry_bulb`: Dry-bulb temperature, in degF. The source states no range. Tested from -148 to 392. | `ricemath_psychro::ip::dry_air_enthalpy` |
+| `PSYCHRO.DRY_AIR_VOLUME` | `t_dry_bulb`: Dry-bulb temperature, in degF. The source states no range. Tested from -148 to 392.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip::dry_air_volume` |
+| `PSYCHRO.HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB` | `enthalpy`: Enthalpy of moist air per mass of dry air, in Btu/lb. The source states no range. Tested from -15 to 1010.<br>`t_dry_bulb`: Dry-bulb temperature, in degF. The source states no range. Tested from -148 to 392. | `ricemath_psychro::ip::hum_ratio_from_enthalpy_and_t_dry_bulb` |
+| `PSYCHRO.HUM_RATIO_FROM_REL_HUM` | `t_dry_bulb`: Dry-bulb temperature, in degF. Valid from -148 to 392.<br>`rel_hum`: Relative humidity, fraction, in 1. Valid from 0 to 1.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip::hum_ratio_from_rel_hum` |
+| `PSYCHRO.HUM_RATIO_FROM_SPECIFIC_HUM` | `specific_hum`: Specific humidity, mass of water per mass of moist air, in lb/lb. Valid from 0 to 1 (the upper limit is excluded). | `ricemath_psychro::ip::hum_ratio_from_specific_hum` |
+| `PSYCHRO.HUM_RATIO_FROM_T_DEW_POINT` | `t_dew_point`: Dew-point temperature, in degF. Valid from -148 to 392.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip::hum_ratio_from_t_dew_point` |
+| `PSYCHRO.HUM_RATIO_FROM_T_WET_BULB` | `t_dry_bulb`: Dry-bulb temperature, in degF. The source states no range. Tested from -148 to 392.<br>`t_wet_bulb`: Wet-bulb temperature, in degF. Valid from -148 to 392.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip::hum_ratio_from_t_wet_bulb` |
+| `PSYCHRO.HUM_RATIO_FROM_VAP_PRES` | `vap_pres`: Partial pressure of water vapour in moist air, in psi. Valid from 0 upward.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip::hum_ratio_from_vap_pres` |
+| `PSYCHRO.MOIST_AIR_DENSITY` | `t_dry_bulb`: Dry-bulb temperature, in degF. The source states no range. Tested from -148 to 392.<br>`hum_ratio`: Humidity ratio, mass of water per mass of dry air, in lb/lb. Valid from 0 upward.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip::moist_air_density` |
+| `PSYCHRO.MOIST_AIR_ENTHALPY` | `t_dry_bulb`: Dry-bulb temperature, in degF. The source states no range. Tested from -148 to 392.<br>`hum_ratio`: Humidity ratio, mass of water per mass of dry air, in lb/lb. Valid from 0 upward. | `ricemath_psychro::ip::moist_air_enthalpy` |
+| `PSYCHRO.MOIST_AIR_VOLUME` | `t_dry_bulb`: Dry-bulb temperature, in degF. The source states no range. Tested from -148 to 392.<br>`hum_ratio`: Humidity ratio, mass of water per mass of dry air, in lb/lb. Valid from 0 upward.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip::moist_air_volume` |
+| `PSYCHRO.REL_HUM_FROM_HUM_RATIO` | `t_dry_bulb`: Dry-bulb temperature, in degF. Valid from -148 to 392.<br>`hum_ratio`: Humidity ratio, mass of water per mass of dry air, in lb/lb. Valid from 0 upward.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip::rel_hum_from_hum_ratio` |
+| `PSYCHRO.REL_HUM_FROM_T_DEW_POINT` | `t_dry_bulb`: Dry-bulb temperature, in degF. Valid from -148 to 392.<br>`t_dew_point`: Dew-point temperature, in degF. Valid from -148 to 392. | `ricemath_psychro::ip::rel_hum_from_t_dew_point` |
+| `PSYCHRO.REL_HUM_FROM_T_WET_BULB` | `t_dry_bulb`: Dry-bulb temperature, in degF. Valid from -148 to 392.<br>`t_wet_bulb`: Wet-bulb temperature, in degF. Valid from -148 to 392.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip::rel_hum_from_t_wet_bulb` |
+| `PSYCHRO.REL_HUM_FROM_VAP_PRES` | `t_dry_bulb`: Dry-bulb temperature, in degF. Valid from -148 to 392.<br>`vap_pres`: Partial pressure of water vapour in moist air, in psi. Valid from 0 upward. | `ricemath_psychro::ip::rel_hum_from_vap_pres` |
+| `PSYCHRO.SAT_AIR_ENTHALPY` | `t_dry_bulb`: Dry-bulb temperature, in degF. Valid from -148 to 392.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip::sat_air_enthalpy` |
+| `PSYCHRO.SAT_HUM_RATIO` | `t_dry_bulb`: Dry-bulb temperature, in degF. Valid from -148 to 392.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip::sat_hum_ratio` |
+| `PSYCHRO.SAT_VAP_PRES` | `t_dry_bulb`: Dry-bulb temperature, in degF. Valid from -148 to 392. | `ricemath_psychro::ip::sat_vap_pres` |
+| `PSYCHRO.SEA_LEVEL_PRESSURE` | `station_pressure`: Observed pressure at the station altitude, in psi. The source states no range. Tested from 4.4 to 16.<br>`altitude`: Altitude above sea level, in ft. The source states no range. Tested from -1000 to 30000.<br>`t_dry_bulb`: Dry-bulb temperature, in degF. The source states no range. Tested from -148 to 392. | `ricemath_psychro::ip::sea_level_pressure` |
+| `PSYCHRO.SPECIFIC_HUM_FROM_HUM_RATIO` | `hum_ratio`: Humidity ratio, mass of water per mass of dry air, in lb/lb. Valid from 0 upward. | `ricemath_psychro::ip::specific_hum_from_hum_ratio` |
+| `PSYCHRO.STANDARD_ATM_PRESSURE` | `altitude`: Altitude above sea level, in ft. The source states no range. Tested from -1000 to 30000. | `ricemath_psychro::ip::standard_atm_pressure` |
+| `PSYCHRO.STANDARD_ATM_TEMPERATURE` | `altitude`: Altitude above sea level, in ft. The source states no range. Tested from -1000 to 30000. | `ricemath_psychro::ip::standard_atm_temperature` |
+| `PSYCHRO.STATION_PRESSURE` | `sea_level_pressure`: Pressure reduced to sea level, in psi. The source states no range. Tested from 4.4 to 16.<br>`altitude`: Altitude above sea level, in ft. The source states no range. Tested from -1000 to 30000.<br>`t_dry_bulb`: Dry-bulb temperature, in degF. The source states no range. Tested from -148 to 392. | `ricemath_psychro::ip::station_pressure` |
+| `PSYCHRO.T_DEW_POINT_FROM_HUM_RATIO` | `t_dry_bulb`: Dry-bulb temperature, in degF. Valid from -148 to 392.<br>`hum_ratio`: Humidity ratio, mass of water per mass of dry air, in lb/lb. Valid from 0 upward.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip::t_dew_point_from_hum_ratio` |
+| `PSYCHRO.T_DEW_POINT_FROM_REL_HUM` | `t_dry_bulb`: Dry-bulb temperature, in degF. Valid from -148 to 392.<br>`rel_hum`: Relative humidity, fraction, in 1. Valid from 0 to 1. | `ricemath_psychro::ip::t_dew_point_from_rel_hum` |
+| `PSYCHRO.T_DEW_POINT_FROM_T_WET_BULB` | `t_dry_bulb`: Dry-bulb temperature, in degF. Valid from -148 to 392.<br>`t_wet_bulb`: Wet-bulb temperature, in degF. Valid from -148 to 392.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip::t_dew_point_from_t_wet_bulb` |
+| `PSYCHRO.T_DEW_POINT_FROM_VAP_PRES` | `t_dry_bulb`: Dry-bulb temperature, in degF. Valid from -148 to 392.<br>`vap_pres`: Partial pressure of water vapour in moist air, in psi. Valid from 2.03793e-07 to 225.544. | `ricemath_psychro::ip::t_dew_point_from_vap_pres` |
+| `PSYCHRO.T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO` | `enthalpy`: Enthalpy in Btu/lb; no stated range (tested -15 to 1010).<br>`hum_ratio`: Humidity ratio in lb/lb, 0 or more; floored at 1e-7. | `ricemath_psychro::ip::t_dry_bulb_from_enthalpy_and_hum_ratio` |
+| `PSYCHRO.T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO` | `volume`: Specific volume in ft3/lb; no stated range (tested 8 to 25).<br>`hum_ratio`: Humidity ratio in lb/lb, 0 or more; floored at 1e-7.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip::t_dry_bulb_from_moist_air_volume_and_hum_ratio` |
+| `PSYCHRO.T_FAHRENHEIT_FROM_T_RANKINE` | `t_rankine`: Rankine in degR; no stated range (tested 311.67 to 851.67). | `ricemath_psychro::ip::t_fahrenheit_from_t_rankine` |
+| `PSYCHRO.T_RANKINE_FROM_T_FAHRENHEIT` | `t_fahrenheit`: Fahrenheit in degF; no stated range (tested -148 to 392). | `ricemath_psychro::ip::t_rankine_from_t_fahrenheit` |
+| `PSYCHRO.T_WET_BULB_FROM_HUM_RATIO` | `t_dry_bulb`: Dry bulb in degF; -148 to 392.<br>`hum_ratio`: Humidity ratio in lb/lb, 0 or more; floored at 1e-7.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip::t_wet_bulb_from_hum_ratio` |
+| `PSYCHRO.T_WET_BULB_FROM_REL_HUM` | `t_dry_bulb`: Dry bulb in degF; -148 to 392.<br>`rel_hum`: Relative humidity fraction (1), 0 to 1.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip::t_wet_bulb_from_rel_hum` |
+| `PSYCHRO.T_WET_BULB_FROM_T_DEW_POINT` | `t_dry_bulb`: Dry bulb in degF; -148 to 392.<br>`t_dew_point`: Dew point in degF; -148 to 392.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip::t_wet_bulb_from_t_dew_point` |
+| `PSYCHRO.VAP_PRES_FROM_HUM_RATIO` | `hum_ratio`: Humidity ratio in lb/lb, 0 or more; floored at 1e-7.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip::vap_pres_from_hum_ratio` |
+| `PSYCHRO.VAP_PRES_FROM_REL_HUM` | `t_dry_bulb`: Dry bulb in degF; -148 to 392.<br>`rel_hum`: Relative humidity fraction (1), 0 to 1. | `ricemath_psychro::ip::vap_pres_from_rel_hum` |
+| `PSYCHRO.VAP_PRES_FROM_T_DEW_POINT` | `t_dew_point`: Dew point in degF; -148 to 392. | `ricemath_psychro::ip::vap_pres_from_t_dew_point` |
+| `PSYCHRO.VAPOR_PRESSURE_DEFICIT` | `t_dry_bulb`: Dry bulb in degF; -148 to 392.<br>`hum_ratio`: Humidity ratio in lb/lb, 0 or more; floored at 1e-7.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip::vapor_pressure_deficit` |
+| `PSYCHRO.SI_CALC_FROM_REL_HUM` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`rel_hum`: Relative humidity fraction (1), 0 to 1.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si::calc_from_rel_hum` |
+| `PSYCHRO.SI_CALC_FROM_T_DEW_POINT` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`t_dew_point`: Dew point in degC; -100 to 200.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si::calc_from_t_dew_point` |
+| `PSYCHRO.SI_CALC_FROM_T_WET_BULB` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`t_wet_bulb`: Wet bulb in degC; -100 to 200.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si::calc_from_t_wet_bulb` |
+| `PSYCHRO.SI_DEGREE_OF_SATURATION` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`hum_ratio`: Humidity ratio in kg/kg, 0 or more; floored at 1e-7.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si::degree_of_saturation` |
+| `PSYCHRO.SI_DRY_AIR_DENSITY` | `t_dry_bulb`: Dry bulb in degC; no stated range (tested -100 to 200).<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si::dry_air_density` |
+| `PSYCHRO.SI_DRY_AIR_ENTHALPY` | `t_dry_bulb`: Dry bulb in degC; no stated range (tested -100 to 200). | `ricemath_psychro::si::dry_air_enthalpy` |
+| `PSYCHRO.SI_DRY_AIR_VOLUME` | `t_dry_bulb`: Dry bulb in degC; no stated range (tested -100 to 200).<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si::dry_air_volume` |
+| `PSYCHRO.SI_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB` | `enthalpy`: Enthalpy in J/kg; no stated range (tested -60000 to 2400000).<br>`t_dry_bulb`: Dry bulb in degC; no stated range (tested -100 to 200). | `ricemath_psychro::si::hum_ratio_from_enthalpy_and_t_dry_bulb` |
+| `PSYCHRO.SI_HUM_RATIO_FROM_REL_HUM` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`rel_hum`: Relative humidity fraction (1), 0 to 1.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si::hum_ratio_from_rel_hum` |
+| `PSYCHRO.SI_HUM_RATIO_FROM_SPECIFIC_HUM` | `specific_hum`: Specific humidity in kg/kg, 0 to less than 1. | `ricemath_psychro::si::hum_ratio_from_specific_hum` |
+| `PSYCHRO.SI_HUM_RATIO_FROM_T_DEW_POINT` | `t_dew_point`: Dew point in degC; -100 to 200.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si::hum_ratio_from_t_dew_point` |
+| `PSYCHRO.SI_HUM_RATIO_FROM_T_WET_BULB` | `t_dry_bulb`: Dry bulb in degC; no stated range (tested -100 to 200).<br>`t_wet_bulb`: Wet bulb in degC; -100 to 200.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si::hum_ratio_from_t_wet_bulb` |
+| `PSYCHRO.SI_HUM_RATIO_FROM_VAP_PRES` | `vap_pres`: Vapour pressure in Pa, 0 or more.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si::hum_ratio_from_vap_pres` |
+| `PSYCHRO.SI_MOIST_AIR_DENSITY` | `t_dry_bulb`: Dry bulb in degC; no stated range (tested -100 to 200).<br>`hum_ratio`: Humidity ratio in kg/kg, 0 or more; floored at 1e-7.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si::moist_air_density` |
+| `PSYCHRO.SI_MOIST_AIR_ENTHALPY` | `t_dry_bulb`: Dry bulb in degC; no stated range (tested -100 to 200).<br>`hum_ratio`: Humidity ratio in kg/kg, 0 or more; floored at 1e-7. | `ricemath_psychro::si::moist_air_enthalpy` |
+| `PSYCHRO.SI_MOIST_AIR_VOLUME` | `t_dry_bulb`: Dry bulb in degC; no stated range (tested -100 to 200).<br>`hum_ratio`: Humidity ratio in kg/kg, 0 or more; floored at 1e-7.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si::moist_air_volume` |
+| `PSYCHRO.SI_REL_HUM_FROM_HUM_RATIO` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`hum_ratio`: Humidity ratio in kg/kg, 0 or more; floored at 1e-7.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si::rel_hum_from_hum_ratio` |
+| `PSYCHRO.SI_REL_HUM_FROM_T_DEW_POINT` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`t_dew_point`: Dew point in degC; -100 to 200. | `ricemath_psychro::si::rel_hum_from_t_dew_point` |
+| `PSYCHRO.SI_REL_HUM_FROM_T_WET_BULB` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`t_wet_bulb`: Wet bulb in degC; -100 to 200.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si::rel_hum_from_t_wet_bulb` |
+| `PSYCHRO.SI_REL_HUM_FROM_VAP_PRES` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`vap_pres`: Vapour pressure in Pa, 0 or more. | `ricemath_psychro::si::rel_hum_from_vap_pres` |
+| `PSYCHRO.SI_SAT_AIR_ENTHALPY` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si::sat_air_enthalpy` |
+| `PSYCHRO.SI_SAT_HUM_RATIO` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si::sat_hum_ratio` |
+| `PSYCHRO.SI_SAT_VAP_PRES` | `t_dry_bulb`: Dry bulb in degC; -100 to 200. | `ricemath_psychro::si::sat_vap_pres` |
+| `PSYCHRO.SI_SEA_LEVEL_PRESSURE` | `station_pressure`: Pressure at the station altitude, in Pa.<br>`altitude`: Altitude above sea level, in m. No range stated in the source.<br>`t_dry_bulb`: Dry bulb in degC. No range stated in the source. | `ricemath_psychro::si::sea_level_pressure` |
+| `PSYCHRO.SI_SPECIFIC_HUM_FROM_HUM_RATIO` | `hum_ratio`: Humidity ratio in kg/kg, 0 or more; floored at 1e-7. | `ricemath_psychro::si::specific_hum_from_hum_ratio` |
+| `PSYCHRO.SI_STANDARD_ATM_PRESSURE` | `altitude`: Altitude above sea level, in m. No range stated in the source. | `ricemath_psychro::si::standard_atm_pressure` |
+| `PSYCHRO.SI_STANDARD_ATM_TEMPERATURE` | `altitude`: Altitude above sea level, in m. No range stated in the source. | `ricemath_psychro::si::standard_atm_temperature` |
+| `PSYCHRO.SI_STATION_PRESSURE` | `sea_level_pressure`: Pressure reduced to sea level, in Pa.<br>`altitude`: Altitude above sea level, in m. No range stated in the source.<br>`t_dry_bulb`: Dry bulb in degC. No range stated in the source. | `ricemath_psychro::si::station_pressure` |
+| `PSYCHRO.SI_T_CELSIUS_FROM_T_KELVIN` | `t_kelvin`: Temperature in K. | `ricemath_psychro::si::t_celsius_from_t_kelvin` |
+| `PSYCHRO.SI_T_DEW_POINT_FROM_HUM_RATIO` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`hum_ratio`: Humidity ratio in kg/kg, 0 or more; floored at 1e-7.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si::t_dew_point_from_hum_ratio` |
+| `PSYCHRO.SI_T_DEW_POINT_FROM_REL_HUM` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`rel_hum`: Relative humidity fraction (1), 0 to 1. | `ricemath_psychro::si::t_dew_point_from_rel_hum` |
+| `PSYCHRO.SI_T_DEW_POINT_FROM_T_WET_BULB` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`t_wet_bulb`: Wet bulb in degC; -100 to 200.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si::t_dew_point_from_t_wet_bulb` |
+| `PSYCHRO.SI_T_DEW_POINT_FROM_VAP_PRES` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`vap_pres`: Vapour pressure in Pa, 0.0014051 to 1555074. | `ricemath_psychro::si::t_dew_point_from_vap_pres` |
+| `PSYCHRO.SI_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO` | `enthalpy`: Enthalpy of moist air per mass of dry air, in J/kg.<br>`hum_ratio`: Humidity ratio in kg/kg, 0 or more; floored at 1e-7. | `ricemath_psychro::si::t_dry_bulb_from_enthalpy_and_hum_ratio` |
+| `PSYCHRO.SI_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO` | `volume`: Specific volume of moist air, in m3/kg.<br>`hum_ratio`: Humidity ratio in kg/kg, 0 or more; floored at 1e-7.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si::t_dry_bulb_from_moist_air_volume_and_hum_ratio` |
+| `PSYCHRO.SI_T_KELVIN_FROM_T_CELSIUS` | `t_celsius`: Temperature in degC. | `ricemath_psychro::si::t_kelvin_from_t_celsius` |
+| `PSYCHRO.SI_T_WET_BULB_FROM_HUM_RATIO` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`hum_ratio`: Humidity ratio in kg/kg, 0 or more; floored at 1e-7.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si::t_wet_bulb_from_hum_ratio` |
+| `PSYCHRO.SI_T_WET_BULB_FROM_REL_HUM` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`rel_hum`: Relative humidity fraction (1), 0 to 1.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si::t_wet_bulb_from_rel_hum` |
+| `PSYCHRO.SI_T_WET_BULB_FROM_T_DEW_POINT` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`t_dew_point`: Dew point in degC; -100 to 200.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si::t_wet_bulb_from_t_dew_point` |
+| `PSYCHRO.SI_VAP_PRES_FROM_HUM_RATIO` | `hum_ratio`: Humidity ratio in kg/kg, 0 or more; floored at 1e-7.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si::vap_pres_from_hum_ratio` |
+| `PSYCHRO.SI_VAP_PRES_FROM_REL_HUM` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`rel_hum`: Relative humidity fraction (1), 0 to 1. | `ricemath_psychro::si::vap_pres_from_rel_hum` |
+| `PSYCHRO.SI_VAP_PRES_FROM_T_DEW_POINT` | `t_dew_point`: Dew point in degC; -100 to 200. | `ricemath_psychro::si::vap_pres_from_t_dew_point` |
+| `PSYCHRO.SI_VAPOR_PRESSURE_DEFICIT` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`hum_ratio`: Humidity ratio in kg/kg, 0 or more; floored at 1e-7.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si::vapor_pressure_deficit` |
+| `PSYCHRO.IP32_CALC_FROM_REL_HUM` | `t_dry_bulb`: Dry-bulb temperature in degF, -148 to 392; rounded to f32.<br>`rel_hum`: Relative humidity fraction, 0 to 1; rounded to f32.<br>`pressure`: Total pressure in psi, above 0 and dry-bulb saturation pressure; rounded to f32. | `ricemath_psychro::ip32::calc_from_rel_hum` |
+| `PSYCHRO.IP32_CALC_FROM_T_DEW_POINT` | `t_dry_bulb`: Dry-bulb temperature in degF, -148 to 392; rounded to f32.<br>`t_dew_point`: Dew-point temperature in degF, -148 to 392, at most the dry bulb; rounded to f32.<br>`pressure`: Total pressure in psi, above 0 and dry-bulb saturation pressure; rounded to f32. | `ricemath_psychro::ip32::calc_from_t_dew_point` |
+| `PSYCHRO.IP32_CALC_FROM_T_WET_BULB` | `t_dry_bulb`: Dry-bulb temperature in degF, -148 to 392; rounded to f32.<br>`t_wet_bulb`: Wet-bulb temperature in degF, -148 to 392, at most the dry bulb; rounded to f32.<br>`pressure`: Total pressure in psi, above 0; rounded to f32. | `ricemath_psychro::ip32::calc_from_t_wet_bulb` |
+| `PSYCHRO.IP32_DEGREE_OF_SATURATION` | `t_dry_bulb`: Dry-bulb temperature in degF, -148 to 392; rounded to f32.<br>`hum_ratio`: Humidity ratio in lb/lb, 0 or more; floored at 1e-7.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip32::degree_of_saturation` |
+| `PSYCHRO.IP32_DRY_AIR_DENSITY` | `t_dry_bulb`: Dry-bulb temperature in degF. Tested from -148 to 392.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip32::dry_air_density` |
+| `PSYCHRO.IP32_DRY_AIR_ENTHALPY` | `t_dry_bulb`: Dry-bulb temperature in degF. Tested from -148 to 392. | `ricemath_psychro::ip32::dry_air_enthalpy` |
+| `PSYCHRO.IP32_DRY_AIR_VOLUME` | `t_dry_bulb`: Dry-bulb temperature in degF. Tested from -148 to 392.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip32::dry_air_volume` |
+| `PSYCHRO.IP32_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB` | `enthalpy`: Enthalpy of moist air per mass of dry air, in Btu/lb. Tested from -15 to 1010.<br>`t_dry_bulb`: Dry-bulb temperature in degF. Tested from -148 to 392. | `ricemath_psychro::ip32::hum_ratio_from_enthalpy_and_t_dry_bulb` |
+| `PSYCHRO.IP32_HUM_RATIO_FROM_REL_HUM` | `t_dry_bulb`: Dry-bulb temperature in degF, -148 to 392.<br>`rel_hum`: Relative humidity fraction (1), 0 to 1.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip32::hum_ratio_from_rel_hum` |
+| `PSYCHRO.IP32_HUM_RATIO_FROM_SPECIFIC_HUM` | `specific_hum`: Specific humidity in lb/lb, 0 to 1 (1 excluded). | `ricemath_psychro::ip32::hum_ratio_from_specific_hum` |
+| `PSYCHRO.IP32_HUM_RATIO_FROM_T_DEW_POINT` | `t_dew_point`: Dew-point temperature in degF, -148 to 392.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip32::hum_ratio_from_t_dew_point` |
+| `PSYCHRO.IP32_HUM_RATIO_FROM_T_WET_BULB` | `t_dry_bulb`: Dry-bulb temperature in degF. Tested from -148 to 392.<br>`t_wet_bulb`: Wet-bulb temperature in degF, -148 to 392.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip32::hum_ratio_from_t_wet_bulb` |
+| `PSYCHRO.IP32_HUM_RATIO_FROM_VAP_PRES` | `vap_pres`: Partial pressure of water vapour in psi, 0 or more.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip32::hum_ratio_from_vap_pres` |
+| `PSYCHRO.IP32_MOIST_AIR_DENSITY` | `t_dry_bulb`: Dry-bulb temperature in degF. Tested from -148 to 392.<br>`hum_ratio`: Humidity ratio in lb/lb, 0 or more.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip32::moist_air_density` |
+| `PSYCHRO.IP32_MOIST_AIR_ENTHALPY` | `t_dry_bulb`: Dry-bulb temperature in degF. Tested from -148 to 392.<br>`hum_ratio`: Humidity ratio in lb/lb, 0 or more. | `ricemath_psychro::ip32::moist_air_enthalpy` |
+| `PSYCHRO.IP32_MOIST_AIR_VOLUME` | `t_dry_bulb`: Dry-bulb temperature in degF. Tested from -148 to 392.<br>`hum_ratio`: Humidity ratio in lb/lb, 0 or more.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip32::moist_air_volume` |
+| `PSYCHRO.IP32_REL_HUM_FROM_HUM_RATIO` | `t_dry_bulb`: Dry-bulb temperature in degF, -148 to 392.<br>`hum_ratio`: Humidity ratio in lb/lb, 0 or more.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip32::rel_hum_from_hum_ratio` |
+| `PSYCHRO.IP32_REL_HUM_FROM_T_DEW_POINT` | `t_dry_bulb`: Dry-bulb temperature in degF, -148 to 392.<br>`t_dew_point`: Dew-point temperature in degF, -148 to 392. | `ricemath_psychro::ip32::rel_hum_from_t_dew_point` |
+| `PSYCHRO.IP32_REL_HUM_FROM_T_WET_BULB` | `t_dry_bulb`: Dry-bulb temperature in degF, -148 to 392.<br>`t_wet_bulb`: Wet-bulb temperature in degF, -148 to 392.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip32::rel_hum_from_t_wet_bulb` |
+| `PSYCHRO.IP32_REL_HUM_FROM_VAP_PRES` | `t_dry_bulb`: Dry-bulb temperature in degF, -148 to 392.<br>`vap_pres`: Partial pressure of water vapour in psi, 0 or more. | `ricemath_psychro::ip32::rel_hum_from_vap_pres` |
+| `PSYCHRO.IP32_SAT_AIR_ENTHALPY` | `t_dry_bulb`: Dry-bulb temperature in degF, -148 to 392.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip32::sat_air_enthalpy` |
+| `PSYCHRO.IP32_SAT_HUM_RATIO` | `t_dry_bulb`: Dry-bulb temperature in degF, -148 to 392.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip32::sat_hum_ratio` |
+| `PSYCHRO.IP32_SAT_VAP_PRES` | `t_dry_bulb`: Dry-bulb temperature in degF, -148 to 392. | `ricemath_psychro::ip32::sat_vap_pres` |
+| `PSYCHRO.IP32_SEA_LEVEL_PRESSURE` | `station_pressure`: Observed pressure at the station altitude, in psi. Tested from 4.4 to 16.<br>`altitude`: Altitude above sea level, in ft. Tested from -1000 to 30000.<br>`t_dry_bulb`: Dry-bulb temperature in degF. Tested from -148 to 392. | `ricemath_psychro::ip32::sea_level_pressure` |
+| `PSYCHRO.IP32_SPECIFIC_HUM_FROM_HUM_RATIO` | `hum_ratio`: Humidity ratio in lb/lb, 0 or more. | `ricemath_psychro::ip32::specific_hum_from_hum_ratio` |
+| `PSYCHRO.IP32_STANDARD_ATM_PRESSURE` | `altitude`: Altitude above sea level, in ft. Tested from -1000 to 30000. | `ricemath_psychro::ip32::standard_atm_pressure` |
+| `PSYCHRO.IP32_STANDARD_ATM_TEMPERATURE` | `altitude`: Altitude above sea level, in ft. Tested from -1000 to 30000. | `ricemath_psychro::ip32::standard_atm_temperature` |
+| `PSYCHRO.IP32_STATION_PRESSURE` | `sea_level_pressure`: Pressure reduced to sea level, in psi. Tested from 4.4 to 16.<br>`altitude`: Altitude above sea level, in ft. Tested from -1000 to 30000.<br>`t_dry_bulb`: Dry-bulb temperature in degF. Tested from -148 to 392. | `ricemath_psychro::ip32::station_pressure` |
+| `PSYCHRO.IP32_T_DEW_POINT_FROM_HUM_RATIO` | `t_dry_bulb`: Dry-bulb temperature in degF, -148 to 392.<br>`hum_ratio`: Humidity ratio in lb/lb, 0 or more.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip32::t_dew_point_from_hum_ratio` |
+| `PSYCHRO.IP32_T_DEW_POINT_FROM_REL_HUM` | `t_dry_bulb`: Dry-bulb temperature in degF, -148 to 392.<br>`rel_hum`: Relative humidity fraction (1), 0 to 1. | `ricemath_psychro::ip32::t_dew_point_from_rel_hum` |
+| `PSYCHRO.IP32_T_DEW_POINT_FROM_T_WET_BULB` | `t_dry_bulb`: Dry-bulb temperature, in degF. Valid from -148 to 392.<br>`t_wet_bulb`: Wet-bulb temperature, in degF. Valid from -148 to 392.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip32::t_dew_point_from_t_wet_bulb` |
+| `PSYCHRO.IP32_T_DEW_POINT_FROM_VAP_PRES` | `t_dry_bulb`: Dry-bulb temperature, in degF. Valid from -148 to 392.<br>`vap_pres`: Partial pressure of water vapour in moist air, in psi. Valid from 2.03793e-07 to 225.544. | `ricemath_psychro::ip32::t_dew_point_from_vap_pres` |
+| `PSYCHRO.IP32_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO` | `enthalpy`: Enthalpy in Btu/lb; no stated range (tested -15 to 1010).<br>`hum_ratio`: Humidity ratio in lb/lb, 0 or more; floored at 1e-7. | `ricemath_psychro::ip32::t_dry_bulb_from_enthalpy_and_hum_ratio` |
+| `PSYCHRO.IP32_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO` | `volume`: Specific volume in ft3/lb; no stated range (tested 8 to 25).<br>`hum_ratio`: Humidity ratio in lb/lb, 0 or more; floored at 1e-7.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip32::t_dry_bulb_from_moist_air_volume_and_hum_ratio` |
+| `PSYCHRO.IP32_T_FAHRENHEIT_FROM_T_RANKINE` | `t_rankine`: Rankine in degR; no stated range (tested 311.67 to 851.67). | `ricemath_psychro::ip32::t_fahrenheit_from_t_rankine` |
+| `PSYCHRO.IP32_T_RANKINE_FROM_T_FAHRENHEIT` | `t_fahrenheit`: Fahrenheit in degF; no stated range (tested -148 to 392). | `ricemath_psychro::ip32::t_rankine_from_t_fahrenheit` |
+| `PSYCHRO.IP32_T_WET_BULB_FROM_HUM_RATIO` | `t_dry_bulb`: Dry bulb in degF; -148 to 392.<br>`hum_ratio`: Humidity ratio in lb/lb, 0 or more; floored at 1e-7.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip32::t_wet_bulb_from_hum_ratio` |
+| `PSYCHRO.IP32_T_WET_BULB_FROM_REL_HUM` | `t_dry_bulb`: Dry bulb in degF; -148 to 392.<br>`rel_hum`: Relative humidity fraction (1), 0 to 1.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip32::t_wet_bulb_from_rel_hum` |
+| `PSYCHRO.IP32_T_WET_BULB_FROM_T_DEW_POINT` | `t_dry_bulb`: Dry bulb in degF; -148 to 392.<br>`t_dew_point`: Dew point in degF; -148 to 392.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip32::t_wet_bulb_from_t_dew_point` |
+| `PSYCHRO.IP32_VAP_PRES_FROM_HUM_RATIO` | `hum_ratio`: Humidity ratio in lb/lb, 0 or more; floored at 1e-7.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip32::vap_pres_from_hum_ratio` |
+| `PSYCHRO.IP32_VAP_PRES_FROM_REL_HUM` | `t_dry_bulb`: Dry bulb in degF; -148 to 392.<br>`rel_hum`: Relative humidity fraction (1), 0 to 1. | `ricemath_psychro::ip32::vap_pres_from_rel_hum` |
+| `PSYCHRO.IP32_VAP_PRES_FROM_T_DEW_POINT` | `t_dew_point`: Dew point in degF; -148 to 392. | `ricemath_psychro::ip32::vap_pres_from_t_dew_point` |
+| `PSYCHRO.IP32_VAPOR_PRESSURE_DEFICIT` | `t_dry_bulb`: Dry bulb in degF; -148 to 392.<br>`hum_ratio`: Humidity ratio in lb/lb, 0 or more; floored at 1e-7.<br>`pressure`: Total pressure in psi, above 0. | `ricemath_psychro::ip32::vapor_pressure_deficit` |
+| `PSYCHRO.SI32_CALC_FROM_REL_HUM` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`rel_hum`: Relative humidity fraction (1), 0 to 1.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si32::calc_from_rel_hum` |
+| `PSYCHRO.SI32_CALC_FROM_T_DEW_POINT` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`t_dew_point`: Dew point in degC; -100 to 200.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si32::calc_from_t_dew_point` |
+| `PSYCHRO.SI32_CALC_FROM_T_WET_BULB` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`t_wet_bulb`: Wet bulb in degC; -100 to 200.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si32::calc_from_t_wet_bulb` |
+| `PSYCHRO.SI32_DEGREE_OF_SATURATION` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`hum_ratio`: Humidity ratio in kg/kg, 0 or more; floored at 1e-7.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si32::degree_of_saturation` |
+| `PSYCHRO.SI32_DRY_AIR_DENSITY` | `t_dry_bulb`: Dry bulb in degC; no stated range (tested -100 to 200).<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si32::dry_air_density` |
+| `PSYCHRO.SI32_DRY_AIR_ENTHALPY` | `t_dry_bulb`: Dry bulb in degC; no stated range (tested -100 to 200). | `ricemath_psychro::si32::dry_air_enthalpy` |
+| `PSYCHRO.SI32_DRY_AIR_VOLUME` | `t_dry_bulb`: Dry bulb in degC; no stated range (tested -100 to 200).<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si32::dry_air_volume` |
+| `PSYCHRO.SI32_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB` | `enthalpy`: Enthalpy in J/kg; no stated range (tested -60000 to 2400000).<br>`t_dry_bulb`: Dry bulb in degC; no stated range (tested -100 to 200). | `ricemath_psychro::si32::hum_ratio_from_enthalpy_and_t_dry_bulb` |
+| `PSYCHRO.SI32_HUM_RATIO_FROM_REL_HUM` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`rel_hum`: Relative humidity fraction (1), 0 to 1.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si32::hum_ratio_from_rel_hum` |
+| `PSYCHRO.SI32_HUM_RATIO_FROM_SPECIFIC_HUM` | `specific_hum`: Specific humidity in kg/kg, 0 to less than 1. | `ricemath_psychro::si32::hum_ratio_from_specific_hum` |
+| `PSYCHRO.SI32_HUM_RATIO_FROM_T_DEW_POINT` | `t_dew_point`: Dew point in degC; -100 to 200.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si32::hum_ratio_from_t_dew_point` |
+| `PSYCHRO.SI32_HUM_RATIO_FROM_T_WET_BULB` | `t_dry_bulb`: Dry bulb in degC; no stated range (tested -100 to 200).<br>`t_wet_bulb`: Wet bulb in degC; -100 to 200.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si32::hum_ratio_from_t_wet_bulb` |
+| `PSYCHRO.SI32_HUM_RATIO_FROM_VAP_PRES` | `vap_pres`: Vapour pressure in Pa, 0 or more.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si32::hum_ratio_from_vap_pres` |
+| `PSYCHRO.SI32_MOIST_AIR_DENSITY` | `t_dry_bulb`: Dry bulb in degC; no stated range (tested -100 to 200).<br>`hum_ratio`: Humidity ratio in kg/kg, 0 or more; floored at 1e-7.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si32::moist_air_density` |
+| `PSYCHRO.SI32_MOIST_AIR_ENTHALPY` | `t_dry_bulb`: Dry bulb in degC; no stated range (tested -100 to 200).<br>`hum_ratio`: Humidity ratio in kg/kg, 0 or more; floored at 1e-7. | `ricemath_psychro::si32::moist_air_enthalpy` |
+| `PSYCHRO.SI32_MOIST_AIR_VOLUME` | `t_dry_bulb`: Dry bulb in degC; no stated range (tested -100 to 200).<br>`hum_ratio`: Humidity ratio in kg/kg, 0 or more; floored at 1e-7.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si32::moist_air_volume` |
+| `PSYCHRO.SI32_REL_HUM_FROM_HUM_RATIO` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`hum_ratio`: Humidity ratio in kg/kg, 0 or more; floored at 1e-7.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si32::rel_hum_from_hum_ratio` |
+| `PSYCHRO.SI32_REL_HUM_FROM_T_DEW_POINT` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`t_dew_point`: Dew point in degC; -100 to 200. | `ricemath_psychro::si32::rel_hum_from_t_dew_point` |
+| `PSYCHRO.SI32_REL_HUM_FROM_T_WET_BULB` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`t_wet_bulb`: Wet bulb in degC; -100 to 200.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si32::rel_hum_from_t_wet_bulb` |
+| `PSYCHRO.SI32_REL_HUM_FROM_VAP_PRES` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`vap_pres`: Vapour pressure in Pa, 0 or more. | `ricemath_psychro::si32::rel_hum_from_vap_pres` |
+| `PSYCHRO.SI32_SAT_AIR_ENTHALPY` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si32::sat_air_enthalpy` |
+| `PSYCHRO.SI32_SAT_HUM_RATIO` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si32::sat_hum_ratio` |
+| `PSYCHRO.SI32_SAT_VAP_PRES` | `t_dry_bulb`: Dry bulb in degC; -100 to 200. | `ricemath_psychro::si32::sat_vap_pres` |
+| `PSYCHRO.SI32_SEA_LEVEL_PRESSURE` | `station_pressure`: Pressure at the station altitude, in Pa.<br>`altitude`: Altitude above sea level, in m. No range stated in the source.<br>`t_dry_bulb`: Dry bulb in degC. No range stated in the source. | `ricemath_psychro::si32::sea_level_pressure` |
+| `PSYCHRO.SI32_SPECIFIC_HUM_FROM_HUM_RATIO` | `hum_ratio`: Humidity ratio in kg/kg, 0 or more; floored at 1e-7. | `ricemath_psychro::si32::specific_hum_from_hum_ratio` |
+| `PSYCHRO.SI32_STANDARD_ATM_PRESSURE` | `altitude`: Altitude above sea level, in m. No range stated in the source. | `ricemath_psychro::si32::standard_atm_pressure` |
+| `PSYCHRO.SI32_STANDARD_ATM_TEMPERATURE` | `altitude`: Altitude above sea level, in m. No range stated in the source. | `ricemath_psychro::si32::standard_atm_temperature` |
+| `PSYCHRO.SI32_STATION_PRESSURE` | `sea_level_pressure`: Pressure reduced to sea level, in Pa.<br>`altitude`: Altitude above sea level, in m. No range stated in the source.<br>`t_dry_bulb`: Dry bulb in degC. No range stated in the source. | `ricemath_psychro::si32::station_pressure` |
+| `PSYCHRO.SI32_T_CELSIUS_FROM_T_KELVIN` | `t_kelvin`: Temperature in K. | `ricemath_psychro::si32::t_celsius_from_t_kelvin` |
+| `PSYCHRO.SI32_T_DEW_POINT_FROM_HUM_RATIO` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`hum_ratio`: Humidity ratio in kg/kg, 0 or more; floored at 1e-7.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si32::t_dew_point_from_hum_ratio` |
+| `PSYCHRO.SI32_T_DEW_POINT_FROM_REL_HUM` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`rel_hum`: Relative humidity fraction (1), 0 to 1. | `ricemath_psychro::si32::t_dew_point_from_rel_hum` |
+| `PSYCHRO.SI32_T_DEW_POINT_FROM_T_WET_BULB` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`t_wet_bulb`: Wet bulb in degC; -100 to 200.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si32::t_dew_point_from_t_wet_bulb` |
+| `PSYCHRO.SI32_T_DEW_POINT_FROM_VAP_PRES` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`vap_pres`: Vapour pressure in Pa, 0.0014051 to 1555074. | `ricemath_psychro::si32::t_dew_point_from_vap_pres` |
+| `PSYCHRO.SI32_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO` | `enthalpy`: Enthalpy of moist air per mass of dry air, in J/kg.<br>`hum_ratio`: Humidity ratio in kg/kg, 0 or more; floored at 1e-7. | `ricemath_psychro::si32::t_dry_bulb_from_enthalpy_and_hum_ratio` |
+| `PSYCHRO.SI32_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO` | `volume`: Specific volume of moist air, in m3/kg.<br>`hum_ratio`: Humidity ratio in kg/kg, 0 or more; floored at 1e-7.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si32::t_dry_bulb_from_moist_air_volume_and_hum_ratio` |
+| `PSYCHRO.SI32_T_KELVIN_FROM_T_CELSIUS` | `t_celsius`: Temperature in degC. | `ricemath_psychro::si32::t_kelvin_from_t_celsius` |
+| `PSYCHRO.SI32_T_WET_BULB_FROM_HUM_RATIO` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`hum_ratio`: Humidity ratio in kg/kg, 0 or more; floored at 1e-7.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si32::t_wet_bulb_from_hum_ratio` |
+| `PSYCHRO.SI32_T_WET_BULB_FROM_REL_HUM` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`rel_hum`: Relative humidity fraction (1), 0 to 1.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si32::t_wet_bulb_from_rel_hum` |
+| `PSYCHRO.SI32_T_WET_BULB_FROM_T_DEW_POINT` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`t_dew_point`: Dew point in degC; -100 to 200.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si32::t_wet_bulb_from_t_dew_point` |
+| `PSYCHRO.SI32_VAP_PRES_FROM_HUM_RATIO` | `hum_ratio`: Humidity ratio in kg/kg, 0 or more; floored at 1e-7.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si32::vap_pres_from_hum_ratio` |
+| `PSYCHRO.SI32_VAP_PRES_FROM_REL_HUM` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`rel_hum`: Relative humidity fraction (1), 0 to 1. | `ricemath_psychro::si32::vap_pres_from_rel_hum` |
+| `PSYCHRO.SI32_VAP_PRES_FROM_T_DEW_POINT` | `t_dew_point`: Dew point in degC; -100 to 200. | `ricemath_psychro::si32::vap_pres_from_t_dew_point` |
+| `PSYCHRO.SI32_VAPOR_PRESSURE_DEFICIT` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`hum_ratio`: Humidity ratio in kg/kg, 0 or more; floored at 1e-7.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si32::vapor_pressure_deficit` |
+
+## Errors
+
+The add-in maps a failure of the module to an Excel error.
+
+| Module kind | Excel error |
+|---|---|
+| `out_of_range`, `non_finite`, `inconsistent_inputs`, `no_convergence`, `invalid_input`, `no_value` | `#NUM!` |
+| any other kind (for example `unknown_function`) | `#VALUE!` |
+
+The message of the error is the text of the module, for example `hum_ratio_from_rel_hum (si): out_of_range on input rel_hum`. The add-in gives it to Excel with the error.
+
+## How it works
+
+- One shared runtime page, `excel/src/functions.html`, loads `excel/src/register.ts`. The page fetches the wasm module `ricemath_psychro_wasm.wasm` that sits next to it, and calls `setEngine`.
+- `excel/src/functions.ts` holds one exported function for each id. Each one calls the wasm wrapper `wasm/js/psychro.js`, which calls the Rust crate. There is no formula in TypeScript.
+- `excel/generated/functions.json` is made from the JSDoc of `excel/src/functions.ts` by `node excel/tools/addin.mjs functions-json`. The gate step checks that the file is current.
+- The Rust bits are the wasm module of `wasm/` (a plain C ABI, no imports) and the core crate. See `docs/wasm.md`.
+
+## Build and sideload
+
+These are owner steps. The gate does not run them, except the build.
+
+1. Build the add-in: `node excel/tools/addin.mjs build target/excel/dist`.
+2. Serve the folder `target/excel/dist` over HTTPS on `localhost:3000`. Excel needs a certificate that it trusts.
+3. In Excel, use Insert > Add-ins > Upload My Add-in, and choose `manifest.xml` of that folder.
+
+The URLs in the manifest are placeholders for this local test. The online `office-addin-manifest validate` is an owner check. The gate does not run it.
+
+## Lint and tests
+
+The gate runs these Excel steps. They need no Excel:
+
+- `node excel/tools/addin.mjs functions-json --check`: the JSON matches the JSDoc.
+- `tsc --strict --noEmit` over `excel/` and over `excel/tests/*.test.ts`.
+- `eslint` (typescript-eslint strict) and `prettier --check`.
+- `node excel/tools/addin.mjs check-manifest`.
+- `node --experimental-strip-types --test excel/tests/*.test.ts` with `RICEMATH_PSYCHRO_WASM` set to the wasm module.
+- `node excel/tools/addin.mjs build target/excel/dist`.
+
+The gate never runs `npm install`. Install the tools once on the host:
+
+```sh
+npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
+```
+
+A lint exception names the rule and gives a reason:
+
+```ts
+// eslint-disable-next-line <rule> -- <reason>
+```
+
+## Example
+
+The file is `excel/examples/example.ts`. It loads the module that its first argument names, calls `setEngine`, and prints each formula with the value or the error that a cell shows. Values have 12 significant digits. Run it with:
+
+```sh
+node --experimental-strip-types excel/examples/example.ts target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm
+```
+
+`excel/tests/docs.test.ts` runs it and compares the output with this block.
+
+<!-- expected output of excel/examples/example.ts -->
+```text
+=PSYCHRO.SAT_VAP_PRES(77) -> 0.459655793986
+=PSYCHRO.SI_SAT_VAP_PRES(25) -> 3169.21647014
+=PSYCHRO.SI_HUM_RATIO_FROM_REL_HUM(25, 0.5, 101325) -> 0.00988104369075
+=PSYCHRO.SI_T_DEW_POINT_FROM_REL_HUM(25, 0.5) -> 13.8639732695
+=PSYCHRO.T_WET_BULB_FROM_REL_HUM(77, 0.5, 14.696) -> 64.1960550313
+=PSYCHRO.SI_HUM_RATIO_FROM_REL_HUM(25, 1.5, 101325) -> #NUM! hum_ratio_from_rel_hum (si): out_of_range on input rel_hum
+=PSYCHRO.NO_SUCH_FUNCTION(1) -> #VALUE! no_such_function (si): unknown_function
+```
+
+The source:
+
+```ts
+import { readFileSync } from "node:fs";
+import { load, PsychroError } from "../../wasm/js/psychro.js";
+import { call, setEngine } from "../src/engine.ts";
+import * as fns from "../src/functions.ts";
+
+// Usage: node --experimental-strip-types excel/examples/example.ts <module.wasm>
+const path = process.argv[2];
+if (path === undefined) throw new Error("usage: example.ts <module.wasm>");
+setEngine(await load(readFileSync(path)));
+
+// Each row is the text of a formula and the function the add-in runs for it.
+const rows: readonly [string, () => number][] = [
+  ["=PSYCHRO.SAT_VAP_PRES(77)", () => fns.sat_vap_pres(77)],
+  ["=PSYCHRO.SI_SAT_VAP_PRES(25)", () => fns.si_sat_vap_pres(25)],
+  [
+    "=PSYCHRO.SI_HUM_RATIO_FROM_REL_HUM(25, 0.5, 101325)",
+    () => fns.si_hum_ratio_from_rel_hum(25, 0.5, 101325),
+  ],
+  ["=PSYCHRO.SI_T_DEW_POINT_FROM_REL_HUM(25, 0.5)", () => fns.si_t_dew_point_from_rel_hum(25, 0.5)],
+  [
+    "=PSYCHRO.T_WET_BULB_FROM_REL_HUM(77, 0.5, 14.696)",
+    () => fns.t_wet_bulb_from_rel_hum(77, 0.5, 14.696),
+  ],
+  // A relative humidity above 1 is out of range.
+  [
+    "=PSYCHRO.SI_HUM_RATIO_FROM_REL_HUM(25, 1.5, 101325)",
+    () => fns.si_hum_ratio_from_rel_hum(25, 1.5, 101325),
+  ],
+  // A name that the module does not know. No cell can reach this by typing; the mapping is the same.
+  [
+    "=PSYCHRO.NO_SUCH_FUNCTION(1)",
+    (): number =>
+      call((): number => {
+        throw new PsychroError(100, "unknown_function", "", "no_such_function", "si");
+      }),
+  ],
+];
+
+for (const [formula, run] of rows) {
+  try {
+    console.log(`${formula} -> ${Number(run().toPrecision(12))}`);
+  } catch (error) {
+    const { code } = error as { code: string };
+    console.log(`${formula} -> ${code} ${(error as Error).message}`);
+  }
+}
+```

@@ -37,6 +37,7 @@ ASHRAE equations and coefficients`. Both lines are in `NOTICE`.
 | ASHRAE Handbook - Fundamentals (2009) | **No** | Same: cited by PsychroLib for the degree of saturation |
 | Oke, T. R. (1987), Boundary Layer Climates | **No** | Cited by PsychroLib for the vapour pressure deficit; the spec also gives the definition |
 | Hess (1959), Introduction to Theoretical Meteorology; Stull (2000), Meteorology for Scientists and Engineers | **No** | Cited by PsychroLib for sea level pressure |
+| Microsoft Excel C API reference (public documentation on Microsoft Learn) | Interface facts only | used for interoperability facts only (XLOPER12 type layout, xltype* and xlf*/xlc* constants, Excel12/Excel12v and xlAutoOpen/xlAutoClose/xlAutoFree12 signatures, calling convention). No documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04. |
 
 Open sources that the plan names (U.S. Standard Atmosphere 1976, IAPWS releases, Wexler's NBS
 papers, Stull's free online text) were not read in row PSY-1. They are listed in `PLAN.md` as

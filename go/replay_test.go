@@ -142,7 +142,7 @@ func (r *replayer) tolOf(name, route string) (float64, error) {
 }
 
 // checkValues applies routes O, X, L, M (the configured tolerance) and T (that of the row).
-func (r *replayer) checkValues(name string, row replayRow, got map[string]float64) (err error) {
+func (r *replayer) checkValues(name string, row *replayRow, got map[string]float64) (err error) {
 	tol, excepted := r.config.Exceptions[strings.TrimPrefix(row.ID, "thermo.psychro.")]
 	if !excepted && row.Route != "T" {
 		if tol, err = r.tolOf(name, row.Route); err != nil {
@@ -173,7 +173,7 @@ func (r *replayer) checkValues(name string, row replayRow, got map[string]float6
 	return nil
 }
 
-func (r *replayer) checkRoundTrip(name string, row replayRow) error {
+func (r *replayer) checkRoundTrip(name string, row *replayRow) error {
 	rt := row.RoundTrip
 	first, err := r.call(row.Variant, name, r.numbers(row.Inputs))
 	if err != nil {
@@ -219,7 +219,7 @@ func (r *replayer) checkRoundTrip(name string, row replayRow) error {
 	return nil
 }
 
-func (r *replayer) checkUnits(name string, row replayRow) error {
+func (r *replayer) checkUnits(name string, row *replayRow) error {
 	si, err := r.call("si", name, r.numbers(row.Inputs))
 	if err != nil {
 		return err
@@ -247,7 +247,7 @@ func (r *replayer) checkUnits(name string, row replayRow) error {
 	return nil
 }
 
-func (r *replayer) checkRow(name string, row replayRow) error {
+func (r *replayer) checkRow(name string, row *replayRow) error {
 	switch {
 	case !slices.Contains([]string{"O", "X", "L", "M", "T", "I", "U"}, row.Route):
 		return fmt.Errorf("unknown route %q", row.Route)
@@ -303,7 +303,7 @@ func replay(t *testing.T, table map[string]entry) *replayer {
 			row := decodeRow(t, raw)
 			r.routes[row.Route]++
 			r.checked[name]++
-			if err := r.checkRow(name, row); err != nil {
+			if err := r.checkRow(name, &row); err != nil {
 				r.failures = append(r.failures, fmt.Sprintf("%s [%s] %v", row.ID, row.Route, err))
 			}
 		}

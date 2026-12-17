@@ -54,6 +54,7 @@ const diffs = [];
 let f64 = 0;
 let f32 = 0;
 let viaLoader = 0;
+let viaMembers = 0;
 let end = -1;
 let lines = 0;
 
@@ -118,6 +119,16 @@ for (const line of text.split("\n")) {
   compare(p[0], f, wide, want, got);
   if (wide) {
     f64++;
+    const member = { code: 0, outputs: [], kind: "", input: "" };
+    try {
+      const value = esm.f64[f.variant][f.name](...Object.values(args));
+      member.outputs = (Array.isArray(value) ? value : [value]).map((x) => toHex(x, true));
+    } catch (e) {
+      if (!(e instanceof PsychroError)) throw e;
+      Object.assign(member, { code: e.code, kind: e.kind, input: e.input });
+    }
+    compare("F64 member", f, true, want, member);
+    viaMembers++;
     const r = loader.call(f.name, f.variant, args);
     const l = r.ok
       ? { code: 0, outputs: info.outputs.map((o) => toHex(r.outputs[o], true)), kind: "", input: "" }
@@ -126,6 +137,7 @@ for (const line of text.split("\n")) {
     viaLoader++;
   } else f32++;
 }
+if (viaMembers !== f64) diffs.push("typed-member replay count differs");
 if (end < 0) diffs.push("no END line");
 else if (end !== lines) diffs.push(`END says ${end}, ${lines} lines read`);
 if (f64 < expectedRows) diffs.push(`${f64} F64 lines, below totals.rows ${expectedRows}`);
@@ -136,5 +148,5 @@ if (diffs.length) {
   process.exit(1);
 }
 console.log(
-  `wasm bits: ${f64} f64 calls and ${f32} f32 calls equal the native build; ${viaLoader} calls through the calculator loader`
+  `wasm bits: ${f64} f64 calls and ${f32} f32 calls equal the native build; ${viaLoader} calls through the calculator loader; ${viaMembers} through f64 members`
 );

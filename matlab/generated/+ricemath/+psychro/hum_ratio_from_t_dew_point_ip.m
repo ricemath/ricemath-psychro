@@ -1,0 +1,25 @@
+function [hum_ratio, err] = hum_ratio_from_t_dew_point_ip(t_dew_point, pressure)
+    % HUM_RATIO_FROM_T_DEW_POINT_IP  Humidity ratio from dew-point temperature and pressure.
+    %
+    %   hum_ratio = ricemath.psychro.hum_ratio_from_t_dew_point_ip(t_dew_point, pressure)
+    %   [hum_ratio, err] = ricemath.psychro.hum_ratio_from_t_dew_point_ip(t_dew_point, pressure)
+    %
+    %   Inputs
+    %     t_dew_point [degF]: Dew-point temperature
+    %     pressure [psi]: Total (atmospheric) pressure
+    %
+    %   Outputs
+    %     hum_ratio [lb/lb]: Humidity ratio, mass of water per mass of dry air
+    %
+    %   Real arrays are broadcast; inputs and outputs are double.
+    %   Errors: ricemath:psychro:out_of_range, inconsistent_inputs, no_convergence,
+    %   non_finite (the C status of the call, with the detail text). With two outputs the
+    %   call never throws for a C status: the result is [] and err is a struct.
+    %
+    %   Copyright (c) 2026 Kevin J. Rice
+    if nargout > 1
+      [hum_ratio, err] = ricemath_psychro_call('hum_ratio_from_t_dew_point_ip', t_dew_point, pressure);
+    else
+      hum_ratio = ricemath_psychro_call('hum_ratio_from_t_dew_point_ip', t_dew_point, pressure);
+    end
+    end

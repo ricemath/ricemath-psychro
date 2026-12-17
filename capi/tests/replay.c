@@ -10,7 +10,7 @@
  * |got - want| when the divisor is 0; a row passes when e <= tol (a NaN fails).
  * Exits 1 when a row fails, a row names a function that replay_table.h does not
  * have, or a function of replay_table.h got no row. */
-#include "replay_table.h"
+#include "../generated/replay_table.h"
 #include <errno.h>
 #include <limits.h>
 #include <math.h>

@@ -1,400 +1,153 @@
 //! Contracts for the f32 surface: exact final rounding and unchanged f64 errors.
-#![expect(
-    clippy::too_many_lines,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-#[expect(
-    dead_code,
-    reason = "lint standard v1 baseline: shared helpers are only partially used by each target"
-)]
+#[path = "common/all_used.rs"]
+mod all_used;
 mod common;
 
 use common::replay32::round32;
 use common::{Args, call};
-use ricemath_psychro::{Error, ip, ip32, si32};
+use ricemath_psychro::{Error, MoistAir32, ip, ip32, si32};
 use std::collections::BTreeSet;
 
-fn call32(unit: &str, name: &str, args: &Args) -> Result<Vec<f32>, Error> {
-    let a = |name: &str| round32(args[name]);
-    match (unit, name) {
-        ("si", "calc_from_rel_hum") => {
-            si32::calc_from_rel_hum(a("t_dry_bulb"), a("rel_hum"), a("pressure")).map(|value| {
-                vec![
-                    value.degree_of_saturation,
-                    value.hum_ratio,
-                    value.moist_air_enthalpy,
-                    value.moist_air_volume,
-                    value.rel_hum,
-                    value.t_dew_point,
-                    value.t_wet_bulb,
-                    value.vap_pres,
-                ]
-            })
-        }
-        ("si", "calc_from_t_dew_point") => {
-            si32::calc_from_t_dew_point(a("t_dry_bulb"), a("t_dew_point"), a("pressure")).map(
-                |value| {
-                    vec![
-                        value.degree_of_saturation,
-                        value.hum_ratio,
-                        value.moist_air_enthalpy,
-                        value.moist_air_volume,
-                        value.rel_hum,
-                        value.t_dew_point,
-                        value.t_wet_bulb,
-                        value.vap_pres,
-                    ]
-                },
-            )
-        }
-        ("si", "calc_from_t_wet_bulb") => {
-            si32::calc_from_t_wet_bulb(a("t_dry_bulb"), a("t_wet_bulb"), a("pressure")).map(
-                |value| {
-                    vec![
-                        value.degree_of_saturation,
-                        value.hum_ratio,
-                        value.moist_air_enthalpy,
-                        value.moist_air_volume,
-                        value.rel_hum,
-                        value.t_dew_point,
-                        value.t_wet_bulb,
-                        value.vap_pres,
-                    ]
-                },
-            )
-        }
-        ("si", "degree_of_saturation") => {
-            si32::degree_of_saturation(a("t_dry_bulb"), a("hum_ratio"), a("pressure"))
-                .map(|value| vec![value])
-        }
-        ("si", "dry_air_density") => {
-            si32::dry_air_density(a("t_dry_bulb"), a("pressure")).map(|value| vec![value])
-        }
-        ("si", "dry_air_enthalpy") => {
-            si32::dry_air_enthalpy(a("t_dry_bulb")).map(|value| vec![value])
-        }
-        ("si", "dry_air_volume") => {
-            si32::dry_air_volume(a("t_dry_bulb"), a("pressure")).map(|value| vec![value])
-        }
-        ("si", "hum_ratio_from_enthalpy_and_t_dry_bulb") => {
-            si32::hum_ratio_from_enthalpy_and_t_dry_bulb(a("enthalpy"), a("t_dry_bulb"))
-                .map(|value| vec![value])
-        }
-        ("si", "hum_ratio_from_rel_hum") => {
-            si32::hum_ratio_from_rel_hum(a("t_dry_bulb"), a("rel_hum"), a("pressure"))
-                .map(|value| vec![value])
-        }
-        ("si", "hum_ratio_from_specific_hum") => {
-            si32::hum_ratio_from_specific_hum(a("specific_hum")).map(|value| vec![value])
-        }
-        ("si", "hum_ratio_from_t_dew_point") => {
-            si32::hum_ratio_from_t_dew_point(a("t_dew_point"), a("pressure"))
-                .map(|value| vec![value])
-        }
-        ("si", "hum_ratio_from_t_wet_bulb") => {
-            si32::hum_ratio_from_t_wet_bulb(a("t_dry_bulb"), a("t_wet_bulb"), a("pressure"))
-                .map(|value| vec![value])
-        }
-        ("si", "hum_ratio_from_vap_pres") => {
-            si32::hum_ratio_from_vap_pres(a("vap_pres"), a("pressure")).map(|value| vec![value])
-        }
-        ("si", "moist_air_density") => {
-            si32::moist_air_density(a("t_dry_bulb"), a("hum_ratio"), a("pressure"))
-                .map(|value| vec![value])
-        }
-        ("si", "moist_air_enthalpy") => {
-            si32::moist_air_enthalpy(a("t_dry_bulb"), a("hum_ratio")).map(|value| vec![value])
-        }
-        ("si", "moist_air_volume") => {
-            si32::moist_air_volume(a("t_dry_bulb"), a("hum_ratio"), a("pressure"))
-                .map(|value| vec![value])
-        }
-        ("si", "rel_hum_from_hum_ratio") => {
-            si32::rel_hum_from_hum_ratio(a("t_dry_bulb"), a("hum_ratio"), a("pressure"))
-                .map(|value| vec![value])
-        }
-        ("si", "rel_hum_from_t_dew_point") => {
-            si32::rel_hum_from_t_dew_point(a("t_dry_bulb"), a("t_dew_point"))
-                .map(|value| vec![value])
-        }
-        ("si", "rel_hum_from_t_wet_bulb") => {
-            si32::rel_hum_from_t_wet_bulb(a("t_dry_bulb"), a("t_wet_bulb"), a("pressure"))
-                .map(|value| vec![value])
-        }
-        ("si", "rel_hum_from_vap_pres") => {
-            si32::rel_hum_from_vap_pres(a("t_dry_bulb"), a("vap_pres")).map(|value| vec![value])
-        }
-        ("si", "sat_air_enthalpy") => {
-            si32::sat_air_enthalpy(a("t_dry_bulb"), a("pressure")).map(|value| vec![value])
-        }
-        ("si", "sat_hum_ratio") => {
-            si32::sat_hum_ratio(a("t_dry_bulb"), a("pressure")).map(|value| vec![value])
-        }
-        ("si", "sat_vap_pres") => si32::sat_vap_pres(a("t_dry_bulb")).map(|value| vec![value]),
-        ("si", "sea_level_pressure") => {
-            si32::sea_level_pressure(a("station_pressure"), a("altitude"), a("t_dry_bulb"))
-                .map(|value| vec![value])
-        }
-        ("si", "specific_hum_from_hum_ratio") => {
-            si32::specific_hum_from_hum_ratio(a("hum_ratio")).map(|value| vec![value])
-        }
-        ("si", "standard_atm_pressure") => {
-            si32::standard_atm_pressure(a("altitude")).map(|value| vec![value])
-        }
-        ("si", "standard_atm_temperature") => {
-            si32::standard_atm_temperature(a("altitude")).map(|value| vec![value])
-        }
-        ("si", "station_pressure") => {
-            si32::station_pressure(a("sea_level_pressure"), a("altitude"), a("t_dry_bulb"))
-                .map(|value| vec![value])
-        }
-        ("si", "t_celsius_from_t_kelvin") => {
-            si32::t_celsius_from_t_kelvin(a("t_kelvin")).map(|value| vec![value])
-        }
-        ("si", "t_dew_point_from_hum_ratio") => {
-            si32::t_dew_point_from_hum_ratio(a("t_dry_bulb"), a("hum_ratio"), a("pressure"))
-                .map(|value| vec![value])
-        }
-        ("si", "t_dew_point_from_rel_hum") => {
-            si32::t_dew_point_from_rel_hum(a("t_dry_bulb"), a("rel_hum")).map(|value| vec![value])
-        }
-        ("si", "t_dew_point_from_t_wet_bulb") => {
-            si32::t_dew_point_from_t_wet_bulb(a("t_dry_bulb"), a("t_wet_bulb"), a("pressure"))
-                .map(|value| vec![value])
-        }
-        ("si", "t_dew_point_from_vap_pres") => {
-            si32::t_dew_point_from_vap_pres(a("t_dry_bulb"), a("vap_pres")).map(|value| vec![value])
-        }
-        ("si", "t_dry_bulb_from_enthalpy_and_hum_ratio") => {
-            si32::t_dry_bulb_from_enthalpy_and_hum_ratio(a("enthalpy"), a("hum_ratio"))
-                .map(|value| vec![value])
-        }
-        ("si", "t_dry_bulb_from_moist_air_volume_and_hum_ratio") => {
-            si32::t_dry_bulb_from_moist_air_volume_and_hum_ratio(
-                a("volume"),
-                a("hum_ratio"),
-                a("pressure"),
-            )
-            .map(|value| vec![value])
-        }
-        ("si", "t_kelvin_from_t_celsius") => {
-            si32::t_kelvin_from_t_celsius(a("t_celsius")).map(|value| vec![value])
-        }
-        ("si", "t_wet_bulb_from_hum_ratio") => {
-            si32::t_wet_bulb_from_hum_ratio(a("t_dry_bulb"), a("hum_ratio"), a("pressure"))
-                .map(|value| vec![value])
-        }
-        ("si", "t_wet_bulb_from_rel_hum") => {
-            si32::t_wet_bulb_from_rel_hum(a("t_dry_bulb"), a("rel_hum"), a("pressure"))
-                .map(|value| vec![value])
-        }
-        ("si", "t_wet_bulb_from_t_dew_point") => {
-            si32::t_wet_bulb_from_t_dew_point(a("t_dry_bulb"), a("t_dew_point"), a("pressure"))
-                .map(|value| vec![value])
-        }
-        ("si", "vap_pres_from_hum_ratio") => {
-            si32::vap_pres_from_hum_ratio(a("hum_ratio"), a("pressure")).map(|value| vec![value])
-        }
-        ("si", "vap_pres_from_rel_hum") => {
-            si32::vap_pres_from_rel_hum(a("t_dry_bulb"), a("rel_hum")).map(|value| vec![value])
-        }
-        ("si", "vap_pres_from_t_dew_point") => {
-            si32::vap_pres_from_t_dew_point(a("t_dew_point")).map(|value| vec![value])
-        }
-        ("si", "vapor_pressure_deficit") => {
-            si32::vapor_pressure_deficit(a("t_dry_bulb"), a("hum_ratio"), a("pressure"))
-                .map(|value| vec![value])
-        }
-        ("ip", "calc_from_rel_hum") => {
-            ip32::calc_from_rel_hum(a("t_dry_bulb"), a("rel_hum"), a("pressure")).map(|value| {
-                vec![
-                    value.degree_of_saturation,
-                    value.hum_ratio,
-                    value.moist_air_enthalpy,
-                    value.moist_air_volume,
-                    value.rel_hum,
-                    value.t_dew_point,
-                    value.t_wet_bulb,
-                    value.vap_pres,
-                ]
-            })
-        }
-        ("ip", "calc_from_t_dew_point") => {
-            ip32::calc_from_t_dew_point(a("t_dry_bulb"), a("t_dew_point"), a("pressure")).map(
-                |value| {
-                    vec![
-                        value.degree_of_saturation,
-                        value.hum_ratio,
-                        value.moist_air_enthalpy,
-                        value.moist_air_volume,
-                        value.rel_hum,
-                        value.t_dew_point,
-                        value.t_wet_bulb,
-                        value.vap_pres,
-                    ]
-                },
-            )
-        }
-        ("ip", "calc_from_t_wet_bulb") => {
-            ip32::calc_from_t_wet_bulb(a("t_dry_bulb"), a("t_wet_bulb"), a("pressure")).map(
-                |value| {
-                    vec![
-                        value.degree_of_saturation,
-                        value.hum_ratio,
-                        value.moist_air_enthalpy,
-                        value.moist_air_volume,
-                        value.rel_hum,
-                        value.t_dew_point,
-                        value.t_wet_bulb,
-                        value.vap_pres,
-                    ]
-                },
-            )
-        }
-        ("ip", "degree_of_saturation") => {
-            ip32::degree_of_saturation(a("t_dry_bulb"), a("hum_ratio"), a("pressure"))
-                .map(|value| vec![value])
-        }
-        ("ip", "dry_air_density") => {
-            ip32::dry_air_density(a("t_dry_bulb"), a("pressure")).map(|value| vec![value])
-        }
-        ("ip", "dry_air_enthalpy") => {
-            ip32::dry_air_enthalpy(a("t_dry_bulb")).map(|value| vec![value])
-        }
-        ("ip", "dry_air_volume") => {
-            ip32::dry_air_volume(a("t_dry_bulb"), a("pressure")).map(|value| vec![value])
-        }
-        ("ip", "hum_ratio_from_enthalpy_and_t_dry_bulb") => {
-            ip32::hum_ratio_from_enthalpy_and_t_dry_bulb(a("enthalpy"), a("t_dry_bulb"))
-                .map(|value| vec![value])
-        }
-        ("ip", "hum_ratio_from_rel_hum") => {
-            ip32::hum_ratio_from_rel_hum(a("t_dry_bulb"), a("rel_hum"), a("pressure"))
-                .map(|value| vec![value])
-        }
-        ("ip", "hum_ratio_from_specific_hum") => {
-            ip32::hum_ratio_from_specific_hum(a("specific_hum")).map(|value| vec![value])
-        }
-        ("ip", "hum_ratio_from_t_dew_point") => {
-            ip32::hum_ratio_from_t_dew_point(a("t_dew_point"), a("pressure"))
-                .map(|value| vec![value])
-        }
-        ("ip", "hum_ratio_from_t_wet_bulb") => {
-            ip32::hum_ratio_from_t_wet_bulb(a("t_dry_bulb"), a("t_wet_bulb"), a("pressure"))
-                .map(|value| vec![value])
-        }
-        ("ip", "hum_ratio_from_vap_pres") => {
-            ip32::hum_ratio_from_vap_pres(a("vap_pres"), a("pressure")).map(|value| vec![value])
-        }
-        ("ip", "moist_air_density") => {
-            ip32::moist_air_density(a("t_dry_bulb"), a("hum_ratio"), a("pressure"))
-                .map(|value| vec![value])
-        }
-        ("ip", "moist_air_enthalpy") => {
-            ip32::moist_air_enthalpy(a("t_dry_bulb"), a("hum_ratio")).map(|value| vec![value])
-        }
-        ("ip", "moist_air_volume") => {
-            ip32::moist_air_volume(a("t_dry_bulb"), a("hum_ratio"), a("pressure"))
-                .map(|value| vec![value])
-        }
-        ("ip", "rel_hum_from_hum_ratio") => {
-            ip32::rel_hum_from_hum_ratio(a("t_dry_bulb"), a("hum_ratio"), a("pressure"))
-                .map(|value| vec![value])
-        }
-        ("ip", "rel_hum_from_t_dew_point") => {
-            ip32::rel_hum_from_t_dew_point(a("t_dry_bulb"), a("t_dew_point"))
-                .map(|value| vec![value])
-        }
-        ("ip", "rel_hum_from_t_wet_bulb") => {
-            ip32::rel_hum_from_t_wet_bulb(a("t_dry_bulb"), a("t_wet_bulb"), a("pressure"))
-                .map(|value| vec![value])
-        }
-        ("ip", "rel_hum_from_vap_pres") => {
-            ip32::rel_hum_from_vap_pres(a("t_dry_bulb"), a("vap_pres")).map(|value| vec![value])
-        }
-        ("ip", "sat_air_enthalpy") => {
-            ip32::sat_air_enthalpy(a("t_dry_bulb"), a("pressure")).map(|value| vec![value])
-        }
-        ("ip", "sat_hum_ratio") => {
-            ip32::sat_hum_ratio(a("t_dry_bulb"), a("pressure")).map(|value| vec![value])
-        }
-        ("ip", "sat_vap_pres") => ip32::sat_vap_pres(a("t_dry_bulb")).map(|value| vec![value]),
-        ("ip", "sea_level_pressure") => {
-            ip32::sea_level_pressure(a("station_pressure"), a("altitude"), a("t_dry_bulb"))
-                .map(|value| vec![value])
-        }
-        ("ip", "specific_hum_from_hum_ratio") => {
-            ip32::specific_hum_from_hum_ratio(a("hum_ratio")).map(|value| vec![value])
-        }
-        ("ip", "standard_atm_pressure") => {
-            ip32::standard_atm_pressure(a("altitude")).map(|value| vec![value])
-        }
-        ("ip", "standard_atm_temperature") => {
-            ip32::standard_atm_temperature(a("altitude")).map(|value| vec![value])
-        }
-        ("ip", "station_pressure") => {
-            ip32::station_pressure(a("sea_level_pressure"), a("altitude"), a("t_dry_bulb"))
-                .map(|value| vec![value])
-        }
-        ("ip", "t_dew_point_from_hum_ratio") => {
-            ip32::t_dew_point_from_hum_ratio(a("t_dry_bulb"), a("hum_ratio"), a("pressure"))
-                .map(|value| vec![value])
-        }
-        ("ip", "t_dew_point_from_rel_hum") => {
-            ip32::t_dew_point_from_rel_hum(a("t_dry_bulb"), a("rel_hum")).map(|value| vec![value])
-        }
-        ("ip", "t_dew_point_from_t_wet_bulb") => {
-            ip32::t_dew_point_from_t_wet_bulb(a("t_dry_bulb"), a("t_wet_bulb"), a("pressure"))
-                .map(|value| vec![value])
-        }
-        ("ip", "t_dew_point_from_vap_pres") => {
-            ip32::t_dew_point_from_vap_pres(a("t_dry_bulb"), a("vap_pres")).map(|value| vec![value])
-        }
-        ("ip", "t_dry_bulb_from_enthalpy_and_hum_ratio") => {
-            ip32::t_dry_bulb_from_enthalpy_and_hum_ratio(a("enthalpy"), a("hum_ratio"))
-                .map(|value| vec![value])
-        }
-        ("ip", "t_dry_bulb_from_moist_air_volume_and_hum_ratio") => {
-            ip32::t_dry_bulb_from_moist_air_volume_and_hum_ratio(
-                a("volume"),
-                a("hum_ratio"),
-                a("pressure"),
-            )
-            .map(|value| vec![value])
-        }
-        ("ip", "t_fahrenheit_from_t_rankine") => {
-            ip32::t_fahrenheit_from_t_rankine(a("t_rankine")).map(|value| vec![value])
-        }
-        ("ip", "t_rankine_from_t_fahrenheit") => {
-            ip32::t_rankine_from_t_fahrenheit(a("t_fahrenheit")).map(|value| vec![value])
-        }
-        ("ip", "t_wet_bulb_from_hum_ratio") => {
-            ip32::t_wet_bulb_from_hum_ratio(a("t_dry_bulb"), a("hum_ratio"), a("pressure"))
-                .map(|value| vec![value])
-        }
-        ("ip", "t_wet_bulb_from_rel_hum") => {
-            ip32::t_wet_bulb_from_rel_hum(a("t_dry_bulb"), a("rel_hum"), a("pressure"))
-                .map(|value| vec![value])
-        }
-        ("ip", "t_wet_bulb_from_t_dew_point") => {
-            ip32::t_wet_bulb_from_t_dew_point(a("t_dry_bulb"), a("t_dew_point"), a("pressure"))
-                .map(|value| vec![value])
-        }
-        ("ip", "vap_pres_from_hum_ratio") => {
-            ip32::vap_pres_from_hum_ratio(a("hum_ratio"), a("pressure")).map(|value| vec![value])
-        }
-        ("ip", "vap_pres_from_rel_hum") => {
-            ip32::vap_pres_from_rel_hum(a("t_dry_bulb"), a("rel_hum")).map(|value| vec![value])
-        }
-        ("ip", "vap_pres_from_t_dew_point") => {
-            ip32::vap_pres_from_t_dew_point(a("t_dew_point")).map(|value| vec![value])
-        }
-        ("ip", "vapor_pressure_deficit") => {
-            ip32::vapor_pressure_deficit(a("t_dry_bulb"), a("hum_ratio"), a("pressure"))
-                .map(|value| vec![value])
-        }
-        _ => panic!("missing f32 function {unit}::{name}"),
+/// The values of one f32 result, in the order of the f64 dispatcher.
+trait Values {
+    fn values(self) -> Vec<f32>;
+}
+
+impl Values for f32 {
+    fn values(self) -> Vec<f32> {
+        vec![self]
     }
+}
+
+impl Values for MoistAir32 {
+    fn values(self) -> Vec<f32> {
+        vec![
+            self.degree_of_saturation,
+            self.hum_ratio,
+            self.moist_air_enthalpy,
+            self.moist_air_volume,
+            self.rel_hum,
+            self.t_dew_point,
+            self.t_wet_bulb,
+            self.vap_pres,
+        ]
+    }
+}
+
+/// A dispatcher by function name for one unit system; each line names a function and its inputs.
+macro_rules! dispatcher {
+    ($dispatch:ident, $unit:ident; $($function:ident($($input:ident),+);)+) => {
+        fn $dispatch(name: &str, args: &Args) -> Option<Result<Vec<f32>, Error>> {
+            let a = |name: &str| round32(args[name]);
+            $(
+                if name == stringify!($function) {
+                    return Some($unit::$function($(a(stringify!($input))),+).map(Values::values));
+                }
+            )+
+            None
+        }
+    };
+}
+
+dispatcher! { call_si, si32;
+    calc_from_rel_hum(t_dry_bulb, rel_hum, pressure);
+    calc_from_t_dew_point(t_dry_bulb, t_dew_point, pressure);
+    calc_from_t_wet_bulb(t_dry_bulb, t_wet_bulb, pressure);
+    degree_of_saturation(t_dry_bulb, hum_ratio, pressure);
+    dry_air_density(t_dry_bulb, pressure);
+    dry_air_enthalpy(t_dry_bulb);
+    dry_air_volume(t_dry_bulb, pressure);
+    hum_ratio_from_enthalpy_and_t_dry_bulb(enthalpy, t_dry_bulb);
+    hum_ratio_from_rel_hum(t_dry_bulb, rel_hum, pressure);
+    hum_ratio_from_specific_hum(specific_hum);
+    hum_ratio_from_t_dew_point(t_dew_point, pressure);
+    hum_ratio_from_t_wet_bulb(t_dry_bulb, t_wet_bulb, pressure);
+    hum_ratio_from_vap_pres(vap_pres, pressure);
+    moist_air_density(t_dry_bulb, hum_ratio, pressure);
+    moist_air_enthalpy(t_dry_bulb, hum_ratio);
+    moist_air_volume(t_dry_bulb, hum_ratio, pressure);
+    rel_hum_from_hum_ratio(t_dry_bulb, hum_ratio, pressure);
+    rel_hum_from_t_dew_point(t_dry_bulb, t_dew_point);
+    rel_hum_from_t_wet_bulb(t_dry_bulb, t_wet_bulb, pressure);
+    rel_hum_from_vap_pres(t_dry_bulb, vap_pres);
+    sat_air_enthalpy(t_dry_bulb, pressure);
+    sat_hum_ratio(t_dry_bulb, pressure);
+    sat_vap_pres(t_dry_bulb);
+    sea_level_pressure(station_pressure, altitude, t_dry_bulb);
+    specific_hum_from_hum_ratio(hum_ratio);
+    standard_atm_pressure(altitude);
+    standard_atm_temperature(altitude);
+    station_pressure(sea_level_pressure, altitude, t_dry_bulb);
+    t_celsius_from_t_kelvin(t_kelvin);
+    t_dew_point_from_hum_ratio(t_dry_bulb, hum_ratio, pressure);
+    t_dew_point_from_rel_hum(t_dry_bulb, rel_hum);
+    t_dew_point_from_t_wet_bulb(t_dry_bulb, t_wet_bulb, pressure);
+    t_dew_point_from_vap_pres(t_dry_bulb, vap_pres);
+    t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy, hum_ratio);
+    t_dry_bulb_from_moist_air_volume_and_hum_ratio(volume, hum_ratio, pressure);
+    t_kelvin_from_t_celsius(t_celsius);
+    t_wet_bulb_from_hum_ratio(t_dry_bulb, hum_ratio, pressure);
+    t_wet_bulb_from_rel_hum(t_dry_bulb, rel_hum, pressure);
+    t_wet_bulb_from_t_dew_point(t_dry_bulb, t_dew_point, pressure);
+    vap_pres_from_hum_ratio(hum_ratio, pressure);
+    vap_pres_from_rel_hum(t_dry_bulb, rel_hum);
+    vap_pres_from_t_dew_point(t_dew_point);
+    vapor_pressure_deficit(t_dry_bulb, hum_ratio, pressure);
+}
+
+dispatcher! { call_ip, ip32;
+    calc_from_rel_hum(t_dry_bulb, rel_hum, pressure);
+    calc_from_t_dew_point(t_dry_bulb, t_dew_point, pressure);
+    calc_from_t_wet_bulb(t_dry_bulb, t_wet_bulb, pressure);
+    degree_of_saturation(t_dry_bulb, hum_ratio, pressure);
+    dry_air_density(t_dry_bulb, pressure);
+    dry_air_enthalpy(t_dry_bulb);
+    dry_air_volume(t_dry_bulb, pressure);
+    hum_ratio_from_enthalpy_and_t_dry_bulb(enthalpy, t_dry_bulb);
+    hum_ratio_from_rel_hum(t_dry_bulb, rel_hum, pressure);
+    hum_ratio_from_specific_hum(specific_hum);
+    hum_ratio_from_t_dew_point(t_dew_point, pressure);
+    hum_ratio_from_t_wet_bulb(t_dry_bulb, t_wet_bulb, pressure);
+    hum_ratio_from_vap_pres(vap_pres, pressure);
+    moist_air_density(t_dry_bulb, hum_ratio, pressure);
+    moist_air_enthalpy(t_dry_bulb, hum_ratio);
+    moist_air_volume(t_dry_bulb, hum_ratio, pressure);
+    rel_hum_from_hum_ratio(t_dry_bulb, hum_ratio, pressure);
+    rel_hum_from_t_dew_point(t_dry_bulb, t_dew_point);
+    rel_hum_from_t_wet_bulb(t_dry_bulb, t_wet_bulb, pressure);
+    rel_hum_from_vap_pres(t_dry_bulb, vap_pres);
+    sat_air_enthalpy(t_dry_bulb, pressure);
+    sat_hum_ratio(t_dry_bulb, pressure);
+    sat_vap_pres(t_dry_bulb);
+    sea_level_pressure(station_pressure, altitude, t_dry_bulb);
+    specific_hum_from_hum_ratio(hum_ratio);
+    standard_atm_pressure(altitude);
+    standard_atm_temperature(altitude);
+    station_pressure(sea_level_pressure, altitude, t_dry_bulb);
+    t_dew_point_from_hum_ratio(t_dry_bulb, hum_ratio, pressure);
+    t_dew_point_from_rel_hum(t_dry_bulb, rel_hum);
+    t_dew_point_from_t_wet_bulb(t_dry_bulb, t_wet_bulb, pressure);
+    t_dew_point_from_vap_pres(t_dry_bulb, vap_pres);
+    t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy, hum_ratio);
+    t_dry_bulb_from_moist_air_volume_and_hum_ratio(volume, hum_ratio, pressure);
+    t_fahrenheit_from_t_rankine(t_rankine);
+    t_rankine_from_t_fahrenheit(t_fahrenheit);
+    t_wet_bulb_from_hum_ratio(t_dry_bulb, hum_ratio, pressure);
+    t_wet_bulb_from_rel_hum(t_dry_bulb, rel_hum, pressure);
+    t_wet_bulb_from_t_dew_point(t_dry_bulb, t_dew_point, pressure);
+    vap_pres_from_hum_ratio(hum_ratio, pressure);
+    vap_pres_from_rel_hum(t_dry_bulb, rel_hum);
+    vap_pres_from_t_dew_point(t_dew_point);
+    vapor_pressure_deficit(t_dry_bulb, hum_ratio, pressure);
+}
+
+fn call32(unit: &str, name: &str, args: &Args) -> Result<Vec<f32>, Error> {
+    let found = match unit {
+        "si" => call_si(name, args),
+        "ip" => call_ip(name, args),
+        _ => None,
+    };
+    found.unwrap_or_else(|| panic!("missing f32 function {unit}::{name}"))
 }
 
 fn widened(args: &Args) -> Args {
@@ -637,4 +390,28 @@ fn every_f32_function_documents_round_once() {
         }
         assert_eq!(count, 43);
     }
+}
+
+#[test]
+fn round32_rounds_to_the_nearest_binary32_value_with_ties_to_even() {
+    // Given binary64 values at and beside binary32 halfway points, the ends and zero.
+    let step = f64::from(f32::EPSILON);
+    let cases = [
+        (1.0 + step / 2.0, 1.0_f32),
+        (1.0 + step * 1.5, 1.0 + 2.0 * f32::EPSILON),
+        (
+            f64::from_bits((1.0 + step / 2.0).to_bits() + 1),
+            1.0 + f32::EPSILON,
+        ),
+        (-0.0, -0.0),
+        (f64::from(f32::MAX), f32::MAX),
+        (f64::MAX, f32::INFINITY),
+        (f64::MIN, f32::NEG_INFINITY),
+        (f64::from_bits(1), 0.0),
+    ];
+    // When each is rounded, then the bits are those of the nearest binary32 value.
+    for (value, want) in cases {
+        assert_eq!(round32(value).to_bits(), want.to_bits(), "{value:e}");
+    }
+    assert!(round32(f64::NAN).is_nan());
 }

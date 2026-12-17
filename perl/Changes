@@ -1,0 +1,6 @@
+Changes for Math::RiceMath::Psychro
+
+v0.1.1
+    - First CPAN-ready version.
+    - FFI::Platypus binding of the ricemath-psychro C library.
+    - Library search for Linux, macOS and Windows.

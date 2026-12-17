@@ -1,6 +1,6 @@
 # Under construction
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-psychro/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-psychro/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-psychro/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-psychro/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-psychro/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#r) | [Perl (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#perl) | [Java (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-psychro/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-psychro/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-psychro/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-psychro/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-psychro/blob/main/docs/c-api.md) | [Ada](https://github.com/ricemath/ricemath-psychro/blob/main/docs/ada.md) | [Excel](https://github.com/ricemath/ricemath-psychro/blob/main/docs/excel.md) | [R (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#r) | [Perl (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#perl) | [Java (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#java) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#csharp) | [PHP (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#vb)
 
 These languages have no package yet. Each section tells you what the package will do and which page to use now.
 
@@ -14,19 +14,13 @@ Under construction. The package for R will be an R package that gives you the fu
 
 ## Perl
 
-Under construction. The package for Perl will be a Perl module that gives you the functions as normal Perl subroutines. It will give you the same 45 functions as the other languages. Until then, use the [C page](https://github.com/ricemath/ricemath-psychro/blob/main/docs/c-api.md).
+The Perl page is ready: [Perl](https://github.com/ricemath/ricemath-psychro/blob/main/docs/perl.md).
 
 <a id="java"></a>
 
 ## Java
 
 Under construction. The package for Java will be a Java library that gives you the functions as normal Java methods. It will give you the same 45 functions as the other languages. Until then, use the [C page](https://github.com/ricemath/ricemath-psychro/blob/main/docs/c-api.md).
-
-<a id="ada"></a>
-
-## Ada
-
-Under construction. The package for Ada will be an Ada package that gives you the functions as normal Ada subprograms. It will give you the same 45 functions as the other languages. Until then, use the [C page](https://github.com/ricemath/ricemath-psychro/blob/main/docs/c-api.md).
 
 <a id="kotlin"></a>
 
@@ -51,12 +45,6 @@ Under construction. The package for MATLAB and Octave will be a toolbox that giv
 ## C# and .NET
 
 Under construction. The package for C# and .NET will be a .NET library that gives you the functions as normal C# methods. It will give you the same 45 functions as the other languages. Until then, use the [C page](https://github.com/ricemath/ricemath-psychro/blob/main/docs/c-api.md).
-
-<a id="excel"></a>
-
-## Excel
-
-Under construction. The package for Excel will be worksheet functions that you can write in a cell, like any other Excel function. It will give you the same 45 functions as the other languages. Until then, use the [Python page](https://github.com/ricemath/ricemath-psychro/blob/main/python/README.md).
 
 <a id="php"></a>
 

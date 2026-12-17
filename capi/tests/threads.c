@@ -3,7 +3,7 @@
  * bundle: calc_from_t_wet_bulb), then THREADS threads make the same N calls of each function
  * at the same time, each from a different start, and compare every result bit for bit.
  * Exits 1 at the first difference, 2 when a thread cannot be started. */
-#include "ricemath_psychro.h"
+#include "../generated/ricemath_psychro.h"
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>

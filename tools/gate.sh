@@ -318,6 +318,16 @@ python3 -I tools/check_platforms.py
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
 
+# A sandboxed run can have a Go build cache that it cannot write. Use one under target/ then.
+go_cache=$(go env GOCACHE)
+if mkdir -p "$go_cache" 2>/dev/null && go_probe=$(mktemp -d "$go_cache/gate-probe.XXXXXX" 2>/dev/null); then
+    rmdir "$go_probe"
+else
+    export GOCACHE="$PWD/target/go-build"
+    mkdir -p "$GOCACHE"
+    printf 'Go build cache %s is not writable; using %s\n' "$go_cache" "$GOCACHE"
+fi
+
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod || exit 1
@@ -359,7 +369,8 @@ done
 
 step "Go: the module alone (a copy of go/ outside the repository)"
 tmp=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+git archive --format=tar --output="$tmp/go.tar" HEAD go
+tar -xf "$tmp/go.tar" -C "$tmp"
 (cd "$tmp/go"
  unset RICEMATH_REPO_TESTS
  export CGO_ENABLED=0
@@ -420,4 +431,253 @@ step "SVERIF: independent fresh O/X values and reachable errors through every bi
 RICEMATH_SVERIF_BINDINGS=1 cargo test --offline --locked $J -p ricemath-psychro \
   --test sverif fresh_binding_consumers -- --nocapture
 
-printf '\nGATE GREEN\n' 
+PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+export PATH
+perl_files=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
+perl_pms=$(find perl -type f -name '*.pm' | sort)
+
+step "Perl: perl -c and podchecker (perl/)"
+require_tool perl
+require_tool podchecker
+for f in $perl_files; do
+  perl -Iperl/lib -c "$f" || fail "perl -c failed: $f"
+done
+for f in $perl_pms; do
+  pod_out=$(podchecker -warnings -warnings "$f" 2>&1) || fail "podchecker failed: $f"
+  if printf '%s\n' "$pod_out" | grep -q '^\*\*\* \(ERROR\|WARNING\)'; then
+    printf '%s\n' "$pod_out" >&2
+    fail "podchecker reported a problem: $f"
+  fi
+done
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+require_tool perlcritic
+for f in $perl_files; do
+  perlcritic --profile perl/.perlcriticrc "$f" || fail "perlcritic: $f"
+done
+# shellcheck disable=SC2086
+if grep -nE '##[[:space:]]*no[[:space:]]+critic' $perl_files \
+   | grep -vE '## *no critic \([A-Za-z:]+\) -- .+'; then
+  fail "a no critic line needs a named policy and a reason after ' -- '"
+fi
+
+step "Perl: perltidy -st shows no change"
+require_tool perltidy
+for f in $perl_files; do
+  perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" - || fail "perltidy changes: $f"
+done
+
+step "Perl: tests under prove"
+require_tool prove
+perl -MFFI::Platypus -e 'FFI::Platypus->VERSION(2.00)' || fail "required Perl module FFI::Platypus 2.00 is not installed"
+perl -MTest2::V0 -e1 || fail "required Perl module Test2::V0 is not installed"
+cargo build --offline --locked $J --release -p ricemath-psychro-capi
+mkdir -p target/perl
+cargo run --offline --locked $J --quiet -p ricemath-psychro-wasm --example fixture_bits \
+  > target/perl/fixture_results.tsv
+RICEMATH_PSYCHRO_LIB="$PWD/target/release/libricemath_psychro_capi.so" \
+RICEMATH_PSYCHRO_RESULTS="$PWD/target/perl/fixture_results.tsv" \
+  prove -I perl/lib -r perl/t
+
+step "Perl: the CPAN tarball alone (make dist, then make test outside the repository)"
+perl_lib="$PWD/target/release/libricemath_psychro_capi.so"
+perl_tmp=$(mktemp -d)
+cp -R perl "$perl_tmp/src"
+mkdir "$perl_tmp/out"
+(cd "$perl_tmp/src"
+ perl Makefile.PL
+ make distcheck
+ make dist)
+tar -xzf "$perl_tmp/src/Math-RiceMath-Psychro-v0.1.1.tar.gz" -C "$perl_tmp/out"
+(cd "$perl_tmp/out/Math-RiceMath-Psychro-v0.1.1"
+ unset RICEMATH_PSYCHRO_RESULTS PERL_MM_OPT
+ export RICEMATH_PSYCHRO_LIB="$perl_lib"
+ perl Makefile.PL
+ make test)
+rm -r "$perl_tmp"
+
+ada_obj="$PWD/target/ada"
+ada_skip() { printf 'SKIPPED: %s\n' "$1"; }
+
+step "Ada: build with warnings as errors (ada/)"
+if command -v gprbuild >/dev/null 2>&1; then
+  mkdir -p "$ada_obj"
+  RICEMATH_ADA_OBJ="$ada_obj" gprbuild -q -P ada/ricemath_psychro.gpr -p \
+    || fail "Ada build failed"
+else
+  ada_skip gprbuild
+fi
+
+step "Ada: gnatformat --check"
+if command -v gnatformat >/dev/null 2>&1; then
+  RICEMATH_ADA_OBJ="$ada_obj" gnatformat --check -P ada/ricemath_psychro.gpr \
+    || fail "gnatformat reports a change"
+else
+  ada_skip gnatformat
+fi
+
+step "Ada: gnatcheck with ada/gnatcheck.rules"
+if command -v gnatcheck >/dev/null 2>&1; then
+  RICEMATH_ADA_OBJ="$ada_obj" gnatcheck -q -P ada/ricemath_psychro.gpr \
+    -rules -from=ada/gnatcheck.rules || fail "gnatcheck reports a problem"
+else
+  ada_skip gnatcheck
+fi
+
+step "Ada: gnatprove level 2, silver, on the SPARK units"
+if command -v gnatprove >/dev/null 2>&1; then
+  RICEMATH_ADA_OBJ="$ada_obj" gnatprove -P ada/ricemath_psychro.gpr --level=2 \
+    --mode=silver -j4 \
+    -u ricemath_psychro.adb || fail "gnatprove reports a problem"
+else
+  ada_skip gnatprove
+fi
+
+step "Ada: AUnit tests for Float and Long_Float"
+if command -v gprbuild >/dev/null 2>&1; then
+  ada_log=$(mktemp)
+  if RICEMATH_ADA_OBJ="$ada_obj" gprbuild -q -P ada/tests/ricemath_psychro_tests.gpr -p \
+       >"$ada_log" 2>&1; then
+    "$ada_obj/tests/test_main" || fail "Ada tests failed"
+  elif grep -q 'aunit' "$ada_log"; then
+    ada_skip aunit
+  else
+    cat "$ada_log" >&2
+    fail "Ada test build failed"
+  fi
+else
+  ada_skip gprbuild
+fi
+
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+excel_start=$SECONDS
+step "Excel: functions.json matches the JSDoc"
+require_tool node
+if [ -f excel/tools/addin.mjs ]; then
+  node excel/tools/addin.mjs functions-json --check
+else
+  echo "SKIPPED: excel/tools/addin.mjs (added by the add-in build row)"
+fi
+step "Excel: tsc --strict --noEmit"
+require_tool tsc
+tsc -p excel/tsconfig.json --noEmit
+[ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "required tool @types/node is missing from $JS_TOOLS"
+tsc --noEmit --strict --target ES2022 --module NodeNext --erasableSyntaxOnly \
+  --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
+  --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+require_tool eslint
+require_tool prettier
+[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required tool typescript-eslint is missing from $JS_TOOLS"
+# Reject broad suppressions and require a reason on each named exception.
+if grep -Rn 'eslint-disable' excel --include='*.ts' --include='*.mjs' \
+  | grep -vE '// eslint-disable-next-line [@A-Za-z0-9_/-]+(, *[@A-Za-z0-9_/-]+)* -- [^[:space:]].*'; then
+  fail "Excel eslint-disable needs named rules and a reason after ' -- '"
+fi
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+prettier --config excel/package.json --check excel
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ]; then
+  node excel/tools/addin.mjs check-manifest
+else
+  echo "SKIPPED: excel/manifest.xml (added by the add-in build row)"
+fi
+step "Excel: custom functions under Node over the wasm module"
+require_tool node
+excel_wasm="$PWD/target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm"
+[ -s "$excel_wasm" ] || fail "required wasm32-unknown-unknown target output is missing: $excel_wasm"
+mkdir -p target/wasm
+cp "$excel_wasm" target/wasm/ricemath_psychro_wasm.wasm
+cp target/gate/wasm-fixture-bits.txt target/wasm/fixture_results.tsv
+RICEMATH_PSYCHRO_WASM="$PWD/target/wasm/ricemath_psychro_wasm.wasm" \
+RICEMATH_PSYCHRO_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
+  node --experimental-strip-types --test excel/tests/*.test.ts
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ]; then
+  require_tool tsc
+  node excel/tools/addin.mjs build target/excel/dist
+else
+  echo "SKIPPED: excel/tools/addin.mjs (added by the add-in build row)"
+fi
+printf 'Excel steps: %s seconds\n' "$((SECONDS - excel_start))"
+
+matlab_start=$SECONDS
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+for tool in mh_style mh_lint mh_metric; do require_tool "$tool"; done
+matlab_bad=$(grep -rnE --include='*.m' 'mh:ignore_style|pragma Justify' matlab \
+  | grep -vE 'mh:ignore_style[^-]* -- [^ ]|pragma Justify\([^)]*, "[^"]+"\)' || true)
+[ -z "$matlab_bad" ] || fail "MATLAB lint exception without a reason: $matlab_bad"
+mh_style matlab
+mh_lint matlab
+mh_metric --ci matlab
+step "MATLAB: MEX gateway C lint"
+require_tool mkoctfile
+octave_inc=$(mkoctfile -p OCTINCLUDEDIR)
+M_INC="-Icapi/generated -Imatlab/src -Imatlab/generated"
+gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes \
+  -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion \
+  -Wvla -fanalyzer $M_INC -isystem "$octave_inc" -c matlab/src/mex_core.c -o /dev/null
+clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 \
+  $M_INC -isystem "$octave_inc"
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 \
+  --quiet $M_INC matlab/src/mex_core.c
+step "MATLAB: mkoctfile --mex build and Octave tests"
+require_tool octave
+cargo build --offline --locked $J --release -p ricemath-psychro-capi
+mkdir -p target/matlab
+CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/generated -Imatlab/src -Imatlab/generated \
+  matlab/src/mex_core.c target/release/libricemath_psychro_capi.a -ldl -lpthread -lm \
+  -o target/matlab/ricemath_psychro_mex.mex
+cargo run --offline --locked $J --quiet -p ricemath-psychro-wasm --example fixture_bits \
+  > target/matlab/fixture_results.tsv
+RICEMATH_PSYCHRO_RESULTS="$PWD/target/matlab/fixture_results.tsv" \
+  octave --no-gui --no-window-system --norc --quiet \
+  --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+printf 'MATLAB steps: %s seconds\n' "$((SECONDS - matlab_start))"
+
+# The XLL steps. Their tools are required: a missing one fails the step and is named.
+XLL_CC=x86_64-w64-mingw32-gcc XLL_TARGET=x86_64-pc-windows-gnu
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow \
+  -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef \
+  -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/generated -Iexcel-xll/src"
+
+# A failed requirement ends the gate, so the first step checks for all of them.
+step "XLL: capi static library (windows-gnu)"
+require_tool "$XLL_CC"
+grep -qx "$XLL_TARGET" <<< "$installed_targets" \
+  || fail "required Rust target '$XLL_TARGET' is not installed; install it with rustup target add $XLL_TARGET"
+cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-psychro-capi
+
+step "XLL: cross build with -Werror"
+mkdir -p target/xll
+XLL_NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-psychro-capi \
+  --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/^note: native-static-libs: //p')
+XLL_NATIVE=${XLL_NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt -lsynchronization}
+xll_link() { # <source> <output> [flag]
+  # shellcheck disable=SC2086
+  $XLL_CC $XLL_FLAGS ${3:-} -static-libgcc "$1" "target/$XLL_TARGET/release/libricemath_psychro_capi.a" \
+    $XLL_NATIVE -o "$2"
+}
+xll_link excel-xll/src/xll.c target/xll/ricemath_psychro.xll -shared
+xll_link excel-xll/tests/harness.c target/xll/harness.exe
+
+step "XLL: clang-tidy and cppcheck"
+xll_inc="$(dirname "$($XLL_CC -print-file-name=libkernel32.a)")/../include"
+clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/{src/xll,tests/harness}.c -- \
+  --target=x86_64-w64-mingw32 -std=c11 -isystem "$xll_inc" -Icapi/generated -Iexcel-xll/src
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 \
+  --platform=win64 --quiet -Icapi/generated -Iexcel-xll/src excel-xll/{src/xll,tests/harness}.c
+
+step "XLL: UDF harness under wine"
+require_tool wine
+mkdir -p target/xll/run target/xll/tmp
+chmod 700 target/xll/run
+cargo run --offline --locked $J --quiet -p ricemath-psychro-wasm --example fixture_bits \
+  > target/xll/fixture_results.tsv
+XDG_RUNTIME_DIR="$PWD/target/xll/run" TMPDIR="$PWD/target/xll/tmp" \
+  WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" \
+  wine target/xll/harness.exe target/xll/ricemath_psychro.xll target/xll/fixture_results.tsv tests/fixtures
+printf '\nGATE GREEN\n'

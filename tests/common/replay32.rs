@@ -32,12 +32,10 @@ use super::{
 // ---- calling an f32 function by name -------------------------------------------------------------
 
 /// Rounds to the nearest binary32 value: the narrowing is the purpose of this module.
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "rounding an f64 input to binary32 is the operation under test"
-)]
+/// No cast: 800 digits write every finite binary64 value exactly, and `str::parse` rounds that
+/// decimal to the nearest binary32 value, ties to even. A NaN stays a NaN.
 pub(crate) fn round32(v: f64) -> f32 {
-    v as f32
+    format!("{v:.800e}").parse().unwrap_or(f32::NAN)
 }
 
 /// True when `e` is above `t` or the two are not comparable (NaN).

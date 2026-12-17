@@ -17,3 +17,5 @@ __pycache__/
 /wasm/js/NOTICE
 /wasm/js/*.tgz
 .codegraph/
+ada/obj/
+ada/tests/obj/

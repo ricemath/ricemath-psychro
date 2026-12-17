@@ -64,7 +64,11 @@ func TestTo32(t *testing.T) {
 	for i, v := range values {
 		state.Field(i).SetFloat(v)
 	}
-	got := reflect.ValueOf(state.Addr().Interface().(*MoistAir).To32())
+	moist, ok := state.Addr().Interface().(*MoistAir)
+	if !ok {
+		t.Fatal("state is not a *MoistAir")
+	}
+	got := reflect.ValueOf(moist.To32())
 	for i, v := range values {
 		want, actual := float32(v), float32(got.Field(i).Float())
 		if math.IsNaN(v) {
@@ -83,7 +87,7 @@ func TestFixtures(t *testing.T) {
 		t.Fatal(err)
 	}
 	var measurements struct{ Totals struct{ Files, Rows int } }
-	if err := json.Unmarshal(data, &measurements); err != nil {
+	if err = json.Unmarshal(data, &measurements); err != nil {
 		t.Fatal(err)
 	}
 	files, err := fixture.Files("testdata/fixtures")

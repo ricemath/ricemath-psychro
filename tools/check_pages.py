@@ -13,13 +13,17 @@ from pathlib import Path
 BASE = "https://github.com/ricemath/ricemath-psychro/blob/main/"
 UC = "docs/pages/under-construction.md"
 _LIVE = [("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
-         ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md")]
-_SOON = [("R", "r"), ("Perl", "perl"), ("Java", "java"), ("Ada", "ada"), ("Kotlin", "kotlin"),
+         ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
+         ("Ada", "docs/ada.md"), ("Excel", "docs/excel.md")]
+_SOON = [("R", "r"), ("Perl", "perl"), ("Java", "java"), ("Kotlin", "kotlin"),
          ("Fortran", "fortran"), ("MATLAB and Octave", "matlab"), ("C# and .NET", "csharp"),
-         ("Excel", "excel"), ("PHP", "php"), ("Swift", "swift"), ("Visual Basic", "vb")]
+         ("PHP", "php"), ("Swift", "swift"), ("Visual Basic", "vb")]
 LANGUAGES_LINE = "**Languages:** " + " | ".join(
     [f"[{n}]({BASE}{p})" for n, p in _LIVE]
     + [f"[{n} (under construction)]({BASE}{UC}#{k})" for n, k in _SOON])
+# The Perl page links to itself. The other pages keep the line above.
+OWN_LINES = {"docs/perl.md": LANGUAGES_LINE.replace(
+    f"[Perl (under construction)]({BASE}{UC}#perl)", f"[Perl]({BASE}docs/perl.md)")}
 MARKER = "<!-- user-page -->"
 FOOTER = (
     "---\n"
@@ -98,7 +102,7 @@ def check(root: Path) -> list[str]:
 def page_errors(rel: str, text: str, known: set[str], ref: dict[str, str]) -> list[str]:
     """Return the faults of one page."""
     errs = []
-    if LANGUAGES_LINE not in text:
+    if OWN_LINES.get(rel, LANGUAGES_LINE) not in text:
         errs.append(f"{rel}: the Languages line is missing or changed")
     if FOOTER not in text:
         errs.append(f"{rel}: the footer text is missing or changed")
