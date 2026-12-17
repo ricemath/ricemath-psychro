@@ -1,0 +1,10 @@
+Name: ricemath-psychro
+Version: 0.1.1
+Date: 2026-12-16
+Author: Kevin J. Rice
+Maintainer: Kevin J. Rice
+Title: Psychrometric functions for moist air
+Description: Dew point, wet bulb, humidity, enthalpy and pressure of moist air
+ in SI and IP units, computed by the ricemath psychro C library.
+License: MIT OR Apache-2.0
+Depends: octave (>= 8.0.0)
