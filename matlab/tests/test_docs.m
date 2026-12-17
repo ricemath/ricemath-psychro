@@ -54,7 +54,8 @@ end
 
 %!function got = example_output()
 %!  script = fullfile(repo_root(), 'matlab', 'examples', 'example.m');
-%!  out = evalc(sprintf('run(''%s'')', script));
+%!  % source, not run: run changes the folder, and the path may hold relative folders.
+%!  out = evalc(sprintf('source(''%s'')', script));
 %!  got = strsplit(regexprep(out, "\n$", ''), "\n", 'CollapseDelimiters', false);
 %!endfunction
 
