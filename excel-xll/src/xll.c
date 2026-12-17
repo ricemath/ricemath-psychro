@@ -62,9 +62,8 @@ XLL_UDF_LIST(DEFINE_UDF)
 /* The arguments of xlfRegister for each UDF. "QBBB$" fits every shape so far; $ = thread safe.
  * NULL: the module name (the first), the function type (the sixth), else no value. */
 #define UDF_ROW(name, id, shape, args, help, h1, h2, h3)                              \
-    {NULL, "xll_" #name, "QBBB$", "PSYCHRO." id, args, NULL, "ricemath psychro", NULL, \
+    {NULL, "xll_" #name, "QBBB$", ("PSYCHRO." id), args, NULL, "ricemath psychro", NULL, \
      NULL, help, h1, h2, h3},
-// NOLINTNEXTLINE(bugprone-suspicious-missing-comma): "PSYCHRO." id is one name
 static const char *const udfs[][REGISTER_COUNT] = {XLL_UDF_LIST(UDF_ROW)};
 
 /* Make a counted string of ASCII text in `buffer`, cut at TEXT_MAX characters. */

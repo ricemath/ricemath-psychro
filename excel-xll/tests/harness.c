@@ -84,6 +84,13 @@ static const struct inputs in_calc_from_t_dew_point_ip = {{77, 55, 14.696}, {77,
 static const struct inputs in_calc_from_t_wet_bulb_ip = {{77, 65, 14.696}, {77, 90, 14.696}};
 static const struct inputs in_degree_of_saturation_ip = {{77, 0.01, 14.696}, {77, -1, 14.696}};
 
+/* The bit pattern of a double, so that the comparison is exact. */
+static uint64_t bits(double value) {
+    uint64_t pattern = 0;
+    memcpy(&pattern, &value, sizeof pattern);
+    return pattern;
+}
+
 /* `out` holds the `count` values of the C function for the valid input. */
 static void run_udf(HMODULE xll, const char *procedure, const struct inputs *in, const double *out,
                     size_t count) {
@@ -102,8 +109,7 @@ static void run_udf(HMODULE xll, const char *procedure, const struct inputs *in,
         got = is_row ? got->val.array.lparray : got;
     }
     for (size_t i = 0; i < count; ++i) {
-        // NOLINTNEXTLINE(bugprone-suspicious-memory-comparison,cert-exp42-c,cert-flp37-c): bits
-        check(got[i].xltype == xltypeNum && memcmp(&got[i].val.num, &out[i], sizeof out[i]) == 0,
+        check(got[i].xltype == xltypeNum && bits(got[i].val.num) == bits(out[i]),
               "bits of the C function", procedure);
     }
     v = in->invalid;
