@@ -1,12 +1,6 @@
 # Only shrinks: a new exception adds its line in the same change.
 capi/generated/api.rs 12
-<<<<<<< HEAD
-examples/accuracy.rs 4
-examples/ulp_accuracy.rs 4
-examples/validation_report.rs 7
 excel-xll/tests/harness.c 1
-=======
->>>>>>> 33edfe3652b003b6c6ff419cb9d9e90b8f1d0d00
 go/internal/fixture/fixture.go 1
 src/lib.rs 1
 src/single_precision.rs 1

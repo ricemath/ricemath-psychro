@@ -111,6 +111,7 @@ static const struct sample samples[] = {
     {"vap_pres", 0.2, 1400},  {"enthalpy", 30, 50000},        {"specific_hum", 0.01, 0.01},
     {"altitude", 1000, 300},  {"station_pressure", 14, 95000}, {"sea_level_pressure", 14.696, 101325},
     {"t_rankine", 537, 298},  {"t_fahrenheit", 77, 25},       {"volume", 13.5, 0.85},
+    {"t_kelvin", 537, 298},   {"t_celsius", 77, 25},
 };
 #define INVALID_INPUT (-1e30)
 
