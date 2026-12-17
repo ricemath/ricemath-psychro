@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Header declarations against the exported symbols of C static libraries.
+r"""Header declarations against the exported symbols of C static libraries.
 
 Usage: python3 -I tools/check_capi_symbols.py <header> <archive.a> [<archive.a> ...]
 
 The header must declare exactly 175 names (3 helpers and 172 functions), each
-matching ``^(?:int32_t |const char \\*)(rm_psychro_\\w+)\\(`` at the start of a
-line, with no repeated name. Each archive is GNU ar (``!<arch>\\n``). The
+matching ``^(?:int32_t |const char \*)(rm_psychro_\w+)\(`` at the start of a
+line, with no repeated name. Each archive is GNU ar (``!<arch>\n``). The
 symbol index is the first member, named ``/`` (32-bit big-endian count and
 offsets) or ``/SYM64/`` (64-bit). Exported names are the index names that
 start with ``rm_psychro_``. They must equal the header names. The ELF
@@ -31,6 +31,7 @@ MACHINES = {40: "arm", 62: "x86_64", 183: "aarch64"}
 
 
 def die(message: str) -> NoReturn:
+    """Print the message to stderr and exit 1."""
     print(message, file=sys.stderr)
     raise SystemExit(1)
 
@@ -154,6 +155,7 @@ def machine_of(path: str, members: list[tuple[str, bytes]]) -> str:
 
 
 def main(argv: list[str]) -> int:
+    """Check each archive against the header; return the exit code."""
     if len(argv) < 3:
         die("usage: check_capi_symbols.py <header> <archive.a> [<archive.a> ...]")
     declared, header_ok = header_names(argv[1])
