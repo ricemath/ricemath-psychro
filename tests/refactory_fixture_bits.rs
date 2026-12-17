@@ -10,7 +10,8 @@ fn fixture_bits_keeps_its_documented_round_input_cast_expect() {
         1
     );
     let documented = concat!(
-        "#[expect(\n",
+        "#[",
+        "expect(\n",
         "    clippy::cast_possible_truncation,\n",
         "    reason = \"The intended round-to-nearest binary32 rounding, the same as the wasm caller\"\n",
         ")]\n",
