@@ -168,7 +168,11 @@ static void run_udf(HMODULE xll, const char *procedure, int nargs, const double 
 }
 
 #define DEFINE_TEST(name, id, shape, args, help, h1, h2, h3)                                     \
-    static int32_t c_##name(const double *v, double *out) { return CALL_##shape(name, v, out); } \
+    static int32_t c_##name(const double *v, double *out) {                                      \
+        float fl[COUNT_B3R7] = {0.0F};                                                           \
+        (void)fl;                                                                                \
+        return CALL_##shape(name, v, out);                                                       \
+    }                                                                                            \
     static void test_##name(HMODULE xll) {                                                       \
         double valid[3] = {0.0, 0.0, 0.0};                                                       \
         double invalid[3] = {INVALID_INPUT, INVALID_INPUT, INVALID_INPUT};                       \

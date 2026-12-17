@@ -57,6 +57,12 @@ typedef int32_t (*rm_b3)(double, double, double, double *);
 typedef int32_t (*rm_b7)(double, double, double, double *, double *, double *, double *, double *,
                          double *, double *);
 
+typedef int32_t (*rm_f1)(float, float *);
+typedef int32_t (*rm_f2)(float, float, float *);
+typedef int32_t (*rm_f3)(float, float, float, float *);
+typedef int32_t (*rm_f7)(float, float, float, float *, float *, float *, float *, float *, float *,
+                         float *);
+
 static XLOPER12 *helper_b1(rm_b1 fn, double a) {
     double out = 0.0;
     return answer(fn(a, &out), &out, COUNT_B1R1);
@@ -78,6 +84,34 @@ static XLOPER12 *helper_b7(rm_b7 fn, double a, double b, double c) {
                   COUNT_B3R7);
 }
 
+/* The f32 helpers: a double goes in as a float, and the floats are widened to doubles. */
+static XLOPER12 *helper_f1(rm_f1 fn, double a) {
+    float fl[COUNT_B3R7] = {0.0F};
+    double out[COUNT_B3R7] = {0.0};
+    return answer(widen(fn((float)a, &fl[0]), fl, out, COUNT_F1R1), out, COUNT_F1R1);
+}
+
+static XLOPER12 *helper_f2(rm_f2 fn, double a, double b) {
+    float fl[COUNT_B3R7] = {0.0F};
+    double out[COUNT_B3R7] = {0.0};
+    return answer(widen(fn((float)a, (float)b, &fl[0]), fl, out, COUNT_F2R1), out, COUNT_F2R1);
+}
+
+static XLOPER12 *helper_f3(rm_f3 fn, double a, double b, double c) {
+    float fl[COUNT_B3R7] = {0.0F};
+    double out[COUNT_B3R7] = {0.0};
+    return answer(widen(fn((float)a, (float)b, (float)c, &fl[0]), fl, out, COUNT_F3R1), out,
+                  COUNT_F3R1);
+}
+
+static XLOPER12 *helper_f7(rm_f7 fn, double a, double b, double c) {
+    float fl[COUNT_B3R7] = {0.0F};
+    double out[COUNT_B3R7] = {0.0};
+    int32_t const status = fn((float)a, (float)b, (float)c, &fl[0], &fl[1], &fl[2], &fl[3], &fl[4],
+                              &fl[5], &fl[6]);
+    return answer(widen(status, fl, out, COUNT_F3R7), out, COUNT_F3R7);
+}
+
 #define DEFINE_B1R1(name)                                                                    \
     XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a);                                        \
     XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a) { return helper_b1(rm_psychro_##name, a); }
@@ -95,6 +129,24 @@ static XLOPER12 *helper_b7(rm_b7 fn, double a, double b, double c) {
     XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c);                      \
     XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c) {                     \
         return helper_b7(rm_psychro_##name, a, b, c);                                          \
+    }
+#define DEFINE_F1R1(name)                                                                    \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a);                                        \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a) { return helper_f1(rm_psychro_##name, a); }
+#define DEFINE_F2R1(name)                                                                           \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b);                                     \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b) {                                    \
+        return helper_f2(rm_psychro_##name, a, b);                                                  \
+    }
+#define DEFINE_F3R1(name)                                                                      \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c);                      \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c) {                     \
+        return helper_f3(rm_psychro_##name, a, b, c);                                          \
+    }
+#define DEFINE_F3R7(name)                                                                      \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c);                      \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c) {                     \
+        return helper_f7(rm_psychro_##name, a, b, c);                                          \
     }
 #define DEFINE_UDF(name, id, shape, args, help, h1, h2, h3) DEFINE_##shape(name)
 XLL_UDF_LIST(DEFINE_UDF)
