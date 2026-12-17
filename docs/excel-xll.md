@@ -1,6 +1,6 @@
 # Excel XLL add-in
 
-**Languages:** [Rust](../README.md) | [C](c-api.md) | [Excel (Office.js)](excel.md) | Excel XLL
+**Languages:** [Rust](https://github.com/ricemath/ricemath-psychro/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-psychro/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-psychro/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-psychro/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-psychro/blob/main/docs/c-api.md) | [Ada](https://github.com/ricemath/ricemath-psychro/blob/main/docs/ada.md) | [Excel](https://github.com/ricemath/ricemath-psychro/blob/main/docs/excel.md) | [R (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#r) | [Perl (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#perl) | [Java (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#java) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#csharp) | [PHP (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#vb)
 
 The XLL is a native Excel add-in for Windows. It gives Excel the same moist-air functions as the library, as user defined functions (UDFs) named `PSYCHRO.<ID>`. Each UDF calls one function of the C library.
 
@@ -217,3657 +217,1355 @@ A UDF that gives seven values (shape B3R7) gives a row of seven cells. Enter it 
 | `PSYCHRO.SI32_VAP_PRES_FROM_T_DEW_POINT` | t_dew_point | `rm_psychro_vap_pres_from_t_dew_point_si_f32` | SI, single precision |
 | `PSYCHRO.SI32_VAPOR_PRESSURE_DEFICIT` | t_dry_bulb, hum_ratio, pressure | `rm_psychro_vapor_pressure_deficit_si_f32` | SI, single precision |
 
-### `PSYCHRO.CALC_FROM_REL_HUM`
+### `calc_from_rel_hum`
 
-**In plain words:** All IP moist-air properties from relative humidity. Row: hum_ratio lb/lb, t_wet_bulb degF, t_dew_point degF, vap_pres psi, enthalpy Btu/lb, volume ft3/lb, degree_of_saturation.
+**In plain words:** Gives you the whole moist-air state in one call, when you know the temperature, the relative humidity and the pressure. Use it when you need many properties at once.
 
-**Call:** `=PSYCHRO.CALC_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`
+**Call:**
 
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `rel_hum` | number | see Meaning | Relative humidity fraction, 0 to 1. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** a row of 7 numbers
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.CALC_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_calc_from_rel_hum_ip` and gives its result.
-
-### `PSYCHRO.CALC_FROM_T_DEW_POINT`
-
-**In plain words:** All IP moist-air properties from dew-point temperature. Row: hum_ratio lb/lb, t_wet_bulb degF, rel_hum, vap_pres psi, enthalpy Btu/lb, volume ft3/lb, degree_of_saturation.
-
-**Call:** `=PSYCHRO.CALC_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)`
+- `=PSYCHRO.CALC_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)` (IP (inch-pound))
+- `=PSYCHRO.SI_CALC_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)` (SI)
+- `=PSYCHRO.IP32_CALC_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)` (IP, single precision)
+- `=PSYCHRO.SI32_CALC_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)` (SI, single precision)
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `t_dew_point` | number | see Meaning | Dew-point temperature in degF, -148 to 392, at most the dry bulb. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
+| `t_dry_bulb` | number | IP and SI | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | see Meaning |
+| `rel_hum` | number | IP and SI | IP: Relative humidity fraction, 0 to 1. SI: Relative humidity fraction, 0 to 1. | see Meaning |
+| `pressure` | number | IP and SI | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | see Meaning |
 
 **Result:** a row of 7 numbers
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Errors:**
 
-**Example:** `=PSYCHRO.CALC_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)`. The section Example shows real printed results.
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Method:** the UDF calls the C function `rm_psychro_calc_from_t_dew_point_ip` and gives its result.
+**Example:** `=PSYCHRO.CALC_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-### `PSYCHRO.CALC_FROM_T_WET_BULB`
+**Method:** each UDF calls the C function `rm_psychro_calc_from_rel_hum_ip` (or the suffix form of it) and gives its result.
 
-**In plain words:** All IP moist-air properties from wet-bulb temperature. Row: hum_ratio lb/lb, t_dew_point degF, rel_hum, vap_pres psi, enthalpy Btu/lb, volume ft3/lb, degree_of_saturation.
+### `calc_from_t_dew_point`
 
-**Call:** `=PSYCHRO.CALC_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`
+**In plain words:** Gives you the whole moist-air state in one call, when you know the temperature, the dew point and the pressure. Use it when you need many properties at once.
+
+**Call:**
+
+- `=PSYCHRO.CALC_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)` (IP (inch-pound))
+- `=PSYCHRO.SI_CALC_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)` (SI)
+- `=PSYCHRO.IP32_CALC_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)` (IP, single precision)
+- `=PSYCHRO.SI32_CALC_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)` (SI, single precision)
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `t_wet_bulb` | number | see Meaning | Wet-bulb temperature in degF, -148 to 392, at most the dry bulb. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
+| `t_dry_bulb` | number | IP and SI | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | see Meaning |
+| `t_dew_point` | number | IP and SI | IP: Dew-point temperature in degF, -148 to 392, at most the dry bulb. SI: Dew-point temperature in degC, at most the dry bulb. | see Meaning |
+| `pressure` | number | IP and SI | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | see Meaning |
 
 **Result:** a row of 7 numbers
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Errors:**
 
-**Example:** `=PSYCHRO.CALC_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`. The section Example shows real printed results.
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Method:** the UDF calls the C function `rm_psychro_calc_from_t_wet_bulb_ip` and gives its result.
+**Example:** `=PSYCHRO.CALC_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-### `PSYCHRO.DEGREE_OF_SATURATION`
+**Method:** each UDF calls the C function `rm_psychro_calc_from_t_dew_point_ip` (or the suffix form of it) and gives its result.
 
-**In plain words:** IP humidity ratio divided by saturated humidity ratio. Returns degree of saturation, dimensionless (1).
+### `calc_from_t_wet_bulb`
 
-**Call:** `=PSYCHRO.DEGREE_OF_SATURATION(t_dry_bulb, hum_ratio, pressure)`
+**In plain words:** Gives you the whole moist-air state in one call, when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you need many properties at once.
 
-**Inputs:**
+**Call:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in lb/lb, 0 or more; floored at 1e-7. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.DEGREE_OF_SATURATION(t_dry_bulb, hum_ratio, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_degree_of_saturation_ip` and gives its result.
-
-### `PSYCHRO.DRY_AIR_DENSITY`
-
-**In plain words:** Density of dry air. Returns lb/ft3.
-
-**Call:** `=PSYCHRO.DRY_AIR_DENSITY(t_dry_bulb, pressure)`
+- `=PSYCHRO.CALC_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` (IP (inch-pound))
+- `=PSYCHRO.SI_CALC_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` (SI)
+- `=PSYCHRO.IP32_CALC_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` (IP, single precision)
+- `=PSYCHRO.SI32_CALC_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` (SI, single precision)
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.DRY_AIR_DENSITY(t_dry_bulb, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_dry_air_density_ip` and gives its result.
-
-### `PSYCHRO.DRY_AIR_ENTHALPY`
-
-**In plain words:** Enthalpy of dry air. Returns Btu/lb.
-
-**Call:** `=PSYCHRO.DRY_AIR_ENTHALPY(t_dry_bulb)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.DRY_AIR_ENTHALPY(t_dry_bulb)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_dry_air_enthalpy_ip` and gives its result.
-
-### `PSYCHRO.DRY_AIR_VOLUME`
-
-**In plain words:** Specific volume of dry air. Returns ft3/lb.
-
-**Call:** `=PSYCHRO.DRY_AIR_VOLUME(t_dry_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.DRY_AIR_VOLUME(t_dry_bulb, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_dry_air_volume_ip` and gives its result.
-
-### `PSYCHRO.HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB`
-
-**In plain words:** Humidity ratio from enthalpy and dry-bulb temperature. Returns lb/lb.
-
-**Call:** `=PSYCHRO.HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB(enthalpy, t_dry_bulb)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `enthalpy` | number | see Meaning | Enthalpy in Btu/lb. | see Meaning |
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB(enthalpy, t_dry_bulb)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip` and gives its result.
-
-### `PSYCHRO.HUM_RATIO_FROM_REL_HUM`
-
-**In plain words:** Humidity ratio from relative humidity. Returns lb/lb.
-
-**Call:** `=PSYCHRO.HUM_RATIO_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `rel_hum` | number | see Meaning | Relative humidity fraction, 0 to 1. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.HUM_RATIO_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_hum_ratio_from_rel_hum_ip` and gives its result.
-
-### `PSYCHRO.HUM_RATIO_FROM_SPECIFIC_HUM`
-
-**In plain words:** Humidity ratio from specific humidity. Returns lb/lb.
-
-**Call:** `=PSYCHRO.HUM_RATIO_FROM_SPECIFIC_HUM(specific_hum)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `specific_hum` | number | see Meaning | Specific humidity in lb/lb, 0 to below 1. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.HUM_RATIO_FROM_SPECIFIC_HUM(specific_hum)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_hum_ratio_from_specific_hum_ip` and gives its result.
-
-### `PSYCHRO.HUM_RATIO_FROM_T_DEW_POINT`
-
-**In plain words:** Humidity ratio from dew-point temperature. Returns lb/lb.
-
-**Call:** `=PSYCHRO.HUM_RATIO_FROM_T_DEW_POINT(t_dew_point, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dew_point` | number | see Meaning | Dew-point temperature in degF, -148 to 392. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.HUM_RATIO_FROM_T_DEW_POINT(t_dew_point, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_hum_ratio_from_t_dew_point_ip` and gives its result.
-
-### `PSYCHRO.HUM_RATIO_FROM_T_WET_BULB`
-
-**In plain words:** Humidity ratio from wet-bulb temperature. Returns lb/lb.
-
-**Call:** `=PSYCHRO.HUM_RATIO_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `t_wet_bulb` | number | see Meaning | Wet-bulb temperature in degF, at most the dry bulb. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.HUM_RATIO_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_hum_ratio_from_t_wet_bulb_ip` and gives its result.
-
-### `PSYCHRO.HUM_RATIO_FROM_VAP_PRES`
-
-**In plain words:** Humidity ratio from vapour pressure. Returns lb/lb.
-
-**Call:** `=PSYCHRO.HUM_RATIO_FROM_VAP_PRES(vap_pres, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `vap_pres` | number | see Meaning | Vapour pressure in psi, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above the vapour pressure. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.HUM_RATIO_FROM_VAP_PRES(vap_pres, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_hum_ratio_from_vap_pres_ip` and gives its result.
-
-### `PSYCHRO.MOIST_AIR_DENSITY`
-
-**In plain words:** Density of moist air. Returns lb/ft3.
-
-**Call:** `=PSYCHRO.MOIST_AIR_DENSITY(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in lb/lb, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.MOIST_AIR_DENSITY(t_dry_bulb, hum_ratio, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_moist_air_density_ip` and gives its result.
-
-### `PSYCHRO.MOIST_AIR_ENTHALPY`
-
-**In plain words:** Enthalpy of moist air. Returns Btu/lb.
-
-**Call:** `=PSYCHRO.MOIST_AIR_ENTHALPY(t_dry_bulb, hum_ratio)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in lb/lb, 0 or more. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.MOIST_AIR_ENTHALPY(t_dry_bulb, hum_ratio)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_moist_air_enthalpy_ip` and gives its result.
-
-### `PSYCHRO.MOIST_AIR_VOLUME`
-
-**In plain words:** Specific volume of moist air. Returns ft3/lb.
-
-**Call:** `=PSYCHRO.MOIST_AIR_VOLUME(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in lb/lb, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.MOIST_AIR_VOLUME(t_dry_bulb, hum_ratio, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_moist_air_volume_ip` and gives its result.
-
-### `PSYCHRO.REL_HUM_FROM_HUM_RATIO`
-
-**In plain words:** Relative humidity from humidity ratio. Returns a fraction (1).
-
-**Call:** `=PSYCHRO.REL_HUM_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in lb/lb, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.REL_HUM_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_rel_hum_from_hum_ratio_ip` and gives its result.
-
-### `PSYCHRO.REL_HUM_FROM_T_DEW_POINT`
-
-**In plain words:** Relative humidity from dew-point temperature. Returns a fraction (1).
-
-**Call:** `=PSYCHRO.REL_HUM_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `t_dew_point` | number | see Meaning | Dew-point temperature in degF, at most the dry bulb. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.REL_HUM_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_rel_hum_from_t_dew_point_ip` and gives its result.
-
-### `PSYCHRO.REL_HUM_FROM_T_WET_BULB`
-
-**In plain words:** Relative humidity from wet-bulb temperature. Returns a fraction (1).
-
-**Call:** `=PSYCHRO.REL_HUM_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `t_wet_bulb` | number | see Meaning | Wet-bulb temperature in degF, at most the dry bulb. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.REL_HUM_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_rel_hum_from_t_wet_bulb_ip` and gives its result.
-
-### `PSYCHRO.REL_HUM_FROM_VAP_PRES`
-
-**In plain words:** Relative humidity from vapour pressure. Returns a fraction (1).
-
-**Call:** `=PSYCHRO.REL_HUM_FROM_VAP_PRES(t_dry_bulb, vap_pres)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `vap_pres` | number | see Meaning | Vapour pressure in psi, 0 or more. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.REL_HUM_FROM_VAP_PRES(t_dry_bulb, vap_pres)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_rel_hum_from_vap_pres_ip` and gives its result.
-
-### `PSYCHRO.SAT_AIR_ENTHALPY`
-
-**In plain words:** Enthalpy of saturated air. Returns Btu/lb.
-
-**Call:** `=PSYCHRO.SAT_AIR_ENTHALPY(t_dry_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SAT_AIR_ENTHALPY(t_dry_bulb, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_sat_air_enthalpy_ip` and gives its result.
-
-### `PSYCHRO.SAT_HUM_RATIO`
-
-**In plain words:** Humidity ratio of saturated air. Returns lb/lb.
-
-**Call:** `=PSYCHRO.SAT_HUM_RATIO(t_dry_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SAT_HUM_RATIO(t_dry_bulb, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_sat_hum_ratio_ip` and gives its result.
-
-### `PSYCHRO.SAT_VAP_PRES`
-
-**In plain words:** Saturation vapour pressure. Returns psi.
-
-**Call:** `=PSYCHRO.SAT_VAP_PRES(t_dry_bulb)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SAT_VAP_PRES(t_dry_bulb)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_sat_vap_pres_ip` and gives its result.
-
-### `PSYCHRO.SEA_LEVEL_PRESSURE`
-
-**In plain words:** Sea-level pressure from station pressure. Returns psi.
-
-**Call:** `=PSYCHRO.SEA_LEVEL_PRESSURE(station_pressure, altitude, t_dry_bulb)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `station_pressure` | number | see Meaning | Station pressure in psi, above 0. | see Meaning |
-| `altitude` | number | see Meaning | Altitude in ft. | see Meaning |
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SEA_LEVEL_PRESSURE(station_pressure, altitude, t_dry_bulb)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_sea_level_pressure_ip` and gives its result.
-
-### `PSYCHRO.SPECIFIC_HUM_FROM_HUM_RATIO`
-
-**In plain words:** Specific humidity from humidity ratio. Returns lb/lb.
-
-**Call:** `=PSYCHRO.SPECIFIC_HUM_FROM_HUM_RATIO(hum_ratio)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `hum_ratio` | number | see Meaning | Humidity ratio in lb/lb, 0 or more. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SPECIFIC_HUM_FROM_HUM_RATIO(hum_ratio)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_specific_hum_from_hum_ratio_ip` and gives its result.
-
-### `PSYCHRO.STANDARD_ATM_PRESSURE`
-
-**In plain words:** Standard-atmosphere pressure. Returns psi.
-
-**Call:** `=PSYCHRO.STANDARD_ATM_PRESSURE(altitude)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `altitude` | number | see Meaning | Altitude in ft, below about 145446. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.STANDARD_ATM_PRESSURE(altitude)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_standard_atm_pressure_ip` and gives its result.
-
-### `PSYCHRO.STANDARD_ATM_TEMPERATURE`
-
-**In plain words:** Standard-atmosphere temperature. Returns degF.
-
-**Call:** `=PSYCHRO.STANDARD_ATM_TEMPERATURE(altitude)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `altitude` | number | see Meaning | Altitude in ft. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.STANDARD_ATM_TEMPERATURE(altitude)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_standard_atm_temperature_ip` and gives its result.
-
-### `PSYCHRO.STATION_PRESSURE`
-
-**In plain words:** Station pressure from sea-level pressure. Returns psi.
-
-**Call:** `=PSYCHRO.STATION_PRESSURE(sea_level_pressure, altitude, t_dry_bulb)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sea_level_pressure` | number | see Meaning | Sea-level pressure in psi, above 0. | see Meaning |
-| `altitude` | number | see Meaning | Altitude in ft. | see Meaning |
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.STATION_PRESSURE(sea_level_pressure, altitude, t_dry_bulb)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_station_pressure_ip` and gives its result.
-
-### `PSYCHRO.T_DEW_POINT_FROM_HUM_RATIO`
-
-**In plain words:** Dew-point temperature from humidity ratio. Returns degF.
-
-**Call:** `=PSYCHRO.T_DEW_POINT_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in lb/lb, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.T_DEW_POINT_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_t_dew_point_from_hum_ratio_ip` and gives its result.
-
-### `PSYCHRO.T_DEW_POINT_FROM_REL_HUM`
-
-**In plain words:** Dew-point temperature from relative humidity. Returns degF.
-
-**Call:** `=PSYCHRO.T_DEW_POINT_FROM_REL_HUM(t_dry_bulb, rel_hum)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `rel_hum` | number | see Meaning | Relative humidity fraction, 0 to 1. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.T_DEW_POINT_FROM_REL_HUM(t_dry_bulb, rel_hum)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_t_dew_point_from_rel_hum_ip` and gives its result.
-
-### `PSYCHRO.T_DEW_POINT_FROM_T_WET_BULB`
-
-**In plain words:** Dew-point temperature from wet-bulb temperature. Returns degF.
-
-**Call:** `=PSYCHRO.T_DEW_POINT_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `t_wet_bulb` | number | see Meaning | Wet-bulb temperature in degF, at most the dry bulb. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.T_DEW_POINT_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_t_dew_point_from_t_wet_bulb_ip` and gives its result.
-
-### `PSYCHRO.T_DEW_POINT_FROM_VAP_PRES`
-
-**In plain words:** Dew-point temperature from vapour pressure. Returns degF.
-
-**Call:** `=PSYCHRO.T_DEW_POINT_FROM_VAP_PRES(t_dry_bulb, vap_pres)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `vap_pres` | number | see Meaning | Vapour pressure in psi, inside the saturation range. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.T_DEW_POINT_FROM_VAP_PRES(t_dry_bulb, vap_pres)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_t_dew_point_from_vap_pres_ip` and gives its result.
-
-### `PSYCHRO.T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO`
-
-**In plain words:** Dry-bulb temperature from enthalpy and humidity ratio. Returns degF.
-
-**Call:** `=PSYCHRO.T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO(enthalpy, hum_ratio)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `enthalpy` | number | see Meaning | Enthalpy in Btu/lb. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in lb/lb, 0 or more. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO(enthalpy, hum_ratio)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip` and gives its result.
-
-### `PSYCHRO.T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO`
-
-**In plain words:** Dry-bulb temperature from moist-air volume. Returns degF.
-
-**Call:** `=PSYCHRO.T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO(volume, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `volume` | number | see Meaning | Specific volume in ft3/lb. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in lb/lb, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO(volume, hum_ratio, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip` and gives its result.
-
-### `PSYCHRO.T_FAHRENHEIT_FROM_T_RANKINE`
-
-**In plain words:** Temperature in degrees Fahrenheit from degrees Rankine. Returns degF.
-
-**Call:** `=PSYCHRO.T_FAHRENHEIT_FROM_T_RANKINE(t_rankine)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_rankine` | number | see Meaning | Temperature in degR. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.T_FAHRENHEIT_FROM_T_RANKINE(t_rankine)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_t_fahrenheit_from_t_rankine_ip` and gives its result.
-
-### `PSYCHRO.T_RANKINE_FROM_T_FAHRENHEIT`
-
-**In plain words:** Temperature in degrees Rankine from degrees Fahrenheit. Returns degR.
-
-**Call:** `=PSYCHRO.T_RANKINE_FROM_T_FAHRENHEIT(t_fahrenheit)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_fahrenheit` | number | see Meaning | Temperature in degF. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.T_RANKINE_FROM_T_FAHRENHEIT(t_fahrenheit)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_t_rankine_from_t_fahrenheit_ip` and gives its result.
-
-### `PSYCHRO.T_WET_BULB_FROM_HUM_RATIO`
-
-**In plain words:** Wet-bulb temperature from humidity ratio. Returns degF.
-
-**Call:** `=PSYCHRO.T_WET_BULB_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in lb/lb, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.T_WET_BULB_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_t_wet_bulb_from_hum_ratio_ip` and gives its result.
-
-### `PSYCHRO.T_WET_BULB_FROM_REL_HUM`
-
-**In plain words:** Wet-bulb temperature from relative humidity. Returns degF.
-
-**Call:** `=PSYCHRO.T_WET_BULB_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `rel_hum` | number | see Meaning | Relative humidity fraction, 0 to 1. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.T_WET_BULB_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_t_wet_bulb_from_rel_hum_ip` and gives its result.
-
-### `PSYCHRO.T_WET_BULB_FROM_T_DEW_POINT`
-
-**In plain words:** Wet-bulb temperature from dew-point temperature. Returns degF.
-
-**Call:** `=PSYCHRO.T_WET_BULB_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `t_dew_point` | number | see Meaning | Dew-point temperature in degF, at most the dry bulb. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.T_WET_BULB_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_t_wet_bulb_from_t_dew_point_ip` and gives its result.
-
-### `PSYCHRO.VAP_PRES_FROM_HUM_RATIO`
-
-**In plain words:** Vapour pressure from humidity ratio. Returns psi.
-
-**Call:** `=PSYCHRO.VAP_PRES_FROM_HUM_RATIO(hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `hum_ratio` | number | see Meaning | Humidity ratio in lb/lb, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.VAP_PRES_FROM_HUM_RATIO(hum_ratio, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_vap_pres_from_hum_ratio_ip` and gives its result.
-
-### `PSYCHRO.VAP_PRES_FROM_REL_HUM`
-
-**In plain words:** Vapour pressure from relative humidity. Returns psi.
-
-**Call:** `=PSYCHRO.VAP_PRES_FROM_REL_HUM(t_dry_bulb, rel_hum)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `rel_hum` | number | see Meaning | Relative humidity fraction, 0 to 1. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.VAP_PRES_FROM_REL_HUM(t_dry_bulb, rel_hum)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_vap_pres_from_rel_hum_ip` and gives its result.
-
-### `PSYCHRO.VAP_PRES_FROM_T_DEW_POINT`
-
-**In plain words:** Vapour pressure from dew-point temperature. Returns psi.
-
-**Call:** `=PSYCHRO.VAP_PRES_FROM_T_DEW_POINT(t_dew_point)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dew_point` | number | see Meaning | Dew-point temperature in degF, -148 to 392. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.VAP_PRES_FROM_T_DEW_POINT(t_dew_point)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_vap_pres_from_t_dew_point_ip` and gives its result.
-
-### `PSYCHRO.VAPOR_PRESSURE_DEFICIT`
-
-**In plain words:** Saturation vapour pressure minus vapour pressure. Returns psi.
-
-**Call:** `=PSYCHRO.VAPOR_PRESSURE_DEFICIT(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in lb/lb, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.VAPOR_PRESSURE_DEFICIT(t_dry_bulb, hum_ratio, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_vapor_pressure_deficit_ip` and gives its result.
-
-### `PSYCHRO.SI_CALC_FROM_REL_HUM`
-
-**In plain words:** All SI moist-air properties from relative humidity. Row: hum_ratio kg/kg, t_wet_bulb degC, t_dew_point degC, vap_pres Pa, enthalpy J/kg, volume m3/kg, degree_of_saturation.
-
-**Call:** `=PSYCHRO.SI_CALC_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `rel_hum` | number | see Meaning | Relative humidity fraction, 0 to 1. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
+| `t_dry_bulb` | number | IP and SI | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | see Meaning |
+| `t_wet_bulb` | number | IP and SI | IP: Wet-bulb temperature in degF, -148 to 392, at most the dry bulb. SI: Wet-bulb temperature in degC, at most the dry bulb. | see Meaning |
+| `pressure` | number | IP and SI | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | see Meaning |
 
 **Result:** a row of 7 numbers
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Errors:**
 
-**Example:** `=PSYCHRO.SI_CALC_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`. The section Example shows real printed results.
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Method:** the UDF calls the C function `rm_psychro_calc_from_rel_hum_si` and gives its result.
+**Example:** `=PSYCHRO.CALC_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-### `PSYCHRO.SI_CALC_FROM_T_DEW_POINT`
+**Method:** each UDF calls the C function `rm_psychro_calc_from_t_wet_bulb_ip` (or the suffix form of it) and gives its result.
 
-**In plain words:** All SI moist-air properties from dew-point temperature. Row: hum_ratio kg/kg, t_wet_bulb degC, rel_hum, vap_pres Pa, enthalpy J/kg, volume m3/kg, degree_of_saturation.
+### `degree_of_saturation`
 
-**Call:** `=PSYCHRO.SI_CALC_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)`
+**In plain words:** Tells you how full of water the air is, compared with full air at the same temperature and pressure. The answer is 0 for dry air and 1 for full air.
 
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `t_dew_point` | number | see Meaning | Dew-point temperature in degC, at most the dry bulb. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
-
-**Result:** a row of 7 numbers
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_CALC_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_calc_from_t_dew_point_si` and gives its result.
-
-### `PSYCHRO.SI_CALC_FROM_T_WET_BULB`
-
-**In plain words:** All SI moist-air properties from wet-bulb temperature. Row: hum_ratio kg/kg, t_dew_point degC, rel_hum, vap_pres Pa, enthalpy J/kg, volume m3/kg, degree_of_saturation.
-
-**Call:** `=PSYCHRO.SI_CALC_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `t_wet_bulb` | number | see Meaning | Wet-bulb temperature in degC, at most the dry bulb. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
-
-**Result:** a row of 7 numbers
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_CALC_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_calc_from_t_wet_bulb_si` and gives its result.
-
-### `PSYCHRO.SI_DEGREE_OF_SATURATION`
-
-**In plain words:** SI humidity ratio divided by saturated humidity ratio. Returns a fraction (1).
-
-**Call:** `=PSYCHRO.SI_DEGREE_OF_SATURATION(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in kg/kg, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_DEGREE_OF_SATURATION(t_dry_bulb, hum_ratio, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_degree_of_saturation_si` and gives its result.
-
-### `PSYCHRO.SI_DRY_AIR_DENSITY`
-
-**In plain words:** Density of dry air. Returns kg/m3.
-
-**Call:** `=PSYCHRO.SI_DRY_AIR_DENSITY(t_dry_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_DRY_AIR_DENSITY(t_dry_bulb, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_dry_air_density_si` and gives its result.
-
-### `PSYCHRO.SI_DRY_AIR_ENTHALPY`
-
-**In plain words:** Enthalpy of dry air. Returns J/kg.
-
-**Call:** `=PSYCHRO.SI_DRY_AIR_ENTHALPY(t_dry_bulb)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_DRY_AIR_ENTHALPY(t_dry_bulb)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_dry_air_enthalpy_si` and gives its result.
-
-### `PSYCHRO.SI_DRY_AIR_VOLUME`
-
-**In plain words:** Specific volume of dry air. Returns m3/kg.
-
-**Call:** `=PSYCHRO.SI_DRY_AIR_VOLUME(t_dry_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_DRY_AIR_VOLUME(t_dry_bulb, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_dry_air_volume_si` and gives its result.
-
-### `PSYCHRO.SI_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB`
-
-**In plain words:** Humidity ratio from enthalpy and dry-bulb temperature. Returns kg/kg.
-
-**Call:** `=PSYCHRO.SI_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB(enthalpy, t_dry_bulb)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `enthalpy` | number | see Meaning | Enthalpy in J/kg. | see Meaning |
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB(enthalpy, t_dry_bulb)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si` and gives its result.
-
-### `PSYCHRO.SI_HUM_RATIO_FROM_REL_HUM`
-
-**In plain words:** Humidity ratio from relative humidity. Returns kg/kg.
-
-**Call:** `=PSYCHRO.SI_HUM_RATIO_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `rel_hum` | number | see Meaning | Relative humidity fraction, 0 to 1. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_HUM_RATIO_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_hum_ratio_from_rel_hum_si` and gives its result.
-
-### `PSYCHRO.SI_HUM_RATIO_FROM_SPECIFIC_HUM`
-
-**In plain words:** Humidity ratio from specific humidity. Returns kg/kg.
-
-**Call:** `=PSYCHRO.SI_HUM_RATIO_FROM_SPECIFIC_HUM(specific_hum)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `specific_hum` | number | see Meaning | Specific humidity in kg/kg, 0 to below 1. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_HUM_RATIO_FROM_SPECIFIC_HUM(specific_hum)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_hum_ratio_from_specific_hum_si` and gives its result.
-
-### `PSYCHRO.SI_HUM_RATIO_FROM_T_DEW_POINT`
-
-**In plain words:** Humidity ratio from dew-point temperature. Returns kg/kg.
-
-**Call:** `=PSYCHRO.SI_HUM_RATIO_FROM_T_DEW_POINT(t_dew_point, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dew_point` | number | see Meaning | Dew-point temperature in degC, -100 to 200. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_HUM_RATIO_FROM_T_DEW_POINT(t_dew_point, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_hum_ratio_from_t_dew_point_si` and gives its result.
-
-### `PSYCHRO.SI_HUM_RATIO_FROM_T_WET_BULB`
-
-**In plain words:** Humidity ratio from wet-bulb temperature. Returns kg/kg.
-
-**Call:** `=PSYCHRO.SI_HUM_RATIO_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC. | see Meaning |
-| `t_wet_bulb` | number | see Meaning | Wet-bulb temperature in degC, at most the dry bulb. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_HUM_RATIO_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_hum_ratio_from_t_wet_bulb_si` and gives its result.
-
-### `PSYCHRO.SI_HUM_RATIO_FROM_VAP_PRES`
-
-**In plain words:** Humidity ratio from vapour pressure. Returns kg/kg.
-
-**Call:** `=PSYCHRO.SI_HUM_RATIO_FROM_VAP_PRES(vap_pres, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `vap_pres` | number | see Meaning | Vapour pressure in Pa, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above the vapour pressure. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_HUM_RATIO_FROM_VAP_PRES(vap_pres, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_hum_ratio_from_vap_pres_si` and gives its result.
-
-### `PSYCHRO.SI_MOIST_AIR_DENSITY`
-
-**In plain words:** Density of moist air. Returns kg/m3.
-
-**Call:** `=PSYCHRO.SI_MOIST_AIR_DENSITY(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in kg/kg, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_MOIST_AIR_DENSITY(t_dry_bulb, hum_ratio, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_moist_air_density_si` and gives its result.
-
-### `PSYCHRO.SI_MOIST_AIR_ENTHALPY`
-
-**In plain words:** Enthalpy of moist air. Returns J/kg.
-
-**Call:** `=PSYCHRO.SI_MOIST_AIR_ENTHALPY(t_dry_bulb, hum_ratio)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in kg/kg, 0 or more. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_MOIST_AIR_ENTHALPY(t_dry_bulb, hum_ratio)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_moist_air_enthalpy_si` and gives its result.
-
-### `PSYCHRO.SI_MOIST_AIR_VOLUME`
-
-**In plain words:** Specific volume of moist air. Returns m3/kg.
-
-**Call:** `=PSYCHRO.SI_MOIST_AIR_VOLUME(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in kg/kg, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_MOIST_AIR_VOLUME(t_dry_bulb, hum_ratio, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_moist_air_volume_si` and gives its result.
-
-### `PSYCHRO.SI_REL_HUM_FROM_HUM_RATIO`
-
-**In plain words:** Relative humidity from humidity ratio. Returns a fraction (1).
-
-**Call:** `=PSYCHRO.SI_REL_HUM_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in kg/kg, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_REL_HUM_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_rel_hum_from_hum_ratio_si` and gives its result.
-
-### `PSYCHRO.SI_REL_HUM_FROM_T_DEW_POINT`
-
-**In plain words:** Relative humidity from dew-point temperature. Returns a fraction (1).
-
-**Call:** `=PSYCHRO.SI_REL_HUM_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `t_dew_point` | number | see Meaning | Dew-point temperature in degC, at most the dry bulb. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_REL_HUM_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_rel_hum_from_t_dew_point_si` and gives its result.
-
-### `PSYCHRO.SI_REL_HUM_FROM_T_WET_BULB`
-
-**In plain words:** Relative humidity from wet-bulb temperature. Returns a fraction (1).
-
-**Call:** `=PSYCHRO.SI_REL_HUM_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `t_wet_bulb` | number | see Meaning | Wet-bulb temperature in degC, at most the dry bulb. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_REL_HUM_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_rel_hum_from_t_wet_bulb_si` and gives its result.
-
-### `PSYCHRO.SI_REL_HUM_FROM_VAP_PRES`
-
-**In plain words:** Relative humidity from vapour pressure. Returns a fraction (1).
-
-**Call:** `=PSYCHRO.SI_REL_HUM_FROM_VAP_PRES(t_dry_bulb, vap_pres)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `vap_pres` | number | see Meaning | Vapour pressure in Pa, 0 or more. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_REL_HUM_FROM_VAP_PRES(t_dry_bulb, vap_pres)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_rel_hum_from_vap_pres_si` and gives its result.
-
-### `PSYCHRO.SI_SAT_AIR_ENTHALPY`
-
-**In plain words:** Enthalpy of saturated air. Returns J/kg.
-
-**Call:** `=PSYCHRO.SI_SAT_AIR_ENTHALPY(t_dry_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_SAT_AIR_ENTHALPY(t_dry_bulb, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_sat_air_enthalpy_si` and gives its result.
-
-### `PSYCHRO.SI_SAT_HUM_RATIO`
-
-**In plain words:** Humidity ratio of saturated air. Returns kg/kg.
-
-**Call:** `=PSYCHRO.SI_SAT_HUM_RATIO(t_dry_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_SAT_HUM_RATIO(t_dry_bulb, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_sat_hum_ratio_si` and gives its result.
-
-### `PSYCHRO.SI_SAT_VAP_PRES`
-
-**In plain words:** Saturation vapour pressure. Returns Pa.
-
-**Call:** `=PSYCHRO.SI_SAT_VAP_PRES(t_dry_bulb)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_SAT_VAP_PRES(t_dry_bulb)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_sat_vap_pres_si` and gives its result.
-
-### `PSYCHRO.SI_SEA_LEVEL_PRESSURE`
-
-**In plain words:** Sea-level pressure from station pressure. Returns Pa.
-
-**Call:** `=PSYCHRO.SI_SEA_LEVEL_PRESSURE(station_pressure, altitude, t_dry_bulb)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `station_pressure` | number | see Meaning | Station pressure in Pa, above 0. | see Meaning |
-| `altitude` | number | see Meaning | Altitude in m. | see Meaning |
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_SEA_LEVEL_PRESSURE(station_pressure, altitude, t_dry_bulb)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_sea_level_pressure_si` and gives its result.
-
-### `PSYCHRO.SI_SPECIFIC_HUM_FROM_HUM_RATIO`
-
-**In plain words:** Specific humidity from humidity ratio. Returns kg/kg.
-
-**Call:** `=PSYCHRO.SI_SPECIFIC_HUM_FROM_HUM_RATIO(hum_ratio)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `hum_ratio` | number | see Meaning | Humidity ratio in kg/kg, 0 or more. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_SPECIFIC_HUM_FROM_HUM_RATIO(hum_ratio)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_specific_hum_from_hum_ratio_si` and gives its result.
-
-### `PSYCHRO.SI_STANDARD_ATM_PRESSURE`
-
-**In plain words:** Standard-atmosphere pressure. Returns Pa.
-
-**Call:** `=PSYCHRO.SI_STANDARD_ATM_PRESSURE(altitude)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `altitude` | number | see Meaning | Altitude in m, below about 44307. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_STANDARD_ATM_PRESSURE(altitude)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_standard_atm_pressure_si` and gives its result.
-
-### `PSYCHRO.SI_STANDARD_ATM_TEMPERATURE`
-
-**In plain words:** Standard-atmosphere temperature. Returns degC.
-
-**Call:** `=PSYCHRO.SI_STANDARD_ATM_TEMPERATURE(altitude)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `altitude` | number | see Meaning | Altitude in m. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_STANDARD_ATM_TEMPERATURE(altitude)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_standard_atm_temperature_si` and gives its result.
-
-### `PSYCHRO.SI_STATION_PRESSURE`
-
-**In plain words:** Station pressure from sea-level pressure. Returns Pa.
-
-**Call:** `=PSYCHRO.SI_STATION_PRESSURE(sea_level_pressure, altitude, t_dry_bulb)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sea_level_pressure` | number | see Meaning | Sea-level pressure in Pa, above 0. | see Meaning |
-| `altitude` | number | see Meaning | Altitude in m. | see Meaning |
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_STATION_PRESSURE(sea_level_pressure, altitude, t_dry_bulb)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_station_pressure_si` and gives its result.
-
-### `PSYCHRO.SI_T_CELSIUS_FROM_T_KELVIN`
-
-**In plain words:** Temperature in degrees Celsius from kelvin. Returns degC.
-
-**Call:** `=PSYCHRO.SI_T_CELSIUS_FROM_T_KELVIN(t_kelvin)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_kelvin` | number | see Meaning | Temperature in K. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_T_CELSIUS_FROM_T_KELVIN(t_kelvin)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_t_celsius_from_t_kelvin_si` and gives its result.
-
-### `PSYCHRO.SI_T_DEW_POINT_FROM_HUM_RATIO`
-
-**In plain words:** Dew-point temperature from humidity ratio. Returns degC.
-
-**Call:** `=PSYCHRO.SI_T_DEW_POINT_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in kg/kg, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_T_DEW_POINT_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_t_dew_point_from_hum_ratio_si` and gives its result.
-
-### `PSYCHRO.SI_T_DEW_POINT_FROM_REL_HUM`
-
-**In plain words:** Dew-point temperature from relative humidity. Returns degC.
-
-**Call:** `=PSYCHRO.SI_T_DEW_POINT_FROM_REL_HUM(t_dry_bulb, rel_hum)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `rel_hum` | number | see Meaning | Relative humidity fraction, 0 to 1. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_T_DEW_POINT_FROM_REL_HUM(t_dry_bulb, rel_hum)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_t_dew_point_from_rel_hum_si` and gives its result.
-
-### `PSYCHRO.SI_T_DEW_POINT_FROM_T_WET_BULB`
-
-**In plain words:** Dew-point temperature from wet-bulb temperature. Returns degC.
-
-**Call:** `=PSYCHRO.SI_T_DEW_POINT_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `t_wet_bulb` | number | see Meaning | Wet-bulb temperature in degC, at most the dry bulb. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_T_DEW_POINT_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_t_dew_point_from_t_wet_bulb_si` and gives its result.
-
-### `PSYCHRO.SI_T_DEW_POINT_FROM_VAP_PRES`
-
-**In plain words:** Dew-point temperature from vapour pressure. Returns degC.
-
-**Call:** `=PSYCHRO.SI_T_DEW_POINT_FROM_VAP_PRES(t_dry_bulb, vap_pres)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `vap_pres` | number | see Meaning | Vapour pressure in Pa, inside the saturation range. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_T_DEW_POINT_FROM_VAP_PRES(t_dry_bulb, vap_pres)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_t_dew_point_from_vap_pres_si` and gives its result.
-
-### `PSYCHRO.SI_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO`
-
-**In plain words:** Dry-bulb temperature from enthalpy and humidity ratio. Returns degC.
-
-**Call:** `=PSYCHRO.SI_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO(enthalpy, hum_ratio)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `enthalpy` | number | see Meaning | Enthalpy in J/kg. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in kg/kg, 0 or more. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO(enthalpy, hum_ratio)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si` and gives its result.
-
-### `PSYCHRO.SI_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO`
-
-**In plain words:** Dry-bulb temperature from moist-air volume. Returns degC.
-
-**Call:** `=PSYCHRO.SI_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO(volume, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `volume` | number | see Meaning | Specific volume in m3/kg. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in kg/kg, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO(volume, hum_ratio, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si` and gives its result.
-
-### `PSYCHRO.SI_T_KELVIN_FROM_T_CELSIUS`
-
-**In plain words:** Temperature in kelvin from degrees Celsius. Returns K.
-
-**Call:** `=PSYCHRO.SI_T_KELVIN_FROM_T_CELSIUS(t_celsius)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_celsius` | number | see Meaning | Temperature in degC. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_T_KELVIN_FROM_T_CELSIUS(t_celsius)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_t_kelvin_from_t_celsius_si` and gives its result.
-
-### `PSYCHRO.SI_T_WET_BULB_FROM_HUM_RATIO`
-
-**In plain words:** Wet-bulb temperature from humidity ratio. Returns degC.
-
-**Call:** `=PSYCHRO.SI_T_WET_BULB_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in kg/kg, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_T_WET_BULB_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_t_wet_bulb_from_hum_ratio_si` and gives its result.
-
-### `PSYCHRO.SI_T_WET_BULB_FROM_REL_HUM`
-
-**In plain words:** Wet-bulb temperature from relative humidity. Returns degC.
-
-**Call:** `=PSYCHRO.SI_T_WET_BULB_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `rel_hum` | number | see Meaning | Relative humidity fraction, 0 to 1. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_T_WET_BULB_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_t_wet_bulb_from_rel_hum_si` and gives its result.
-
-### `PSYCHRO.SI_T_WET_BULB_FROM_T_DEW_POINT`
-
-**In plain words:** Wet-bulb temperature from dew-point temperature. Returns degC.
-
-**Call:** `=PSYCHRO.SI_T_WET_BULB_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `t_dew_point` | number | see Meaning | Dew-point temperature in degC, at most the dry bulb. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_T_WET_BULB_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_t_wet_bulb_from_t_dew_point_si` and gives its result.
-
-### `PSYCHRO.SI_VAP_PRES_FROM_HUM_RATIO`
-
-**In plain words:** Vapour pressure from humidity ratio. Returns Pa.
-
-**Call:** `=PSYCHRO.SI_VAP_PRES_FROM_HUM_RATIO(hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `hum_ratio` | number | see Meaning | Humidity ratio in kg/kg, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_VAP_PRES_FROM_HUM_RATIO(hum_ratio, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_vap_pres_from_hum_ratio_si` and gives its result.
-
-### `PSYCHRO.SI_VAP_PRES_FROM_REL_HUM`
-
-**In plain words:** Vapour pressure from relative humidity. Returns Pa.
-
-**Call:** `=PSYCHRO.SI_VAP_PRES_FROM_REL_HUM(t_dry_bulb, rel_hum)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `rel_hum` | number | see Meaning | Relative humidity fraction, 0 to 1. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_VAP_PRES_FROM_REL_HUM(t_dry_bulb, rel_hum)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_vap_pres_from_rel_hum_si` and gives its result.
-
-### `PSYCHRO.SI_VAP_PRES_FROM_T_DEW_POINT`
-
-**In plain words:** Vapour pressure from dew-point temperature. Returns Pa.
-
-**Call:** `=PSYCHRO.SI_VAP_PRES_FROM_T_DEW_POINT(t_dew_point)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dew_point` | number | see Meaning | Dew-point temperature in degC, -100 to 200. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_VAP_PRES_FROM_T_DEW_POINT(t_dew_point)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_vap_pres_from_t_dew_point_si` and gives its result.
-
-### `PSYCHRO.SI_VAPOR_PRESSURE_DEFICIT`
-
-**In plain words:** Saturation vapour pressure minus vapour pressure. Returns Pa.
-
-**Call:** `=PSYCHRO.SI_VAPOR_PRESSURE_DEFICIT(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in kg/kg, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI_VAPOR_PRESSURE_DEFICIT(t_dry_bulb, hum_ratio, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_vapor_pressure_deficit_si` and gives its result.
-
-### `PSYCHRO.IP32_CALC_FROM_REL_HUM`
-
-**In plain words:** All IP moist-air properties from relative humidity. Row: hum_ratio lb/lb, t_wet_bulb degF, t_dew_point degF, vap_pres psi, enthalpy Btu/lb, volume ft3/lb, degree_of_saturation.
-
-**Call:** `=PSYCHRO.IP32_CALC_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `rel_hum` | number | see Meaning | Relative humidity fraction, 0 to 1. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** a row of 7 numbers
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.IP32_CALC_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_calc_from_rel_hum_ip_f32` and gives its result.
-
-### `PSYCHRO.IP32_CALC_FROM_T_DEW_POINT`
-
-**In plain words:** All IP moist-air properties from dew-point temperature. Row: hum_ratio lb/lb, t_wet_bulb degF, rel_hum, vap_pres psi, enthalpy Btu/lb, volume ft3/lb, degree_of_saturation.
-
-**Call:** `=PSYCHRO.IP32_CALC_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `t_dew_point` | number | see Meaning | Dew-point temperature in degF, -148 to 392, at most the dry bulb. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** a row of 7 numbers
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.IP32_CALC_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_calc_from_t_dew_point_ip_f32` and gives its result.
-
-### `PSYCHRO.IP32_CALC_FROM_T_WET_BULB`
-
-**In plain words:** All IP moist-air properties from wet-bulb temperature. Row: hum_ratio lb/lb, t_dew_point degF, rel_hum, vap_pres psi, enthalpy Btu/lb, volume ft3/lb, degree_of_saturation.
-
-**Call:** `=PSYCHRO.IP32_CALC_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `t_wet_bulb` | number | see Meaning | Wet-bulb temperature in degF, -148 to 392, at most the dry bulb. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** a row of 7 numbers
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.IP32_CALC_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_calc_from_t_wet_bulb_ip_f32` and gives its result.
-
-### `PSYCHRO.IP32_DEGREE_OF_SATURATION`
-
-**In plain words:** IP humidity ratio divided by saturated humidity ratio. Returns degree of saturation, dimensionless (1).
-
-**Call:** `=PSYCHRO.IP32_DEGREE_OF_SATURATION(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in lb/lb, 0 or more; floored at 1e-7. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.IP32_DEGREE_OF_SATURATION(t_dry_bulb, hum_ratio, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_degree_of_saturation_ip_f32` and gives its result.
-
-### `PSYCHRO.IP32_DRY_AIR_DENSITY`
-
-**In plain words:** Density of dry air. Returns lb/ft3.
-
-**Call:** `=PSYCHRO.IP32_DRY_AIR_DENSITY(t_dry_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.IP32_DRY_AIR_DENSITY(t_dry_bulb, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_dry_air_density_ip_f32` and gives its result.
-
-### `PSYCHRO.IP32_DRY_AIR_ENTHALPY`
-
-**In plain words:** Enthalpy of dry air. Returns Btu/lb.
-
-**Call:** `=PSYCHRO.IP32_DRY_AIR_ENTHALPY(t_dry_bulb)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.IP32_DRY_AIR_ENTHALPY(t_dry_bulb)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_dry_air_enthalpy_ip_f32` and gives its result.
-
-### `PSYCHRO.IP32_DRY_AIR_VOLUME`
-
-**In plain words:** Specific volume of dry air. Returns ft3/lb.
-
-**Call:** `=PSYCHRO.IP32_DRY_AIR_VOLUME(t_dry_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.IP32_DRY_AIR_VOLUME(t_dry_bulb, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_dry_air_volume_ip_f32` and gives its result.
-
-### `PSYCHRO.IP32_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB`
-
-**In plain words:** Humidity ratio from enthalpy and dry-bulb temperature. Returns lb/lb.
-
-**Call:** `=PSYCHRO.IP32_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB(enthalpy, t_dry_bulb)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `enthalpy` | number | see Meaning | Enthalpy in Btu/lb. | see Meaning |
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.IP32_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB(enthalpy, t_dry_bulb)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_f32` and gives its result.
-
-### `PSYCHRO.IP32_HUM_RATIO_FROM_REL_HUM`
-
-**In plain words:** Humidity ratio from relative humidity. Returns lb/lb.
-
-**Call:** `=PSYCHRO.IP32_HUM_RATIO_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `rel_hum` | number | see Meaning | Relative humidity fraction, 0 to 1. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.IP32_HUM_RATIO_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_hum_ratio_from_rel_hum_ip_f32` and gives its result.
-
-### `PSYCHRO.IP32_HUM_RATIO_FROM_SPECIFIC_HUM`
-
-**In plain words:** Humidity ratio from specific humidity. Returns lb/lb.
-
-**Call:** `=PSYCHRO.IP32_HUM_RATIO_FROM_SPECIFIC_HUM(specific_hum)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `specific_hum` | number | see Meaning | Specific humidity in lb/lb, 0 to below 1. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.IP32_HUM_RATIO_FROM_SPECIFIC_HUM(specific_hum)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_hum_ratio_from_specific_hum_ip_f32` and gives its result.
-
-### `PSYCHRO.IP32_HUM_RATIO_FROM_T_DEW_POINT`
-
-**In plain words:** Humidity ratio from dew-point temperature. Returns lb/lb.
-
-**Call:** `=PSYCHRO.IP32_HUM_RATIO_FROM_T_DEW_POINT(t_dew_point, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dew_point` | number | see Meaning | Dew-point temperature in degF, -148 to 392. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.IP32_HUM_RATIO_FROM_T_DEW_POINT(t_dew_point, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_hum_ratio_from_t_dew_point_ip_f32` and gives its result.
-
-### `PSYCHRO.IP32_HUM_RATIO_FROM_T_WET_BULB`
-
-**In plain words:** Humidity ratio from wet-bulb temperature. Returns lb/lb.
-
-**Call:** `=PSYCHRO.IP32_HUM_RATIO_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `t_wet_bulb` | number | see Meaning | Wet-bulb temperature in degF, at most the dry bulb. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.IP32_HUM_RATIO_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_hum_ratio_from_t_wet_bulb_ip_f32` and gives its result.
-
-### `PSYCHRO.IP32_HUM_RATIO_FROM_VAP_PRES`
-
-**In plain words:** Humidity ratio from vapour pressure. Returns lb/lb.
-
-**Call:** `=PSYCHRO.IP32_HUM_RATIO_FROM_VAP_PRES(vap_pres, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `vap_pres` | number | see Meaning | Vapour pressure in psi, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above the vapour pressure. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.IP32_HUM_RATIO_FROM_VAP_PRES(vap_pres, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_hum_ratio_from_vap_pres_ip_f32` and gives its result.
-
-### `PSYCHRO.IP32_MOIST_AIR_DENSITY`
-
-**In plain words:** Density of moist air. Returns lb/ft3.
-
-**Call:** `=PSYCHRO.IP32_MOIST_AIR_DENSITY(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in lb/lb, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.IP32_MOIST_AIR_DENSITY(t_dry_bulb, hum_ratio, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_moist_air_density_ip_f32` and gives its result.
-
-### `PSYCHRO.IP32_MOIST_AIR_ENTHALPY`
-
-**In plain words:** Enthalpy of moist air. Returns Btu/lb.
-
-**Call:** `=PSYCHRO.IP32_MOIST_AIR_ENTHALPY(t_dry_bulb, hum_ratio)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in lb/lb, 0 or more. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.IP32_MOIST_AIR_ENTHALPY(t_dry_bulb, hum_ratio)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_moist_air_enthalpy_ip_f32` and gives its result.
-
-### `PSYCHRO.IP32_MOIST_AIR_VOLUME`
-
-**In plain words:** Specific volume of moist air. Returns ft3/lb.
-
-**Call:** `=PSYCHRO.IP32_MOIST_AIR_VOLUME(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in lb/lb, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.IP32_MOIST_AIR_VOLUME(t_dry_bulb, hum_ratio, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_moist_air_volume_ip_f32` and gives its result.
-
-### `PSYCHRO.IP32_REL_HUM_FROM_HUM_RATIO`
-
-**In plain words:** Relative humidity from humidity ratio. Returns a fraction (1).
-
-**Call:** `=PSYCHRO.IP32_REL_HUM_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in lb/lb, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.IP32_REL_HUM_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_rel_hum_from_hum_ratio_ip_f32` and gives its result.
-
-### `PSYCHRO.IP32_REL_HUM_FROM_T_DEW_POINT`
-
-**In plain words:** Relative humidity from dew-point temperature. Returns a fraction (1).
-
-**Call:** `=PSYCHRO.IP32_REL_HUM_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `t_dew_point` | number | see Meaning | Dew-point temperature in degF, at most the dry bulb. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.IP32_REL_HUM_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_rel_hum_from_t_dew_point_ip_f32` and gives its result.
-
-### `PSYCHRO.IP32_REL_HUM_FROM_T_WET_BULB`
-
-**In plain words:** Relative humidity from wet-bulb temperature. Returns a fraction (1).
-
-**Call:** `=PSYCHRO.IP32_REL_HUM_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `t_wet_bulb` | number | see Meaning | Wet-bulb temperature in degF, at most the dry bulb. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.IP32_REL_HUM_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_rel_hum_from_t_wet_bulb_ip_f32` and gives its result.
-
-### `PSYCHRO.IP32_REL_HUM_FROM_VAP_PRES`
-
-**In plain words:** Relative humidity from vapour pressure. Returns a fraction (1).
-
-**Call:** `=PSYCHRO.IP32_REL_HUM_FROM_VAP_PRES(t_dry_bulb, vap_pres)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `vap_pres` | number | see Meaning | Vapour pressure in psi, 0 or more. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.IP32_REL_HUM_FROM_VAP_PRES(t_dry_bulb, vap_pres)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_rel_hum_from_vap_pres_ip_f32` and gives its result.
-
-### `PSYCHRO.IP32_SAT_AIR_ENTHALPY`
-
-**In plain words:** Enthalpy of saturated air. Returns Btu/lb.
-
-**Call:** `=PSYCHRO.IP32_SAT_AIR_ENTHALPY(t_dry_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.IP32_SAT_AIR_ENTHALPY(t_dry_bulb, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_sat_air_enthalpy_ip_f32` and gives its result.
-
-### `PSYCHRO.IP32_SAT_HUM_RATIO`
-
-**In plain words:** Humidity ratio of saturated air. Returns lb/lb.
-
-**Call:** `=PSYCHRO.IP32_SAT_HUM_RATIO(t_dry_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.IP32_SAT_HUM_RATIO(t_dry_bulb, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_sat_hum_ratio_ip_f32` and gives its result.
-
-### `PSYCHRO.IP32_SAT_VAP_PRES`
-
-**In plain words:** Saturation vapour pressure. Returns psi.
-
-**Call:** `=PSYCHRO.IP32_SAT_VAP_PRES(t_dry_bulb)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.IP32_SAT_VAP_PRES(t_dry_bulb)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_sat_vap_pres_ip_f32` and gives its result.
-
-### `PSYCHRO.IP32_SEA_LEVEL_PRESSURE`
-
-**In plain words:** Sea-level pressure from station pressure. Returns psi.
-
-**Call:** `=PSYCHRO.IP32_SEA_LEVEL_PRESSURE(station_pressure, altitude, t_dry_bulb)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `station_pressure` | number | see Meaning | Station pressure in psi, above 0. | see Meaning |
-| `altitude` | number | see Meaning | Altitude in ft. | see Meaning |
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.IP32_SEA_LEVEL_PRESSURE(station_pressure, altitude, t_dry_bulb)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_sea_level_pressure_ip_f32` and gives its result.
-
-### `PSYCHRO.IP32_SPECIFIC_HUM_FROM_HUM_RATIO`
-
-**In plain words:** Specific humidity from humidity ratio. Returns lb/lb.
-
-**Call:** `=PSYCHRO.IP32_SPECIFIC_HUM_FROM_HUM_RATIO(hum_ratio)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `hum_ratio` | number | see Meaning | Humidity ratio in lb/lb, 0 or more. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Call:**
 
-**Example:** `=PSYCHRO.IP32_SPECIFIC_HUM_FROM_HUM_RATIO(hum_ratio)`. The section Example shows real printed results.
+- `=PSYCHRO.DEGREE_OF_SATURATION(t_dry_bulb, hum_ratio, pressure)` (IP (inch-pound))
+- `=PSYCHRO.SI_DEGREE_OF_SATURATION(t_dry_bulb, hum_ratio, pressure)` (SI)
+- `=PSYCHRO.IP32_DEGREE_OF_SATURATION(t_dry_bulb, hum_ratio, pressure)` (IP, single precision)
+- `=PSYCHRO.SI32_DEGREE_OF_SATURATION(t_dry_bulb, hum_ratio, pressure)` (SI, single precision)
 
-**Method:** the UDF calls the C function `rm_psychro_specific_hum_from_hum_ratio_ip_f32` and gives its result.
-
-### `PSYCHRO.IP32_STANDARD_ATM_PRESSURE`
-
-**In plain words:** Standard-atmosphere pressure. Returns psi.
-
-**Call:** `=PSYCHRO.IP32_STANDARD_ATM_PRESSURE(altitude)`
-
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `altitude` | number | see Meaning | Altitude in ft, below about 145446. | see Meaning |
+| `t_dry_bulb` | number | IP and SI | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | see Meaning |
+| `hum_ratio` | number | IP and SI | IP: Humidity ratio in lb/lb, 0 or more; floored at 1e-7. SI: Humidity ratio in kg/kg, 0 or more. | see Meaning |
+| `pressure` | number | IP and SI | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | see Meaning |
 
 **Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.IP32_STANDARD_ATM_PRESSURE(altitude)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_standard_atm_pressure_ip_f32` and gives its result.
-
-### `PSYCHRO.IP32_STANDARD_ATM_TEMPERATURE`
 
-**In plain words:** Standard-atmosphere temperature. Returns degF.
+**Errors:**
 
-**Call:** `=PSYCHRO.IP32_STANDARD_ATM_TEMPERATURE(altitude)`
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `altitude` | number | see Meaning | Altitude in ft. | see Meaning |
+**Example:** `=PSYCHRO.DEGREE_OF_SATURATION(t_dry_bulb, hum_ratio, pressure)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Method:** each UDF calls the C function `rm_psychro_degree_of_saturation_ip` (or the suffix form of it) and gives its result.
 
-**Example:** `=PSYCHRO.IP32_STANDARD_ATM_TEMPERATURE(altitude)`. The section Example shows real printed results.
+### `dry_air_density`
 
-**Method:** the UDF calls the C function `rm_psychro_standard_atm_temperature_ip_f32` and gives its result.
+**In plain words:** Tells you the mass of 1 m3 of dry air, at a temperature and a pressure. Use it to turn an air flow in volume into a flow in mass.
 
-### `PSYCHRO.IP32_STATION_PRESSURE`
+**Call:**
 
-**In plain words:** Station pressure from sea-level pressure. Returns psi.
+- `=PSYCHRO.DRY_AIR_DENSITY(t_dry_bulb, pressure)` (IP (inch-pound))
+- `=PSYCHRO.SI_DRY_AIR_DENSITY(t_dry_bulb, pressure)` (SI)
+- `=PSYCHRO.IP32_DRY_AIR_DENSITY(t_dry_bulb, pressure)` (IP, single precision)
+- `=PSYCHRO.SI32_DRY_AIR_DENSITY(t_dry_bulb, pressure)` (SI, single precision)
 
-**Call:** `=PSYCHRO.IP32_STATION_PRESSURE(sea_level_pressure, altitude, t_dry_bulb)`
-
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sea_level_pressure` | number | see Meaning | Sea-level pressure in psi, above 0. | see Meaning |
-| `altitude` | number | see Meaning | Altitude in ft. | see Meaning |
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF. | see Meaning |
+| `t_dry_bulb` | number | IP and SI | IP: Dry-bulb temperature in degF. SI: Dry-bulb temperature in degC. | see Meaning |
+| `pressure` | number | IP and SI | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | see Meaning |
 
 **Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
 
-**Example:** `=PSYCHRO.IP32_STATION_PRESSURE(sea_level_pressure, altitude, t_dry_bulb)`. The section Example shows real printed results.
+**Errors:**
 
-**Method:** the UDF calls the C function `rm_psychro_station_pressure_ip_f32` and gives its result.
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-### `PSYCHRO.IP32_T_DEW_POINT_FROM_HUM_RATIO`
+**Example:** `=PSYCHRO.DRY_AIR_DENSITY(t_dry_bulb, pressure)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-**In plain words:** Dew-point temperature from humidity ratio. Returns degF.
+**Method:** each UDF calls the C function `rm_psychro_dry_air_density_ip` (or the suffix form of it) and gives its result.
 
-**Call:** `=PSYCHRO.IP32_T_DEW_POINT_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`
+### `dry_air_enthalpy`
 
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in lb/lb, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.IP32_T_DEW_POINT_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`. The section Example shows real printed results.
+**In plain words:** Tells you the heat content of 1 kg of dry air at a temperature. Use it to size heating or cooling.
 
-**Method:** the UDF calls the C function `rm_psychro_t_dew_point_from_hum_ratio_ip_f32` and gives its result.
+**Call:**
 
-### `PSYCHRO.IP32_T_DEW_POINT_FROM_REL_HUM`
+- `=PSYCHRO.DRY_AIR_ENTHALPY(t_dry_bulb)` (IP (inch-pound))
+- `=PSYCHRO.SI_DRY_AIR_ENTHALPY(t_dry_bulb)` (SI)
+- `=PSYCHRO.IP32_DRY_AIR_ENTHALPY(t_dry_bulb)` (IP, single precision)
+- `=PSYCHRO.SI32_DRY_AIR_ENTHALPY(t_dry_bulb)` (SI, single precision)
 
-**In plain words:** Dew-point temperature from relative humidity. Returns degF.
-
-**Call:** `=PSYCHRO.IP32_T_DEW_POINT_FROM_REL_HUM(t_dry_bulb, rel_hum)`
-
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `rel_hum` | number | see Meaning | Relative humidity fraction, 0 to 1. | see Meaning |
+| `t_dry_bulb` | number | IP and SI | IP: Dry-bulb temperature in degF. SI: Dry-bulb temperature in degC. | see Meaning |
 
 **Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.IP32_T_DEW_POINT_FROM_REL_HUM(t_dry_bulb, rel_hum)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_t_dew_point_from_rel_hum_ip_f32` and gives its result.
-
-### `PSYCHRO.IP32_T_DEW_POINT_FROM_T_WET_BULB`
-
-**In plain words:** Dew-point temperature from wet-bulb temperature. Returns degF.
-
-**Call:** `=PSYCHRO.IP32_T_DEW_POINT_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`
 
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `t_wet_bulb` | number | see Meaning | Wet-bulb temperature in degF, at most the dry bulb. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
+**Errors:**
 
-**Result:** one number
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Example:** `=PSYCHRO.DRY_AIR_ENTHALPY(t_dry_bulb)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-**Example:** `=PSYCHRO.IP32_T_DEW_POINT_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`. The section Example shows real printed results.
+**Method:** each UDF calls the C function `rm_psychro_dry_air_enthalpy_ip` (or the suffix form of it) and gives its result.
 
-**Method:** the UDF calls the C function `rm_psychro_t_dew_point_from_t_wet_bulb_ip_f32` and gives its result.
+### `dry_air_volume`
 
-### `PSYCHRO.IP32_T_DEW_POINT_FROM_VAP_PRES`
+**In plain words:** Tells you how much space 1 kg of dry air takes, at a temperature and a pressure. Use it to size fans and ducts.
 
-**In plain words:** Dew-point temperature from vapour pressure. Returns degF.
+**Call:**
 
-**Call:** `=PSYCHRO.IP32_T_DEW_POINT_FROM_VAP_PRES(t_dry_bulb, vap_pres)`
+- `=PSYCHRO.DRY_AIR_VOLUME(t_dry_bulb, pressure)` (IP (inch-pound))
+- `=PSYCHRO.SI_DRY_AIR_VOLUME(t_dry_bulb, pressure)` (SI)
+- `=PSYCHRO.IP32_DRY_AIR_VOLUME(t_dry_bulb, pressure)` (IP, single precision)
+- `=PSYCHRO.SI32_DRY_AIR_VOLUME(t_dry_bulb, pressure)` (SI, single precision)
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `vap_pres` | number | see Meaning | Vapour pressure in psi, inside the saturation range. | see Meaning |
+| `t_dry_bulb` | number | IP and SI | IP: Dry-bulb temperature in degF. SI: Dry-bulb temperature in degC. | see Meaning |
+| `pressure` | number | IP and SI | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | see Meaning |
 
 **Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.IP32_T_DEW_POINT_FROM_VAP_PRES(t_dry_bulb, vap_pres)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_t_dew_point_from_vap_pres_ip_f32` and gives its result.
 
-### `PSYCHRO.IP32_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO`
+**Errors:**
 
-**In plain words:** Dry-bulb temperature from enthalpy and humidity ratio. Returns degF.
-
-**Call:** `=PSYCHRO.IP32_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO(enthalpy, hum_ratio)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `enthalpy` | number | see Meaning | Enthalpy in Btu/lb. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in lb/lb, 0 or more. | see Meaning |
-
-**Result:** one number
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Example:** `=PSYCHRO.DRY_AIR_VOLUME(t_dry_bulb, pressure)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-**Example:** `=PSYCHRO.IP32_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO(enthalpy, hum_ratio)`. The section Example shows real printed results.
+**Method:** each UDF calls the C function `rm_psychro_dry_air_volume_ip` (or the suffix form of it) and gives its result.
 
-**Method:** the UDF calls the C function `rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32` and gives its result.
+### `hum_ratio_from_enthalpy_and_t_dry_bulb`
 
-### `PSYCHRO.IP32_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO`
+**In plain words:** Tells you the humidity ratio when you know the heat content and the air temperature. Use it to undo a moist-air enthalpy calculation.
 
-**In plain words:** Dry-bulb temperature from moist-air volume. Returns degF.
+**Call:**
 
-**Call:** `=PSYCHRO.IP32_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO(volume, hum_ratio, pressure)`
+- `=PSYCHRO.HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB(enthalpy, t_dry_bulb)` (IP (inch-pound))
+- `=PSYCHRO.SI_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB(enthalpy, t_dry_bulb)` (SI)
+- `=PSYCHRO.IP32_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB(enthalpy, t_dry_bulb)` (IP, single precision)
+- `=PSYCHRO.SI32_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB(enthalpy, t_dry_bulb)` (SI, single precision)
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `volume` | number | see Meaning | Specific volume in ft3/lb. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in lb/lb, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
+| `enthalpy` | number | IP and SI | IP: Enthalpy in Btu/lb. SI: Enthalpy in J/kg. | see Meaning |
+| `t_dry_bulb` | number | IP and SI | IP: Dry-bulb temperature in degF. SI: Dry-bulb temperature in degC. | see Meaning |
 
 **Result:** one number
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Errors:**
 
-**Example:** `=PSYCHRO.IP32_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO(volume, hum_ratio, pressure)`. The section Example shows real printed results.
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Method:** the UDF calls the C function `rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_f32` and gives its result.
+**Example:** `=PSYCHRO.HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB(enthalpy, t_dry_bulb)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-### `PSYCHRO.IP32_T_FAHRENHEIT_FROM_T_RANKINE`
+**Method:** each UDF calls the C function `rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip` (or the suffix form of it) and gives its result.
 
-**In plain words:** Temperature in degrees Fahrenheit from degrees Rankine. Returns degF.
+### `hum_ratio_from_rel_hum`
 
-**Call:** `=PSYCHRO.IP32_T_FAHRENHEIT_FROM_T_RANKINE(t_rankine)`
+**In plain words:** Tells you how many kg of water the air holds for each kg of dry air, when you know the temperature, the relative humidity and the pressure. Use it when a sensor gives relative humidity.
 
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_rankine` | number | see Meaning | Temperature in degR. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.IP32_T_FAHRENHEIT_FROM_T_RANKINE(t_rankine)`. The section Example shows real printed results.
+**Call:**
 
-**Method:** the UDF calls the C function `rm_psychro_t_fahrenheit_from_t_rankine_ip_f32` and gives its result.
+- `=PSYCHRO.HUM_RATIO_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)` (IP (inch-pound))
+- `=PSYCHRO.SI_HUM_RATIO_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)` (SI)
+- `=PSYCHRO.IP32_HUM_RATIO_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)` (IP, single precision)
+- `=PSYCHRO.SI32_HUM_RATIO_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)` (SI, single precision)
 
-### `PSYCHRO.IP32_T_RANKINE_FROM_T_FAHRENHEIT`
-
-**In plain words:** Temperature in degrees Rankine from degrees Fahrenheit. Returns degR.
-
-**Call:** `=PSYCHRO.IP32_T_RANKINE_FROM_T_FAHRENHEIT(t_fahrenheit)`
-
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t_fahrenheit` | number | see Meaning | Temperature in degF. | see Meaning |
+| `t_dry_bulb` | number | IP and SI | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | see Meaning |
+| `rel_hum` | number | IP and SI | IP: Relative humidity fraction, 0 to 1. SI: Relative humidity fraction, 0 to 1. | see Meaning |
+| `pressure` | number | IP and SI | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | see Meaning |
 
 **Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.IP32_T_RANKINE_FROM_T_FAHRENHEIT(t_fahrenheit)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_t_rankine_from_t_fahrenheit_ip_f32` and gives its result.
-
-### `PSYCHRO.IP32_T_WET_BULB_FROM_HUM_RATIO`
-
-**In plain words:** Wet-bulb temperature from humidity ratio. Returns degF.
 
-**Call:** `=PSYCHRO.IP32_T_WET_BULB_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`
+**Errors:**
 
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in lb/lb, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Example:** `=PSYCHRO.HUM_RATIO_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-**Example:** `=PSYCHRO.IP32_T_WET_BULB_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`. The section Example shows real printed results.
+**Method:** each UDF calls the C function `rm_psychro_hum_ratio_from_rel_hum_ip` (or the suffix form of it) and gives its result.
 
-**Method:** the UDF calls the C function `rm_psychro_t_wet_bulb_from_hum_ratio_ip_f32` and gives its result.
+### `hum_ratio_from_specific_hum`
 
-### `PSYCHRO.IP32_T_WET_BULB_FROM_REL_HUM`
+**In plain words:** Changes a specific humidity into a humidity ratio. Use it when your data counts water per kg of moist air.
 
-**In plain words:** Wet-bulb temperature from relative humidity. Returns degF.
+**Call:**
 
-**Call:** `=PSYCHRO.IP32_T_WET_BULB_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`
+- `=PSYCHRO.HUM_RATIO_FROM_SPECIFIC_HUM(specific_hum)` (IP (inch-pound))
+- `=PSYCHRO.SI_HUM_RATIO_FROM_SPECIFIC_HUM(specific_hum)` (SI)
+- `=PSYCHRO.IP32_HUM_RATIO_FROM_SPECIFIC_HUM(specific_hum)` (IP, single precision)
+- `=PSYCHRO.SI32_HUM_RATIO_FROM_SPECIFIC_HUM(specific_hum)` (SI, single precision)
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `rel_hum` | number | see Meaning | Relative humidity fraction, 0 to 1. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
+| `specific_hum` | number | IP and SI | IP: Specific humidity in lb/lb, 0 to below 1. SI: Specific humidity in kg/kg, 0 to below 1. | see Meaning |
 
 **Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.IP32_T_WET_BULB_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`. The section Example shows real printed results.
 
-**Method:** the UDF calls the C function `rm_psychro_t_wet_bulb_from_rel_hum_ip_f32` and gives its result.
-
-### `PSYCHRO.IP32_T_WET_BULB_FROM_T_DEW_POINT`
-
-**In plain words:** Wet-bulb temperature from dew-point temperature. Returns degF.
-
-**Call:** `=PSYCHRO.IP32_T_WET_BULB_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `t_dew_point` | number | see Meaning | Dew-point temperature in degF, at most the dry bulb. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
+**Errors:**
 
-**Result:** one number
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Example:** `=PSYCHRO.HUM_RATIO_FROM_SPECIFIC_HUM(specific_hum)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-**Example:** `=PSYCHRO.IP32_T_WET_BULB_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)`. The section Example shows real printed results.
+**Method:** each UDF calls the C function `rm_psychro_hum_ratio_from_specific_hum_ip` (or the suffix form of it) and gives its result.
 
-**Method:** the UDF calls the C function `rm_psychro_t_wet_bulb_from_t_dew_point_ip_f32` and gives its result.
+### `hum_ratio_from_t_dew_point`
 
-### `PSYCHRO.IP32_VAP_PRES_FROM_HUM_RATIO`
+**In plain words:** Tells you the humidity ratio of the air when you know its dew point and the pressure. Use it when a dew-point sensor is your source.
 
-**In plain words:** Vapour pressure from humidity ratio. Returns psi.
+**Call:**
 
-**Call:** `=PSYCHRO.IP32_VAP_PRES_FROM_HUM_RATIO(hum_ratio, pressure)`
+- `=PSYCHRO.HUM_RATIO_FROM_T_DEW_POINT(t_dew_point, pressure)` (IP (inch-pound))
+- `=PSYCHRO.SI_HUM_RATIO_FROM_T_DEW_POINT(t_dew_point, pressure)` (SI)
+- `=PSYCHRO.IP32_HUM_RATIO_FROM_T_DEW_POINT(t_dew_point, pressure)` (IP, single precision)
+- `=PSYCHRO.SI32_HUM_RATIO_FROM_T_DEW_POINT(t_dew_point, pressure)` (SI, single precision)
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `hum_ratio` | number | see Meaning | Humidity ratio in lb/lb, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
+| `t_dew_point` | number | IP and SI | IP: Dew-point temperature in degF, -148 to 392. SI: Dew-point temperature in degC, -100 to 200. | see Meaning |
+| `pressure` | number | IP and SI | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | see Meaning |
 
 **Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.IP32_VAP_PRES_FROM_HUM_RATIO(hum_ratio, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_vap_pres_from_hum_ratio_ip_f32` and gives its result.
-
-### `PSYCHRO.IP32_VAP_PRES_FROM_REL_HUM`
-
-**In plain words:** Vapour pressure from relative humidity. Returns psi.
-
-**Call:** `=PSYCHRO.IP32_VAP_PRES_FROM_REL_HUM(t_dry_bulb, rel_hum)`
-
-**Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `rel_hum` | number | see Meaning | Relative humidity fraction, 0 to 1. | see Meaning |
+**Errors:**
 
-**Result:** one number
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Example:** `=PSYCHRO.HUM_RATIO_FROM_T_DEW_POINT(t_dew_point, pressure)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-**Example:** `=PSYCHRO.IP32_VAP_PRES_FROM_REL_HUM(t_dry_bulb, rel_hum)`. The section Example shows real printed results.
+**Method:** each UDF calls the C function `rm_psychro_hum_ratio_from_t_dew_point_ip` (or the suffix form of it) and gives its result.
 
-**Method:** the UDF calls the C function `rm_psychro_vap_pres_from_rel_hum_ip_f32` and gives its result.
+### `hum_ratio_from_t_wet_bulb`
 
-### `PSYCHRO.IP32_VAP_PRES_FROM_T_DEW_POINT`
+**In plain words:** Tells you the humidity ratio when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you have a wet-bulb thermometer.
 
-**In plain words:** Vapour pressure from dew-point temperature. Returns psi.
+**Call:**
 
-**Call:** `=PSYCHRO.IP32_VAP_PRES_FROM_T_DEW_POINT(t_dew_point)`
+- `=PSYCHRO.HUM_RATIO_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` (IP (inch-pound))
+- `=PSYCHRO.SI_HUM_RATIO_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` (SI)
+- `=PSYCHRO.IP32_HUM_RATIO_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` (IP, single precision)
+- `=PSYCHRO.SI32_HUM_RATIO_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` (SI, single precision)
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t_dew_point` | number | see Meaning | Dew-point temperature in degF, -148 to 392. | see Meaning |
+| `t_dry_bulb` | number | IP and SI | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC. | see Meaning |
+| `t_wet_bulb` | number | IP and SI | IP: Wet-bulb temperature in degF, at most the dry bulb. SI: Wet-bulb temperature in degC, at most the dry bulb. | see Meaning |
+| `pressure` | number | IP and SI | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | see Meaning |
 
 **Result:** one number
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Errors:**
 
-**Example:** `=PSYCHRO.IP32_VAP_PRES_FROM_T_DEW_POINT(t_dew_point)`. The section Example shows real printed results.
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Method:** the UDF calls the C function `rm_psychro_vap_pres_from_t_dew_point_ip_f32` and gives its result.
+**Example:** `=PSYCHRO.HUM_RATIO_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-### `PSYCHRO.IP32_VAPOR_PRESSURE_DEFICIT`
+**Method:** each UDF calls the C function `rm_psychro_hum_ratio_from_t_wet_bulb_ip` (or the suffix form of it) and gives its result.
 
-**In plain words:** Saturation vapour pressure minus vapour pressure. Returns psi.
+### `hum_ratio_from_vap_pres`
 
-**Call:** `=PSYCHRO.IP32_VAPOR_PRESSURE_DEFICIT(t_dry_bulb, hum_ratio, pressure)`
+**In plain words:** Tells you how many kg of water the air holds for each kg of dry air, when you know the vapour pressure. Use it to move from a pressure view to a mass view.
 
+**Call:**
+
+- `=PSYCHRO.HUM_RATIO_FROM_VAP_PRES(vap_pres, pressure)` (IP (inch-pound))
+- `=PSYCHRO.SI_HUM_RATIO_FROM_VAP_PRES(vap_pres, pressure)` (SI)
+- `=PSYCHRO.IP32_HUM_RATIO_FROM_VAP_PRES(vap_pres, pressure)` (IP, single precision)
+- `=PSYCHRO.SI32_HUM_RATIO_FROM_VAP_PRES(vap_pres, pressure)` (SI, single precision)
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degF, -148 to 392. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in lb/lb, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in psi, above 0. | see Meaning |
+| `vap_pres` | number | IP and SI | IP: Vapour pressure in psi, 0 or more. SI: Vapour pressure in Pa, 0 or more. | see Meaning |
+| `pressure` | number | IP and SI | IP: Total pressure in psi, above the vapour pressure. SI: Total pressure in Pa, above the vapour pressure. | see Meaning |
 
 **Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.IP32_VAPOR_PRESSURE_DEFICIT(t_dry_bulb, hum_ratio, pressure)`. The section Example shows real printed results.
 
-**Method:** the UDF calls the C function `rm_psychro_vapor_pressure_deficit_ip_f32` and gives its result.
+**Errors:**
 
-### `PSYCHRO.SI32_CALC_FROM_REL_HUM`
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**In plain words:** All SI moist-air properties from relative humidity. Row: hum_ratio kg/kg, t_wet_bulb degC, t_dew_point degC, vap_pres Pa, enthalpy J/kg, volume m3/kg, degree_of_saturation.
+**Example:** `=PSYCHRO.HUM_RATIO_FROM_VAP_PRES(vap_pres, pressure)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-**Call:** `=PSYCHRO.SI32_CALC_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`
+**Method:** each UDF calls the C function `rm_psychro_hum_ratio_from_vap_pres_ip` (or the suffix form of it) and gives its result.
 
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `rel_hum` | number | see Meaning | Relative humidity fraction, 0 to 1. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
-
-**Result:** a row of 7 numbers
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI32_CALC_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_calc_from_rel_hum_si_f32` and gives its result.
+### `moist_air_density`
 
-### `PSYCHRO.SI32_CALC_FROM_T_DEW_POINT`
+**In plain words:** Tells you the mass of 1 m3 of moist air, water included. Use it to turn an air flow in volume into a flow in mass.
 
-**In plain words:** All SI moist-air properties from dew-point temperature. Row: hum_ratio kg/kg, t_wet_bulb degC, rel_hum, vap_pres Pa, enthalpy J/kg, volume m3/kg, degree_of_saturation.
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_CALC_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)`
+- `=PSYCHRO.MOIST_AIR_DENSITY(t_dry_bulb, hum_ratio, pressure)` (IP (inch-pound))
+- `=PSYCHRO.SI_MOIST_AIR_DENSITY(t_dry_bulb, hum_ratio, pressure)` (SI)
+- `=PSYCHRO.IP32_MOIST_AIR_DENSITY(t_dry_bulb, hum_ratio, pressure)` (IP, single precision)
+- `=PSYCHRO.SI32_MOIST_AIR_DENSITY(t_dry_bulb, hum_ratio, pressure)` (SI, single precision)
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `t_dew_point` | number | see Meaning | Dew-point temperature in degC, at most the dry bulb. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
+| `t_dry_bulb` | number | IP and SI | IP: Dry-bulb temperature in degF. SI: Dry-bulb temperature in degC. | see Meaning |
+| `hum_ratio` | number | IP and SI | IP: Humidity ratio in lb/lb, 0 or more. SI: Humidity ratio in kg/kg, 0 or more. | see Meaning |
+| `pressure` | number | IP and SI | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | see Meaning |
 
-**Result:** a row of 7 numbers
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI32_CALC_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_calc_from_t_dew_point_si_f32` and gives its result.
-
-### `PSYCHRO.SI32_CALC_FROM_T_WET_BULB`
-
-**In plain words:** All SI moist-air properties from wet-bulb temperature. Row: hum_ratio kg/kg, t_dew_point degC, rel_hum, vap_pres Pa, enthalpy J/kg, volume m3/kg, degree_of_saturation.
-
-**Call:** `=PSYCHRO.SI32_CALC_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`
-
-**Inputs:**
+**Result:** one number
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `t_wet_bulb` | number | see Meaning | Wet-bulb temperature in degC, at most the dry bulb. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
+**Errors:**
 
-**Result:** a row of 7 numbers
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Example:** `=PSYCHRO.MOIST_AIR_DENSITY(t_dry_bulb, hum_ratio, pressure)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-**Example:** `=PSYCHRO.SI32_CALC_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`. The section Example shows real printed results.
+**Method:** each UDF calls the C function `rm_psychro_moist_air_density_ip` (or the suffix form of it) and gives its result.
 
-**Method:** the UDF calls the C function `rm_psychro_calc_from_t_wet_bulb_si_f32` and gives its result.
+### `moist_air_enthalpy`
 
-### `PSYCHRO.SI32_DEGREE_OF_SATURATION`
+**In plain words:** Tells you the heat content of moist air, for each kg of dry air in it. Use it to size heating, cooling and drying.
 
-**In plain words:** SI humidity ratio divided by saturated humidity ratio. Returns a fraction (1).
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_DEGREE_OF_SATURATION(t_dry_bulb, hum_ratio, pressure)`
+- `=PSYCHRO.MOIST_AIR_ENTHALPY(t_dry_bulb, hum_ratio)` (IP (inch-pound))
+- `=PSYCHRO.SI_MOIST_AIR_ENTHALPY(t_dry_bulb, hum_ratio)` (SI)
+- `=PSYCHRO.IP32_MOIST_AIR_ENTHALPY(t_dry_bulb, hum_ratio)` (IP, single precision)
+- `=PSYCHRO.SI32_MOIST_AIR_ENTHALPY(t_dry_bulb, hum_ratio)` (SI, single precision)
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in kg/kg, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
+| `t_dry_bulb` | number | IP and SI | IP: Dry-bulb temperature in degF. SI: Dry-bulb temperature in degC. | see Meaning |
+| `hum_ratio` | number | IP and SI | IP: Humidity ratio in lb/lb, 0 or more. SI: Humidity ratio in kg/kg, 0 or more. | see Meaning |
 
 **Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI32_DEGREE_OF_SATURATION(t_dry_bulb, hum_ratio, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_degree_of_saturation_si_f32` and gives its result.
-
-### `PSYCHRO.SI32_DRY_AIR_DENSITY`
-
-**In plain words:** Density of dry air. Returns kg/m3.
 
-**Call:** `=PSYCHRO.SI32_DRY_AIR_DENSITY(t_dry_bulb, pressure)`
+**Errors:**
 
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Example:** `=PSYCHRO.MOIST_AIR_ENTHALPY(t_dry_bulb, hum_ratio)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-**Example:** `=PSYCHRO.SI32_DRY_AIR_DENSITY(t_dry_bulb, pressure)`. The section Example shows real printed results.
+**Method:** each UDF calls the C function `rm_psychro_moist_air_enthalpy_ip` (or the suffix form of it) and gives its result.
 
-**Method:** the UDF calls the C function `rm_psychro_dry_air_density_si_f32` and gives its result.
+### `moist_air_volume`
 
-### `PSYCHRO.SI32_DRY_AIR_ENTHALPY`
+**In plain words:** Tells you how much space moist air takes, for each kg of dry air in it. Use it to size fans and ducts.
 
-**In plain words:** Enthalpy of dry air. Returns J/kg.
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_DRY_AIR_ENTHALPY(t_dry_bulb)`
+- `=PSYCHRO.MOIST_AIR_VOLUME(t_dry_bulb, hum_ratio, pressure)` (IP (inch-pound))
+- `=PSYCHRO.SI_MOIST_AIR_VOLUME(t_dry_bulb, hum_ratio, pressure)` (SI)
+- `=PSYCHRO.IP32_MOIST_AIR_VOLUME(t_dry_bulb, hum_ratio, pressure)` (IP, single precision)
+- `=PSYCHRO.SI32_MOIST_AIR_VOLUME(t_dry_bulb, hum_ratio, pressure)` (SI, single precision)
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC. | see Meaning |
+| `t_dry_bulb` | number | IP and SI | IP: Dry-bulb temperature in degF. SI: Dry-bulb temperature in degC. | see Meaning |
+| `hum_ratio` | number | IP and SI | IP: Humidity ratio in lb/lb, 0 or more. SI: Humidity ratio in kg/kg, 0 or more. | see Meaning |
+| `pressure` | number | IP and SI | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | see Meaning |
 
 **Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI32_DRY_AIR_ENTHALPY(t_dry_bulb)`. The section Example shows real printed results.
 
-**Method:** the UDF calls the C function `rm_psychro_dry_air_enthalpy_si_f32` and gives its result.
+**Errors:**
 
-### `PSYCHRO.SI32_DRY_AIR_VOLUME`
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**In plain words:** Specific volume of dry air. Returns m3/kg.
+**Example:** `=PSYCHRO.MOIST_AIR_VOLUME(t_dry_bulb, hum_ratio, pressure)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-**Call:** `=PSYCHRO.SI32_DRY_AIR_VOLUME(t_dry_bulb, pressure)`
+**Method:** each UDF calls the C function `rm_psychro_moist_air_volume_ip` (or the suffix form of it) and gives its result.
 
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI32_DRY_AIR_VOLUME(t_dry_bulb, pressure)`. The section Example shows real printed results.
+### `rel_hum_from_hum_ratio`
 
-**Method:** the UDF calls the C function `rm_psychro_dry_air_volume_si_f32` and gives its result.
+**In plain words:** Tells you the relative humidity when you know how much water the air holds by mass. Use it to show a humidity that people know.
 
-### `PSYCHRO.SI32_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB`
+**Call:**
 
-**In plain words:** Humidity ratio from enthalpy and dry-bulb temperature. Returns kg/kg.
+- `=PSYCHRO.REL_HUM_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)` (IP (inch-pound))
+- `=PSYCHRO.SI_REL_HUM_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)` (SI)
+- `=PSYCHRO.IP32_REL_HUM_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)` (IP, single precision)
+- `=PSYCHRO.SI32_REL_HUM_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)` (SI, single precision)
 
-**Call:** `=PSYCHRO.SI32_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB(enthalpy, t_dry_bulb)`
-
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `enthalpy` | number | see Meaning | Enthalpy in J/kg. | see Meaning |
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC. | see Meaning |
+| `t_dry_bulb` | number | IP and SI | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | see Meaning |
+| `hum_ratio` | number | IP and SI | IP: Humidity ratio in lb/lb, 0 or more. SI: Humidity ratio in kg/kg, 0 or more. | see Meaning |
+| `pressure` | number | IP and SI | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | see Meaning |
 
 **Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI32_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB(enthalpy, t_dry_bulb)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_f32` and gives its result.
-
-### `PSYCHRO.SI32_HUM_RATIO_FROM_REL_HUM`
-
-**In plain words:** Humidity ratio from relative humidity. Returns kg/kg.
-
-**Call:** `=PSYCHRO.SI32_HUM_RATIO_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`
-
-**Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `rel_hum` | number | see Meaning | Relative humidity fraction, 0 to 1. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
+**Errors:**
 
-**Result:** one number
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Example:** `=PSYCHRO.REL_HUM_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-**Example:** `=PSYCHRO.SI32_HUM_RATIO_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`. The section Example shows real printed results.
+**Method:** each UDF calls the C function `rm_psychro_rel_hum_from_hum_ratio_ip` (or the suffix form of it) and gives its result.
 
-**Method:** the UDF calls the C function `rm_psychro_hum_ratio_from_rel_hum_si_f32` and gives its result.
+### `rel_hum_from_t_dew_point`
 
-### `PSYCHRO.SI32_HUM_RATIO_FROM_SPECIFIC_HUM`
+**In plain words:** Tells you the relative humidity when you know the air temperature and the dew point. Use it to turn a dew-point reading into a humidity that people know.
 
-**In plain words:** Humidity ratio from specific humidity. Returns kg/kg.
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_HUM_RATIO_FROM_SPECIFIC_HUM(specific_hum)`
+- `=PSYCHRO.REL_HUM_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point)` (IP (inch-pound))
+- `=PSYCHRO.SI_REL_HUM_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point)` (SI)
+- `=PSYCHRO.IP32_REL_HUM_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point)` (IP, single precision)
+- `=PSYCHRO.SI32_REL_HUM_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point)` (SI, single precision)
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `specific_hum` | number | see Meaning | Specific humidity in kg/kg, 0 to below 1. | see Meaning |
+| `t_dry_bulb` | number | IP and SI | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | see Meaning |
+| `t_dew_point` | number | IP and SI | IP: Dew-point temperature in degF, at most the dry bulb. SI: Dew-point temperature in degC, at most the dry bulb. | see Meaning |
 
 **Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI32_HUM_RATIO_FROM_SPECIFIC_HUM(specific_hum)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_hum_ratio_from_specific_hum_si_f32` and gives its result.
-
-### `PSYCHRO.SI32_HUM_RATIO_FROM_T_DEW_POINT`
 
-**In plain words:** Humidity ratio from dew-point temperature. Returns kg/kg.
+**Errors:**
 
-**Call:** `=PSYCHRO.SI32_HUM_RATIO_FROM_T_DEW_POINT(t_dew_point, pressure)`
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dew_point` | number | see Meaning | Dew-point temperature in degC, -100 to 200. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
+**Example:** `=PSYCHRO.REL_HUM_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Method:** each UDF calls the C function `rm_psychro_rel_hum_from_t_dew_point_ip` (or the suffix form of it) and gives its result.
 
-**Example:** `=PSYCHRO.SI32_HUM_RATIO_FROM_T_DEW_POINT(t_dew_point, pressure)`. The section Example shows real printed results.
+### `rel_hum_from_t_wet_bulb`
 
-**Method:** the UDF calls the C function `rm_psychro_hum_ratio_from_t_dew_point_si_f32` and gives its result.
+**In plain words:** Tells you the relative humidity when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it with a wet-bulb thermometer.
 
-### `PSYCHRO.SI32_HUM_RATIO_FROM_T_WET_BULB`
+**Call:**
 
-**In plain words:** Humidity ratio from wet-bulb temperature. Returns kg/kg.
+- `=PSYCHRO.REL_HUM_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` (IP (inch-pound))
+- `=PSYCHRO.SI_REL_HUM_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` (SI)
+- `=PSYCHRO.IP32_REL_HUM_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` (IP, single precision)
+- `=PSYCHRO.SI32_REL_HUM_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` (SI, single precision)
 
-**Call:** `=PSYCHRO.SI32_HUM_RATIO_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`
-
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC. | see Meaning |
-| `t_wet_bulb` | number | see Meaning | Wet-bulb temperature in degC, at most the dry bulb. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
+| `t_dry_bulb` | number | IP and SI | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | see Meaning |
+| `t_wet_bulb` | number | IP and SI | IP: Wet-bulb temperature in degF, at most the dry bulb. SI: Wet-bulb temperature in degC, at most the dry bulb. | see Meaning |
+| `pressure` | number | IP and SI | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | see Meaning |
 
 **Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
 
-**Example:** `=PSYCHRO.SI32_HUM_RATIO_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`. The section Example shows real printed results.
+**Errors:**
 
-**Method:** the UDF calls the C function `rm_psychro_hum_ratio_from_t_wet_bulb_si_f32` and gives its result.
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-### `PSYCHRO.SI32_HUM_RATIO_FROM_VAP_PRES`
+**Example:** `=PSYCHRO.REL_HUM_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-**In plain words:** Humidity ratio from vapour pressure. Returns kg/kg.
+**Method:** each UDF calls the C function `rm_psychro_rel_hum_from_t_wet_bulb_ip` (or the suffix form of it) and gives its result.
 
-**Call:** `=PSYCHRO.SI32_HUM_RATIO_FROM_VAP_PRES(vap_pres, pressure)`
+### `rel_hum_from_vap_pres`
 
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `vap_pres` | number | see Meaning | Vapour pressure in Pa, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above the vapour pressure. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI32_HUM_RATIO_FROM_VAP_PRES(vap_pres, pressure)`. The section Example shows real printed results.
+**In plain words:** Tells you how full of water the air is, as a fraction, when you know the vapour pressure. Use it to show a humidity that people know.
 
-**Method:** the UDF calls the C function `rm_psychro_hum_ratio_from_vap_pres_si_f32` and gives its result.
+**Call:**
 
-### `PSYCHRO.SI32_MOIST_AIR_DENSITY`
+- `=PSYCHRO.REL_HUM_FROM_VAP_PRES(t_dry_bulb, vap_pres)` (IP (inch-pound))
+- `=PSYCHRO.SI_REL_HUM_FROM_VAP_PRES(t_dry_bulb, vap_pres)` (SI)
+- `=PSYCHRO.IP32_REL_HUM_FROM_VAP_PRES(t_dry_bulb, vap_pres)` (IP, single precision)
+- `=PSYCHRO.SI32_REL_HUM_FROM_VAP_PRES(t_dry_bulb, vap_pres)` (SI, single precision)
 
-**In plain words:** Density of moist air. Returns kg/m3.
-
-**Call:** `=PSYCHRO.SI32_MOIST_AIR_DENSITY(t_dry_bulb, hum_ratio, pressure)`
-
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in kg/kg, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
+| `t_dry_bulb` | number | IP and SI | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | see Meaning |
+| `vap_pres` | number | IP and SI | IP: Vapour pressure in psi, 0 or more. SI: Vapour pressure in Pa, 0 or more. | see Meaning |
 
 **Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI32_MOIST_AIR_DENSITY(t_dry_bulb, hum_ratio, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_moist_air_density_si_f32` and gives its result.
-
-### `PSYCHRO.SI32_MOIST_AIR_ENTHALPY`
-
-**In plain words:** Enthalpy of moist air. Returns J/kg.
-
-**Call:** `=PSYCHRO.SI32_MOIST_AIR_ENTHALPY(t_dry_bulb, hum_ratio)`
 
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in kg/kg, 0 or more. | see Meaning |
+**Errors:**
 
-**Result:** one number
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Example:** `=PSYCHRO.REL_HUM_FROM_VAP_PRES(t_dry_bulb, vap_pres)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-**Example:** `=PSYCHRO.SI32_MOIST_AIR_ENTHALPY(t_dry_bulb, hum_ratio)`. The section Example shows real printed results.
+**Method:** each UDF calls the C function `rm_psychro_rel_hum_from_vap_pres_ip` (or the suffix form of it) and gives its result.
 
-**Method:** the UDF calls the C function `rm_psychro_moist_air_enthalpy_si_f32` and gives its result.
+### `sat_air_enthalpy`
 
-### `PSYCHRO.SI32_MOIST_AIR_VOLUME`
+**In plain words:** Tells you the heat content of air that is full of water, at a given temperature and pressure. Use it for cooling-coil and drying work.
 
-**In plain words:** Specific volume of moist air. Returns m3/kg.
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_MOIST_AIR_VOLUME(t_dry_bulb, hum_ratio, pressure)`
+- `=PSYCHRO.SAT_AIR_ENTHALPY(t_dry_bulb, pressure)` (IP (inch-pound))
+- `=PSYCHRO.SI_SAT_AIR_ENTHALPY(t_dry_bulb, pressure)` (SI)
+- `=PSYCHRO.IP32_SAT_AIR_ENTHALPY(t_dry_bulb, pressure)` (IP, single precision)
+- `=PSYCHRO.SI32_SAT_AIR_ENTHALPY(t_dry_bulb, pressure)` (SI, single precision)
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in kg/kg, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
+| `t_dry_bulb` | number | IP and SI | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | see Meaning |
+| `pressure` | number | IP and SI | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | see Meaning |
 
 **Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI32_MOIST_AIR_VOLUME(t_dry_bulb, hum_ratio, pressure)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_moist_air_volume_si_f32` and gives its result.
 
-### `PSYCHRO.SI32_REL_HUM_FROM_HUM_RATIO`
+**Errors:**
 
-**In plain words:** Relative humidity from humidity ratio. Returns a fraction (1).
-
-**Call:** `=PSYCHRO.SI32_REL_HUM_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in kg/kg, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
-
-**Result:** one number
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Example:** `=PSYCHRO.SAT_AIR_ENTHALPY(t_dry_bulb, pressure)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-**Example:** `=PSYCHRO.SI32_REL_HUM_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`. The section Example shows real printed results.
+**Method:** each UDF calls the C function `rm_psychro_sat_air_enthalpy_ip` (or the suffix form of it) and gives its result.
 
-**Method:** the UDF calls the C function `rm_psychro_rel_hum_from_hum_ratio_si_f32` and gives its result.
+### `sat_hum_ratio`
 
-### `PSYCHRO.SI32_REL_HUM_FROM_T_DEW_POINT`
+**In plain words:** Tells you the most water that air can carry, in kg per kg of dry air, at a given temperature and pressure. Use it to know when air is full.
 
-**In plain words:** Relative humidity from dew-point temperature. Returns a fraction (1).
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_REL_HUM_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point)`
+- `=PSYCHRO.SAT_HUM_RATIO(t_dry_bulb, pressure)` (IP (inch-pound))
+- `=PSYCHRO.SI_SAT_HUM_RATIO(t_dry_bulb, pressure)` (SI)
+- `=PSYCHRO.IP32_SAT_HUM_RATIO(t_dry_bulb, pressure)` (IP, single precision)
+- `=PSYCHRO.SI32_SAT_HUM_RATIO(t_dry_bulb, pressure)` (SI, single precision)
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `t_dew_point` | number | see Meaning | Dew-point temperature in degC, at most the dry bulb. | see Meaning |
+| `t_dry_bulb` | number | IP and SI | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | see Meaning |
+| `pressure` | number | IP and SI | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | see Meaning |
 
 **Result:** one number
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Errors:**
 
-**Example:** `=PSYCHRO.SI32_REL_HUM_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point)`. The section Example shows real printed results.
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Method:** the UDF calls the C function `rm_psychro_rel_hum_from_t_dew_point_si_f32` and gives its result.
+**Example:** `=PSYCHRO.SAT_HUM_RATIO(t_dry_bulb, pressure)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-### `PSYCHRO.SI32_REL_HUM_FROM_T_WET_BULB`
+**Method:** each UDF calls the C function `rm_psychro_sat_hum_ratio_ip` (or the suffix form of it) and gives its result.
 
-**In plain words:** Relative humidity from wet-bulb temperature. Returns a fraction (1).
+### `sat_vap_pres`
 
-**Call:** `=PSYCHRO.SI32_REL_HUM_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`
+**In plain words:** Tells you the most water vapour that air can hold at a given temperature, written as a pressure. Use it as the base of most humidity work.
 
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `t_wet_bulb` | number | see Meaning | Wet-bulb temperature in degC, at most the dry bulb. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
-
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI32_REL_HUM_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`. The section Example shows real printed results.
+**Call:**
 
-**Method:** the UDF calls the C function `rm_psychro_rel_hum_from_t_wet_bulb_si_f32` and gives its result.
+- `=PSYCHRO.SAT_VAP_PRES(t_dry_bulb)` (IP (inch-pound))
+- `=PSYCHRO.SI_SAT_VAP_PRES(t_dry_bulb)` (SI)
+- `=PSYCHRO.IP32_SAT_VAP_PRES(t_dry_bulb)` (IP, single precision)
+- `=PSYCHRO.SI32_SAT_VAP_PRES(t_dry_bulb)` (SI, single precision)
 
-### `PSYCHRO.SI32_REL_HUM_FROM_VAP_PRES`
-
-**In plain words:** Relative humidity from vapour pressure. Returns a fraction (1).
-
-**Call:** `=PSYCHRO.SI32_REL_HUM_FROM_VAP_PRES(t_dry_bulb, vap_pres)`
-
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `vap_pres` | number | see Meaning | Vapour pressure in Pa, 0 or more. | see Meaning |
+| `t_dry_bulb` | number | IP and SI | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | see Meaning |
 
 **Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
-
-**Example:** `=PSYCHRO.SI32_REL_HUM_FROM_VAP_PRES(t_dry_bulb, vap_pres)`. The section Example shows real printed results.
-
-**Method:** the UDF calls the C function `rm_psychro_rel_hum_from_vap_pres_si_f32` and gives its result.
-
-### `PSYCHRO.SI32_SAT_AIR_ENTHALPY`
-
-**In plain words:** Enthalpy of saturated air. Returns J/kg.
 
-**Call:** `=PSYCHRO.SI32_SAT_AIR_ENTHALPY(t_dry_bulb, pressure)`
+**Errors:**
 
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Result:** one number
-
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Example:** `=PSYCHRO.SAT_VAP_PRES(t_dry_bulb)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-**Example:** `=PSYCHRO.SI32_SAT_AIR_ENTHALPY(t_dry_bulb, pressure)`. The section Example shows real printed results.
+**Method:** each UDF calls the C function `rm_psychro_sat_vap_pres_ip` (or the suffix form of it) and gives its result.
 
-**Method:** the UDF calls the C function `rm_psychro_sat_air_enthalpy_si_f32` and gives its result.
+### `sea_level_pressure`
 
-### `PSYCHRO.SI32_SAT_HUM_RATIO`
+**In plain words:** Tells you what the pressure would be at sea level, when you know the pressure at your height. Use it to compare readings from places at different heights.
 
-**In plain words:** Humidity ratio of saturated air. Returns kg/kg.
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_SAT_HUM_RATIO(t_dry_bulb, pressure)`
+- `=PSYCHRO.SEA_LEVEL_PRESSURE(station_pressure, altitude, t_dry_bulb)` (IP (inch-pound))
+- `=PSYCHRO.SI_SEA_LEVEL_PRESSURE(station_pressure, altitude, t_dry_bulb)` (SI)
+- `=PSYCHRO.IP32_SEA_LEVEL_PRESSURE(station_pressure, altitude, t_dry_bulb)` (IP, single precision)
+- `=PSYCHRO.SI32_SEA_LEVEL_PRESSURE(station_pressure, altitude, t_dry_bulb)` (SI, single precision)
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
+| `station_pressure` | number | IP and SI | IP: Station pressure in psi, above 0. SI: Station pressure in Pa, above 0. | see Meaning |
+| `altitude` | number | IP and SI | IP: Altitude in ft. SI: Altitude in m. | see Meaning |
+| `t_dry_bulb` | number | IP and SI | IP: Dry-bulb temperature in degF. SI: Dry-bulb temperature in degC. | see Meaning |
 
 **Result:** one number
+
+**Errors:**
+
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Example:** `=PSYCHRO.SEA_LEVEL_PRESSURE(station_pressure, altitude, t_dry_bulb)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-**Example:** `=PSYCHRO.SI32_SAT_HUM_RATIO(t_dry_bulb, pressure)`. The section Example shows real printed results.
+**Method:** each UDF calls the C function `rm_psychro_sea_level_pressure_ip` (or the suffix form of it) and gives its result.
 
-**Method:** the UDF calls the C function `rm_psychro_sat_hum_ratio_si_f32` and gives its result.
+### `specific_hum_from_hum_ratio`
 
-### `PSYCHRO.SI32_SAT_VAP_PRES`
+**In plain words:** Changes a humidity ratio into a specific humidity. The first counts water per kg of dry air. The second counts water per kg of moist air.
 
-**In plain words:** Saturation vapour pressure. Returns Pa.
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_SAT_VAP_PRES(t_dry_bulb)`
+- `=PSYCHRO.SPECIFIC_HUM_FROM_HUM_RATIO(hum_ratio)` (IP (inch-pound))
+- `=PSYCHRO.SI_SPECIFIC_HUM_FROM_HUM_RATIO(hum_ratio)` (SI)
+- `=PSYCHRO.IP32_SPECIFIC_HUM_FROM_HUM_RATIO(hum_ratio)` (IP, single precision)
+- `=PSYCHRO.SI32_SPECIFIC_HUM_FROM_HUM_RATIO(hum_ratio)` (SI, single precision)
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
+| `hum_ratio` | number | IP and SI | IP: Humidity ratio in lb/lb, 0 or more. SI: Humidity ratio in kg/kg, 0 or more. | see Meaning |
 
 **Result:** one number
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Errors:**
 
-**Example:** `=PSYCHRO.SI32_SAT_VAP_PRES(t_dry_bulb)`. The section Example shows real printed results.
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Method:** the UDF calls the C function `rm_psychro_sat_vap_pres_si_f32` and gives its result.
+**Example:** `=PSYCHRO.SPECIFIC_HUM_FROM_HUM_RATIO(hum_ratio)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-### `PSYCHRO.SI32_SEA_LEVEL_PRESSURE`
+**Method:** each UDF calls the C function `rm_psychro_specific_hum_from_hum_ratio_ip` (or the suffix form of it) and gives its result.
 
-**In plain words:** Sea-level pressure from station pressure. Returns Pa.
+### `standard_atm_pressure`
 
-**Call:** `=PSYCHRO.SI32_SEA_LEVEL_PRESSURE(station_pressure, altitude, t_dry_bulb)`
+**In plain words:** Tells you the air pressure of a standard atmosphere at a height above sea level. Use it when you have no barometer reading.
 
+**Call:**
+
+- `=PSYCHRO.STANDARD_ATM_PRESSURE(altitude)` (IP (inch-pound))
+- `=PSYCHRO.SI_STANDARD_ATM_PRESSURE(altitude)` (SI)
+- `=PSYCHRO.IP32_STANDARD_ATM_PRESSURE(altitude)` (IP, single precision)
+- `=PSYCHRO.SI32_STANDARD_ATM_PRESSURE(altitude)` (SI, single precision)
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `station_pressure` | number | see Meaning | Station pressure in Pa, above 0. | see Meaning |
-| `altitude` | number | see Meaning | Altitude in m. | see Meaning |
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC. | see Meaning |
+| `altitude` | number | IP and SI | IP: Altitude in ft, below about 145446. SI: Altitude in m, below about 44307. | see Meaning |
 
 **Result:** one number
+
+**Errors:**
+
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Example:** `=PSYCHRO.STANDARD_ATM_PRESSURE(altitude)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-**Example:** `=PSYCHRO.SI32_SEA_LEVEL_PRESSURE(station_pressure, altitude, t_dry_bulb)`. The section Example shows real printed results.
+**Method:** each UDF calls the C function `rm_psychro_standard_atm_pressure_ip` (or the suffix form of it) and gives its result.
 
-**Method:** the UDF calls the C function `rm_psychro_sea_level_pressure_si_f32` and gives its result.
+### `standard_atm_temperature`
 
-### `PSYCHRO.SI32_SPECIFIC_HUM_FROM_HUM_RATIO`
+**In plain words:** Tells you the air temperature of a standard atmosphere at a height above sea level. Use it as a default when you have no measured temperature.
 
-**In plain words:** Specific humidity from humidity ratio. Returns kg/kg.
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_SPECIFIC_HUM_FROM_HUM_RATIO(hum_ratio)`
+- `=PSYCHRO.STANDARD_ATM_TEMPERATURE(altitude)` (IP (inch-pound))
+- `=PSYCHRO.SI_STANDARD_ATM_TEMPERATURE(altitude)` (SI)
+- `=PSYCHRO.IP32_STANDARD_ATM_TEMPERATURE(altitude)` (IP, single precision)
+- `=PSYCHRO.SI32_STANDARD_ATM_TEMPERATURE(altitude)` (SI, single precision)
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `hum_ratio` | number | see Meaning | Humidity ratio in kg/kg, 0 or more. | see Meaning |
+| `altitude` | number | IP and SI | IP: Altitude in ft. SI: Altitude in m. | see Meaning |
 
 **Result:** one number
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Errors:**
 
-**Example:** `=PSYCHRO.SI32_SPECIFIC_HUM_FROM_HUM_RATIO(hum_ratio)`. The section Example shows real printed results.
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Method:** the UDF calls the C function `rm_psychro_specific_hum_from_hum_ratio_si_f32` and gives its result.
+**Example:** `=PSYCHRO.STANDARD_ATM_TEMPERATURE(altitude)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-### `PSYCHRO.SI32_STANDARD_ATM_PRESSURE`
+**Method:** each UDF calls the C function `rm_psychro_standard_atm_temperature_ip` (or the suffix form of it) and gives its result.
 
-**In plain words:** Standard-atmosphere pressure. Returns Pa.
+### `station_pressure`
 
-**Call:** `=PSYCHRO.SI32_STANDARD_ATM_PRESSURE(altitude)`
+**In plain words:** Tells you the pressure that a barometer shows at your height, when you know the sea-level pressure of a weather report. It is the reverse of `sea_level_pressure`.
 
+**Call:**
+
+- `=PSYCHRO.STATION_PRESSURE(sea_level_pressure, altitude, t_dry_bulb)` (IP (inch-pound))
+- `=PSYCHRO.SI_STATION_PRESSURE(sea_level_pressure, altitude, t_dry_bulb)` (SI)
+- `=PSYCHRO.IP32_STATION_PRESSURE(sea_level_pressure, altitude, t_dry_bulb)` (IP, single precision)
+- `=PSYCHRO.SI32_STATION_PRESSURE(sea_level_pressure, altitude, t_dry_bulb)` (SI, single precision)
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `altitude` | number | see Meaning | Altitude in m, below about 44307. | see Meaning |
+| `sea_level_pressure` | number | IP and SI | IP: Sea-level pressure in psi, above 0. SI: Sea-level pressure in Pa, above 0. | see Meaning |
+| `altitude` | number | IP and SI | IP: Altitude in ft. SI: Altitude in m. | see Meaning |
+| `t_dry_bulb` | number | IP and SI | IP: Dry-bulb temperature in degF. SI: Dry-bulb temperature in degC. | see Meaning |
 
 **Result:** one number
+
+**Errors:**
+
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Example:** `=PSYCHRO.STATION_PRESSURE(sea_level_pressure, altitude, t_dry_bulb)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-**Example:** `=PSYCHRO.SI32_STANDARD_ATM_PRESSURE(altitude)`. The section Example shows real printed results.
+**Method:** each UDF calls the C function `rm_psychro_station_pressure_ip` (or the suffix form of it) and gives its result.
 
-**Method:** the UDF calls the C function `rm_psychro_standard_atm_pressure_si_f32` and gives its result.
+### `t_dew_point_from_hum_ratio`
 
-### `PSYCHRO.SI32_STANDARD_ATM_TEMPERATURE`
+**In plain words:** Tells you the dew point when you know how much water the air holds by mass. Use it when your data is a humidity ratio.
 
-**In plain words:** Standard-atmosphere temperature. Returns degC.
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_STANDARD_ATM_TEMPERATURE(altitude)`
+- `=PSYCHRO.T_DEW_POINT_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)` (IP (inch-pound))
+- `=PSYCHRO.SI_T_DEW_POINT_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)` (SI)
+- `=PSYCHRO.IP32_T_DEW_POINT_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)` (IP, single precision)
+- `=PSYCHRO.SI32_T_DEW_POINT_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)` (SI, single precision)
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `altitude` | number | see Meaning | Altitude in m. | see Meaning |
+| `t_dry_bulb` | number | IP and SI | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | see Meaning |
+| `hum_ratio` | number | IP and SI | IP: Humidity ratio in lb/lb, 0 or more. SI: Humidity ratio in kg/kg, 0 or more. | see Meaning |
+| `pressure` | number | IP and SI | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | see Meaning |
 
 **Result:** one number
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Errors:**
 
-**Example:** `=PSYCHRO.SI32_STANDARD_ATM_TEMPERATURE(altitude)`. The section Example shows real printed results.
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Method:** the UDF calls the C function `rm_psychro_standard_atm_temperature_si_f32` and gives its result.
+**Example:** `=PSYCHRO.T_DEW_POINT_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-### `PSYCHRO.SI32_STATION_PRESSURE`
+**Method:** each UDF calls the C function `rm_psychro_t_dew_point_from_hum_ratio_ip` (or the suffix form of it) and gives its result.
 
-**In plain words:** Station pressure from sea-level pressure. Returns Pa.
+### `t_dew_point_from_rel_hum`
 
-**Call:** `=PSYCHRO.SI32_STATION_PRESSURE(sea_level_pressure, altitude, t_dry_bulb)`
+**In plain words:** Tells you the temperature at which the air starts to drop water, when you know the temperature and the relative humidity. Use it to check if a wall or a pipe will get wet.
 
+**Call:**
+
+- `=PSYCHRO.T_DEW_POINT_FROM_REL_HUM(t_dry_bulb, rel_hum)` (IP (inch-pound))
+- `=PSYCHRO.SI_T_DEW_POINT_FROM_REL_HUM(t_dry_bulb, rel_hum)` (SI)
+- `=PSYCHRO.IP32_T_DEW_POINT_FROM_REL_HUM(t_dry_bulb, rel_hum)` (IP, single precision)
+- `=PSYCHRO.SI32_T_DEW_POINT_FROM_REL_HUM(t_dry_bulb, rel_hum)` (SI, single precision)
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sea_level_pressure` | number | see Meaning | Sea-level pressure in Pa, above 0. | see Meaning |
-| `altitude` | number | see Meaning | Altitude in m. | see Meaning |
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC. | see Meaning |
+| `t_dry_bulb` | number | IP and SI | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | see Meaning |
+| `rel_hum` | number | IP and SI | IP: Relative humidity fraction, 0 to 1. SI: Relative humidity fraction, 0 to 1. | see Meaning |
 
 **Result:** one number
+
+**Errors:**
+
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Example:** `=PSYCHRO.T_DEW_POINT_FROM_REL_HUM(t_dry_bulb, rel_hum)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-**Example:** `=PSYCHRO.SI32_STATION_PRESSURE(sea_level_pressure, altitude, t_dry_bulb)`. The section Example shows real printed results.
+**Method:** each UDF calls the C function `rm_psychro_t_dew_point_from_rel_hum_ip` (or the suffix form of it) and gives its result.
 
-**Method:** the UDF calls the C function `rm_psychro_station_pressure_si_f32` and gives its result.
+### `t_dew_point_from_t_wet_bulb`
 
-### `PSYCHRO.SI32_T_CELSIUS_FROM_T_KELVIN`
+**In plain words:** Tells you the dew point when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you have a wet-bulb thermometer.
 
-**In plain words:** Temperature in degrees Celsius from kelvin. Returns degC.
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_T_CELSIUS_FROM_T_KELVIN(t_kelvin)`
+- `=PSYCHRO.T_DEW_POINT_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` (IP (inch-pound))
+- `=PSYCHRO.SI_T_DEW_POINT_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` (SI)
+- `=PSYCHRO.IP32_T_DEW_POINT_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` (IP, single precision)
+- `=PSYCHRO.SI32_T_DEW_POINT_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` (SI, single precision)
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t_kelvin` | number | see Meaning | Temperature in K. | see Meaning |
+| `t_dry_bulb` | number | IP and SI | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | see Meaning |
+| `t_wet_bulb` | number | IP and SI | IP: Wet-bulb temperature in degF, at most the dry bulb. SI: Wet-bulb temperature in degC, at most the dry bulb. | see Meaning |
+| `pressure` | number | IP and SI | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | see Meaning |
 
 **Result:** one number
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Errors:**
 
-**Example:** `=PSYCHRO.SI32_T_CELSIUS_FROM_T_KELVIN(t_kelvin)`. The section Example shows real printed results.
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Method:** the UDF calls the C function `rm_psychro_t_celsius_from_t_kelvin_si_f32` and gives its result.
+**Example:** `=PSYCHRO.T_DEW_POINT_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-### `PSYCHRO.SI32_T_DEW_POINT_FROM_HUM_RATIO`
+**Method:** each UDF calls the C function `rm_psychro_t_dew_point_from_t_wet_bulb_ip` (or the suffix form of it) and gives its result.
 
-**In plain words:** Dew-point temperature from humidity ratio. Returns degC.
+### `t_dew_point_from_vap_pres`
 
-**Call:** `=PSYCHRO.SI32_T_DEW_POINT_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`
+**In plain words:** Tells you the dew point when you know the vapour pressure. Use it when your data is a pressure of water vapour.
 
+**Call:**
+
+- `=PSYCHRO.T_DEW_POINT_FROM_VAP_PRES(t_dry_bulb, vap_pres)` (IP (inch-pound))
+- `=PSYCHRO.SI_T_DEW_POINT_FROM_VAP_PRES(t_dry_bulb, vap_pres)` (SI)
+- `=PSYCHRO.IP32_T_DEW_POINT_FROM_VAP_PRES(t_dry_bulb, vap_pres)` (IP, single precision)
+- `=PSYCHRO.SI32_T_DEW_POINT_FROM_VAP_PRES(t_dry_bulb, vap_pres)` (SI, single precision)
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in kg/kg, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
+| `t_dry_bulb` | number | IP and SI | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | see Meaning |
+| `vap_pres` | number | IP and SI | IP: Vapour pressure in psi, inside the saturation range. SI: Vapour pressure in Pa, inside the saturation range. | see Meaning |
 
 **Result:** one number
+
+**Errors:**
+
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Example:** `=PSYCHRO.T_DEW_POINT_FROM_VAP_PRES(t_dry_bulb, vap_pres)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-**Example:** `=PSYCHRO.SI32_T_DEW_POINT_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`. The section Example shows real printed results.
+**Method:** each UDF calls the C function `rm_psychro_t_dew_point_from_vap_pres_ip` (or the suffix form of it) and gives its result.
 
-**Method:** the UDF calls the C function `rm_psychro_t_dew_point_from_hum_ratio_si_f32` and gives its result.
+### `t_dry_bulb_from_enthalpy_and_hum_ratio`
 
-### `PSYCHRO.SI32_T_DEW_POINT_FROM_REL_HUM`
+**In plain words:** Tells you the air temperature when you know the heat content and the humidity ratio. Use it to undo a moist-air enthalpy calculation.
 
-**In plain words:** Dew-point temperature from relative humidity. Returns degC.
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_T_DEW_POINT_FROM_REL_HUM(t_dry_bulb, rel_hum)`
+- `=PSYCHRO.T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO(enthalpy, hum_ratio)` (IP (inch-pound))
+- `=PSYCHRO.SI_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO(enthalpy, hum_ratio)` (SI)
+- `=PSYCHRO.IP32_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO(enthalpy, hum_ratio)` (IP, single precision)
+- `=PSYCHRO.SI32_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO(enthalpy, hum_ratio)` (SI, single precision)
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `rel_hum` | number | see Meaning | Relative humidity fraction, 0 to 1. | see Meaning |
+| `enthalpy` | number | IP and SI | IP: Enthalpy in Btu/lb. SI: Enthalpy in J/kg. | see Meaning |
+| `hum_ratio` | number | IP and SI | IP: Humidity ratio in lb/lb, 0 or more. SI: Humidity ratio in kg/kg, 0 or more. | see Meaning |
 
 **Result:** one number
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Errors:**
 
-**Example:** `=PSYCHRO.SI32_T_DEW_POINT_FROM_REL_HUM(t_dry_bulb, rel_hum)`. The section Example shows real printed results.
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Method:** the UDF calls the C function `rm_psychro_t_dew_point_from_rel_hum_si_f32` and gives its result.
+**Example:** `=PSYCHRO.T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO(enthalpy, hum_ratio)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-### `PSYCHRO.SI32_T_DEW_POINT_FROM_T_WET_BULB`
+**Method:** each UDF calls the C function `rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip` (or the suffix form of it) and gives its result.
 
-**In plain words:** Dew-point temperature from wet-bulb temperature. Returns degC.
+### `t_dry_bulb_from_moist_air_volume_and_hum_ratio`
 
-**Call:** `=PSYCHRO.SI32_T_DEW_POINT_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`
+**In plain words:** Tells you the air temperature when you know the volume of the air and the humidity ratio. Use it to undo a moist-air volume calculation.
 
+**Call:**
+
+- `=PSYCHRO.T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO(volume, hum_ratio, pressure)` (IP (inch-pound))
+- `=PSYCHRO.SI_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO(volume, hum_ratio, pressure)` (SI)
+- `=PSYCHRO.IP32_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO(volume, hum_ratio, pressure)` (IP, single precision)
+- `=PSYCHRO.SI32_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO(volume, hum_ratio, pressure)` (SI, single precision)
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `t_wet_bulb` | number | see Meaning | Wet-bulb temperature in degC, at most the dry bulb. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
+| `volume` | number | IP and SI | IP: Specific volume in ft3/lb. SI: Specific volume in m3/kg. | see Meaning |
+| `hum_ratio` | number | IP and SI | IP: Humidity ratio in lb/lb, 0 or more. SI: Humidity ratio in kg/kg, 0 or more. | see Meaning |
+| `pressure` | number | IP and SI | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | see Meaning |
 
 **Result:** one number
+
+**Errors:**
+
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Example:** `=PSYCHRO.T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO(volume, hum_ratio, pressure)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-**Example:** `=PSYCHRO.SI32_T_DEW_POINT_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`. The section Example shows real printed results.
+**Method:** each UDF calls the C function `rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip` (or the suffix form of it) and gives its result.
 
-**Method:** the UDF calls the C function `rm_psychro_t_dew_point_from_t_wet_bulb_si_f32` and gives its result.
+### `t_fahrenheit_from_t_rankine`
 
-### `PSYCHRO.SI32_T_DEW_POINT_FROM_VAP_PRES`
+**In plain words:** Changes a temperature from degrees Rankine to degrees Fahrenheit. Use it to show an absolute IP temperature in a common scale.
 
-**In plain words:** Dew-point temperature from vapour pressure. Returns degC.
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_T_DEW_POINT_FROM_VAP_PRES(t_dry_bulb, vap_pres)`
+- `=PSYCHRO.T_FAHRENHEIT_FROM_T_RANKINE(t_rankine)` (IP (inch-pound))
+- `=PSYCHRO.IP32_T_FAHRENHEIT_FROM_T_RANKINE(t_rankine)` (IP, single precision)
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `vap_pres` | number | see Meaning | Vapour pressure in Pa, inside the saturation range. | see Meaning |
+| `t_rankine` | number | IP and SI | IP: Temperature in degR. SI: Temperature in degR. | see Meaning |
 
 **Result:** one number
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Errors:**
 
-**Example:** `=PSYCHRO.SI32_T_DEW_POINT_FROM_VAP_PRES(t_dry_bulb, vap_pres)`. The section Example shows real printed results.
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Method:** the UDF calls the C function `rm_psychro_t_dew_point_from_vap_pres_si_f32` and gives its result.
+**Example:** `=PSYCHRO.T_FAHRENHEIT_FROM_T_RANKINE(t_rankine)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-### `PSYCHRO.SI32_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO`
+**Method:** each UDF calls the C function `rm_psychro_t_fahrenheit_from_t_rankine_ip` (or the suffix form of it) and gives its result.
 
-**In plain words:** Dry-bulb temperature from enthalpy and humidity ratio. Returns degC.
+### `t_rankine_from_t_fahrenheit`
 
-**Call:** `=PSYCHRO.SI32_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO(enthalpy, hum_ratio)`
+**In plain words:** Changes a temperature from degrees Fahrenheit to degrees Rankine. Use it for work in inch-pound (IP) units.
 
+**Call:**
+
+- `=PSYCHRO.T_RANKINE_FROM_T_FAHRENHEIT(t_fahrenheit)` (IP (inch-pound))
+- `=PSYCHRO.IP32_T_RANKINE_FROM_T_FAHRENHEIT(t_fahrenheit)` (IP, single precision)
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `enthalpy` | number | see Meaning | Enthalpy in J/kg. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in kg/kg, 0 or more. | see Meaning |
+| `t_fahrenheit` | number | IP and SI | IP: Temperature in degF. SI: Temperature in degF. | see Meaning |
 
 **Result:** one number
+
+**Errors:**
+
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Example:** `=PSYCHRO.T_RANKINE_FROM_T_FAHRENHEIT(t_fahrenheit)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-**Example:** `=PSYCHRO.SI32_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO(enthalpy, hum_ratio)`. The section Example shows real printed results.
+**Method:** each UDF calls the C function `rm_psychro_t_rankine_from_t_fahrenheit_ip` (or the suffix form of it) and gives its result.
 
-**Method:** the UDF calls the C function `rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32` and gives its result.
+### `t_wet_bulb_from_hum_ratio`
 
-### `PSYCHRO.SI32_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO`
+**In plain words:** Tells you what a wet-bulb thermometer would show, when you know how much water the air holds by mass. Use it when your data is a humidity ratio.
 
-**In plain words:** Dry-bulb temperature from moist-air volume. Returns degC.
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO(volume, hum_ratio, pressure)`
+- `=PSYCHRO.T_WET_BULB_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)` (IP (inch-pound))
+- `=PSYCHRO.SI_T_WET_BULB_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)` (SI)
+- `=PSYCHRO.IP32_T_WET_BULB_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)` (IP, single precision)
+- `=PSYCHRO.SI32_T_WET_BULB_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)` (SI, single precision)
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `volume` | number | see Meaning | Specific volume in m3/kg. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in kg/kg, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
+| `t_dry_bulb` | number | IP and SI | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | see Meaning |
+| `hum_ratio` | number | IP and SI | IP: Humidity ratio in lb/lb, 0 or more. SI: Humidity ratio in kg/kg, 0 or more. | see Meaning |
+| `pressure` | number | IP and SI | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | see Meaning |
 
 **Result:** one number
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Errors:**
 
-**Example:** `=PSYCHRO.SI32_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO(volume, hum_ratio, pressure)`. The section Example shows real printed results.
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Method:** the UDF calls the C function `rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_f32` and gives its result.
+**Example:** `=PSYCHRO.T_WET_BULB_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-### `PSYCHRO.SI32_T_KELVIN_FROM_T_CELSIUS`
+**Method:** each UDF calls the C function `rm_psychro_t_wet_bulb_from_hum_ratio_ip` (or the suffix form of it) and gives its result.
 
-**In plain words:** Temperature in kelvin from degrees Celsius. Returns K.
+### `t_wet_bulb_from_rel_hum`
 
-**Call:** `=PSYCHRO.SI32_T_KELVIN_FROM_T_CELSIUS(t_celsius)`
+**In plain words:** Tells you what a wet-bulb thermometer would show, when you know the temperature, the relative humidity and the pressure. Use it for cooling and heat-stress work.
 
+**Call:**
+
+- `=PSYCHRO.T_WET_BULB_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)` (IP (inch-pound))
+- `=PSYCHRO.SI_T_WET_BULB_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)` (SI)
+- `=PSYCHRO.IP32_T_WET_BULB_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)` (IP, single precision)
+- `=PSYCHRO.SI32_T_WET_BULB_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)` (SI, single precision)
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t_celsius` | number | see Meaning | Temperature in degC. | see Meaning |
+| `t_dry_bulb` | number | IP and SI | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | see Meaning |
+| `rel_hum` | number | IP and SI | IP: Relative humidity fraction, 0 to 1. SI: Relative humidity fraction, 0 to 1. | see Meaning |
+| `pressure` | number | IP and SI | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | see Meaning |
 
 **Result:** one number
+
+**Errors:**
+
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Example:** `=PSYCHRO.T_WET_BULB_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-**Example:** `=PSYCHRO.SI32_T_KELVIN_FROM_T_CELSIUS(t_celsius)`. The section Example shows real printed results.
+**Method:** each UDF calls the C function `rm_psychro_t_wet_bulb_from_rel_hum_ip` (or the suffix form of it) and gives its result.
 
-**Method:** the UDF calls the C function `rm_psychro_t_kelvin_from_t_celsius_si_f32` and gives its result.
+### `t_wet_bulb_from_t_dew_point`
 
-### `PSYCHRO.SI32_T_WET_BULB_FROM_HUM_RATIO`
+**In plain words:** Tells you what a wet-bulb thermometer would show, when you know the dew point. Use it when a dew-point sensor is your source.
 
-**In plain words:** Wet-bulb temperature from humidity ratio. Returns degC.
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_T_WET_BULB_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`
+- `=PSYCHRO.T_WET_BULB_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)` (IP (inch-pound))
+- `=PSYCHRO.SI_T_WET_BULB_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)` (SI)
+- `=PSYCHRO.IP32_T_WET_BULB_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)` (IP, single precision)
+- `=PSYCHRO.SI32_T_WET_BULB_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)` (SI, single precision)
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in kg/kg, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
+| `t_dry_bulb` | number | IP and SI | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | see Meaning |
+| `t_dew_point` | number | IP and SI | IP: Dew-point temperature in degF, at most the dry bulb. SI: Dew-point temperature in degC, at most the dry bulb. | see Meaning |
+| `pressure` | number | IP and SI | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | see Meaning |
 
 **Result:** one number
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Errors:**
 
-**Example:** `=PSYCHRO.SI32_T_WET_BULB_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`. The section Example shows real printed results.
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Method:** the UDF calls the C function `rm_psychro_t_wet_bulb_from_hum_ratio_si_f32` and gives its result.
+**Example:** `=PSYCHRO.T_WET_BULB_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-### `PSYCHRO.SI32_T_WET_BULB_FROM_REL_HUM`
+**Method:** each UDF calls the C function `rm_psychro_t_wet_bulb_from_t_dew_point_ip` (or the suffix form of it) and gives its result.
 
-**In plain words:** Wet-bulb temperature from relative humidity. Returns degC.
+### `vap_pres_from_hum_ratio`
 
-**Call:** `=PSYCHRO.SI32_T_WET_BULB_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`
+**In plain words:** Tells you the vapour pressure of the air when you know the humidity ratio and the air pressure. Use it to move from a mass view to a pressure view of the water.
 
+**Call:**
+
+- `=PSYCHRO.VAP_PRES_FROM_HUM_RATIO(hum_ratio, pressure)` (IP (inch-pound))
+- `=PSYCHRO.SI_VAP_PRES_FROM_HUM_RATIO(hum_ratio, pressure)` (SI)
+- `=PSYCHRO.IP32_VAP_PRES_FROM_HUM_RATIO(hum_ratio, pressure)` (IP, single precision)
+- `=PSYCHRO.SI32_VAP_PRES_FROM_HUM_RATIO(hum_ratio, pressure)` (SI, single precision)
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `rel_hum` | number | see Meaning | Relative humidity fraction, 0 to 1. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
+| `hum_ratio` | number | IP and SI | IP: Humidity ratio in lb/lb, 0 or more. SI: Humidity ratio in kg/kg, 0 or more. | see Meaning |
+| `pressure` | number | IP and SI | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | see Meaning |
 
 **Result:** one number
+
+**Errors:**
+
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Example:** `=PSYCHRO.VAP_PRES_FROM_HUM_RATIO(hum_ratio, pressure)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-**Example:** `=PSYCHRO.SI32_T_WET_BULB_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`. The section Example shows real printed results.
+**Method:** each UDF calls the C function `rm_psychro_vap_pres_from_hum_ratio_ip` (or the suffix form of it) and gives its result.
 
-**Method:** the UDF calls the C function `rm_psychro_t_wet_bulb_from_rel_hum_si_f32` and gives its result.
+### `vap_pres_from_rel_hum`
 
-### `PSYCHRO.SI32_T_WET_BULB_FROM_T_DEW_POINT`
+**In plain words:** Tells you how much water vapour the air holds, as a pressure, when you know the temperature and the relative humidity. Use it when a sensor gives relative humidity.
 
-**In plain words:** Wet-bulb temperature from dew-point temperature. Returns degC.
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_T_WET_BULB_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)`
+- `=PSYCHRO.VAP_PRES_FROM_REL_HUM(t_dry_bulb, rel_hum)` (IP (inch-pound))
+- `=PSYCHRO.SI_VAP_PRES_FROM_REL_HUM(t_dry_bulb, rel_hum)` (SI)
+- `=PSYCHRO.IP32_VAP_PRES_FROM_REL_HUM(t_dry_bulb, rel_hum)` (IP, single precision)
+- `=PSYCHRO.SI32_VAP_PRES_FROM_REL_HUM(t_dry_bulb, rel_hum)` (SI, single precision)
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `t_dew_point` | number | see Meaning | Dew-point temperature in degC, at most the dry bulb. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
+| `t_dry_bulb` | number | IP and SI | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | see Meaning |
+| `rel_hum` | number | IP and SI | IP: Relative humidity fraction, 0 to 1. SI: Relative humidity fraction, 0 to 1. | see Meaning |
 
 **Result:** one number
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Errors:**
 
-**Example:** `=PSYCHRO.SI32_T_WET_BULB_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)`. The section Example shows real printed results.
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Method:** the UDF calls the C function `rm_psychro_t_wet_bulb_from_t_dew_point_si_f32` and gives its result.
+**Example:** `=PSYCHRO.VAP_PRES_FROM_REL_HUM(t_dry_bulb, rel_hum)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-### `PSYCHRO.SI32_VAP_PRES_FROM_HUM_RATIO`
+**Method:** each UDF calls the C function `rm_psychro_vap_pres_from_rel_hum_ip` (or the suffix form of it) and gives its result.
 
-**In plain words:** Vapour pressure from humidity ratio. Returns Pa.
+### `vap_pres_from_t_dew_point`
 
-**Call:** `=PSYCHRO.SI32_VAP_PRES_FROM_HUM_RATIO(hum_ratio, pressure)`
+**In plain words:** Tells you how much water vapour the air holds when you know its dew point. Use it when a dew-point sensor is your source.
 
+**Call:**
+
+- `=PSYCHRO.VAP_PRES_FROM_T_DEW_POINT(t_dew_point)` (IP (inch-pound))
+- `=PSYCHRO.SI_VAP_PRES_FROM_T_DEW_POINT(t_dew_point)` (SI)
+- `=PSYCHRO.IP32_VAP_PRES_FROM_T_DEW_POINT(t_dew_point)` (IP, single precision)
+- `=PSYCHRO.SI32_VAP_PRES_FROM_T_DEW_POINT(t_dew_point)` (SI, single precision)
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `hum_ratio` | number | see Meaning | Humidity ratio in kg/kg, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
+| `t_dew_point` | number | IP and SI | IP: Dew-point temperature in degF, -148 to 392. SI: Dew-point temperature in degC, -100 to 200. | see Meaning |
 
 **Result:** one number
+
+**Errors:**
+
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Example:** `=PSYCHRO.VAP_PRES_FROM_T_DEW_POINT(t_dew_point)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-**Example:** `=PSYCHRO.SI32_VAP_PRES_FROM_HUM_RATIO(hum_ratio, pressure)`. The section Example shows real printed results.
+**Method:** each UDF calls the C function `rm_psychro_vap_pres_from_t_dew_point_ip` (or the suffix form of it) and gives its result.
 
-**Method:** the UDF calls the C function `rm_psychro_vap_pres_from_hum_ratio_si_f32` and gives its result.
+### `vapor_pressure_deficit`
 
-### `PSYCHRO.SI32_VAP_PRES_FROM_REL_HUM`
+**In plain words:** Tells you how much more water vapour the air could still take. Use it for plants, drying and other work where dryness of the air matters.
 
-**In plain words:** Vapour pressure from relative humidity. Returns Pa.
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_VAP_PRES_FROM_REL_HUM(t_dry_bulb, rel_hum)`
+- `=PSYCHRO.VAPOR_PRESSURE_DEFICIT(t_dry_bulb, hum_ratio, pressure)` (IP (inch-pound))
+- `=PSYCHRO.SI_VAPOR_PRESSURE_DEFICIT(t_dry_bulb, hum_ratio, pressure)` (SI)
+- `=PSYCHRO.IP32_VAPOR_PRESSURE_DEFICIT(t_dry_bulb, hum_ratio, pressure)` (IP, single precision)
+- `=PSYCHRO.SI32_VAPOR_PRESSURE_DEFICIT(t_dry_bulb, hum_ratio, pressure)` (SI, single precision)
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `rel_hum` | number | see Meaning | Relative humidity fraction, 0 to 1. | see Meaning |
+| `t_dry_bulb` | number | IP and SI | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | see Meaning |
+| `hum_ratio` | number | IP and SI | IP: Humidity ratio in lb/lb, 0 or more. SI: Humidity ratio in kg/kg, 0 or more. | see Meaning |
+| `pressure` | number | IP and SI | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | see Meaning |
 
 **Result:** one number
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Errors:**
 
-**Example:** `=PSYCHRO.SI32_VAP_PRES_FROM_REL_HUM(t_dry_bulb, rel_hum)`. The section Example shows real printed results.
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Method:** the UDF calls the C function `rm_psychro_vap_pres_from_rel_hum_si_f32` and gives its result.
+**Example:** `=PSYCHRO.VAPOR_PRESSURE_DEFICIT(t_dry_bulb, hum_ratio, pressure)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-### `PSYCHRO.SI32_VAP_PRES_FROM_T_DEW_POINT`
+**Method:** each UDF calls the C function `rm_psychro_vapor_pressure_deficit_ip` (or the suffix form of it) and gives its result.
 
-**In plain words:** Vapour pressure from dew-point temperature. Returns Pa.
+### `t_celsius_from_t_kelvin`
 
-**Call:** `=PSYCHRO.SI32_VAP_PRES_FROM_T_DEW_POINT(t_dew_point)`
+**In plain words:** Changes a temperature from kelvin to degrees Celsius. Use it to show an absolute temperature in a common scale.
 
+**Call:**
+
+- `=PSYCHRO.SI_T_CELSIUS_FROM_T_KELVIN(t_kelvin)` (SI)
+- `=PSYCHRO.SI32_T_CELSIUS_FROM_T_KELVIN(t_kelvin)` (SI, single precision)
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t_dew_point` | number | see Meaning | Dew-point temperature in degC, -100 to 200. | see Meaning |
+| `t_kelvin` | number | IP and SI | IP: Temperature in K. SI: Temperature in K. | see Meaning |
 
 **Result:** one number
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+**Errors:**
 
-**Example:** `=PSYCHRO.SI32_VAP_PRES_FROM_T_DEW_POINT(t_dew_point)`. The section Example shows real printed results.
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Method:** the UDF calls the C function `rm_psychro_vap_pres_from_t_dew_point_si_f32` and gives its result.
+**Example:** `=PSYCHRO.SI_T_CELSIUS_FROM_T_KELVIN(t_kelvin)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-### `PSYCHRO.SI32_VAPOR_PRESSURE_DEFICIT`
+**Method:** each UDF calls the C function `rm_psychro_t_celsius_from_t_kelvin_si` (or the suffix form of it) and gives its result.
 
-**In plain words:** Saturation vapour pressure minus vapour pressure. Returns Pa.
+### `t_kelvin_from_t_celsius`
 
-**Call:** `=PSYCHRO.SI32_VAPOR_PRESSURE_DEFICIT(t_dry_bulb, hum_ratio, pressure)`
+**In plain words:** Changes a temperature from degrees Celsius to kelvin. Use it when a formula needs absolute temperature.
 
+**Call:**
+
+- `=PSYCHRO.SI_T_KELVIN_FROM_T_CELSIUS(t_celsius)` (SI)
+- `=PSYCHRO.SI32_T_KELVIN_FROM_T_CELSIUS(t_celsius)` (SI, single precision)
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t_dry_bulb` | number | see Meaning | Dry-bulb temperature in degC, -100 to 200. | see Meaning |
-| `hum_ratio` | number | see Meaning | Humidity ratio in kg/kg, 0 or more. | see Meaning |
-| `pressure` | number | see Meaning | Total pressure in Pa, above 0. | see Meaning |
+| `t_celsius` | number | IP and SI | IP: Temperature in degC. SI: Temperature in degC. | see Meaning |
 
 **Result:** one number
+
+**Errors:**
 
-**Errors:** `#NUM!` when the library rejects an input; check the limits in the table and give a valid value.
+| Exception | Cause | Fix |
+|---|---|---|
+| `#NUM!` | The library rejects an input value. | Give a value inside the limits in the table. |
 
-**Example:** `=PSYCHRO.SI32_VAPOR_PRESSURE_DEFICIT(t_dry_bulb, hum_ratio, pressure)`. The section Example shows real printed results.
+**Example:** `=PSYCHRO.SI_T_KELVIN_FROM_T_CELSIUS(t_celsius)` with valid numbers gives the result in the cells. The section Example shows printed results of three UDFs.
 
-**Method:** the UDF calls the C function `rm_psychro_vapor_pressure_deficit_si_f32` and gives its result.
+**Method:** each UDF calls the C function `rm_psychro_t_kelvin_from_t_celsius_si` (or the suffix form of it) and gives its result.
 
 ## Errors
 
@@ -3879,7 +1577,7 @@ The ip and si UDFs use 64-bit numbers (`double`). The ip32 and si32 UDFs convert
 
 ## Accuracy
 
-The XLL calls the same C library as the other language bindings. The harness compares the result of each UDF with the C result bit for bit, and replays the fixture results.
+The XLL calls the same C library as the other language bindings. The harness compares the result of each UDF with the C result bit for bit, and replays the stored test results.
 
 ## Release notes
 
@@ -3917,7 +1615,8 @@ PSYCHRO.DRY_AIR_DENSITY(77, -1) = #NUM!
 ```
 
 ---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-https://justanyone.com
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-psychro/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-psychro/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
