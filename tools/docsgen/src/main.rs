@@ -21,7 +21,7 @@
     clippy::print_stdout,
     clippy::too_many_lines,
     clippy::unused_self,
-    reason = "lint standard v1 baseline: refactory clears it"
+    reason = "documentation generator run by hand: it prints to stdout and aborts on bad input"
 )]
 use core::fmt::Write as _;
 use std::collections::{BTreeMap, BTreeSet};
