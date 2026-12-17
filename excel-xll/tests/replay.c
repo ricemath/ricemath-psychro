@@ -64,6 +64,29 @@ static int32_t mapped_error(const char *code) {
     return kind >= 1 && kind <= 4 ? xlerrNum : xlerrValue;
 }
 
+/* The calc_ fixture rows echo the known input in the struct; the C export has no such output.
+ * Returns the index of that value in the row, or -1 for other functions. */
+static int echoed_slot(const char *key) {
+    if (strncmp(key, "calc_from_rel_hum_", 18) == 0) {
+        return 3;
+    }
+    if (strncmp(key, "calc_from_t_dew_point_", 22) == 0) {
+        return 2;
+    }
+    if (strncmp(key, "calc_from_t_wet_bulb_", 21) == 0) {
+        return 1;
+    }
+    return -1;
+}
+
+/* Remove value `slot` of `out`; returns the new count. */
+static int drop_slot(uint64_t out[REPLAY_VALUES], int count, int slot) {
+    for (int i = slot; i + 1 < count; ++i) {
+        out[i] = out[i + 1];
+    }
+    return count - 1;
+}
+
 /* 1 when the UDF result `got` is what the line says. */
 static int replay_matches(const XLOPER12 *got, const char *code, const uint64_t *out, int count,
                           int expected) {
@@ -93,7 +116,11 @@ static int replay_line(union udf_fn fn, const struct replay_row *row, char *fiel
     uint64_t in[REPLAY_VALUES] = {0};
     uint64_t out[REPLAY_VALUES] = {0};
     int const in_count = parse_bits(fields[3], in);
-    int const out_count = parse_bits(fields[5], out);
+    int out_count = parse_bits(fields[5], out);
+    int const slot = echoed_slot(row->key);
+    if (slot >= 0 && out_count == row->count + 1 && strcmp(fields[4], "0") == 0) {
+        out_count = drop_slot(out, out_count, slot);
+    }
     if (in_count != row->nargs || out_count < 0) {
         return 1;
     }
@@ -122,6 +149,7 @@ static void replay_one(HMODULE xll, char *line, struct replay_totals *totals,
                        union udf_fn found[ARRAY_LEN(replay_rows)]) {
     char *fields[REPLAY_FIELDS] = {NULL};
     ++totals->lines;
+    totals->ended = strncmp(line, "END ", 4) == 0;
     if (split_fields(line, fields) < REPLAY_FIELDS || strcmp(fields[0], "F64") != 0) {
         ++totals->other_kind;
         return;
