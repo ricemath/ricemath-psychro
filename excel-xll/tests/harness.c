@@ -1,5 +1,6 @@
 /* A stand-in for Excel: loads the XLL, records its registrations and calls its UDFs.
  * Usage: harness.exe <xll> [<fixture results> <fixture folder>] (the last two are for replay). */
+// NOLINTBEGIN(misc-include-cleaner): windows.h is the public header for the Win32 names
 #include <windows.h>
 
 #include <stddef.h>
@@ -82,7 +83,11 @@ static void check_registered(const char *procedure, const char *excel_name) {
 }
 
 static int same_bits(const XLOPER12 *cell, double expected) {
-    return cell->xltype == xltypeNum && memcmp(&cell->val.num, &expected, sizeof expected) == 0;
+    union {
+        double number;
+        uint64_t bits;
+    } const got = {.number = cell->val.num}, want = {.number = expected};
+    return cell->xltype == xltypeNum && got.bits == want.bits;
 }
 
 static int is_num_error(const XLOPER12 *cell) {
@@ -153,16 +158,20 @@ static void run_B3R7(udf3 udf, fn_b3r7 function, const struct inputs *in) {
     check(is_num_error(udf(v[0], v[1], v[2])), "#NUM! for invalid input", in->name);
 }
 
-#define TEST_UDF(name, id, shape, args, help, h1, h2, h3)          \
-    do {                                                           \
-        check_registered("xll_" #name, "PSYCHRO." id);             \
-        udf3 const udf = find_udf(xll, "xll_" #name);              \
-        const struct inputs *const in = find_case(#name);          \
-        if (udf != NULL && in != NULL) {                           \
-            run_##shape(udf, rm_psychro_##name, in);               \
-        }                                                          \
-        ++rows;                                                    \
-    } while (0);
+#define DEFINE_TEST(name, id, shape, args, help, h1, h2, h3)  \
+    static void test_##name(HMODULE xll) {                    \
+        check_registered("xll_" #name, "PSYCHRO." id);        \
+        udf3 const udf = find_udf(xll, "xll_" #name);         \
+        const struct inputs *const in = find_case(#name);     \
+        if (udf != NULL && in != NULL) {                      \
+            run_##shape(udf, rm_psychro_##name, in);          \
+        }                                                     \
+    }
+XLL_UDF_LIST(DEFINE_TEST)
+
+#define RUN_TEST(name, id, shape, args, help, h1, h2, h3) \
+    test_##name(xll);                                     \
+    ++rows;
 
 static auto_fn find_auto(HMODULE xll, const char *procedure) {
     union {
@@ -173,17 +182,20 @@ static auto_fn find_auto(HMODULE xll, const char *procedure) {
     return entry.typed;
 }
 
+static HMODULE load(const char *file) {
+    wchar_t path[MAX_PATH];
+    if (MultiByteToWideChar(CP_ACP, 0, file, -1, path, MAX_PATH) == 0) {
+        return NULL;
+    }
+    return LoadLibraryW(path);
+}
+
 int main(int argc, char **argv) {
     if (argc < 2) {
         puts("usage: harness.exe <xll> [<fixture results> <fixture folder>]");
         return 2;
     }
-    wchar_t path[MAX_PATH];
-    if (MultiByteToWideChar(CP_ACP, 0, argv[1], -1, path, MAX_PATH) == 0) {
-        printf("FAIL: path too long: %s\n", argv[1]);
-        return 1;
-    }
-    HMODULE const xll = LoadLibraryW(path);
+    HMODULE const xll = load(argv[1]);
     if (xll == NULL) {
         printf("FAIL: cannot load %s (error %lu)\n", argv[1], GetLastError());
         return 1;

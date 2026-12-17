@@ -1,8 +1,10 @@
 /* The ricemath psychro XLL: Excel worksheet functions over the C library. */
+// NOLINTBEGIN(misc-include-cleaner): windows.h is the public header for the Win32 names
 #include <windows.h>
 
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 #include <wchar.h>
 
 #include "ricemath_psychro.h"
@@ -91,10 +93,12 @@ static const struct udf udfs[] = {XLL_UDF_LIST(UDF_ROW)};
 
 /* Make a counted string of ASCII text in `buffer`, cut at TEXT_MAX characters. */
 static XLOPER12 text(XCHAR buffer[TEXT_MAX + 1], const char *source) {
-    size_t length = 0;
-    while (length < TEXT_MAX && source[length] != '\0') {
-        buffer[length + 1] = (XCHAR)(unsigned char)source[length];
-        ++length;
+    size_t length = strlen(source);
+    if (length > TEXT_MAX) {
+        length = TEXT_MAX;
+    }
+    for (size_t i = 0; i < length; ++i) {
+        buffer[i + 1] = (XCHAR)(unsigned char)source[i];
     }
     buffer[0] = (XCHAR)length;
     XLOPER12 oper = {.xltype = xltypeStr};
@@ -168,3 +172,4 @@ XLL_EXPORT XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
     info = text(name, "ricemath psychro");
     return &info;
 }
+// NOLINTEND(misc-include-cleaner)
