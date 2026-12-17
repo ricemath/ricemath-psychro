@@ -86,9 +86,13 @@ def wrapper(exp: Export) -> str:
     args = ", ".join(exp.ins)
     outs = "result" if len(exp.outs) > 1 else exp.outs[0]
     prec = "single" if exp.f32 else "double"
-    lines = [f"function {outs} = {exp.name}({args})"]
+    lines = [f"function [{outs}, err] = {exp.name}({args})"]
     lines.append(clip(f"% {exp.name.upper()}  {exp.title}"))
-    lines += ["%", clip(f"%   {outs} = ricemath.psychro.{exp.name}({args})"), "%", "%   Inputs"]
+    lines += ["%", clip(f"%   {outs} = ricemath.psychro.{exp.name}({args})"),
+        clip(f"%   [{outs}, err] = ricemath.psychro.{exp.name}({args})"),
+        "%",
+        "%   Inputs",
+    ]
     for key in exp.ins:
         text, unit = describe(exp.items["Input"].get(key, key))
         lines.append(clip(f"%     {key} [{unit}]: {text}"))
@@ -102,12 +106,19 @@ def wrapper(exp: Export) -> str:
         "%",
         f"%   Real arrays are broadcast; inputs and outputs are {prec}.",
         "%   Errors: ricemath:psychro:out_of_range, inconsistent_inputs, no_convergence,",
-        "%   non_finite (the C status of the call, with the detail text).",
+        "%   non_finite (the C status of the call, with the detail text). With two outputs the",
+        "%   call never throws for a C status: the result is [] and err is a struct.",
         "%",
         f"%   {COPYRIGHT}",
+        "if nargout > 1",
+        f"  [{outs}, err] = ricemath_psychro_call('{exp.name}'"
+        + "".join(f", {k}" for k in exp.ins)
+        + ");",
+        "else",
         f"  {outs} = ricemath_psychro_call('{exp.name}'"
         + "".join(f", {k}" for k in exp.ins)
         + ");",
+        "end",
         "end",
     ]
     return "\n".join(lines[:1] + ["    " + text for text in lines[1:]]) + "\n"
