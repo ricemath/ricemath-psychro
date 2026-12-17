@@ -197,6 +197,7 @@ int main(int argc, char **argv) {
     check(seen_count == rows, "one registration for each row", "xlAutoOpen");
     check(close != NULL && close() == 1, "returns 1", "xlAutoClose");
 
-    printf("XLL harness: %zu UDFs, %d checks, %d failures\n", rows, checks, failures);
+    /* msvcrt has no %zu. */
+    printf("XLL harness: %u UDFs, %d checks, %d failures\n", (unsigned)rows, checks, failures);
     return failures == 0 ? 0 : 1;
 }
