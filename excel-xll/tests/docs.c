@@ -52,9 +52,9 @@ static void compare_block(HMODULE xll, const char *block) {
             printf("DOC LINE %u differs:\n  document: %s\n  harness:  %s\n", (unsigned)(i + 1), shown,
                    line);
             check(0, "example line equals the document", DOC_PATH);
-            return;
+        } else {
+            check(1, "example line equals the document", DOC_PATH);
         }
-        check(1, "example line equals the document", DOC_PATH);
         block += block[length] == '\n' ? length + 1 : length;
     }
     check(strncmp(block, "```", 3) == 0, "the block ends after the example lines", DOC_PATH);
