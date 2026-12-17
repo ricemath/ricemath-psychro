@@ -25,7 +25,7 @@ si_to_ip <- function(dim, v) {
 
 # Returns list(code, out): code 0 and the outputs, or the error code.
 call_row <- function(f, args) {
-  r <- tryCatch(do.call(f, as.list(args)), ricemath_psychro_error = function(e) e)
+  r <- tryCatch(do.call(f, as.list(unname(args))), ricemath_psychro_error = function(e) e)
   if (inherits(r, "ricemath_psychro_error")) list(code = r$code, out = numeric(0)) else list(code = 0L, out = as.numeric(r))
 }
 
