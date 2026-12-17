@@ -13,7 +13,6 @@
 
 union entry {
     FARPROC generic;
-    XLOPER12 *(*udf)(double, double, double);
     int (*automatic)(void);
 };
 
