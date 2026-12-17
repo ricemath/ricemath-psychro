@@ -4,14 +4,6 @@
 //! file 24). The checker reads only YAML and JSON lines files; it never runs the code under test
 //! and it needs no Python.
 
-#![expect(
-    clippy::assigning_clones,
-    clippy::cognitive_complexity,
-    clippy::indexing_slicing,
-    clippy::missing_errors_doc,
-    clippy::too_many_lines,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::fs;
@@ -174,8 +166,8 @@ fn is_hex40(s: &str) -> bool {
 fn is_date(s: &str) -> bool {
     let b = s.as_bytes();
     b.len() == 10
-        && b[4] == b'-'
-        && b[7] == b'-'
+        && b.get(4) == Some(&b'-')
+        && b.get(7) == Some(&b'-')
         && b.iter()
             .enumerate()
             .all(|(i, c)| i == 4 || i == 7 || c.is_ascii_digit())
@@ -241,7 +233,7 @@ pub fn check_spec(file: &str, stem: &str, doc: &Yaml) -> (Vec<Problem>, SpecFact
     if !class.is_empty() && !CLASSES.contains(&class.as_str()) {
         cx.bad("class", format!("must be one of {CLASSES:?}"));
     }
-    facts.class = class.clone();
+    facts.class.clone_from(&class);
 
     if class == "closed" || class == "exact" {
         cx.text(doc, "formula_tex", "");
@@ -592,6 +584,10 @@ fn read_yaml(path: &Path) -> Result<Yaml, String> {
 
 /// Check every `*.yaml` file in `spec_dir`, the links between specs, and (when `fixtures` is set)
 /// the fixture files each spec's routes need.
+///
+/// # Errors
+///
+/// Returns a message when the spec directory or a spec file cannot be read or parsed.
 pub fn check_dir(spec_dir: &Path, fixtures: Option<&Path>) -> Result<Report, String> {
     let mut report = Report::default();
     let mut files: Vec<PathBuf> = fs::read_dir(spec_dir)
@@ -719,6 +715,49 @@ fn check_fixtures(
     }
 }
 
+fn check_row_shape(
+    n: usize,
+    row: &Json,
+    vf: &VariantFacts,
+    bad: &mut dyn FnMut(usize, String),
+    seen_edges: &mut BTreeSet<String>,
+) {
+    match row.get("inputs").and_then(Json::as_object) {
+        Some(m) => {
+            let got: BTreeSet<&str> = m.keys().map(String::as_str).collect();
+            let want: BTreeSet<&str> = vf.inputs.iter().map(String::as_str).collect();
+            if got != want {
+                bad(n, format!("inputs keys must be {want:?}"));
+            }
+        }
+        None => bad(n, "inputs missing".into()),
+    }
+    match (row.get("expected"), row.get("error")) {
+        (Some(Json::Object(m)), None) => {
+            let got: BTreeSet<&str> = m.keys().map(String::as_str).collect();
+            let want: BTreeSet<&str> = vf.outputs.iter().map(String::as_str).collect();
+            if !got.is_subset(&want) || got.is_empty() {
+                bad(n, format!("expected keys must be among {want:?}"));
+            }
+        }
+        (None, Some(e)) => {
+            let kind = e.get("kind").and_then(Json::as_str).unwrap_or_default();
+            if !ERROR_KINDS.contains(&kind) {
+                bad(n, format!("error kind `{kind}` is unknown"));
+            }
+        }
+        _ => bad(n, "a row has exactly one of `expected` and `error`".into()),
+    }
+    if let Some(Json::Array(edges)) = row.get("edge") {
+        for e in edges.iter().filter_map(Json::as_str) {
+            if !EDGE_CODES.contains(&e) {
+                bad(n, format!("edge code `{e}` is unknown"));
+            }
+            seen_edges.insert(e.to_string());
+        }
+    }
+}
+
 fn check_fixture_file(
     path: &Path,
     source_kind: &str,
@@ -783,40 +822,7 @@ fn check_fixture_file(
         if !f.routes.contains(route) {
             bad(n, format!("route `{route}` is not a route of the spec"));
         }
-        match row.get("inputs").and_then(Json::as_object) {
-            Some(m) => {
-                let got: BTreeSet<&str> = m.keys().map(String::as_str).collect();
-                let want: BTreeSet<&str> = vf.inputs.iter().map(String::as_str).collect();
-                if got != want {
-                    bad(n, format!("inputs keys must be {want:?}"));
-                }
-            }
-            None => bad(n, "inputs missing".into()),
-        }
-        match (row.get("expected"), row.get("error")) {
-            (Some(Json::Object(m)), None) => {
-                let got: BTreeSet<&str> = m.keys().map(String::as_str).collect();
-                let want: BTreeSet<&str> = vf.outputs.iter().map(String::as_str).collect();
-                if !got.is_subset(&want) || got.is_empty() {
-                    bad(n, format!("expected keys must be among {want:?}"));
-                }
-            }
-            (None, Some(e)) => {
-                let kind = e.get("kind").and_then(Json::as_str).unwrap_or_default();
-                if !ERROR_KINDS.contains(&kind) {
-                    bad(n, format!("error kind `{kind}` is unknown"));
-                }
-            }
-            _ => bad(n, "a row has exactly one of `expected` and `error`".into()),
-        }
-        if let Some(Json::Array(edges)) = row.get("edge") {
-            for e in edges.iter().filter_map(Json::as_str) {
-                if !EDGE_CODES.contains(&e) {
-                    bad(n, format!("edge code `{e}` is unknown"));
-                }
-                seen_edges.insert(e.to_string());
-            }
-        }
+        check_row_shape(n, &row, vf, &mut bad, seen_edges);
         if source_kind == "T" && row.get("tolerance").is_none() {
             bad(n, "a table row carries the tolerance of its source".into());
         }

@@ -13,14 +13,15 @@ SPECS = ROOT / "spec" / "psychro"
 BUNDLES = ("calc_from_rel_hum", "calc_from_t_dew_point", "calc_from_t_wet_bulb")
 
 
-def load_specs():
+def load_specs() -> dict:
+    """Read every spec file, keyed by file stem."""
     specs = {}
     for p in sorted(SPECS.glob("*.yaml")):
         specs[p.stem] = yaml.safe_load(p.read_text(encoding="utf-8"))
     return specs
 
 
-def rust_params(variant):
+def rust_params(variant: str) -> dict:
     """Parameter names of every public function of src/<variant>.rs, in signature order."""
     text = (ROOT / "src" / f"{variant}.rs").read_text(encoding="utf-8")
     out = {}
@@ -30,13 +31,15 @@ def rust_params(variant):
     return out
 
 
-def num(v):
+def num(v: object) -> str:
+    """Format a number without a trailing .0 when it is whole."""
     if isinstance(v, float) and v == int(v) and abs(v) < 1e15:
         return str(int(v))
     return str(v)
 
 
-def cite_text(c):
+def cite_text(c: dict) -> str:
+    """Format one citation of a spec."""
     parts = [c["source"].rstrip(".")]
     if c.get("locator") and not c["source"].rstrip(".").endswith(c["locator"]):
         parts.append(c["locator"])
@@ -54,7 +57,8 @@ def cite_text(c):
     return text.rstrip(".") + "."
 
 
-def range_text(inp):
+def range_text(inp: dict) -> str:
+    """Format the valid range of one input of a spec."""
     r = inp.get("range")
     if isinstance(r, dict):
         if "max" in r:
