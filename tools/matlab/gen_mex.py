@@ -28,6 +28,7 @@ class Export:
     """One C export: name, input names, output names, precision and its help."""
 
     def __init__(self, name: str, params: str, doc: list[str]) -> None:
+        """Parse the parameter list of one export."""
         self.name = name
         self.f32 = name.endswith("_f32")
         self.ctype = "float" if self.f32 else "double"
