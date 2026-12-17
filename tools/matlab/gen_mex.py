@@ -1,9 +1,11 @@
 """Generate the MATLAB/Octave MEX gateway table and wrappers from the C header.
 
-    python3 -I tools/matlab/gen_mex.py            write matlab/generated/
-    python3 -I tools/matlab/gen_mex.py --check    fail with a diff when a file is stale
-    python3 -I tools/matlab/gen_mex.py --list     print the bound export names
+python3 -I tools/matlab/gen_mex.py            write matlab/generated/
+python3 -I tools/matlab/gen_mex.py --check    fail with a diff when a file is stale
+python3 -I tools/matlab/gen_mex.py --list     print the bound export names
 """
+
+from __future__ import annotations
 
 import difflib
 import re
@@ -25,7 +27,7 @@ LINE_MAX = 100
 class Export:
     """One C export: name, input names, output names, precision and its help."""
 
-    def __init__(self, name, params, doc):
+    def __init__(self, name: str, params: str, doc: list[str]) -> None:  # noqa: D107
         self.name = name
         self.f32 = name.endswith("_f32")
         self.ctype = "float" if self.f32 else "double"
@@ -47,7 +49,7 @@ class Export:
                 self.items[kind][key] = text
 
 
-def parse(text):
+def parse(text: str) -> list[Export]:
     """Return the exports of the header, in header order."""
     exports = []
     doc = []
@@ -67,16 +69,19 @@ def parse(text):
     return exports
 
 
-def clip(text):
+def clip(text: str) -> str:
+    """Cut a line to the line length of the MATLAB style."""
     return text if len(text) <= LINE_MAX else text[: LINE_MAX - 3] + "..."
 
 
-def describe(text):
+def describe(text: str) -> tuple[str, str]:
+    """Split an item text into description and unit."""
     match = UNIT.match(text)
-    return (match.group(1), match.group(2)) if match else (text.split(". ")[0], "1")
+    return (match.group(1), match.group(2)) if match else (text.split(". ", maxsplit=1)[0], "1")
 
 
-def wrapper(exp):
+def wrapper(exp: Export) -> str:
+    """Return the text of one MATLAB wrapper."""
     args = ", ".join(exp.ins)
     outs = "result" if len(exp.outs) > 1 else exp.outs[0]
     prec = "single" if exp.f32 else "double"
@@ -99,13 +104,16 @@ def wrapper(exp):
         "%   non_finite (the C status of the call, with the detail text).",
         "%",
         f"%   {COPYRIGHT}",
-        f"  {outs} = ricemath_psychro_call('{exp.name}'" + "".join(f", {k}" for k in exp.ins) + ");",
+        f"  {outs} = ricemath_psychro_call('{exp.name}'"
+        + "".join(f", {k}" for k in exp.ins)
+        + ");",
         "end",
     ]
     return "\n".join(lines) + "\n"
 
 
-def version_wrapper():
+def version_wrapper() -> str:
+    """Return the text of the version wrapper."""
     return (
         "function v = version()\n"
         "%VERSION  Version text of the ricemath psychro C library.\n"
@@ -118,7 +126,8 @@ def version_wrapper():
     )
 
 
-def table(exports):
+def table(exports: list[Export]) -> str:
+    """Return the C header with the gateway table."""
     max_in = max(len(e.ins) for e in exports)
     max_out = max(len(e.outs) for e in exports)
     out = [
@@ -167,7 +176,8 @@ def table(exports):
     return "\n".join(out)
 
 
-def generate():
+def generate() -> tuple[list[Export], dict[Path, str]]:
+    """Return the exports and the text of every generated file."""
     exports = parse(HEADER.read_text(encoding="utf-8"))
     files = {
         OUT / "ricemath_psychro_mex_table.h": table(exports),
@@ -179,14 +189,18 @@ def generate():
     return exports, files
 
 
-def check(files):
+def check(files: dict[Path, str]) -> int:
+    """Print a diff for every changed or stale file; return 1 if any."""
     bad = 0
     for path, want in sorted(files.items()):
         have = path.read_text(encoding="utf-8") if path.exists() else ""
         if have != want:
             bad += 1
             diff = difflib.unified_diff(
-                have.splitlines(True), want.splitlines(True), f"disk/{path.name}", f"gen/{path.name}"
+                have.splitlines(keepends=True),
+                want.splitlines(keepends=True),
+                f"disk/{path.name}",
+                f"gen/{path.name}",
             )
             sys.stdout.write("".join(diff) or f"missing file {path}\n")
     wrappers = (OUT / PKG)
@@ -200,7 +214,8 @@ def check(files):
     return 1 if bad else 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the command line."""
     exports, files = generate()
     if argv == ["--list"]:
         print("\n".join(e.name for e in exports))
