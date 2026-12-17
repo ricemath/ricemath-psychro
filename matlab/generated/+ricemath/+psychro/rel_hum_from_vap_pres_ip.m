@@ -1,7 +1,8 @@
-function rel_hum = rel_hum_from_vap_pres_ip(t_dry_bulb, vap_pres)
+function [rel_hum, err] = rel_hum_from_vap_pres_ip(t_dry_bulb, vap_pres)
     % REL_HUM_FROM_VAP_PRES_IP  Relative humidity from dry-bulb temperature and vapour pressure.
     %
     %   rel_hum = ricemath.psychro.rel_hum_from_vap_pres_ip(t_dry_bulb, vap_pres)
+    %   [rel_hum, err] = ricemath.psychro.rel_hum_from_vap_pres_ip(t_dry_bulb, vap_pres)
     %
     %   Inputs
     %     t_dry_bulb [degF]: Dry-bulb temperature
@@ -12,8 +13,13 @@ function rel_hum = rel_hum_from_vap_pres_ip(t_dry_bulb, vap_pres)
     %
     %   Real arrays are broadcast; inputs and outputs are double.
     %   Errors: ricemath:psychro:out_of_range, inconsistent_inputs, no_convergence,
-    %   non_finite (the C status of the call, with the detail text).
+    %   non_finite (the C status of the call, with the detail text). With two outputs the
+    %   call never throws for a C status: the result is [] and err is a struct.
     %
     %   Copyright (c) 2026 Kevin J. Rice
+    if nargout > 1
+      [rel_hum, err] = ricemath_psychro_call('rel_hum_from_vap_pres_ip', t_dry_bulb, vap_pres);
+    else
       rel_hum = ricemath_psychro_call('rel_hum_from_vap_pres_ip', t_dry_bulb, vap_pres);
+    end
     end
