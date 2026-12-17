@@ -1,6 +1,9 @@
 /* The ricemath psychro XLL: Excel worksheet functions over the C library. */
-// NOLINTBEGIN(misc-include-cleaner): windows.h is the public header for the Win32 names
-#include <windows.h>
+/* windows.h goes first; the headers after it name what this file uses from it. */
+#include <windows.h> // IWYU pragma: keep
+
+#include <libloaderapi.h>
+#include <minwindef.h>
 
 #include <stddef.h>
 #include <stdint.h>
@@ -172,4 +175,3 @@ XLL_EXPORT XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
     info = text(name, "ricemath psychro");
     return &info;
 }
-// NOLINTEND(misc-include-cleaner)

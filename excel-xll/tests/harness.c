@@ -1,14 +1,21 @@
 /* A stand-in for Excel: loads the XLL, records its registrations and calls its UDFs.
  * Usage: harness.exe <xll> [<fixture results> <fixture folder>] (the last two are for replay). */
-// NOLINTBEGIN(misc-include-cleaner): windows.h is the public header for the Win32 names
-#include <windows.h>
+/* windows.h goes first; the headers after it name what this file uses from it. */
+#include <windows.h> // IWYU pragma: keep
+
+#include <errhandlingapi.h>
+#include <libloaderapi.h>
+#include <minwindef.h>
+#include <stringapiset.h>
+#include <wchar.h>
+#include <winnls.h>
 
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 
-#include "ricemath_psychro.h"
+#include "ricemath_psychro.h" // IWYU pragma: keep (used through XLL_UDF_LIST)
 #include "udf_list.h"
 #include "xll_abi.h"
 
@@ -213,4 +220,3 @@ int main(int argc, char **argv) {
     printf("XLL harness: %u UDFs, %d checks, %d failures\n", (unsigned)rows, checks, failures);
     return failures == 0 ? 0 : 1;
 }
-// NOLINTEND(misc-include-cleaner)
