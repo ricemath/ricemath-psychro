@@ -18,3 +18,4 @@ XLL gate steps pass: 172 UDFs, 12226 checks, 0 failures, 10758 replayed, 0 diffe
 - 2026-12-17T10:08:52Z launcher: no commit for 60 s; 1030 s elapsed. Files changed so far: docs/worker-notes/demand-78cce0bb0a1d4feeb4be3139ff8d99f0.md, excel-xll/tests/harness.c, excel-xll/tests/replay.c, tools/lint/baseline.txt.
 - 2026-12-17T10:09:52Z launcher: no commit for 60 s; 1091 s elapsed. Files changed so far: docs/worker-notes/demand-78cce0bb0a1d4feeb4be3139ff8d99f0.md, excel-xll/tests/harness.c, excel-xll/tests/replay.c, tools/lint/baseline.txt.
 - 2026-12-17T10:10:53Z launcher: no commit for 60 s; 1151 s elapsed. Files changed so far: docs/worker-notes/demand-78cce0bb0a1d4feeb4be3139ff8d99f0.md, excel-xll/tests/harness.c, excel-xll/tests/replay.c, tools/lint/baseline.txt.
+Done: full tools/gate.sh exit 0, GATE GREEN (replayed 10758 lines). No commit by me (merge commit left to launcher).
