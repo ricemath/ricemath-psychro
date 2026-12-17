@@ -2,6 +2,8 @@
 //! Run before and after a math backend change with `cargo run --offline --example ulp_accuracy`.
 #[path = "../tests/common/mod.rs"]
 mod common;
+#[path = "../tests/common/all_used.rs"]
+mod all_used;
 
 use std::collections::BTreeMap;
 use std::io::Write;

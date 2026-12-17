@@ -8,6 +8,8 @@
 
 #[path = "../../tests/common/mod.rs"]
 mod common;
+#[path = "../../tests/common/all_used.rs"]
+mod all_used;
 #[path = "../../wasm/src/table.rs"]
 mod table;
 

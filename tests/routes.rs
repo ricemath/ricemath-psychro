@@ -6,6 +6,8 @@
 //! physical statement itself (an ordering has no tolerance).
 
 mod common;
+#[path = "common/all_used.rs"]
+mod all_used;
 
 use common::{Args, args_of, call, load_spec, measure, read_rows};
 use ricemath_psychro::{ip, si};

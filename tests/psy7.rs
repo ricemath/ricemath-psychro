@@ -7,6 +7,8 @@
 //! generator in `tools/oracle`) are checked by `fixtures_replay.rs`.
 
 mod common;
+#[path = "common/all_used.rs"]
+mod all_used;
 
 use ricemath_psychro::{Error, ErrorKind, ip, si};
 
