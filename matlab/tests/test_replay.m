@@ -35,6 +35,18 @@ end
 %!  bits = bits(:)';
 %!endfunction
 
+%!function ok = same_bits(want, got, hex_in)
+%!  % The fixture lists an echoed input among the outputs; the C struct has none.
+%!  ok = isequal(want, got);
+%!  for k = find(ismember(want, hex_in))
+%!    if numel(want) > numel(got) && ~ok
+%!      one = want;
+%!      one(k) = [];
+%!      ok = isequal(one, got);
+%!    end
+%!  end
+%!endfunction
+
 %!function why = compare_row(row)
 %!  kinds = {'out_of_range', 'inconsistent_inputs', 'no_convergence', 'non_finite'};
 %!  cls = 'double';
@@ -53,10 +65,8 @@ end
 %!    got = result_bits(res, cls);
 %!    if ~isempty(err)
 %!      why = 'unexpected error';
-%!    elseif numel(want) > numel(got)
-%!      want(ismember(want, hex_in)) = [];
 %!    end
-%!    if isempty(why) && ~isequal(want, got)
+%!    if isempty(why) && ~same_bits(want, got, hex_in)
 %!      why = 'result bits differ';
 %!    end
 %!  elseif isempty(err) || ~isempty(res)
@@ -105,7 +115,9 @@ end
 %! names = ricemath_psychro_mex('functions');
 %! missing = names(~ismember(names, have));
 %! printf('%d bound functions, %d without a row\n', numel(names), numel(missing));
-%! printf('no row: %s\n', missing{:});
+%! if ~isempty(missing)
+%!   printf('no row: %s\n', missing{:});
+%! end
 %! assert(numel(missing), 0);
 
 %!test
