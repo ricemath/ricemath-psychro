@@ -26,9 +26,9 @@ func TestBisectErrorsStepsOverflowAndExamples(t *testing.T) {
 		{0, 100, 33.3, 33.3, 1e-13},
 		{0.5 * math.MaxFloat64, math.MaxFloat64, 0.75 * math.MaxFloat64, math.Float64frombits(math.Float64bits(0.75*math.MaxFloat64) - 1), 0},
 	} {
-		root, err := bisect(tc.lo, tc.hi, maxIterations, "x", func(x float64) (bool, error) { return x >= tc.step, nil })
-		if err != nil || math.Abs(root-tc.want) > tc.tolerance {
-			t.Fatalf("step %g: root = %g, error = %v", tc.step, root, err)
+		root, stepErr := bisect(tc.lo, tc.hi, maxIterations, "x", func(x float64) (bool, error) { return x >= tc.step, nil })
+		if stepErr != nil || math.Abs(root-tc.want) > tc.tolerance {
+			t.Fatalf("step %g: root = %g, error = %v", tc.step, root, stepErr)
 		}
 	}
 	dew, err := SI.TDewPointFromRelHum(25, 0.5)
