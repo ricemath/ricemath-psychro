@@ -14,7 +14,7 @@ export RICEMATH_PSYCHRO_INCLUDE="$root/capi/generated"
 export RICEMATH_PSYCHRO_LIBDIR="$root/target/release"
 R CMD INSTALL --library="$work/lib" "$work/build/r"
 if [ -n "${1:-}" ]; then
-  RICEMATH_PSYCHRO_REPLAY="$1"
+  RICEMATH_PSYCHRO_REPLAY=$(realpath "$1")
   export RICEMATH_PSYCHRO_REPLAY
 fi
 R_LIBS="$work/lib" Rscript -e 'library(testthat); library(ricemathpsychro); res <- test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE, package = "ricemathpsychro", load_package = "installed")'
