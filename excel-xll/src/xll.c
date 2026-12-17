@@ -65,6 +65,7 @@ XLL_UDF_LIST(DEFINE_UDF)
 #define UDF_ROW(name, id, shape, args, help, h1, h2, h3)                              \
     {NULL, "xll_" #name, "QBBB$", "PSYCHRO." id, args, NULL, "ricemath psychro", NULL, \
      NULL, help, h1, h2, h3},
+// NOLINTNEXTLINE(bugprone-suspicious-missing-comma): "PSYCHRO." id is one name
 static const char *const udfs[][REGISTER_COUNT] = {XLL_UDF_LIST(UDF_ROW)};
 
 /* Make a counted string of ASCII text in `buffer`, cut at TEXT_MAX characters. */

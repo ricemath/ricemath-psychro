@@ -88,8 +88,8 @@ static const struct inputs in_degree_of_saturation_ip = {{77, 0.01, 14.696}, {77
 static void run_udf(HMODULE xll, const char *procedure, const struct inputs *in, const double *out,
                     size_t count) {
     union entry const found = {.generic = GetProcAddress(xll, procedure)};
-    check(found.generic != NULL, "exported", procedure);
-    if (found.generic == NULL) {
+    check(found.udf != NULL, "exported", procedure);
+    if (found.udf == NULL) {
         return;
     }
     const double *v = in->valid;
@@ -102,6 +102,7 @@ static void run_udf(HMODULE xll, const char *procedure, const struct inputs *in,
         got = is_row ? got->val.array.lparray : got;
     }
     for (size_t i = 0; i < count; ++i) {
+        // NOLINTNEXTLINE(bugprone-suspicious-memory-comparison,cert-exp42-c,cert-flp37-c): bits
         check(got[i].xltype == xltypeNum && memcmp(&got[i].val.num, &out[i], sizeof out[i]) == 0,
               "bits of the C function", procedure);
     }
@@ -137,11 +138,11 @@ int main(int argc, char **argv) {
     }
     union entry const open = {.generic = GetProcAddress(xll, "xlAutoOpen")};
     union entry const close = {.generic = GetProcAddress(xll, "xlAutoClose")};
-    check(open.generic != NULL && open.automatic() == 1, "returns 1", "xlAutoOpen");
+    check(open.automatic != NULL && open.automatic() == 1,"returns 1", "xlAutoOpen");
     size_t rows = 0;
     XLL_UDF_LIST(RUN_TEST)
     check(seen_count == rows, "one registration for each row", "xlAutoOpen");
-    check(close.generic != NULL && close.automatic() == 1, "returns 1", "xlAutoClose");
+    check(close.automatic != NULL && close.automatic() == 1,"returns 1", "xlAutoClose");
     /* msvcrt has no %zu. */
     printf("XLL harness: %u UDFs, %d checks, %d failures\n", (unsigned)rows, checks, failures);
     return failures == 0 ? 0 : 1;
