@@ -205,7 +205,7 @@ int main(int argc, char **argv) {
     check(open != NULL && open() == 1, "returns 1", "xlAutoOpen");
 
     size_t rows = 0;
-    XLL_UDF_LIST(TEST_UDF)
+    XLL_UDF_LIST(RUN_TEST)
     check(seen_count == rows, "one registration for each row", "xlAutoOpen");
     check(close != NULL && close() == 1, "returns 1", "xlAutoClose");
 
@@ -213,3 +213,4 @@ int main(int argc, char **argv) {
     printf("XLL harness: %u UDFs, %d checks, %d failures\n", (unsigned)rows, checks, failures);
     return failures == 0 ? 0 : 1;
 }
+// NOLINTEND(misc-include-cleaner)
