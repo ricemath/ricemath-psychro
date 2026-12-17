@@ -86,7 +86,10 @@ static int register_udf(const XLOPER12 *module, const char *const texts[REGISTER
 
     for (size_t i = 0; i < ARRAY_LEN(opers); ++i) {
         /* The second argument is the export, xll_<name>; the fourth is the Excel name, PSYCHRO.<id>. */
-        const char *const prefix = i == 1 ? "xll_" : i == 3 ? "PSYCHRO." : "";
+        const char *prefix = i == 1 ? "xll_" : "";
+        if (i == 3) {
+            prefix = "PSYCHRO.";
+        }
         opers[i] = texts[i] != NULL ? text(buffers[i], prefix, texts[i])
                                     : (XLOPER12){.xltype = xltypeMissing};
         pointers[i] = &opers[i];
