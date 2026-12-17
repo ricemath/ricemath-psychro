@@ -629,13 +629,10 @@ RICEMATH_PSYCHRO_RESULTS="$PWD/target/matlab/fixture_results.tsv" \
 printf 'MATLAB steps: %s seconds\n' "$((SECONDS - matlab_start))"
 
 # The XLL steps. Their tools are required: a missing one fails the step and is named.
-xll_start=$SECONDS
-XLL_CC=x86_64-w64-mingw32-gcc
-XLL_TARGET=x86_64-pc-windows-gnu
+XLL_CC=x86_64-w64-mingw32-gcc XLL_TARGET=x86_64-pc-windows-gnu
 XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow \
   -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef \
   -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/generated -Iexcel-xll/src"
-XLL_C="excel-xll/src/xll.c excel-xll/tests/harness.c"
 
 # A failed requirement ends the gate, so the first step checks for all of them.
 step "XLL: capi static library (windows-gnu)"
@@ -659,12 +656,10 @@ xll_link excel-xll/tests/harness.c target/xll/harness.exe
 
 step "XLL: clang-tidy and cppcheck"
 xll_inc="$(dirname "$($XLL_CC -print-file-name=libkernel32.a)")/../include"
-# shellcheck disable=SC2086
-clang-tidy --config-file=excel-xll/.clang-tidy --quiet $XLL_C -- --target=x86_64-w64-mingw32 \
-  -std=c11 -isystem "$xll_inc" -Icapi/generated -Iexcel-xll/src
-# shellcheck disable=SC2086
+clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/{src/xll,tests/harness}.c -- \
+  --target=x86_64-w64-mingw32 -std=c11 -isystem "$xll_inc" -Icapi/generated -Iexcel-xll/src
 cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 \
-  --platform=win64 --quiet -Icapi/generated -Iexcel-xll/src $XLL_C
+  --platform=win64 --quiet -Icapi/generated -Iexcel-xll/src excel-xll/{src/xll,tests/harness}.c
 
 step "XLL: UDF harness under wine"
 require_tool wine
@@ -675,5 +670,4 @@ cargo run --offline --locked $J --quiet -p ricemath-psychro-wasm --example fixtu
 XDG_RUNTIME_DIR="$PWD/target/xll/run" TMPDIR="$PWD/target/xll/tmp" \
   WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" \
   wine target/xll/harness.exe target/xll/ricemath_psychro.xll target/xll/fixture_results.tsv tests/fixtures
-printf 'XLL steps: %s seconds\n' "$((SECONDS - xll_start))"
 printf '\nGATE GREEN\n'
