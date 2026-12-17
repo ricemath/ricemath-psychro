@@ -1,12 +1,12 @@
 function test_part1()
-%TEST_PART1  Octave tests of the MEX gateway and the generated wrappers (run by run_tests).
-%
-%   The expected bits come from one run of the native fixture producer (the example
-%   fixture_bits of the wasm crate): the gate writes its rows to the file named by the
-%   environment variable RICEMATH_PSYCHRO_RESULTS and these tests read the rows from it.
-%
-%   Copyright (c) 2026 Kevin J. Rice
-  disp('use test(''test_part1'')');
+    % TEST_PART1  Octave tests of the MEX gateway and the generated wrappers (run by run_tests).
+    %
+    %   The expected bits come from one run of the native fixture producer (the example
+    %   fixture_bits of the wasm crate): the gate writes its rows to the file named by the
+    %   environment variable RICEMATH_PSYCHRO_RESULTS and these tests read the rows from it.
+    %
+    %   Copyright (c) 2026 Kevin J. Rice
+    disp('use test(''test_part1'')');
 end
 
 %!function row = fixture_row(prec, fn, sys)

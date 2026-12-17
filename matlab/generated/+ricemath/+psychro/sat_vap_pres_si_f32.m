@@ -1,18 +1,18 @@
 function sat_vap_pres = sat_vap_pres_si_f32(t_dry_bulb)
-%SAT_VAP_PRES_SI_F32  Saturation vapour pressure of water over ice or liquid water, from dry-bulb...
-%
-%   sat_vap_pres = ricemath.psychro.sat_vap_pres_si_f32(t_dry_bulb)
-%
-%   Inputs
-%     t_dry_bulb [degC]: Dry-bulb temperature
-%
-%   Outputs
-%     sat_vap_pres [Pa]: Saturation vapour pressure
-%
-%   Real arrays are broadcast; inputs and outputs are single.
-%   Errors: ricemath:psychro:out_of_range, inconsistent_inputs, no_convergence,
-%   non_finite (the C status of the call, with the detail text).
-%
-%   Copyright (c) 2026 Kevin J. Rice
-  sat_vap_pres = ricemath_psychro_call('sat_vap_pres_si_f32', t_dry_bulb);
-end
+    % SAT_VAP_PRES_SI_F32  Saturation vapour pressure of water over ice or liquid water, from dry...
+    %
+    %   sat_vap_pres = ricemath.psychro.sat_vap_pres_si_f32(t_dry_bulb)
+    %
+    %   Inputs
+    %     t_dry_bulb [degC]: Dry-bulb temperature
+    %
+    %   Outputs
+    %     sat_vap_pres [Pa]: Saturation vapour pressure
+    %
+    %   Real arrays are broadcast; inputs and outputs are single.
+    %   Errors: ricemath:psychro:out_of_range, inconsistent_inputs, no_convergence,
+    %   non_finite (the C status of the call, with the detail text).
+    %
+    %   Copyright (c) 2026 Kevin J. Rice
+      sat_vap_pres = ricemath_psychro_call('sat_vap_pres_si_f32', t_dry_bulb);
+    end

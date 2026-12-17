@@ -21,7 +21,7 @@ SKIP = {"error_kind", "error_kind_name", "version"}
 PROTO = re.compile(r"^(?:int32_t) rm_psychro_(\w+)\((.*)\);$")
 ITEM = re.compile(r"^(Input|Output) (\w+): (.*)$")
 UNIT = re.compile(r"^(.*?); unit (\S+?)\.(?: |$)")
-LINE_MAX = 100
+LINE_MAX = 96
 
 
 class Export:
@@ -36,7 +36,7 @@ class Export:
         for param in params.split(","):
             words = param.replace("*", " * ").split()
             if "*" in words:
-                self.outs.append(words[-1][len("out_"):])
+                self.outs.append(words[-1][len("out_") :])
             else:
                 self.ins.append(words[-1])
         self.title = doc[0] if doc else name
@@ -45,7 +45,7 @@ class Export:
             match = ITEM.match(line)
             if match:
                 kind, key, text = match.groups()
-                key = key[len("out_"):] if kind == "Output" else key
+                key = key[len("out_") :] if kind == "Output" else key
                 self.items[kind][key] = text
 
 
@@ -86,7 +86,7 @@ def wrapper(exp: Export) -> str:
     outs = "result" if len(exp.outs) > 1 else exp.outs[0]
     prec = "single" if exp.f32 else "double"
     lines = [f"function {outs} = {exp.name}({args})"]
-    lines.append(clip(f"%{exp.name.upper()}  {exp.title}"))
+    lines.append(clip(f"% {exp.name.upper()}  {exp.title}"))
     lines += ["%", clip(f"%   {outs} = ricemath.psychro.{exp.name}({args})"), "%", "%   Inputs"]
     for key in exp.ins:
         text, unit = describe(exp.items["Input"].get(key, key))
@@ -109,19 +109,19 @@ def wrapper(exp: Export) -> str:
         + ");",
         "end",
     ]
-    return "\n".join(lines) + "\n"
+    return "\n".join(lines[:1] + ["    " + text for text in lines[1:]]) + "\n"
 
 
 def version_wrapper() -> str:
     """Return the text of the version wrapper."""
     return (
         "function v = version()\n"
-        "%VERSION  Version text of the ricemath psychro C library.\n"
-        "%\n"
-        "%   v = ricemath.psychro.version()\n"
-        "%\n"
-        f"%   {COPYRIGHT}\n"
-        "  v = ricemath_psychro_mex('version');\n"
+        "    % VERSION  Version text of the ricemath psychro C library.\n"
+        "    %\n"
+        "    %   v = ricemath.psychro.version()\n"
+        "    %\n"
+        f"    %   {COPYRIGHT}\n"
+        "    v = ricemath_psychro_mex('version');\n"
         "end\n"
     )
 
@@ -203,7 +203,7 @@ def check(files: dict[Path, str]) -> int:
                 f"gen/{path.name}",
             )
             sys.stdout.write("".join(diff) or f"missing file {path}\n")
-    wrappers = (OUT / PKG)
+    wrappers = OUT / PKG
     if wrappers.is_dir():
         for path in sorted(wrappers.glob("*.m")):
             if path not in files:

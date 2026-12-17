@@ -1,20 +1,20 @@
 function station_pressure = station_pressure_ip(sea_level_pressure, altitude, t_dry_bulb)
-%STATION_PRESSURE_IP  Station pressure from sea-level pressure, altitude and dry-bulb temperature...
-%
-%   station_pressure = ricemath.psychro.station_pressure_ip(sea_level_pressure, altitude, t_dry_b...
-%
-%   Inputs
-%     sea_level_pressure [psi]: Pressure reduced to sea level
-%     altitude [ft]: Altitude above sea level
-%     t_dry_bulb [degF]: Dry-bulb temperature
-%
-%   Outputs
-%     station_pressure [psi]: Observed pressure at the station altitude
-%
-%   Real arrays are broadcast; inputs and outputs are double.
-%   Errors: ricemath:psychro:out_of_range, inconsistent_inputs, no_convergence,
-%   non_finite (the C status of the call, with the detail text).
-%
-%   Copyright (c) 2026 Kevin J. Rice
-  station_pressure = ricemath_psychro_call('station_pressure_ip', sea_level_pressure, altitude, t_dry_bulb);
-end
+    % STATION_PRESSURE_IP  Station pressure from sea-level pressure, altitude and dry-bulb temper...
+    %
+    %   station_pressure = ricemath.psychro.station_pressure_ip(sea_level_pressure, altitude, t_d...
+    %
+    %   Inputs
+    %     sea_level_pressure [psi]: Pressure reduced to sea level
+    %     altitude [ft]: Altitude above sea level
+    %     t_dry_bulb [degF]: Dry-bulb temperature
+    %
+    %   Outputs
+    %     station_pressure [psi]: Observed pressure at the station altitude
+    %
+    %   Real arrays are broadcast; inputs and outputs are double.
+    %   Errors: ricemath:psychro:out_of_range, inconsistent_inputs, no_convergence,
+    %   non_finite (the C status of the call, with the detail text).
+    %
+    %   Copyright (c) 2026 Kevin J. Rice
+      station_pressure = ricemath_psychro_call('station_pressure_ip', sea_level_pressure, altitude, t_dry_bulb);
+    end

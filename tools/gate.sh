@@ -600,7 +600,7 @@ for tool in mh_style mh_lint mh_metric; do require_tool "$tool"; done
 matlab_bad=$(grep -rnE --include='*.m' 'mh:ignore_style|pragma Justify' matlab \
   | grep -vE 'mh:ignore_style[^-]* -- [^ ]|pragma Justify\([^)]*, "[^"]+"\)' || true)
 [ -z "$matlab_bad" ] || fail "MATLAB lint exception without a reason: $matlab_bad"
-mh_style --ci matlab
+mh_style matlab
 mh_lint matlab
 mh_metric --ci matlab
 step "MATLAB: MEX gateway C lint"

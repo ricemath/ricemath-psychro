@@ -1,20 +1,20 @@
 function rel_hum = rel_hum_from_hum_ratio_si(t_dry_bulb, hum_ratio, pressure)
-%REL_HUM_FROM_HUM_RATIO_SI  Relative humidity from dry-bulb temperature, humidity ratio and press...
-%
-%   rel_hum = ricemath.psychro.rel_hum_from_hum_ratio_si(t_dry_bulb, hum_ratio, pressure)
-%
-%   Inputs
-%     t_dry_bulb [degC]: Dry-bulb temperature
-%     hum_ratio [kg/kg]: Humidity ratio, mass of water per mass of dry air
-%     pressure [Pa]: Total (atmospheric) pressure
-%
-%   Outputs
-%     rel_hum [1]: Relative humidity, fraction
-%
-%   Real arrays are broadcast; inputs and outputs are double.
-%   Errors: ricemath:psychro:out_of_range, inconsistent_inputs, no_convergence,
-%   non_finite (the C status of the call, with the detail text).
-%
-%   Copyright (c) 2026 Kevin J. Rice
-  rel_hum = ricemath_psychro_call('rel_hum_from_hum_ratio_si', t_dry_bulb, hum_ratio, pressure);
-end
+    % REL_HUM_FROM_HUM_RATIO_SI  Relative humidity from dry-bulb temperature, humidity ratio and ...
+    %
+    %   rel_hum = ricemath.psychro.rel_hum_from_hum_ratio_si(t_dry_bulb, hum_ratio, pressure)
+    %
+    %   Inputs
+    %     t_dry_bulb [degC]: Dry-bulb temperature
+    %     hum_ratio [kg/kg]: Humidity ratio, mass of water per mass of dry air
+    %     pressure [Pa]: Total (atmospheric) pressure
+    %
+    %   Outputs
+    %     rel_hum [1]: Relative humidity, fraction
+    %
+    %   Real arrays are broadcast; inputs and outputs are double.
+    %   Errors: ricemath:psychro:out_of_range, inconsistent_inputs, no_convergence,
+    %   non_finite (the C status of the call, with the detail text).
+    %
+    %   Copyright (c) 2026 Kevin J. Rice
+      rel_hum = ricemath_psychro_call('rel_hum_from_hum_ratio_si', t_dry_bulb, hum_ratio, pressure);
+    end
