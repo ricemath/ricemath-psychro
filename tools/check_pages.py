@@ -15,8 +15,8 @@ UC = "docs/pages/under-construction.md"
 _LIVE = [("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
          ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
          ("Ada", "docs/ada.md"), ("Excel", "docs/excel.md"),
-         ("COBOL", "cobol/README.md")]
-_SOON = [("R", "r"), ("Perl", "perl"), ("Java", "java"), ("Kotlin", "kotlin"),
+         ("R", "r/README.md"), ("COBOL", "cobol/README.md")]
+_SOON = [("Perl", "perl"), ("Java", "java"), ("Kotlin", "kotlin"),
          ("Fortran", "fortran"), ("MATLAB and Octave", "matlab"), ("C# and .NET", "csharp"),
          ("PHP", "php"), ("Swift", "swift"), ("Visual Basic", "vb")]
 LANGUAGES_LINE = "**Languages:** " + " | ".join(
@@ -36,7 +36,7 @@ FOOTER = (
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
-         "cobol/README.md"]
+         "r/README.md", "cobol/README.md"]
 PLAIN = "**In plain words:**"
 
 
