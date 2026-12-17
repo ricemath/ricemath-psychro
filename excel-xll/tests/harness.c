@@ -1,14 +1,6 @@
 /* A stand-in for Excel: loads the XLL, records its registrations and calls its UDFs.
  * Usage: harness.exe <xll> [<fixture results> <fixture folder>] (the last two are for replay). */
-/* windows.h goes first; the headers after it name what this file uses from it. */
 #include <windows.h> // IWYU pragma: keep
-
-#include <errhandlingapi.h>
-#include <libloaderapi.h>
-#include <minwindef.h>
-#include <stringapiset.h>
-#include <wchar.h>
-#include <winnls.h>
 
 #include <stddef.h>
 #include <stdint.h>
@@ -94,31 +86,22 @@ static union entry find(HMODULE xll, const char *procedure) {
 }
 
 struct inputs {
-    const char *name;
     double valid[3];
     double invalid[3];
 };
 
-/* IP inputs: one valid and one invalid set for each UDF. */
-static const struct inputs cases[] = {
-    {"calc_from_rel_hum_ip", {77.0, 0.5, 14.696}, {77.0, 1.5, 14.696}},
-    {"calc_from_t_dew_point_ip", {77.0, 55.0, 14.696}, {77.0, 90.0, 14.696}},
-    {"calc_from_t_wet_bulb_ip", {77.0, 65.0, 14.696}, {77.0, 90.0, 14.696}},
-    {"degree_of_saturation_ip", {77.0, 0.01, 14.696}, {77.0, -1.0, 14.696}},
-};
-
-static const struct inputs *find_case(const char *name) {
-    for (size_t i = 0; i < ARRAY_LEN(cases); ++i) {
-        if (strcmp(cases[i].name, name) == 0) {
-            return &cases[i];
-        }
-    }
-    check(0, "no inputs in the harness", name);
-    return NULL;
-}
+/* IP inputs: one valid and one invalid set for each UDF, named in_<name>. */
+static const struct inputs in_calc_from_rel_hum_ip = {{77.0, 0.5, 14.696}, {77.0, 1.5, 14.696}};
+static const struct inputs in_calc_from_t_dew_point_ip = {{77.0, 55.0, 14.696},
+                                                          {77.0, 90.0, 14.696}};
+static const struct inputs in_calc_from_t_wet_bulb_ip = {{77.0, 65.0, 14.696},
+                                                         {77.0, 90.0, 14.696}};
+static const struct inputs in_degree_of_saturation_ip = {{77.0, 0.01, 14.696},
+                                                         {77.0, -1.0, 14.696}};
 
 /* `out` holds the `count` values of the C function for the valid input. */
-static void run_udf(union entry found, const struct inputs *in, const double *out, size_t count) {
+static void run_udf(union entry found, const struct inputs *in, const double *out, size_t count,
+                    const char *name) {
     if (found.generic == NULL) {
         return;
     }
@@ -127,38 +110,33 @@ static void run_udf(union entry found, const struct inputs *in, const double *ou
     if (count > 1) {
         int const is_row = got->xltype == xltypeMulti && got->val.array.rows == 1 &&
                            got->val.array.columns == (int32_t)count;
-        check(is_row, "a row of values", in->name);
+        check(is_row, "a row of values", name);
         count = is_row ? count : 0;
         got = is_row ? got->val.array.lparray : got;
     }
     for (size_t i = 0; i < count; ++i) {
         check(got[i].xltype == xltypeNum && memcmp(&got[i].val.num, &out[i], sizeof out[i]) == 0,
-              "bits of the C function", in->name);
+              "bits of the C function", name);
     }
     v = in->invalid;
     got = found.udf(v[0], v[1], v[2]);
-    check(got->xltype == xltypeErr && got->val.err == xlerrNum, "#NUM! for invalid input",
-          in->name);
+    check(got->xltype == xltypeErr && got->val.err == xlerrNum, "#NUM! for invalid input", name);
 }
 
-#define COUNT_B3R1 1
-#define COUNT_B3R7 7
-#define OUT_B3R1 &out[0]
-#define OUT_B3R7 &out[0], &out[1], &out[2], &out[3], &out[4], &out[5], &out[6]
-
-#define RUN_TEST(name, id, shape, args, help, h1, h2, h3)                            \
-    {                                                                                \
-        check_registered("xll_" #name, "PSYCHRO." id);                               \
-        const struct inputs *const in = find_case(#name);                            \
-        if (in != NULL) {                                                            \
-            const double *const v = in->valid;                                       \
-            double out[COUNT_##shape] = {0.0};                                       \
-            check(rm_psychro_##name(v[0], v[1], v[2], OUT_##shape) == 0,             \
-                  "C function accepts the input", in->name);                         \
-            run_udf(find(xll, "xll_" #name), in, out, COUNT_##shape);                \
-        }                                                                            \
-        ++rows;                                                                      \
+#define DEFINE_TEST(name, id, shape, args, help, h1, h2, h3)                               \
+    static void test_##name(HMODULE xll) {                                                 \
+        const double *const v = in_##name.valid;                                           \
+        double out[COUNT_##shape] = {0.0};                                                 \
+        check_registered("xll_" #name, "PSYCHRO." id);                                     \
+        check(rm_psychro_##name(v[0], v[1], v[2], OUT_##shape) == 0,                       \
+              "C function accepts the input", #name);                                      \
+        run_udf(find(xll, "xll_" #name), &in_##name, out, COUNT_##shape, #name);           \
     }
+XLL_UDF_LIST(DEFINE_TEST)
+
+#define RUN_TEST(name, id, shape, args, help, h1, h2, h3) \
+    test_##name(xll);                                     \
+    ++rows;
 
 int main(int argc, char **argv) {
     if (argc < 2) {
