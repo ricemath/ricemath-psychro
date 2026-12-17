@@ -44,7 +44,7 @@ func (s *System) DegreeOfSaturation(tDryBulb, humRatio, pressure float64) (float
 	return finiteResult(floorHumRatio(humRatio)/wSat, "hum_ratio")
 }
 
-// VaporPressureDeficit converts degC/degF, nonnegative kg/kg or lb/lb and Pa/psi to saturation pressure minus vapour pressure, in Pa/psi. Errors: NonFinite, OutOfRange.
+// VaporPressureDeficit converts degC/degF, nonnegative kg/kg or lb/lb and Pa/psi to saturation pressure minus vapor pressure, in Pa/psi. Errors: NonFinite, OutOfRange.
 func (s *System) VaporPressureDeficit(tDryBulb, humRatio, pressure float64) (float64, error) {
 	if err := checkFinite(namedInput{"t_dry_bulb", tDryBulb}, namedInput{"hum_ratio", humRatio}, namedInput{"pressure", pressure}); err != nil {
 		return 0, err

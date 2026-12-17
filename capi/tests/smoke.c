@@ -1,4 +1,4 @@
-#include "ricemath_psychro.h"
+#include "../generated/ricemath_psychro.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>

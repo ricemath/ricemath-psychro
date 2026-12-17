@@ -1,22 +1,19 @@
 # Only shrinks: a new exception adds its line in the same change.
-capi/examples/fixture_table.rs 8
 capi/generated/api.rs 12
+<<<<<<< HEAD
 examples/accuracy.rs 4
 examples/ulp_accuracy.rs 4
 examples/validation_report.rs 7
 excel-xll/tests/harness.c 1
+=======
+>>>>>>> 33edfe3652b003b6c6ff419cb9d9e90b8f1d0d00
 go/internal/fixture/fixture.go 1
 src/lib.rs 1
 src/single_precision.rs 1
 tests/common/mod.rs 3
 tests/common/replay.rs 2
-tests/common/replay32.rs 3
-tests/f32_api.rs 2
-tests/hardening.rs 2
-tests/psy7.rs 2
-tests/routes.rs 5
+tests/common/replay32.rs 2
 tools/docsgen/src/main.rs 8
-wasm/examples/f32_contract.rs 5
 wasm/examples/fixture_bits.rs 1
 go/internal/libm/exp.go 1
 go/internal/libm/log.go 1

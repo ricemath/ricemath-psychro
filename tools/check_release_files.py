@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Checks of the release files (row PSY-5). Offline, no network. Run with `python3 -I`.
 
 CITATION.cff, .zenodo.json, the workflows and the cost record parse; the cost record's totals
@@ -16,7 +15,10 @@ import sys
 try:
     import yaml
 except ImportError:  # a check that cannot run must not pass (it holds the version checks)
-    print("FAILED: PyYAML is not installed for this python3; the release files are not checked", file=sys.stderr)
+    print(
+        "FAILED: PyYAML is not installed for this python3; the release files are not checked",
+        file=sys.stderr,
+    )
     sys.exit(1)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -25,20 +27,28 @@ problems = []
 cff = yaml.safe_load((ROOT / "CITATION.cff").read_text())
 if cff.get("cff-version") != "1.2.0":
     problems.append("CITATION.cff: cff-version is not 1.2.0")
-for k in ("message", "title", "authors", "version", "license"):
-    if k not in cff:
-        problems.append(f"CITATION.cff: no field {k}")
-for a in cff.get("authors", []):
-    for bad in ("orcid", "email", "affiliation"):
-        if bad in a:
-            problems.append(f"CITATION.cff: author has {bad}; the owner fills it in, check it is real")
+problems.extend(
+    f"CITATION.cff: no field {k}"
+    for k in ("message", "title", "authors", "version", "license")
+    if k not in cff
+)
+problems.extend(
+    f"CITATION.cff: author has {bad}; the owner fills it in, check it is real"
+    for a in cff.get("authors", [])
+    for bad in ("orcid", "email", "affiliation")
+    if bad in a
+)
 if "doi" in cff:
-    problems.append("CITATION.cff: top-level doi present; the owner adds it after Zenodo, check it is real")
+    problems.append(
+        "CITATION.cff: top-level doi present; the owner adds it after Zenodo, check it is real"
+    )
 
 z = json.loads((ROOT / ".zenodo.json").read_text())
-for k in ("title", "version", "creators", "description", "upload_type"):
-    if k not in z:
-        problems.append(f".zenodo.json: no field {k}")
+problems.extend(
+    f".zenodo.json: no field {k}"
+    for k in ("title", "version", "creators", "description", "upload_type")
+    if k not in z
+)
 if [c.get("name") for c in z.get("creators", [])] != ["Rice, Kevin J."]:
     problems.append(".zenodo.json: creators differ from CITATION.cff author")
 
@@ -57,7 +67,10 @@ def cpan_problems(text: str) -> list[str]:
     out = []
     found = re.findall(r"secrets\.[A-Za-z_]+", text)
     if sorted(found) != sorted(f"secrets.{k}" for k in PAUSE_ENV):
-        out.append(f"cpan.yml: secrets.* must be exactly PAUSE_USER and PAUSE_PASSWORD, each once; found {found}")
+        out.append(
+            "cpan.yml: secrets.* must be exactly PAUSE_USER and PAUSE_PASSWORD, "
+            f"each once; found {found}"
+        )
     job = yaml.safe_load(text).get("jobs", {}).get("publish", {})
     if job.get("environment") != "cpan":
         out.append("cpan.yml: publish job lacks environment: cpan")
@@ -68,7 +81,9 @@ def cpan_problems(text: str) -> list[str]:
     if len(ups) != 1:
         out.append("cpan.yml: publish job needs one cpan-upload step")
     elif ups[0].get("env") != PAUSE_ENV:
-        out.append("cpan.yml: cpan-upload step env is not only PAUSE_USER and PAUSE_PASSWORD from secrets")
+        out.append(
+            "cpan.yml: cpan-upload step env is not only PAUSE_USER and PAUSE_PASSWORD from secrets"
+        )
     return out
 
 
@@ -78,10 +93,13 @@ for wf in sorted((ROOT / ".github/workflows").glob("*.yml")):
     if wf.name == "cpan.yml":
         problems += cpan_problems(text)
         continue
-    if re.search(r"(password|api[_-]?token|secrets\.)", text, re.IGNORECASE) and "CARGO_REGISTRY_TOKEN" not in text:
+    secret_words = re.search(r"(password|api[_-]?token|secrets\.)", text, re.IGNORECASE)
+    if secret_words and "CARGO_REGISTRY_TOKEN" not in text:
         problems.append(f"{wf.name}: mentions a secret or password")
     if wf.name != "release.yml" and re.search(r"secrets\.", text):
-        problems.append(f"{wf.name}: uses secrets.*; only release.yml may use the crates.io token")
+        problems.append(
+            f"{wf.name}: uses secrets.*; only release.yml may use the crates.io token"
+        )
 
 # Negative self-tests for cpan.yml: the secrets at job level, or a third secret, must be rejected.
 _cpan = (ROOT / ".github/workflows/cpan.yml").read_text()
@@ -92,7 +110,8 @@ _cpan_step = (
 )
 _cpan_job = _cpan.replace(_cpan_step, "").replace(
     "    environment: cpan\n",
-    "    environment: cpan\n" + _cpan_step.replace("        env:\n", "    env:\n").replace("          ", "      "),
+    "    environment: cpan\n"
+    + _cpan_step.replace("        env:\n", "    env:\n").replace("          ", "      "),
 )
 _cpan_third = _cpan.replace(
     _cpan_step, _cpan_step + "          OTHER_TOKEN: ${{ secrets.OTHER_TOKEN }}\n"
@@ -109,9 +128,11 @@ def release_problems(rel: str) -> list[str]:
         for must in ("environment: crates-io", 'tags: ["v*"]', "contents: read", "needs: check")
         if must not in rel
     ]
-    for bad in ("id-token", "crates-io-auth-action"):
-        if bad in rel:
-            out.append(f"release.yml has {bad}")
+    out.extend(
+        f"release.yml has {bad}"
+        for bad in ("id-token", "crates-io-auth-action")
+        if bad in rel
+    )
     if rel.count("secrets.") != 1:
         out.append("release.yml: secrets. must occur exactly once")
     steps = yaml.safe_load(rel).get("jobs", {}).get("publish-crate", {}).get("steps", [])
@@ -119,8 +140,11 @@ def release_problems(rel: str) -> list[str]:
     if len(pub) != 1:
         out.append("release.yml: publish-crate needs one cargo publish --locked step")
     else:
-        if pub[0].get("env") != {"CARGO_REGISTRY_TOKEN": "${{ secrets.CARGO_REGISTRY_TOKEN }}"}:
-            out.append("release.yml: publish step env is not only CARGO_REGISTRY_TOKEN from secrets")
+        token_env = {"CARGO_REGISTRY_TOKEN": "${{ secrets.CARGO_REGISTRY_TOKEN }}"}
+        if pub[0].get("env") != token_env:
+            out.append(
+                "release.yml: publish step env is not only CARGO_REGISTRY_TOKEN from secrets"
+            )
         if pub[0].get("if") != "steps.exists.outputs.found == 'false'":
             out.append("release.yml: publish step lacks the found == 'false' condition")
     return out
@@ -131,7 +155,8 @@ problems += release_problems(rel)
 # Negative self-test: the token at job level, or in a second step, must fail the check.
 _tok = "          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n"
 _job = rel.replace(_tok, "").replace(
-    "    needs: check\n", "    needs: check\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n"
+    "    needs: check\n",
+    "    needs: check\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n",
 )
 _second = rel.replace(
     "      - name: Publish\n",
@@ -148,9 +173,11 @@ ver = m.group(1) if m else None
 if ver is None:
     problems.append("Cargo.toml: no version")
 else:
-    if not re.search(rf"^## \[{re.escape(ver)}\]", (ROOT / "CHANGELOG.md").read_text(), re.MULTILINE):
+    changelog = (ROOT / "CHANGELOG.md").read_text()
+    if not re.search(rf"^## \[{re.escape(ver)}\]", changelog, re.MULTILINE):
         problems.append(f"CHANGELOG.md: no entry '## [{ver}]'")
-    if not re.search(rf'^version: "?{re.escape(ver)}"?\s*$', (ROOT / "CITATION.cff").read_text(), re.MULTILINE):
+    citation = (ROOT / "CITATION.cff").read_text()
+    if not re.search(rf'^version: "?{re.escape(ver)}"?\s*$', citation, re.MULTILINE):
         problems.append(f"CITATION.cff: version is not {ver}")
     if z.get("version") != ver:
         problems.append(f".zenodo.json: version is not {ver}")
@@ -168,12 +195,19 @@ if any(r["money"] is not None or r["price_per_million_tokens"] is not None for r
     problems.append("pilot-cost-record.json: a money figure without a price from the plan")
 
 if len(sys.argv) == 2:
-    files = [l.strip() for l in pathlib.Path(sys.argv[1]).read_text().splitlines() if l.strip()]
+    files = [
+        line.strip()
+        for line in pathlib.Path(sys.argv[1]).read_text().splitlines()
+        if line.strip()
+    ]
     for f in files:
-        if re.match(r"(site|target|wasm|tools|\.github|docs|\.venv)/", f) or f == "validation-report.json":
+        banned = re.match(r"(site|target|wasm|tools|\.github|docs|\.venv)/", f)
+        if banned or f == "validation-report.json":
             problems.append(f"crate package holds {f}")
-    for need in ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "CHANGELOG.md",
-                 "src/lib.rs", "tests/fixtures_replay.rs"):
+    for need in (
+        "Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "CHANGELOG.md",
+        "src/lib.rs", "tests/fixtures_replay.rs",
+    ):
         if need not in files:
             problems.append(f"crate package lacks {need}")
     if sum(f.startswith("spec/psychro/") for f in files) != 45:

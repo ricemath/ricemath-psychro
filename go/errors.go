@@ -44,7 +44,7 @@ func (e *Error) Error() string {
 	if e.Kind >= OutOfRange && e.Kind <= NonFinite {
 		what = texts[e.Kind]
 	}
-	return fmt.Sprintf("input `%s` %s", e.Input, what)
+	return "input `" + e.Input + "` " + what
 }
 
 // Is reports whether target is the sentinel for this error's kind.
