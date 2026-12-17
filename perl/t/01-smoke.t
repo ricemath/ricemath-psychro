@@ -20,7 +20,7 @@ sub touch {
 }
 
 ok( version::is_strict($Math::RiceMath::Psychro::FFI::VERSION), 'VERSION is strict' );
-is( $Math::RiceMath::Psychro::FFI::VERSION, 'v0.1.1', 'VERSION is v0.1.1' );
+is( $Math::RiceMath::Psychro::FFI::VERSION, 'v0.1.2', 'VERSION is v0.1.2' );
 
 is( [ Math::RiceMath::Psychro::FFI::library_names('MSWin32') ],
     [qw(ricemath_psychro_capi.dll libricemath_psychro_capi.dll)],

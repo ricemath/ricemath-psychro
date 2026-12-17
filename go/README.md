@@ -1961,7 +1961,7 @@ Report a fault or ask a question on the [issues page](https://github.com/ricemat
 For maintainers.
 
 - The module path is `ricemath.com/psychro`. The package name is `psychro`. Go 1.24 is the minimum. The module has no `require` line and no `go.sum`.
-- Each release will be the git tag `go/vX.Y.Z`, for example `go/v0.1.1`. The version is the version of the Rust crate. Version v0 makes no stability promise.
+- Each release will be the git tag `go/vX.Y.Z`, for example `go/v0.1.2`. The version is the version of the Rust crate. Version v0 makes no stability promise.
 - The functions `exp`, `log` and `pow` are ports of libm 0.2.16 in `go/internal/libm`, because the `math` functions of Go differ in their last bits. A product that feeds a sum is written `float64(x*y) + z`, so no architecture makes an FMA. These choices keep the bits of the Rust results on every platform by design. The tests replay every route of every fixture row.
 - Rust `si::x` becomes `psychro.SI.X`. Rust `ip::x` becomes `psychro.IP.X`. Rust `si32` and `ip32` become `psychro.SI32` and `psychro.IP32`.
 - Run `go test -race ./...` from `go/`. The tests include this page: `TestReadmeExamplesRun` in `go/docs_test.go` runs each example block of this page and compares its output with the block after it.

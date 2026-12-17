@@ -6,7 +6,7 @@ use Exporter 'import';
 use Math::RiceMath::Psychro::Error;
 use Math::RiceMath::Psychro::FFI;
 
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 
 # One line per function: name: inputs > outputs of the C export rm_psychro_<name>_ip.
 our @TABLE = map { [ $_->[0], [ split ' ', $_->[1] ], [ split ' ', $_->[2] ] ] }
@@ -117,7 +117,7 @@ Math::RiceMath::Psychro - psychrometric functions (humidity, dew point, wet bulb
 
 =head1 VERSION
 
-This document describes version v0.1.1.
+This document describes version v0.1.2.
 
 =head1 SYNOPSIS
 
