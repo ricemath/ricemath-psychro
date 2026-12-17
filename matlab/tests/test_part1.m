@@ -22,6 +22,13 @@ end
 %!  end
 %!endfunction
 
+%!function want = drop_echo(want, hex_in, count)
+%!  % The fixture lists an echoed input among the outputs; the C struct has none.
+%!  if numel(want) > count
+%!    want(ismember(want, hex_in)) = [];
+%!  end
+%!endfunction
+%!
 %!function check_row(prec, fn, sys)
 %!  row = fixture_row(prec, fn, sys);
 %!  assert(~isempty(row), 'no fixture row for %s %s %s', prec, fn, sys);
@@ -42,7 +49,7 @@ end
 %!  else
 %!    res = {res};
 %!  end
-%!  want = strsplit(row{6}, ',');
+%!  want = drop_echo(strsplit(row{6}, ','), hex_in, numel(res));
 %!  assert(numel(res), numel(want));
 %!  for k = 1:numel(want)
 %!    assert(class(res{k}), cls);
@@ -82,15 +89,14 @@ end
 %!error <real array> ricemath.psychro.sat_vap_pres_si('a')
 
 %!test
-%! text = fileread(fullfile(fileparts(mfilename('fullpath')), '..', '..', 'Cargo.toml'));
+%! text = fileread(fullfile(pwd, 'Cargo.toml'));
 %! tok = regexp(text, 'version\s*=\s*"([^"]+)"', 'tokens', 'once');
 %! assert(ricemath.psychro.version(), tok{1});
 
 %!test
 %! names = ricemath_psychro_mex('functions');
 %! assert(numel(names) > 0);
-%! here = fileparts(mfilename('fullpath'));
-%! pkg = fullfile(here, '..', 'generated', '+ricemath', '+psychro');
+%! pkg = fullfile(pwd, 'matlab', 'generated', '+ricemath', '+psychro');
 %! for k = 1:numel(names)
 %!   assert(exist(fullfile(pkg, [names{k} '.m']), 'file'), 2);
 %! end
