@@ -115,6 +115,20 @@ static const struct sample samples[] = {
 };
 #define INVALID_INPUT (-1e30)
 
+/* `_si` and `_si_f32` use SI samples. `_ip` and `_ip_f32` use IP samples. */
+static int has_suffix(const char *text, size_t length, const char *suffix) {
+    size_t const suffix_len = strlen(suffix);
+    return length >= suffix_len && strncmp(text + (length - suffix_len), suffix, suffix_len) == 0;
+}
+
+static int unit_si(const char *name) {
+    size_t const length = strlen(name);
+    if (has_suffix(name, length, "_si_f32")) {
+        return 1;
+    }
+    return has_suffix(name, length, "_si");
+}
+
 /* The values of the comma separated argument names `args`; `si` selects the unit system. */
 static void sample_inputs(const char *args, int si, double v[3]) {
     for (size_t n = 0; n < 3 && *args != '\0'; ++n) {
@@ -177,13 +191,92 @@ static void run_udf(HMODULE xll, const char *procedure, int nargs, const double 
     static void test_##name(HMODULE xll) {                                                       \
         double valid[3] = {0.0, 0.0, 0.0};                                                       \
         double invalid[3] = {INVALID_INPUT, INVALID_INPUT, INVALID_INPUT};                       \
-        sample_inputs(args, strcmp(&#name[strlen(#name) - 2], "si") == 0, valid);                \
+        sample_inputs(args, unit_si(#name), valid);                                              \
         check_registered("xll_" #name, "PSYCHRO." id, TYPE_##shape);                             \
         run_udf(xll, "xll_" #name, NARGS_##shape, valid, invalid, c_##name, COUNT_##shape);      \
     }
 XLL_UDF_LIST(DEFINE_TEST)
 
 #define RUN_TEST(name, id, shape, args, help, h1, h2, h3) test_##name(xll), ++rows;
+
+/* Numeric C exports end in _ip, _si, _ip_f32 or _si_f32. Error helpers and callbacks are not UDFs. */
+#define UDF_NAME(name, id, shape, args, help, h1, h2, h3) #name,
+static const char *const udf_names[] = {XLL_UDF_LIST(UDF_NAME)};
+#undef UDF_NAME
+#define EXPORT_NAME_MAX 80
+#define HEADER_LINE_MAX 4096
+
+static int ident_char(char c) {
+    int const digit = c >= '0' && c <= '9';
+    int const upper = c >= 'A' && c <= 'Z';
+    int const lower = c >= 'a' && c <= 'z';
+    return digit || upper || lower || c == '_';
+}
+
+static int is_numeric_export(const char *text, size_t length) {
+    return has_suffix(text, length, "_ip_f32") || has_suffix(text, length, "_si_f32") ||
+           has_suffix(text, length, "_ip") || has_suffix(text, length, "_si");
+}
+
+static int row_for(const char *export_name) {
+    static const char prefix[] = "rm_psychro_";
+    const char *bare = export_name;
+    if (strncmp(export_name, prefix, sizeof prefix - 1) == 0) {
+        bare = export_name + (sizeof prefix - 1);
+    }
+    for (size_t i = 0; i < ARRAY_LEN(udf_names); ++i) {
+        if (strcmp(udf_names[i], bare) == 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* Copy one numeric `rm_psychro_...(` name at `at` into `out`. Returns 1 when it is in scope. */
+static int copy_numeric_export(const char *at, char out[EXPORT_NAME_MAX]) {
+    size_t length = 0;
+    while (ident_char(at[length]) != 0) {
+        ++length;
+    }
+    if (at[length] != '(' || length >= EXPORT_NAME_MAX || is_numeric_export(at, length) == 0) {
+        return 0;
+    }
+    memcpy(out, at, length);
+    out[length] = '\0';
+    return 1;
+}
+
+static size_t exports_on_line(const char *line) {
+    size_t found = 0;
+    const char *at = strstr(line, "rm_psychro_");
+    while (at != NULL) {
+        char name[EXPORT_NAME_MAX];
+        if (copy_numeric_export(at, name) != 0) {
+            ++found;
+            check(row_for(name), "missing UDF row", name);
+        }
+        at = strstr(at + (sizeof "rm_psychro_" - 1), "rm_psychro_");
+    }
+    return found;
+}
+
+/* Every numeric export in the C header has one UDF row. A missing row fails and names the export. */
+static void check_c_exports(void) {
+    static const char path[] = "capi/generated/ricemath_psychro.h";
+    FILE *file = fopen(path, "r");
+    char line[HEADER_LINE_MAX];
+    size_t found = 0;
+    check(file != NULL, "header opened", path);
+    if (file == NULL) {
+        return;
+    }
+    while (fgets(line, HEADER_LINE_MAX, file) != NULL) {
+        found += exports_on_line(line);
+    }
+    check(ferror(file) == 0, "header read", path);
+    fclose(file);
+    check(found == ARRAY_LEN(udf_names), "one row for each numeric export", path);
+}
 
 int main(int argc, char **argv) {
     XCHAR path[MAX_PATH];
@@ -200,6 +293,7 @@ int main(int argc, char **argv) {
     XLL_UDF_LIST(RUN_TEST)
     check(seen_count == rows, "one registration for each row", "xlAutoOpen");
     check(close.automatic != NULL && close.automatic() == 1,"returns 1", "xlAutoClose");
+    check_c_exports();
     printf("XLL harness: %u UDFs, %d checks, %d failures\n", (unsigned)rows, checks, failures); // no %zu
     return failures == 0 ? 0 : 1;
 }
