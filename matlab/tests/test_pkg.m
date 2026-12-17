@@ -54,9 +54,21 @@ end
 %! addpath(fullfile(matlab_dir, 'pkg'));
 %! archive = build_pkg(out_dir, mex_file);
 %! assert(~isempty(regexp(archive, 'ricemath-psychro-[0-9.]+\.tar\.gz$', 'once')));
-%! % Only the installed package may supply the functions.
-%! warning('off', 'Octave:rmpath:DirNotFound', 'local');
-%! rmpath(fullfile(matlab_dir, 'src'), fullfile(matlab_dir, 'generated'), fileparts(mex_file));
+%! % Only the installed package may supply the functions. pkg install changes the folder,
+%! % so no relative path entry may stay on the path either.
+%! sources = {fullfile(matlab_dir, 'src'), fullfile(matlab_dir, 'generated'), ...
+%!            fileparts(mex_file)};
+%! entries = strsplit(path(), pathsep);
+%! for k = 1:numel(entries)
+%!   full = make_absolute_filename(entries{k});
+%!   relative = ~strcmp(entries{k}, '.') && ~is_absolute_filename(entries{k});
+%!   if relative || any(strcmp(full, sources))
+%!     rmpath(entries{k});
+%!     if ~any(strcmp(full, sources))
+%!       addpath(full);
+%!     end
+%!   end
+%! end
 %! mkdir(prefix_dir);
 %! pkg('prefix', prefix_dir, prefix_dir);
 %! pkg('local_list', fullfile(prefix_dir, 'list'));
