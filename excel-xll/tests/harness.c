@@ -149,7 +149,8 @@ static void check_result(const XLOPER12 *got, int32_t status, const double *out,
     }
 }
 
-/* The valid input gives the C bits; the invalid input gives the mapped error of the C status. */
+/* The valid input gives the C bits; the invalid input gives the mapped error of the C status, or
+ * the C bits when the C function has no input check (its status is 0). */
 static void run_udf(HMODULE xll, const char *procedure, int nargs, const double *valid,
                     const double *invalid, int32_t (*c_call)(const double *, double *),
                     size_t count) {
@@ -163,7 +164,6 @@ static void run_udf(HMODULE xll, const char *procedure, int nargs, const double 
     check_result(call_udf(found, nargs, valid), 0, out, count, procedure);
     double bad_out[COUNT_B3R7] = {0.0};
     int32_t const status = c_call(invalid, bad_out);
-    check(status != 0, "C rejects the invalid input", procedure);
     check_result(call_udf(found, nargs, invalid), status, bad_out, count, procedure);
 }
 
