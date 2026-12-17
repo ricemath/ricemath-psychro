@@ -29,3 +29,4 @@ Gate running in background (in Ada proof step); waiting.
 - 2026-12-17T05:27:43Z launcher: no commit for 63 s; 1581 s elapsed. Files changed so far: docs/worker-notes/demand-d0ccfe339089475aa86eb5e7440ebaee.md, tests/refactory_fixture_bits.rs, wasm/examples/fixture_bits.rs.
 - 2026-12-17T05:28:46Z launcher: no commit for 61 s; 1644 s elapsed. Files changed so far: docs/worker-notes/demand-d0ccfe339089475aa86eb5e7440ebaee.md, tests/refactory_fixture_bits.rs, wasm/examples/fixture_bits.rs.
 - 2026-12-17T05:29:54Z launcher: no commit for 64 s; 1713 s elapsed. Files changed so far: docs/worker-notes/demand-d0ccfe339089475aa86eb5e7440ebaee.md, tests/refactory_fixture_bits.rs, wasm/examples/fixture_bits.rs.
+Done: gate GREEN. Only fixture_bits.rs reason text and a new Rust test; baseline count stays 1.
