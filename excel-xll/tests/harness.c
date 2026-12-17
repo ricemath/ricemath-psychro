@@ -60,25 +60,17 @@ __declspec(dllexport) int MdCallBack12(int xlfn, int count, XLOPER12 **opers, XL
     return xlretSuccess;
 }
 
-static void check_registered(const char *procedure, const char *excel_name) {
+static void check_registered(const char *procedure, const char *excel_name, const char *type) {
     size_t matches = 0;
     for (size_t i = 0; i < seen_count; ++i) {
         if (strcmp(seen[i][2], excel_name) == 0) {
             ++matches;
             check(strcmp(seen[i][0], procedure) == 0, "procedure name", excel_name);
-            check(strcmp(seen[i][1], "QBBB$") == 0, "type text", excel_name);
+            check(strcmp(seen[i][1], type) == 0, "type text", excel_name);
         }
     }
     check(matches == 1, "registered once", excel_name);
 }
-
-struct inputs { double valid[3], invalid[3]; };
-
-/* IP inputs: one valid and one invalid set for each UDF, named in_<name>. */
-static const struct inputs in_calc_from_rel_hum_ip = {{77, 0.5, 14.696}, {77, 1.5, 14.696}};
-static const struct inputs in_calc_from_t_dew_point_ip = {{77, 55, 14.696}, {77, 90, 14.696}};
-static const struct inputs in_calc_from_t_wet_bulb_ip = {{77, 65, 14.696}, {77, 90, 14.696}};
-static const struct inputs in_degree_of_saturation_ip = {{77, 0.01, 14.696}, {77, -1, 14.696}};
 
 /* The bit pattern of a double, so that the comparison is exact. */
 static uint64_t bits(double value) {
@@ -87,16 +79,57 @@ static uint64_t bits(double value) {
     return pattern;
 }
 
-/* `out` holds the `count` values of the C function for the valid input. */
-static void run_udf(HMODULE xll, const char *procedure, const struct inputs *in, const double *out,
-                    size_t count) {
-    union entry const found = {.generic = GetProcAddress(xll, procedure)};
-    check(found.udf != NULL, "exported", procedure);
-    if (found.udf == NULL) {
+/* A UDF takes one, two or three doubles. */
+union udf_fn {
+    FARPROC generic;
+    XLOPER12 *(*one)(double);
+    XLOPER12 *(*two)(double, double);
+    XLOPER12 *(*three)(double, double, double);
+};
+
+static const XLOPER12 *call_udf(union udf_fn fn, int nargs, const double *v) {
+    if (nargs == 1) {
+        return fn.one(v[0]);
+    }
+    return nargs == 2 ? fn.two(v[0], v[1]) : fn.three(v[0], v[1], v[2]);
+}
+
+/* One valid input for each argument name, in IP and in SI units. */
+struct sample {
+    const char *name;
+    double ip, si;
+};
+static const struct sample samples[] = {
+    {"t_dry_bulb", 77, 25},   {"rel_hum", 0.5, 0.5},          {"pressure", 14.696, 101325},
+    {"hum_ratio", 0.01, 0.01}, {"t_wet_bulb", 65, 18},        {"t_dew_point", 55, 12},
+    {"vap_pres", 0.2, 1400},  {"enthalpy", 30, 50000},        {"specific_hum", 0.01, 0.01},
+    {"altitude", 1000, 300},  {"station_pressure", 14, 95000}, {"sea_level_pressure", 14.696, 101325},
+    {"t_rankine", 537, 298},  {"t_fahrenheit", 77, 25},       {"volume", 13.5, 0.85},
+};
+#define INVALID_INPUT (-1e30)
+
+/* The values of the comma separated argument names `args`; `si` selects the unit system. */
+static void sample_inputs(const char *args, int si, double v[3]) {
+    for (size_t n = 0; n < 3 && *args != '\0'; ++n) {
+        size_t const length = strcspn(args, ",");
+        v[n] = INVALID_INPUT;
+        for (size_t i = 0; i < ARRAY_LEN(samples); ++i) {
+            if (strlen(samples[i].name) == length && strncmp(samples[i].name, args, length) == 0) {
+                v[n] = si ? samples[i].si : samples[i].ip;
+            }
+        }
+        args += length + (args[length] == ',' ? 1 : 0);
+    }
+}
+
+/* `out` holds the `count` values of the C function; status is its status. */
+static void check_result(const XLOPER12 *got, int32_t status, const double *out, size_t count,
+                         const char *procedure) {
+    if (status != 0) {
+        check(got->xltype == xltypeErr && got->val.err == xlerrNum, "#NUM! for invalid input",
+              procedure);
         return;
     }
-    const double *v = in->valid;
-    const XLOPER12 *got = found.udf(v[0], v[1], v[2]);
     if (count > 1) {
         int const is_row = got->xltype == xltypeMulti && got->val.array.rows == 1 &&
                            got->val.array.columns == (int32_t)count;
@@ -108,23 +141,40 @@ static void run_udf(HMODULE xll, const char *procedure, const struct inputs *in,
         check(got[i].xltype == xltypeNum && bits(got[i].val.num) == bits(out[i]),
               "bits of the C function", procedure);
     }
-    v = in->invalid;
-    got = found.udf(v[0], v[1], v[2]);
-    check(got->xltype == xltypeErr && got->val.err == xlerrNum, "#NUM! for invalid input",
-          procedure);
 }
 
-#define DEFINE_TEST(name, id, shape, args, help, h1, h2, h3)                                \
-    static void test_##name(HMODULE xll) {                                                  \
-        const double *const v = in_##name.valid;                                            \
-        double out[COUNT_##shape] = {0.0};                                                  \
-        check_registered("xll_" #name, "PSYCHRO." id);                                      \
-        check(rm_psychro_##name(v[0], v[1], v[2], OUT_##shape) == 0, "C accepts", #name);   \
-        run_udf(xll, "xll_" #name, &in_##name, out, COUNT_##shape);                         \
+/* The valid input gives the C bits; the invalid input gives the mapped error of the C status. */
+static void run_udf(HMODULE xll, const char *procedure, int nargs, const double *valid,
+                    const double *invalid, int32_t (*c_call)(const double *, double *),
+                    size_t count) {
+    union udf_fn const found = {.generic = GetProcAddress(xll, procedure)};
+    double out[COUNT_B3R7] = {0.0};
+    check(found.generic != NULL, "exported", procedure);
+    if (found.generic == NULL) {
+        return;
+    }
+    check(c_call(valid, out) == 0, "C accepts the valid input", procedure);
+    check_result(call_udf(found, nargs, valid), 0, out, count, procedure);
+    double bad_out[COUNT_B3R7] = {0.0};
+    int32_t const status = c_call(invalid, bad_out);
+    check(status != 0, "C rejects the invalid input", procedure);
+    check_result(call_udf(found, nargs, invalid), status, bad_out, count, procedure);
+}
+
+#define DEFINE_TEST(name, id, shape, args, help, h1, h2, h3)                                     \
+    static int32_t c_##name(const double *v, double *out) { return CALL_##shape(name, v, out); } \
+    static void test_##name(HMODULE xll) {                                                       \
+        double valid[3] = {0.0, 0.0, 0.0};                                                       \
+        double invalid[3] = {INVALID_INPUT, INVALID_INPUT, INVALID_INPUT};                       \
+        sample_inputs(args, strcmp(&#name[strlen(#name) - 2], "si") == 0, valid);                \
+        check_registered("xll_" #name, "PSYCHRO." id, TYPE_##shape);                             \
+        run_udf(xll, "xll_" #name, NARGS_##shape, valid, invalid, c_##name, COUNT_##shape);      \
     }
 XLL_UDF_LIST(DEFINE_TEST)
 
 #define RUN_TEST(name, id, shape, args, help, h1, h2, h3) test_##name(xll), ++rows;
+
+#include "replay.c" // NOLINT(bugprone-suspicious-include)
 
 int main(int argc, char **argv) {
     XCHAR path[MAX_PATH];
@@ -141,6 +191,9 @@ int main(int argc, char **argv) {
     XLL_UDF_LIST(RUN_TEST)
     check(seen_count == rows, "one registration for each row", "xlAutoOpen");
     check(close.automatic != NULL && close.automatic() == 1,"returns 1", "xlAutoClose");
+    if (argc >= 3) {
+        replay_results(xll, argv[2]);
+    }
     printf("XLL harness: %u UDFs, %d checks, %d failures\n", (unsigned)rows, checks, failures); // no %zu
     return failures == 0 ? 0 : 1;
 }
