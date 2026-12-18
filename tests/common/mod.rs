@@ -27,8 +27,16 @@ pub(crate) fn field<'a>(v: &'a Value, key: &str) -> &'a Value {
     v.get(key).unwrap_or(&NULL)
 }
 
+#[cfg(test)]
 pub(crate) fn abort_test(msg: String) -> ! {
-    std::panic::panic_any(msg)
+    panic!("{msg}")
+}
+
+#[cfg(not(test))]
+pub(crate) fn abort_test(msg: String) -> ! {
+    use std::io::Write as _;
+    let _ = writeln!(std::io::stderr(), "{msg}");
+    std::process::exit(1)
 }
 
 // ---- calling a function by name ----------------------------------------------------------------
