@@ -4,46 +4,58 @@ package fixture
 import (
 	"encoding/json"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"sort"
 	"strconv"
+	"strings"
 )
 
 // ReadJSONL returns header metadata and data rows from a fixture file.
 func ReadJSONL(path string) (header map[string]any, rows []map[string]any, err error) {
-	f, err := os.Open(filepath.Clean(path))
+	data, err := os.ReadFile(filepath.Clean(path))
 	if err != nil {
 		return nil, nil, err
 	}
-	defer func() {
-		if closeErr := f.Close(); err == nil {
-			err = closeErr
-		}
-	}()
-	decoder := json.NewDecoder(f)
-	decoder.UseNumber()
-	var first struct{ Header map[string]any }
-	if err := decoder.Decode(&first); err != nil {
+	p := jsonParser{src: data}
+	firstVal, err := p.parseValue()
+	if err != nil {
 		return nil, nil, err
 	}
-	if first.Header == nil {
+	firstObj, ok := firstVal.(map[string]any)
+	if !ok {
 		return nil, nil, fmt.Errorf("%s: missing header object", path)
 	}
-	for {
-		var row map[string]any
-		if err := decoder.Decode(&row); err != nil {
-			if err == io.EOF {
-				return first.Header, rows, nil
-			}
+	header = findHeader(firstObj)
+	if header == nil {
+		return nil, nil, fmt.Errorf("%s: missing header object", path)
+	}
+	for !p.eof() {
+		val, err := p.parseValue()
+		if err != nil {
 			return nil, nil, err
 		}
-		if row == nil {
+		row, ok := val.(map[string]any)
+		if !ok || row == nil {
 			return nil, nil, fmt.Errorf("%s: expected row object", path)
 		}
 		rows = append(rows, row)
 	}
+	return header, rows, nil
+}
+
+func findHeader(obj map[string]any) map[string]any {
+	if h, ok := obj["header"].(map[string]any); ok {
+		return h
+	}
+	for k, v := range obj {
+		if strings.EqualFold(k, "header") {
+			if h, ok := v.(map[string]any); ok {
+				return h
+			}
+		}
+	}
+	return nil
 }
 
 // Num parses a JSON number or decimal string with binary64 rounding.
