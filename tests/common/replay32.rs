@@ -41,7 +41,7 @@ fn exceeds(e: f64, t: f64) -> bool {
 fn arg(a: &Args, name: &str) -> f32 {
     let v = *a
         .get(name)
-        .unwrap_or_else(|| abort_test(format!("fixture row has no input `{name}`")));
+        .unwrap_or_else(|| abort_test(&format!("fixture row has no input `{name}`")));
     round32(v)
 }
 
@@ -117,10 +117,12 @@ pub(crate) fn ulp32(v: f64) -> f64 {
 
 /// `f32_ulps` of the route, from the spec.
 pub(crate) fn ulps_of(spec: &Spec, route: &str) -> f64 {
-    *spec
-        .f32_ulps
-        .get(route)
-        .unwrap_or_else(|| abort_test(format!("spec {} has no f32 tolerance for route {route}", spec.name)))
+    *spec.f32_ulps.get(route).unwrap_or_else(|| {
+        abort_test(&format!(
+            "spec {} has no f32 tolerance for route {route}",
+            spec.name
+        ))
+    })
 }
 
 /// `ulps` binary32 ULPs of `want`, in the unit that [`measure`] uses for the quantity.

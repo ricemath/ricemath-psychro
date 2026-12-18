@@ -28,12 +28,12 @@ pub(crate) fn field<'a>(v: &'a Value, key: &str) -> &'a Value {
 }
 
 #[cfg(test)]
-pub(crate) fn abort_test(msg: String) -> ! {
+pub(crate) fn abort_test(msg: &str) -> ! {
     panic!("{msg}")
 }
 
 #[cfg(not(test))]
-pub(crate) fn abort_test(msg: String) -> ! {
+pub(crate) fn abort_test(msg: &str) -> ! {
     use std::io::Write as _;
     let _ = writeln!(std::io::stderr(), "{msg}");
     std::process::exit(1)
@@ -43,7 +43,7 @@ pub(crate) fn abort_test(msg: String) -> ! {
 
 fn arg(a: &Args, name: &str) -> f64 {
     *a.get(name)
-        .unwrap_or_else(|| abort_test(format!("fixture row has no input `{name}`")))
+        .unwrap_or_else(|| abort_test(&format!("fixture row has no input `{name}`")))
 }
 
 fn one(name: &str, r: Result<f64, Error>) -> Called {
@@ -356,9 +356,9 @@ pub(crate) fn fixture_files() -> Vec<(String, String, PathBuf)> {
     for kind in FIXTURE_KINDS {
         let dir = fixture_dir().join(kind);
         let mut names: Vec<PathBuf> = fs::read_dir(&dir)
-            .unwrap_or_else(|e| abort_test(format!("cannot read {}: {e}", dir.display())))
+            .unwrap_or_else(|e| abort_test(&format!("cannot read {}: {e}", dir.display())))
             .map(|e| {
-                e.unwrap_or_else(|err| abort_test(format!("directory entry: {err}")))
+                e.unwrap_or_else(|err| abort_test(&format!("directory entry: {err}")))
                     .path()
             })
             .filter(|p| p.extension().is_some_and(|x| x == "jsonl"))
@@ -367,7 +367,7 @@ pub(crate) fn fixture_files() -> Vec<(String, String, PathBuf)> {
         for p in names {
             let function = p
                 .file_stem()
-                .unwrap_or_else(|| abort_test(format!("file name: {}", p.display())))
+                .unwrap_or_else(|| abort_test(&format!("file name: {}", p.display())))
                 .to_string_lossy()
                 .to_string();
             out.push((kind.to_string(), function, p));
@@ -379,13 +379,13 @@ pub(crate) fn fixture_files() -> Vec<(String, String, PathBuf)> {
 /// The rows of a fixture file (the header line is checked and left out).
 pub(crate) fn read_rows(path: &Path) -> Vec<Value> {
     let text = fs::read_to_string(path)
-        .unwrap_or_else(|e| abort_test(format!("cannot read {}: {e}", path.display())));
+        .unwrap_or_else(|e| abort_test(&format!("cannot read {}: {e}", path.display())));
     let mut lines = text.lines();
     let first = lines
         .next()
-        .unwrap_or_else(|| abort_test(format!("{}: missing header line", path.display())));
+        .unwrap_or_else(|| abort_test(&format!("{}: missing header line", path.display())));
     let header: Value = serde_json::from_str(first)
-        .unwrap_or_else(|e| abort_test(format!("{}: header json: {e}", path.display())));
+        .unwrap_or_else(|e| abort_test(&format!("{}: header json: {e}", path.display())));
     assert!(
         header.get("header").is_some(),
         "{}: first line is not a header",
@@ -395,7 +395,7 @@ pub(crate) fn read_rows(path: &Path) -> Vec<Value> {
         .filter(|l| !l.trim().is_empty())
         .map(|l| {
             serde_json::from_str(l)
-                .unwrap_or_else(|e| abort_test(format!("{}: row json: {e}", path.display())))
+                .unwrap_or_else(|e| abort_test(&format!("{}: row json: {e}", path.display())))
         })
         .collect()
 }
@@ -404,17 +404,17 @@ pub(crate) fn parse_f64(v: &Value) -> f64 {
     match v {
         Value::String(s) => s
             .parse()
-            .unwrap_or_else(|_| abort_test(format!("not a number: {s}"))),
+            .unwrap_or_else(|_| abort_test(&format!("not a number: {s}"))),
         Value::Number(n) => n
             .as_f64()
-            .unwrap_or_else(|| abort_test(format!("not a number: {n}"))),
-        other => abort_test(format!("not a number: {other}")),
+            .unwrap_or_else(|| abort_test(&format!("not a number: {n}"))),
+        other => abort_test(&format!("not a number: {other}")),
     }
 }
 
 pub(crate) fn args_of(v: &Value) -> Args {
     v.as_object()
-        .unwrap_or_else(|| abort_test(format!("expected inputs object, got {v}")))
+        .unwrap_or_else(|| abort_test(&format!("expected inputs object, got {v}")))
         .iter()
         .map(|(k, x)| (k.clone(), parse_f64(x)))
         .collect()
@@ -453,14 +453,14 @@ fn number(v: &Value) -> Option<f64> {
 pub(crate) fn load_spec(name: &str) -> Spec {
     let path = spec_dir().join(format!("{name}.yaml"));
     let text = fs::read_to_string(&path)
-        .unwrap_or_else(|e| abort_test(format!("cannot read {}: {e}", path.display())));
+        .unwrap_or_else(|e| abort_test(&format!("cannot read {}: {e}", path.display())));
     let raw: Value = serde_yaml_ng::from_str(&text)
-        .unwrap_or_else(|e| abort_test(format!("{}: {e}", path.display())));
+        .unwrap_or_else(|e| abort_test(&format!("{}: {e}", path.display())));
     let mut tol = BTreeMap::new();
     let mut f32_ulps = BTreeMap::new();
     let validation = field(&raw, "validation")
         .as_array()
-        .unwrap_or_else(|| abort_test(format!("{}: missing validation list", path.display())));
+        .unwrap_or_else(|| abort_test(&format!("{}: missing validation list", path.display())));
     for r in validation {
         if let (Some(kind), Some(t)) = (field(r, "kind").as_str(), number(field(r, "tolerance"))) {
             tol.insert(kind.to_string(), t);
@@ -482,7 +482,7 @@ pub(crate) fn load_spec(name: &str) -> Spec {
     let solver_tolerance = number(field(field(&raw, "behaviour"), "solver_tolerance"));
     let edge_cases = field(&raw, "edge_cases")
         .as_array()
-        .unwrap_or_else(|| abort_test(format!("{}: missing edge_cases", path.display())))
+        .unwrap_or_else(|| abort_test(&format!("{}: missing edge_cases", path.display())))
         .iter()
         .filter_map(|c| c.as_str().map(str::to_string))
         .collect();
@@ -500,15 +500,15 @@ pub(crate) fn load_spec(name: &str) -> Spec {
 
 pub(crate) fn spec_names() -> Vec<String> {
     let mut v: Vec<String> = fs::read_dir(spec_dir())
-        .unwrap_or_else(|e| abort_test(format!("spec dir: {e}")))
+        .unwrap_or_else(|e| abort_test(&format!("spec dir: {e}")))
         .map(|e| {
-            e.unwrap_or_else(|err| abort_test(format!("spec dir entry: {err}")))
+            e.unwrap_or_else(|err| abort_test(&format!("spec dir entry: {err}")))
                 .path()
         })
         .filter(|p| p.extension().is_some_and(|x| x == "yaml"))
         .map(|p| {
             p.file_stem()
-                .unwrap_or_else(|| abort_test(format!("spec stem: {}", p.display())))
+                .unwrap_or_else(|| abort_test(&format!("spec stem: {}", p.display())))
                 .to_string_lossy()
                 .to_string()
         })
