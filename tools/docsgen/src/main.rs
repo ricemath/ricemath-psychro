@@ -915,7 +915,10 @@ fn validation_model(s: &mut String, spec: &Value, f: &Value, variants: &[&str]) 
 
 fn validation_findings(s: &mut String, ctx: &Ctx, name: &str, f: &Value) {
     let found = ctx.findings_for(name);
-    let ex = field(f, "exceptions").as_array().cloned().unwrap_or_default();
+    let ex = field(f, "exceptions")
+        .as_array()
+        .cloned()
+        .unwrap_or_default();
     if found.is_empty() {
         return;
     }

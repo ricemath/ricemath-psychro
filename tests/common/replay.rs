@@ -293,7 +293,13 @@ pub(crate) fn replay(spec: &Spec, rows: &[Value]) -> Report {
                     Ok(())
                 })(),
                 "T" => called_ok(&got).and_then(|g| {
-                    record_dev(&mut report, variant, "T", &outputs_of(field(row, "expected")), g);
+                    record_dev(
+                        &mut report,
+                        variant,
+                        "T",
+                        &outputs_of(field(row, "expected")),
+                        g,
+                    );
                     check_table(row, g)
                 }),
                 "I" => check_round_trip(spec, variant, row, &inputs).map(|_| ()),
