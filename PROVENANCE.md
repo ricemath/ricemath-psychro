@@ -48,3 +48,4 @@ work for the checkpoint, and no spec cites them.
 1. Do not read or cite a code source that is not in the table above without adding it here first.
 2. Do not read the source or tests of GPL, LGPL, AGPL or CeCILL code, or code with no licence.
 3. A citation changes from `via` to `direct` only when a named person has read the source.
+| https://vuln.go.dev/ID/GO-2026-7038.json | 2026-12-18 | 97456d5198ffbcb3c3319b09cf1ec6d4a26a1b857f513b7b8f9067edde06e48c | docs/sources/GO-2026-7038.json |
