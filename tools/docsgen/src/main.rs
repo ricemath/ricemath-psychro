@@ -12,17 +12,6 @@
 //! file; the stylesheet and the two scripts are in `assets/`. The wasm module is a build product
 //! (`tools/build-site.sh`) and is not part of the checked output.
 
-#![expect(
-    clippy::case_sensitive_file_extension_comparisons,
-    clippy::expect_used,
-    clippy::indexing_slicing,
-    clippy::panic,
-    clippy::print_stderr,
-    clippy::print_stdout,
-    clippy::too_many_lines,
-    clippy::unused_self,
-    reason = "documentation generator run by hand: it prints to stdout and aborts on bad input"
-)]
 use core::fmt::Write as _;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -106,6 +95,21 @@ fn inline(s: &str) -> String {
     out
 }
 
+fn field<'a>(v: &'a Value, key: &str) -> &'a Value {
+    static NULL: Value = Value::Null;
+    v.get(key).unwrap_or(&NULL)
+}
+
+fn out_line(msg: &str) {
+    use std::io::Write as _;
+    let _ = writeln!(std::io::stdout().lock(), "{msg}");
+}
+
+fn err_line(msg: &str) {
+    use std::io::Write as _;
+    let _ = writeln!(std::io::stderr().lock(), "{msg}");
+}
+
 fn text<'a>(v: &'a Value, key: &str) -> &'a str {
     v.get(key).and_then(Value::as_str).unwrap_or("")
 }
@@ -168,18 +172,15 @@ fn variant_name(v: &str) -> &'static str {
 fn variants_of(spec: &Value) -> Vec<&'static str> {
     ["si", "ip"]
         .into_iter()
-        .filter(|v| spec["variants"].get(*v).is_some())
+        .filter(|v| field(spec, "variants").get(*v).is_some())
         .collect()
 }
 
 fn unit_map(spec: &Value, variant: &str) -> BTreeMap<String, String> {
     let mut m = BTreeMap::new();
+    let v = field(field(spec, "variants"), variant);
     for kind in ["inputs", "outputs"] {
-        for item in spec["variants"][variant][kind]
-            .as_array()
-            .into_iter()
-            .flatten()
-        {
+        for item in field(v, kind).as_array().into_iter().flatten() {
             m.insert(
                 text(item, "name").to_string(),
                 text(item, "unit").to_string(),
@@ -190,7 +191,7 @@ fn unit_map(spec: &Value, variant: &str) -> BTreeMap<String, String> {
 }
 
 fn short_hash(commit: &str) -> &str {
-    &commit[..commit.len().min(12)]
+    commit.get(..commit.len().min(12)).unwrap_or(commit)
 }
 
 // ---- loading ------------------------------------------------------------------------------------
@@ -230,10 +231,12 @@ fn load(root: &Path) -> Result<Ctx, String> {
 fn parse_notice(t: &str) -> Vec<(String, String)> {
     let mut out: Vec<(String, Vec<&str>)> = Vec::new();
     for line in t.lines() {
-        let numbered =
-            line.len() > 3 && line.as_bytes()[0].is_ascii_digit() && line[1..].starts_with(". ");
+        let numbered = line.as_bytes().first().is_some_and(u8::is_ascii_digit)
+            && line.get(1..).is_some_and(|s| s.starts_with(". "));
         if numbered {
-            out.push((line[3..].trim().to_string(), Vec::new()));
+            if let Some(title) = line.get(3..) {
+                out.push((title.trim().to_string(), Vec::new()));
+            }
         } else if let Some(last) = out.last_mut() {
             last.1.push(line);
         }
@@ -254,15 +257,31 @@ fn parse_findings(t: &str) -> Vec<Finding> {
         .filter(|l| l.starts_with("| F"))
         .filter_map(|l| {
             let c: Vec<&str> = l.trim_matches('|').split('|').map(str::trim).collect();
-            (c.len() == 6).then(|| Finding {
-                id: c[0].to_string(),
-                functions: c[1].to_string(),
-                said: c[3].to_string(),
-                measured: c[4].to_string(),
-                proposed: c[5].to_string(),
+            let [id, functions, _, said, measured, proposed] = c.as_slice() else {
+                return None;
+            };
+            Some(Finding {
+                id: (*id).to_string(),
+                functions: (*functions).to_string(),
+                said: (*said).to_string(),
+                measured: (*measured).to_string(),
+                proposed: (*proposed).to_string(),
             })
         })
         .collect()
+}
+
+fn group_of(spec: &Value) -> &'static str {
+    let tags: Vec<&str> = field(spec, "tags")
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .collect();
+    GROUPS
+        .iter()
+        .find(|(t, _)| tags.contains(t))
+        .map_or("Other", |(_, title)| title)
 }
 
 impl Ctx {
@@ -271,19 +290,6 @@ impl Ctx {
             .iter()
             .filter(|f| f.functions == "all" || f.functions.contains(&format!("`{name}`")))
             .collect()
-    }
-
-    fn group_of(&self, spec: &Value) -> &'static str {
-        let tags: Vec<&str> = spec["tags"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(Value::as_str)
-            .collect();
-        GROUPS
-            .iter()
-            .find(|(t, _)| tags.contains(t))
-            .map_or("Other", |(_, title)| title)
     }
 }
 
@@ -331,7 +337,7 @@ fn io_table(spec: &Value, variant: &str, kind: &str) -> String {
             ""
         }
     );
-    for item in spec["variants"][variant][kind]
+    for item in field(field(field(spec, "variants"), variant), kind)
         .as_array()
         .into_iter()
         .flatten()
@@ -356,12 +362,12 @@ fn io_table(spec: &Value, variant: &str, kind: &str) -> String {
 /// The range of an input as the spec states it, in words (plain text, escaped).
 fn range_text(input: &Value) -> String {
     let unit = text(input, "unit");
-    let r = &input["range"];
+    let r = field(input, "range");
     if r.is_object() {
         let mut t = format!(
             "{} to {} {}",
-            scalar(&r["min"]),
-            scalar(&r["max"]),
+            scalar(field(r, "min")),
+            scalar(field(r, "max")),
             esc(unit)
         );
         if let Some(src) = input.get("range_source").and_then(Value::as_str) {
@@ -374,8 +380,8 @@ fn range_text(input: &Value) -> String {
             let _ = write!(
                 t,
                 "; tested from {} to {} {}",
-                scalar(&tr["min"]),
-                scalar(&tr["max"]),
+                scalar(field(tr, "min")),
+                scalar(field(tr, "max")),
                 esc(unit)
             );
         }
@@ -384,6 +390,64 @@ fn range_text(input: &Value) -> String {
         }
         t
     }
+}
+
+fn calculator_inputs(s: &mut String, spec: &Value, v: &str) {
+    let example = field(spec, "examples")
+        .as_array()
+        .into_iter()
+        .flatten()
+        .find(|e| text(e, "variant") == v);
+    let _ = writeln!(
+        s,
+        "<fieldset data-variant=\"{v}\">\n<legend>Inputs ({})</legend>",
+        variant_name(v)
+    );
+    for input in field(field(field(spec, "variants"), v), "inputs")
+        .as_array()
+        .into_iter()
+        .flatten()
+    {
+        let n = text(input, "name");
+        let id = format!("in-{v}-{n}");
+        let value = example
+            .and_then(|e| field(e, "inputs").get(n))
+            .map_or_default(scalar);
+        let _ = writeln!(
+            s,
+            "<div class=\"row\"><label for=\"{id}\">{} ({})</label>\n\
+             <input id=\"{id}\" type=\"number\" step=\"any\" inputmode=\"decimal\" data-name=\"{n}\" value=\"{}\" aria-describedby=\"{id}-help\">\n\
+             <span class=\"help\" id=\"{id}-help\">Unit: {}. Valid range: {}.</span></div>",
+            esc(text(input, "description")),
+            esc(text(input, "unit")),
+            esc(&value),
+            esc(text(input, "unit")),
+            range_text(input)
+        );
+    }
+    s.push_str("</fieldset>\n");
+}
+
+fn calculator_results(s: &mut String, spec: &Value, v: &str) {
+    let _ = write!(
+        s,
+        "<div class=\"table-wrap\" data-results=\"{v}\"><table>\n<caption class=\"muted\">Result ({})</caption>\n\
+         <thead><tr><th scope=\"col\">Output</th><th scope=\"col\">Value</th><th scope=\"col\">Unit</th></tr></thead>\n<tbody>\n",
+        variant_name(v)
+    );
+    for o in field(field(field(spec, "variants"), v), "outputs")
+        .as_array()
+        .into_iter()
+        .flatten()
+    {
+        let _ = writeln!(
+            s,
+            "<tr><th scope=\"row\"><code>{n}</code></th><td class=\"n\" data-output=\"{n}\"></td><td>{u}</td></tr>",
+            n = esc(text(o, "name")),
+            u = esc(text(o, "unit"))
+        );
+    }
+    s.push_str("</tbody></table></div>\n");
 }
 
 fn calculator(spec: &Value, name: &str) -> String {
@@ -404,64 +468,14 @@ fn calculator(spec: &Value, name: &str) -> String {
         );
     }
     for v in &variants {
-        let example = spec["examples"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .find(|e| text(e, "variant") == *v);
-        let _ = writeln!(
-            s,
-            "<fieldset data-variant=\"{v}\">\n<legend>Inputs ({})</legend>",
-            variant_name(v)
-        );
-        for input in spec["variants"][v]["inputs"]
-            .as_array()
-            .into_iter()
-            .flatten()
-        {
-            let n = text(input, "name");
-            let id = format!("in-{v}-{n}");
-            let value = example
-                .and_then(|e| e["inputs"].get(n))
-                .map_or_default(scalar);
-            let _ = writeln!(
-                s,
-                "<div class=\"row\"><label for=\"{id}\">{} ({})</label>\n\
-                 <input id=\"{id}\" type=\"number\" step=\"any\" inputmode=\"decimal\" data-name=\"{n}\" value=\"{}\" aria-describedby=\"{id}-help\">\n\
-                 <span class=\"help\" id=\"{id}-help\">Unit: {}. Valid range: {}.</span></div>",
-                esc(text(input, "description")),
-                esc(text(input, "unit")),
-                esc(&value),
-                esc(text(input, "unit")),
-                range_text(input)
-            );
-        }
-        s.push_str("</fieldset>\n");
+        calculator_inputs(&mut s, spec, v);
     }
     s.push_str(
         "<button type=\"submit\">Calculate</button>\n</form>\n\
          <p id=\"calc-status\" role=\"status\" aria-live=\"polite\"></p>\n",
     );
     for v in &variants {
-        let _ = write!(
-            s,
-            "<div class=\"table-wrap\" data-results=\"{v}\"><table>\n<caption class=\"muted\">Result ({})</caption>\n\
-             <thead><tr><th scope=\"col\">Output</th><th scope=\"col\">Value</th><th scope=\"col\">Unit</th></tr></thead>\n<tbody>\n",
-            variant_name(v)
-        );
-        for o in spec["variants"][v]["outputs"]
-            .as_array()
-            .into_iter()
-            .flatten()
-        {
-            let _ = writeln!(
-                s,
-                "<tr><th scope=\"row\"><code>{n}</code></th><td class=\"n\" data-output=\"{n}\"></td><td>{u}</td></tr>",
-                n = esc(text(o, "name")),
-                u = esc(text(o, "unit"))
-            );
-        }
-        s.push_str("</tbody></table></div>\n");
+        calculator_results(&mut s, spec, v);
     }
     s.push_str(
         "<p class=\"muted\">The calculator runs the same compiled code that the tests check, in your browser. \
@@ -482,7 +496,7 @@ fn behaviour(spec: &Value) -> String {
         ("no_convergence", "No convergence"),
     ];
     let mut s = String::from("<h2>Behaviour</h2>\n<dl>\n");
-    let b = &spec["behaviour"];
+    let b = field(spec, "behaviour");
     for (k, label) in LABELS {
         if let Some(v) = b.get(*k) {
             let value = if *k == "solver" {
@@ -513,7 +527,7 @@ fn edge_description(code: &str) -> &str {
 
 fn edge_cases(spec: &Value) -> String {
     let mut s = String::from("<h2>Edge cases</h2>\n");
-    let listed: Vec<&str> = spec["edge_cases"]
+    let listed: Vec<&str> = field(spec, "edge_cases")
         .as_array()
         .into_iter()
         .flatten()
@@ -528,7 +542,7 @@ fn edge_cases(spec: &Value) -> String {
             .collect::<Vec<_>>()
             .join("; ")
     );
-    if let Some(ex) = spec["edge_cases_excluded"].as_object() {
+    if let Some(ex) = field(spec, "edge_cases_excluded").as_object() {
         s.push_str("<p>Codes that do not apply, with the reason from the spec:</p>\n<dl>\n");
         for (code, why) in ex {
             let _ = writeln!(
@@ -548,7 +562,7 @@ fn examples(spec: &Value) -> String {
     let mut s = String::from(
         "<h2>Worked examples</h2>\n<p>States from the spec; each one is also a row of the oracle fixtures.</p>\n",
     );
-    for ex in spec["examples"].as_array().into_iter().flatten() {
+    for ex in field(spec, "examples").as_array().into_iter().flatten() {
         let v = text(ex, "variant");
         let units = unit_map(spec, v);
         let _ = write!(
@@ -559,7 +573,7 @@ fn examples(spec: &Value) -> String {
             esc(text(ex, "fixture_row"))
         );
         for (role, key) in [("input", "inputs"), ("output", "outputs")] {
-            for (k, val) in ex[key].as_object().into_iter().flatten() {
+            for (k, val) in field(ex, key).as_object().into_iter().flatten() {
                 let _ = writeln!(
                     s,
                     "<tr><th scope=\"row\"><code>{}</code></th><td class=\"n\">{}</td><td>{}</td><td>{role}</td></tr>",
@@ -577,7 +591,7 @@ fn examples(spec: &Value) -> String {
 fn constants(spec: &Value) -> String {
     let mut s = String::new();
     for v in variants_of(spec) {
-        let list = spec["variants"][v]["constants"].as_array();
+        let list = field(field(field(spec, "variants"), v), "constants").as_array();
         let Some(list) = list.filter(|l| !l.is_empty()) else {
             continue;
         };
@@ -592,7 +606,7 @@ fn constants(spec: &Value) -> String {
                 s,
                 "<tr><th scope=\"row\"><code>{}</code></th><td>{}</td><td>{}</td></tr>",
                 esc(text(c, "name")),
-                esc(&scalar(&c["value"])),
+                esc(&scalar(field(c, "value"))),
                 esc(text(c, "source"))
             );
         }
@@ -606,12 +620,12 @@ fn constants(spec: &Value) -> String {
 
 fn related(ctx: &Ctx, spec: &Value) -> String {
     let mut names = BTreeSet::new();
-    for d in spec["depends_on"].as_array().into_iter().flatten() {
+    for d in field(spec, "depends_on").as_array().into_iter().flatten() {
         names.insert(scalar(d));
     }
-    for r in spec["validation"].as_array().into_iter().flatten() {
+    for r in field(spec, "validation").as_array().into_iter().flatten() {
         if matches!(text(r, "kind"), "I" | "C") {
-            for p in r["partners"].as_array().into_iter().flatten() {
+            for p in field(r, "partners").as_array().into_iter().flatten() {
                 names.insert(scalar(p));
             }
         }
@@ -633,59 +647,67 @@ fn related(ctx: &Ctx, spec: &Value) -> String {
     )
 }
 
+fn push_citation(s: &mut String, c: &Value) {
+    s.push_str("<li>");
+    let _ = write!(s, "<strong>{}</strong>", esc(text(c, "source")));
+    let loc = text(c, "locator");
+    let _ = write!(
+        s,
+        "; locator: {}",
+        if loc.is_empty() || loc == "missing" {
+            "missing".to_string()
+        } else {
+            esc(loc)
+        }
+    );
+    if let Some(doi) = c.get("doi").and_then(Value::as_str) {
+        let _ = write!(s, "; DOI {}", esc(doi));
+    }
+    let read = text(c, "read");
+    let _ = write!(s, "<br>read: <code>{}</code>", esc(read));
+    if read == "via" {
+        let via = text(c, "via");
+        let _ = write!(
+            s,
+            " <span class=\"tag\">as cited by PsychroLib</span> <span class=\"muted\">{}</span>",
+            esc(via)
+        );
+    } else {
+        let mut who = String::new();
+        for (k, label) in [
+            ("read_by", "read by"),
+            ("read_on", "on"),
+            ("checked_by", "checked by"),
+        ] {
+            if let Some(v) = c.get(k).and_then(Value::as_str) {
+                let _ = write!(who, " {label} {},", esc(v));
+            }
+        }
+        let _ = write!(s, "{}", who.trim_end_matches(','));
+    }
+    if let Some(n) = c.get("note").and_then(Value::as_str) {
+        let _ = write!(s, "<br><span class=\"muted\">{}</span>", esc(n));
+    }
+    s.push_str("</li>\n");
+}
+
 /// The "Sources" box: each citation with its `read` value, then the notices.
 fn sources_box(ctx: &Ctx, spec: &Value) -> String {
     let mut s = String::from(
         "<section class=\"box\" id=\"sources\" aria-labelledby=\"sources-h\">\n<h2 id=\"sources-h\">Where this comes from</h2>\n<ul>\n",
     );
-    let mut cites: Vec<&Value> = spec["citations"].as_array().into_iter().flatten().collect();
-    if let Some(c) = spec["accuracy"]["model"].get("citation") {
+    let mut cites: Vec<&Value> = field(spec, "citations")
+        .as_array()
+        .into_iter()
+        .flatten()
+        .collect();
+    if let Some(c) = field(field(spec, "accuracy"), "model").get("citation") {
         cites.push(c);
     }
     for c in cites {
-        s.push_str("<li>");
-        let _ = write!(s, "<strong>{}</strong>", esc(text(c, "source")));
-        let loc = text(c, "locator");
-        let _ = write!(
-            s,
-            "; locator: {}",
-            if loc.is_empty() || loc == "missing" {
-                "missing".to_string()
-            } else {
-                esc(loc)
-            }
-        );
-        if let Some(doi) = c.get("doi").and_then(Value::as_str) {
-            let _ = write!(s, "; DOI {}", esc(doi));
-        }
-        let read = text(c, "read");
-        let _ = write!(s, "<br>read: <code>{}</code>", esc(read));
-        if read == "via" {
-            let via = text(c, "via");
-            let _ = write!(
-                s,
-                " <span class=\"tag\">as cited by PsychroLib</span> <span class=\"muted\">{}</span>",
-                esc(via)
-            );
-        } else {
-            let mut who = String::new();
-            for (k, label) in [
-                ("read_by", "read by"),
-                ("read_on", "on"),
-                ("checked_by", "checked by"),
-            ] {
-                if let Some(v) = c.get(k).and_then(Value::as_str) {
-                    let _ = write!(who, " {label} {},", esc(v));
-                }
-            }
-            let _ = write!(s, "{}", who.trim_end_matches(','));
-        }
-        if let Some(n) = c.get("note").and_then(Value::as_str) {
-            let _ = write!(s, "<br><span class=\"muted\">{}</span>", esc(n));
-        }
-        s.push_str("</li>\n");
+        push_citation(&mut s, c);
     }
-    let up = &spec["upstream"];
+    let up = field(spec, "upstream");
     let _ = write!(
         s,
         "</ul>\n<p class=\"muted\">The function list and the code read for this spec: <code>{}</code> in <code>{}</code> of PsychroLib at commit <code>{}</code>.</p>\n",
@@ -718,11 +740,11 @@ fn sources_box(ctx: &Ctx, spec: &Value) -> String {
 /// Whether the spec has a table (T) or other-model (M) validation route.
 fn independent_data_label(spec: &Value) -> &'static str {
     let has_route = |kind| {
-        spec["validation"]
+        field(spec, "validation")
             .as_array()
             .into_iter()
             .flatten()
-            .any(|route| route["kind"] == kind)
+            .any(|route| field(route, "kind") == kind)
     };
     if has_route("T") {
         "yes (table)"
