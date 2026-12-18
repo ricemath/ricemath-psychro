@@ -231,6 +231,53 @@ fn check_units(spec: &Spec, row: &Value, inputs: &Args) -> Result<f64, String> {
     Ok(worst)
 }
 
+fn check_value_route(
+    report: &mut Report,
+    spec: &Spec,
+    variant: &str,
+    route: &str,
+    id: &str,
+    row: &Value,
+    got: &Called,
+) -> Result<(), String> {
+    let got = called_ok(got)?;
+    let expected = outputs_of(field(row, "expected"));
+    // A row with a recorded finding uses the measured bound (see findings.rs).
+    let tol = match super::findings::bound_for(id) {
+        Some(f) => {
+            // Finding J4 (docs/psy-8-review.md): ids count the rows of a file, so an
+            // exception can end up on another row when rows are added before it. An
+            // exception that its row does not need fails the row.
+            let mut spec_worst = 0.0;
+            if check_values(
+                spec,
+                variant,
+                &expected,
+                got,
+                tolerance_of(spec, route)?,
+                &mut spec_worst,
+            )
+            .is_ok()
+            {
+                return Err(format!(
+                    "the measured bound of finding {} is not needed: the row meets the tolerance of the spec",
+                    f.finding
+                ));
+            }
+            f.bound
+        }
+        None => tolerance_of(spec, route)?,
+    };
+    let mut worst = 0.0;
+    check_values(spec, variant, &expected, got, tol, &mut worst)?;
+    if route == "O" {
+        record(report, spec, variant, id, &expected, got);
+    } else {
+        record_dev(report, variant, route, &expected, got);
+    }
+    Ok(())
+}
+
 /// Replays one fixture file. `kind` is the fixture directory (oracle, psychrolib, table, coolprop).
 pub(crate) fn replay(spec: &Spec, rows: &[Value]) -> Report {
     let mut report = Report::default();
@@ -254,44 +301,9 @@ pub(crate) fn replay(spec: &Spec, rows: &[Value]) -> Report {
             check_error(row, &got)
         } else {
             match route {
-                "O" | "L" | "X" | "M" => (|| {
-                    let got = called_ok(&got)?;
-                    let expected = outputs_of(field(row, "expected"));
-                    // A row with a recorded finding uses the measured bound (see findings.rs).
-                    let tol = match super::findings::bound_for(&id) {
-                        Some(f) => {
-                            // Finding J4 (docs/psy-8-review.md): ids count the rows of a file, so an
-                            // exception can end up on another row when rows are added before it. An
-                            // exception that its row does not need fails the row.
-                            let mut spec_worst = 0.0;
-                            if check_values(
-                                spec,
-                                variant,
-                                &expected,
-                                got,
-                                tolerance_of(spec, route)?,
-                                &mut spec_worst,
-                            )
-                            .is_ok()
-                            {
-                                return Err(format!(
-                                    "the measured bound of finding {} is not needed: the row meets the tolerance of the spec",
-                                    f.finding
-                                ));
-                            }
-                            f.bound
-                        }
-                        None => tolerance_of(spec, route)?,
-                    };
-                    let mut worst = 0.0;
-                    check_values(spec, variant, &expected, got, tol, &mut worst)?;
-                    if route == "O" {
-                        record(&mut report, spec, variant, &id, &expected, got);
-                    } else {
-                        record_dev(&mut report, variant, route, &expected, got);
-                    }
-                    Ok(())
-                })(),
+                "O" | "L" | "X" | "M" => {
+                    check_value_route(&mut report, spec, variant, route, &id, row, &got)
+                }
                 "T" => called_ok(&got).and_then(|g| {
                     record_dev(
                         &mut report,
