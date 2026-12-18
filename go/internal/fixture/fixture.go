@@ -13,7 +13,7 @@ import (
 
 // ReadJSONL returns header metadata and data rows from a fixture file.
 func ReadJSONL(path string) (header map[string]any, rows []map[string]any, err error) {
-	f, err := os.Open(path) //nolint:gosec // The caller selects repository fixtures or temporary test files.
+	f, err := os.Open(filepath.Clean(path))
 	if err != nil {
 		return nil, nil, err
 	}

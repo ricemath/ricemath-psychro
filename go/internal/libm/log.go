@@ -27,14 +27,13 @@ const (
 )
 
 // Log returns the natural logarithm of x, with libm 0.2.16 result bits.
-//
-//nolint:gocritic // Preserve the branch structure of the libm routine.
 func Log(x float64) float64 {
 	x1p54 := math.Float64frombits(0x4350000000000000)
 	ui := math.Float64bits(x)
 	hx := uint32(ui >> 32)
 	var k int32
-	if hx < 0x00100000 || hx>>31 != 0 {
+	switch {
+	case hx < 0x00100000 || hx>>31 != 0:
 		if ui<<1 == 0 {
 			return -1 / (x * x)
 		}
@@ -46,9 +45,9 @@ func Log(x float64) float64 {
 		x *= x1p54
 		ui = math.Float64bits(x)
 		hx = uint32(ui >> 32)
-	} else if hx >= 0x7ff00000 {
+	case hx >= 0x7ff00000:
 		return x
-	} else if hx == 0x3ff00000 && ui<<32 == 0 {
+	case hx == 0x3ff00000 && ui<<32 == 0:
 		return 0
 	}
 	hx += 0x3ff00000 - 0x3fe6a09e
