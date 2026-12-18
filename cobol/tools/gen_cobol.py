@@ -141,8 +141,8 @@ def readme_functions(ents: list) -> str:
         ipdoc = forms[("ip", "f64")][2]
         out.append(f"### `{n}`\n")
         out.append(ref[check_pages.norm(n)] + "\n")
-        out.append(f"**Call:** `CALL \"rm_psychro_{n}_si\"` in SI units and "
-                   f"`CALL \"rm_psychro_{n}_ip\"` in IP units, with `COMP-2` items. The "
+        out.append(f'**Call:** `CALL "rm_psychro_{n}_si"` in SI units and '
+                   f'`CALL "rm_psychro_{n}_ip"` in IP units, with `COMP-2` items. The '
                    f"single-precision forms are `rm_psychro_{n}_si_f32` and "
                    f"`rm_psychro_{n}_ip_f32`, with `COMP-1` items.\n")
         ins = [a for a in args if not a[1]]
@@ -155,7 +155,7 @@ def readme_functions(ents: list) -> str:
         out.append("\n**Outputs** (each `BY REFERENCE`):\n")
         out.append("| Name | Type | SI unit | IP unit | Meaning |\n|---|---|---|---|---|")
         for _t, _p, a in outs:
-            kind, meaning, unit = doc[a]
+            _kind, meaning, unit = doc[a]
             out.append(f"| `{a}` | `COMP-2` | {unit} | {ipdoc[a][2]} | {meaning} |")
         out.append("\n**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. "
                    "On any other status no output item is changed.\n")
