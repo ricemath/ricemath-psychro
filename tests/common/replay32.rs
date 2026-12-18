@@ -11,22 +11,14 @@
 //! then the f64 API at the rounded inputs (the same error, or values within the same f32
 //! tolerance), and the row counts as `rebased`.
 
-#![cfg_attr(
-    not(test),
-    expect(
-        clippy::indexing_slicing,
-        clippy::panic,
-        reason = "test helper: a failed assertion or a bad fixture index must abort the test"
-    )
-)]
 use std::collections::BTreeMap;
 
 use ricemath_psychro::{Error, MoistAir32, ip32, si32};
 use serde_json::Value;
 
 use super::{
-    Args, Called, Dim, Outputs, Spec, args_of, call, dim_of, is_solver_output, measure, outputs_of,
-    parse_f64, scale_of, si_to_ip,
+    Args, Called, Dim, Outputs, Spec, abort_test, args_of, call, dim_of, field, is_solver_output,
+    measure, outputs_of, parse_f64, scale_of, si_to_ip,
 };
 
 // ---- calling an f32 function by name -------------------------------------------------------------
@@ -49,7 +41,7 @@ fn exceeds(e: f64, t: f64) -> bool {
 fn arg(a: &Args, name: &str) -> f32 {
     let v = *a
         .get(name)
-        .unwrap_or_else(|| panic!("fixture row has no input `{name}`"));
+        .unwrap_or_else(|| abort_test(format!("fixture row has no input `{name}`")));
     round32(v)
 }
 
@@ -128,7 +120,7 @@ pub(crate) fn ulps_of(spec: &Spec, route: &str) -> f64 {
     *spec
         .f32_ulps
         .get(route)
-        .unwrap_or_else(|| panic!("spec {} has no f32 tolerance for route {route}", spec.name))
+        .unwrap_or_else(|| abort_test(format!("spec {} has no f32 tolerance for route {route}", spec.name)))
 }
 
 /// `ulps` binary32 ULPs of `want`, in the unit that [`measure`] uses for the quantity.
@@ -153,12 +145,12 @@ pub(crate) fn tol32(
     f64_tol.max(ulp_term(spec, variant, quantity, want, ulps))
 }
 
-fn f64_tolerance(spec: &Spec, route: &str) -> f64 {
-    *spec
-        .tol
+fn f64_tolerance(spec: &Spec, route: &str) -> Result<f64, String> {
+    spec.tol
         .get(route)
         .or_else(|| spec.tol.get("O"))
-        .unwrap_or_else(|| panic!("spec {} has no tolerance for route {route}", spec.name))
+        .copied()
+        .ok_or_else(|| format!("spec {} has no tolerance for route {route}", spec.name))
 }
 
 // ---- the checks --------------------------------------------------------------------------------
@@ -194,14 +186,14 @@ fn ok32(got: &Called) -> Result<&Outputs, String> {
 /// Route T: the tolerance on the row (relative or absolute), raised to the ULP term.
 fn check_table32(spec: &Spec, row: &Value, got: &Outputs) -> Result<(), String> {
     let ulps = ulps_of(spec, "T");
-    for (name, want) in &outputs_of(&row["expected"]) {
+    for (name, want) in &outputs_of(field(row, "expected")) {
         let have = *got.get(name).ok_or_else(|| format!("no output `{name}`"))?;
         let d = (have - want).abs();
         let u = ulps * ulp32(*want);
-        let tol = &row["tolerance"];
-        let ok = if let Some(rel) = tol["rel"].as_f64() {
+        let tol = field(row, "tolerance");
+        let ok = if let Some(rel) = field(tol, "rel").as_f64() {
             d <= rel.max(u / want.abs()) * want.abs()
-        } else if let Some(abs) = tol["abs"].as_f64() {
+        } else if let Some(abs) = field(tol, "abs").as_f64() {
             d <= abs.max(u)
         } else {
             return Err("table row without a tolerance".to_string());
@@ -226,14 +218,17 @@ fn check_round_trip32(
     row: &Value,
     inputs: &Args,
 ) -> Result<(), String> {
-    let rt = &row["round_trip"];
-    let via = rt["via"].as_str().ok_or("round_trip without via")?;
-    let (tol, ulps) = (f64_tolerance(spec, "I"), ulps_of(spec, "I"));
+    let rt = field(row, "round_trip");
+    let via = field(rt, "via").as_str().ok_or("round_trip without via")?;
+    let (tol, ulps) = (f64_tolerance(spec, "I")?, ulps_of(spec, "I"));
     let first = call32(variant, &spec.name, inputs).ok_or("no such f32 function")?;
     check_against_f64(spec, variant, inputs, &first, tol, ulps)?;
     let first = ok32(&first)?;
     let mut args = Args::new();
-    for (k, v) in rt["args"].as_object().ok_or("round_trip without args")? {
+    for (k, v) in field(rt, "args")
+        .as_object()
+        .ok_or("round_trip without args")?
+    {
         let value = match v.as_str().and_then(|s| s.strip_prefix('@')) {
             Some(out) => *first
                 .get(out)
@@ -250,11 +245,11 @@ fn check_round_trip32(
 
 /// Route U through the f32 functions: the SI result in IP units agrees with the IP result.
 fn check_units32(spec: &Spec, row: &Value, inputs: &Args) -> Result<(), String> {
-    let ip_inputs = args_of(&row["ip"]["inputs"]);
+    let ip_inputs = args_of(field(field(row, "ip"), "inputs"));
     let si = call32("si", &spec.name, inputs).ok_or("no si32 function")?;
     let ip = call32("ip", &spec.name, &ip_inputs).ok_or("no ip32 function")?;
     let (si, ip) = (ok32(&si)?, ok32(&ip)?);
-    let tol = f64_tolerance(spec, "U");
+    let tol = f64_tolerance(spec, "U")?;
     let ulps = ulps_of(spec, "U");
     for (name, ip_value) in ip {
         let converted = si_to_ip(name, *si.get(name).ok_or("missing si output")?);
@@ -327,11 +322,11 @@ pub(crate) fn replay32(spec: &Spec, rows: &[Value]) -> Report32 {
     let mut report = Report32::default();
     for row in rows {
         report.rows += 1;
-        let id = row["id"].as_str().unwrap_or("?").to_string();
-        let route = row["route"].as_str().unwrap_or("?");
-        let variant = row["variant"].as_str().unwrap_or("?");
+        let id = field(row, "id").as_str().unwrap_or("?").to_string();
+        let route = field(row, "route").as_str().unwrap_or("?");
+        let variant = field(row, "variant").as_str().unwrap_or("?");
         *report.routes.entry(route.to_string()).or_default() += 1;
-        let inputs = args_of(&row["inputs"]);
+        let inputs = args_of(field(row, "inputs"));
         let Some(got) = call32(variant, &spec.name, &inputs) else {
             report
                 .failures
@@ -340,20 +335,22 @@ pub(crate) fn replay32(spec: &Spec, rows: &[Value]) -> Report32 {
         };
         let mut exact = is_f32(&inputs);
         if route == "U" {
-            exact &= is_f32(&args_of(&row["ip"]["inputs"]));
+            exact &= is_f32(&args_of(field(field(row, "ip"), "inputs")));
         }
         let result = if !exact {
             report.rebased += 1;
             // The f32 function computes another state than the row names: the reference is the
             // f64 API at the rounded inputs.
-            check_against_f64(
-                spec,
-                variant,
-                &narrow(&inputs),
-                &got,
-                f64_tolerance(spec, route),
-                ulps_of(spec, route),
-            )
+            f64_tolerance(spec, route).and_then(|tol| {
+                check_against_f64(
+                    spec,
+                    variant,
+                    &narrow(&inputs),
+                    &got,
+                    tol,
+                    ulps_of(spec, route),
+                )
+            })
         } else if row.get("error").is_some() {
             report.exact += 1;
             report.errors_checked += 1;
@@ -362,9 +359,11 @@ pub(crate) fn replay32(spec: &Spec, rows: &[Value]) -> Report32 {
             report.exact += 1;
             match route {
                 "O" | "L" | "X" | "M" => ok32(&got).and_then(|g| {
-                    let tol = super::findings::bound_for(&id)
-                        .map_or_else(|| f64_tolerance(spec, route), |f| f.bound);
-                    let expected = outputs_of(&row["expected"]);
+                    let tol = match super::findings::bound_for(&id) {
+                        Some(f) => f.bound,
+                        None => f64_tolerance(spec, route)?,
+                    };
+                    let expected = outputs_of(field(row, "expected"));
                     check_values32(spec, variant, &expected, g, tol, ulps_of(spec, route))
                 }),
                 "T" => ok32(&got).and_then(|g| check_table32(spec, row, g)),

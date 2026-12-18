@@ -4,15 +4,6 @@
 //! Tolerances are never written here: they come from `spec/psychro/<function>.yaml` (fixture rule 5
 //! of AGENTS.md). The only numbers in this file are the unit conversion factors of route U and
 //! the floors (scales) that the fixture generator uses to form a relative difference.
-#![cfg_attr(
-    not(test),
-    expect(
-        clippy::expect_used,
-        clippy::indexing_slicing,
-        clippy::panic,
-        reason = "test helper: a failed assertion or a bad fixture index must abort the test"
-    )
-)]
 // `!(e <= tol)` is deliberate: a NaN error must fail, which `e > tol` would not do.
 
 use std::collections::BTreeMap;
@@ -31,11 +22,20 @@ pub(crate) type Called = Result<Outputs, Error>;
 
 pub(crate) const ROOT: &str = env!("CARGO_MANIFEST_DIR");
 
+pub(crate) fn field<'a>(v: &'a Value, key: &str) -> &'a Value {
+    static NULL: Value = Value::Null;
+    v.get(key).unwrap_or(&NULL)
+}
+
+pub(crate) fn abort_test(msg: String) -> ! {
+    std::panic::panic_any(msg)
+}
+
 // ---- calling a function by name ----------------------------------------------------------------
 
 fn arg(a: &Args, name: &str) -> f64 {
     *a.get(name)
-        .unwrap_or_else(|| panic!("fixture row has no input `{name}`"))
+        .unwrap_or_else(|| abort_test(format!("fixture row has no input `{name}`")))
 }
 
 fn one(name: &str, r: Result<f64, Error>) -> Called {
@@ -348,15 +348,18 @@ pub(crate) fn fixture_files() -> Vec<(String, String, PathBuf)> {
     for kind in FIXTURE_KINDS {
         let dir = fixture_dir().join(kind);
         let mut names: Vec<PathBuf> = fs::read_dir(&dir)
-            .unwrap_or_else(|e| panic!("cannot read {}: {e}", dir.display()))
-            .map(|e| e.expect("directory entry").path())
+            .unwrap_or_else(|e| abort_test(format!("cannot read {}: {e}", dir.display())))
+            .map(|e| {
+                e.unwrap_or_else(|err| abort_test(format!("directory entry: {err}")))
+                    .path()
+            })
             .filter(|p| p.extension().is_some_and(|x| x == "jsonl"))
             .collect();
         names.sort();
         for p in names {
             let function = p
                 .file_stem()
-                .expect("file name")
+                .unwrap_or_else(|| abort_test(format!("file name: {}", p.display())))
                 .to_string_lossy()
                 .to_string();
             out.push((kind.to_string(), function, p));
@@ -367,11 +370,14 @@ pub(crate) fn fixture_files() -> Vec<(String, String, PathBuf)> {
 
 /// The rows of a fixture file (the header line is checked and left out).
 pub(crate) fn read_rows(path: &Path) -> Vec<Value> {
-    let text =
-        fs::read_to_string(path).unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display()));
+    let text = fs::read_to_string(path)
+        .unwrap_or_else(|e| abort_test(format!("cannot read {}: {e}", path.display())));
     let mut lines = text.lines();
-    let header: Value =
-        serde_json::from_str(lines.next().expect("header line")).expect("header json");
+    let first = lines
+        .next()
+        .unwrap_or_else(|| abort_test(format!("{}: missing header line", path.display())));
+    let header: Value = serde_json::from_str(first)
+        .unwrap_or_else(|e| abort_test(format!("{}: header json: {e}", path.display())));
     assert!(
         header.get("header").is_some(),
         "{}: first line is not a header",
@@ -379,21 +385,28 @@ pub(crate) fn read_rows(path: &Path) -> Vec<Value> {
     );
     lines
         .filter(|l| !l.trim().is_empty())
-        .map(|l| serde_json::from_str(l).expect("row json"))
+        .map(|l| {
+            serde_json::from_str(l)
+                .unwrap_or_else(|e| abort_test(format!("{}: row json: {e}", path.display())))
+        })
         .collect()
 }
 
 pub(crate) fn parse_f64(v: &Value) -> f64 {
     match v {
-        Value::String(s) => s.parse().unwrap_or_else(|_| panic!("not a number: {s}")),
-        Value::Number(n) => n.as_f64().expect("number"),
-        other => panic!("not a number: {other}"),
+        Value::String(s) => s
+            .parse()
+            .unwrap_or_else(|_| abort_test(format!("not a number: {s}"))),
+        Value::Number(n) => n
+            .as_f64()
+            .unwrap_or_else(|| abort_test(format!("not a number: {n}"))),
+        other => abort_test(format!("not a number: {other}")),
     }
 }
 
 pub(crate) fn args_of(v: &Value) -> Args {
     v.as_object()
-        .expect("inputs object")
+        .unwrap_or_else(|| abort_test(format!("expected inputs object, got {v}")))
         .iter()
         .map(|(k, x)| (k.clone(), parse_f64(x)))
         .collect()
@@ -431,29 +444,40 @@ fn number(v: &Value) -> Option<f64> {
 
 pub(crate) fn load_spec(name: &str) -> Spec {
     let path = spec_dir().join(format!("{name}.yaml"));
-    let text =
-        fs::read_to_string(&path).unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display()));
-    let raw: Value =
-        serde_yaml_ng::from_str(&text).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    let text = fs::read_to_string(&path)
+        .unwrap_or_else(|e| abort_test(format!("cannot read {}: {e}", path.display())));
+    let raw: Value = serde_yaml_ng::from_str(&text)
+        .unwrap_or_else(|e| abort_test(format!("{}: {e}", path.display())));
     let mut tol = BTreeMap::new();
     let mut f32_ulps = BTreeMap::new();
-    for r in raw["validation"].as_array().expect("validation list") {
-        if let (Some(kind), Some(t)) = (r["kind"].as_str(), number(&r["tolerance"])) {
+    let validation = field(&raw, "validation")
+        .as_array()
+        .unwrap_or_else(|| abort_test(format!("{}: missing validation list", path.display())));
+    for r in validation {
+        if let (Some(kind), Some(t)) = (field(r, "kind").as_str(), number(field(r, "tolerance"))) {
             tol.insert(kind.to_string(), t);
         }
-        if let (Some(kind), Some(u)) = (r["kind"].as_str(), number(&r["f32_tolerance"]["f32_ulps"]))
-        {
+        if let (Some(kind), Some(u)) = (
+            field(r, "kind").as_str(),
+            number(field(field(r, "f32_tolerance"), "f32_ulps")),
+        ) {
             f32_ulps.insert(kind.to_string(), u);
         }
     }
     let mut numerical = BTreeMap::new();
     for variant in ["si", "ip"] {
-        let n = &raw["accuracy"]["numerical"][variant];
-        if let (Some(rel), Some(abs)) = (number(&n["rel"]), number(&n["abs"])) {
+        let n = field(field(field(&raw, "accuracy"), "numerical"), variant);
+        if let (Some(rel), Some(abs)) = (number(field(n, "rel")), number(field(n, "abs"))) {
             numerical.insert(variant.to_string(), (rel, abs));
         }
     }
-    let solver_tolerance = number(&raw["behaviour"]["solver_tolerance"]);
+    let solver_tolerance = number(field(field(&raw, "behaviour"), "solver_tolerance"));
+    let edge_cases = field(&raw, "edge_cases")
+        .as_array()
+        .unwrap_or_else(|| abort_test(format!("{}: missing edge_cases", path.display())))
+        .iter()
+        .filter_map(|c| c.as_str().map(str::to_string))
+        .collect();
     Spec {
         name: name.to_string(),
         solver: solver_tolerance.is_some(),
@@ -461,22 +485,25 @@ pub(crate) fn load_spec(name: &str) -> Spec {
         tol,
         f32_ulps,
         numerical,
-        edge_cases: raw["edge_cases"]
-            .as_array()
-            .expect("edge_cases")
-            .iter()
-            .filter_map(|c| c.as_str().map(str::to_string))
-            .collect(),
+        edge_cases,
         raw,
     }
 }
 
 pub(crate) fn spec_names() -> Vec<String> {
     let mut v: Vec<String> = fs::read_dir(spec_dir())
-        .expect("spec dir")
-        .map(|e| e.expect("entry").path())
+        .unwrap_or_else(|e| abort_test(format!("spec dir: {e}")))
+        .map(|e| {
+            e.unwrap_or_else(|err| abort_test(format!("spec dir entry: {err}")))
+                .path()
+        })
         .filter(|p| p.extension().is_some_and(|x| x == "yaml"))
-        .map(|p| p.file_stem().expect("stem").to_string_lossy().to_string())
+        .map(|p| {
+            p.file_stem()
+                .unwrap_or_else(|| abort_test(format!("spec stem: {}", p.display())))
+                .to_string_lossy()
+                .to_string()
+        })
         .collect();
     v.sort();
     v

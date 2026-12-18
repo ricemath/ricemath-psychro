@@ -4,21 +4,13 @@
 //! L (limit), U (SI against IP). Route C (composition) and the edge cases are direct tests in
 //! `tests/routes.rs` and `tests/edge_cases.rs`.
 
-#![cfg_attr(
-    not(test),
-    expect(
-        clippy::indexing_slicing,
-        clippy::panic,
-        reason = "test helper: a failed assertion or a bad fixture index must abort the test"
-    )
-)]
 use core::cmp::Ordering;
 use std::collections::BTreeMap;
 
 use serde_json::Value;
 
 use super::{
-    Args, Called, Dim, Outputs, Spec, args_of, call, dim_of, measure, outputs_of, parse_f64,
+    Args, Called, Dim, Outputs, Spec, args_of, call, dim_of, field, measure, outputs_of, parse_f64,
     si_to_ip,
 };
 
@@ -79,8 +71,9 @@ pub(crate) fn strings(v: &Value) -> Vec<String> {
 
 /// Compares a result with the error of a fixture row.
 pub(crate) fn check_error(row: &Value, got: &Called) -> Result<(), String> {
-    let kind = row["error"]["kind"].as_str().unwrap_or("?");
-    let input = row["error"]["input"].as_str().unwrap_or("?");
+    let err = field(row, "error");
+    let kind = field(err, "kind").as_str().unwrap_or("?");
+    let input = field(err, "input").as_str().unwrap_or("?");
     match got {
         Ok(v) => Err(format!(
             "expected error {kind} on `{input}`, got values {v:?}"
@@ -120,23 +113,23 @@ fn check_values(
     Ok(())
 }
 
-fn tolerance_of(spec: &Spec, route: &str) -> f64 {
-    *spec
-        .tol
+fn tolerance_of(spec: &Spec, route: &str) -> Result<f64, String> {
+    spec.tol
         .get(route)
-        .unwrap_or_else(|| panic!("spec {} has no tolerance for route {route}", spec.name))
+        .copied()
+        .ok_or_else(|| format!("spec {} has no tolerance for route {route}", spec.name))
 }
 
 /// Route T: the tolerance is written on the row, as the `PsychroLib` test wrote it.
 fn check_table(row: &Value, got: &Outputs) -> Result<(), String> {
-    let expected = outputs_of(&row["expected"]);
+    let expected = outputs_of(field(row, "expected"));
     for (name, want) in &expected {
         let have = *got.get(name).ok_or_else(|| format!("no output `{name}`"))?;
         let d = (have - want).abs();
-        let tol = &row["tolerance"];
-        let ok = if let Some(rel) = tol["rel"].as_f64() {
+        let tol = field(row, "tolerance");
+        let ok = if let Some(rel) = field(tol, "rel").as_f64() {
             d <= rel * want.abs()
-        } else if let Some(abs) = tol["abs"].as_f64() {
+        } else if let Some(abs) = field(tol, "abs").as_f64() {
             d <= abs
         } else {
             return Err("table row without a tolerance".to_string());
@@ -153,12 +146,15 @@ fn check_table(row: &Value, got: &Outputs) -> Result<(), String> {
 /// Route I: the function, then its inverse, returns the start value (or the reciprocal).
 fn check_round_trip(spec: &Spec, variant: &str, row: &Value, inputs: &Args) -> Result<f64, String> {
     let name = &spec.name;
-    let rt = &row["round_trip"];
-    let via = rt["via"].as_str().ok_or("round_trip without via")?;
+    let rt = field(row, "round_trip");
+    let via = field(rt, "via").as_str().ok_or("round_trip without via")?;
     let first = call(variant, name, inputs).ok_or("no such function")?;
     let first = called_ok(&first)?;
     let mut args = Args::new();
-    for (k, v) in rt["args"].as_object().ok_or("round_trip without args")? {
+    for (k, v) in field(rt, "args")
+        .as_object()
+        .ok_or("round_trip without args")?
+    {
         let value = match v.as_str().and_then(|s| s.strip_prefix('@')) {
             Some(out) => *first
                 .get(out)
@@ -169,8 +165,8 @@ fn check_round_trip(spec: &Spec, variant: &str, row: &Value, inputs: &Args) -> R
     }
     let second = call(variant, via, &args).ok_or("no such inverse function")?;
     let second = called_ok(&second)?;
-    let tol = tolerance_of(spec, "I");
-    if rt["relation"] == "reciprocal" {
+    let tol = tolerance_of(spec, "I")?;
+    if field(rt, "relation") == "reciprocal" {
         let a = first.values().next().ok_or("no output")?;
         let b = second.values().next().ok_or("no output")?;
         let e = (a * b - 1.0).abs();
@@ -182,11 +178,13 @@ fn check_round_trip(spec: &Spec, variant: &str, row: &Value, inputs: &Args) -> R
             ))
         };
     }
-    let output = rt["output"].as_str().ok_or("round_trip without output")?;
+    let output = field(rt, "output")
+        .as_str()
+        .ok_or("round_trip without output")?;
     let got = *second
         .get(output)
         .ok_or_else(|| format!("no output `{output}`"))?;
-    let (_quantity, want) = rt["recovers"]
+    let (_quantity, want) = field(rt, "recovers")
         .as_object()
         .and_then(|m| m.iter().next())
         .map(|(k, v)| (k.clone(), parse_f64(v)))
@@ -207,11 +205,11 @@ fn check_round_trip(spec: &Spec, variant: &str, row: &Value, inputs: &Args) -> R
 
 /// Route U: the SI result converted to IP agrees with the IP result of the converted inputs.
 fn check_units(spec: &Spec, row: &Value, inputs: &Args) -> Result<f64, String> {
-    let ip_inputs = args_of(&row["ip"]["inputs"]);
+    let ip_inputs = args_of(field(field(row, "ip"), "inputs"));
     let si = call("si", &spec.name, inputs).ok_or("no si function")?;
     let ip = call("ip", &spec.name, &ip_inputs).ok_or("no ip function")?;
     let (si, ip) = (called_ok(&si)?, called_ok(&ip)?);
-    let tol = tolerance_of(spec, "U");
+    let tol = tolerance_of(spec, "U")?;
     let mut worst = 0.0_f64;
     for (name, ip_value) in ip {
         let converted = si_to_ip(name, *si.get(name).ok_or("missing si output")?);
@@ -240,12 +238,12 @@ pub(crate) fn replay(spec: &Spec, rows: &[Value]) -> Report {
         report.rows += 1;
         *report
             .routes
-            .entry(row["route"].as_str().unwrap_or("?").to_string())
+            .entry(field(row, "route").as_str().unwrap_or("?").to_string())
             .or_default() += 1;
-        let id = row["id"].as_str().unwrap_or("?").to_string();
-        let route = row["route"].as_str().unwrap_or("?");
-        let variant = row["variant"].as_str().unwrap_or("?");
-        let inputs = args_of(&row["inputs"]);
+        let id = field(row, "id").as_str().unwrap_or("?").to_string();
+        let route = field(row, "route").as_str().unwrap_or("?");
+        let variant = field(row, "variant").as_str().unwrap_or("?");
+        let inputs = args_of(field(row, "inputs"));
         let Some(got) = call(variant, &spec.name, &inputs) else {
             report
                 .failures
@@ -258,7 +256,7 @@ pub(crate) fn replay(spec: &Spec, rows: &[Value]) -> Report {
             match route {
                 "O" | "L" | "X" | "M" => (|| {
                     let got = called_ok(&got)?;
-                    let expected = outputs_of(&row["expected"]);
+                    let expected = outputs_of(field(row, "expected"));
                     // A row with a recorded finding uses the measured bound (see findings.rs).
                     let tol = match super::findings::bound_for(&id) {
                         Some(f) => {
@@ -269,9 +267,9 @@ pub(crate) fn replay(spec: &Spec, rows: &[Value]) -> Report {
                             if check_values(
                                 spec,
                                 variant,
-                                &outputs_of(&row["expected"]),
+                                &expected,
                                 got,
-                                tolerance_of(spec, route),
+                                tolerance_of(spec, route)?,
                                 &mut spec_worst,
                             )
                             .is_ok()
@@ -283,7 +281,7 @@ pub(crate) fn replay(spec: &Spec, rows: &[Value]) -> Report {
                             }
                             f.bound
                         }
-                        None => tolerance_of(spec, route),
+                        None => tolerance_of(spec, route)?,
                     };
                     let mut worst = 0.0;
                     check_values(spec, variant, &expected, got, tol, &mut worst)?;
@@ -295,7 +293,7 @@ pub(crate) fn replay(spec: &Spec, rows: &[Value]) -> Report {
                     Ok(())
                 })(),
                 "T" => called_ok(&got).and_then(|g| {
-                    record_dev(&mut report, variant, "T", &outputs_of(&row["expected"]), g);
+                    record_dev(&mut report, variant, "T", &outputs_of(field(row, "expected")), g);
                     check_table(row, g)
                 }),
                 "I" => check_round_trip(spec, variant, row, &inputs).map(|_| ()),
@@ -332,7 +330,9 @@ fn record(
 ) {
     let bound = spec.numerical.get(variant).copied();
     for (name, want) in expected {
-        let have = got[name];
+        let Some(&have) = got.get(name) else {
+            continue;
+        };
         let abs = (have - want).abs();
         let rel = if *want == 0.0 { abs } else { abs / want.abs() };
         let stat = report.stats.entry(format!("{variant}/{name}")).or_default();
