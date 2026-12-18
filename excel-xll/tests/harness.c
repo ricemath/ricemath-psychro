@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "ricemath_psychro.h" // IWYU pragma: keep (used through XLL_UDF_LIST)
 #include "udf_list.h"
