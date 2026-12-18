@@ -28,8 +28,6 @@ const (
 )
 
 // Exp returns e raised to x, with libm 0.2.16 result bits.
-//
-//nolint:gocritic // Preserve the branch structure of the libm routine.
 func Exp(x float64) float64 {
 	x1p1023 := math.Float64frombits(0x7fe0000000000000)
 	hx := uint32(math.Float64bits(x) >> 32)

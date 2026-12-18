@@ -27,8 +27,6 @@ const (
 )
 
 // Log returns the natural logarithm of x, with libm 0.2.16 result bits.
-//
-//nolint:gocritic // Preserve the branch structure of the libm routine.
 func Log(x float64) float64 {
 	x1p54 := math.Float64frombits(0x4350000000000000)
 	ui := math.Float64bits(x)
