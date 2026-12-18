@@ -1,7 +1,6 @@
 # Only shrinks: a new exception adds its line in the same change.
 capi/generated/api.rs 12
 excel-xll/tests/harness.c 1
-go/internal/fixture/fixture.go 1
 src/lib.rs 1
 src/single_precision.rs 1
 tests/common/mod.rs 3
@@ -9,5 +8,3 @@ tests/common/replay.rs 2
 tests/common/replay32.rs 2
 tools/docsgen/src/main.rs 8
 wasm/examples/fixture_bits.rs 1
-go/internal/libm/exp.go 1
-go/internal/libm/log.go 1

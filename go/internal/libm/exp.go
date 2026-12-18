@@ -49,7 +49,8 @@ func Exp(x float64) float64 {
 	}
 	var k int32
 	var hi, lo float64
-	if hx > 0x3fd62e42 {
+	switch {
+	case hx > 0x3fd62e42:
 		if hx >= 0x3ff0a2b2 {
 			half := [2]float64{0.5, -0.5}
 			k = int32(float64(invln2*x) + half[sign])
@@ -59,9 +60,9 @@ func Exp(x float64) float64 {
 		hi = x - float64(float64(k)*ln2hi)
 		lo = float64(float64(k) * ln2lo)
 		x = hi - lo
-	} else if hx > 0x3e300000 {
+	case hx > 0x3e300000:
 		hi = x
-	} else {
+	default:
 		// Rust also forces an inexact flag here.
 		return 1 + x
 	}
