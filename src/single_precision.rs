@@ -49,12 +49,40 @@ impl From<crate::MoistAir> for MoistAir32 {
     }
 }
 
-/// Round a completed f64 result once using the native f32 conversion.
-/// Overflow, subnormals and signed zero follow Rust's native cast semantics.
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "the f32 API intentionally rounds each completed f64 result once using the native cast"
-)]
+/// Round a completed f64 result once to binary32 (round to nearest, ties to even).
+/// Overflow, subnormals, signed zero and NaN match IEEE 754 binary64-to-binary32 conversion.
 pub(crate) fn round_to_f32(value: f64) -> f32 {
-    value as f32
+    let bits = value.to_bits();
+    let sign = (bits >> 32) & 0x8000_0000;
+    let exp = (bits >> 52) & 0x7ff;
+    let frac = bits & 0x000f_ffff_ffff_ffff;
+
+    let res = if exp == 0x7ff {
+        if frac == 0 {
+            sign | 0x7f80_0000
+        } else {
+            sign | 0x7fc0_0000 | (frac >> 29)
+        }
+    } else if exp > 1150 {
+        sign | 0x7f80_0000
+    } else if exp >= 897 {
+        let exp32 = exp - 896;
+        let mant = frac >> 29;
+        let rem = frac & 0x1fff_ffff;
+        let round_up = rem > 0x1000_0000 || (rem == 0x1000_0000 && (mant & 1) == 1);
+        sign | (((exp32 << 23) | mant) + u64::from(round_up))
+    } else if exp >= 873 {
+        let sig = (1u64 << 52) | frac;
+        let shift = 926 - exp;
+        let mant = sig >> shift;
+        let half = 1u64 << (shift - 1);
+        let rem = sig & ((1u64 << shift) - 1);
+        let round_up = rem > half || (rem == half && (mant & 1) == 1);
+        sign | (mant + u64::from(round_up))
+    } else {
+        sign
+    };
+
+    let [b0, b1, b2, b3, ..] = res.to_le_bytes();
+    f32::from_bits(u32::from_le_bytes([b0, b1, b2, b3]))
 }

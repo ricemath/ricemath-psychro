@@ -1,32 +1,37 @@
-//! The one documented cast exception of `wasm/examples/fixture_bits.rs` and its baseline count.
+//! Verifies that `src/single_precision.rs` and `wasm/examples/fixture_bits.rs` have no
+//! `clippy::cast_possible_truncation` exceptions and are absent from `tools/lint/baseline.txt`.
 
-const SOURCE: &str = include_str!("../wasm/examples/fixture_bits.rs");
+const SINGLE_PRECISION: &str = include_str!("../src/single_precision.rs");
+const FIXTURE_BITS: &str = include_str!("../wasm/examples/fixture_bits.rs");
 const BASELINE: &str = include_str!("../tools/lint/baseline.txt");
 
 #[test]
-fn fixture_bits_keeps_its_documented_round_input_cast_expect() {
+fn single_precision_and_fixture_bits_have_no_cast_truncation_expect() {
     assert_eq!(
-        SOURCE.matches("clippy::cast_possible_truncation").count(),
-        1
+        SINGLE_PRECISION
+            .matches("clippy::cast_possible_truncation")
+            .count(),
+        0
     );
-    let documented = concat!(
-        "#[",
-        "expect(\n",
-        "    clippy::cast_possible_truncation,\n",
-        "    reason = \"The intended round-to-nearest binary32 rounding, the same as the wasm caller\"\n",
-        ")]\n",
-        "fn round_input(value: f64) -> f32 {\n",
-        "    value as f32\n",
-        "}\n",
+    assert_eq!(
+        FIXTURE_BITS
+            .matches("clippy::cast_possible_truncation")
+            .count(),
+        0
     );
-    assert!(SOURCE.replace("\r\n", "\n").contains(documented));
 }
 
 #[test]
-fn fixture_bits_baseline_count_stays_1() {
-    let counts: Vec<&str> = BASELINE
+fn single_precision_and_fixture_bits_leave_baseline() {
+    let sp: Vec<&str> = BASELINE
+        .lines()
+        .filter_map(|line| line.strip_prefix("src/single_precision.rs "))
+        .collect();
+    assert!(sp.is_empty());
+
+    let fb: Vec<&str> = BASELINE
         .lines()
         .filter_map(|line| line.strip_prefix("wasm/examples/fixture_bits.rs "))
         .collect();
-    assert_eq!(counts, ["1"]);
+    assert!(fb.is_empty());
 }
