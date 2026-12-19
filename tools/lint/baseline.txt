@@ -1,5 +1,3 @@
 # Only shrinks: a new exception adds its line in the same change.
 capi/generated/api.rs 12
 src/lib.rs 1
-src/single_precision.rs 1
-wasm/examples/fixture_bits.rs 1
