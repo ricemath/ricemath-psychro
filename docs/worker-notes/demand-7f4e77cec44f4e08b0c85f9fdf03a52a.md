@@ -21,3 +21,4 @@ Plan:
 - 2026-12-19T01:22:10Z launcher: no commit for 60 s; 694 s elapsed. Files changed so far: docs/worker-notes/demand-7f4e77cec44f4e08b0c85f9fdf03a52a.md, src/single_precision.rs, tests/refactory_fixture_bits.rs, tools/lint/baseline.txt, wasm/examples/fixture_bits.rs.
 - 2026-12-19T01:23:10Z launcher: no commit for 60 s; 754 s elapsed. Files changed so far: docs/worker-notes/demand-7f4e77cec44f4e08b0c85f9fdf03a52a.md, src/single_precision.rs, tests/refactory_fixture_bits.rs, tools/lint/baseline.txt, wasm/examples/fixture_bits.rs.
 - 2026-12-19T01:24:10Z launcher: no commit for 60 s; 814 s elapsed. Files changed so far: docs/worker-notes/demand-7f4e77cec44f4e08b0c85f9fdf03a52a.md, src/single_precision.rs, tests/refactory_fixture_bits.rs, tools/lint/baseline.txt, wasm/examples/fixture_bits.rs.
+- First gate.sh run hung on interactive `rm` prompt in Perl temp cleanup (stdin was a TTY); restarting with `< /dev/null`.
