@@ -6,3 +6,8 @@ Plan:
 2. Determine if `value as f32` can be replaced without changing bits or lint exceptions (e.g., IEEE-754 f64->f32 rounding or keeping/removing `#[expect]`).
 3. Update files, run `python3 -I tools/lint/check_lints.py`, clippy, and `tools/gate.sh`.
 - 2026-12-19T01:12:06Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-7f4e77cec44f4e08b0c85f9fdf03a52a.md.
+
+- Replaced `value as f32` with exact IEEE-754 binary64->binary32 bit rounding in `src/single_precision.rs` and `wasm/examples/fixture_bits.rs`, removing both `#[expect(clippy::cast_possible_truncation)]`.
+- Removed `src/single_precision.rs 1` and `wasm/examples/fixture_bits.rs 1` from `tools/lint/baseline.txt`.
+- Updated `tests/refactory_fixture_bits.rs` and added `round_to_f32_matches_ieee754_edge_cases` unit test.
+- `check_lints.py`, `cargo clippy` (default and `--all-features`), and focused tests all passed. Next: commit and run `nice -n 10 tools/gate.sh`.
