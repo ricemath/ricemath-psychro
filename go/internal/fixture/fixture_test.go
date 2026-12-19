@@ -13,10 +13,8 @@ func TestReadJSONLParsesValues(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	path := filepath.Join(dir, "sample.jsonl")
-	content := strings.Join([]string{
-		`{"header":{"generator":"test","date":"2026-01-01"}}`,
-		`{"str":"a\"b\\c\/d\b\f\n\r\t\u0041\uD83D\uDE00","num":-12.34e+5,"int":9007199254740993,"zero":0,"bools":[true,false,null],"nested":{"empty":[],"obj":{}}}`,
-	}, "\n") + "\n"
+	content := `{"header":{"generator":"test","date":"2026-01-01"}}` + "\n" +
+		`{"str":"a\"b\\c\/d\b\f\n\r\t\u0041\uD83D\uDE00","num":-12.34e+5,"int":9007199254740993,"zero":0,"bools":[true,false,null],"nested":{"empty":[],"obj":{}}}` + "\n"
 	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
 		t.Fatal(err)
 	}
