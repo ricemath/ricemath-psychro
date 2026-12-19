@@ -86,3 +86,68 @@ pub(crate) fn round_to_f32(value: f64) -> f32 {
     let [b0, b1, b2, b3, ..] = res.to_le_bytes();
     f32::from_bits(u32::from_le_bytes([b0, b1, b2, b3]))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::round_to_f32;
+
+    #[test]
+    fn round_to_f32_matches_ieee754_edge_cases() {
+        let cases: &[(f64, u32)] = &[
+            // Signed zeros
+            (0.0, 0x0000_0000),
+            (-0.0, 0x8000_0000),
+            // Exact normal values
+            (1.0, 0x3f80_0000),
+            (-1.0, 0xbf80_0000),
+            (f64::from(f32::MAX), f32::MAX.to_bits()),
+            (f64::from(f32::MIN_POSITIVE), f32::MIN_POSITIVE.to_bits()),
+            // Normal ties-to-even: even mantissa stays, odd mantissa rounds up
+            (f64::from_bits(0x3ff0_0000_1000_0000), 0x3f80_0000),
+            (f64::from_bits(0x3ff0_0000_3000_0000), 0x3f80_0002),
+            // Just above halfway rounds up even for even mantissa
+            (f64::from_bits(0x3ff0_0000_1000_0001), 0x3f80_0001),
+            // Overflow boundary: halfway above f32::MAX rounds to +Inf, just below stays f32::MAX
+            (
+                f64::from_bits(0x47ef_ffff_f000_0000),
+                f32::INFINITY.to_bits(),
+            ),
+            (f64::from_bits(0x47ef_ffff_efff_ffff), f32::MAX.to_bits()),
+            (
+                f64::from_bits(0xc7ef_ffff_f000_0000),
+                f32::NEG_INFINITY.to_bits(),
+            ),
+            (1e300, f32::INFINITY.to_bits()),
+            (-1e300, f32::NEG_INFINITY.to_bits()),
+            // Subnormal to normal transition
+            (
+                f64::from_bits(0x380f_ffff_e000_0000),
+                f32::MIN_POSITIVE.to_bits(),
+            ),
+            (f64::from_bits(0x380f_ffff_dfff_ffff), 0x007f_ffff),
+            // Smallest subnormal (2^-149) and half-way underflow (2^-150)
+            (f64::from_bits(0x3690_0000_0000_0000), 0x0000_0000),
+            (f64::from_bits(0x3690_0000_0000_0001), 0x0000_0001),
+            (f64::from_bits(0xb690_0000_0000_0000), 0x8000_0000),
+            (f64::from_bits(0xb690_0000_0000_0001), 0x8000_0001),
+            (f64::from_bits(0x36a0_0000_0000_0000), 0x0000_0001),
+            // Deep underflow preserves sign
+            (1e-300, 0x0000_0000),
+            (-1e-300, 0x8000_0000),
+            // Infinities
+            (f64::INFINITY, f32::INFINITY.to_bits()),
+            (f64::NEG_INFINITY, f32::NEG_INFINITY.to_bits()),
+        ];
+
+        for &(input, expected_bits) in cases {
+            assert_eq!(
+                round_to_f32(input).to_bits(),
+                expected_bits,
+                "input={input:?} (0x{:016x})",
+                input.to_bits()
+            );
+        }
+
+        assert!(round_to_f32(f64::NAN).is_nan());
+    }
+}

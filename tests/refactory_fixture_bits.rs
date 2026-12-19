@@ -27,11 +27,11 @@ fn single_precision_and_fixture_bits_leave_baseline() {
         .lines()
         .filter_map(|line| line.strip_prefix("src/single_precision.rs "))
         .collect();
-    assert!(sp.is_empty());
+    assert_eq!(sp, Vec::<&str>::new());
 
     let fb: Vec<&str> = BASELINE
         .lines()
         .filter_map(|line| line.strip_prefix("wasm/examples/fixture_bits.rs "))
         .collect();
-    assert!(fb.is_empty());
+    assert_eq!(fb, Vec::<&str>::new());
 }
