@@ -8,6 +8,7 @@ import sys
 from collections.abc import Sequence
 
 import pyrmathpsychro as psy
+from pyrmathpsychro._call import STATE_INPUTS
 from pyrmathpsychro._errors import PsychroError
 
 
@@ -70,7 +71,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.error(f"argument is not a number: {error}")
     inputs = dict(zip(info.inputs, values, strict=True))
     try:
-        if info.name in psy.STATE_INPUTS:
+        if info.name in STATE_INPUTS:
             result: object = psy.moist_air(info.name, variant, inputs)
         else:
             result = psy.call(info.name, variant, inputs)

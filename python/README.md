@@ -62,6 +62,16 @@ failed: vap_pres_from_rel_hum (si): out_of_range on input rel_hum
 bad input: rel_hum
 ```
 
+## Command line
+
+The package runs from the shell. SI is the default; `--ip` selects IP, `--json` prints JSON, and `--list` prints the function names.
+
+```console
+$ python -m pyrmathpsychro sat_vap_pres 25
+3169.2164701436163
+$ python -m pyrmathpsychro --json calc_from_rel_hum 25 0.5 101325
+```
+
 ## Functions
 
 Every function is one call: `psy.call(name, variant, inputs)`. `name` is the name of the function, `variant` is `"si"` or `"ip"`, and `inputs` is a dictionary of named numbers. The result is a dictionary of named numbers.
