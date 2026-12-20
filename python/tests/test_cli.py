@@ -1,11 +1,11 @@
 # Copyright (c) 2026 ricemath contributors
+# ruff: noqa: S101, INP001, PLR2004
 """Check the command line: list, float and MoistAir results, and the exit codes."""
 
 import json
 
-import pytest
-
 import pyrmathpsychro as psy
+import pytest
 from pyrmathpsychro.__main__ import main
 
 STATE = ["calc_from_rel_hum", "25", "0.5", "101325"]
@@ -20,7 +20,8 @@ def test_list(capsys: pytest.CaptureFixture[str]) -> None:
 
 
 @pytest.mark.parametrize(
-    ("flag", "variant", "arg"), [([], "si", "25"), (["--ip"], "ip", "77")]
+    ("flag", "variant", "arg"),
+    [([], "si", "25"), (["--ip"], "ip", "77")],
 )
 def test_float_result(
     capsys: pytest.CaptureFixture[str],
@@ -30,9 +31,7 @@ def test_float_result(
 ) -> None:
     """Given a float function, when run in SI or IP, then repr of the library value prints."""
     assert main([*flag, "sat_vap_pres", arg]) == 0
-    expected = psy.call("sat_vap_pres", variant, {"t_dry_bulb": float(arg)})[
-        "sat_vap_pres"
-    ]
+    expected = psy.call("sat_vap_pres", variant, {"t_dry_bulb": float(arg)})["sat_vap_pres"]
     assert capsys.readouterr().out == repr(expected) + "\n"
     assert main([*flag, "--json", "sat_vap_pres", arg]) == 0
     assert json.loads(capsys.readouterr().out) == {"result": expected}

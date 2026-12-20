@@ -1,4 +1,5 @@
 # Copyright (c) 2026 ricemath contributors
+# ruff: noqa: T201
 """Command line: python -m pyrmathpsychro [--ip] [--json] [--list] FUNCTION [ARG ...]."""
 
 import argparse
@@ -44,7 +45,10 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def _evaluate(
-    parser: argparse.ArgumentParser, ns: argparse.Namespace, info: psy.FunctionInfo, variant: str
+    parser: argparse.ArgumentParser,
+    ns: argparse.Namespace,
+    info: psy.FunctionInfo,
+    variant: str,
 ) -> object:
     """Check the arguments and call the function."""
     if not psy.has(info.name, variant):
@@ -64,7 +68,7 @@ def _evaluate(
     return psy.call(info.name, variant, inputs)
 
 
-def _show(result: object, info: psy.FunctionInfo, as_json: bool) -> None:
+def _show(result: object, info: psy.FunctionInfo, *, as_json: bool) -> None:
     """Print a result as text or JSON."""
     fields = result if isinstance(result, dict) else _fields(result)
     if isinstance(result, dict) and len(fields) == 1:
@@ -101,7 +105,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     except PsychroError as error:
         print(f"error: {error.kind} {error.input}", file=sys.stderr)
         return 1
-    _show(result, info, ns.json)
+    _show(result, info, as_json=ns.json)
     return 0
 
 
