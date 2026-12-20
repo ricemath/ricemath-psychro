@@ -44,7 +44,7 @@ static size_t doc_load(void) {
 }
 
 /* Compare the example lines with the lines of the text block after the marker. */
-static void doc_compare(const char lines[DOC_EXAMPLES][DOC_LINE_MAX]) {
+static void doc_compare(char lines[DOC_EXAMPLES][DOC_LINE_MAX]) {
     const char *at = strstr(doc_text, DOC_MARKER);
     check(at != NULL, "marker found", DOC_PATH);
     if (at == NULL) {
@@ -68,7 +68,7 @@ static void doc_compare(const char lines[DOC_EXAMPLES][DOC_LINE_MAX]) {
 }
 
 /* The document names each registered Excel id, in backticks, after PSYCHRO. */
-#define DOC_ID(name, id, shape, args, help, h1, h2, h3) "`PSYCHRO." id "`\0"
+#define DOC_ID(name, id, shape, args, help, h1, h2, h3) "`PSYCHRO." id "`",
 static void doc_ids(void) {
     static const char ids[] = XLL_UDF_LIST(DOC_ID);
     for (const char *id = ids; id < ids + sizeof ids - 1; id += strlen(id) + 1) {
