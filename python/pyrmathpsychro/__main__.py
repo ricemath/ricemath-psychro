@@ -1,5 +1,4 @@
 # Copyright (c) 2026 ricemath contributors
-# ruff: noqa: T201
 """Command line: python -m pyrmathpsychro [--ip] [--json] [--list] FUNCTION [ARG ...]."""
 
 import argparse
