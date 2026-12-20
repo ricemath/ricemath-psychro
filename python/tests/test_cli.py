@@ -1,5 +1,4 @@
 # Copyright (c) 2026 ricemath contributors
-# ruff: noqa: INP001
 """Check the command line: list, float and MoistAir results, and the exit codes."""
 
 import json
