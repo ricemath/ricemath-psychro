@@ -9,6 +9,7 @@
 #define DOC_BLOCK "```text\n"
 
 static char doc_text[DOC_MAX + 1];
+static char lines[DOC_EXAMPLES][DOC_LINE_MAX];
 
 /* One example line: the UDF, its Excel id, up to three inputs; "#NUM!" for an error result. */
 static void doc_line(HMODULE xll, const char *proc, const char *id, int nargs, const double *v,
@@ -44,7 +45,7 @@ static size_t doc_load(void) {
 }
 
 /* Compare the example lines with the lines of the text block after the marker. */
-static void doc_compare(char lines[DOC_EXAMPLES][DOC_LINE_MAX]) {
+static void doc_compare(void) {
     const char *at = strstr(doc_text, DOC_MARKER);
     check(at != NULL, "marker found", DOC_PATH);
     if (at == NULL) {
@@ -80,7 +81,7 @@ static void check_document(HMODULE xll) {
     static const double sat[1] = {77.0};
     static const double rel[3] = {25.0, 0.5, 101325.0};
     static const double bad[1] = {-1e30};
-    char lines[DOC_EXAMPLES][DOC_LINE_MAX];
+
     doc_line(xll, "xll_sat_vap_pres_ip", "SAT_VAP_PRES", 1, sat, lines[0]);
     doc_line(xll, "xll_hum_ratio_from_rel_hum_si", "SI_HUM_RATIO_FROM_REL_HUM", 3, rel, lines[1]);
     doc_line(xll, "xll_dry_air_enthalpy_ip_f32", "IP32_DRY_AIR_ENTHALPY", 1, sat, lines[2]);
@@ -89,7 +90,7 @@ static void check_document(HMODULE xll) {
         puts(lines[i]);
     }
     if (doc_load() != 0) {
-        doc_compare(lines);
+        doc_compare();
         doc_ids();
     }
 }
