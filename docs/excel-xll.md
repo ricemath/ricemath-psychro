@@ -26,7 +26,10 @@ Type these formulas in cells. The harness of this repository runs them and print
 
 <!-- expected output of the XLL harness example -->
 ```text
-x
+PSYCHRO.SAT_VAP_PRES(77) = 0.459655793986
+PSYCHRO.SI_HUM_RATIO_FROM_REL_HUM(25, 0.5, 101325) = 0.00988104369075
+PSYCHRO.IP32_DRY_AIR_ENTHALPY(77) = 18.4799995422
+PSYCHRO.SAT_VAP_PRES(-1e+30) = #NUM!
 ```
 
 `#NUM!` means that the input is outside the limits of the function (see "Errors").
