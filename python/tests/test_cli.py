@@ -1,4 +1,4 @@
-# Copyright (c) 2026 ricemath contributors  # noqa: INP001
+# Copyright (c) 2026 ricemath contributors
 """Check the command line: list, float and MoistAir results, and the exit codes."""
 
 import json
