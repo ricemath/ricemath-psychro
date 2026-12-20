@@ -1,6 +1,6 @@
 # Excel XLL add-in for psychro
 
-**Languages:** [Rust](../README.md) | [C](c-api.md) | [Excel (Office.js)](excel.md) | Excel XLL
+**Languages:** [Rust](https://github.com/ricemath/ricemath-psychro/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-psychro/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-psychro/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-psychro/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-psychro/blob/main/docs/c-api.md) | [Ada](https://github.com/ricemath/ricemath-psychro/blob/main/docs/ada.md) | [Excel](https://github.com/ricemath/ricemath-psychro/blob/main/docs/excel.md) | [R](https://github.com/ricemath/ricemath-psychro/blob/main/r/README.md) | [COBOL](https://github.com/ricemath/ricemath-psychro/blob/main/cobol/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#perl) | [Java (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#java) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#csharp) | [PHP (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#vb)
 
 The XLL is a Windows desktop add-in for 64-bit Excel. It gives 172 worksheet functions named `PSYCHRO.<ID>`. Each function calls the C library of this repository. You give temperatures, pressures and humidity values, and the cell shows the air property. The functions are the same as those of the Office.js add-in (`docs/excel.md`), but the XLL runs inside Excel and needs no web server.
 
@@ -217,3657 +217,1400 @@ There are 172 functions. The name has a prefix that gives the unit system and th
 | `PSYCHRO.SI32_VAP_PRES_FROM_T_DEW_POINT` | t_dew_point | `rm_psychro_vap_pres_from_t_dew_point_si_f32` |
 | `PSYCHRO.SI32_VAPOR_PRESSURE_DEFICIT` | t_dry_bulb, hum_ratio, pressure | `rm_psychro_vapor_pressure_deficit_si_f32` |
 
-### `PSYCHRO.CALC_FROM_REL_HUM`
+### `calc_from_rel_hum`
 
-**In plain words:** All IP moist-air properties from relative humidity. Row: hum_ratio lb/lb, t_wet_bulb degF, t_dew_point degF, vap_pres psi, enthalpy Btu/lb, volume ft3/lb, degree_of_saturation.
+**In plain words:** Gives you the whole moist-air state in one call, when you know the temperature, the relative humidity and the pressure. Use it when you need many properties at once.
 
-**Call:** `=PSYCHRO.CALC_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`
+**Call:**
 
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| rel_hum | number | IP | Relative humidity fraction, 0 to 1. | see meaning |
-| pressure | number | IP | Total pressure in psi, above 0. | see meaning |
-
-**Result:** a row of 7 numbers in the order of the help text. Use it as an array formula.
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.CALC_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_calc_from_rel_hum_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.CALC_FROM_T_DEW_POINT`
-
-**In plain words:** All IP moist-air properties from dew-point temperature. Row: hum_ratio lb/lb, t_wet_bulb degF, rel_hum, vap_pres psi, enthalpy Btu/lb, volume ft3/lb, degree_of_saturation.
-
-**Call:** `=PSYCHRO.CALC_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| t_dew_point | number | IP | Dew-point temperature in degF, -148 to 392, at most the dry bulb. | see meaning |
-| pressure | number | IP | Total pressure in psi, above 0. | see meaning |
-
-**Result:** a row of 7 numbers in the order of the help text. Use it as an array formula.
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.CALC_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_calc_from_t_dew_point_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.CALC_FROM_T_WET_BULB`
-
-**In plain words:** All IP moist-air properties from wet-bulb temperature. Row: hum_ratio lb/lb, t_dew_point degF, rel_hum, vap_pres psi, enthalpy Btu/lb, volume ft3/lb, degree_of_saturation.
-
-**Call:** `=PSYCHRO.CALC_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| t_wet_bulb | number | IP | Wet-bulb temperature in degF, -148 to 392, at most the dry bulb. | see meaning |
-| pressure | number | IP | Total pressure in psi, above 0. | see meaning |
-
-**Result:** a row of 7 numbers in the order of the help text. Use it as an array formula.
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.CALC_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_calc_from_t_wet_bulb_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.DEGREE_OF_SATURATION`
-
-**In plain words:** IP humidity ratio divided by saturated humidity ratio. Returns degree of saturation, dimensionless (1).
-
-**Call:** `=PSYCHRO.DEGREE_OF_SATURATION(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| hum_ratio | number | IP | Humidity ratio in lb/lb, 0 or more; floored at 1e-7. | see meaning |
-| pressure | number | IP | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.DEGREE_OF_SATURATION(t_dry_bulb, hum_ratio, pressure)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_degree_of_saturation_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.DRY_AIR_DENSITY`
-
-**In plain words:** Density of dry air. Returns lb/ft3.
-
-**Call:** `=PSYCHRO.DRY_AIR_DENSITY(t_dry_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP | Dry-bulb temperature in degF. | see meaning |
-| pressure | number | IP | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.DRY_AIR_DENSITY(t_dry_bulb, pressure)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_dry_air_density_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.DRY_AIR_ENTHALPY`
-
-**In plain words:** Enthalpy of dry air. Returns Btu/lb.
-
-**Call:** `=PSYCHRO.DRY_AIR_ENTHALPY(t_dry_bulb)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP | Dry-bulb temperature in degF. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.DRY_AIR_ENTHALPY(t_dry_bulb)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_dry_air_enthalpy_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.DRY_AIR_VOLUME`
-
-**In plain words:** Specific volume of dry air. Returns ft3/lb.
-
-**Call:** `=PSYCHRO.DRY_AIR_VOLUME(t_dry_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP | Dry-bulb temperature in degF. | see meaning |
-| pressure | number | IP | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.DRY_AIR_VOLUME(t_dry_bulb, pressure)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_dry_air_volume_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB`
-
-**In plain words:** Humidity ratio from enthalpy and dry-bulb temperature. Returns lb/lb.
-
-**Call:** `=PSYCHRO.HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB(enthalpy, t_dry_bulb)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| enthalpy | number | IP | Enthalpy in Btu/lb. | see meaning |
-| t_dry_bulb | number | IP | Dry-bulb temperature in degF. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB(enthalpy, t_dry_bulb)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.HUM_RATIO_FROM_REL_HUM`
-
-**In plain words:** Humidity ratio from relative humidity. Returns lb/lb.
-
-**Call:** `=PSYCHRO.HUM_RATIO_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| rel_hum | number | IP | Relative humidity fraction, 0 to 1. | see meaning |
-| pressure | number | IP | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.HUM_RATIO_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_hum_ratio_from_rel_hum_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.HUM_RATIO_FROM_SPECIFIC_HUM`
-
-**In plain words:** Humidity ratio from specific humidity. Returns lb/lb.
-
-**Call:** `=PSYCHRO.HUM_RATIO_FROM_SPECIFIC_HUM(specific_hum)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| specific_hum | number | IP | Specific humidity in lb/lb, 0 to below 1. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.HUM_RATIO_FROM_SPECIFIC_HUM(specific_hum)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_hum_ratio_from_specific_hum_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.HUM_RATIO_FROM_T_DEW_POINT`
-
-**In plain words:** Humidity ratio from dew-point temperature. Returns lb/lb.
-
-**Call:** `=PSYCHRO.HUM_RATIO_FROM_T_DEW_POINT(t_dew_point, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dew_point | number | IP | Dew-point temperature in degF, -148 to 392. | see meaning |
-| pressure | number | IP | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.HUM_RATIO_FROM_T_DEW_POINT(t_dew_point, pressure)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_hum_ratio_from_t_dew_point_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.HUM_RATIO_FROM_T_WET_BULB`
-
-**In plain words:** Humidity ratio from wet-bulb temperature. Returns lb/lb.
-
-**Call:** `=PSYCHRO.HUM_RATIO_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| t_wet_bulb | number | IP | Wet-bulb temperature in degF, at most the dry bulb. | see meaning |
-| pressure | number | IP | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.HUM_RATIO_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_hum_ratio_from_t_wet_bulb_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.HUM_RATIO_FROM_VAP_PRES`
-
-**In plain words:** Humidity ratio from vapour pressure. Returns lb/lb.
-
-**Call:** `=PSYCHRO.HUM_RATIO_FROM_VAP_PRES(vap_pres, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| vap_pres | number | IP | Vapour pressure in psi, 0 or more. | see meaning |
-| pressure | number | IP | Total pressure in psi, above the vapour pressure. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.HUM_RATIO_FROM_VAP_PRES(vap_pres, pressure)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_hum_ratio_from_vap_pres_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.MOIST_AIR_DENSITY`
-
-**In plain words:** Density of moist air. Returns lb/ft3.
-
-**Call:** `=PSYCHRO.MOIST_AIR_DENSITY(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP | Dry-bulb temperature in degF. | see meaning |
-| hum_ratio | number | IP | Humidity ratio in lb/lb, 0 or more. | see meaning |
-| pressure | number | IP | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.MOIST_AIR_DENSITY(t_dry_bulb, hum_ratio, pressure)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_moist_air_density_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.MOIST_AIR_ENTHALPY`
-
-**In plain words:** Enthalpy of moist air. Returns Btu/lb.
-
-**Call:** `=PSYCHRO.MOIST_AIR_ENTHALPY(t_dry_bulb, hum_ratio)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP | Dry-bulb temperature in degF. | see meaning |
-| hum_ratio | number | IP | Humidity ratio in lb/lb, 0 or more. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.MOIST_AIR_ENTHALPY(t_dry_bulb, hum_ratio)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_moist_air_enthalpy_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.MOIST_AIR_VOLUME`
-
-**In plain words:** Specific volume of moist air. Returns ft3/lb.
-
-**Call:** `=PSYCHRO.MOIST_AIR_VOLUME(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP | Dry-bulb temperature in degF. | see meaning |
-| hum_ratio | number | IP | Humidity ratio in lb/lb, 0 or more. | see meaning |
-| pressure | number | IP | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.MOIST_AIR_VOLUME(t_dry_bulb, hum_ratio, pressure)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_moist_air_volume_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.REL_HUM_FROM_HUM_RATIO`
-
-**In plain words:** Relative humidity from humidity ratio. Returns a fraction (1).
-
-**Call:** `=PSYCHRO.REL_HUM_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| hum_ratio | number | IP | Humidity ratio in lb/lb, 0 or more. | see meaning |
-| pressure | number | IP | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.REL_HUM_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_rel_hum_from_hum_ratio_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.REL_HUM_FROM_T_DEW_POINT`
-
-**In plain words:** Relative humidity from dew-point temperature. Returns a fraction (1).
-
-**Call:** `=PSYCHRO.REL_HUM_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| t_dew_point | number | IP | Dew-point temperature in degF, at most the dry bulb. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.REL_HUM_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_rel_hum_from_t_dew_point_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.REL_HUM_FROM_T_WET_BULB`
-
-**In plain words:** Relative humidity from wet-bulb temperature. Returns a fraction (1).
-
-**Call:** `=PSYCHRO.REL_HUM_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| t_wet_bulb | number | IP | Wet-bulb temperature in degF, at most the dry bulb. | see meaning |
-| pressure | number | IP | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.REL_HUM_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_rel_hum_from_t_wet_bulb_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.REL_HUM_FROM_VAP_PRES`
-
-**In plain words:** Relative humidity from vapour pressure. Returns a fraction (1).
-
-**Call:** `=PSYCHRO.REL_HUM_FROM_VAP_PRES(t_dry_bulb, vap_pres)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| vap_pres | number | IP | Vapour pressure in psi, 0 or more. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.REL_HUM_FROM_VAP_PRES(t_dry_bulb, vap_pres)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_rel_hum_from_vap_pres_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SAT_AIR_ENTHALPY`
-
-**In plain words:** Enthalpy of saturated air. Returns Btu/lb.
-
-**Call:** `=PSYCHRO.SAT_AIR_ENTHALPY(t_dry_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| pressure | number | IP | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SAT_AIR_ENTHALPY(t_dry_bulb, pressure)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_sat_air_enthalpy_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SAT_HUM_RATIO`
-
-**In plain words:** Humidity ratio of saturated air. Returns lb/lb.
-
-**Call:** `=PSYCHRO.SAT_HUM_RATIO(t_dry_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| pressure | number | IP | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SAT_HUM_RATIO(t_dry_bulb, pressure)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_sat_hum_ratio_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SAT_VAP_PRES`
-
-**In plain words:** Saturation vapour pressure. Returns psi.
-
-**Call:** `=PSYCHRO.SAT_VAP_PRES(t_dry_bulb)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SAT_VAP_PRES(t_dry_bulb)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_sat_vap_pres_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SEA_LEVEL_PRESSURE`
-
-**In plain words:** Sea-level pressure from station pressure. Returns psi.
-
-**Call:** `=PSYCHRO.SEA_LEVEL_PRESSURE(station_pressure, altitude, t_dry_bulb)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| station_pressure | number | IP | Station pressure in psi, above 0. | see meaning |
-| altitude | number | IP | Altitude in ft. | see meaning |
-| t_dry_bulb | number | IP | Dry-bulb temperature in degF. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SEA_LEVEL_PRESSURE(station_pressure, altitude, t_dry_bulb)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_sea_level_pressure_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SPECIFIC_HUM_FROM_HUM_RATIO`
-
-**In plain words:** Specific humidity from humidity ratio. Returns lb/lb.
-
-**Call:** `=PSYCHRO.SPECIFIC_HUM_FROM_HUM_RATIO(hum_ratio)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| hum_ratio | number | IP | Humidity ratio in lb/lb, 0 or more. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SPECIFIC_HUM_FROM_HUM_RATIO(hum_ratio)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_specific_hum_from_hum_ratio_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.STANDARD_ATM_PRESSURE`
-
-**In plain words:** Standard-atmosphere pressure. Returns psi.
-
-**Call:** `=PSYCHRO.STANDARD_ATM_PRESSURE(altitude)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| altitude | number | IP | Altitude in ft, below about 145446. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.STANDARD_ATM_PRESSURE(altitude)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_standard_atm_pressure_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.STANDARD_ATM_TEMPERATURE`
-
-**In plain words:** Standard-atmosphere temperature. Returns degF.
-
-**Call:** `=PSYCHRO.STANDARD_ATM_TEMPERATURE(altitude)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| altitude | number | IP | Altitude in ft. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.STANDARD_ATM_TEMPERATURE(altitude)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_standard_atm_temperature_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.STATION_PRESSURE`
-
-**In plain words:** Station pressure from sea-level pressure. Returns psi.
-
-**Call:** `=PSYCHRO.STATION_PRESSURE(sea_level_pressure, altitude, t_dry_bulb)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| sea_level_pressure | number | IP | Sea-level pressure in psi, above 0. | see meaning |
-| altitude | number | IP | Altitude in ft. | see meaning |
-| t_dry_bulb | number | IP | Dry-bulb temperature in degF. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.STATION_PRESSURE(sea_level_pressure, altitude, t_dry_bulb)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_station_pressure_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.T_DEW_POINT_FROM_HUM_RATIO`
-
-**In plain words:** Dew-point temperature from humidity ratio. Returns degF.
-
-**Call:** `=PSYCHRO.T_DEW_POINT_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| hum_ratio | number | IP | Humidity ratio in lb/lb, 0 or more. | see meaning |
-| pressure | number | IP | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.T_DEW_POINT_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_t_dew_point_from_hum_ratio_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.T_DEW_POINT_FROM_REL_HUM`
-
-**In plain words:** Dew-point temperature from relative humidity. Returns degF.
-
-**Call:** `=PSYCHRO.T_DEW_POINT_FROM_REL_HUM(t_dry_bulb, rel_hum)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| rel_hum | number | IP | Relative humidity fraction, 0 to 1. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.T_DEW_POINT_FROM_REL_HUM(t_dry_bulb, rel_hum)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_t_dew_point_from_rel_hum_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.T_DEW_POINT_FROM_T_WET_BULB`
-
-**In plain words:** Dew-point temperature from wet-bulb temperature. Returns degF.
-
-**Call:** `=PSYCHRO.T_DEW_POINT_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| t_wet_bulb | number | IP | Wet-bulb temperature in degF, at most the dry bulb. | see meaning |
-| pressure | number | IP | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.T_DEW_POINT_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_t_dew_point_from_t_wet_bulb_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.T_DEW_POINT_FROM_VAP_PRES`
-
-**In plain words:** Dew-point temperature from vapour pressure. Returns degF.
-
-**Call:** `=PSYCHRO.T_DEW_POINT_FROM_VAP_PRES(t_dry_bulb, vap_pres)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| vap_pres | number | IP | Vapour pressure in psi, inside the saturation range. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.T_DEW_POINT_FROM_VAP_PRES(t_dry_bulb, vap_pres)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_t_dew_point_from_vap_pres_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO`
-
-**In plain words:** Dry-bulb temperature from enthalpy and humidity ratio. Returns degF.
-
-**Call:** `=PSYCHRO.T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO(enthalpy, hum_ratio)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| enthalpy | number | IP | Enthalpy in Btu/lb. | see meaning |
-| hum_ratio | number | IP | Humidity ratio in lb/lb, 0 or more. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO(enthalpy, hum_ratio)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO`
-
-**In plain words:** Dry-bulb temperature from moist-air volume. Returns degF.
-
-**Call:** `=PSYCHRO.T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO(volume, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| volume | number | IP | Specific volume in ft3/lb. | see meaning |
-| hum_ratio | number | IP | Humidity ratio in lb/lb, 0 or more. | see meaning |
-| pressure | number | IP | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO(volume, hum_ratio, pressure)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.T_FAHRENHEIT_FROM_T_RANKINE`
-
-**In plain words:** Temperature in degrees Fahrenheit from degrees Rankine. Returns degF.
-
-**Call:** `=PSYCHRO.T_FAHRENHEIT_FROM_T_RANKINE(t_rankine)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_rankine | number | IP | Temperature in degR. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.T_FAHRENHEIT_FROM_T_RANKINE(t_rankine)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_t_fahrenheit_from_t_rankine_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.T_RANKINE_FROM_T_FAHRENHEIT`
-
-**In plain words:** Temperature in degrees Rankine from degrees Fahrenheit. Returns degR.
-
-**Call:** `=PSYCHRO.T_RANKINE_FROM_T_FAHRENHEIT(t_fahrenheit)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_fahrenheit | number | IP | Temperature in degF. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.T_RANKINE_FROM_T_FAHRENHEIT(t_fahrenheit)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_t_rankine_from_t_fahrenheit_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.T_WET_BULB_FROM_HUM_RATIO`
-
-**In plain words:** Wet-bulb temperature from humidity ratio. Returns degF.
-
-**Call:** `=PSYCHRO.T_WET_BULB_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| hum_ratio | number | IP | Humidity ratio in lb/lb, 0 or more. | see meaning |
-| pressure | number | IP | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.T_WET_BULB_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_t_wet_bulb_from_hum_ratio_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.T_WET_BULB_FROM_REL_HUM`
-
-**In plain words:** Wet-bulb temperature from relative humidity. Returns degF.
-
-**Call:** `=PSYCHRO.T_WET_BULB_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| rel_hum | number | IP | Relative humidity fraction, 0 to 1. | see meaning |
-| pressure | number | IP | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.T_WET_BULB_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_t_wet_bulb_from_rel_hum_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.T_WET_BULB_FROM_T_DEW_POINT`
-
-**In plain words:** Wet-bulb temperature from dew-point temperature. Returns degF.
-
-**Call:** `=PSYCHRO.T_WET_BULB_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| t_dew_point | number | IP | Dew-point temperature in degF, at most the dry bulb. | see meaning |
-| pressure | number | IP | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.T_WET_BULB_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_t_wet_bulb_from_t_dew_point_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.VAP_PRES_FROM_HUM_RATIO`
-
-**In plain words:** Vapour pressure from humidity ratio. Returns psi.
-
-**Call:** `=PSYCHRO.VAP_PRES_FROM_HUM_RATIO(hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| hum_ratio | number | IP | Humidity ratio in lb/lb, 0 or more. | see meaning |
-| pressure | number | IP | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.VAP_PRES_FROM_HUM_RATIO(hum_ratio, pressure)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_vap_pres_from_hum_ratio_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.VAP_PRES_FROM_REL_HUM`
-
-**In plain words:** Vapour pressure from relative humidity. Returns psi.
-
-**Call:** `=PSYCHRO.VAP_PRES_FROM_REL_HUM(t_dry_bulb, rel_hum)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| rel_hum | number | IP | Relative humidity fraction, 0 to 1. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.VAP_PRES_FROM_REL_HUM(t_dry_bulb, rel_hum)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_vap_pres_from_rel_hum_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.VAP_PRES_FROM_T_DEW_POINT`
-
-**In plain words:** Vapour pressure from dew-point temperature. Returns psi.
-
-**Call:** `=PSYCHRO.VAP_PRES_FROM_T_DEW_POINT(t_dew_point)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dew_point | number | IP | Dew-point temperature in degF, -148 to 392. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.VAP_PRES_FROM_T_DEW_POINT(t_dew_point)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_vap_pres_from_t_dew_point_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.VAPOR_PRESSURE_DEFICIT`
-
-**In plain words:** Saturation vapour pressure minus vapour pressure. Returns psi.
-
-**Call:** `=PSYCHRO.VAPOR_PRESSURE_DEFICIT(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| hum_ratio | number | IP | Humidity ratio in lb/lb, 0 or more. | see meaning |
-| pressure | number | IP | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.VAPOR_PRESSURE_DEFICIT(t_dry_bulb, hum_ratio, pressure)` with IP values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_vapor_pressure_deficit_ip` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_CALC_FROM_REL_HUM`
-
-**In plain words:** All SI moist-air properties from relative humidity. Row: hum_ratio kg/kg, t_wet_bulb degC, t_dew_point degC, vap_pres Pa, enthalpy J/kg, volume m3/kg, degree_of_saturation.
-
-**Call:** `=PSYCHRO.SI_CALC_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| rel_hum | number | SI | Relative humidity fraction, 0 to 1. | see meaning |
-| pressure | number | SI | Total pressure in Pa, above 0. | see meaning |
-
-**Result:** a row of 7 numbers in the order of the help text. Use it as an array formula.
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_CALC_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_calc_from_rel_hum_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_CALC_FROM_T_DEW_POINT`
-
-**In plain words:** All SI moist-air properties from dew-point temperature. Row: hum_ratio kg/kg, t_wet_bulb degC, rel_hum, vap_pres Pa, enthalpy J/kg, volume m3/kg, degree_of_saturation.
-
-**Call:** `=PSYCHRO.SI_CALC_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| t_dew_point | number | SI | Dew-point temperature in degC, at most the dry bulb. | see meaning |
-| pressure | number | SI | Total pressure in Pa, above 0. | see meaning |
-
-**Result:** a row of 7 numbers in the order of the help text. Use it as an array formula.
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_CALC_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_calc_from_t_dew_point_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_CALC_FROM_T_WET_BULB`
-
-**In plain words:** All SI moist-air properties from wet-bulb temperature. Row: hum_ratio kg/kg, t_dew_point degC, rel_hum, vap_pres Pa, enthalpy J/kg, volume m3/kg, degree_of_saturation.
-
-**Call:** `=PSYCHRO.SI_CALC_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| t_wet_bulb | number | SI | Wet-bulb temperature in degC, at most the dry bulb. | see meaning |
-| pressure | number | SI | Total pressure in Pa, above 0. | see meaning |
-
-**Result:** a row of 7 numbers in the order of the help text. Use it as an array formula.
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_CALC_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_calc_from_t_wet_bulb_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_DEGREE_OF_SATURATION`
-
-**In plain words:** SI humidity ratio divided by saturated humidity ratio. Returns a fraction (1).
-
-**Call:** `=PSYCHRO.SI_DEGREE_OF_SATURATION(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| hum_ratio | number | SI | Humidity ratio in kg/kg, 0 or more. | see meaning |
-| pressure | number | SI | Total pressure in Pa, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_DEGREE_OF_SATURATION(t_dry_bulb, hum_ratio, pressure)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_degree_of_saturation_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_DRY_AIR_DENSITY`
-
-**In plain words:** Density of dry air. Returns kg/m3.
-
-**Call:** `=PSYCHRO.SI_DRY_AIR_DENSITY(t_dry_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI | Dry-bulb temperature in degC. | see meaning |
-| pressure | number | SI | Total pressure in Pa, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_DRY_AIR_DENSITY(t_dry_bulb, pressure)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_dry_air_density_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_DRY_AIR_ENTHALPY`
-
-**In plain words:** Enthalpy of dry air. Returns J/kg.
-
-**Call:** `=PSYCHRO.SI_DRY_AIR_ENTHALPY(t_dry_bulb)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI | Dry-bulb temperature in degC. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_DRY_AIR_ENTHALPY(t_dry_bulb)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_dry_air_enthalpy_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_DRY_AIR_VOLUME`
-
-**In plain words:** Specific volume of dry air. Returns m3/kg.
-
-**Call:** `=PSYCHRO.SI_DRY_AIR_VOLUME(t_dry_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI | Dry-bulb temperature in degC. | see meaning |
-| pressure | number | SI | Total pressure in Pa, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_DRY_AIR_VOLUME(t_dry_bulb, pressure)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_dry_air_volume_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB`
-
-**In plain words:** Humidity ratio from enthalpy and dry-bulb temperature. Returns kg/kg.
-
-**Call:** `=PSYCHRO.SI_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB(enthalpy, t_dry_bulb)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| enthalpy | number | SI | Enthalpy in J/kg. | see meaning |
-| t_dry_bulb | number | SI | Dry-bulb temperature in degC. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB(enthalpy, t_dry_bulb)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_HUM_RATIO_FROM_REL_HUM`
-
-**In plain words:** Humidity ratio from relative humidity. Returns kg/kg.
-
-**Call:** `=PSYCHRO.SI_HUM_RATIO_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| rel_hum | number | SI | Relative humidity fraction, 0 to 1. | see meaning |
-| pressure | number | SI | Total pressure in Pa, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_HUM_RATIO_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_hum_ratio_from_rel_hum_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_HUM_RATIO_FROM_SPECIFIC_HUM`
-
-**In plain words:** Humidity ratio from specific humidity. Returns kg/kg.
-
-**Call:** `=PSYCHRO.SI_HUM_RATIO_FROM_SPECIFIC_HUM(specific_hum)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| specific_hum | number | SI | Specific humidity in kg/kg, 0 to below 1. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_HUM_RATIO_FROM_SPECIFIC_HUM(specific_hum)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_hum_ratio_from_specific_hum_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_HUM_RATIO_FROM_T_DEW_POINT`
-
-**In plain words:** Humidity ratio from dew-point temperature. Returns kg/kg.
-
-**Call:** `=PSYCHRO.SI_HUM_RATIO_FROM_T_DEW_POINT(t_dew_point, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dew_point | number | SI | Dew-point temperature in degC, -100 to 200. | see meaning |
-| pressure | number | SI | Total pressure in Pa, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_HUM_RATIO_FROM_T_DEW_POINT(t_dew_point, pressure)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_hum_ratio_from_t_dew_point_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_HUM_RATIO_FROM_T_WET_BULB`
-
-**In plain words:** Humidity ratio from wet-bulb temperature. Returns kg/kg.
-
-**Call:** `=PSYCHRO.SI_HUM_RATIO_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI | Dry-bulb temperature in degC. | see meaning |
-| t_wet_bulb | number | SI | Wet-bulb temperature in degC, at most the dry bulb. | see meaning |
-| pressure | number | SI | Total pressure in Pa, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_HUM_RATIO_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_hum_ratio_from_t_wet_bulb_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_HUM_RATIO_FROM_VAP_PRES`
-
-**In plain words:** Humidity ratio from vapour pressure. Returns kg/kg.
-
-**Call:** `=PSYCHRO.SI_HUM_RATIO_FROM_VAP_PRES(vap_pres, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| vap_pres | number | SI | Vapour pressure in Pa, 0 or more. | see meaning |
-| pressure | number | SI | Total pressure in Pa, above the vapour pressure. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_HUM_RATIO_FROM_VAP_PRES(vap_pres, pressure)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_hum_ratio_from_vap_pres_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_MOIST_AIR_DENSITY`
-
-**In plain words:** Density of moist air. Returns kg/m3.
-
-**Call:** `=PSYCHRO.SI_MOIST_AIR_DENSITY(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI | Dry-bulb temperature in degC. | see meaning |
-| hum_ratio | number | SI | Humidity ratio in kg/kg, 0 or more. | see meaning |
-| pressure | number | SI | Total pressure in Pa, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_MOIST_AIR_DENSITY(t_dry_bulb, hum_ratio, pressure)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_moist_air_density_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_MOIST_AIR_ENTHALPY`
-
-**In plain words:** Enthalpy of moist air. Returns J/kg.
-
-**Call:** `=PSYCHRO.SI_MOIST_AIR_ENTHALPY(t_dry_bulb, hum_ratio)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI | Dry-bulb temperature in degC. | see meaning |
-| hum_ratio | number | SI | Humidity ratio in kg/kg, 0 or more. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_MOIST_AIR_ENTHALPY(t_dry_bulb, hum_ratio)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_moist_air_enthalpy_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_MOIST_AIR_VOLUME`
-
-**In plain words:** Specific volume of moist air. Returns m3/kg.
-
-**Call:** `=PSYCHRO.SI_MOIST_AIR_VOLUME(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI | Dry-bulb temperature in degC. | see meaning |
-| hum_ratio | number | SI | Humidity ratio in kg/kg, 0 or more. | see meaning |
-| pressure | number | SI | Total pressure in Pa, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_MOIST_AIR_VOLUME(t_dry_bulb, hum_ratio, pressure)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_moist_air_volume_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_REL_HUM_FROM_HUM_RATIO`
-
-**In plain words:** Relative humidity from humidity ratio. Returns a fraction (1).
-
-**Call:** `=PSYCHRO.SI_REL_HUM_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| hum_ratio | number | SI | Humidity ratio in kg/kg, 0 or more. | see meaning |
-| pressure | number | SI | Total pressure in Pa, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_REL_HUM_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_rel_hum_from_hum_ratio_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_REL_HUM_FROM_T_DEW_POINT`
-
-**In plain words:** Relative humidity from dew-point temperature. Returns a fraction (1).
-
-**Call:** `=PSYCHRO.SI_REL_HUM_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| t_dew_point | number | SI | Dew-point temperature in degC, at most the dry bulb. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_REL_HUM_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_rel_hum_from_t_dew_point_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_REL_HUM_FROM_T_WET_BULB`
-
-**In plain words:** Relative humidity from wet-bulb temperature. Returns a fraction (1).
-
-**Call:** `=PSYCHRO.SI_REL_HUM_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| t_wet_bulb | number | SI | Wet-bulb temperature in degC, at most the dry bulb. | see meaning |
-| pressure | number | SI | Total pressure in Pa, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_REL_HUM_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_rel_hum_from_t_wet_bulb_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_REL_HUM_FROM_VAP_PRES`
-
-**In plain words:** Relative humidity from vapour pressure. Returns a fraction (1).
-
-**Call:** `=PSYCHRO.SI_REL_HUM_FROM_VAP_PRES(t_dry_bulb, vap_pres)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| vap_pres | number | SI | Vapour pressure in Pa, 0 or more. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_REL_HUM_FROM_VAP_PRES(t_dry_bulb, vap_pres)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_rel_hum_from_vap_pres_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_SAT_AIR_ENTHALPY`
-
-**In plain words:** Enthalpy of saturated air. Returns J/kg.
-
-**Call:** `=PSYCHRO.SI_SAT_AIR_ENTHALPY(t_dry_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| pressure | number | SI | Total pressure in Pa, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_SAT_AIR_ENTHALPY(t_dry_bulb, pressure)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_sat_air_enthalpy_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_SAT_HUM_RATIO`
-
-**In plain words:** Humidity ratio of saturated air. Returns kg/kg.
-
-**Call:** `=PSYCHRO.SI_SAT_HUM_RATIO(t_dry_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| pressure | number | SI | Total pressure in Pa, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_SAT_HUM_RATIO(t_dry_bulb, pressure)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_sat_hum_ratio_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_SAT_VAP_PRES`
-
-**In plain words:** Saturation vapour pressure. Returns Pa.
-
-**Call:** `=PSYCHRO.SI_SAT_VAP_PRES(t_dry_bulb)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_SAT_VAP_PRES(t_dry_bulb)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_sat_vap_pres_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_SEA_LEVEL_PRESSURE`
-
-**In plain words:** Sea-level pressure from station pressure. Returns Pa.
-
-**Call:** `=PSYCHRO.SI_SEA_LEVEL_PRESSURE(station_pressure, altitude, t_dry_bulb)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| station_pressure | number | SI | Station pressure in Pa, above 0. | see meaning |
-| altitude | number | SI | Altitude in m. | see meaning |
-| t_dry_bulb | number | SI | Dry-bulb temperature in degC. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_SEA_LEVEL_PRESSURE(station_pressure, altitude, t_dry_bulb)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_sea_level_pressure_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_SPECIFIC_HUM_FROM_HUM_RATIO`
-
-**In plain words:** Specific humidity from humidity ratio. Returns kg/kg.
-
-**Call:** `=PSYCHRO.SI_SPECIFIC_HUM_FROM_HUM_RATIO(hum_ratio)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| hum_ratio | number | SI | Humidity ratio in kg/kg, 0 or more. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_SPECIFIC_HUM_FROM_HUM_RATIO(hum_ratio)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_specific_hum_from_hum_ratio_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_STANDARD_ATM_PRESSURE`
-
-**In plain words:** Standard-atmosphere pressure. Returns Pa.
-
-**Call:** `=PSYCHRO.SI_STANDARD_ATM_PRESSURE(altitude)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| altitude | number | SI | Altitude in m, below about 44307. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_STANDARD_ATM_PRESSURE(altitude)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_standard_atm_pressure_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_STANDARD_ATM_TEMPERATURE`
-
-**In plain words:** Standard-atmosphere temperature. Returns degC.
-
-**Call:** `=PSYCHRO.SI_STANDARD_ATM_TEMPERATURE(altitude)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| altitude | number | SI | Altitude in m. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_STANDARD_ATM_TEMPERATURE(altitude)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_standard_atm_temperature_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_STATION_PRESSURE`
-
-**In plain words:** Station pressure from sea-level pressure. Returns Pa.
-
-**Call:** `=PSYCHRO.SI_STATION_PRESSURE(sea_level_pressure, altitude, t_dry_bulb)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| sea_level_pressure | number | SI | Sea-level pressure in Pa, above 0. | see meaning |
-| altitude | number | SI | Altitude in m. | see meaning |
-| t_dry_bulb | number | SI | Dry-bulb temperature in degC. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_STATION_PRESSURE(sea_level_pressure, altitude, t_dry_bulb)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_station_pressure_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_T_CELSIUS_FROM_T_KELVIN`
-
-**In plain words:** Temperature in degrees Celsius from kelvin. Returns degC.
-
-**Call:** `=PSYCHRO.SI_T_CELSIUS_FROM_T_KELVIN(t_kelvin)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_kelvin | number | SI | Temperature in K. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_T_CELSIUS_FROM_T_KELVIN(t_kelvin)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_t_celsius_from_t_kelvin_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_T_DEW_POINT_FROM_HUM_RATIO`
-
-**In plain words:** Dew-point temperature from humidity ratio. Returns degC.
-
-**Call:** `=PSYCHRO.SI_T_DEW_POINT_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| hum_ratio | number | SI | Humidity ratio in kg/kg, 0 or more. | see meaning |
-| pressure | number | SI | Total pressure in Pa, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_T_DEW_POINT_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_t_dew_point_from_hum_ratio_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_T_DEW_POINT_FROM_REL_HUM`
-
-**In plain words:** Dew-point temperature from relative humidity. Returns degC.
-
-**Call:** `=PSYCHRO.SI_T_DEW_POINT_FROM_REL_HUM(t_dry_bulb, rel_hum)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| rel_hum | number | SI | Relative humidity fraction, 0 to 1. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_T_DEW_POINT_FROM_REL_HUM(t_dry_bulb, rel_hum)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_t_dew_point_from_rel_hum_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_T_DEW_POINT_FROM_T_WET_BULB`
-
-**In plain words:** Dew-point temperature from wet-bulb temperature. Returns degC.
-
-**Call:** `=PSYCHRO.SI_T_DEW_POINT_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| t_wet_bulb | number | SI | Wet-bulb temperature in degC, at most the dry bulb. | see meaning |
-| pressure | number | SI | Total pressure in Pa, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_T_DEW_POINT_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_t_dew_point_from_t_wet_bulb_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_T_DEW_POINT_FROM_VAP_PRES`
-
-**In plain words:** Dew-point temperature from vapour pressure. Returns degC.
-
-**Call:** `=PSYCHRO.SI_T_DEW_POINT_FROM_VAP_PRES(t_dry_bulb, vap_pres)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| vap_pres | number | SI | Vapour pressure in Pa, inside the saturation range. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_T_DEW_POINT_FROM_VAP_PRES(t_dry_bulb, vap_pres)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_t_dew_point_from_vap_pres_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO`
-
-**In plain words:** Dry-bulb temperature from enthalpy and humidity ratio. Returns degC.
-
-**Call:** `=PSYCHRO.SI_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO(enthalpy, hum_ratio)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| enthalpy | number | SI | Enthalpy in J/kg. | see meaning |
-| hum_ratio | number | SI | Humidity ratio in kg/kg, 0 or more. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO(enthalpy, hum_ratio)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO`
-
-**In plain words:** Dry-bulb temperature from moist-air volume. Returns degC.
-
-**Call:** `=PSYCHRO.SI_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO(volume, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| volume | number | SI | Specific volume in m3/kg. | see meaning |
-| hum_ratio | number | SI | Humidity ratio in kg/kg, 0 or more. | see meaning |
-| pressure | number | SI | Total pressure in Pa, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO(volume, hum_ratio, pressure)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_T_KELVIN_FROM_T_CELSIUS`
-
-**In plain words:** Temperature in kelvin from degrees Celsius. Returns K.
-
-**Call:** `=PSYCHRO.SI_T_KELVIN_FROM_T_CELSIUS(t_celsius)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_celsius | number | SI | Temperature in degC. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_T_KELVIN_FROM_T_CELSIUS(t_celsius)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_t_kelvin_from_t_celsius_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_T_WET_BULB_FROM_HUM_RATIO`
-
-**In plain words:** Wet-bulb temperature from humidity ratio. Returns degC.
-
-**Call:** `=PSYCHRO.SI_T_WET_BULB_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| hum_ratio | number | SI | Humidity ratio in kg/kg, 0 or more. | see meaning |
-| pressure | number | SI | Total pressure in Pa, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_T_WET_BULB_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_t_wet_bulb_from_hum_ratio_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_T_WET_BULB_FROM_REL_HUM`
-
-**In plain words:** Wet-bulb temperature from relative humidity. Returns degC.
-
-**Call:** `=PSYCHRO.SI_T_WET_BULB_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| rel_hum | number | SI | Relative humidity fraction, 0 to 1. | see meaning |
-| pressure | number | SI | Total pressure in Pa, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_T_WET_BULB_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_t_wet_bulb_from_rel_hum_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_T_WET_BULB_FROM_T_DEW_POINT`
-
-**In plain words:** Wet-bulb temperature from dew-point temperature. Returns degC.
-
-**Call:** `=PSYCHRO.SI_T_WET_BULB_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| t_dew_point | number | SI | Dew-point temperature in degC, at most the dry bulb. | see meaning |
-| pressure | number | SI | Total pressure in Pa, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_T_WET_BULB_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_t_wet_bulb_from_t_dew_point_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_VAP_PRES_FROM_HUM_RATIO`
-
-**In plain words:** Vapour pressure from humidity ratio. Returns Pa.
-
-**Call:** `=PSYCHRO.SI_VAP_PRES_FROM_HUM_RATIO(hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| hum_ratio | number | SI | Humidity ratio in kg/kg, 0 or more. | see meaning |
-| pressure | number | SI | Total pressure in Pa, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_VAP_PRES_FROM_HUM_RATIO(hum_ratio, pressure)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_vap_pres_from_hum_ratio_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_VAP_PRES_FROM_REL_HUM`
-
-**In plain words:** Vapour pressure from relative humidity. Returns Pa.
-
-**Call:** `=PSYCHRO.SI_VAP_PRES_FROM_REL_HUM(t_dry_bulb, rel_hum)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| rel_hum | number | SI | Relative humidity fraction, 0 to 1. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_VAP_PRES_FROM_REL_HUM(t_dry_bulb, rel_hum)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_vap_pres_from_rel_hum_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_VAP_PRES_FROM_T_DEW_POINT`
-
-**In plain words:** Vapour pressure from dew-point temperature. Returns Pa.
-
-**Call:** `=PSYCHRO.SI_VAP_PRES_FROM_T_DEW_POINT(t_dew_point)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dew_point | number | SI | Dew-point temperature in degC, -100 to 200. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_VAP_PRES_FROM_T_DEW_POINT(t_dew_point)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_vap_pres_from_t_dew_point_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI_VAPOR_PRESSURE_DEFICIT`
-
-**In plain words:** Saturation vapour pressure minus vapour pressure. Returns Pa.
-
-**Call:** `=PSYCHRO.SI_VAPOR_PRESSURE_DEFICIT(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| hum_ratio | number | SI | Humidity ratio in kg/kg, 0 or more. | see meaning |
-| pressure | number | SI | Total pressure in Pa, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI_VAPOR_PRESSURE_DEFICIT(t_dry_bulb, hum_ratio, pressure)` with SI values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_vapor_pressure_deficit_si` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.IP32_CALC_FROM_REL_HUM`
-
-**In plain words:** All IP moist-air properties from relative humidity. Row: hum_ratio lb/lb, t_wet_bulb degF, t_dew_point degF, vap_pres psi, enthalpy Btu/lb, volume ft3/lb, degree_of_saturation.
-
-**Call:** `=PSYCHRO.IP32_CALC_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP, 32-bit float | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| rel_hum | number | IP, 32-bit float | Relative humidity fraction, 0 to 1. | see meaning |
-| pressure | number | IP, 32-bit float | Total pressure in psi, above 0. | see meaning |
-
-**Result:** a row of 7 numbers in the order of the help text. Use it as an array formula.
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.IP32_CALC_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_calc_from_rel_hum_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.IP32_CALC_FROM_T_DEW_POINT`
-
-**In plain words:** All IP moist-air properties from dew-point temperature. Row: hum_ratio lb/lb, t_wet_bulb degF, rel_hum, vap_pres psi, enthalpy Btu/lb, volume ft3/lb, degree_of_saturation.
-
-**Call:** `=PSYCHRO.IP32_CALC_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP, 32-bit float | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| t_dew_point | number | IP, 32-bit float | Dew-point temperature in degF, -148 to 392, at most the dry bulb. | see meaning |
-| pressure | number | IP, 32-bit float | Total pressure in psi, above 0. | see meaning |
-
-**Result:** a row of 7 numbers in the order of the help text. Use it as an array formula.
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.IP32_CALC_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_calc_from_t_dew_point_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.IP32_CALC_FROM_T_WET_BULB`
-
-**In plain words:** All IP moist-air properties from wet-bulb temperature. Row: hum_ratio lb/lb, t_dew_point degF, rel_hum, vap_pres psi, enthalpy Btu/lb, volume ft3/lb, degree_of_saturation.
-
-**Call:** `=PSYCHRO.IP32_CALC_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP, 32-bit float | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| t_wet_bulb | number | IP, 32-bit float | Wet-bulb temperature in degF, -148 to 392, at most the dry bulb. | see meaning |
-| pressure | number | IP, 32-bit float | Total pressure in psi, above 0. | see meaning |
-
-**Result:** a row of 7 numbers in the order of the help text. Use it as an array formula.
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.IP32_CALC_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_calc_from_t_wet_bulb_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.IP32_DEGREE_OF_SATURATION`
-
-**In plain words:** IP humidity ratio divided by saturated humidity ratio. Returns degree of saturation, dimensionless (1).
-
-**Call:** `=PSYCHRO.IP32_DEGREE_OF_SATURATION(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP, 32-bit float | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| hum_ratio | number | IP, 32-bit float | Humidity ratio in lb/lb, 0 or more; floored at 1e-7. | see meaning |
-| pressure | number | IP, 32-bit float | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.IP32_DEGREE_OF_SATURATION(t_dry_bulb, hum_ratio, pressure)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_degree_of_saturation_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.IP32_DRY_AIR_DENSITY`
-
-**In plain words:** Density of dry air. Returns lb/ft3.
-
-**Call:** `=PSYCHRO.IP32_DRY_AIR_DENSITY(t_dry_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP, 32-bit float | Dry-bulb temperature in degF. | see meaning |
-| pressure | number | IP, 32-bit float | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.IP32_DRY_AIR_DENSITY(t_dry_bulb, pressure)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_dry_air_density_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.IP32_DRY_AIR_ENTHALPY`
-
-**In plain words:** Enthalpy of dry air. Returns Btu/lb.
-
-**Call:** `=PSYCHRO.IP32_DRY_AIR_ENTHALPY(t_dry_bulb)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP, 32-bit float | Dry-bulb temperature in degF. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.IP32_DRY_AIR_ENTHALPY(t_dry_bulb)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_dry_air_enthalpy_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.IP32_DRY_AIR_VOLUME`
-
-**In plain words:** Specific volume of dry air. Returns ft3/lb.
-
-**Call:** `=PSYCHRO.IP32_DRY_AIR_VOLUME(t_dry_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP, 32-bit float | Dry-bulb temperature in degF. | see meaning |
-| pressure | number | IP, 32-bit float | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.IP32_DRY_AIR_VOLUME(t_dry_bulb, pressure)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_dry_air_volume_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.IP32_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB`
-
-**In plain words:** Humidity ratio from enthalpy and dry-bulb temperature. Returns lb/lb.
-
-**Call:** `=PSYCHRO.IP32_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB(enthalpy, t_dry_bulb)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| enthalpy | number | IP, 32-bit float | Enthalpy in Btu/lb. | see meaning |
-| t_dry_bulb | number | IP, 32-bit float | Dry-bulb temperature in degF. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.IP32_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB(enthalpy, t_dry_bulb)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.IP32_HUM_RATIO_FROM_REL_HUM`
-
-**In plain words:** Humidity ratio from relative humidity. Returns lb/lb.
-
-**Call:** `=PSYCHRO.IP32_HUM_RATIO_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP, 32-bit float | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| rel_hum | number | IP, 32-bit float | Relative humidity fraction, 0 to 1. | see meaning |
-| pressure | number | IP, 32-bit float | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.IP32_HUM_RATIO_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_hum_ratio_from_rel_hum_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.IP32_HUM_RATIO_FROM_SPECIFIC_HUM`
-
-**In plain words:** Humidity ratio from specific humidity. Returns lb/lb.
-
-**Call:** `=PSYCHRO.IP32_HUM_RATIO_FROM_SPECIFIC_HUM(specific_hum)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| specific_hum | number | IP, 32-bit float | Specific humidity in lb/lb, 0 to below 1. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.IP32_HUM_RATIO_FROM_SPECIFIC_HUM(specific_hum)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_hum_ratio_from_specific_hum_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.IP32_HUM_RATIO_FROM_T_DEW_POINT`
-
-**In plain words:** Humidity ratio from dew-point temperature. Returns lb/lb.
-
-**Call:** `=PSYCHRO.IP32_HUM_RATIO_FROM_T_DEW_POINT(t_dew_point, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dew_point | number | IP, 32-bit float | Dew-point temperature in degF, -148 to 392. | see meaning |
-| pressure | number | IP, 32-bit float | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.IP32_HUM_RATIO_FROM_T_DEW_POINT(t_dew_point, pressure)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_hum_ratio_from_t_dew_point_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.IP32_HUM_RATIO_FROM_T_WET_BULB`
-
-**In plain words:** Humidity ratio from wet-bulb temperature. Returns lb/lb.
-
-**Call:** `=PSYCHRO.IP32_HUM_RATIO_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP, 32-bit float | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| t_wet_bulb | number | IP, 32-bit float | Wet-bulb temperature in degF, at most the dry bulb. | see meaning |
-| pressure | number | IP, 32-bit float | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.IP32_HUM_RATIO_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_hum_ratio_from_t_wet_bulb_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.IP32_HUM_RATIO_FROM_VAP_PRES`
-
-**In plain words:** Humidity ratio from vapour pressure. Returns lb/lb.
-
-**Call:** `=PSYCHRO.IP32_HUM_RATIO_FROM_VAP_PRES(vap_pres, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| vap_pres | number | IP, 32-bit float | Vapour pressure in psi, 0 or more. | see meaning |
-| pressure | number | IP, 32-bit float | Total pressure in psi, above the vapour pressure. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.IP32_HUM_RATIO_FROM_VAP_PRES(vap_pres, pressure)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_hum_ratio_from_vap_pres_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.IP32_MOIST_AIR_DENSITY`
-
-**In plain words:** Density of moist air. Returns lb/ft3.
-
-**Call:** `=PSYCHRO.IP32_MOIST_AIR_DENSITY(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP, 32-bit float | Dry-bulb temperature in degF. | see meaning |
-| hum_ratio | number | IP, 32-bit float | Humidity ratio in lb/lb, 0 or more. | see meaning |
-| pressure | number | IP, 32-bit float | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.IP32_MOIST_AIR_DENSITY(t_dry_bulb, hum_ratio, pressure)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_moist_air_density_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.IP32_MOIST_AIR_ENTHALPY`
-
-**In plain words:** Enthalpy of moist air. Returns Btu/lb.
-
-**Call:** `=PSYCHRO.IP32_MOIST_AIR_ENTHALPY(t_dry_bulb, hum_ratio)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP, 32-bit float | Dry-bulb temperature in degF. | see meaning |
-| hum_ratio | number | IP, 32-bit float | Humidity ratio in lb/lb, 0 or more. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.IP32_MOIST_AIR_ENTHALPY(t_dry_bulb, hum_ratio)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_moist_air_enthalpy_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.IP32_MOIST_AIR_VOLUME`
-
-**In plain words:** Specific volume of moist air. Returns ft3/lb.
-
-**Call:** `=PSYCHRO.IP32_MOIST_AIR_VOLUME(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP, 32-bit float | Dry-bulb temperature in degF. | see meaning |
-| hum_ratio | number | IP, 32-bit float | Humidity ratio in lb/lb, 0 or more. | see meaning |
-| pressure | number | IP, 32-bit float | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.IP32_MOIST_AIR_VOLUME(t_dry_bulb, hum_ratio, pressure)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_moist_air_volume_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.IP32_REL_HUM_FROM_HUM_RATIO`
-
-**In plain words:** Relative humidity from humidity ratio. Returns a fraction (1).
-
-**Call:** `=PSYCHRO.IP32_REL_HUM_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP, 32-bit float | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| hum_ratio | number | IP, 32-bit float | Humidity ratio in lb/lb, 0 or more. | see meaning |
-| pressure | number | IP, 32-bit float | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.IP32_REL_HUM_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_rel_hum_from_hum_ratio_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.IP32_REL_HUM_FROM_T_DEW_POINT`
-
-**In plain words:** Relative humidity from dew-point temperature. Returns a fraction (1).
-
-**Call:** `=PSYCHRO.IP32_REL_HUM_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP, 32-bit float | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| t_dew_point | number | IP, 32-bit float | Dew-point temperature in degF, at most the dry bulb. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.IP32_REL_HUM_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_rel_hum_from_t_dew_point_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.IP32_REL_HUM_FROM_T_WET_BULB`
-
-**In plain words:** Relative humidity from wet-bulb temperature. Returns a fraction (1).
-
-**Call:** `=PSYCHRO.IP32_REL_HUM_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP, 32-bit float | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| t_wet_bulb | number | IP, 32-bit float | Wet-bulb temperature in degF, at most the dry bulb. | see meaning |
-| pressure | number | IP, 32-bit float | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.IP32_REL_HUM_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_rel_hum_from_t_wet_bulb_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.IP32_REL_HUM_FROM_VAP_PRES`
-
-**In plain words:** Relative humidity from vapour pressure. Returns a fraction (1).
-
-**Call:** `=PSYCHRO.IP32_REL_HUM_FROM_VAP_PRES(t_dry_bulb, vap_pres)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP, 32-bit float | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| vap_pres | number | IP, 32-bit float | Vapour pressure in psi, 0 or more. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.IP32_REL_HUM_FROM_VAP_PRES(t_dry_bulb, vap_pres)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_rel_hum_from_vap_pres_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.IP32_SAT_AIR_ENTHALPY`
-
-**In plain words:** Enthalpy of saturated air. Returns Btu/lb.
-
-**Call:** `=PSYCHRO.IP32_SAT_AIR_ENTHALPY(t_dry_bulb, pressure)`
+- `=PSYCHRO.CALC_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`: IP, C function `rm_psychro_calc_from_rel_hum_ip`
+- `=PSYCHRO.SI_CALC_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`: SI, C function `rm_psychro_calc_from_rel_hum_si`
+- `=PSYCHRO.IP32_CALC_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`: IP, 32-bit float, C function `rm_psychro_calc_from_rel_hum_ip_f32`
+- `=PSYCHRO.SI32_CALC_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`: SI, 32-bit float, C function `rm_psychro_calc_from_rel_hum_si_f32`
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| t_dry_bulb | number | IP, 32-bit float | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| pressure | number | IP, 32-bit float | Total pressure in psi, above 0. | see meaning |
+| t_dry_bulb | number | IP or SI, by the name | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | in the Meaning column |
+| rel_hum | number | IP or SI, by the name | IP: Relative humidity fraction, 0 to 1. SI: Relative humidity fraction, 0 to 1. | in the Meaning column |
+| pressure | number | IP or SI, by the name | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | in the Meaning column |
 
-**Result:** one number (see the help text for its unit).
+**Result:** a row of 7 numbers. The help text of the function gives their order. Use it as an array formula.
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Errors:**
 
-**Example:** `=PSYCHRO.IP32_SAT_AIR_ENTHALPY(t_dry_bulb, pressure)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Method:** the XLL calls `rm_psychro_sat_air_enthalpy_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
+**Example:** `=PSYCHRO.CALC_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-### `PSYCHRO.IP32_SAT_HUM_RATIO`
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**In plain words:** Humidity ratio of saturated air. Returns lb/lb.
+### `calc_from_t_dew_point`
 
-**Call:** `=PSYCHRO.IP32_SAT_HUM_RATIO(t_dry_bulb, pressure)`
+**In plain words:** Gives you the whole moist-air state in one call, when you know the temperature, the dew point and the pressure. Use it when you need many properties at once.
 
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP, 32-bit float | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| pressure | number | IP, 32-bit float | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.IP32_SAT_HUM_RATIO(t_dry_bulb, pressure)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_sat_hum_ratio_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
+**Call:**
 
-### `PSYCHRO.IP32_SAT_VAP_PRES`
+- `=PSYCHRO.CALC_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)`: IP, C function `rm_psychro_calc_from_t_dew_point_ip`
+- `=PSYCHRO.SI_CALC_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)`: SI, C function `rm_psychro_calc_from_t_dew_point_si`
+- `=PSYCHRO.IP32_CALC_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)`: IP, 32-bit float, C function `rm_psychro_calc_from_t_dew_point_ip_f32`
+- `=PSYCHRO.SI32_CALC_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)`: SI, 32-bit float, C function `rm_psychro_calc_from_t_dew_point_si_f32`
 
-**In plain words:** Saturation vapour pressure. Returns psi.
-
-**Call:** `=PSYCHRO.IP32_SAT_VAP_PRES(t_dry_bulb)`
-
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| t_dry_bulb | number | IP, 32-bit float | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.IP32_SAT_VAP_PRES(t_dry_bulb)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_sat_vap_pres_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.IP32_SEA_LEVEL_PRESSURE`
-
-**In plain words:** Sea-level pressure from station pressure. Returns psi.
+| t_dry_bulb | number | IP or SI, by the name | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | in the Meaning column |
+| t_dew_point | number | IP or SI, by the name | IP: Dew-point temperature in degF, -148 to 392, at most the dry bulb. SI: Dew-point temperature in degC, at most the dry bulb. | in the Meaning column |
+| pressure | number | IP or SI, by the name | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | in the Meaning column |
 
-**Call:** `=PSYCHRO.IP32_SEA_LEVEL_PRESSURE(station_pressure, altitude, t_dry_bulb)`
+**Result:** a row of 7 numbers. The help text of the function gives their order. Use it as an array formula.
 
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| station_pressure | number | IP, 32-bit float | Station pressure in psi, above 0. | see meaning |
-| altitude | number | IP, 32-bit float | Altitude in ft. | see meaning |
-| t_dry_bulb | number | IP, 32-bit float | Dry-bulb temperature in degF. | see meaning |
+**Errors:**
 
-**Result:** one number (see the help text for its unit).
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Example:** `=PSYCHRO.CALC_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-**Example:** `=PSYCHRO.IP32_SEA_LEVEL_PRESSURE(station_pressure, altitude, t_dry_bulb)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**Method:** the XLL calls `rm_psychro_sea_level_pressure_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
+### `calc_from_t_wet_bulb`
 
-### `PSYCHRO.IP32_SPECIFIC_HUM_FROM_HUM_RATIO`
+**In plain words:** Gives you the whole moist-air state in one call, when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you need many properties at once.
 
-**In plain words:** Specific humidity from humidity ratio. Returns lb/lb.
+**Call:**
 
-**Call:** `=PSYCHRO.IP32_SPECIFIC_HUM_FROM_HUM_RATIO(hum_ratio)`
+- `=PSYCHRO.CALC_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`: IP, C function `rm_psychro_calc_from_t_wet_bulb_ip`
+- `=PSYCHRO.SI_CALC_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`: SI, C function `rm_psychro_calc_from_t_wet_bulb_si`
+- `=PSYCHRO.IP32_CALC_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`: IP, 32-bit float, C function `rm_psychro_calc_from_t_wet_bulb_ip_f32`
+- `=PSYCHRO.SI32_CALC_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`: SI, 32-bit float, C function `rm_psychro_calc_from_t_wet_bulb_si_f32`
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| hum_ratio | number | IP, 32-bit float | Humidity ratio in lb/lb, 0 or more. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.IP32_SPECIFIC_HUM_FROM_HUM_RATIO(hum_ratio)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_specific_hum_from_hum_ratio_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
+| t_dry_bulb | number | IP or SI, by the name | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | in the Meaning column |
+| t_wet_bulb | number | IP or SI, by the name | IP: Wet-bulb temperature in degF, -148 to 392, at most the dry bulb. SI: Wet-bulb temperature in degC, at most the dry bulb. | in the Meaning column |
+| pressure | number | IP or SI, by the name | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | in the Meaning column |
 
-### `PSYCHRO.IP32_STANDARD_ATM_PRESSURE`
+**Result:** a row of 7 numbers. The help text of the function gives their order. Use it as an array formula.
 
-**In plain words:** Standard-atmosphere pressure. Returns psi.
+**Errors:**
 
-**Call:** `=PSYCHRO.IP32_STANDARD_ATM_PRESSURE(altitude)`
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| altitude | number | IP, 32-bit float | Altitude in ft, below about 145446. | see meaning |
+**Example:** `=PSYCHRO.CALC_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-**Result:** one number (see the help text for its unit).
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+### `degree_of_saturation`
 
-**Example:** `=PSYCHRO.IP32_STANDARD_ATM_PRESSURE(altitude)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+**In plain words:** Tells you how full of water the air is, compared with full air at the same temperature and pressure. The answer is 0 for dry air and 1 for full air.
 
-**Method:** the XLL calls `rm_psychro_standard_atm_pressure_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
+**Call:**
 
-### `PSYCHRO.IP32_STANDARD_ATM_TEMPERATURE`
+- `=PSYCHRO.DEGREE_OF_SATURATION(t_dry_bulb, hum_ratio, pressure)`: IP, C function `rm_psychro_degree_of_saturation_ip`
+- `=PSYCHRO.SI_DEGREE_OF_SATURATION(t_dry_bulb, hum_ratio, pressure)`: SI, C function `rm_psychro_degree_of_saturation_si`
+- `=PSYCHRO.IP32_DEGREE_OF_SATURATION(t_dry_bulb, hum_ratio, pressure)`: IP, 32-bit float, C function `rm_psychro_degree_of_saturation_ip_f32`
+- `=PSYCHRO.SI32_DEGREE_OF_SATURATION(t_dry_bulb, hum_ratio, pressure)`: SI, 32-bit float, C function `rm_psychro_degree_of_saturation_si_f32`
 
-**In plain words:** Standard-atmosphere temperature. Returns degF.
-
-**Call:** `=PSYCHRO.IP32_STANDARD_ATM_TEMPERATURE(altitude)`
-
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| altitude | number | IP, 32-bit float | Altitude in ft. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+| t_dry_bulb | number | IP or SI, by the name | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | in the Meaning column |
+| hum_ratio | number | IP or SI, by the name | IP: Humidity ratio in lb/lb, 0 or more; floored at 1e-7. SI: Humidity ratio in kg/kg, 0 or more. | in the Meaning column |
+| pressure | number | IP or SI, by the name | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | in the Meaning column |
 
-**Example:** `=PSYCHRO.IP32_STANDARD_ATM_TEMPERATURE(altitude)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+**Result:** one number. The unit is in the help text of the function.
 
-**Method:** the XLL calls `rm_psychro_standard_atm_temperature_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
+**Errors:**
 
-### `PSYCHRO.IP32_STATION_PRESSURE`
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**In plain words:** Station pressure from sea-level pressure. Returns psi.
+**Example:** `=PSYCHRO.DEGREE_OF_SATURATION(t_dry_bulb, hum_ratio, pressure)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-**Call:** `=PSYCHRO.IP32_STATION_PRESSURE(sea_level_pressure, altitude, t_dry_bulb)`
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| sea_level_pressure | number | IP, 32-bit float | Sea-level pressure in psi, above 0. | see meaning |
-| altitude | number | IP, 32-bit float | Altitude in ft. | see meaning |
-| t_dry_bulb | number | IP, 32-bit float | Dry-bulb temperature in degF. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.IP32_STATION_PRESSURE(sea_level_pressure, altitude, t_dry_bulb)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_station_pressure_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
+### `dry_air_density`
 
-### `PSYCHRO.IP32_T_DEW_POINT_FROM_HUM_RATIO`
+**In plain words:** Tells you the mass of 1 m3 of dry air, at a temperature and a pressure. Use it to turn an air flow in volume into a flow in mass.
 
-**In plain words:** Dew-point temperature from humidity ratio. Returns degF.
+**Call:**
 
-**Call:** `=PSYCHRO.IP32_T_DEW_POINT_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`
+- `=PSYCHRO.DRY_AIR_DENSITY(t_dry_bulb, pressure)`: IP, C function `rm_psychro_dry_air_density_ip`
+- `=PSYCHRO.SI_DRY_AIR_DENSITY(t_dry_bulb, pressure)`: SI, C function `rm_psychro_dry_air_density_si`
+- `=PSYCHRO.IP32_DRY_AIR_DENSITY(t_dry_bulb, pressure)`: IP, 32-bit float, C function `rm_psychro_dry_air_density_ip_f32`
+- `=PSYCHRO.SI32_DRY_AIR_DENSITY(t_dry_bulb, pressure)`: SI, 32-bit float, C function `rm_psychro_dry_air_density_si_f32`
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| t_dry_bulb | number | IP, 32-bit float | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| hum_ratio | number | IP, 32-bit float | Humidity ratio in lb/lb, 0 or more. | see meaning |
-| pressure | number | IP, 32-bit float | Total pressure in psi, above 0. | see meaning |
+| t_dry_bulb | number | IP or SI, by the name | IP: Dry-bulb temperature in degF. SI: Dry-bulb temperature in degC. | in the Meaning column |
+| pressure | number | IP or SI, by the name | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | in the Meaning column |
 
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.IP32_T_DEW_POINT_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_t_dew_point_from_hum_ratio_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.IP32_T_DEW_POINT_FROM_REL_HUM`
-
-**In plain words:** Dew-point temperature from relative humidity. Returns degF.
-
-**Call:** `=PSYCHRO.IP32_T_DEW_POINT_FROM_REL_HUM(t_dry_bulb, rel_hum)`
-
-**Inputs:**
+**Result:** one number. The unit is in the help text of the function.
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP, 32-bit float | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| rel_hum | number | IP, 32-bit float | Relative humidity fraction, 0 to 1. | see meaning |
+**Errors:**
 
-**Result:** one number (see the help text for its unit).
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Example:** `=PSYCHRO.DRY_AIR_DENSITY(t_dry_bulb, pressure)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-**Example:** `=PSYCHRO.IP32_T_DEW_POINT_FROM_REL_HUM(t_dry_bulb, rel_hum)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**Method:** the XLL calls `rm_psychro_t_dew_point_from_rel_hum_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
+### `dry_air_enthalpy`
 
-### `PSYCHRO.IP32_T_DEW_POINT_FROM_T_WET_BULB`
+**In plain words:** Tells you the heat content of 1 kg of dry air at a temperature. Use it to size heating or cooling.
 
-**In plain words:** Dew-point temperature from wet-bulb temperature. Returns degF.
+**Call:**
 
-**Call:** `=PSYCHRO.IP32_T_DEW_POINT_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`
+- `=PSYCHRO.DRY_AIR_ENTHALPY(t_dry_bulb)`: IP, C function `rm_psychro_dry_air_enthalpy_ip`
+- `=PSYCHRO.SI_DRY_AIR_ENTHALPY(t_dry_bulb)`: SI, C function `rm_psychro_dry_air_enthalpy_si`
+- `=PSYCHRO.IP32_DRY_AIR_ENTHALPY(t_dry_bulb)`: IP, 32-bit float, C function `rm_psychro_dry_air_enthalpy_ip_f32`
+- `=PSYCHRO.SI32_DRY_AIR_ENTHALPY(t_dry_bulb)`: SI, 32-bit float, C function `rm_psychro_dry_air_enthalpy_si_f32`
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| t_dry_bulb | number | IP, 32-bit float | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| t_wet_bulb | number | IP, 32-bit float | Wet-bulb temperature in degF, at most the dry bulb. | see meaning |
-| pressure | number | IP, 32-bit float | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.IP32_T_DEW_POINT_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_t_dew_point_from_t_wet_bulb_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.IP32_T_DEW_POINT_FROM_VAP_PRES`
-
-**In plain words:** Dew-point temperature from vapour pressure. Returns degF.
+| t_dry_bulb | number | IP or SI, by the name | IP: Dry-bulb temperature in degF. SI: Dry-bulb temperature in degC. | in the Meaning column |
 
-**Call:** `=PSYCHRO.IP32_T_DEW_POINT_FROM_VAP_PRES(t_dry_bulb, vap_pres)`
+**Result:** one number. The unit is in the help text of the function.
 
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP, 32-bit float | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| vap_pres | number | IP, 32-bit float | Vapour pressure in psi, inside the saturation range. | see meaning |
+**Errors:**
 
-**Result:** one number (see the help text for its unit).
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Example:** `=PSYCHRO.DRY_AIR_ENTHALPY(t_dry_bulb)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-**Example:** `=PSYCHRO.IP32_T_DEW_POINT_FROM_VAP_PRES(t_dry_bulb, vap_pres)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**Method:** the XLL calls `rm_psychro_t_dew_point_from_vap_pres_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
+### `dry_air_volume`
 
-### `PSYCHRO.IP32_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO`
+**In plain words:** Tells you how much space 1 kg of dry air takes, at a temperature and a pressure. Use it to size fans and ducts.
 
-**In plain words:** Dry-bulb temperature from enthalpy and humidity ratio. Returns degF.
+**Call:**
 
-**Call:** `=PSYCHRO.IP32_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO(enthalpy, hum_ratio)`
+- `=PSYCHRO.DRY_AIR_VOLUME(t_dry_bulb, pressure)`: IP, C function `rm_psychro_dry_air_volume_ip`
+- `=PSYCHRO.SI_DRY_AIR_VOLUME(t_dry_bulb, pressure)`: SI, C function `rm_psychro_dry_air_volume_si`
+- `=PSYCHRO.IP32_DRY_AIR_VOLUME(t_dry_bulb, pressure)`: IP, 32-bit float, C function `rm_psychro_dry_air_volume_ip_f32`
+- `=PSYCHRO.SI32_DRY_AIR_VOLUME(t_dry_bulb, pressure)`: SI, 32-bit float, C function `rm_psychro_dry_air_volume_si_f32`
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| enthalpy | number | IP, 32-bit float | Enthalpy in Btu/lb. | see meaning |
-| hum_ratio | number | IP, 32-bit float | Humidity ratio in lb/lb, 0 or more. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.IP32_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO(enthalpy, hum_ratio)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
+| t_dry_bulb | number | IP or SI, by the name | IP: Dry-bulb temperature in degF. SI: Dry-bulb temperature in degC. | in the Meaning column |
+| pressure | number | IP or SI, by the name | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | in the Meaning column |
 
-### `PSYCHRO.IP32_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO`
+**Result:** one number. The unit is in the help text of the function.
 
-**In plain words:** Dry-bulb temperature from moist-air volume. Returns degF.
+**Errors:**
 
-**Call:** `=PSYCHRO.IP32_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO(volume, hum_ratio, pressure)`
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| volume | number | IP, 32-bit float | Specific volume in ft3/lb. | see meaning |
-| hum_ratio | number | IP, 32-bit float | Humidity ratio in lb/lb, 0 or more. | see meaning |
-| pressure | number | IP, 32-bit float | Total pressure in psi, above 0. | see meaning |
+**Example:** `=PSYCHRO.DRY_AIR_VOLUME(t_dry_bulb, pressure)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-**Result:** one number (see the help text for its unit).
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+### `hum_ratio_from_enthalpy_and_t_dry_bulb`
 
-**Example:** `=PSYCHRO.IP32_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO(volume, hum_ratio, pressure)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+**In plain words:** Tells you the humidity ratio when you know the heat content and the air temperature. Use it to undo a moist-air enthalpy calculation.
 
-**Method:** the XLL calls `rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
+**Call:**
 
-### `PSYCHRO.IP32_T_FAHRENHEIT_FROM_T_RANKINE`
+- `=PSYCHRO.HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB(enthalpy, t_dry_bulb)`: IP, C function `rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip`
+- `=PSYCHRO.SI_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB(enthalpy, t_dry_bulb)`: SI, C function `rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si`
+- `=PSYCHRO.IP32_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB(enthalpy, t_dry_bulb)`: IP, 32-bit float, C function `rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_f32`
+- `=PSYCHRO.SI32_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB(enthalpy, t_dry_bulb)`: SI, 32-bit float, C function `rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_f32`
 
-**In plain words:** Temperature in degrees Fahrenheit from degrees Rankine. Returns degF.
-
-**Call:** `=PSYCHRO.IP32_T_FAHRENHEIT_FROM_T_RANKINE(t_rankine)`
-
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| t_rankine | number | IP, 32-bit float | Temperature in degR. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+| enthalpy | number | IP or SI, by the name | IP: Enthalpy in Btu/lb. SI: Enthalpy in J/kg. | in the Meaning column |
+| t_dry_bulb | number | IP or SI, by the name | IP: Dry-bulb temperature in degF. SI: Dry-bulb temperature in degC. | in the Meaning column |
 
-**Example:** `=PSYCHRO.IP32_T_FAHRENHEIT_FROM_T_RANKINE(t_rankine)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+**Result:** one number. The unit is in the help text of the function.
 
-**Method:** the XLL calls `rm_psychro_t_fahrenheit_from_t_rankine_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.IP32_T_RANKINE_FROM_T_FAHRENHEIT`
-
-**In plain words:** Temperature in degrees Rankine from degrees Fahrenheit. Returns degR.
-
-**Call:** `=PSYCHRO.IP32_T_RANKINE_FROM_T_FAHRENHEIT(t_fahrenheit)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_fahrenheit | number | IP, 32-bit float | Temperature in degF. | see meaning |
+**Errors:**
 
-**Result:** one number (see the help text for its unit).
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Example:** `=PSYCHRO.HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB(enthalpy, t_dry_bulb)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-**Example:** `=PSYCHRO.IP32_T_RANKINE_FROM_T_FAHRENHEIT(t_fahrenheit)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**Method:** the XLL calls `rm_psychro_t_rankine_from_t_fahrenheit_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
+### `hum_ratio_from_rel_hum`
 
-### `PSYCHRO.IP32_T_WET_BULB_FROM_HUM_RATIO`
+**In plain words:** Tells you how many kg of water the air holds for each kg of dry air, when you know the temperature, the relative humidity and the pressure. Use it when a sensor gives relative humidity.
 
-**In plain words:** Wet-bulb temperature from humidity ratio. Returns degF.
+**Call:**
 
-**Call:** `=PSYCHRO.IP32_T_WET_BULB_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`
+- `=PSYCHRO.HUM_RATIO_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`: IP, C function `rm_psychro_hum_ratio_from_rel_hum_ip`
+- `=PSYCHRO.SI_HUM_RATIO_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`: SI, C function `rm_psychro_hum_ratio_from_rel_hum_si`
+- `=PSYCHRO.IP32_HUM_RATIO_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`: IP, 32-bit float, C function `rm_psychro_hum_ratio_from_rel_hum_ip_f32`
+- `=PSYCHRO.SI32_HUM_RATIO_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`: SI, 32-bit float, C function `rm_psychro_hum_ratio_from_rel_hum_si_f32`
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| t_dry_bulb | number | IP, 32-bit float | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| hum_ratio | number | IP, 32-bit float | Humidity ratio in lb/lb, 0 or more. | see meaning |
-| pressure | number | IP, 32-bit float | Total pressure in psi, above 0. | see meaning |
+| t_dry_bulb | number | IP or SI, by the name | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | in the Meaning column |
+| rel_hum | number | IP or SI, by the name | IP: Relative humidity fraction, 0 to 1. SI: Relative humidity fraction, 0 to 1. | in the Meaning column |
+| pressure | number | IP or SI, by the name | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | in the Meaning column |
 
-**Result:** one number (see the help text for its unit).
+**Result:** one number. The unit is in the help text of the function.
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Errors:**
 
-**Example:** `=PSYCHRO.IP32_T_WET_BULB_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Method:** the XLL calls `rm_psychro_t_wet_bulb_from_hum_ratio_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
+**Example:** `=PSYCHRO.HUM_RATIO_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-### `PSYCHRO.IP32_T_WET_BULB_FROM_REL_HUM`
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**In plain words:** Wet-bulb temperature from relative humidity. Returns degF.
+### `hum_ratio_from_specific_hum`
 
-**Call:** `=PSYCHRO.IP32_T_WET_BULB_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`
+**In plain words:** Changes a specific humidity into a humidity ratio. Use it when your data counts water per kg of moist air.
 
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | IP, 32-bit float | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| rel_hum | number | IP, 32-bit float | Relative humidity fraction, 0 to 1. | see meaning |
-| pressure | number | IP, 32-bit float | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.IP32_T_WET_BULB_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_t_wet_bulb_from_rel_hum_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
+**Call:**
 
-### `PSYCHRO.IP32_T_WET_BULB_FROM_T_DEW_POINT`
+- `=PSYCHRO.HUM_RATIO_FROM_SPECIFIC_HUM(specific_hum)`: IP, C function `rm_psychro_hum_ratio_from_specific_hum_ip`
+- `=PSYCHRO.SI_HUM_RATIO_FROM_SPECIFIC_HUM(specific_hum)`: SI, C function `rm_psychro_hum_ratio_from_specific_hum_si`
+- `=PSYCHRO.IP32_HUM_RATIO_FROM_SPECIFIC_HUM(specific_hum)`: IP, 32-bit float, C function `rm_psychro_hum_ratio_from_specific_hum_ip_f32`
+- `=PSYCHRO.SI32_HUM_RATIO_FROM_SPECIFIC_HUM(specific_hum)`: SI, 32-bit float, C function `rm_psychro_hum_ratio_from_specific_hum_si_f32`
 
-**In plain words:** Wet-bulb temperature from dew-point temperature. Returns degF.
-
-**Call:** `=PSYCHRO.IP32_T_WET_BULB_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)`
-
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| t_dry_bulb | number | IP, 32-bit float | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| t_dew_point | number | IP, 32-bit float | Dew-point temperature in degF, at most the dry bulb. | see meaning |
-| pressure | number | IP, 32-bit float | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.IP32_T_WET_BULB_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_t_wet_bulb_from_t_dew_point_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.IP32_VAP_PRES_FROM_HUM_RATIO`
-
-**In plain words:** Vapour pressure from humidity ratio. Returns psi.
+| specific_hum | number | IP or SI, by the name | IP: Specific humidity in lb/lb, 0 to below 1. SI: Specific humidity in kg/kg, 0 to below 1. | in the Meaning column |
 
-**Call:** `=PSYCHRO.IP32_VAP_PRES_FROM_HUM_RATIO(hum_ratio, pressure)`
+**Result:** one number. The unit is in the help text of the function.
 
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| hum_ratio | number | IP, 32-bit float | Humidity ratio in lb/lb, 0 or more. | see meaning |
-| pressure | number | IP, 32-bit float | Total pressure in psi, above 0. | see meaning |
+**Errors:**
 
-**Result:** one number (see the help text for its unit).
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Example:** `=PSYCHRO.HUM_RATIO_FROM_SPECIFIC_HUM(specific_hum)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-**Example:** `=PSYCHRO.IP32_VAP_PRES_FROM_HUM_RATIO(hum_ratio, pressure)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**Method:** the XLL calls `rm_psychro_vap_pres_from_hum_ratio_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
+### `hum_ratio_from_t_dew_point`
 
-### `PSYCHRO.IP32_VAP_PRES_FROM_REL_HUM`
+**In plain words:** Tells you the humidity ratio of the air when you know its dew point and the pressure. Use it when a dew-point sensor is your source.
 
-**In plain words:** Vapour pressure from relative humidity. Returns psi.
+**Call:**
 
-**Call:** `=PSYCHRO.IP32_VAP_PRES_FROM_REL_HUM(t_dry_bulb, rel_hum)`
+- `=PSYCHRO.HUM_RATIO_FROM_T_DEW_POINT(t_dew_point, pressure)`: IP, C function `rm_psychro_hum_ratio_from_t_dew_point_ip`
+- `=PSYCHRO.SI_HUM_RATIO_FROM_T_DEW_POINT(t_dew_point, pressure)`: SI, C function `rm_psychro_hum_ratio_from_t_dew_point_si`
+- `=PSYCHRO.IP32_HUM_RATIO_FROM_T_DEW_POINT(t_dew_point, pressure)`: IP, 32-bit float, C function `rm_psychro_hum_ratio_from_t_dew_point_ip_f32`
+- `=PSYCHRO.SI32_HUM_RATIO_FROM_T_DEW_POINT(t_dew_point, pressure)`: SI, 32-bit float, C function `rm_psychro_hum_ratio_from_t_dew_point_si_f32`
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| t_dry_bulb | number | IP, 32-bit float | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| rel_hum | number | IP, 32-bit float | Relative humidity fraction, 0 to 1. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.IP32_VAP_PRES_FROM_REL_HUM(t_dry_bulb, rel_hum)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_vap_pres_from_rel_hum_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
+| t_dew_point | number | IP or SI, by the name | IP: Dew-point temperature in degF, -148 to 392. SI: Dew-point temperature in degC, -100 to 200. | in the Meaning column |
+| pressure | number | IP or SI, by the name | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | in the Meaning column |
 
-### `PSYCHRO.IP32_VAP_PRES_FROM_T_DEW_POINT`
+**Result:** one number. The unit is in the help text of the function.
 
-**In plain words:** Vapour pressure from dew-point temperature. Returns psi.
+**Errors:**
 
-**Call:** `=PSYCHRO.IP32_VAP_PRES_FROM_T_DEW_POINT(t_dew_point)`
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dew_point | number | IP, 32-bit float | Dew-point temperature in degF, -148 to 392. | see meaning |
+**Example:** `=PSYCHRO.HUM_RATIO_FROM_T_DEW_POINT(t_dew_point, pressure)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-**Result:** one number (see the help text for its unit).
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+### `hum_ratio_from_t_wet_bulb`
 
-**Example:** `=PSYCHRO.IP32_VAP_PRES_FROM_T_DEW_POINT(t_dew_point)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+**In plain words:** Tells you the humidity ratio when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you have a wet-bulb thermometer.
 
-**Method:** the XLL calls `rm_psychro_vap_pres_from_t_dew_point_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
+**Call:**
 
-### `PSYCHRO.IP32_VAPOR_PRESSURE_DEFICIT`
+- `=PSYCHRO.HUM_RATIO_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`: IP, C function `rm_psychro_hum_ratio_from_t_wet_bulb_ip`
+- `=PSYCHRO.SI_HUM_RATIO_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`: SI, C function `rm_psychro_hum_ratio_from_t_wet_bulb_si`
+- `=PSYCHRO.IP32_HUM_RATIO_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`: IP, 32-bit float, C function `rm_psychro_hum_ratio_from_t_wet_bulb_ip_f32`
+- `=PSYCHRO.SI32_HUM_RATIO_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`: SI, 32-bit float, C function `rm_psychro_hum_ratio_from_t_wet_bulb_si_f32`
 
-**In plain words:** Saturation vapour pressure minus vapour pressure. Returns psi.
-
-**Call:** `=PSYCHRO.IP32_VAPOR_PRESSURE_DEFICIT(t_dry_bulb, hum_ratio, pressure)`
-
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| t_dry_bulb | number | IP, 32-bit float | Dry-bulb temperature in degF, -148 to 392. | see meaning |
-| hum_ratio | number | IP, 32-bit float | Humidity ratio in lb/lb, 0 or more. | see meaning |
-| pressure | number | IP, 32-bit float | Total pressure in psi, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+| t_dry_bulb | number | IP or SI, by the name | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC. | in the Meaning column |
+| t_wet_bulb | number | IP or SI, by the name | IP: Wet-bulb temperature in degF, at most the dry bulb. SI: Wet-bulb temperature in degC, at most the dry bulb. | in the Meaning column |
+| pressure | number | IP or SI, by the name | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | in the Meaning column |
 
-**Example:** `=PSYCHRO.IP32_VAPOR_PRESSURE_DEFICIT(t_dry_bulb, hum_ratio, pressure)` with IP, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+**Result:** one number. The unit is in the help text of the function.
 
-**Method:** the XLL calls `rm_psychro_vapor_pressure_deficit_ip_f32` of the C library (`docs/c-api.md`) and gives its result.
+**Errors:**
 
-### `PSYCHRO.SI32_CALC_FROM_REL_HUM`
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**In plain words:** All SI moist-air properties from relative humidity. Row: hum_ratio kg/kg, t_wet_bulb degC, t_dew_point degC, vap_pres Pa, enthalpy J/kg, volume m3/kg, degree_of_saturation.
+**Example:** `=PSYCHRO.HUM_RATIO_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-**Call:** `=PSYCHRO.SI32_CALC_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI, 32-bit float | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| rel_hum | number | SI, 32-bit float | Relative humidity fraction, 0 to 1. | see meaning |
-| pressure | number | SI, 32-bit float | Total pressure in Pa, above 0. | see meaning |
-
-**Result:** a row of 7 numbers in the order of the help text. Use it as an array formula.
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI32_CALC_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_calc_from_rel_hum_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+### `hum_ratio_from_vap_pres`
 
-### `PSYCHRO.SI32_CALC_FROM_T_DEW_POINT`
+**In plain words:** Tells you how many kg of water the air holds for each kg of dry air, when you know the vapour pressure. Use it to move from a pressure view to a mass view.
 
-**In plain words:** All SI moist-air properties from dew-point temperature. Row: hum_ratio kg/kg, t_wet_bulb degC, rel_hum, vap_pres Pa, enthalpy J/kg, volume m3/kg, degree_of_saturation.
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_CALC_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)`
+- `=PSYCHRO.HUM_RATIO_FROM_VAP_PRES(vap_pres, pressure)`: IP, C function `rm_psychro_hum_ratio_from_vap_pres_ip`
+- `=PSYCHRO.SI_HUM_RATIO_FROM_VAP_PRES(vap_pres, pressure)`: SI, C function `rm_psychro_hum_ratio_from_vap_pres_si`
+- `=PSYCHRO.IP32_HUM_RATIO_FROM_VAP_PRES(vap_pres, pressure)`: IP, 32-bit float, C function `rm_psychro_hum_ratio_from_vap_pres_ip_f32`
+- `=PSYCHRO.SI32_HUM_RATIO_FROM_VAP_PRES(vap_pres, pressure)`: SI, 32-bit float, C function `rm_psychro_hum_ratio_from_vap_pres_si_f32`
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| t_dry_bulb | number | SI, 32-bit float | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| t_dew_point | number | SI, 32-bit float | Dew-point temperature in degC, at most the dry bulb. | see meaning |
-| pressure | number | SI, 32-bit float | Total pressure in Pa, above 0. | see meaning |
+| vap_pres | number | IP or SI, by the name | IP: Vapour pressure in psi, 0 or more. SI: Vapour pressure in Pa, 0 or more. | in the Meaning column |
+| pressure | number | IP or SI, by the name | IP: Total pressure in psi, above the vapour pressure. SI: Total pressure in Pa, above the vapour pressure. | in the Meaning column |
 
-**Result:** a row of 7 numbers in the order of the help text. Use it as an array formula.
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI32_CALC_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_calc_from_t_dew_point_si_f32` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI32_CALC_FROM_T_WET_BULB`
-
-**In plain words:** All SI moist-air properties from wet-bulb temperature. Row: hum_ratio kg/kg, t_dew_point degC, rel_hum, vap_pres Pa, enthalpy J/kg, volume m3/kg, degree_of_saturation.
-
-**Call:** `=PSYCHRO.SI32_CALC_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`
-
-**Inputs:**
+**Result:** one number. The unit is in the help text of the function.
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI, 32-bit float | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| t_wet_bulb | number | SI, 32-bit float | Wet-bulb temperature in degC, at most the dry bulb. | see meaning |
-| pressure | number | SI, 32-bit float | Total pressure in Pa, above 0. | see meaning |
+**Errors:**
 
-**Result:** a row of 7 numbers in the order of the help text. Use it as an array formula.
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Example:** `=PSYCHRO.HUM_RATIO_FROM_VAP_PRES(vap_pres, pressure)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-**Example:** `=PSYCHRO.SI32_CALC_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**Method:** the XLL calls `rm_psychro_calc_from_t_wet_bulb_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+### `moist_air_density`
 
-### `PSYCHRO.SI32_DEGREE_OF_SATURATION`
+**In plain words:** Tells you the mass of 1 m3 of moist air, water included. Use it to turn an air flow in volume into a flow in mass.
 
-**In plain words:** SI humidity ratio divided by saturated humidity ratio. Returns a fraction (1).
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_DEGREE_OF_SATURATION(t_dry_bulb, hum_ratio, pressure)`
+- `=PSYCHRO.MOIST_AIR_DENSITY(t_dry_bulb, hum_ratio, pressure)`: IP, C function `rm_psychro_moist_air_density_ip`
+- `=PSYCHRO.SI_MOIST_AIR_DENSITY(t_dry_bulb, hum_ratio, pressure)`: SI, C function `rm_psychro_moist_air_density_si`
+- `=PSYCHRO.IP32_MOIST_AIR_DENSITY(t_dry_bulb, hum_ratio, pressure)`: IP, 32-bit float, C function `rm_psychro_moist_air_density_ip_f32`
+- `=PSYCHRO.SI32_MOIST_AIR_DENSITY(t_dry_bulb, hum_ratio, pressure)`: SI, 32-bit float, C function `rm_psychro_moist_air_density_si_f32`
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| t_dry_bulb | number | SI, 32-bit float | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| hum_ratio | number | SI, 32-bit float | Humidity ratio in kg/kg, 0 or more. | see meaning |
-| pressure | number | SI, 32-bit float | Total pressure in Pa, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI32_DEGREE_OF_SATURATION(t_dry_bulb, hum_ratio, pressure)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_degree_of_saturation_si_f32` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI32_DRY_AIR_DENSITY`
-
-**In plain words:** Density of dry air. Returns kg/m3.
+| t_dry_bulb | number | IP or SI, by the name | IP: Dry-bulb temperature in degF. SI: Dry-bulb temperature in degC. | in the Meaning column |
+| hum_ratio | number | IP or SI, by the name | IP: Humidity ratio in lb/lb, 0 or more. SI: Humidity ratio in kg/kg, 0 or more. | in the Meaning column |
+| pressure | number | IP or SI, by the name | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | in the Meaning column |
 
-**Call:** `=PSYCHRO.SI32_DRY_AIR_DENSITY(t_dry_bulb, pressure)`
+**Result:** one number. The unit is in the help text of the function.
 
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI, 32-bit float | Dry-bulb temperature in degC. | see meaning |
-| pressure | number | SI, 32-bit float | Total pressure in Pa, above 0. | see meaning |
+**Errors:**
 
-**Result:** one number (see the help text for its unit).
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Example:** `=PSYCHRO.MOIST_AIR_DENSITY(t_dry_bulb, hum_ratio, pressure)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-**Example:** `=PSYCHRO.SI32_DRY_AIR_DENSITY(t_dry_bulb, pressure)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**Method:** the XLL calls `rm_psychro_dry_air_density_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+### `moist_air_enthalpy`
 
-### `PSYCHRO.SI32_DRY_AIR_ENTHALPY`
+**In plain words:** Tells you the heat content of moist air, for each kg of dry air in it. Use it to size heating, cooling and drying.
 
-**In plain words:** Enthalpy of dry air. Returns J/kg.
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_DRY_AIR_ENTHALPY(t_dry_bulb)`
+- `=PSYCHRO.MOIST_AIR_ENTHALPY(t_dry_bulb, hum_ratio)`: IP, C function `rm_psychro_moist_air_enthalpy_ip`
+- `=PSYCHRO.SI_MOIST_AIR_ENTHALPY(t_dry_bulb, hum_ratio)`: SI, C function `rm_psychro_moist_air_enthalpy_si`
+- `=PSYCHRO.IP32_MOIST_AIR_ENTHALPY(t_dry_bulb, hum_ratio)`: IP, 32-bit float, C function `rm_psychro_moist_air_enthalpy_ip_f32`
+- `=PSYCHRO.SI32_MOIST_AIR_ENTHALPY(t_dry_bulb, hum_ratio)`: SI, 32-bit float, C function `rm_psychro_moist_air_enthalpy_si_f32`
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| t_dry_bulb | number | SI, 32-bit float | Dry-bulb temperature in degC. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI32_DRY_AIR_ENTHALPY(t_dry_bulb)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_dry_air_enthalpy_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+| t_dry_bulb | number | IP or SI, by the name | IP: Dry-bulb temperature in degF. SI: Dry-bulb temperature in degC. | in the Meaning column |
+| hum_ratio | number | IP or SI, by the name | IP: Humidity ratio in lb/lb, 0 or more. SI: Humidity ratio in kg/kg, 0 or more. | in the Meaning column |
 
-### `PSYCHRO.SI32_DRY_AIR_VOLUME`
+**Result:** one number. The unit is in the help text of the function.
 
-**In plain words:** Specific volume of dry air. Returns m3/kg.
+**Errors:**
 
-**Call:** `=PSYCHRO.SI32_DRY_AIR_VOLUME(t_dry_bulb, pressure)`
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI, 32-bit float | Dry-bulb temperature in degC. | see meaning |
-| pressure | number | SI, 32-bit float | Total pressure in Pa, above 0. | see meaning |
+**Example:** `=PSYCHRO.MOIST_AIR_ENTHALPY(t_dry_bulb, hum_ratio)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-**Result:** one number (see the help text for its unit).
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+### `moist_air_volume`
 
-**Example:** `=PSYCHRO.SI32_DRY_AIR_VOLUME(t_dry_bulb, pressure)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+**In plain words:** Tells you how much space moist air takes, for each kg of dry air in it. Use it to size fans and ducts.
 
-**Method:** the XLL calls `rm_psychro_dry_air_volume_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+**Call:**
 
-### `PSYCHRO.SI32_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB`
+- `=PSYCHRO.MOIST_AIR_VOLUME(t_dry_bulb, hum_ratio, pressure)`: IP, C function `rm_psychro_moist_air_volume_ip`
+- `=PSYCHRO.SI_MOIST_AIR_VOLUME(t_dry_bulb, hum_ratio, pressure)`: SI, C function `rm_psychro_moist_air_volume_si`
+- `=PSYCHRO.IP32_MOIST_AIR_VOLUME(t_dry_bulb, hum_ratio, pressure)`: IP, 32-bit float, C function `rm_psychro_moist_air_volume_ip_f32`
+- `=PSYCHRO.SI32_MOIST_AIR_VOLUME(t_dry_bulb, hum_ratio, pressure)`: SI, 32-bit float, C function `rm_psychro_moist_air_volume_si_f32`
 
-**In plain words:** Humidity ratio from enthalpy and dry-bulb temperature. Returns kg/kg.
-
-**Call:** `=PSYCHRO.SI32_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB(enthalpy, t_dry_bulb)`
-
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| enthalpy | number | SI, 32-bit float | Enthalpy in J/kg. | see meaning |
-| t_dry_bulb | number | SI, 32-bit float | Dry-bulb temperature in degC. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+| t_dry_bulb | number | IP or SI, by the name | IP: Dry-bulb temperature in degF. SI: Dry-bulb temperature in degC. | in the Meaning column |
+| hum_ratio | number | IP or SI, by the name | IP: Humidity ratio in lb/lb, 0 or more. SI: Humidity ratio in kg/kg, 0 or more. | in the Meaning column |
+| pressure | number | IP or SI, by the name | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | in the Meaning column |
 
-**Example:** `=PSYCHRO.SI32_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB(enthalpy, t_dry_bulb)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+**Result:** one number. The unit is in the help text of the function.
 
-**Method:** the XLL calls `rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_f32` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI32_HUM_RATIO_FROM_REL_HUM`
-
-**In plain words:** Humidity ratio from relative humidity. Returns kg/kg.
-
-**Call:** `=PSYCHRO.SI32_HUM_RATIO_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI, 32-bit float | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| rel_hum | number | SI, 32-bit float | Relative humidity fraction, 0 to 1. | see meaning |
-| pressure | number | SI, 32-bit float | Total pressure in Pa, above 0. | see meaning |
+**Errors:**
 
-**Result:** one number (see the help text for its unit).
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Example:** `=PSYCHRO.MOIST_AIR_VOLUME(t_dry_bulb, hum_ratio, pressure)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-**Example:** `=PSYCHRO.SI32_HUM_RATIO_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**Method:** the XLL calls `rm_psychro_hum_ratio_from_rel_hum_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+### `rel_hum_from_hum_ratio`
 
-### `PSYCHRO.SI32_HUM_RATIO_FROM_SPECIFIC_HUM`
+**In plain words:** Tells you the relative humidity when you know how much water the air holds by mass. Use it to show a humidity that people know.
 
-**In plain words:** Humidity ratio from specific humidity. Returns kg/kg.
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_HUM_RATIO_FROM_SPECIFIC_HUM(specific_hum)`
+- `=PSYCHRO.REL_HUM_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`: IP, C function `rm_psychro_rel_hum_from_hum_ratio_ip`
+- `=PSYCHRO.SI_REL_HUM_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`: SI, C function `rm_psychro_rel_hum_from_hum_ratio_si`
+- `=PSYCHRO.IP32_REL_HUM_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`: IP, 32-bit float, C function `rm_psychro_rel_hum_from_hum_ratio_ip_f32`
+- `=PSYCHRO.SI32_REL_HUM_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`: SI, 32-bit float, C function `rm_psychro_rel_hum_from_hum_ratio_si_f32`
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| specific_hum | number | SI, 32-bit float | Specific humidity in kg/kg, 0 to below 1. | see meaning |
+| t_dry_bulb | number | IP or SI, by the name | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | in the Meaning column |
+| hum_ratio | number | IP or SI, by the name | IP: Humidity ratio in lb/lb, 0 or more. SI: Humidity ratio in kg/kg, 0 or more. | in the Meaning column |
+| pressure | number | IP or SI, by the name | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | in the Meaning column |
 
-**Result:** one number (see the help text for its unit).
+**Result:** one number. The unit is in the help text of the function.
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Errors:**
 
-**Example:** `=PSYCHRO.SI32_HUM_RATIO_FROM_SPECIFIC_HUM(specific_hum)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Method:** the XLL calls `rm_psychro_hum_ratio_from_specific_hum_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+**Example:** `=PSYCHRO.REL_HUM_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-### `PSYCHRO.SI32_HUM_RATIO_FROM_T_DEW_POINT`
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**In plain words:** Humidity ratio from dew-point temperature. Returns kg/kg.
+### `rel_hum_from_t_dew_point`
 
-**Call:** `=PSYCHRO.SI32_HUM_RATIO_FROM_T_DEW_POINT(t_dew_point, pressure)`
+**In plain words:** Tells you the relative humidity when you know the air temperature and the dew point. Use it to turn a dew-point reading into a humidity that people know.
 
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dew_point | number | SI, 32-bit float | Dew-point temperature in degC, -100 to 200. | see meaning |
-| pressure | number | SI, 32-bit float | Total pressure in Pa, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI32_HUM_RATIO_FROM_T_DEW_POINT(t_dew_point, pressure)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_hum_ratio_from_t_dew_point_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+**Call:**
 
-### `PSYCHRO.SI32_HUM_RATIO_FROM_T_WET_BULB`
+- `=PSYCHRO.REL_HUM_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point)`: IP, C function `rm_psychro_rel_hum_from_t_dew_point_ip`
+- `=PSYCHRO.SI_REL_HUM_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point)`: SI, C function `rm_psychro_rel_hum_from_t_dew_point_si`
+- `=PSYCHRO.IP32_REL_HUM_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point)`: IP, 32-bit float, C function `rm_psychro_rel_hum_from_t_dew_point_ip_f32`
+- `=PSYCHRO.SI32_REL_HUM_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point)`: SI, 32-bit float, C function `rm_psychro_rel_hum_from_t_dew_point_si_f32`
 
-**In plain words:** Humidity ratio from wet-bulb temperature. Returns kg/kg.
-
-**Call:** `=PSYCHRO.SI32_HUM_RATIO_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`
-
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| t_dry_bulb | number | SI, 32-bit float | Dry-bulb temperature in degC. | see meaning |
-| t_wet_bulb | number | SI, 32-bit float | Wet-bulb temperature in degC, at most the dry bulb. | see meaning |
-| pressure | number | SI, 32-bit float | Total pressure in Pa, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI32_HUM_RATIO_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_hum_ratio_from_t_wet_bulb_si_f32` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI32_HUM_RATIO_FROM_VAP_PRES`
-
-**In plain words:** Humidity ratio from vapour pressure. Returns kg/kg.
+| t_dry_bulb | number | IP or SI, by the name | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | in the Meaning column |
+| t_dew_point | number | IP or SI, by the name | IP: Dew-point temperature in degF, at most the dry bulb. SI: Dew-point temperature in degC, at most the dry bulb. | in the Meaning column |
 
-**Call:** `=PSYCHRO.SI32_HUM_RATIO_FROM_VAP_PRES(vap_pres, pressure)`
+**Result:** one number. The unit is in the help text of the function.
 
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| vap_pres | number | SI, 32-bit float | Vapour pressure in Pa, 0 or more. | see meaning |
-| pressure | number | SI, 32-bit float | Total pressure in Pa, above the vapour pressure. | see meaning |
+**Errors:**
 
-**Result:** one number (see the help text for its unit).
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Example:** `=PSYCHRO.REL_HUM_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-**Example:** `=PSYCHRO.SI32_HUM_RATIO_FROM_VAP_PRES(vap_pres, pressure)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**Method:** the XLL calls `rm_psychro_hum_ratio_from_vap_pres_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+### `rel_hum_from_t_wet_bulb`
 
-### `PSYCHRO.SI32_MOIST_AIR_DENSITY`
+**In plain words:** Tells you the relative humidity when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it with a wet-bulb thermometer.
 
-**In plain words:** Density of moist air. Returns kg/m3.
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_MOIST_AIR_DENSITY(t_dry_bulb, hum_ratio, pressure)`
+- `=PSYCHRO.REL_HUM_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`: IP, C function `rm_psychro_rel_hum_from_t_wet_bulb_ip`
+- `=PSYCHRO.SI_REL_HUM_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`: SI, C function `rm_psychro_rel_hum_from_t_wet_bulb_si`
+- `=PSYCHRO.IP32_REL_HUM_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`: IP, 32-bit float, C function `rm_psychro_rel_hum_from_t_wet_bulb_ip_f32`
+- `=PSYCHRO.SI32_REL_HUM_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`: SI, 32-bit float, C function `rm_psychro_rel_hum_from_t_wet_bulb_si_f32`
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| t_dry_bulb | number | SI, 32-bit float | Dry-bulb temperature in degC. | see meaning |
-| hum_ratio | number | SI, 32-bit float | Humidity ratio in kg/kg, 0 or more. | see meaning |
-| pressure | number | SI, 32-bit float | Total pressure in Pa, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI32_MOIST_AIR_DENSITY(t_dry_bulb, hum_ratio, pressure)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_moist_air_density_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+| t_dry_bulb | number | IP or SI, by the name | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | in the Meaning column |
+| t_wet_bulb | number | IP or SI, by the name | IP: Wet-bulb temperature in degF, at most the dry bulb. SI: Wet-bulb temperature in degC, at most the dry bulb. | in the Meaning column |
+| pressure | number | IP or SI, by the name | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | in the Meaning column |
 
-### `PSYCHRO.SI32_MOIST_AIR_ENTHALPY`
+**Result:** one number. The unit is in the help text of the function.
 
-**In plain words:** Enthalpy of moist air. Returns J/kg.
+**Errors:**
 
-**Call:** `=PSYCHRO.SI32_MOIST_AIR_ENTHALPY(t_dry_bulb, hum_ratio)`
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI, 32-bit float | Dry-bulb temperature in degC. | see meaning |
-| hum_ratio | number | SI, 32-bit float | Humidity ratio in kg/kg, 0 or more. | see meaning |
+**Example:** `=PSYCHRO.REL_HUM_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-**Result:** one number (see the help text for its unit).
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+### `rel_hum_from_vap_pres`
 
-**Example:** `=PSYCHRO.SI32_MOIST_AIR_ENTHALPY(t_dry_bulb, hum_ratio)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+**In plain words:** Tells you how full of water the air is, as a fraction, when you know the vapour pressure. Use it to show a humidity that people know.
 
-**Method:** the XLL calls `rm_psychro_moist_air_enthalpy_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+**Call:**
 
-### `PSYCHRO.SI32_MOIST_AIR_VOLUME`
+- `=PSYCHRO.REL_HUM_FROM_VAP_PRES(t_dry_bulb, vap_pres)`: IP, C function `rm_psychro_rel_hum_from_vap_pres_ip`
+- `=PSYCHRO.SI_REL_HUM_FROM_VAP_PRES(t_dry_bulb, vap_pres)`: SI, C function `rm_psychro_rel_hum_from_vap_pres_si`
+- `=PSYCHRO.IP32_REL_HUM_FROM_VAP_PRES(t_dry_bulb, vap_pres)`: IP, 32-bit float, C function `rm_psychro_rel_hum_from_vap_pres_ip_f32`
+- `=PSYCHRO.SI32_REL_HUM_FROM_VAP_PRES(t_dry_bulb, vap_pres)`: SI, 32-bit float, C function `rm_psychro_rel_hum_from_vap_pres_si_f32`
 
-**In plain words:** Specific volume of moist air. Returns m3/kg.
-
-**Call:** `=PSYCHRO.SI32_MOIST_AIR_VOLUME(t_dry_bulb, hum_ratio, pressure)`
-
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| t_dry_bulb | number | SI, 32-bit float | Dry-bulb temperature in degC. | see meaning |
-| hum_ratio | number | SI, 32-bit float | Humidity ratio in kg/kg, 0 or more. | see meaning |
-| pressure | number | SI, 32-bit float | Total pressure in Pa, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+| t_dry_bulb | number | IP or SI, by the name | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | in the Meaning column |
+| vap_pres | number | IP or SI, by the name | IP: Vapour pressure in psi, 0 or more. SI: Vapour pressure in Pa, 0 or more. | in the Meaning column |
 
-**Example:** `=PSYCHRO.SI32_MOIST_AIR_VOLUME(t_dry_bulb, hum_ratio, pressure)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+**Result:** one number. The unit is in the help text of the function.
 
-**Method:** the XLL calls `rm_psychro_moist_air_volume_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+**Errors:**
 
-### `PSYCHRO.SI32_REL_HUM_FROM_HUM_RATIO`
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**In plain words:** Relative humidity from humidity ratio. Returns a fraction (1).
+**Example:** `=PSYCHRO.REL_HUM_FROM_VAP_PRES(t_dry_bulb, vap_pres)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-**Call:** `=PSYCHRO.SI32_REL_HUM_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI, 32-bit float | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| hum_ratio | number | SI, 32-bit float | Humidity ratio in kg/kg, 0 or more. | see meaning |
-| pressure | number | SI, 32-bit float | Total pressure in Pa, above 0. | see meaning |
-
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI32_REL_HUM_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_rel_hum_from_hum_ratio_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+### `sat_air_enthalpy`
 
-### `PSYCHRO.SI32_REL_HUM_FROM_T_DEW_POINT`
+**In plain words:** Tells you the heat content of air that is full of water, at a given temperature and pressure. Use it for cooling-coil and drying work.
 
-**In plain words:** Relative humidity from dew-point temperature. Returns a fraction (1).
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_REL_HUM_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point)`
+- `=PSYCHRO.SAT_AIR_ENTHALPY(t_dry_bulb, pressure)`: IP, C function `rm_psychro_sat_air_enthalpy_ip`
+- `=PSYCHRO.SI_SAT_AIR_ENTHALPY(t_dry_bulb, pressure)`: SI, C function `rm_psychro_sat_air_enthalpy_si`
+- `=PSYCHRO.IP32_SAT_AIR_ENTHALPY(t_dry_bulb, pressure)`: IP, 32-bit float, C function `rm_psychro_sat_air_enthalpy_ip_f32`
+- `=PSYCHRO.SI32_SAT_AIR_ENTHALPY(t_dry_bulb, pressure)`: SI, 32-bit float, C function `rm_psychro_sat_air_enthalpy_si_f32`
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| t_dry_bulb | number | SI, 32-bit float | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| t_dew_point | number | SI, 32-bit float | Dew-point temperature in degC, at most the dry bulb. | see meaning |
+| t_dry_bulb | number | IP or SI, by the name | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | in the Meaning column |
+| pressure | number | IP or SI, by the name | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | in the Meaning column |
 
-**Result:** one number (see the help text for its unit).
-
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
-
-**Example:** `=PSYCHRO.SI32_REL_HUM_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
-
-**Method:** the XLL calls `rm_psychro_rel_hum_from_t_dew_point_si_f32` of the C library (`docs/c-api.md`) and gives its result.
-
-### `PSYCHRO.SI32_REL_HUM_FROM_T_WET_BULB`
-
-**In plain words:** Relative humidity from wet-bulb temperature. Returns a fraction (1).
-
-**Call:** `=PSYCHRO.SI32_REL_HUM_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`
-
-**Inputs:**
+**Result:** one number. The unit is in the help text of the function.
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| t_dry_bulb | number | SI, 32-bit float | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| t_wet_bulb | number | SI, 32-bit float | Wet-bulb temperature in degC, at most the dry bulb. | see meaning |
-| pressure | number | SI, 32-bit float | Total pressure in Pa, above 0. | see meaning |
+**Errors:**
 
-**Result:** one number (see the help text for its unit).
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Example:** `=PSYCHRO.SAT_AIR_ENTHALPY(t_dry_bulb, pressure)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-**Example:** `=PSYCHRO.SI32_REL_HUM_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**Method:** the XLL calls `rm_psychro_rel_hum_from_t_wet_bulb_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+### `sat_hum_ratio`
 
-### `PSYCHRO.SI32_REL_HUM_FROM_VAP_PRES`
+**In plain words:** Tells you the most water that air can carry, in kg per kg of dry air, at a given temperature and pressure. Use it to know when air is full.
 
-**In plain words:** Relative humidity from vapour pressure. Returns a fraction (1).
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_REL_HUM_FROM_VAP_PRES(t_dry_bulb, vap_pres)`
+- `=PSYCHRO.SAT_HUM_RATIO(t_dry_bulb, pressure)`: IP, C function `rm_psychro_sat_hum_ratio_ip`
+- `=PSYCHRO.SI_SAT_HUM_RATIO(t_dry_bulb, pressure)`: SI, C function `rm_psychro_sat_hum_ratio_si`
+- `=PSYCHRO.IP32_SAT_HUM_RATIO(t_dry_bulb, pressure)`: IP, 32-bit float, C function `rm_psychro_sat_hum_ratio_ip_f32`
+- `=PSYCHRO.SI32_SAT_HUM_RATIO(t_dry_bulb, pressure)`: SI, 32-bit float, C function `rm_psychro_sat_hum_ratio_si_f32`
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| t_dry_bulb | number | SI, 32-bit float | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| vap_pres | number | SI, 32-bit float | Vapour pressure in Pa, 0 or more. | see meaning |
+| t_dry_bulb | number | IP or SI, by the name | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | in the Meaning column |
+| pressure | number | IP or SI, by the name | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | in the Meaning column |
+
+**Result:** one number. The unit is in the help text of the function.
+
+**Errors:**
 
-**Result:** one number (see the help text for its unit).
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Example:** `=PSYCHRO.SAT_HUM_RATIO(t_dry_bulb, pressure)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-**Example:** `=PSYCHRO.SI32_REL_HUM_FROM_VAP_PRES(t_dry_bulb, vap_pres)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**Method:** the XLL calls `rm_psychro_rel_hum_from_vap_pres_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+### `sat_vap_pres`
 
-### `PSYCHRO.SI32_SAT_AIR_ENTHALPY`
+**In plain words:** Tells you the most water vapour that air can hold at a given temperature, written as a pressure. Use it as the base of most humidity work.
 
-**In plain words:** Enthalpy of saturated air. Returns J/kg.
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_SAT_AIR_ENTHALPY(t_dry_bulb, pressure)`
+- `=PSYCHRO.SAT_VAP_PRES(t_dry_bulb)`: IP, C function `rm_psychro_sat_vap_pres_ip`
+- `=PSYCHRO.SI_SAT_VAP_PRES(t_dry_bulb)`: SI, C function `rm_psychro_sat_vap_pres_si`
+- `=PSYCHRO.IP32_SAT_VAP_PRES(t_dry_bulb)`: IP, 32-bit float, C function `rm_psychro_sat_vap_pres_ip_f32`
+- `=PSYCHRO.SI32_SAT_VAP_PRES(t_dry_bulb)`: SI, 32-bit float, C function `rm_psychro_sat_vap_pres_si_f32`
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| t_dry_bulb | number | SI, 32-bit float | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| pressure | number | SI, 32-bit float | Total pressure in Pa, above 0. | see meaning |
+| t_dry_bulb | number | IP or SI, by the name | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | in the Meaning column |
 
-**Result:** one number (see the help text for its unit).
+**Result:** one number. The unit is in the help text of the function.
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Errors:**
 
-**Example:** `=PSYCHRO.SI32_SAT_AIR_ENTHALPY(t_dry_bulb, pressure)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Method:** the XLL calls `rm_psychro_sat_air_enthalpy_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+**Example:** `=PSYCHRO.SAT_VAP_PRES(t_dry_bulb)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-### `PSYCHRO.SI32_SAT_HUM_RATIO`
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**In plain words:** Humidity ratio of saturated air. Returns kg/kg.
+### `sea_level_pressure`
 
-**Call:** `=PSYCHRO.SI32_SAT_HUM_RATIO(t_dry_bulb, pressure)`
+**In plain words:** Tells you what the pressure would be at sea level, when you know the pressure at your height. Use it to compare readings from places at different heights.
 
+**Call:**
+
+- `=PSYCHRO.SEA_LEVEL_PRESSURE(station_pressure, altitude, t_dry_bulb)`: IP, C function `rm_psychro_sea_level_pressure_ip`
+- `=PSYCHRO.SI_SEA_LEVEL_PRESSURE(station_pressure, altitude, t_dry_bulb)`: SI, C function `rm_psychro_sea_level_pressure_si`
+- `=PSYCHRO.IP32_SEA_LEVEL_PRESSURE(station_pressure, altitude, t_dry_bulb)`: IP, 32-bit float, C function `rm_psychro_sea_level_pressure_ip_f32`
+- `=PSYCHRO.SI32_SEA_LEVEL_PRESSURE(station_pressure, altitude, t_dry_bulb)`: SI, 32-bit float, C function `rm_psychro_sea_level_pressure_si_f32`
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| t_dry_bulb | number | SI, 32-bit float | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| pressure | number | SI, 32-bit float | Total pressure in Pa, above 0. | see meaning |
+| station_pressure | number | IP or SI, by the name | IP: Station pressure in psi, above 0. SI: Station pressure in Pa, above 0. | in the Meaning column |
+| altitude | number | IP or SI, by the name | IP: Altitude in ft. SI: Altitude in m. | in the Meaning column |
+| t_dry_bulb | number | IP or SI, by the name | IP: Dry-bulb temperature in degF. SI: Dry-bulb temperature in degC. | in the Meaning column |
+
+**Result:** one number. The unit is in the help text of the function.
+
+**Errors:**
 
-**Result:** one number (see the help text for its unit).
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Example:** `=PSYCHRO.SEA_LEVEL_PRESSURE(station_pressure, altitude, t_dry_bulb)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-**Example:** `=PSYCHRO.SI32_SAT_HUM_RATIO(t_dry_bulb, pressure)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**Method:** the XLL calls `rm_psychro_sat_hum_ratio_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+### `specific_hum_from_hum_ratio`
 
-### `PSYCHRO.SI32_SAT_VAP_PRES`
+**In plain words:** Changes a humidity ratio into a specific humidity. The first counts water per kg of dry air. The second counts water per kg of moist air.
 
-**In plain words:** Saturation vapour pressure. Returns Pa.
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_SAT_VAP_PRES(t_dry_bulb)`
+- `=PSYCHRO.SPECIFIC_HUM_FROM_HUM_RATIO(hum_ratio)`: IP, C function `rm_psychro_specific_hum_from_hum_ratio_ip`
+- `=PSYCHRO.SI_SPECIFIC_HUM_FROM_HUM_RATIO(hum_ratio)`: SI, C function `rm_psychro_specific_hum_from_hum_ratio_si`
+- `=PSYCHRO.IP32_SPECIFIC_HUM_FROM_HUM_RATIO(hum_ratio)`: IP, 32-bit float, C function `rm_psychro_specific_hum_from_hum_ratio_ip_f32`
+- `=PSYCHRO.SI32_SPECIFIC_HUM_FROM_HUM_RATIO(hum_ratio)`: SI, 32-bit float, C function `rm_psychro_specific_hum_from_hum_ratio_si_f32`
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| t_dry_bulb | number | SI, 32-bit float | Dry-bulb temperature in degC, -100 to 200. | see meaning |
+| hum_ratio | number | IP or SI, by the name | IP: Humidity ratio in lb/lb, 0 or more. SI: Humidity ratio in kg/kg, 0 or more. | in the Meaning column |
 
-**Result:** one number (see the help text for its unit).
+**Result:** one number. The unit is in the help text of the function.
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Errors:**
 
-**Example:** `=PSYCHRO.SI32_SAT_VAP_PRES(t_dry_bulb)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Method:** the XLL calls `rm_psychro_sat_vap_pres_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+**Example:** `=PSYCHRO.SPECIFIC_HUM_FROM_HUM_RATIO(hum_ratio)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-### `PSYCHRO.SI32_SEA_LEVEL_PRESSURE`
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**In plain words:** Sea-level pressure from station pressure. Returns Pa.
+### `standard_atm_pressure`
 
-**Call:** `=PSYCHRO.SI32_SEA_LEVEL_PRESSURE(station_pressure, altitude, t_dry_bulb)`
+**In plain words:** Tells you the air pressure of a standard atmosphere at a height above sea level. Use it when you have no barometer reading.
 
+**Call:**
+
+- `=PSYCHRO.STANDARD_ATM_PRESSURE(altitude)`: IP, C function `rm_psychro_standard_atm_pressure_ip`
+- `=PSYCHRO.SI_STANDARD_ATM_PRESSURE(altitude)`: SI, C function `rm_psychro_standard_atm_pressure_si`
+- `=PSYCHRO.IP32_STANDARD_ATM_PRESSURE(altitude)`: IP, 32-bit float, C function `rm_psychro_standard_atm_pressure_ip_f32`
+- `=PSYCHRO.SI32_STANDARD_ATM_PRESSURE(altitude)`: SI, 32-bit float, C function `rm_psychro_standard_atm_pressure_si_f32`
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| station_pressure | number | SI, 32-bit float | Station pressure in Pa, above 0. | see meaning |
-| altitude | number | SI, 32-bit float | Altitude in m. | see meaning |
-| t_dry_bulb | number | SI, 32-bit float | Dry-bulb temperature in degC. | see meaning |
+| altitude | number | IP or SI, by the name | IP: Altitude in ft, below about 145446. SI: Altitude in m, below about 44307. | in the Meaning column |
+
+**Result:** one number. The unit is in the help text of the function.
+
+**Errors:**
 
-**Result:** one number (see the help text for its unit).
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Example:** `=PSYCHRO.STANDARD_ATM_PRESSURE(altitude)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-**Example:** `=PSYCHRO.SI32_SEA_LEVEL_PRESSURE(station_pressure, altitude, t_dry_bulb)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**Method:** the XLL calls `rm_psychro_sea_level_pressure_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+### `standard_atm_temperature`
 
-### `PSYCHRO.SI32_SPECIFIC_HUM_FROM_HUM_RATIO`
+**In plain words:** Tells you the air temperature of a standard atmosphere at a height above sea level. Use it as a default when you have no measured temperature.
 
-**In plain words:** Specific humidity from humidity ratio. Returns kg/kg.
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_SPECIFIC_HUM_FROM_HUM_RATIO(hum_ratio)`
+- `=PSYCHRO.STANDARD_ATM_TEMPERATURE(altitude)`: IP, C function `rm_psychro_standard_atm_temperature_ip`
+- `=PSYCHRO.SI_STANDARD_ATM_TEMPERATURE(altitude)`: SI, C function `rm_psychro_standard_atm_temperature_si`
+- `=PSYCHRO.IP32_STANDARD_ATM_TEMPERATURE(altitude)`: IP, 32-bit float, C function `rm_psychro_standard_atm_temperature_ip_f32`
+- `=PSYCHRO.SI32_STANDARD_ATM_TEMPERATURE(altitude)`: SI, 32-bit float, C function `rm_psychro_standard_atm_temperature_si_f32`
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| hum_ratio | number | SI, 32-bit float | Humidity ratio in kg/kg, 0 or more. | see meaning |
+| altitude | number | IP or SI, by the name | IP: Altitude in ft. SI: Altitude in m. | in the Meaning column |
 
-**Result:** one number (see the help text for its unit).
+**Result:** one number. The unit is in the help text of the function.
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Errors:**
 
-**Example:** `=PSYCHRO.SI32_SPECIFIC_HUM_FROM_HUM_RATIO(hum_ratio)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Method:** the XLL calls `rm_psychro_specific_hum_from_hum_ratio_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+**Example:** `=PSYCHRO.STANDARD_ATM_TEMPERATURE(altitude)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-### `PSYCHRO.SI32_STANDARD_ATM_PRESSURE`
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**In plain words:** Standard-atmosphere pressure. Returns Pa.
+### `station_pressure`
 
-**Call:** `=PSYCHRO.SI32_STANDARD_ATM_PRESSURE(altitude)`
+**In plain words:** Tells you the pressure that a barometer shows at your height, when you know the sea-level pressure of a weather report. It is the reverse of `sea_level_pressure`.
 
+**Call:**
+
+- `=PSYCHRO.STATION_PRESSURE(sea_level_pressure, altitude, t_dry_bulb)`: IP, C function `rm_psychro_station_pressure_ip`
+- `=PSYCHRO.SI_STATION_PRESSURE(sea_level_pressure, altitude, t_dry_bulb)`: SI, C function `rm_psychro_station_pressure_si`
+- `=PSYCHRO.IP32_STATION_PRESSURE(sea_level_pressure, altitude, t_dry_bulb)`: IP, 32-bit float, C function `rm_psychro_station_pressure_ip_f32`
+- `=PSYCHRO.SI32_STATION_PRESSURE(sea_level_pressure, altitude, t_dry_bulb)`: SI, 32-bit float, C function `rm_psychro_station_pressure_si_f32`
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| altitude | number | SI, 32-bit float | Altitude in m, below about 44307. | see meaning |
+| sea_level_pressure | number | IP or SI, by the name | IP: Sea-level pressure in psi, above 0. SI: Sea-level pressure in Pa, above 0. | in the Meaning column |
+| altitude | number | IP or SI, by the name | IP: Altitude in ft. SI: Altitude in m. | in the Meaning column |
+| t_dry_bulb | number | IP or SI, by the name | IP: Dry-bulb temperature in degF. SI: Dry-bulb temperature in degC. | in the Meaning column |
+
+**Result:** one number. The unit is in the help text of the function.
+
+**Errors:**
 
-**Result:** one number (see the help text for its unit).
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Example:** `=PSYCHRO.STATION_PRESSURE(sea_level_pressure, altitude, t_dry_bulb)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-**Example:** `=PSYCHRO.SI32_STANDARD_ATM_PRESSURE(altitude)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**Method:** the XLL calls `rm_psychro_standard_atm_pressure_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+### `t_dew_point_from_hum_ratio`
 
-### `PSYCHRO.SI32_STANDARD_ATM_TEMPERATURE`
+**In plain words:** Tells you the dew point when you know how much water the air holds by mass. Use it when your data is a humidity ratio.
 
-**In plain words:** Standard-atmosphere temperature. Returns degC.
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_STANDARD_ATM_TEMPERATURE(altitude)`
+- `=PSYCHRO.T_DEW_POINT_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`: IP, C function `rm_psychro_t_dew_point_from_hum_ratio_ip`
+- `=PSYCHRO.SI_T_DEW_POINT_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`: SI, C function `rm_psychro_t_dew_point_from_hum_ratio_si`
+- `=PSYCHRO.IP32_T_DEW_POINT_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`: IP, 32-bit float, C function `rm_psychro_t_dew_point_from_hum_ratio_ip_f32`
+- `=PSYCHRO.SI32_T_DEW_POINT_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`: SI, 32-bit float, C function `rm_psychro_t_dew_point_from_hum_ratio_si_f32`
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| altitude | number | SI, 32-bit float | Altitude in m. | see meaning |
+| t_dry_bulb | number | IP or SI, by the name | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | in the Meaning column |
+| hum_ratio | number | IP or SI, by the name | IP: Humidity ratio in lb/lb, 0 or more. SI: Humidity ratio in kg/kg, 0 or more. | in the Meaning column |
+| pressure | number | IP or SI, by the name | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | in the Meaning column |
 
-**Result:** one number (see the help text for its unit).
+**Result:** one number. The unit is in the help text of the function.
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Errors:**
 
-**Example:** `=PSYCHRO.SI32_STANDARD_ATM_TEMPERATURE(altitude)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Method:** the XLL calls `rm_psychro_standard_atm_temperature_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+**Example:** `=PSYCHRO.T_DEW_POINT_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-### `PSYCHRO.SI32_STATION_PRESSURE`
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**In plain words:** Station pressure from sea-level pressure. Returns Pa.
+### `t_dew_point_from_rel_hum`
 
-**Call:** `=PSYCHRO.SI32_STATION_PRESSURE(sea_level_pressure, altitude, t_dry_bulb)`
+**In plain words:** Tells you the temperature at which the air starts to drop water, when you know the temperature and the relative humidity. Use it to check if a wall or a pipe will get wet.
 
+**Call:**
+
+- `=PSYCHRO.T_DEW_POINT_FROM_REL_HUM(t_dry_bulb, rel_hum)`: IP, C function `rm_psychro_t_dew_point_from_rel_hum_ip`
+- `=PSYCHRO.SI_T_DEW_POINT_FROM_REL_HUM(t_dry_bulb, rel_hum)`: SI, C function `rm_psychro_t_dew_point_from_rel_hum_si`
+- `=PSYCHRO.IP32_T_DEW_POINT_FROM_REL_HUM(t_dry_bulb, rel_hum)`: IP, 32-bit float, C function `rm_psychro_t_dew_point_from_rel_hum_ip_f32`
+- `=PSYCHRO.SI32_T_DEW_POINT_FROM_REL_HUM(t_dry_bulb, rel_hum)`: SI, 32-bit float, C function `rm_psychro_t_dew_point_from_rel_hum_si_f32`
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| sea_level_pressure | number | SI, 32-bit float | Sea-level pressure in Pa, above 0. | see meaning |
-| altitude | number | SI, 32-bit float | Altitude in m. | see meaning |
-| t_dry_bulb | number | SI, 32-bit float | Dry-bulb temperature in degC. | see meaning |
+| t_dry_bulb | number | IP or SI, by the name | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | in the Meaning column |
+| rel_hum | number | IP or SI, by the name | IP: Relative humidity fraction, 0 to 1. SI: Relative humidity fraction, 0 to 1. | in the Meaning column |
+
+**Result:** one number. The unit is in the help text of the function.
+
+**Errors:**
 
-**Result:** one number (see the help text for its unit).
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Example:** `=PSYCHRO.T_DEW_POINT_FROM_REL_HUM(t_dry_bulb, rel_hum)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-**Example:** `=PSYCHRO.SI32_STATION_PRESSURE(sea_level_pressure, altitude, t_dry_bulb)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**Method:** the XLL calls `rm_psychro_station_pressure_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+### `t_dew_point_from_t_wet_bulb`
 
-### `PSYCHRO.SI32_T_CELSIUS_FROM_T_KELVIN`
+**In plain words:** Tells you the dew point when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you have a wet-bulb thermometer.
 
-**In plain words:** Temperature in degrees Celsius from kelvin. Returns degC.
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_T_CELSIUS_FROM_T_KELVIN(t_kelvin)`
+- `=PSYCHRO.T_DEW_POINT_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`: IP, C function `rm_psychro_t_dew_point_from_t_wet_bulb_ip`
+- `=PSYCHRO.SI_T_DEW_POINT_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`: SI, C function `rm_psychro_t_dew_point_from_t_wet_bulb_si`
+- `=PSYCHRO.IP32_T_DEW_POINT_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`: IP, 32-bit float, C function `rm_psychro_t_dew_point_from_t_wet_bulb_ip_f32`
+- `=PSYCHRO.SI32_T_DEW_POINT_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`: SI, 32-bit float, C function `rm_psychro_t_dew_point_from_t_wet_bulb_si_f32`
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| t_kelvin | number | SI, 32-bit float | Temperature in K. | see meaning |
+| t_dry_bulb | number | IP or SI, by the name | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | in the Meaning column |
+| t_wet_bulb | number | IP or SI, by the name | IP: Wet-bulb temperature in degF, at most the dry bulb. SI: Wet-bulb temperature in degC, at most the dry bulb. | in the Meaning column |
+| pressure | number | IP or SI, by the name | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | in the Meaning column |
 
-**Result:** one number (see the help text for its unit).
+**Result:** one number. The unit is in the help text of the function.
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Errors:**
 
-**Example:** `=PSYCHRO.SI32_T_CELSIUS_FROM_T_KELVIN(t_kelvin)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Method:** the XLL calls `rm_psychro_t_celsius_from_t_kelvin_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+**Example:** `=PSYCHRO.T_DEW_POINT_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-### `PSYCHRO.SI32_T_DEW_POINT_FROM_HUM_RATIO`
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**In plain words:** Dew-point temperature from humidity ratio. Returns degC.
+### `t_dew_point_from_vap_pres`
 
-**Call:** `=PSYCHRO.SI32_T_DEW_POINT_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`
+**In plain words:** Tells you the dew point when you know the vapour pressure. Use it when your data is a pressure of water vapour.
 
+**Call:**
+
+- `=PSYCHRO.T_DEW_POINT_FROM_VAP_PRES(t_dry_bulb, vap_pres)`: IP, C function `rm_psychro_t_dew_point_from_vap_pres_ip`
+- `=PSYCHRO.SI_T_DEW_POINT_FROM_VAP_PRES(t_dry_bulb, vap_pres)`: SI, C function `rm_psychro_t_dew_point_from_vap_pres_si`
+- `=PSYCHRO.IP32_T_DEW_POINT_FROM_VAP_PRES(t_dry_bulb, vap_pres)`: IP, 32-bit float, C function `rm_psychro_t_dew_point_from_vap_pres_ip_f32`
+- `=PSYCHRO.SI32_T_DEW_POINT_FROM_VAP_PRES(t_dry_bulb, vap_pres)`: SI, 32-bit float, C function `rm_psychro_t_dew_point_from_vap_pres_si_f32`
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| t_dry_bulb | number | SI, 32-bit float | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| hum_ratio | number | SI, 32-bit float | Humidity ratio in kg/kg, 0 or more. | see meaning |
-| pressure | number | SI, 32-bit float | Total pressure in Pa, above 0. | see meaning |
+| t_dry_bulb | number | IP or SI, by the name | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | in the Meaning column |
+| vap_pres | number | IP or SI, by the name | IP: Vapour pressure in psi, inside the saturation range. SI: Vapour pressure in Pa, inside the saturation range. | in the Meaning column |
+
+**Result:** one number. The unit is in the help text of the function.
+
+**Errors:**
 
-**Result:** one number (see the help text for its unit).
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Example:** `=PSYCHRO.T_DEW_POINT_FROM_VAP_PRES(t_dry_bulb, vap_pres)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-**Example:** `=PSYCHRO.SI32_T_DEW_POINT_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**Method:** the XLL calls `rm_psychro_t_dew_point_from_hum_ratio_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+### `t_dry_bulb_from_enthalpy_and_hum_ratio`
 
-### `PSYCHRO.SI32_T_DEW_POINT_FROM_REL_HUM`
+**In plain words:** Tells you the air temperature when you know the heat content and the humidity ratio. Use it to undo a moist-air enthalpy calculation.
 
-**In plain words:** Dew-point temperature from relative humidity. Returns degC.
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_T_DEW_POINT_FROM_REL_HUM(t_dry_bulb, rel_hum)`
+- `=PSYCHRO.T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO(enthalpy, hum_ratio)`: IP, C function `rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip`
+- `=PSYCHRO.SI_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO(enthalpy, hum_ratio)`: SI, C function `rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si`
+- `=PSYCHRO.IP32_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO(enthalpy, hum_ratio)`: IP, 32-bit float, C function `rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32`
+- `=PSYCHRO.SI32_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO(enthalpy, hum_ratio)`: SI, 32-bit float, C function `rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32`
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| t_dry_bulb | number | SI, 32-bit float | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| rel_hum | number | SI, 32-bit float | Relative humidity fraction, 0 to 1. | see meaning |
+| enthalpy | number | IP or SI, by the name | IP: Enthalpy in Btu/lb. SI: Enthalpy in J/kg. | in the Meaning column |
+| hum_ratio | number | IP or SI, by the name | IP: Humidity ratio in lb/lb, 0 or more. SI: Humidity ratio in kg/kg, 0 or more. | in the Meaning column |
 
-**Result:** one number (see the help text for its unit).
+**Result:** one number. The unit is in the help text of the function.
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Errors:**
 
-**Example:** `=PSYCHRO.SI32_T_DEW_POINT_FROM_REL_HUM(t_dry_bulb, rel_hum)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Method:** the XLL calls `rm_psychro_t_dew_point_from_rel_hum_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+**Example:** `=PSYCHRO.T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO(enthalpy, hum_ratio)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-### `PSYCHRO.SI32_T_DEW_POINT_FROM_T_WET_BULB`
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**In plain words:** Dew-point temperature from wet-bulb temperature. Returns degC.
+### `t_dry_bulb_from_moist_air_volume_and_hum_ratio`
 
-**Call:** `=PSYCHRO.SI32_T_DEW_POINT_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)`
+**In plain words:** Tells you the air temperature when you know the volume of the air and the humidity ratio. Use it to undo a moist-air volume calculation.
 
+**Call:**
+
+- `=PSYCHRO.T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO(volume, hum_ratio, pressure)`: IP, C function `rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip`
+- `=PSYCHRO.SI_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO(volume, hum_ratio, pressure)`: SI, C function `rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si`
+- `=PSYCHRO.IP32_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO(volume, hum_ratio, pressure)`: IP, 32-bit float, C function `rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_f32`
+- `=PSYCHRO.SI32_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO(volume, hum_ratio, pressure)`: SI, 32-bit float, C function `rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_f32`
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| t_dry_bulb | number | SI, 32-bit float | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| t_wet_bulb | number | SI, 32-bit float | Wet-bulb temperature in degC, at most the dry bulb. | see meaning |
-| pressure | number | SI, 32-bit float | Total pressure in Pa, above 0. | see meaning |
+| volume | number | IP or SI, by the name | IP: Specific volume in ft3/lb. SI: Specific volume in m3/kg. | in the Meaning column |
+| hum_ratio | number | IP or SI, by the name | IP: Humidity ratio in lb/lb, 0 or more. SI: Humidity ratio in kg/kg, 0 or more. | in the Meaning column |
+| pressure | number | IP or SI, by the name | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | in the Meaning column |
+
+**Result:** one number. The unit is in the help text of the function.
+
+**Errors:**
 
-**Result:** one number (see the help text for its unit).
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Example:** `=PSYCHRO.T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO(volume, hum_ratio, pressure)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-**Example:** `=PSYCHRO.SI32_T_DEW_POINT_FROM_T_WET_BULB(t_dry_bulb, t_wet_bulb, pressure)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**Method:** the XLL calls `rm_psychro_t_dew_point_from_t_wet_bulb_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+### `t_fahrenheit_from_t_rankine`
 
-### `PSYCHRO.SI32_T_DEW_POINT_FROM_VAP_PRES`
+**In plain words:** Changes a temperature from degrees Rankine to degrees Fahrenheit. Use it to show an absolute IP temperature in a common scale.
 
-**In plain words:** Dew-point temperature from vapour pressure. Returns degC.
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_T_DEW_POINT_FROM_VAP_PRES(t_dry_bulb, vap_pres)`
+- `=PSYCHRO.T_FAHRENHEIT_FROM_T_RANKINE(t_rankine)`: IP, C function `rm_psychro_t_fahrenheit_from_t_rankine_ip`
+- `=PSYCHRO.IP32_T_FAHRENHEIT_FROM_T_RANKINE(t_rankine)`: IP, 32-bit float, C function `rm_psychro_t_fahrenheit_from_t_rankine_ip_f32`
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| t_dry_bulb | number | SI, 32-bit float | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| vap_pres | number | SI, 32-bit float | Vapour pressure in Pa, inside the saturation range. | see meaning |
+| t_rankine | number | IP or SI, by the name | IP: Temperature in degR. SI: Temperature in degR. | in the Meaning column |
 
-**Result:** one number (see the help text for its unit).
+**Result:** one number. The unit is in the help text of the function.
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Errors:**
 
-**Example:** `=PSYCHRO.SI32_T_DEW_POINT_FROM_VAP_PRES(t_dry_bulb, vap_pres)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Method:** the XLL calls `rm_psychro_t_dew_point_from_vap_pres_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+**Example:** `=PSYCHRO.T_FAHRENHEIT_FROM_T_RANKINE(t_rankine)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-### `PSYCHRO.SI32_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO`
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**In plain words:** Dry-bulb temperature from enthalpy and humidity ratio. Returns degC.
+### `t_rankine_from_t_fahrenheit`
 
-**Call:** `=PSYCHRO.SI32_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO(enthalpy, hum_ratio)`
+**In plain words:** Changes a temperature from degrees Fahrenheit to degrees Rankine. Use it for work in inch-pound (IP) units.
 
+**Call:**
+
+- `=PSYCHRO.T_RANKINE_FROM_T_FAHRENHEIT(t_fahrenheit)`: IP, C function `rm_psychro_t_rankine_from_t_fahrenheit_ip`
+- `=PSYCHRO.IP32_T_RANKINE_FROM_T_FAHRENHEIT(t_fahrenheit)`: IP, 32-bit float, C function `rm_psychro_t_rankine_from_t_fahrenheit_ip_f32`
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| enthalpy | number | SI, 32-bit float | Enthalpy in J/kg. | see meaning |
-| hum_ratio | number | SI, 32-bit float | Humidity ratio in kg/kg, 0 or more. | see meaning |
+| t_fahrenheit | number | IP or SI, by the name | IP: Temperature in degF. SI: Temperature in degF. | in the Meaning column |
+
+**Result:** one number. The unit is in the help text of the function.
+
+**Errors:**
 
-**Result:** one number (see the help text for its unit).
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Example:** `=PSYCHRO.T_RANKINE_FROM_T_FAHRENHEIT(t_fahrenheit)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-**Example:** `=PSYCHRO.SI32_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO(enthalpy, hum_ratio)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**Method:** the XLL calls `rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+### `t_wet_bulb_from_hum_ratio`
 
-### `PSYCHRO.SI32_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO`
+**In plain words:** Tells you what a wet-bulb thermometer would show, when you know how much water the air holds by mass. Use it when your data is a humidity ratio.
 
-**In plain words:** Dry-bulb temperature from moist-air volume. Returns degC.
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO(volume, hum_ratio, pressure)`
+- `=PSYCHRO.T_WET_BULB_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`: IP, C function `rm_psychro_t_wet_bulb_from_hum_ratio_ip`
+- `=PSYCHRO.SI_T_WET_BULB_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`: SI, C function `rm_psychro_t_wet_bulb_from_hum_ratio_si`
+- `=PSYCHRO.IP32_T_WET_BULB_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`: IP, 32-bit float, C function `rm_psychro_t_wet_bulb_from_hum_ratio_ip_f32`
+- `=PSYCHRO.SI32_T_WET_BULB_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`: SI, 32-bit float, C function `rm_psychro_t_wet_bulb_from_hum_ratio_si_f32`
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| volume | number | SI, 32-bit float | Specific volume in m3/kg. | see meaning |
-| hum_ratio | number | SI, 32-bit float | Humidity ratio in kg/kg, 0 or more. | see meaning |
-| pressure | number | SI, 32-bit float | Total pressure in Pa, above 0. | see meaning |
+| t_dry_bulb | number | IP or SI, by the name | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | in the Meaning column |
+| hum_ratio | number | IP or SI, by the name | IP: Humidity ratio in lb/lb, 0 or more. SI: Humidity ratio in kg/kg, 0 or more. | in the Meaning column |
+| pressure | number | IP or SI, by the name | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | in the Meaning column |
 
-**Result:** one number (see the help text for its unit).
+**Result:** one number. The unit is in the help text of the function.
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Errors:**
 
-**Example:** `=PSYCHRO.SI32_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO(volume, hum_ratio, pressure)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Method:** the XLL calls `rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+**Example:** `=PSYCHRO.T_WET_BULB_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-### `PSYCHRO.SI32_T_KELVIN_FROM_T_CELSIUS`
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**In plain words:** Temperature in kelvin from degrees Celsius. Returns K.
+### `t_wet_bulb_from_rel_hum`
 
-**Call:** `=PSYCHRO.SI32_T_KELVIN_FROM_T_CELSIUS(t_celsius)`
+**In plain words:** Tells you what a wet-bulb thermometer would show, when you know the temperature, the relative humidity and the pressure. Use it for cooling and heat-stress work.
 
+**Call:**
+
+- `=PSYCHRO.T_WET_BULB_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`: IP, C function `rm_psychro_t_wet_bulb_from_rel_hum_ip`
+- `=PSYCHRO.SI_T_WET_BULB_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`: SI, C function `rm_psychro_t_wet_bulb_from_rel_hum_si`
+- `=PSYCHRO.IP32_T_WET_BULB_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`: IP, 32-bit float, C function `rm_psychro_t_wet_bulb_from_rel_hum_ip_f32`
+- `=PSYCHRO.SI32_T_WET_BULB_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`: SI, 32-bit float, C function `rm_psychro_t_wet_bulb_from_rel_hum_si_f32`
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| t_celsius | number | SI, 32-bit float | Temperature in degC. | see meaning |
+| t_dry_bulb | number | IP or SI, by the name | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | in the Meaning column |
+| rel_hum | number | IP or SI, by the name | IP: Relative humidity fraction, 0 to 1. SI: Relative humidity fraction, 0 to 1. | in the Meaning column |
+| pressure | number | IP or SI, by the name | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | in the Meaning column |
+
+**Result:** one number. The unit is in the help text of the function.
+
+**Errors:**
 
-**Result:** one number (see the help text for its unit).
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Example:** `=PSYCHRO.T_WET_BULB_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-**Example:** `=PSYCHRO.SI32_T_KELVIN_FROM_T_CELSIUS(t_celsius)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**Method:** the XLL calls `rm_psychro_t_kelvin_from_t_celsius_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+### `t_wet_bulb_from_t_dew_point`
 
-### `PSYCHRO.SI32_T_WET_BULB_FROM_HUM_RATIO`
+**In plain words:** Tells you what a wet-bulb thermometer would show, when you know the dew point. Use it when a dew-point sensor is your source.
 
-**In plain words:** Wet-bulb temperature from humidity ratio. Returns degC.
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_T_WET_BULB_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)`
+- `=PSYCHRO.T_WET_BULB_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)`: IP, C function `rm_psychro_t_wet_bulb_from_t_dew_point_ip`
+- `=PSYCHRO.SI_T_WET_BULB_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)`: SI, C function `rm_psychro_t_wet_bulb_from_t_dew_point_si`
+- `=PSYCHRO.IP32_T_WET_BULB_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)`: IP, 32-bit float, C function `rm_psychro_t_wet_bulb_from_t_dew_point_ip_f32`
+- `=PSYCHRO.SI32_T_WET_BULB_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)`: SI, 32-bit float, C function `rm_psychro_t_wet_bulb_from_t_dew_point_si_f32`
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| t_dry_bulb | number | SI, 32-bit float | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| hum_ratio | number | SI, 32-bit float | Humidity ratio in kg/kg, 0 or more. | see meaning |
-| pressure | number | SI, 32-bit float | Total pressure in Pa, above 0. | see meaning |
+| t_dry_bulb | number | IP or SI, by the name | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | in the Meaning column |
+| t_dew_point | number | IP or SI, by the name | IP: Dew-point temperature in degF, at most the dry bulb. SI: Dew-point temperature in degC, at most the dry bulb. | in the Meaning column |
+| pressure | number | IP or SI, by the name | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | in the Meaning column |
 
-**Result:** one number (see the help text for its unit).
+**Result:** one number. The unit is in the help text of the function.
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Errors:**
 
-**Example:** `=PSYCHRO.SI32_T_WET_BULB_FROM_HUM_RATIO(t_dry_bulb, hum_ratio, pressure)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Method:** the XLL calls `rm_psychro_t_wet_bulb_from_hum_ratio_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+**Example:** `=PSYCHRO.T_WET_BULB_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-### `PSYCHRO.SI32_T_WET_BULB_FROM_REL_HUM`
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**In plain words:** Wet-bulb temperature from relative humidity. Returns degC.
+### `vap_pres_from_hum_ratio`
 
-**Call:** `=PSYCHRO.SI32_T_WET_BULB_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)`
+**In plain words:** Tells you the vapour pressure of the air when you know the humidity ratio and the air pressure. Use it to move from a mass view to a pressure view of the water.
 
+**Call:**
+
+- `=PSYCHRO.VAP_PRES_FROM_HUM_RATIO(hum_ratio, pressure)`: IP, C function `rm_psychro_vap_pres_from_hum_ratio_ip`
+- `=PSYCHRO.SI_VAP_PRES_FROM_HUM_RATIO(hum_ratio, pressure)`: SI, C function `rm_psychro_vap_pres_from_hum_ratio_si`
+- `=PSYCHRO.IP32_VAP_PRES_FROM_HUM_RATIO(hum_ratio, pressure)`: IP, 32-bit float, C function `rm_psychro_vap_pres_from_hum_ratio_ip_f32`
+- `=PSYCHRO.SI32_VAP_PRES_FROM_HUM_RATIO(hum_ratio, pressure)`: SI, 32-bit float, C function `rm_psychro_vap_pres_from_hum_ratio_si_f32`
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| t_dry_bulb | number | SI, 32-bit float | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| rel_hum | number | SI, 32-bit float | Relative humidity fraction, 0 to 1. | see meaning |
-| pressure | number | SI, 32-bit float | Total pressure in Pa, above 0. | see meaning |
+| hum_ratio | number | IP or SI, by the name | IP: Humidity ratio in lb/lb, 0 or more. SI: Humidity ratio in kg/kg, 0 or more. | in the Meaning column |
+| pressure | number | IP or SI, by the name | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | in the Meaning column |
+
+**Result:** one number. The unit is in the help text of the function.
+
+**Errors:**
 
-**Result:** one number (see the help text for its unit).
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Example:** `=PSYCHRO.VAP_PRES_FROM_HUM_RATIO(hum_ratio, pressure)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-**Example:** `=PSYCHRO.SI32_T_WET_BULB_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**Method:** the XLL calls `rm_psychro_t_wet_bulb_from_rel_hum_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+### `vap_pres_from_rel_hum`
 
-### `PSYCHRO.SI32_T_WET_BULB_FROM_T_DEW_POINT`
+**In plain words:** Tells you how much water vapour the air holds, as a pressure, when you know the temperature and the relative humidity. Use it when a sensor gives relative humidity.
 
-**In plain words:** Wet-bulb temperature from dew-point temperature. Returns degC.
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_T_WET_BULB_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)`
+- `=PSYCHRO.VAP_PRES_FROM_REL_HUM(t_dry_bulb, rel_hum)`: IP, C function `rm_psychro_vap_pres_from_rel_hum_ip`
+- `=PSYCHRO.SI_VAP_PRES_FROM_REL_HUM(t_dry_bulb, rel_hum)`: SI, C function `rm_psychro_vap_pres_from_rel_hum_si`
+- `=PSYCHRO.IP32_VAP_PRES_FROM_REL_HUM(t_dry_bulb, rel_hum)`: IP, 32-bit float, C function `rm_psychro_vap_pres_from_rel_hum_ip_f32`
+- `=PSYCHRO.SI32_VAP_PRES_FROM_REL_HUM(t_dry_bulb, rel_hum)`: SI, 32-bit float, C function `rm_psychro_vap_pres_from_rel_hum_si_f32`
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| t_dry_bulb | number | SI, 32-bit float | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| t_dew_point | number | SI, 32-bit float | Dew-point temperature in degC, at most the dry bulb. | see meaning |
-| pressure | number | SI, 32-bit float | Total pressure in Pa, above 0. | see meaning |
+| t_dry_bulb | number | IP or SI, by the name | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | in the Meaning column |
+| rel_hum | number | IP or SI, by the name | IP: Relative humidity fraction, 0 to 1. SI: Relative humidity fraction, 0 to 1. | in the Meaning column |
 
-**Result:** one number (see the help text for its unit).
+**Result:** one number. The unit is in the help text of the function.
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Errors:**
 
-**Example:** `=PSYCHRO.SI32_T_WET_BULB_FROM_T_DEW_POINT(t_dry_bulb, t_dew_point, pressure)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Method:** the XLL calls `rm_psychro_t_wet_bulb_from_t_dew_point_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+**Example:** `=PSYCHRO.VAP_PRES_FROM_REL_HUM(t_dry_bulb, rel_hum)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-### `PSYCHRO.SI32_VAP_PRES_FROM_HUM_RATIO`
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**In plain words:** Vapour pressure from humidity ratio. Returns Pa.
+### `vap_pres_from_t_dew_point`
 
-**Call:** `=PSYCHRO.SI32_VAP_PRES_FROM_HUM_RATIO(hum_ratio, pressure)`
+**In plain words:** Tells you how much water vapour the air holds when you know its dew point. Use it when a dew-point sensor is your source.
 
+**Call:**
+
+- `=PSYCHRO.VAP_PRES_FROM_T_DEW_POINT(t_dew_point)`: IP, C function `rm_psychro_vap_pres_from_t_dew_point_ip`
+- `=PSYCHRO.SI_VAP_PRES_FROM_T_DEW_POINT(t_dew_point)`: SI, C function `rm_psychro_vap_pres_from_t_dew_point_si`
+- `=PSYCHRO.IP32_VAP_PRES_FROM_T_DEW_POINT(t_dew_point)`: IP, 32-bit float, C function `rm_psychro_vap_pres_from_t_dew_point_ip_f32`
+- `=PSYCHRO.SI32_VAP_PRES_FROM_T_DEW_POINT(t_dew_point)`: SI, 32-bit float, C function `rm_psychro_vap_pres_from_t_dew_point_si_f32`
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| hum_ratio | number | SI, 32-bit float | Humidity ratio in kg/kg, 0 or more. | see meaning |
-| pressure | number | SI, 32-bit float | Total pressure in Pa, above 0. | see meaning |
+| t_dew_point | number | IP or SI, by the name | IP: Dew-point temperature in degF, -148 to 392. SI: Dew-point temperature in degC, -100 to 200. | in the Meaning column |
+
+**Result:** one number. The unit is in the help text of the function.
+
+**Errors:**
 
-**Result:** one number (see the help text for its unit).
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Example:** `=PSYCHRO.VAP_PRES_FROM_T_DEW_POINT(t_dew_point)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-**Example:** `=PSYCHRO.SI32_VAP_PRES_FROM_HUM_RATIO(hum_ratio, pressure)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**Method:** the XLL calls `rm_psychro_vap_pres_from_hum_ratio_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+### `vapor_pressure_deficit`
 
-### `PSYCHRO.SI32_VAP_PRES_FROM_REL_HUM`
+**In plain words:** Tells you how much more water vapour the air could still take. Use it for plants, drying and other work where dryness of the air matters.
 
-**In plain words:** Vapour pressure from relative humidity. Returns Pa.
+**Call:**
 
-**Call:** `=PSYCHRO.SI32_VAP_PRES_FROM_REL_HUM(t_dry_bulb, rel_hum)`
+- `=PSYCHRO.VAPOR_PRESSURE_DEFICIT(t_dry_bulb, hum_ratio, pressure)`: IP, C function `rm_psychro_vapor_pressure_deficit_ip`
+- `=PSYCHRO.SI_VAPOR_PRESSURE_DEFICIT(t_dry_bulb, hum_ratio, pressure)`: SI, C function `rm_psychro_vapor_pressure_deficit_si`
+- `=PSYCHRO.IP32_VAPOR_PRESSURE_DEFICIT(t_dry_bulb, hum_ratio, pressure)`: IP, 32-bit float, C function `rm_psychro_vapor_pressure_deficit_ip_f32`
+- `=PSYCHRO.SI32_VAPOR_PRESSURE_DEFICIT(t_dry_bulb, hum_ratio, pressure)`: SI, 32-bit float, C function `rm_psychro_vapor_pressure_deficit_si_f32`
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| t_dry_bulb | number | SI, 32-bit float | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| rel_hum | number | SI, 32-bit float | Relative humidity fraction, 0 to 1. | see meaning |
+| t_dry_bulb | number | IP or SI, by the name | IP: Dry-bulb temperature in degF, -148 to 392. SI: Dry-bulb temperature in degC, -100 to 200. | in the Meaning column |
+| hum_ratio | number | IP or SI, by the name | IP: Humidity ratio in lb/lb, 0 or more. SI: Humidity ratio in kg/kg, 0 or more. | in the Meaning column |
+| pressure | number | IP or SI, by the name | IP: Total pressure in psi, above 0. SI: Total pressure in Pa, above 0. | in the Meaning column |
 
-**Result:** one number (see the help text for its unit).
+**Result:** one number. The unit is in the help text of the function.
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Errors:**
 
-**Example:** `=PSYCHRO.SI32_VAP_PRES_FROM_REL_HUM(t_dry_bulb, rel_hum)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Method:** the XLL calls `rm_psychro_vap_pres_from_rel_hum_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+**Example:** `=PSYCHRO.VAPOR_PRESSURE_DEFICIT(t_dry_bulb, hum_ratio, pressure)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-### `PSYCHRO.SI32_VAP_PRES_FROM_T_DEW_POINT`
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**In plain words:** Vapour pressure from dew-point temperature. Returns Pa.
+### `t_celsius_from_t_kelvin`
 
-**Call:** `=PSYCHRO.SI32_VAP_PRES_FROM_T_DEW_POINT(t_dew_point)`
+**In plain words:** Changes a temperature from kelvin to degrees Celsius. Use it to show an absolute temperature in a common scale.
 
+**Call:**
+
+- `=PSYCHRO.SI_T_CELSIUS_FROM_T_KELVIN(t_kelvin)`: SI, C function `rm_psychro_t_celsius_from_t_kelvin_si`
+- `=PSYCHRO.SI32_T_CELSIUS_FROM_T_KELVIN(t_kelvin)`: SI, 32-bit float, C function `rm_psychro_t_celsius_from_t_kelvin_si_f32`
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| t_dew_point | number | SI, 32-bit float | Dew-point temperature in degC, -100 to 200. | see meaning |
+| t_kelvin | number | IP or SI, by the name | IP: Temperature in K. SI: Temperature in K. | in the Meaning column |
 
-**Result:** one number (see the help text for its unit).
+**Result:** one number. The unit is in the help text of the function.
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+**Errors:**
 
-**Example:** `=PSYCHRO.SI32_VAP_PRES_FROM_T_DEW_POINT(t_dew_point)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Method:** the XLL calls `rm_psychro_vap_pres_from_t_dew_point_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+**Example:** `=PSYCHRO.SI_T_CELSIUS_FROM_T_KELVIN(t_kelvin)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-### `PSYCHRO.SI32_VAPOR_PRESSURE_DEFICIT`
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
-**In plain words:** Saturation vapour pressure minus vapour pressure. Returns Pa.
+### `t_kelvin_from_t_celsius`
 
-**Call:** `=PSYCHRO.SI32_VAPOR_PRESSURE_DEFICIT(t_dry_bulb, hum_ratio, pressure)`
+**In plain words:** Changes a temperature from degrees Celsius to kelvin. Use it when a formula needs absolute temperature.
 
+**Call:**
+
+- `=PSYCHRO.SI_T_KELVIN_FROM_T_CELSIUS(t_celsius)`: SI, C function `rm_psychro_t_kelvin_from_t_celsius_si`
+- `=PSYCHRO.SI32_T_KELVIN_FROM_T_CELSIUS(t_celsius)`: SI, 32-bit float, C function `rm_psychro_t_kelvin_from_t_celsius_si_f32`
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| t_dry_bulb | number | SI, 32-bit float | Dry-bulb temperature in degC, -100 to 200. | see meaning |
-| hum_ratio | number | SI, 32-bit float | Humidity ratio in kg/kg, 0 or more. | see meaning |
-| pressure | number | SI, 32-bit float | Total pressure in Pa, above 0. | see meaning |
+| t_celsius | number | IP or SI, by the name | IP: Temperature in degC. SI: Temperature in degC. | in the Meaning column |
+
+**Result:** one number. The unit is in the help text of the function.
 
-**Result:** one number (see the help text for its unit).
+**Errors:**
 
-**Errors:** `#NUM!`. Cause: an input is outside its limits. Fix: use a value inside the limits.
+| Error | Cause | Fix |
+|---|---|---|
+| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#VALUE!` | An input is text. | Use a number. |
 
-**Example:** `=PSYCHRO.SI32_VAPOR_PRESSURE_DEFICIT(t_dry_bulb, hum_ratio, pressure)` with SI, 32-bit float values in the argument cells. The printed results of three functions are in "Quick start".
+**Example:** `=PSYCHRO.SI_T_KELVIN_FROM_T_CELSIUS(t_celsius)` with IP values in the argument cells. The results of three functions are in "Quick start".
 
-**Method:** the XLL calls `rm_psychro_vapor_pressure_deficit_si_f32` of the C library (`docs/c-api.md`) and gives its result.
+**Method:** each Excel name calls the C function of the same row. See `docs/c-api.md`.
 
 ## Errors
 
@@ -3913,7 +1656,8 @@ Run `tools/gate.sh`. It builds the static library of `capi/` for the target `x86
 - Exception syntax: `// NOLINT(<check>): <reason>` and `// cppcheck-suppress <id> ; <reason>`.
 
 ---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-https://justanyone.com
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-psychro/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-psychro/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
