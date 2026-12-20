@@ -12,6 +12,11 @@ from pyrmathpsychro._call import STATE_INPUTS
 from pyrmathpsychro._errors import PsychroError
 
 
+def _out(text: str) -> None:
+    """Write one line to standard output."""
+    sys.stdout.write(text + "\n")
+
+
 def _describe(info: psy.FunctionInfo) -> str:
     """Return the table entry of one function as help text."""
     return (
@@ -72,12 +77,12 @@ def _show(result: object, info: psy.FunctionInfo, *, as_json: bool) -> None:
     fields = result if isinstance(result, dict) else _fields(result)
     if isinstance(result, dict) and len(fields) == 1:
         scalar = fields[info.outputs[0]]
-        print(json.dumps({"result": scalar}) if as_json else repr(scalar))
+        _out(json.dumps({"result": scalar}) if as_json else repr(scalar))
     elif as_json:
-        print(json.dumps(fields))
+        _out(json.dumps(fields))
     else:
         for key, value in fields.items():
-            print(key, repr(value))
+            _out(f"{key} {value!r}")
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -86,7 +91,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     ns = parser.parse_args(argv)
     variant = "ip" if ns.ip else "si"
     if ns.list:
-        print("\n".join(sorted(n for n in psy.names if psy.has(n, variant))))
+        _out("\n".join(sorted(n for n in psy.names if psy.has(n, variant))))
         return 0
     if ns.function is None:
         if ns.help:
@@ -97,12 +102,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.error(f"unknown function: {ns.function}")
     info = psy.functions[ns.function]
     if ns.help:
-        print(_describe(info))
+        _out(_describe(info))
         return 0
     try:
         result = _evaluate(parser, ns, info, variant)
     except PsychroError as error:
-        print(f"error: {error.kind} {error.input}", file=sys.stderr)
+        sys.stderr.write(f"error: {error.kind} {error.input}\n")
         return 1
     _show(result, info, as_json=ns.json)
     return 0

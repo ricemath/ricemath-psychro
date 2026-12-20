@@ -1,4 +1,5 @@
 # Copyright (c) 2026 ricemath contributors
+# ruff: noqa: INP001
 """Check the command line: list, float and MoistAir results, and the exit codes."""
 
 import json
@@ -7,15 +8,22 @@ import pyrmathpsychro as psy
 import pytest
 from pyrmathpsychro.__main__ import main
 
+USAGE = 2
 STATE = ["calc_from_rel_hum", "25", "0.5", "101325"]
+
+
+def _ok(condition: object) -> None:
+    """Fail unless the condition holds, without relying on optimized-away assertions."""
+    if not condition:
+        pytest.fail("check failed")
 
 
 def test_list(capsys: pytest.CaptureFixture[str]) -> None:
     """Given --list, when run, then the sorted names print and the exit code is 0."""
-    assert main(["--list"]) == 0
+    _ok(main(["--list"]) == 0)
     lines = capsys.readouterr().out.splitlines()
-    assert lines == sorted(lines)
-    assert set(lines) == {n for n in psy.names if psy.has(n, "si")}
+    _ok(lines == sorted(lines))
+    _ok(set(lines) == {n for n in psy.names if psy.has(n, "si")})
 
 
 @pytest.mark.parametrize(
@@ -29,11 +37,11 @@ def test_float_result(
     arg: str,
 ) -> None:
     """Given a float function, when run in SI or IP, then repr of the library value prints."""
-    assert main([*flag, "sat_vap_pres", arg]) == 0
+    _ok(main([*flag, "sat_vap_pres", arg]) == 0)
     expected = psy.call("sat_vap_pres", variant, {"t_dry_bulb": float(arg)})["sat_vap_pres"]
-    assert capsys.readouterr().out == repr(expected) + "\n"
-    assert main([*flag, "--json", "sat_vap_pres", arg]) == 0
-    assert json.loads(capsys.readouterr().out) == {"result": expected}
+    _ok(capsys.readouterr().out == repr(expected) + "\n")
+    _ok(main([*flag, "--json", "sat_vap_pres", arg]) == 0)
+    _ok(json.loads(capsys.readouterr().out) == {"result": expected})
 
 
 def test_moist_air_text_and_json(capsys: pytest.CaptureFixture[str]) -> None:
@@ -44,11 +52,11 @@ def test_moist_air_text_and_json(capsys: pytest.CaptureFixture[str]) -> None:
         {"t_dry_bulb": 25.0, "rel_hum": 0.5, "pressure": 101325.0},
     )
     fields = vars(air)
-    assert main(STATE) == 0
+    _ok(main(STATE) == 0)
     expected = "".join(f"{k} {v!r}\n" for k, v in fields.items())
-    assert capsys.readouterr().out == expected
-    assert main(["--json", *STATE]) == 0
-    assert json.loads(capsys.readouterr().out) == fields
+    _ok(capsys.readouterr().out == expected)
+    _ok(main(["--json", *STATE]) == 0)
+    _ok(json.loads(capsys.readouterr().out) == fields)
 
 
 @pytest.mark.parametrize(
@@ -64,8 +72,8 @@ def test_usage_errors(argv: list[str], capsys: pytest.CaptureFixture[str]) -> No
     """Given bad count, unknown function or non-number, when run, then exit 2."""
     with pytest.raises(SystemExit) as exit_info:
         main(argv)
-    assert exit_info.value.code == 2
-    assert "error" in capsys.readouterr().err
+    _ok(exit_info.value.code == USAGE)
+    _ok("error" in capsys.readouterr().err)
 
 
 def test_count_message_names_function(capsys: pytest.CaptureFixture[str]) -> None:
@@ -73,19 +81,19 @@ def test_count_message_names_function(capsys: pytest.CaptureFixture[str]) -> Non
     with pytest.raises(SystemExit):
         main(["sat_vap_pres"])
     err = capsys.readouterr().err
-    assert "sat_vap_pres" in err
-    assert "t_dry_bulb" in err
-    assert "0 given" in err
+    _ok("sat_vap_pres" in err)
+    _ok("t_dry_bulb" in err)
+    _ok("0 given" in err)
 
 
 def test_negative_number_and_help(capsys: pytest.CaptureFixture[str]) -> None:
     """Given -5 and --help, when run, then -5 is a number and help exits 0."""
-    assert main(["sat_vap_pres", "-5"]) == 0
-    assert main(["sat_vap_pres", "--help"]) == 0
-    assert "t_dry_bulb" in capsys.readouterr().out
+    _ok(main(["sat_vap_pres", "-5"]) == 0)
+    _ok(main(["sat_vap_pres", "--help"]) == 0)
+    _ok("t_dry_bulb" in capsys.readouterr().out)
 
 
 def test_out_of_range(capsys: pytest.CaptureFixture[str]) -> None:
     """Given an out-of-range input, when run, then exit 1 and stderr starts with error:."""
-    assert main(["vap_pres_from_rel_hum", "25", "50"]) == 1
-    assert capsys.readouterr().err == "error: out_of_range rel_hum\n"
+    _ok(main(["vap_pres_from_rel_hum", "25", "50"]) == 1)
+    _ok(capsys.readouterr().err == "error: out_of_range rel_hum\n")
