@@ -19,7 +19,9 @@ def test_list(capsys: pytest.CaptureFixture[str]) -> None:
     assert set(lines) == {n for n in psy.names if psy.has(n, "si")}
 
 
-@pytest.mark.parametrize(("flag", "variant", "arg"), [([], "si", "25"), (["--ip"], "ip", "77")])
+@pytest.mark.parametrize(
+    ("flag", "variant", "arg"), [([], "si", "25"), (["--ip"], "ip", "77")]
+)
 def test_float_result(
     capsys: pytest.CaptureFixture[str],
     flag: list[str],
@@ -28,7 +30,9 @@ def test_float_result(
 ) -> None:
     """Given a float function, when run in SI or IP, then repr of the library value prints."""
     assert main([*flag, "sat_vap_pres", arg]) == 0
-    expected = psy.call("sat_vap_pres", variant, {"t_dry_bulb": float(arg)})["sat_vap_pres"]
+    expected = psy.call("sat_vap_pres", variant, {"t_dry_bulb": float(arg)})[
+        "sat_vap_pres"
+    ]
     assert capsys.readouterr().out == repr(expected) + "\n"
     assert main([*flag, "--json", "sat_vap_pres", arg]) == 0
     assert json.loads(capsys.readouterr().out) == {"result": expected}
@@ -36,7 +40,11 @@ def test_float_result(
 
 def test_moist_air_text_and_json(capsys: pytest.CaptureFixture[str]) -> None:
     """Given a state function, when run, then text and JSON carry every field."""
-    air = psy.moist_air("calc_from_rel_hum", "si", {"t_dry_bulb": 25.0, "rel_hum": 0.5, "pressure": 101325.0})
+    air = psy.moist_air(
+        "calc_from_rel_hum",
+        "si",
+        {"t_dry_bulb": 25.0, "rel_hum": 0.5, "pressure": 101325.0},
+    )
     fields = vars(air)
     assert main(STATE) == 0
     expected = "".join(f"{k} {v!r}\n" for k, v in fields.items())
@@ -47,7 +55,12 @@ def test_moist_air_text_and_json(capsys: pytest.CaptureFixture[str]) -> None:
 
 @pytest.mark.parametrize(
     "argv",
-    [["sat_vap_pres"], ["sat_vap_pres", "1", "2"], ["no_such_function", "1"], ["sat_vap_pres", "abc"]],
+    [
+        ["sat_vap_pres"],
+        ["sat_vap_pres", "1", "2"],
+        ["no_such_function", "1"],
+        ["sat_vap_pres", "abc"],
+    ],
 )
 def test_usage_errors(argv: list[str], capsys: pytest.CaptureFixture[str]) -> None:
     """Given bad count, unknown function or non-number, when run, then exit 2."""
