@@ -4,6 +4,10 @@ All notable changes to this module are in this file. The form follows [Keep a Ch
 
 Each release is the git tag `go/v<version>`.
 
+## [0.1.2]
+
+- Version number set to 0.1.2, the version of the Rust crate.
+
 ## [0.1.1]
 
 First Go release.

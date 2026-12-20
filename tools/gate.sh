@@ -3,7 +3,7 @@
 # Offline on purpose: nothing here may reach the network.
 set -euo pipefail
 # Include the preinstalled JavaScript tools as well as the language toolchains.
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/share/ricemath-js-tools/node_modules/.bin:$HOME/.local/go/bin:$HOME/go/bin"
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/share/ricemath-js-tools/node_modules/.bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/.local/rlang/bin"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
@@ -17,7 +17,7 @@ require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool '$1' is 
 step "required tools and Rust targets"
 for tool in python3 cargo rustup gcc g++ cc c++ clang-tidy cppcheck node tsc ruff \
             go gofumpt goimports staticcheck golangci-lint maturin nm \
-            find sort grep awk diff; do
+            Rscript R find sort grep awk diff; do
   require_tool "$tool"
 done
 installed_targets=$(rustup target list --installed) || fail "cannot list installed Rust targets"
@@ -488,8 +488,8 @@ mkdir "$perl_tmp/out"
  perl Makefile.PL
  make distcheck
  make dist)
-tar -xzf "$perl_tmp/src/Math-RiceMath-Psychro-v0.1.1.tar.gz" -C "$perl_tmp/out"
-(cd "$perl_tmp/out/Math-RiceMath-Psychro-v0.1.1"
+tar -xzf "$perl_tmp/src/Math-RiceMath-Psychro-v0.1.2.tar.gz" -C "$perl_tmp/out"
+(cd "$perl_tmp/out/Math-RiceMath-Psychro-v0.1.2"
  unset RICEMATH_PSYCHRO_RESULTS PERL_MM_OPT
  export RICEMATH_PSYCHRO_LIB="$perl_lib"
  perl Makefile.PL
@@ -680,4 +680,12 @@ cargo run --offline --locked $J --quiet -p ricemath-psychro-wasm --example fixtu
 XDG_RUNTIME_DIR="$PWD/target/xll/run" TMPDIR="$PWD/target/xll/tmp" \
   WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" \
   wine target/xll/harness.exe target/xll/ricemath_psychro.xll target/xll/fixture_results.tsv tests/fixtures
+step "R: generated files match the C header (r/)"
+python3 -I r/tools/gen_r.py --check
+
+step "R: package builds over the C library and testthat replays the fixture table (r/)"
+Rscript -e 'if (!requireNamespace("testthat", quietly = TRUE)) quit(status = 1)' || fail "required R package testthat is not installed"
+cargo build --offline --locked $J --release -p ricemath-psychro-capi
+bash r/tools/test.sh target/gate/capi-replay-table.txt
+
 printf '\nGATE GREEN\n'

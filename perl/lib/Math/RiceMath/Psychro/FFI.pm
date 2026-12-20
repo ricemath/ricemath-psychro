@@ -8,7 +8,7 @@ use File::Spec;
 use FFI::Platypus 2.00;
 use Math::RiceMath::Psychro::Error;
 
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 
 my $ffi;
 

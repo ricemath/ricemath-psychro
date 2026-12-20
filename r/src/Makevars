@@ -1,0 +1,6 @@
+# Where the C header and the static C library are. The gate sets both; in a checkout the
+# defaults point at the folders of this repository.
+RICEMATH_PSYCHRO_INCLUDE ?= $(CURDIR)/../../capi/generated
+RICEMATH_PSYCHRO_LIBDIR ?= $(CURDIR)/../../target/release
+PKG_CPPFLAGS = -I"$(RICEMATH_PSYCHRO_INCLUDE)"
+PKG_LIBS = "$(RICEMATH_PSYCHRO_LIBDIR)/libricemath_psychro_capi.a" -ldl -lpthread -lm
