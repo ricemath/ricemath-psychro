@@ -200,6 +200,7 @@ XLL_UDF_LIST(DEFINE_TEST)
 #define RUN_TEST(name, id, shape, args, help, h1, h2, h3) test_##name(xll), ++rows;
 
 #include "replay.c" // NOLINT(bugprone-suspicious-include)
+#include "docs.c" // NOLINT(bugprone-suspicious-include)
 
 /* Numeric C exports end in _ip, _si, _ip_f32 or _si_f32. Error helpers and callbacks are not UDFs. */
 #define UDF_NAME(name, id, shape, args, help, h1, h2, h3) #name,
@@ -296,6 +297,7 @@ int main(int argc, char **argv) {
     check(seen_count == rows, "one registration for each row", "xlAutoOpen");
     check(close.automatic != NULL && close.automatic() == 1,"returns 1", "xlAutoClose");
     check_c_exports();
+    check_document(xll);
     if (argc >= 3) {
         replay_results(xll, argv[2]);
     }
