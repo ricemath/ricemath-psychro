@@ -78,7 +78,7 @@ jobs:
           package="${LIB_CAPI_PACKAGE}-${version}-${TARGET}"
           echo "PACKAGE=$package" >> "$GITHUB_ENV"
           mkdir -p "$package/include" "$package/lib" dist
-          cp capi/include/"$LIB_HEADER" "$package/include/"
+          cp capi/generated/"$LIB_HEADER" "$package/include/"
           cp LICENSE-MIT LICENSE-APACHE NOTICE "$package/"
           cp "target/$TARGET/release/$SHARED" "$package/lib/"
           if [[ "$RUNNER_OS" != Windows || -f "target/$TARGET/release/$STATIC" ]]; then

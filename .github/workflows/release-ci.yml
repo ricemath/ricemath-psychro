@@ -61,7 +61,7 @@ jobs:
           if [[ "$RUNNER_OS" == Linux ]]; then
             libs=(-ldl -lpthread)
           fi
-          cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c "target/release/lib${LIB_CAPI_FILE}.a" "${libs[@]}" -lm -o target/capi-smoke
+          cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/generated capi/tests/smoke.c "target/release/lib${LIB_CAPI_FILE}.a" "${libs[@]}" -lm -o target/capi-smoke
           target/capi-smoke
       - name: C smoke test on Windows with the MSVC compiler
         if: hashFiles('capi/tests/smoke.c') != '' && runner.os == 'Windows'
@@ -78,7 +78,7 @@ jobs:
           if (-not $vs) { throw 'MSVC was not found' }
           $arch = if ($env:RUNNER_ARCH -eq 'ARM64') { 'arm64' } else { 'x64' }
           $lib = "target\release\$($env:LIB_CAPI_FILE).lib"
-          $line = "cl /nologo /W3 /I capi\include capi\tests\smoke.c $lib $($libraries -join ' ') /Fe:target\capi-smoke.exe && target\capi-smoke.exe"
+          $line = "cl /nologo /W3 /I capi\generated capi\tests\smoke.c $lib $($libraries -join ' ') /Fe:target\capi-smoke.exe && target\capi-smoke.exe"
           & cmd.exe /c "`"$vs\Common7\Tools\VsDevCmd.bat`" -arch=$arch -host_arch=$arch && $line"
           if ($LASTEXITCODE -ne 0) { throw 'C smoke test failed' }
 
