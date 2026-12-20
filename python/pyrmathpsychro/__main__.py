@@ -27,8 +27,8 @@ def _fields(value: object) -> dict[str, float]:
     return as_dict() if callable(as_dict) else dataclasses.asdict(value)  # type: ignore[call-overload]
 
 
-def main(argv: Sequence[str] | None = None) -> int:
-    """Run the command line and return the exit code."""
+def _parser() -> argparse.ArgumentParser:
+    """Build the argument parser."""
     parser = argparse.ArgumentParser(
         prog="python -m pyrmathpsychro",
         description="Evaluate one psychrometric function.",
@@ -40,24 +40,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--list", action="store_true", help="list the function names")
     parser.add_argument("function", nargs="?", metavar="FUNCTION")
     parser.add_argument("args", nargs="*", metavar="ARG")
-    ns = parser.parse_args(argv)
-    variant = "ip" if ns.ip else "si"
+    return parser
 
-    if ns.list:
-        for name in sorted(n for n in psy.names if psy.has(n, variant)):
-            print(name)
-        return 0
-    if ns.function is None:
-        if ns.help:
-            parser.print_help()
-            return 0
-        parser.error("FUNCTION is required (or use --list)")
-    if ns.function not in psy.functions:
-        parser.error(f"unknown function: {ns.function}")
-    info = psy.functions[ns.function]
-    if ns.help:
-        print(_describe(info))
-        return 0
+
+def _evaluate(
+    parser: argparse.ArgumentParser, ns: argparse.Namespace, info: psy.FunctionInfo, variant: str
+) -> object:
+    """Check the arguments and call the function."""
     if not psy.has(info.name, variant):
         parser.error(f"{info.name} has no {variant} variant")
     if len(ns.args) != len(info.inputs):
@@ -70,26 +59,49 @@ def main(argv: Sequence[str] | None = None) -> int:
     except ValueError as error:
         parser.error(f"argument is not a number: {error}")
     inputs = dict(zip(info.inputs, values, strict=True))
-    try:
-        if info.name in STATE_INPUTS:
-            result: object = psy.moist_air(info.name, variant, inputs)
-        else:
-            result = psy.call(info.name, variant, inputs)
-    except PsychroError as error:
-        print(f"error: {error.kind} {error.input}", file=sys.stderr)
-        return 1
-    if isinstance(result, dict):
-        fields = result
-        scalar = fields[info.outputs[0]] if len(fields) == 1 else None
-    else:
-        fields, scalar = _fields(result), None
-    if scalar is not None:
-        print(json.dumps({"result": scalar}) if ns.json else repr(scalar))
-    elif ns.json:
+    if info.name in STATE_INPUTS:
+        return psy.moist_air(info.name, variant, inputs)
+    return psy.call(info.name, variant, inputs)
+
+
+def _show(result: object, info: psy.FunctionInfo, as_json: bool) -> None:
+    """Print a result as text or JSON."""
+    fields = result if isinstance(result, dict) else _fields(result)
+    if isinstance(result, dict) and len(fields) == 1:
+        scalar = fields[info.outputs[0]]
+        print(json.dumps({"result": scalar}) if as_json else repr(scalar))
+    elif as_json:
         print(json.dumps(fields))
     else:
         for key, value in fields.items():
             print(key, repr(value))
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Run the command line and return the exit code."""
+    parser = _parser()
+    ns = parser.parse_args(argv)
+    variant = "ip" if ns.ip else "si"
+    if ns.list:
+        print("\n".join(sorted(n for n in psy.names if psy.has(n, variant))))
+        return 0
+    if ns.function is None:
+        if ns.help:
+            parser.print_help()
+            return 0
+        parser.error("FUNCTION is required (or use --list)")
+    if ns.function not in psy.functions:
+        parser.error(f"unknown function: {ns.function}")
+    info = psy.functions[ns.function]
+    if ns.help:
+        print(_describe(info))
+        return 0
+    try:
+        result = _evaluate(parser, ns, info, variant)
+    except PsychroError as error:
+        print(f"error: {error.kind} {error.input}", file=sys.stderr)
+        return 1
+    _show(result, info, ns.json)
     return 0
 
 

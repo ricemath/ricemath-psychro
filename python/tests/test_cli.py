@@ -1,11 +1,11 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 ricemath contributors
 """Check the command line: list, float and MoistAir results, and the exit codes."""
 
 import json
 
-import pyrmathpsychro as psy
 import pytest
+
+import pyrmathpsychro as psy
 from pyrmathpsychro.__main__ import main
 
 STATE = ["calc_from_rel_hum", "25", "0.5", "101325"]
