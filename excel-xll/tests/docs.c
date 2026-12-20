@@ -70,9 +70,9 @@ static void doc_compare(char lines[DOC_EXAMPLES][DOC_LINE_MAX]) {
 /* The document names each registered Excel id, in backticks, after PSYCHRO. */
 #define DOC_ID(name, id, shape, args, help, h1, h2, h3) "`PSYCHRO." id "`",
 static void doc_ids(void) {
-    static const char ids[] = XLL_UDF_LIST(DOC_ID);
-    for (const char *id = ids; id < ids + sizeof ids - 1; id += strlen(id) + 1) {
-        check(strstr(doc_text, id) != NULL, "id named in the document", id);
+    static const char *const ids[] = {XLL_UDF_LIST(DOC_ID)};
+    for (size_t i = 0; i < ARRAY_LEN(ids); ++i) {
+        check(strstr(doc_text, ids[i]) != NULL, "id named in the document", ids[i]);
     }
 }
 
