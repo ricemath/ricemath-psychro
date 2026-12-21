@@ -255,7 +255,10 @@ There are 172 functions. The name has a prefix that gives the unit system and th
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | An input is outside its range, or the dew point of the state is below -100. | Pass a value inside the allowed range. |
+| `#NUM!` | The vapour pressure is not below `pressure`. | Pass inputs that agree with each other. |
+| `#NUM!` | The search for the answer does not reach its aim. | The search always ends, so this error is very rare. This is very rare. Change the inputs a little. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -308,7 +311,10 @@ degree_of_saturation = 0.492056336
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | A temperature is outside -100 to 200, or `pressure` is 0 or below. | Pass a value inside the allowed range. |
+| `#NUM!` | `t_dew_point` is above `t_dry_bulb`, or the saturation pressure at the dew point is not below `pressure`. | Pass inputs that agree with each other. |
+| `#NUM!` | The search for the answer does not reach its aim. | The search always ends, so this error is very rare. This is very rare. Change the inputs a little. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -361,7 +367,10 @@ degree_of_saturation = 0.496492564
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | A temperature is outside -100 to 200, `pressure` is 0 or below, or the dew point of the state is below -100. | Pass a value inside the allowed range. |
+| `#NUM!` | `t_wet_bulb` is above `t_dry_bulb`, or a saturation or vapour pressure is not below `pressure`. | Pass inputs that agree with each other. |
+| `#NUM!` | The search for the answer does not reach its aim. | The search always ends, so this error is very rare. This is very rare. Change the inputs a little. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -408,7 +417,9 @@ degree_of_saturation = 0.498863044
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | `t_dry_bulb` is outside -100 to 200, `hum_ratio` is negative, `pressure` is 0 or below, or the result overflows. | Pass a value inside the allowed range. |
+| `#NUM!` | The saturation pressure at `t_dry_bulb` is not below `pressure`. | Pass inputs that agree with each other. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -448,7 +459,8 @@ degree_of_saturation = 0.497980124
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | `pressure` is 0 or below, `t_dry_bulb` is at or below -273.15, or the result overflows. | Pass a value inside the allowed range. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -487,7 +499,8 @@ dry_air_density = 1.18395815
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | The result overflows. | Pass a value inside the allowed range. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -527,7 +540,8 @@ dry_air_enthalpy = 25150
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | `pressure` is 0 or below, `t_dry_bulb` is at or below -273.15, or the result overflows. | Pass a value inside the allowed range. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -567,7 +581,8 @@ dry_air_volume = 0.844624449
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | `t_dry_bulb` is so low (below about -1344) that the latent term is not positive, or the result overflows. | Pass a value inside the allowed range. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -608,7 +623,9 @@ hum_ratio = 0.00975466143
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | An input is outside its allowed range. | Pass a value inside the allowed range. |
+| `#NUM!` | The vapour pressure is not below `pressure`. | Pass inputs that agree with each other. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -647,7 +664,8 @@ hum_ratio = 0.00988104369
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | `specific_hum` is below 0, or is 1 or above. | Pass a value inside the allowed range. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -687,7 +705,9 @@ hum_ratio = 0.0101010101
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | `t_dew_point` is outside -100 to 200 or `pressure` is 0 or below. | Pass a value inside the allowed range. |
+| `#NUM!` | The saturation pressure at the dew point is not below `pressure`. | Pass inputs that agree with each other. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -728,7 +748,9 @@ hum_ratio = 0.00997012813
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | `t_wet_bulb` is outside -100 to 200, `pressure` is 0 or below, or an extreme `t_dry_bulb` makes the equation undefined. | Pass a value inside the allowed range. |
+| `#NUM!` | `t_wet_bulb` is above `t_dry_bulb`, or the saturation pressure at the wet bulb is not below `pressure`. | Pass inputs that agree with each other. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -768,7 +790,9 @@ hum_ratio = 0.01001773
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | `vap_pres` is negative, `pressure` is 0 or below, or the result overflows. | Pass a value inside the allowed range. |
+| `#NUM!` | `vap_pres` is not below `pressure`. | Pass inputs that agree with each other. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -809,7 +833,8 @@ hum_ratio = 0.00997856104
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | `hum_ratio` is negative, `pressure` is 0 or below, `t_dry_bulb` is at or below -273.15, or the result overflows. | Pass a value inside the allowed range. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -849,7 +874,8 @@ moist_air_density = 1.17687525
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | `hum_ratio` is negative or the result overflows. | Pass a value inside the allowed range. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -890,7 +916,8 @@ moist_air_enthalpy = 50625
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | `hum_ratio` is negative, `pressure` is 0 or below, `t_dry_bulb` is at or below absolute zero, or the result overflows. | Pass a value inside the allowed range. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -931,7 +958,8 @@ moist_air_volume = 0.858204811
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | `hum_ratio` is negative, `pressure` is 0 or below, `t_dry_bulb` is outside -100 to 200, or the result overflows. | Pass a value inside the allowed range. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -971,7 +999,9 @@ rel_hum = 0.505924168
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | A temperature is outside -100 to 200. | Pass a value inside the allowed range. |
+| `#NUM!` | `t_dew_point` is above `t_dry_bulb`. | Pass inputs that agree with each other. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -1012,7 +1042,9 @@ rel_hum = 0.504436722
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | A temperature is outside -100 to 200 or `pressure` is 0 or below. | Pass a value inside the allowed range. |
+| `#NUM!` | `t_wet_bulb` is above `t_dry_bulb`, or the saturation pressure at the wet bulb is not below `pressure`. | Pass inputs that agree with each other. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -1052,7 +1084,8 @@ rel_hum = 0.506806953
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | `vap_pres` is negative, `t_dry_bulb` is outside -100 to 200, or the result overflows. | Pass a value inside the allowed range. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -1092,7 +1125,9 @@ rel_hum = 0.504856647
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | An input is outside its allowed range. | Pass a value inside the allowed range. |
+| `#NUM!` | The saturation pressure is not below `pressure`. | Pass inputs that agree with each other. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -1132,7 +1167,9 @@ sat_air_enthalpy = 76306.6602
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | An input is outside its allowed range. | Pass a value inside the allowed range. |
+| `#NUM!` | The saturation pressure is not below `pressure`. | Pass inputs that agree with each other. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -1171,7 +1208,8 @@ sat_hum_ratio = 0.0200811227
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | `t_dry_bulb` is outside -100 to 200. | Pass a value inside the allowed range. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -1212,7 +1250,8 @@ sat_vap_pres = 3169.21647
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | The mean temperature of the air column, found from `t_dry_bulb` and `altitude`, is at or below absolute zero, or the result overflows. | Pass a value inside the allowed range. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -1251,7 +1290,8 @@ sea_level_pressure = 100802.314
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | `hum_ratio` is negative. | Pass a value inside the allowed range. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -1290,7 +1330,8 @@ specific_hum = 0.0099009901
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | `altitude` is so high that the base of the formula is negative, or the result overflows. | Pass a value inside the allowed range. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -1329,7 +1370,7 @@ standard_atm_pressure = 89874.5194
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -1370,7 +1411,8 @@ standard_atm_temperature = 8.5
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | The mean temperature of the air column, found from `t_dry_bulb` and `altitude`, is at or below absolute zero, or the result overflows. | Pass a value inside the allowed range. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -1411,7 +1453,9 @@ station_pressure = 90466.6733
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | `hum_ratio` is negative, `pressure` is 0 or below, `t_dry_bulb` is outside -100 to 200, or the vapour pressure has no dew point in -100 to 200. | Pass a value inside the allowed range. |
+| `#NUM!` | The search for the answer does not reach its aim. | The search always ends, so this error is very rare. This is very rare. Change the inputs a little. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -1451,7 +1495,9 @@ t_dew_point = 14.0453687
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | `t_dry_bulb` or `rel_hum` is outside its range, or `rel_hum` gives a vapour pressure below saturation at -100 degC. | Pass a value inside the allowed range. |
+| `#NUM!` | The search for the answer does not reach its aim. | The search always ends, so this error is very rare. This is very rare. Change the inputs a little. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -1492,7 +1538,10 @@ t_dew_point = 13.8639733
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | A temperature that the calculation needs is outside -100 to 200 degC, or `pressure` is 0 or below. | Pass a value inside the allowed range. |
+| `#NUM!` | `t_wet_bulb` is above `t_dry_bulb`, or `pressure` is not above the saturation pressure that the calculation needs. | Pass inputs that agree with each other. |
+| `#NUM!` | The search for the answer does not reach its aim. | The search always ends, so this error is very rare. This is very rare. Change the inputs a little. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -1532,7 +1581,9 @@ t_dew_point = 14.0722392
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | `vap_pres` or `t_dry_bulb` is outside its range. | Pass a value inside the allowed range. |
+| `#NUM!` | The search for the answer does not reach its aim. | The search always ends, so this error is very rare. This is very rare. Change the inputs a little. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -1572,7 +1623,8 @@ t_dew_point = 14.0128201
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | `hum_ratio` is negative or the result is not finite. | Pass a value inside the allowed range. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -1613,7 +1665,8 @@ t_dry_bulb = 24.3900059
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | `hum_ratio` is negative, `pressure` is 0 or below, or the result is not finite. | Pass a value inside the allowed range. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -1650,7 +1703,8 @@ t_dry_bulb = 25.6236689
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | The shift gives a result that is not finite. | Pass a value inside the allowed range. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -1687,7 +1741,8 @@ t_fahrenheit = 70.33
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | The shift gives a result that is not finite. | Pass a value inside the allowed range. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -1728,7 +1783,9 @@ t_rankine = 527.67
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | `hum_ratio` is negative, `pressure` is 0 or below, a temperature that the solver needs is outside -100 to 200 degC, or the vapour pressure has no dew point in that range. | Pass a value inside the allowed range. |
+| `#NUM!` | The search for the answer does not reach its aim. | The search always ends, so this error is very rare. This is very rare. Change the inputs a little. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -1769,7 +1826,10 @@ t_wet_bulb = 17.9856743
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | `t_dry_bulb` or `rel_hum` is outside its range, `pressure` is 0 or below, or the solver needs a temperature outside -100 to 200 degC. | Pass a value inside the allowed range. |
+| `#NUM!` | The vapour pressure is not below `pressure`. | Pass inputs that agree with each other. |
+| `#NUM!` | The search for the answer does not reach its aim. | The search always ends, so this error is very rare. This is very rare. Change the inputs a little. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -1810,7 +1870,10 @@ t_wet_bulb = 17.8893423
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | A temperature that the calculation needs is outside -100 to 200 degC, or `pressure` is 0 or below. | Pass a value inside the allowed range. |
+| `#NUM!` | `t_dew_point` is above `t_dry_bulb`, or `pressure` is not above the saturation pressure that the calculation needs. | Pass inputs that agree with each other. |
+| `#NUM!` | The search for the answer does not reach its aim. | The search always ends, so this error is very rare. This is very rare. Change the inputs a little. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -1850,7 +1913,8 @@ t_wet_bulb = 17.9615192
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | `hum_ratio` is negative or `pressure` is 0 or below. | Pass a value inside the allowed range. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -1890,7 +1954,7 @@ vap_pres = 1603.38321
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -1929,7 +1993,8 @@ vap_pres = 1584.60824
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | `t_dew_point` is outside -100 to 200. | Pass a value inside the allowed range. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -1970,7 +2035,8 @@ vap_pres = 1598.66917
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
+| `#NUM!` | `t_dry_bulb` is outside its range, `hum_ratio` is negative, or `pressure` is 0 or below. | Pass a value inside the allowed range. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -2007,7 +2073,7 @@ vapor_pressure_deficit = 1565.83326
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
@@ -2044,7 +2110,7 @@ t_celsius = 20
 
 | Error | Cause | Fix |
 |---|---|---|
-| `#NUM!` | An input is outside its limits. | Use a value inside the limits. |
+| `#NUM!` | An input is NaN (not a number) or infinite. | Pass finite numbers. |
 | `#VALUE!` | An input is text. | Use a number. |
 
 **Example:** Enter this formula in an empty cell. The result below uses 9 significant digits.
