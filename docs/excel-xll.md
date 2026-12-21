@@ -22,7 +22,14 @@ Use only one of the two add-ins. The XLL and the Office.js add-in use the same n
 
 ## Quick start
 
-Type these formulas in cells. The harness of this repository runs them and prints the lines below. The last line is an error case.
+Enter one formula in each cell. The first formula gives a number. The second formula gives an error.
+
+```excel
+=PSYCHRO.SAT_VAP_PRES(77)
+=PSYCHRO.SAT_VAP_PRES(-1E30)
+```
+
+The harness runs these calls and two more calls. It prints the lines below with 12 significant digits. The last line is an error case.
 
 <!-- expected output of the XLL harness example -->
 ```text
@@ -2153,7 +2160,7 @@ Run `tools/gate.sh`. It builds the static library of `capi/` for the target `x86
 
 ### The declarations
 
-`excel-xll/src/xll_abi.h` holds our own text of the Excel C API declarations, written from the public reference. No Microsoft SDK file is in the tree and none is fetched. Size checks in the header pin the layout of the structures.
+`excel-xll/src/xll_abi.h` holds our own text of the Excel C API declarations, written from the public reference. No Microsoft SDK file is in the tree and none is fetched. Size checks in the header pin the layout of the structures. The declarations use the MIT or Apache Licence 2.0 terms of this repository.
 
 ### Lint and tests
 
