@@ -21,6 +21,7 @@ fn main() -> Result<(), ricemath_psychro::Error> {
 ```
 
 ```text output
+dew-point temperature: 9.349 degC
 ```
 
 ### Read an error
@@ -42,6 +43,8 @@ fn main() {
 ```
 
 ```text output
+Err: Error { kind: OutOfRange, input: "hum_ratio" }
+kind: out_of_range, input: hum_ratio
 ```
 
 ## C
@@ -69,6 +72,7 @@ int main(void)
 ```
 
 ```text output
+dew-point temperature: 9.349 degC
 ```
 
 ### Read an error
@@ -96,6 +100,9 @@ int main(void)
 ```
 
 ```text output
+status code: 513
+kind: out_of_range
+input: 1 (hum_ratio)
 ```
 
 ## Python
@@ -113,6 +120,7 @@ print(f"dew-point temperature: {result['t_dew_point']:.3f} degC")
 ```
 
 ```text output
+dew-point temperature: 9.349 degC
 ```
 
 ### Read an error
@@ -131,6 +139,8 @@ except psy.PsychroError as e:
 ```
 
 ```text output
+exception: OutOfRangeError
+kind: out_of_range, input: hum_ratio, status: 513, code: 1
 ```
 
 ## JavaScript
@@ -151,6 +161,7 @@ console.log(`dew-point temperature: ${result.t_dew_point.toFixed(3)} degC`);
 ```
 
 ```text output
+dew-point temperature: 9.349 degC
 ```
 
 ### Read an error
@@ -173,6 +184,8 @@ try {
 ```
 
 ```text output
+error: PsychroError
+kind: out_of_range, input: hum_ratio, code: 1
 ```
 
 ## Go
@@ -201,6 +214,7 @@ func main() {
 ```
 
 ```text output
+dew-point temperature: 9.349 degC
 ```
 
 ### Read an error
@@ -228,4 +242,6 @@ func main() {
 ```
 
 ```text output
+error: input `hum_ratio` is out of range
+kind: out_of_range, input: hum_ratio
 ```
