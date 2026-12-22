@@ -21,7 +21,7 @@ fn main() -> Result<(), ricemath_psychro::Error> {
 ```
 
 ```text output
-
+specific volume: 0.839807 m3/kg
 ```
 
 ### Read an error
@@ -43,7 +43,8 @@ fn main() {
 ```
 
 ```text output
-
+Err: Error { kind: OutOfRange, input: "hum_ratio" }
+kind: out_of_range, input: hum_ratio
 ```
 
 ### Use f32
@@ -61,7 +62,7 @@ fn main() -> Result<(), ricemath_psychro::Error> {
 ```
 
 ```text output
-
+specific volume: 0.839807 m3/kg
 ```
 
 ## C
@@ -89,7 +90,7 @@ int main(void)
 ```
 
 ```text output
-
+specific volume: 0.839807 m3/kg
 ```
 
 ### Read an error
@@ -117,7 +118,9 @@ int main(void)
 ```
 
 ```text output
-
+status code: 513
+kind: out_of_range
+input: 1 (hum_ratio)
 ```
 
 ### Use f32
@@ -143,7 +146,7 @@ int main(void)
 ```
 
 ```text output
-
+specific volume: 0.839807 m3/kg
 ```
 
 ## Python
@@ -161,7 +164,7 @@ print(f"specific volume: {result['moist_air_volume']:.6f} m3/kg")
 ```
 
 ```text output
-
+specific volume: 0.839807 m3/kg
 ```
 
 ### Read an error
@@ -181,7 +184,9 @@ except psy.PsychroError as e:
 ```
 
 ```text output
-
+exception: OutOfRangeError
+kind: out_of_range, input: hum_ratio, status: 513, code: 1
+function: moist_air_volume, variant: si
 ```
 
 ### Use f32
@@ -197,7 +202,7 @@ print(f"specific volume: {result['moist_air_volume']:.6f} m3/kg")
 ```
 
 ```text output
-
+specific volume: 0.839807 m3/kg
 ```
 
 ## JavaScript
@@ -217,7 +222,7 @@ console.log(`specific volume: ${result.moist_air_volume.toFixed(6)} m3/kg`);
 ```
 
 ```text output
-
+specific volume: 0.839807 m3/kg
 ```
 
 ### Read an error
@@ -241,7 +246,9 @@ try {
 ```
 
 ```text output
-
+error: PsychroError
+kind: out_of_range, input: hum_ratio, code: 1
+function: moist_air_volume, variant: si
 ```
 
 ### Use f32
@@ -259,7 +266,7 @@ console.log(`specific volume: ${result.moist_air_volume.toFixed(6)} m3/kg`);
 ```
 
 ```text output
-
+specific volume: 0.839807 m3/kg
 ```
 
 ## Go
@@ -288,7 +295,7 @@ func main() {
 ```
 
 ```text output
-
+specific volume: 0.839807 m3/kg
 ```
 
 ### Read an error
@@ -316,7 +323,8 @@ func main() {
 ```
 
 ```text output
-
+error: input `hum_ratio` is out of range
+kind: out_of_range, input: hum_ratio
 ```
 
 ### Use f32
@@ -343,5 +351,5 @@ func main() {
 ```
 
 ```text output
-
+specific volume: 0.839807 m3/kg
 ```
