@@ -677,24 +677,8 @@ fn eval(sys: &System, name: &str, x: [f64; 3], ctx: &mut Ctx) -> Result<Out, Err
         }
         "hum_ratio_from_specific_hum" => one(floor_d(a / (1.0 - a), ctx)),
         "hum_ratio_from_t_wet_bulb" => one(wb_forward(sys, a, b, c, ctx)),
-        "t_wet_bulb_from_hum_ratio" => {
-            let mut o = one(D::c(0.0));
-            o[0] = wb_inverse(sys, a, b, c, ctx)?;
-            o
-        }
-        "t_wet_bulb_from_t_dew_point" => {
-            let pd = pws_d(sys, b, ctx);
-            let w = w_from_pw(pd, c, ctx);
-            let mut o = one(D::c(0.0));
-            o[0] = wb_inverse(sys, a, w, c, ctx)?;
-            o
-        }
-        "t_wet_bulb_from_rel_hum" => {
-            let pt = pws_d(sys, a, ctx);
-            let w = w_from_pw(b * pt, c, ctx);
-            let mut o = one(D::c(0.0));
-            o[0] = wb_inverse(sys, a, w, c, ctx)?;
-            o
+        "t_wet_bulb_from_hum_ratio" | "t_wet_bulb_from_t_dew_point" | "t_wet_bulb_from_rel_hum" => {
+            wet_bulb_output(sys, name, [a, b, c], ctx)?
         }
         "rel_hum_from_t_wet_bulb" => {
             let w = wb_forward(sys, a, b, c, ctx);
@@ -723,6 +707,28 @@ fn eval(sys: &System, name: &str, x: [f64; 3], ctx: &mut Ctx) -> Result<Out, Err
         }
         _ => return eval_thermal(sys, name, [a, b, c], ctx),
     })
+}
+
+fn wet_bulb_output(
+    sys: &System,
+    name: &str,
+    [a, b, c]: [D; 3],
+    ctx: &mut Ctx,
+) -> Result<Out, Error> {
+    let w = match name {
+        "t_wet_bulb_from_t_dew_point" => {
+            let pd = pws_d(sys, b, ctx);
+            w_from_pw(pd, c, ctx)
+        }
+        "t_wet_bulb_from_rel_hum" => {
+            let pt = pws_d(sys, a, ctx);
+            w_from_pw(b * pt, c, ctx)
+        }
+        _ => b,
+    };
+    let mut o = one(D::c(0.0));
+    o[0] = wb_inverse(sys, a, w, c, ctx)?;
+    Ok(o)
 }
 
 /// Thermal, volume and atmosphere formulas share the same dual-number inputs.
@@ -927,23 +933,30 @@ impl Neighborhood {
     }
 }
 
-const MAX_COMBINATIONS: usize = 1 << MAX_SITES;
-type Combinations = [Option<Out>; MAX_COMBINATIONS];
+#[derive(Clone, Copy, Default)]
+struct Sides {
+    std_dev: f64,
+    gradient: [f64; 3],
+    changed: bool,
+}
 
+/// Fold combinations into each output's largest full-gradient uncertainty, without allocation.
 fn combinations(
     sys: &System,
     name: &str,
     x: [f64; 3],
     cov: [[f64; 3]; 3],
-    nominal: Out,
+    nominal: &Out,
     near: &Neighborhood,
-) -> Combinations {
-    let mut combos = [None; MAX_COMBINATIONS];
-    for (mask, slot) in combos.iter_mut().enumerate().take(1 << near.len) {
-        if mask == 0 {
-            *slot = Some(nominal);
-            continue;
-        }
+) -> [Sides; 8] {
+    let mut sides = nominal.map(|r| {
+        r.map_or(Sides::default(), |d| Sides {
+            std_dev: sigma(&cov, &d.g),
+            gradient: d.g,
+            changed: false,
+        })
+    });
+    for mask in 1..(1 << near.len) {
         let mut c = Ctx::new(cov);
         for (bit, &(k, site)) in near.iter().enumerate() {
             let natural = site.q.v >= site.th;
@@ -955,9 +968,23 @@ fn combinations(
                 });
             }
         }
-        *slot = eval(sys, name, x, &mut c).ok();
+        if let Ok(combo) = eval(sys, name, x, &mut c) {
+            for ((side, d), r0) in sides.iter_mut().zip(combo).zip(nominal) {
+                if let (Ok(d), Ok(r0)) = (d, r0) {
+                    side.changed |=
+                        d.g.iter()
+                            .zip(r0.g)
+                            .any(|(a, b)| a.partial_cmp(&b) != Some(core::cmp::Ordering::Equal));
+                    let u = sigma(&cov, &d.g);
+                    if u > side.std_dev {
+                        side.std_dev = u;
+                        side.gradient = d.g;
+                    }
+                }
+            }
+        }
     }
-    combos
+    sides
 }
 
 #[derive(Clone, Copy, Default)]
@@ -1054,36 +1081,20 @@ fn note_warning(ctx: &Ctx) -> Option<Warning> {
 
 fn output_analysis(
     r0: D,
-    alternatives: impl Iterator<Item = D>,
+    side: Sides,
     cov: &[[f64; 3]; 3],
     step: Step,
     warning: Option<Warning>,
     seam_warning: Option<Warning>,
 ) -> Result<Outcome, &'static str> {
     let u0 = sigma(cov, &r0.g);
-    let mut u = u0;
-    let mut best = r0.g;
-    let mut changed = false;
-    for d in alternatives {
-        if d.g
-            .iter()
-            .zip(r0.g)
-            .any(|(a, b)| a.partial_cmp(&b) != Some(core::cmp::Ordering::Equal))
-        {
-            changed = true;
-        }
-        let uc = sigma(cov, &d.g);
-        if uc > u {
-            u = uc;
-            best = d.g;
-        }
-    }
+    let u = side.std_dev;
     let mut outcome = Outcome {
         std_dev: u0,
         gradient: r0.g,
         warning,
     };
-    if seam_warning.is_some() && (changed || step.value > 0.0) {
+    if seam_warning.is_some() && (side.changed || step.value > 0.0) {
         if step.bad || step.value > 0.01 * u {
             return Err(
                 "jump: the formula changes by a step at a seam within 2 standard deviations",
@@ -1091,7 +1102,7 @@ fn output_analysis(
         }
         outcome.std_dev = u + step.value;
         let f = if u > 0.0 { outcome.std_dev / u } else { 0.0 };
-        outcome.gradient = best.map(|g| g * f);
+        outcome.gradient = side.gradient.map(|g| g * f);
         outcome.warning = warning.or(seam_warning);
     }
     Ok(outcome)
@@ -1121,19 +1132,12 @@ pub(crate) fn analyze(
     let nominal = eval(sys, name, x, &mut ctx)?;
     let near = Neighborhood::new(&ctx);
     let warning = input_warning(sys, names, values, sd).or(note_warning(&ctx));
-    let combos = combinations(sys, name, x, cov, nominal, &near);
+    let sides = combinations(sys, name, x, cov, &nominal, &near);
     let steps = seam_steps(sys, name, x, cov, &near);
     let mut out = [Err("not an output"); 8];
-    for (o, ((slot, nominal), step)) in out.iter_mut().zip(nominal).zip(steps).enumerate() {
-        *slot = nominal.and_then(|r0| {
-            let alternatives = combos
-                .iter()
-                .take(1 << near.len)
-                .skip(1)
-                .flatten()
-                .filter_map(|combo| combo.get(o).copied().and_then(Result::ok));
-            output_analysis(r0, alternatives, &cov, step, warning, near.warning())
-        });
+    for (((slot, nominal), step), side) in out.iter_mut().zip(nominal).zip(steps).zip(sides) {
+        *slot =
+            nominal.and_then(|r0| output_analysis(r0, side, &cov, step, warning, near.warning()));
     }
     Ok(out)
 }
