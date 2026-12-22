@@ -12,3 +12,4 @@ The first gate found a Clippy complexity error in the new workflow test; split t
 Central preflight tests passed with mocked 200/404/503 responses, tag mismatch, and missing secrets. Signing uses an isolated runner keyring and streams Maven settings on stdin. Browser smoke could not start: Playwright is not installed.
 Both Rust workflow tests and the Central preflight test pass after fixes. Added architecture-alias loading coverage and checked every Maven workflow run script with bash -n; javadoc passed strict checks.
 The full gate passed Rust tests and is continuing through platform checks. Strengthened release preparation coverage to verify native bytes survive restaging; bounded loader subprocesses to ten seconds each.
+Focused checks remain green, including architecture aliases and byte-preserving release restaging. Waiting for the repository-wide offline gate; no further implementation changes are planned.
