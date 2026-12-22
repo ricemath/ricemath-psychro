@@ -13,3 +13,5 @@ Central preflight tests passed with mocked 200/404/503 responses, tag mismatch, 
 Both Rust workflow tests and the Central preflight test pass after fixes. Added architecture-alias loading coverage and checked every Maven workflow run script with bash -n; javadoc passed strict checks.
 The full gate passed Rust tests and is continuing through platform checks. Strengthened release preparation coverage to verify native bytes survive restaging; bounded loader subprocesses to ten seconds each.
 Focused checks remain green, including architecture aliases and byte-preserving release restaging. Waiting for the repository-wide offline gate; no further implementation changes are planned.
+Review confirms 716 added lines before final plugin pins, below the 800-line limit, with only authorized paths changed. Pinned Maven resource/test plugins for current JDK runners; metadata and preflight checks still pass.
+Offline gate has passed no_std and Cortex-M builds and entered SIMD checks. Native cross-host CI and Maven plugin execution remain environment-only validation limits; no publish was attempted.
