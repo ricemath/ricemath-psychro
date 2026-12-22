@@ -12,7 +12,7 @@
 //!
 //! The check test never writes the data file.
 use ricemath_psychro::{Error, MoistAir, MoistAir32, ip, ip32, si, si32};
-use std::fmt::Write as _;
+use core::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 type Fallible<T> = Result<T, Box<dyn core::error::Error>>;
@@ -458,12 +458,12 @@ fn missing_function_fails_and_new_function_is_allowed() -> Fallible<()> {
     let with_extra = format!("{current}sig\tsrc/si.rs\tpub fn removed_function(x: f64) -> f64\n");
     let problems = differences(&with_extra, &current);
     assert!(problems.iter().any(|p| p.contains("removed_function")), "{problems:?}");
-    let without: String = current
+    let kept: Vec<&str> = current
         .lines()
         .filter(|l| !l.contains("pub fn sat_vap_pres("))
-        .map(|l| format!("{l}\n"))
         .collect();
-    assert!(differences(&without, &current).is_empty());
+    let without = kept.join("\n");
+    assert_eq!(differences(&without, &current), Vec::<String>::new());
     Ok(())
 }
 
