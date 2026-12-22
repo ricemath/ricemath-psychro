@@ -257,10 +257,7 @@ fn wet_bulb_equation_at_freezing_is_a_jump() -> Fallible {
         Measured::new(0.05, 0.1).map_err(|e| e.to_string())?,
         Measured::exact(101_325.0),
     );
-    assert!(
-        matches!(e, Err(UncertainError::Unavailable(_))),
-        "{e:.map_err(|e| e.to_string())?}"
-    );
+    assert!(matches!(e, Err(UncertainError::Unavailable(_))), "{e:?}");
     // Far from freezing: fine.
     assert!(
         si::hum_ratio_from_t_wet_bulb_u(
