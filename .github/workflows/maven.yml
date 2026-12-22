@@ -80,6 +80,7 @@ jobs:
           cp LICENSE-MIT LICENSE-APACHE NOTICE java/src/main/resources/META-INF/
           mvn -B -f java/pom.xml package
           java -cp java/target/test-classes PomTest java/pom.xml Cargo.toml
+          node --test java/src/test/central.mjs
           test "$(find java/src/main/resources/native -type f | wc -l)" -eq 5
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

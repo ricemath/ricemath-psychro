@@ -24,6 +24,11 @@ public final class LoaderTest {
                     }
                 }
             } else {
+                if (args[0].equals("alias")) {
+                    String arch = System.getProperty("os.arch");
+                    System.setProperty("os.arch", arch.equals("aarch64") || arch.equals("arm64")
+                            ? "arm64" : "amd64");
+                }
                 System.out.println(Psychro.version());
                 Path root = Path.of(System.getProperty("java.io.tmpdir"));
                 try (var folders = Files.list(root)) {
@@ -49,7 +54,7 @@ public final class LoaderTest {
         // Given a bundled jar, each fresh JVM must extract privately and remove its files on exit.
         Path root = Files.createTempDirectory("psychro-loader-test-");
         try {
-            for (String mode : List.of("bundled", "missing")) {
+            for (String mode : List.of("bundled", "alias", "missing")) {
                 List<String> command = new ArrayList<>(List.of(
                         Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                         "--enable-native-access=ALL-UNNAMED", "-Djava.library.path=",

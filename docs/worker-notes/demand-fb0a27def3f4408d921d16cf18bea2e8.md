@@ -9,3 +9,5 @@ Focused Java compilation and POM validation passed; running the bundled replay a
 Rust workflow tests passed (9/9), action pins and shell syntax passed. Checked the local Maven cache separately while the offline gate runs.
 Bundled jar replay passed 8,324 value rows and 928 error rows; loader subprocess tests passed private permissions, shutdown cleanup, and missing-platform diagnostics.
 The first gate found a Clippy complexity error in the new workflow test; split the test and restarted. Maven packaging is unavailable offline because Maven plugins are not cached; jar-tool and POM checks remain fully offline.
+Central preflight tests passed with mocked 200/404/503 responses, tag mismatch, and missing secrets. Signing uses an isolated runner keyring and streams Maven settings on stdin. Browser smoke could not start: Playwright is not installed.
+Both Rust workflow tests and the Central preflight test pass after fixes. Added architecture-alias loading coverage and checked every Maven workflow run script with bash -n; javadoc passed strict checks.
