@@ -8,13 +8,27 @@ Air always holds some water. This library does the sums about air and the water 
 
 ## Install
 
-You need Java 22 or later and the C library `ricemath_psychro_capi` (the file `libricemath_psychro_capi.so` on Linux, `.dylib` on macOS, `ricemath_psychro_capi.dll` on Windows). The package uses the Foreign Function and Memory API of Java. It has no other dependency.
+You need Java 22 or later. The jar holds the C library; you do not need to install it. The package uses the Foreign Function and Memory API of Java and has no Java dependency.
 
-1. Put the compiled classes of `com.ricemath.psychro` on your class path.
-2. Tell the package where the C library is. It looks in this order: the system property `ricemath.psychro.lib`, the environment variable `RICEMATH_PSYCHRO_LIB`, a copy packed in the jar, then the system library path.
-3. Start Java with `--enable-native-access=ALL-UNNAMED`, so that Java does not warn about native access.
+Maven:
 
-If no library is found, the package stops with a message that names the property `ricemath.psychro.lib` and the file name it expects.
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-psychro</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-psychro:0.1.2'
+```
+
+The jar holds Linux (x86_64 and aarch64), macOS (x86_64 and aarch64), and Windows (x86_64). Linux uses glibc. Windows aarch64 and other platforms need a separate C library.
+
+Start Java with `--enable-native-access=ALL-UNNAMED`. The loader checks the system property `ricemath.psychro.lib`, the environment variable `RICEMATH_PSYCHRO_LIB`, the jar at `native/<os>-<arch>/<file>`, then the system library path. It extracts the bundled file into a private temporary folder and removes it when the process exits. An error names the platform and the property you can set to use your own C library.
 
 ## Example
 

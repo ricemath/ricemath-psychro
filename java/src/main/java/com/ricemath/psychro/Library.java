@@ -9,6 +9,7 @@ import java.lang.foreign.SymbolLookup;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Locale;
 
 /** Finds the C library: the property, the environment variable, the jar, then the system path. */
 final class Library {
@@ -51,22 +52,68 @@ final class Library {
         if (path != null && !path.isEmpty()) {
             return named(Path.of(path), file);
         }
-        try (InputStream in = Library.class.getResourceAsStream("native/" + file)) {
-            if (in != null) {
-                Path tmp = Files.createTempFile("ricemath-psychro-", "-" + file);
-                tmp.toFile().deleteOnExit();
-                Files.copy(in, tmp, StandardCopyOption.REPLACE_EXISTING);
-                return SymbolLookup.libraryLookup(tmp, Arena.global());
+        String osName = System.getProperty("os.name").toLowerCase(Locale.ROOT);
+        String os = osName.contains("mac") || osName.contains("darwin") ? "macos"
+                : osName.contains("win") ? "windows" : osName.contains("linux") ? "linux" : osName;
+        String archName = System.getProperty("os.arch").toLowerCase(Locale.ROOT);
+        String arch = switch (archName) {
+            case "amd64", "x86_64" -> "x86_64";
+            case "arm64", "aarch64" -> "aarch64";
+            default -> archName;
+        };
+        String platform = os + "-" + arch;
+        String resource = "/native/" + platform + "/" + file;
+        if ((os.equals("linux") || os.equals("macos") || os.equals("windows"))
+                && (arch.equals("x86_64") || arch.equals("aarch64"))) {
+            try (InputStream in = Library.class.getResourceAsStream(resource)) {
+                if (in != null) {
+                    return unpack(in, file, platform);
+                }
+            } catch (IOException e) {
+                throw new UnsatisfiedLinkError("cannot unpack " + resource + ": " + e.getMessage()
+                        + ". Set the system property " + PROPERTY + " to a C library file.");
             }
-        } catch (IOException e) {
-            throw new UnsatisfiedLinkError("cannot unpack " + file + " from the jar: " + e.getMessage());
         }
         try {
             return SymbolLookup.libraryLookup(file, Arena.global());
-        } catch (IllegalArgumentException e) {
-            throw new UnsatisfiedLinkError("cannot find the C library " + file + ". Set the system property "
-                    + PROPERTY + " or the environment variable " + ENVIRONMENT + " to the path of " + file
-                    + ", or put " + file + " on the system library path.");
+        } catch (IllegalArgumentException | UnsatisfiedLinkError e) {
+            throw new UnsatisfiedLinkError("no bundled C library for " + platform + " (" + resource
+                    + "). Set the system property " + PROPERTY + " or the environment variable "
+                    + ENVIRONMENT + " to the path of " + file + ".");
+        }
+    }
+
+    @SuppressWarnings("restricted")
+    private static SymbolLookup unpack(InputStream in, String file, String platform) throws IOException {
+        // createTempDirectory gives this process a private directory (0700 on POSIX).
+        Path directory = Files.createTempDirectory("ricemath-psychro-");
+        Path library = directory.resolve(file);
+        Arena arena = Arena.ofShared();
+        try {
+            Files.copy(in, library, StandardCopyOption.REPLACE_EXISTING);
+            SymbolLookup lookup = SymbolLookup.libraryLookup(library, arena);
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                // Windows allows deletion only after the DLL has been unloaded.
+                arena.close();
+                cleanup(library, directory);
+            }, "ricemath-psychro-cleanup"));
+            return lookup;
+        } catch (IOException | RuntimeException | UnsatisfiedLinkError e) {
+            arena.close();
+            cleanup(library, directory);
+            throw new UnsatisfiedLinkError("cannot load bundled C library for " + platform + ": "
+                    + e.getMessage() + ". Set the system property " + PROPERTY + " to a C library file.");
+        }
+    }
+
+    private static void cleanup(Path library, Path directory) {
+        try {
+            Files.deleteIfExists(library);
+            Files.deleteIfExists(directory);
+        } catch (IOException e) {
+            // Retry at VM exit if another process briefly holds a file handle.
+            directory.toFile().deleteOnExit();
+            library.toFile().deleteOnExit();
         }
     }
 }
