@@ -117,7 +117,7 @@ This program calculates the temperature of the standard atmosphere at 1500 m.
 import pyrmathpsychro as psy
 
 result = psy.call("standard_atm_temperature", "si", {"altitude": 1500.0})
-print(f"temperature: {result['standard_atm_temperature']:.2} degC")
+print(f"temperature: {result['standard_atm_temperature']:.2f} degC")
 ```
 
 ```text output

@@ -117,7 +117,7 @@ This program calculates the pressure of the standard atmosphere at 1500 m.
 import pyrmathpsychro as psy
 
 result = psy.call("standard_atm_pressure", "si", {"altitude": 1500.0})
-print(f"pressure: {result['standard_atm_pressure']:.1} Pa")
+print(f"pressure: {result['standard_atm_pressure']:.1f} Pa")
 ```
 
 ```text output
