@@ -15,3 +15,5 @@ The full gate passed Rust tests and is continuing through platform checks. Stren
 Focused checks remain green, including architecture aliases and byte-preserving release restaging. Waiting for the repository-wide offline gate; no further implementation changes are planned.
 Review confirms 716 added lines before final plugin pins, below the 800-line limit, with only authorized paths changed. Pinned Maven resource/test plugins for current JDK runners; metadata and preflight checks still pass.
 Offline gate has passed no_std and Cortex-M builds and entered SIMD checks. Native cross-host CI and Maven plugin execution remain environment-only validation limits; no publish was attempted.
+SIMD/property tests continue passing in the full gate. Final workflow shell syntax and POM metadata checks also pass; the remaining work is completion of the gate.
+The SIMD suite reached its final documentation tests without a failure. Continuing to wait for downstream language gates and the final Java jar replay.
