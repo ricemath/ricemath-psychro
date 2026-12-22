@@ -1192,7 +1192,6 @@ macro_rules! scalar_u {
             $crate::uncertain::Propagated<$ty, { $crate::uncertain::count!($($arg)+) }>,
             $crate::uncertain::UncertainError,
         > {
-            use $crate::uncertain::Real;
             const N: usize = $crate::uncertain::count!($($arg)+);
             let [$($arg),+] = *values;
             let value = $name($($arg),+)?;
