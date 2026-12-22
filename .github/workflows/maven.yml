@@ -148,10 +148,17 @@ jobs:
       - name: Sign and publish the tested jar to Maven Central
         if: steps.central.outputs.exists == 'false'
         env:
+          GNUPGHOME: ${{ runner.temp }}/maven-gnupg
           MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
           MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
           MAVEN_GPG_PRIVATE_KEY: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
           MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
         run: |
+          mkdir -m 700 -p "$GNUPGHOME"
           python3 -I java/tools/central.py --prepare
-          mvn -B -f java/pom.xml -s "$RUNNER_TEMP/maven-settings.xml" -Prelease -Dmaven.gpg.passphraseEnvName=MAVEN_GPG_PASSPHRASE deploy
+          mvn -B -f java/pom.xml -s /dev/stdin -Prelease -Dmaven.gpg.passphraseEnvName=MAVEN_GPG_PASSPHRASE deploy <<'SETTINGS'
+          <settings><servers><server><id>central</id>
+          <username>${env.MAVEN_CENTRAL_USERNAME}</username>
+          <password>${env.MAVEN_CENTRAL_PASSWORD}</password>
+          </server></servers></settings>
+          SETTINGS

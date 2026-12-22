@@ -43,12 +43,6 @@ def main() -> None:
         sys.exit("ERROR: maven-central environment is missing secrets: " + ", ".join(missing))
     subprocess.run(["gpg", "--batch", "--import"],
                    input=os.environ["MAVEN_GPG_PRIVATE_KEY"].encode(), check=True)
-    settings = Path(os.environ["RUNNER_TEMP"]) / "maven-settings.xml"
-    settings.write_text('''<settings><servers><server><id>central</id>
-<username>${env.MAVEN_CENTRAL_USERNAME}</username>
-<password>${env.MAVEN_CENTRAL_PASSWORD}</password>
-</server></servers></settings>''', encoding="utf-8")
-    settings.chmod(0o600)
     # Retain all tested native bytes when Maven rebuilds the release artifact.
     jar = ROOT / f"java/target/ricemath-psychro-{version}.jar"
     with zipfile.ZipFile(jar) as archive:
