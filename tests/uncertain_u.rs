@@ -233,7 +233,7 @@ fn humidity_ratio_in_the_two_wet_bulb_band_loses_only_the_wet_bulb() -> Fallible
     // The same for the dew point input.
     let d = si::calc_from_t_dew_point_u(
         Measured::new(2.0, 0.05)?,
-        Measured::new(-3.5, 0.1)?,
+        Measured::new(si::t_dew_point_from_hum_ratio(2.0, 0.003, 101_325.0)?, 0.1)?,
         Measured::exact(101_325.0),
     )?;
     assert!(d.t_wet_bulb.is_err() && d.rel_hum.is_ok());
