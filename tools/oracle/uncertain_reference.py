@@ -178,7 +178,9 @@ def main() -> None:
         model = Model(unit)
         for function in functions:
             method = getattr(model, function, None)
-            names = list(inspect.signature(method).parameters) if method else []
+            if not callable(method):
+                continue
+            names = list(inspect.signature(method).parameters)
             for point in points if names else []:
                 x = {n: point[n] for n in names if n in point}
                 grads = gradients(method, names, x) if len(x) == len(names) else None
