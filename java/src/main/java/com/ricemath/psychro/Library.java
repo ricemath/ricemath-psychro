@@ -30,6 +30,7 @@ final class Library {
                 () -> new UnsatisfiedLinkError("the C library has no function " + symbol));
     }
 
+    @SuppressWarnings("restricted")
     private static SymbolLookup named(Path path, String file) {
         try {
             return SymbolLookup.libraryLookup(path, Arena.global());
@@ -39,6 +40,7 @@ final class Library {
         }
     }
 
+    @SuppressWarnings("restricted")
     private static SymbolLookup open() {
         String file = System.mapLibraryName(NAME);
         String path = System.getProperty(PROPERTY);

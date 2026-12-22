@@ -4,9 +4,13 @@ package com.ricemath.psychro;
 public final class PsychroException extends RuntimeException {
     private static final long serialVersionUID = 1L;
 
+    /** The error kind. */
     private final ErrorKind kind;
+    /** The C function that failed. */
     private final String function;
+    /** The index of the bad input. */
     private final int inputIndex;
+    /** The name of the bad input. */
     private final String inputName;
 
     PsychroException(ErrorKind kind, String function, int inputIndex, String inputName) {
