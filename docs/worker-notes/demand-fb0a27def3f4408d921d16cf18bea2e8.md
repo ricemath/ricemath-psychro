@@ -16,3 +16,4 @@ Go checks passed with the temporary cache. The complete gate is now checking lat
 Python binding checks passed (252 tests); the gate reached site-example validation before the remaining packaging checks.
 Still waiting for the gate's site-example execution; no failure reported and focused lint/test checks are complete.
 Perl tests passed (251 tests) and gate reached Ada verification; retaining the narrow requested repair.
+Ada verification completed and MATLAB/Octave package tests are running successfully so far; waiting for Java jar checks and the final gate status.
