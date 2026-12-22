@@ -26,3 +26,5 @@ The restarted gate is running; the narrow Maven workflow exception passed its po
 A restart raced the Ruff self-test edit and saw the temporary lint error; the final lint-standard check now passes. Restarting once more with the source stable.
 Stable-source gate rerun is in progress; focused Maven workflow, metadata, loader, and preflight checks are all green.
 Gate rerun continues without a new failure; waiting for its final Java jar and GATE GREEN checks.
+Waiting for the remaining offline gate checks; source is stable and task-specific tests pass.
+Waiting for the remaining offline gate checks; source is stable and task-specific tests pass.
