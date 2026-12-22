@@ -66,7 +66,7 @@ No function of the C library takes a callback or an array. These two functions o
 - `rm_psychro_error_kind`: it turns a status code into a kind. Java does this by itself and gives you an `ErrorKind`. A status code never goes back to you as a number.
 - `rm_psychro_error_kind_name`: it gives the name of a kind. Use `ErrorKind.kindName()`.
 
-The C function `rm_psychro_version` is the method `Psychro.version()`.
+The C function `rm_psychro_version` is the method `version`, called as `Psychro.version()`. It takes no input and gives the version text of the C library.
 
 Each method uses its own memory for one call and frees it at the end. The methods are safe to call from many threads.
 
