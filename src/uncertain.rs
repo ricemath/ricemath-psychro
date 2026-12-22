@@ -1204,10 +1204,6 @@ macro_rules! scalar_u {
 }
 pub(crate) use scalar_u;
 
-#[expect(
-    clippy::type_complexity,
-    reason = "three arrays that the analysis needs"
-)]
 pub(crate) fn widen<T: Real, const N: usize>(
     values: &[T; N],
     std_devs: &[T; N],

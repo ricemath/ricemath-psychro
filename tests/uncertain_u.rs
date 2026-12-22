@@ -1,4 +1,5 @@
 //! Numbers with an uncertainty: the `_u` and `_propagate` functions.
+#![allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
 //!
 //! Given/When/Then checks of the rules of the row: bits of the value, exact input, corners and
 //! jumps at the seams, `near_limit`, bad standard deviations and correlation matrices, `f32`.
