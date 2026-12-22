@@ -24,3 +24,4 @@ Gate stopped at the workflow-list release check, which rejected Maven secret ref
 Corrected the release-check self-test to satisfy Ruff; the release checker and Central preflight tests pass. Restarted the full offline gate with cached builds.
 The restarted gate is running; the narrow Maven workflow exception passed its positive and negative checks.
 A restart raced the Ruff self-test edit and saw the temporary lint error; the final lint-standard check now passes. Restarting once more with the source stable.
+Stable-source gate rerun is in progress; focused Maven workflow, metadata, loader, and preflight checks are all green.
