@@ -21,6 +21,7 @@ fn main() -> Result<(), ricemath_psychro::Error> {
 ```
 
 ```text output
+temperature: 536.67 degR
 ```
 
 ### Read an error
@@ -39,6 +40,8 @@ fn main() {
 ```
 
 ```text output
+Err(Error { kind: NonFinite, input: "t_fahrenheit" })
+kind: non_finite, input: t_fahrenheit
 ```
 
 ## C
@@ -66,6 +69,7 @@ int main(void)
 ```
 
 ```text output
+temperature: 536.67 degR
 ```
 
 ### Read an error
@@ -94,6 +98,9 @@ int main(void)
 ```
 
 ```text output
+status code: 260
+kind: non_finite
+input: t_fahrenheit
 ```
 
 ## Python
@@ -110,6 +117,7 @@ print(f"temperature: {result['t_rankine']:.2f} degR")
 ```
 
 ```text output
+temperature: 536.67 degR
 ```
 
 ### Read an error
@@ -131,6 +139,9 @@ else:
 ```
 
 ```text output
+exception: NonFiniteError
+kind: non_finite, input: t_fahrenheit, status: 260, code: 4
+function: t_rankine_from_t_fahrenheit, variant: ip
 ```
 
 ## JavaScript
@@ -150,6 +161,7 @@ console.log(`temperature: ${result.t_rankine.toFixed(2)} degR`);
 ```
 
 ```text output
+temperature: 536.67 degR
 ```
 
 ### Read an error
@@ -174,6 +186,9 @@ try {
 ```
 
 ```text output
+error: PsychroError
+kind: non_finite, input: t_fahrenheit, code: 4
+function: t_rankine_from_t_fahrenheit, variant: ip
 ```
 
 ## Go
@@ -192,7 +207,7 @@ import (
 )
 
 func main() {
-	tRankine, err := psychro.IP.TRankineFromTFahrenheit(77.0)
+	tRankine, err := psychro.TRankineFromTFahrenheit(77.0)
 	if err != nil {
 		panic(err)
 	}
@@ -201,6 +216,7 @@ func main() {
 ```
 
 ```text output
+temperature: 536.67 degR
 ```
 
 ### Read an error
@@ -219,7 +235,7 @@ import (
 )
 
 func main() {
-	_, err := psychro.IP.TRankineFromTFahrenheit(math.NaN())
+	_, err := psychro.TRankineFromTFahrenheit(math.NaN())
 	var e *psychro.Error
 	if !errors.As(err, &e) {
 		panic("expected a psychro error")
@@ -230,4 +246,6 @@ func main() {
 ```
 
 ```text output
+error: input `t_fahrenheit` is not a finite number
+kind: non_finite, input: t_fahrenheit
 ```

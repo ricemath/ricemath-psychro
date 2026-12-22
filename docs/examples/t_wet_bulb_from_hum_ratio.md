@@ -21,6 +21,7 @@ fn main() -> Result<(), ricemath_psychro::Error> {
 ```
 
 ```text output
+wet-bulb temperature: 17.986 degC
 ```
 
 ### Read an error
@@ -39,6 +40,8 @@ fn main() {
 ```
 
 ```text output
+Err(Error { kind: NonFinite, input: "hum_ratio" })
+kind: non_finite, input: hum_ratio
 ```
 
 ## C
@@ -66,6 +69,7 @@ int main(void)
 ```
 
 ```text output
+wet-bulb temperature: 17.986 degC
 ```
 
 ### Read an error
@@ -94,6 +98,9 @@ int main(void)
 ```
 
 ```text output
+status code: 516
+kind: non_finite
+input: 1 (hum_ratio)
 ```
 
 ## Python
@@ -111,6 +118,7 @@ print(f"wet-bulb temperature: {result['t_wet_bulb']:.3f} degC")
 ```
 
 ```text output
+wet-bulb temperature: 17.986 degC
 ```
 
 ### Read an error
@@ -132,6 +140,9 @@ else:
 ```
 
 ```text output
+exception: NonFiniteError
+kind: non_finite, input: hum_ratio, status: 516, code: 4
+function: t_wet_bulb_from_hum_ratio, variant: si
 ```
 
 ## JavaScript
@@ -151,6 +162,7 @@ console.log(`wet-bulb temperature: ${result.t_wet_bulb.toFixed(3)} degC`);
 ```
 
 ```text output
+wet-bulb temperature: 17.986 degC
 ```
 
 ### Read an error
@@ -175,6 +187,9 @@ try {
 ```
 
 ```text output
+error: PsychroError
+kind: non_finite, input: hum_ratio, code: 4
+function: t_wet_bulb_from_hum_ratio, variant: si
 ```
 
 ## Go
@@ -202,6 +217,7 @@ func main() {
 ```
 
 ```text output
+wet-bulb temperature: 17.986 degC
 ```
 
 ### Read an error
@@ -231,4 +247,6 @@ func main() {
 ```
 
 ```text output
+error: input `hum_ratio` is not a finite number
+kind: non_finite, input: hum_ratio
 ```
