@@ -15,13 +15,13 @@ use ricemath_psychro::si;
 
 fn main() -> Result<(), ricemath_psychro::Error> {
     let value = si::sat_vap_pres(20.0)?;
-    println!("sat_vap_pres: {value:.2f} Pa");
+    println!("sat_vap_pres: {value:.2} Pa");
     Ok(())
 }
 ```
 
 ```text output
-TBD
+sat_vap_pres: 2338.80 Pa
 ```
 
 ### Read an error
@@ -43,7 +43,8 @@ fn main() {
 ```
 
 ```text output
-TBD
+Err: Error { kind: OutOfRange, input: "t_dry_bulb" }
+kind: out_of_range, input: t_dry_bulb
 ```
 
 ## C
@@ -65,13 +66,13 @@ int main(void)
         printf("error: code %" PRId32 "\n", code);
         return 1;
     }
-    printf("sat_vap_pres: %f Pa\n", value);
+    printf("sat_vap_pres: %.2f Pa\n", value);
     return 0;
 }
 ```
 
 ```text output
-TBD
+sat_vap_pres: 2338.80 Pa
 ```
 
 ### Read an error
@@ -99,7 +100,9 @@ int main(void)
 ```
 
 ```text output
-TBD
+status code: 257
+kind: out_of_range
+input: 0 (t_dry_bulb)
 ```
 
 ## Python
@@ -116,7 +119,7 @@ print(f"sat_vap_pres: {result['sat_vap_pres']:.2f} Pa")
 ```
 
 ```text output
-TBD
+sat_vap_pres: 2338.80 Pa
 ```
 
 ### Read an error
@@ -134,7 +137,8 @@ except psy.PsychroError as e:
 ```
 
 ```text output
-TBD
+exception: OutOfRangeError
+kind: out_of_range, input: t_dry_bulb, status: 257, code: 1
 ```
 
 ## JavaScript
@@ -154,7 +158,7 @@ console.log(`sat_vap_pres: ${result.sat_vap_pres.toFixed(2)} Pa`);
 ```
 
 ```text output
-TBD
+sat_vap_pres: 2338.80 Pa
 ```
 
 ### Read an error
@@ -177,7 +181,8 @@ try {
 ```
 
 ```text output
-TBD
+error: PsychroError
+kind: out_of_range, input: t_dry_bulb, code: 1
 ```
 
 ## Go
@@ -201,12 +206,12 @@ func main() {
 		fmt.Println("error:", err)
 		return
 	}
-	fmt.Printf("sat_vap_pres: %f Pa\n", value)
+	fmt.Printf("sat_vap_pres: %.2f Pa\n", value)
 }
 ```
 
 ```text output
-TBD
+sat_vap_pres: 2338.80 Pa
 ```
 
 ### Read an error
@@ -234,5 +239,6 @@ func main() {
 ```
 
 ```text output
-TBD
+error: input `t_dry_bulb` is out of range
+kind: out_of_range, input: t_dry_bulb
 ```

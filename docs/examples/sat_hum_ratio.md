@@ -15,13 +15,13 @@ use ricemath_psychro::si;
 
 fn main() -> Result<(), ricemath_psychro::Error> {
     let value = si::sat_hum_ratio(20.0, 101_325.0)?;
-    println!("sat_hum_ratio: {value:.6f} kg/kg");
+    println!("sat_hum_ratio: {value:.6} kg/kg");
     Ok(())
 }
 ```
 
 ```text output
-TBD
+sat_hum_ratio: 0.014695 kg/kg
 ```
 
 ### Read an error
@@ -43,7 +43,8 @@ fn main() {
 ```
 
 ```text output
-TBD
+Err: Error { kind: OutOfRange, input: "t_dry_bulb" }
+kind: out_of_range, input: t_dry_bulb
 ```
 
 ## C
@@ -65,13 +66,13 @@ int main(void)
         printf("error: code %" PRId32 "\n", code);
         return 1;
     }
-    printf("sat_hum_ratio: %f kg/kg\n", value);
+    printf("sat_hum_ratio: %.6f kg/kg\n", value);
     return 0;
 }
 ```
 
 ```text output
-TBD
+sat_hum_ratio: 0.014695 kg/kg
 ```
 
 ### Read an error
@@ -99,7 +100,9 @@ int main(void)
 ```
 
 ```text output
-TBD
+status code: 257
+kind: out_of_range
+input: 0 (t_dry_bulb)
 ```
 
 ## Python
@@ -116,7 +119,7 @@ print(f"sat_hum_ratio: {result['sat_hum_ratio']:.6f} kg/kg")
 ```
 
 ```text output
-TBD
+sat_hum_ratio: 0.014695 kg/kg
 ```
 
 ### Read an error
@@ -134,7 +137,8 @@ except psy.PsychroError as e:
 ```
 
 ```text output
-TBD
+exception: OutOfRangeError
+kind: out_of_range, input: t_dry_bulb, status: 257, code: 1
 ```
 
 ## JavaScript
@@ -154,7 +158,7 @@ console.log(`sat_hum_ratio: ${result.sat_hum_ratio.toFixed(6)} kg/kg`);
 ```
 
 ```text output
-TBD
+sat_hum_ratio: 0.014695 kg/kg
 ```
 
 ### Read an error
@@ -177,7 +181,8 @@ try {
 ```
 
 ```text output
-TBD
+error: PsychroError
+kind: out_of_range, input: t_dry_bulb, code: 1
 ```
 
 ## Go
@@ -201,12 +206,12 @@ func main() {
 		fmt.Println("error:", err)
 		return
 	}
-	fmt.Printf("sat_hum_ratio: %f kg/kg\n", value)
+	fmt.Printf("sat_hum_ratio: %.6f kg/kg\n", value)
 }
 ```
 
 ```text output
-TBD
+sat_hum_ratio: 0.014695 kg/kg
 ```
 
 ### Read an error
@@ -234,5 +239,6 @@ func main() {
 ```
 
 ```text output
-TBD
+error: input `t_dry_bulb` is out of range
+kind: out_of_range, input: t_dry_bulb
 ```
