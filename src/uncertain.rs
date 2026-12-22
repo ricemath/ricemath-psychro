@@ -85,7 +85,7 @@ impl<T: Real> Measured<T> {
     ///
     /// # Errors
     ///
-    /// [`UncertainError::BadStdDev`] when `std_dev` is negative, infinite or NaN.
+    /// [`crate::UncertainError::BadStdDev`] when `std_dev` is negative, infinite or NaN.
     ///
     /// # Examples
     ///
@@ -1209,9 +1209,9 @@ macro_rules! scalar_u {
             "derivatives; a corner gives the `near_limit` warning and a jump gives an error.\n\n",
             "# Usage\n\nUse it when an input is a measurement with a standard deviation. Inputs: ",
             stringify!($($arg),+), ". Output: the unit of the plain result.\n\n",
-            "# Errors\n\nThe error of the plain function ([`UncertainError::Plain`]), a bad ",
-            "standard deviation ([`UncertainError::BadStdDev`]), or no output left ",
-            "([`UncertainError::Unavailable`]).\n\n",
+            "# Errors\n\nThe error of the plain function ([`crate::UncertainError::Plain`]), a bad ",
+            "standard deviation ([`crate::UncertainError::BadStdDev`]), or no output left ",
+            "([`crate::UncertainError::Unavailable`]).\n\n",
             "# Examples\n\n```no_run\nuse ricemath_psychro::{", $module, ", Measured};\n",
             "let m = Measured::new(1.0, 0.01)?;\n",
             "let [", stringify!($($arg),+), ", ..] = [m; 3];\n",
@@ -1238,7 +1238,7 @@ macro_rules! scalar_u {
             "The matrix is refused when it is not symmetric, has a diagonal other than 1, or is ",
             "not positive semidefinite.\n\n",
             "# Usage\n\nUse it for many inputs in arrays, or for linked (correlated) inputs.\n\n",
-            "# Errors\n\nAs [`", stringify!($u), "`], and [`UncertainError::BadCorrelation`].\n\n",
+            "# Errors\n\nAs [`", stringify!($u), "`], and [`crate::UncertainError::BadCorrelation`].\n\n",
             "# Examples\n\n```no_run\nuse ricemath_psychro::", $module, ";\n",
             "let [", stringify!($($arg),+), ", ..] = [1.0; 3];\nlet values = [", stringify!($($arg),+), "];\n",
             "let [", stringify!($($arg),+), ", ..] = [0.01; 3];\nlet std_devs = [", stringify!($($arg),+), "];\n",
@@ -1345,7 +1345,7 @@ macro_rules! calc_u {
             "Lower form of [`", stringify!($u), "`]: arrays, an optional correlation matrix and the ",
             "gradient of each field.\n\n",
             "# Usage\n\nUse it for linked (correlated) inputs.\n\n",
-            "# Errors\n\nAs [`", stringify!($u), "`], and [`UncertainError::BadCorrelation`].\n\n",
+            "# Errors\n\nAs [`", stringify!($u), "`], and [`crate::UncertainError::BadCorrelation`].\n\n",
             "# Examples\n\n```no_run\nuse ricemath_psychro::", $module, ";\n",
             "let r = ", $module, "::", stringify!($prop), "(&[1.0; 3], &[0.01; 3], None)?;\n",
             "# Ok::<(), ricemath_psychro::UncertainError>(())\n```\n\n",
