@@ -21,6 +21,7 @@ fn main() -> Result<(), ricemath_psychro::Error> {
 ```
 
 ```text output
+degree of saturation: 0.476351
 ```
 
 ### Read an error
@@ -42,6 +43,8 @@ fn main() {
 ```
 
 ```text output
+Err: Error { kind: OutOfRange, input: "hum_ratio" }
+kind: out_of_range, input: hum_ratio
 ```
 
 ### Use f32
@@ -59,6 +62,7 @@ fn main() -> Result<(), ricemath_psychro::Error> {
 ```
 
 ```text output
+degree of saturation: 0.476351
 ```
 
 ## C
@@ -86,6 +90,7 @@ int main(void)
 ```
 
 ```text output
+degree of saturation: 0.476351
 ```
 
 ### Read an error
@@ -113,6 +118,9 @@ int main(void)
 ```
 
 ```text output
+status code: 513
+kind: out_of_range
+input: 1 (hum_ratio)
 ```
 
 ### Use f32
@@ -138,6 +146,7 @@ int main(void)
 ```
 
 ```text output
+degree of saturation: 0.476351
 ```
 
 ## Python
@@ -155,6 +164,7 @@ print(f"degree of saturation: {result['degree_of_saturation']:.6f}")
 ```
 
 ```text output
+degree of saturation: 0.476351
 ```
 
 ### Read an error
@@ -174,6 +184,9 @@ except psy.PsychroError as e:
 ```
 
 ```text output
+exception: OutOfRangeError
+kind: out_of_range, input: hum_ratio, status: 513, code: 1
+function: degree_of_saturation, variant: si
 ```
 
 ### Use f32
@@ -189,6 +202,7 @@ print(f"degree of saturation: {result['degree_of_saturation']:.6f}")
 ```
 
 ```text output
+degree of saturation: 0.476351
 ```
 
 ## JavaScript
@@ -208,6 +222,7 @@ console.log(`degree of saturation: ${result.degree_of_saturation.toFixed(6)}`);
 ```
 
 ```text output
+degree of saturation: 0.476351
 ```
 
 ### Read an error
@@ -231,6 +246,9 @@ try {
 ```
 
 ```text output
+error: PsychroError
+kind: out_of_range, input: hum_ratio, code: 1
+function: degree_of_saturation, variant: si
 ```
 
 ### Use f32
@@ -248,6 +266,7 @@ console.log(`degree of saturation: ${result.degree_of_saturation.toFixed(6)}`);
 ```
 
 ```text output
+degree of saturation: 0.476351
 ```
 
 ## Go
@@ -260,21 +279,22 @@ This program calculates the degree of saturation at 20 degC, 0.007 kg/kg humidit
 package main
 
 import (
-    "fmt"
+	"fmt"
 
-    psychro "ricemath.com/psychro"
+	psychro "ricemath.com/psychro"
 )
 
 func main() {
-    value, err := psychro.SI.DegreeOfSaturation(20.0, 0.007, 101325.0)
-    if err != nil {
-        panic(err)
-    }
-    fmt.Printf("degree of saturation: %.6f\n", value)
+	value, err := psychro.SI.DegreeOfSaturation(20.0, 0.007, 101325.0)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("degree of saturation: %.6f\n", value)
 }
 ```
 
 ```text output
+degree of saturation: 0.476351
 ```
 
 ### Read an error
@@ -285,23 +305,25 @@ This program gives a negative humidity ratio and prints the error details.
 package main
 
 import (
-    "errors"
-    "fmt"
+	"errors"
+	"fmt"
 
-    psychro "ricemath.com/psychro"
+	psychro "ricemath.com/psychro"
 )
 
 func main() {
-    _, err := psychro.SI.DegreeOfSaturation(20.0, -0.007, 101325.0)
-    var e *psychro.Error
-    if errors.As(err, &e) {
-        fmt.Println("error:", e)
-        fmt.Printf("kind: %v, input: %s\n", e.Kind, e.Input)
-    }
+	_, err := psychro.SI.DegreeOfSaturation(20.0, -0.007, 101325.0)
+	var e *psychro.Error
+	if errors.As(err, &e) {
+		fmt.Println("error:", e)
+		fmt.Printf("kind: %v, input: %s\n", e.Kind, e.Input)
+	}
 }
 ```
 
 ```text output
+error: input `hum_ratio` is out of range
+kind: out_of_range, input: hum_ratio
 ```
 
 ### Use f32
@@ -312,19 +334,20 @@ This program uses f32 inputs and prints the result.
 package main
 
 import (
-    "fmt"
+	"fmt"
 
-    psychro "ricemath.com/psychro"
+	psychro "ricemath.com/psychro"
 )
 
 func main() {
-    value, err := psychro.SI32.DegreeOfSaturation(20.0, 0.007, 101325.0)
-    if err != nil {
-        panic(err)
-    }
-    fmt.Printf("degree of saturation: %.6f\n", value)
+	value, err := psychro.SI32.DegreeOfSaturation(20.0, 0.007, 101325.0)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("degree of saturation: %.6f\n", value)
 }
 ```
 
 ```text output
+degree of saturation: 0.476351
 ```

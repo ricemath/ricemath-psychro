@@ -21,6 +21,7 @@ fn main() -> Result<(), ricemath_psychro::Error> {
 ```
 
 ```text output
+density: 1.204152 kg/m3
 ```
 
 ### Read an error
@@ -42,6 +43,8 @@ fn main() {
 ```
 
 ```text output
+Err: Error { kind: OutOfRange, input: "pressure" }
+kind: out_of_range, input: pressure
 ```
 
 ### Use f32
@@ -59,6 +62,7 @@ fn main() -> Result<(), ricemath_psychro::Error> {
 ```
 
 ```text output
+density: 1.204152 kg/m3
 ```
 
 ## C
@@ -86,6 +90,7 @@ int main(void)
 ```
 
 ```text output
+density: 1.204152 kg/m3
 ```
 
 ### Read an error
@@ -113,6 +118,9 @@ int main(void)
 ```
 
 ```text output
+status code: 513
+kind: out_of_range
+input: 1 (pressure)
 ```
 
 ### Use f32
@@ -138,6 +146,7 @@ int main(void)
 ```
 
 ```text output
+density: 1.204152 kg/m3
 ```
 
 ## Python
@@ -155,6 +164,7 @@ print(f"density: {result['dry_air_density']:.6f} kg/m3")
 ```
 
 ```text output
+density: 1.204152 kg/m3
 ```
 
 ### Read an error
@@ -174,6 +184,9 @@ except psy.PsychroError as e:
 ```
 
 ```text output
+exception: OutOfRangeError
+kind: out_of_range, input: pressure, status: 513, code: 1
+function: dry_air_density, variant: si
 ```
 
 ### Use f32
@@ -189,6 +202,7 @@ print(f"density: {result['dry_air_density']:.6f} kg/m3")
 ```
 
 ```text output
+density: 1.204152 kg/m3
 ```
 
 ## JavaScript
@@ -208,6 +222,7 @@ console.log(`density: ${result.dry_air_density.toFixed(6)} kg/m3`);
 ```
 
 ```text output
+density: 1.204152 kg/m3
 ```
 
 ### Read an error
@@ -231,6 +246,9 @@ try {
 ```
 
 ```text output
+error: PsychroError
+kind: out_of_range, input: pressure, code: 1
+function: dry_air_density, variant: si
 ```
 
 ### Use f32
@@ -248,6 +266,7 @@ console.log(`density: ${result.dry_air_density.toFixed(6)} kg/m3`);
 ```
 
 ```text output
+density: 1.204152 kg/m3
 ```
 
 ## Go
@@ -260,21 +279,22 @@ This program calculates the density of dry air at 20 degC and 101325 Pa.
 package main
 
 import (
-    "fmt"
+	"fmt"
 
-    psychro "ricemath.com/psychro"
+	psychro "ricemath.com/psychro"
 )
 
 func main() {
-    value, err := psychro.SI.DryAirDensity(20.0, 101325.0)
-    if err != nil {
-        panic(err)
-    }
-    fmt.Printf("density: %.6f kg/m3\n", value)
+	value, err := psychro.SI.DryAirDensity(20.0, 101325.0)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("density: %.6f kg/m3\n", value)
 }
 ```
 
 ```text output
+density: 1.204152 kg/m3
 ```
 
 ### Read an error
@@ -285,23 +305,25 @@ This program gives zero pressure and prints the error details.
 package main
 
 import (
-    "errors"
-    "fmt"
+	"errors"
+	"fmt"
 
-    psychro "ricemath.com/psychro"
+	psychro "ricemath.com/psychro"
 )
 
 func main() {
-    _, err := psychro.SI.DryAirDensity(20.0, 0.0)
-    var e *psychro.Error
-    if errors.As(err, &e) {
-        fmt.Println("error:", e)
-        fmt.Printf("kind: %v, input: %s\n", e.Kind, e.Input)
-    }
+	_, err := psychro.SI.DryAirDensity(20.0, 0.0)
+	var e *psychro.Error
+	if errors.As(err, &e) {
+		fmt.Println("error:", e)
+		fmt.Printf("kind: %v, input: %s\n", e.Kind, e.Input)
+	}
 }
 ```
 
 ```text output
+error: input `pressure` is out of range
+kind: out_of_range, input: pressure
 ```
 
 ### Use f32
@@ -312,19 +334,20 @@ This program uses f32 inputs and prints the result.
 package main
 
 import (
-    "fmt"
+	"fmt"
 
-    psychro "ricemath.com/psychro"
+	psychro "ricemath.com/psychro"
 )
 
 func main() {
-    value, err := psychro.SI32.DryAirDensity(20.0, 101325.0)
-    if err != nil {
-        panic(err)
-    }
-    fmt.Printf("density: %.6f kg/m3\n", value)
+	value, err := psychro.SI32.DryAirDensity(20.0, 101325.0)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("density: %.6f kg/m3\n", value)
 }
 ```
 
 ```text output
+density: 1.204152 kg/m3
 ```
