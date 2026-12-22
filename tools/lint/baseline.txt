@@ -2,5 +2,3 @@
 capi/generated/api.rs 12
 excel-xll/tests/harness.c 2
 src/lib.rs 1
-src/uncertain.rs 7
-tests/uncertain_u.rs 1

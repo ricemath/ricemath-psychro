@@ -30,16 +30,6 @@
 //! # Ok::<(), Box<dyn core::error::Error>>(())
 //! ```
 
-#![expect(
-    clippy::indexing_slicing,
-    clippy::cognitive_complexity,
-    clippy::needless_range_loop,
-    clippy::float_cmp,
-    clippy::match_same_arms,
-    clippy::too_many_lines,
-    reason = "arrays of at most 3 inputs and 8 outputs with fixed indices; one arm for each function; \
-              gradients are compared bit for bit to find a changed side"
-)]
 
 use crate::error::Error;
 use crate::math;
@@ -74,11 +64,7 @@ impl Real for f32 {
     fn to_f64(self) -> f64 {
         f64::from(self)
     }
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "the one rounding of the f32 forms"
-    )]
-    fn from_f64(value: f64) -> Self {
+        fn from_f64(value: f64) -> Self {
         value as f32
     }
 }
@@ -513,13 +499,13 @@ const FLOOR: &str = "hum_ratio floor";
 
 fn ln_pws_d(c: &LnPws, t: D) -> D {
     let poly = t * (c.linear + t * (c.square + t * (c.cube + t * c.fourth)));
-    c.inverse / t + c.constant + poly + c.log * math::ln(t)
+    c.inverse / t + c.constant + poly + c.log * t.ln()
 }
 
 /// Saturation pressure on a fixed side of the triple point.
 fn pws_fixed(sys: &System, t: D, upper: bool) -> D {
     let c = if upper { &sys.water } else { &sys.ice };
-    math::exp(ln_pws_d(c, t + sys.zero_offset))
+    ln_pws_d(c, t + sys.zero_offset).exp()
 }
 
 /// Saturation pressure; the triple point is a seam.
@@ -772,11 +758,11 @@ fn eval(sys: &System, name: &str, x: [f64; 3], ctx: &mut Ctx) -> Result<Out, Err
             one((1.0 + w) / volume(sys, a, w, c))
         }
         "standard_atm_pressure" => {
-            one(sys.std_pressure_0 * math::pow(1.0 - sys.std_pressure_k * a, 5.2559))
+            one(sys.std_pressure_0 * (1.0 - sys.std_pressure_k * a).powf(5.2559))
         }
         "standard_atm_temperature" => one(sys.std_temperature_0 - sys.std_temperature_k * a),
-        "sea_level_pressure" => one(a * math::exp(b / scale_height(sys, b, c))),
-        "station_pressure" => one(a / math::exp(b / scale_height(sys, b, c))),
+        "sea_level_pressure" => one(a * (b / scale_height(sys, b, c)).exp()),
+        "station_pressure" => one(a / (b / scale_height(sys, b, c)).exp()),
         "t_kelvin_from_t_celsius" | "t_rankine_from_t_fahrenheit" => one(a + sys.zero_offset),
         "t_celsius_from_t_kelvin" | "t_fahrenheit_from_t_rankine" => one(a - sys.zero_offset),
         "calc_from_rel_hum" | "calc_from_t_dew_point" | "calc_from_t_wet_bulb" => {
@@ -1292,13 +1278,12 @@ macro_rules! calc_u {
             std_devs: &[$ty; 3],
             correlation: Option<&[[$ty; 3]; 3]>,
         ) -> Result<$crate::uncertain::MoistAirPropagated<$ty>, $crate::uncertain::UncertainError> {
-            use $crate::uncertain::Real;
-            let [$a, $b, $c] = *values;
+                        let [$a, $b, $c] = *values;
             let plain = $name($a, $b, $c)?;
             let (v, s, r) = $crate::uncertain::widen::<$ty, 3>(values, std_devs, correlation);
             let names: [&'static str; 3] = [stringify!($a), stringify!($b), stringify!($c)];
             let an = $crate::uncertain::analyze(&$sys, stringify!($name), &names, &v, &s, r.as_ref())?;
-            let mut gradient = [[<$ty>::from_f64(0.0); 3]; 8];
+            let mut gradient = [[<$ty as $crate::uncertain::Real>::from_f64(0.0); 3]; 8];
             let mut field = |k: usize, value: $ty| {
                 $crate::uncertain::finish_field(&an, k, value, &mut gradient)
             };

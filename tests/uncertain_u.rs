@@ -62,10 +62,6 @@ fn value_bits_equal_the_plain_result_and_exact_inputs_give_zero() -> Fallible {
 }
 
 #[test]
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "the f32 form rounds the f64 result once"
-)]
 fn f32_forms_round_once_and_keep_the_plain_bits() -> Fallible {
     let t = Measured::new(25.0_f32, 0.2)?;
     let u = si32::sat_vap_pres_u(t)?;
