@@ -25,6 +25,7 @@ public final class Psychro {
     private Psychro() {
     }
 
+    @SuppressWarnings("restricted")
     private static MethodHandle handle(String symbol, FunctionDescriptor fd) {
         return Library.linker().downcallHandle(Library.find(symbol), fd);
     }
@@ -46,6 +47,7 @@ public final class Psychro {
      *
      * @return the version
      */
+    @SuppressWarnings("restricted")
     public static String version() {
         try {
             MemorySegment p = (MemorySegment) H_VERSION.invokeExact();
