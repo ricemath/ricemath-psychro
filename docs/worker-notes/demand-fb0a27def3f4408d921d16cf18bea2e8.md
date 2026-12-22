@@ -9,3 +9,4 @@ The gate has progressed to the aarch64 SIMD checks with no failing test reported
 The gate reached native C API fixture replay after host/ARM verification. Requested fixes remain the only implementation changes.
 First full gate stopped at Go staticcheck because its default cache is outside the writable sandbox. Rerunning the unchanged gate with XDG_CACHE_HOME under /tmp to resolve the environment restriction.
 The gate rerun is in progress using a temporary XDG cache; no repository configuration was changed for the cache workaround.
+Gate rerun continues through the Rust suites without a new failure; waiting for completion before final validation evidence.
