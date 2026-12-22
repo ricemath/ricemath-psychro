@@ -30,7 +30,6 @@
 //! # Ok::<(), Box<dyn core::error::Error>>(())
 //! ```
 
-
 use crate::error::Error;
 use crate::math;
 use crate::system::{LnPws, MIN_HUM_RATIO, MOLAR_MASS_RATIO, System, VOLUME_FACTOR, WetBulbSet};
@@ -64,7 +63,7 @@ impl Real for f32 {
     fn to_f64(self) -> f64 {
         f64::from(self)
     }
-        fn from_f64(value: f64) -> Self {
+    fn from_f64(value: f64) -> Self {
         crate::single_precision::round_to_f32(value)
     }
 }
@@ -858,11 +857,18 @@ pub(crate) fn check_correlation(r: &[[f64; 3]; 3], n: usize) -> Result<(), Uncer
     const TOL: f64 = 1e-12;
     let psd = |reason| UncertainError::BadCorrelation { reason };
     for (i, row) in r.iter().enumerate().take(n) {
-        if row.get(i).is_none_or(|d| !d.is_finite() || abs(d - 1.0) > TOL) {
+        if row
+            .get(i)
+            .is_none_or(|d| !d.is_finite() || abs(d - 1.0) > TOL)
+        {
             return Err(psd("has a diagonal other than 1"));
         }
         for (j, &entry) in row.iter().enumerate().take(i) {
-            let transpose = r.get(j).and_then(|other| other.get(i)).copied().unwrap_or(f64::NAN);
+            let transpose = r
+                .get(j)
+                .and_then(|other| other.get(i))
+                .copied()
+                .unwrap_or(f64::NAN);
             if !entry.is_finite() || !transpose.is_finite() || abs(entry - transpose) > TOL {
                 return Err(psd("is not symmetric"));
             }
@@ -882,8 +888,216 @@ pub(crate) fn check_correlation(r: &[[f64; 3]; 3], n: usize) -> Result<(), Uncer
     Ok(())
 }
 
-/// Propagate the uncertainty of the inputs through the function `name` of the system `sys`.
-/// Seams: see the module text. The plain call must have succeeded.
+/// Nearby seams retain their evaluation index so each side can be forced independently.
+struct Neighborhood {
+    sites: [Option<(usize, Site)>; MAX_SITES],
+    len: usize,
+}
+
+impl Neighborhood {
+    fn new(ctx: &Ctx) -> Self {
+        let mut sites = [None; MAX_SITES];
+        let mut len = 0;
+        let nearby = ctx
+            .sites
+            .iter()
+            .copied()
+            .enumerate()
+            .take(ctx.n)
+            .filter(|(_, s)| {
+                let sg = ctx.sigma(&s.q);
+                sg > 0.0 && abs(s.q.v - s.th) <= 2.0 * sg
+            });
+        for (slot, site) in sites.iter_mut().zip(nearby) {
+            *slot = Some(site);
+            len += 1;
+        }
+        Self { sites, len }
+    }
+
+    fn iter(&self) -> impl Iterator<Item = &(usize, Site)> {
+        self.sites.iter().flatten()
+    }
+
+    fn warning(&self) -> Option<Warning> {
+        self.iter().next().map(|(_, site)| Warning {
+            kind: WarningKind::NearLimit,
+            input: site.name,
+        })
+    }
+}
+
+const MAX_COMBINATIONS: usize = 1 << MAX_SITES;
+type Combinations = [Option<Out>; MAX_COMBINATIONS];
+
+fn combinations(
+    sys: &System,
+    name: &str,
+    x: [f64; 3],
+    cov: [[f64; 3]; 3],
+    nominal: Out,
+    near: &Neighborhood,
+) -> Combinations {
+    let mut combos = [None; MAX_COMBINATIONS];
+    for (mask, slot) in combos.iter_mut().enumerate().take(1 << near.len) {
+        if mask == 0 {
+            *slot = Some(nominal);
+            continue;
+        }
+        let mut c = Ctx::new(cov);
+        for (bit, &(k, site)) in near.iter().enumerate() {
+            let natural = site.q.v >= site.th;
+            if let Some(forced) = c.forced.get_mut(k) {
+                *forced = Some(if mask >> bit & 1 == 1 {
+                    !natural
+                } else {
+                    natural
+                });
+            }
+        }
+        *slot = eval(sys, name, x, &mut c).ok();
+    }
+    combos
+}
+
+#[derive(Clone, Copy, Default)]
+struct Step {
+    value: f64,
+    bad: bool,
+}
+
+/// Project the nominal point onto the seam using its deciding quantity's covariance.
+fn at_seam(x: [f64; 3], cov: &[[f64; 3]; 3], site: Site) -> [f64; 3] {
+    let var = sigma(cov, &site.q.g);
+    let shift = (site.th - site.q.v) / (var * var);
+    let mut xs = x;
+    for (xi, row) in xs.iter_mut().zip(cov) {
+        let mut cg = 0.0;
+        for (&cij, &gj) in row.iter().zip(&site.q.g) {
+            cg += cij * gj;
+        }
+        *xi += cg * shift;
+    }
+    xs
+}
+
+fn seam_steps(
+    sys: &System,
+    name: &str,
+    x: [f64; 3],
+    cov: [[f64; 3]; 3],
+    near: &Neighborhood,
+) -> [Step; 8] {
+    let mut steps = [Step::default(); 8];
+    for &(k, site) in near.iter() {
+        let xs = at_seam(x, &cov, site);
+        let at = |upper: bool| {
+            let mut c = Ctx::new(cov);
+            if let Some(forced) = c.forced.get_mut(k) {
+                *forced = Some(upper);
+            }
+            eval(sys, name, xs, &mut c).ok()
+        };
+        if let (Some(hi), Some(lo)) = (at(true), at(false)) {
+            for ((step, a), b) in steps.iter_mut().zip(hi).zip(lo) {
+                if let (Ok(a), Ok(b)) = (a, b) {
+                    let s = abs(a.v - b.v);
+                    let s = if s <= 1e-13 * abs(a.v).max(abs(b.v)) {
+                        0.0
+                    } else {
+                        s
+                    };
+                    if s.is_finite() {
+                        step.value = step.value.max(s);
+                    } else {
+                        step.bad = true;
+                    }
+                }
+            }
+        }
+    }
+    steps
+}
+
+fn input_warning(
+    sys: &System,
+    names: &[&'static str],
+    values: &[f64],
+    sd: &[f64],
+) -> Option<Warning> {
+    names
+        .iter()
+        .zip(values)
+        .zip(sd)
+        .find_map(|((&name, &value), &sd)| {
+            let (lo, hi) = range(sys, name);
+            (sd > 0.0 && (value - 2.0 * sd < lo || value + 2.0 * sd > hi)).then_some(Warning {
+                kind: WarningKind::NearLimit,
+                input: name,
+            })
+        })
+}
+
+fn note_warning(ctx: &Ctx) -> Option<Warning> {
+    ctx.notes
+        .iter()
+        .take(ctx.nn)
+        .filter_map(|s| {
+            let sg = ctx.sigma(&s.q);
+            (sg > 0.0 && abs(s.q.v - s.th) <= 2.0 * sg).then_some(Warning {
+                kind: WarningKind::NearLimit,
+                input: s.name,
+            })
+        })
+        .next_back()
+}
+
+fn output_analysis(
+    r0: D,
+    alternatives: impl Iterator<Item = D>,
+    cov: &[[f64; 3]; 3],
+    step: Step,
+    warning: Option<Warning>,
+    seam_warning: Option<Warning>,
+) -> Result<Outcome, &'static str> {
+    let u0 = sigma(cov, &r0.g);
+    let mut u = u0;
+    let mut best = r0.g;
+    let mut changed = false;
+    for d in alternatives {
+        if d.g
+            .iter()
+            .zip(r0.g)
+            .any(|(a, b)| a.partial_cmp(&b) != Some(core::cmp::Ordering::Equal))
+        {
+            changed = true;
+        }
+        let uc = sigma(cov, &d.g);
+        if uc > u {
+            u = uc;
+            best = d.g;
+        }
+    }
+    let mut outcome = Outcome {
+        std_dev: u0,
+        gradient: r0.g,
+        warning,
+    };
+    if seam_warning.is_some() && (changed || step.value > 0.0) {
+        if step.bad || step.value > 0.01 * u {
+            return Err(
+                "jump: the formula changes by a step at a seam within 2 standard deviations",
+            );
+        }
+        outcome.std_dev = u + step.value;
+        let f = if u > 0.0 { outcome.std_dev / u } else { 0.0 };
+        outcome.gradient = best.map(|g| g * f);
+        outcome.warning = warning.or(seam_warning);
+    }
+    Ok(outcome)
+}
+
+/// Propagate the uncertainty through one function after the plain call has succeeded.
 pub(crate) fn analyze(
     sys: &System,
     name: &'static str,
@@ -892,171 +1106,33 @@ pub(crate) fn analyze(
     sd: &[f64],
     corr: Option<&[[f64; 3]; 3]>,
 ) -> Result<Analysis, UncertainError> {
-    let n = values.len();
-    for i in 0..n {
-        check_std_dev(names[i], sd[i])?;
+    for (&name, &sd) in names.iter().zip(sd) {
+        check_std_dev(name, sd)?;
     }
     if let Some(r) = corr {
-        check_correlation(r, n)?;
+        check_correlation(r, values.len())?;
     }
-    let cov = cov_from(values, sd, corr);
+    let cov = cov_from(sd, corr);
     let mut x = [0.0; 3];
-    x[..n].copy_from_slice(values);
-
+    for (dest, &value) in x.iter_mut().zip(values) {
+        *dest = value;
+    }
     let mut ctx = Ctx::new(cov);
     let nominal = eval(sys, name, x, &mut ctx)?;
-    let sites = ctx.sites;
-    let n_sites = ctx.n;
-    let notes = ctx.notes;
-    let n_notes = ctx.nn;
-
-    // Inputs whose range is within 2 standard deviations.
-    let mut input_warning = None;
-    for i in 0..n {
-        let (lo, hi) = range(sys, names[i]);
-        if sd[i] > 0.0 && (values[i] - 2.0 * sd[i] < lo || values[i] + 2.0 * sd[i] > hi) {
-            input_warning = Some(Warning {
-                kind: WarningKind::NearLimit,
-                input: names[i],
-            });
-            break;
-        }
-    }
-
-    // Seams that are near.
-    let mut near = [0usize; MAX_SITES];
-    let mut m = 0;
-    for (k, s) in sites.iter().enumerate().take(n_sites) {
-        let sg = ctx.sigma(&s.q);
-        if sg > 0.0 && abs(s.q.v - s.th) <= 2.0 * sg {
-            near[m] = k;
-            m += 1;
-        }
-    }
-    let mut note_warning = None;
-    for s in notes.iter().take(n_notes) {
-        let sg = ctx.sigma(&s.q);
-        if sg > 0.0 && abs(s.q.v - s.th) <= 2.0 * sg {
-            note_warning = Some(Warning {
-                kind: WarningKind::NearLimit,
-                input: s.name,
-            });
-        }
-    }
-
-    // The outputs with each combination of sides of the near seams.
-    let mut combos: [Option<Out>; 1 << 4] = [None; 1 << 4];
-    let m = m.min(4);
-    for (mask, slot) in combos.iter_mut().enumerate().take(1 << m) {
-        if mask == 0 {
-            *slot = Some(nominal);
-            continue;
-        }
-        let mut c = Ctx::new(cov);
-        for (bit, &k) in near.iter().enumerate().take(m) {
-            let natural = sites[k].q.v >= sites[k].th;
-            c.forced[k] = Some(if mask >> bit & 1 == 1 {
-                !natural
-            } else {
-                natural
-            });
-        }
-        *slot = eval(sys, name, x, &mut c).ok();
-    }
-
-    // The step of each output across each near seam, at the point of the seam.
-    let mut steps = [[0.0f64; 4]; 8];
-    let mut bad_step = [false; 8];
-    for (bit, &k) in near.iter().enumerate().take(m) {
-        let q = sites[k].q;
-        let var = sigma(&cov, &q.g);
-        let mut cg = [0.0; 3];
-        for (i, cgi) in cg.iter_mut().enumerate() {
-            for j in 0..3 {
-                *cgi += cov[i][j] * q.g[j];
-            }
-        }
-        let shift = (sites[k].th - q.v) / (var * var);
-        let mut xs = x;
-        for i in 0..3 {
-            xs[i] += cg[i] * shift;
-        }
-        let at = |upper: bool| {
-            let mut c = Ctx::new(cov);
-            c.forced[k] = Some(upper);
-            eval(sys, name, xs, &mut c).ok()
-        };
-        let (hi, lo) = (at(true), at(false));
-        for o in 0..8 {
-            if let (Some(Ok(a)), Some(Ok(b))) = (hi.map(|h| h[o]), lo.map(|l| l[o])) {
-                let s = abs(a.v - b.v);
-                let s = if s <= 1e-13 * abs(a.v).max(abs(b.v)) {
-                    0.0
-                } else {
-                    s
-                };
-                if s.is_finite() {
-                    steps[o][bit] = s;
-                } else {
-                    bad_step[o] = true;
-                }
-            }
-        }
-    }
-
-    let mut out: Analysis = [Err("not an output"); 8];
-    for o in 0..8 {
-        let r0 = match nominal[o] {
-            Ok(d) => d,
-            Err(reason) => {
-                out[o] = Err(reason);
-                continue;
-            }
-        };
-        let u0 = sigma(&cov, &r0.g);
-        let mut u = u0;
-        let mut best = r0.g;
-        let mut changed = false;
-        for combo in combos.iter().take(1 << m).skip(1).flatten() {
-            if let Ok(d) = combo[o] {
-                if d.g != r0.g {
-                    changed = true;
-                }
-                let uc = sigma(&cov, &d.g);
-                if uc > u {
-                    u = uc;
-                    best = d.g;
-                }
-            }
-        }
-        let s = steps[o].iter().take(m).fold(0.0f64, |a, &b| a.max(b));
-        let mut warning = input_warning.or(note_warning);
-        let mut std_dev = u0;
-        let mut gradient = r0.g;
-        if m > 0 && (changed || s > 0.0) {
-            if bad_step[o] || s > 0.01 * u {
-                out[o] = Err(
-                    "jump: the formula changes by a step at a seam within 2 standard deviations",
-                );
-                continue;
-            }
-            std_dev = u + s;
-            let f = if u > 0.0 { std_dev / u } else { 0.0 };
-            gradient = [best[0] * f, best[1] * f, best[2] * f];
-            let seam = near[..m]
+    let near = Neighborhood::new(&ctx);
+    let warning = input_warning(sys, names, values, sd).or(note_warning(&ctx));
+    let combos = combinations(sys, name, x, cov, nominal, &near);
+    let steps = seam_steps(sys, name, x, cov, &near);
+    let mut out = [Err("not an output"); 8];
+    for (o, ((slot, nominal), step)) in out.iter_mut().zip(nominal).zip(steps).enumerate() {
+        *slot = nominal.and_then(|r0| {
+            let alternatives = combos
                 .iter()
-                .map(|&k| sites[k].name)
-                .next()
-                .unwrap_or("");
-            warning = input_warning.or(Some(Warning {
-                kind: WarningKind::NearLimit,
-                input: seam,
-            }));
-        }
-        out[o] = Ok(Outcome {
-            std_dev,
-            gradient,
-            warning,
+                .take(1 << near.len)
+                .skip(1)
+                .flatten()
+                .filter_map(|combo| combo.get(o).copied().and_then(Result::ok));
+            output_analysis(r0, alternatives, &cov, step, warning, near.warning())
         });
     }
     Ok(out)

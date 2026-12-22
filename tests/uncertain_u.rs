@@ -67,7 +67,10 @@ fn f32_forms_round_once_and_keep_the_plain_bits() -> Fallible {
     let u = si32::sat_vap_pres_u(t)?;
     assert_eq!(u.value.to_bits(), si32::sat_vap_pres(25.0)?.to_bits());
     let d = si::sat_vap_pres_u(Measured::new(f64::from(25.0_f32), f64::from(0.2_f32))?)?;
-    assert_eq!(u.std_dev, <f32 as ricemath_psychro::Real>::from_f64(d.std_dev));
+    assert_eq!(
+        u.std_dev,
+        <f32 as ricemath_psychro::Real>::from_f64(d.std_dev)
+    );
     let w = ip32::sat_hum_ratio_u(Measured::new(77.0, 0.5)?, Measured::exact(14.696))?;
     assert!(w.std_dev > 0.0);
     Ok(())
