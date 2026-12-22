@@ -11,3 +11,4 @@ First full gate stopped at Go staticcheck because its default cache is outside t
 The gate rerun is in progress using a temporary XDG cache; no repository configuration was changed for the cache workaround.
 Gate rerun continues through the Rust suites without a new failure; waiting for completion before final validation evidence.
 The repeated gate remains active in numerical verification; no additional source changes or failures.
+The gate progressed beyond numerical verification into later package checks; temporary-cache rerun remains in progress.
