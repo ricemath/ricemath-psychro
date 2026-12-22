@@ -21,7 +21,7 @@ fn main() -> Result<(), ricemath_psychro::Error> {
 ```
 
 ```text output
-wet-bulb temperature: 0.5156
+wet-bulb temperature: 13.7836
 ```
 
 ### Read an error
@@ -43,8 +43,8 @@ fn main() {
 ```
 
 ```text output
-Err: Error { kind: InconsistentInputs, input: "t_wet_bulb" }
-kind: inconsistent_inputs, input: t_wet_bulb
+Err: Error { kind: OutOfRange, input: "rel_hum" }
+kind: out_of_range, input: rel_hum
 ```
 
 ## C
@@ -72,7 +72,7 @@ int main(void)
 ```
 
 ```text output
-wet-bulb temperature: 0.5156
+wet-bulb temperature: 13.7836
 ```
 
 ### Read an error
@@ -100,9 +100,9 @@ int main(void)
 ```
 
 ```text output
-status code: 514
-kind: inconsistent_inputs
-input: 1 (t_wet_bulb)
+status code: 513
+kind: out_of_range
+input: 1 (rel_hum)
 ```
 
 ## Python
@@ -120,7 +120,7 @@ print(f"wet-bulb temperature: {result['t_wet_bulb']:.4f}")
 ```
 
 ```text output
-wet-bulb temperature: 0.5156
+wet-bulb temperature: 13.7836
 ```
 
 ### Read an error
@@ -139,8 +139,8 @@ except psy.PsychroError as e:
 ```
 
 ```text output
-exception: InconsistentInputsError
-kind: inconsistent_inputs, input: t_wet_bulb, status: 514, code: 2
+exception: OutOfRangeError
+kind: out_of_range, input: rel_hum, status: 513, code: 1
 ```
 
 ## JavaScript
@@ -160,7 +160,7 @@ console.log(`wet-bulb temperature: ${result.t_wet_bulb.toFixed(4)}`);
 ```
 
 ```text output
-wet-bulb temperature: 0.5156
+wet-bulb temperature: 13.7836
 ```
 
 ### Read an error
@@ -184,7 +184,7 @@ try {
 
 ```text output
 error: PsychroError
-kind: inconsistent_inputs, input: t_wet_bulb, code: 2
+kind: out_of_range, input: rel_hum, code: 1
 ```
 
 ## Go
@@ -213,7 +213,7 @@ func main() {
 ```
 
 ```text output
-wet-bulb temperature: 0.5156
+wet-bulb temperature: 13.7836
 ```
 
 ### Read an error
@@ -241,6 +241,6 @@ func main() {
 ```
 
 ```text output
-error: input `t_wet_bulb` is inconsistent with the other inputs
-kind: inconsistent_inputs, input: t_wet_bulb
+error: input `rel_hum` is out of range
+kind: out_of_range, input: rel_hum
 ```
