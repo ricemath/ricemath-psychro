@@ -6,3 +6,5 @@ Inspected the binding and five-target C matrix; added platform paths, private ex
 - 2026-12-22T22:31:14Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-fb0a27def3f4408d921d16cf18bea2e8.md, java/README.md, java/pom.xml, java/src/main/java/com/ricemath/psychro/Library.java, java/src/test/java/LoaderTest.java, java/src/test/java/PomTest.java, tools/gate.sh.
 Added jar loader/POM tests and the offline gate jar replay; wrote the five-host build, combined-jar replay, and tag-only Central workflow with explicit secret checks and an existing-version skip.
 Focused Java compilation and POM validation passed; running the bundled replay and full gate. Added Rust workflow coverage for matrix parity, tag-only publishing, environment, secrets, and replay dependencies.
+Rust workflow tests passed (9/9), action pins and shell syntax passed. Checked the local Maven cache separately while the offline gate runs.
+Bundled jar replay passed 8,324 value rows and 928 error rows; loader subprocess tests passed private permissions, shutdown cleanup, and missing-platform diagnostics.
