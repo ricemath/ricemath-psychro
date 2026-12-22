@@ -8,3 +8,4 @@ Full offline gate is still running; the focused offline Central test and request
 The gate has progressed to the aarch64 SIMD checks with no failing test reported; continuing to wait for the remaining release and language checks.
 The gate reached native C API fixture replay after host/ARM verification. Requested fixes remain the only implementation changes.
 First full gate stopped at Go staticcheck because its default cache is outside the writable sandbox. Rerunning the unchanged gate with XDG_CACHE_HOME under /tmp to resolve the environment restriction.
+The gate rerun is in progress using a temporary XDG cache; no repository configuration was changed for the cache workaround.
