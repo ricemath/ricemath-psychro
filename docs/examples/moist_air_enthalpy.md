@@ -21,6 +21,7 @@ fn main() -> Result<(), ricemath_psychro::Error> {
 ```
 
 ```text output
+enthalpy: 45502.0 J/kg
 ```
 
 ### Read an error
@@ -42,6 +43,8 @@ fn main() {
 ```
 
 ```text output
+Err: Error { kind: OutOfRange, input: "hum_ratio" }
+kind: out_of_range, input: hum_ratio
 ```
 
 ### Use f32
@@ -59,6 +62,7 @@ fn main() -> Result<(), ricemath_psychro::Error> {
 ```
 
 ```text output
+enthalpy: 45502.0 J/kg
 ```
 
 ## C
@@ -86,6 +90,7 @@ int main(void)
 ```
 
 ```text output
+enthalpy: 45502.0 J/kg
 ```
 
 ### Read an error
@@ -113,6 +118,9 @@ int main(void)
 ```
 
 ```text output
+status code: 513
+kind: out_of_range
+input: 1 (hum_ratio)
 ```
 
 ### Use f32
@@ -138,6 +146,7 @@ int main(void)
 ```
 
 ```text output
+enthalpy: 45502.0 J/kg
 ```
 
 ## Python
@@ -154,6 +163,7 @@ print(f"enthalpy: {result['moist_air_enthalpy']:.1f} J/kg")
 ```
 
 ```text output
+enthalpy: 45502.0 J/kg
 ```
 
 ### Read an error
@@ -171,6 +181,8 @@ except psy.PsychroError as e:
 ```
 
 ```text output
+exception: OutOfRangeError
+kind: out_of_range, input: hum_ratio, status: 513, code: 1
 ```
 
 ### Use f32
@@ -185,6 +197,7 @@ print(f"enthalpy: {result['moist_air_enthalpy']:.1f} J/kg")
 ```
 
 ```text output
+enthalpy: 45502.0 J/kg
 ```
 
 ## JavaScript
@@ -204,6 +217,7 @@ console.log(`enthalpy: ${result.moist_air_enthalpy.toFixed(1)} J/kg`);
 ```
 
 ```text output
+enthalpy: 45502.0 J/kg
 ```
 
 ### Read an error
@@ -226,6 +240,8 @@ try {
 ```
 
 ```text output
+error: PsychroError
+kind: out_of_range, input: hum_ratio, code: 1
 ```
 
 ### Use f32
@@ -243,6 +259,7 @@ console.log(`enthalpy: ${result.moist_air_enthalpy.toFixed(1)} J/kg`);
 ```
 
 ```text output
+enthalpy: 45502.0 J/kg
 ```
 
 ## Go
@@ -271,6 +288,7 @@ func main() {
 ```
 
 ```text output
+enthalpy: 45502.0 J/kg
 ```
 
 ### Read an error
@@ -298,6 +316,8 @@ func main() {
 ```
 
 ```text output
+error: input `hum_ratio` is out of range
+kind: out_of_range, input: hum_ratio
 ```
 
 ### Use f32
@@ -324,4 +344,5 @@ func main() {
 ```
 
 ```text output
+enthalpy: 45502.0 J/kg
 ```
