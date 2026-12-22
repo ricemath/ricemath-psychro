@@ -30,3 +30,4 @@ Waiting for the remaining offline gate checks; source is stable and task-specifi
 Waiting for the remaining offline gate checks; source is stable and task-specific tests pass.
 Gate passed release checks and reached Go staticcheck, which failed writing its default read-only cache. Rerunning with XDG_CACHE_HOME inside target/; no implementation change is needed.
 The gate rerun now uses a writable tool cache under target/; waiting for the complete result.
+The stable-source gate with a writable cache continues; no further code change is planned.
