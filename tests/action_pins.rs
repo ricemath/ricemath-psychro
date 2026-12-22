@@ -205,3 +205,81 @@ fn workflows_have_local_jobs_and_portable_flags() {
         }
     }
 }
+
+#[test]
+fn maven_builds_and_replays_each_c_release_host_before_tag_publication() {
+    // Given the Maven workflow, when read, then native builds and jar replays cover every C host.
+    let data = workflow("maven.yml", false);
+    assert_eq!(data["on"]["push"]["tags"][0].as_str(), Some("v*"));
+    assert!(data["on"].get("workflow_dispatch").is_some());
+    assert_eq!(data["on"].as_mapping().unwrap().len(), 2);
+    assert_eq!(data["permissions"]["contents"].as_str(), Some("read"));
+    let c = workflow("c-release.yml", false);
+    let hosts = c["jobs"]["build"]["strategy"]["matrix"]["include"]
+        .as_sequence()
+        .unwrap();
+    let native = &data["jobs"]["native"];
+    let builds = native["strategy"]["matrix"]["include"]
+        .as_sequence()
+        .unwrap();
+    let replay = &data["jobs"]["replay"];
+    let replays = replay["strategy"]["matrix"]["include"]
+        .as_sequence()
+        .unwrap();
+    assert_eq!(hosts.len(), builds.len());
+    assert_eq!(hosts.len(), replays.len());
+    for host in hosts {
+        assert!(
+            builds
+                .iter()
+                .any(|build| { build["os"] == host["os"] && build["target"] == host["target"] })
+        );
+        assert!(replays.iter().any(|row| row["os"] == host["os"]));
+    }
+    assert_eq!(data["jobs"]["package"]["needs"].as_str(), Some("native"));
+    assert_eq!(replay["needs"].as_str(), Some("package"));
+    let publish = &data["jobs"]["publish"];
+    assert_eq!(
+        publish["if"].as_str(),
+        Some("github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')")
+    );
+    assert_eq!(publish["environment"].as_str(), Some("maven-central"));
+    assert_eq!(publish["needs"][0].as_str(), Some("package"));
+    assert_eq!(publish["needs"][1].as_str(), Some("replay"));
+    let steps = publish["steps"].as_sequence().unwrap();
+    let deploy = steps
+        .iter()
+        .find(|step| {
+            step["run"]
+                .as_str()
+                .is_some_and(|run| run.contains(" deploy"))
+        })
+        .unwrap();
+    assert_eq!(
+        deploy["if"].as_str(),
+        Some("steps.central.outputs.exists == 'false'")
+    );
+    for secret in [
+        "MAVEN_CENTRAL_USERNAME",
+        "MAVEN_CENTRAL_PASSWORD",
+        "MAVEN_GPG_PRIVATE_KEY",
+        "MAVEN_GPG_PASSPHRASE",
+    ] {
+        assert_eq!(
+            deploy["env"][secret].as_str(),
+            Some(format!("${{{{ secrets.{secret} }}}}").as_str())
+        );
+    }
+    for (name, job) in data["jobs"].as_mapping().unwrap() {
+        assert!(job.get("uses").is_none(), "no external workflow: {name:?}");
+        for step in job["steps"].as_sequence().unwrap() {
+            if let Some(script) = step["run"].as_str() {
+                assert!(name.as_str() == Some("publish") || !script.contains(" deploy"));
+            }
+            if let Some(action) = step["uses"].as_str() {
+                assert!(!action.starts_with("ricemath/"));
+                assert!(!action.contains("/.github/workflows/"));
+            }
+        }
+    }
+}
