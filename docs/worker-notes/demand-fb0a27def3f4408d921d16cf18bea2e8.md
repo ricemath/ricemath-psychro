@@ -5,3 +5,4 @@ Sorted imports and chained POM parsing with version lookup; ruff, refurb, and th
 The gate passed prerequisite, documentation, Rust formatting/clippy, and lint-standard checks and is now running C lint; no further implementation changes are needed.
 The gate continues through Rust suites. An extra run of the broader baseline Ruff configuration reports existing security/path/line-length findings outside the requested two findings; keeping this repair limited to the requested import and assignment fixes.
 Full offline gate is still running; the focused offline Central test and requested lint checks remain green. Waiting for the gate before handing back the repair.
+The gate has progressed to the aarch64 SIMD checks with no failing test reported; continuing to wait for the remaining release and language checks.
