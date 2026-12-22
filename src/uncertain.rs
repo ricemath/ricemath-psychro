@@ -65,7 +65,7 @@ impl Real for f32 {
         f64::from(self)
     }
         fn from_f64(value: f64) -> Self {
-        value as f32
+        crate::single_precision::round_to_f32(value)
     }
 }
 
@@ -345,9 +345,8 @@ impl D {
     const fn c(v: f64) -> Self {
         Self { v, g: [0.0; 3] }
     }
-    const fn var(v: f64, i: usize) -> Self {
-        let mut g = [0.0; 3];
-        g[i] = 1.0;
+    fn var(v: f64, i: usize) -> Self {
+        let g = core::array::from_fn(|j| if i == j { 1.0 } else { 0.0 });
         Self { v, g }
     }
     fn map(self, v: f64, slope: f64) -> Self {
@@ -376,9 +375,8 @@ macro_rules! dual_ops {
                 let ($a, $b) = (self.v, rhs.v);
                 let v = $val;
                 let mut g = [0.0; 3];
-                for i in 0..3 {
-                    let ($ga, $gb) = (self.g[i], rhs.g[i]);
-                    g[i] = $grad;
+                for ((out, $ga), $gb) in g.iter_mut().zip(self.g).zip(rhs.g) {
+                    *out = $grad;
                 }
                 D { v, g }
             }
@@ -415,9 +413,9 @@ fn abs(x: f64) -> f64 {
 
 fn sigma(cov: &[[f64; 3]; 3], g: &[f64; 3]) -> f64 {
     let mut s = 0.0;
-    for i in 0..3 {
-        for j in 0..3 {
-            s += g[i] * g[j] * cov[i][j];
+    for (&gi, row) in g.iter().zip(cov) {
+        for (&gj, &cij) in g.iter().zip(row) {
+            s += gi * gj * cij;
         }
     }
     math::pow(s.max(0.0), 0.5)
@@ -470,15 +468,17 @@ impl Ctx {
         }
         let k = self.n;
         self.n += 1;
-        self.sites[k] = Site { q, th, name };
-        self.forced[k].unwrap_or(natural)
+        if let Some(site) = self.sites.get_mut(k) {
+            *site = Site { q, th, name };
+        }
+        self.forced.get(k).copied().flatten().unwrap_or(natural)
     }
 
     /// A place where the value is continuous and the slope used is that of one side only: it
     /// gives a warning, and nothing else.
     fn note(&mut self, q: D, th: f64, name: &'static str) {
-        if self.nn < MAX_SITES {
-            self.notes[self.nn] = Site { q, th, name };
+        if let Some(note) = self.notes.get_mut(self.nn) {
+            *note = Site { q, th, name };
             self.nn += 1;
         }
     }
@@ -611,8 +611,8 @@ fn wb_inverse(sys: &System, td: D, w: D, p: D, ctx: &mut Ctx) -> Result<Res, Err
         t0 >= sys.t_freeze,
     );
     let mut g = [0.0; 3];
-    for (i, gi) in g.iter_mut().enumerate() {
-        *gi = (w.g[i] - f.g[0] * td.g[i] - f.g[2] * p.g[i]) / f.g[1];
+    for (((gi, wg), tdg), pg) in g.iter_mut().zip(w.g).zip(td.g).zip(p.g) {
+        *gi = (wg - f.g[0] * tdg - f.g[2] * pg) / f.g[1];
     }
     Ok(Ok(D { v: t0, g }))
 }
@@ -642,10 +642,9 @@ fn eval(sys: &System, name: &str, x: [f64; 3], ctx: &mut Ctx) -> Result<Out, Err
     let v = [D::var(x[0], 0), D::var(x[1], 1), D::var(x[2], 2)];
     let (a, b, c) = (v[0], v[1], v[2]);
     Ok(match name {
-        "sat_vap_pres" => one(pws_d(sys, a, ctx)),
+        "sat_vap_pres" | "vap_pres_from_t_dew_point" => one(pws_d(sys, a, ctx)),
         "vap_pres_from_rel_hum" => one(b * pws_d(sys, a, ctx)),
         "rel_hum_from_vap_pres" => one(b / pws_d(sys, a, ctx)),
-        "vap_pres_from_t_dew_point" => one(pws_d(sys, a, ctx)),
         "t_dew_point_from_vap_pres" => one(dew_limited(sys, a, b, ctx)?),
         "rel_hum_from_t_dew_point" => {
             let pt = pws_d(sys, a, ctx);
@@ -665,7 +664,7 @@ fn eval(sys: &System, name: &str, x: [f64; 3], ctx: &mut Ctx) -> Result<Out, Err
             let pw = pw_from_w(b, c, ctx);
             one(pw / pws_d(sys, a, ctx))
         }
-        "hum_ratio_from_t_dew_point" => {
+        "hum_ratio_from_t_dew_point" | "sat_hum_ratio" => {
             let pd = pws_d(sys, a, ctx);
             one(w_from_pw(pd, b, ctx))
         }
@@ -708,10 +707,6 @@ fn eval(sys: &System, name: &str, x: [f64; 3], ctx: &mut Ctx) -> Result<Out, Err
             let pw = pw_from_w(w, c, ctx);
             one(dew_limited(sys, a, pw, ctx)?)
         }
-        "sat_hum_ratio" => {
-            let pt = pws_d(sys, a, ctx);
-            one(w_from_pw(pt, b, ctx))
-        }
         "sat_air_enthalpy" => {
             let pt = pws_d(sys, a, ctx);
             let ws = w_from_pw(pt, b, ctx);
@@ -727,6 +722,13 @@ fn eval(sys: &System, name: &str, x: [f64; 3], ctx: &mut Ctx) -> Result<Out, Err
             let pw = pw_from_w(b, c, ctx);
             one(pt * (1.0 - pw / pt))
         }
+        _ => return eval_thermal(sys, name, [a, b, c], ctx),
+    })
+}
+
+/// Thermal, volume and atmosphere formulas share the same dual-number inputs.
+fn eval_thermal(sys: &System, name: &str, [a, b, c]: [D; 3], ctx: &mut Ctx) -> Result<Out, Error> {
+    Ok(match name {
         "dry_air_enthalpy" => one(sys.enthalpy_scale * sys.cp_air * a),
         "dry_air_volume" => one(sys.r_da * (a + sys.zero_offset) / (sys.pressure_factor * b)),
         "dry_air_density" => one(sys.pressure_factor * b / (sys.r_da * (a + sys.zero_offset))),
@@ -836,16 +838,15 @@ pub(crate) struct Outcome {
 
 pub(crate) type Analysis = [Result<Outcome, &'static str>; 8];
 
-fn cov_from(values: &[f64], sd: &[f64], corr: Option<&[[f64; 3]; 3]>) -> [[f64; 3]; 3] {
+fn cov_from(sd: &[f64], corr: Option<&[[f64; 3]; 3]>) -> [[f64; 3]; 3] {
     let mut cov = [[0.0; 3]; 3];
-    for i in 0..values.len() {
-        for j in 0..values.len() {
-            let r = match corr {
-                Some(r) => r[i][j],
-                None if i == j => 1.0,
-                None => 0.0,
-            };
-            cov[i][j] = sd[i] * sd[j] * r;
+    for (i, (row, &si)) in cov.iter_mut().zip(sd).enumerate() {
+        for (j, (cell, &sj)) in row.iter_mut().zip(sd).enumerate() {
+            let r = corr.map_or_else(
+                || if i == j { 1.0 } else { 0.0 },
+                |r| r.get(i).and_then(|row| row.get(j)).copied().unwrap_or(0.0),
+            );
+            *cell = si * sj * r;
         }
     }
     cov
@@ -855,24 +856,17 @@ fn cov_from(values: &[f64], sd: &[f64], corr: Option<&[[f64; 3]; 3]>) -> [[f64; 
 /// semidefinite (every principal minor is at least 0, within 1e-12).
 pub(crate) fn check_correlation(r: &[[f64; 3]; 3], n: usize) -> Result<(), UncertainError> {
     const TOL: f64 = 1e-12;
-    for i in 0..n {
-        if !r[i][i].is_finite() || abs(r[i][i] - 1.0) > TOL {
-            return Err(UncertainError::BadCorrelation {
-                reason: "has a diagonal other than 1",
-            });
-        }
-        for j in 0..i {
-            if !r[i][j].is_finite() || abs(r[i][j] - r[j][i]) > TOL {
-                return Err(UncertainError::BadCorrelation {
-                    reason: "is not symmetric",
-                });
-            }
-        }
-    }
     let psd = |reason| UncertainError::BadCorrelation { reason };
-    for i in 0..n {
-        for j in 0..i {
-            if 1.0 - r[i][j] * r[i][j] < -TOL {
+    for (i, row) in r.iter().enumerate().take(n) {
+        if row.get(i).is_none_or(|d| !d.is_finite() || abs(d - 1.0) > TOL) {
+            return Err(psd("has a diagonal other than 1"));
+        }
+        for (j, &entry) in row.iter().enumerate().take(i) {
+            let transpose = r.get(j).and_then(|other| other.get(i)).copied().unwrap_or(f64::NAN);
+            if !entry.is_finite() || !transpose.is_finite() || abs(entry - transpose) > TOL {
+                return Err(psd("is not symmetric"));
+            }
+            if 1.0 - entry * entry < -TOL {
                 return Err(psd("is not positive semidefinite"));
             }
         }
@@ -1099,10 +1093,12 @@ pub(crate) fn finish_field<T: Real>(
     value: T,
     gradient: &mut [[T; 3]; 8],
 ) -> Field<T> {
-    match analysis[k] {
+    match analysis.get(k).copied().unwrap_or(Err("not an output")) {
         Ok(o) => {
-            for (g, x) in gradient[k].iter_mut().zip(o.gradient) {
-                *g = T::from_f64(x);
+            if let Some(row) = gradient.get_mut(k) {
+                for (g, x) in row.iter_mut().zip(o.gradient) {
+                    *g = T::from_f64(x);
+                }
             }
             Ok(Uncertain {
                 value,
@@ -1197,15 +1193,15 @@ pub(crate) fn widen<T: Real, const N: usize>(
 ) -> (Vec3, Vec3, Option<[[f64; 3]; 3]>) {
     let mut v = Vec3::new();
     let mut s = Vec3::new();
-    for i in 0..N {
-        v.push(values[i].to_f64());
-        s.push(std_devs[i].to_f64());
+    for (&value, &sd) in values.iter().zip(std_devs) {
+        v.push(value.to_f64());
+        s.push(sd.to_f64());
     }
     let r = correlation.map(|r| {
         let mut m = [[0.0; 3]; 3];
-        for i in 0..N {
-            for j in 0..N {
-                m[i][j] = r[i][j].to_f64();
+        for (dest, source) in m.iter_mut().zip(r) {
+            for (dest, &source) in dest.iter_mut().zip(source) {
+                *dest = source.to_f64();
             }
         }
         m
@@ -1224,14 +1220,16 @@ impl Vec3 {
         Self { a: [0.0; 3], n: 0 }
     }
     fn push(&mut self, x: f64) {
-        self.a[self.n] = x;
-        self.n += 1;
+        if let Some(slot) = self.a.get_mut(self.n) {
+            *slot = x;
+            self.n += 1;
+        }
     }
 }
 impl core::ops::Deref for Vec3 {
     type Target = [f64];
     fn deref(&self) -> &[f64] {
-        &self.a[..self.n]
+        self.a.get(..self.n).unwrap_or(&[])
     }
 }
 
