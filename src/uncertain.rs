@@ -27,7 +27,7 @@
 //! let pw = si::vap_pres_from_rel_hum_u(t, rh)?;
 //! assert_eq!(pw.value, si::vap_pres_from_rel_hum(25.0, 0.5)?);
 //! assert!(pw.std_dev > 0.0);
-//! # Ok::<(), Box<dyn core::error::Error>>(())
+//! # Ok::<(), ricemath_psychro::UncertainError>(())
 //! ```
 
 use crate::error::Error;
@@ -1216,7 +1216,7 @@ macro_rules! scalar_u {
             "let m = Measured::new(1.0, 0.01)?;\n",
             "let [", stringify!($($arg),+), ", ..] = [m; 3];\n",
             "let r = ", $module, "::", stringify!($u), "(", stringify!($($arg),+), ")?;\n",
-            "# Ok::<(), Box<dyn core::error::Error>>(())\n```\n\n",
+            "# Ok::<(), ricemath_psychro::UncertainError>(())\n```\n\n",
             "# See also\n\n- [`", stringify!($name), "`]: the plain function.\n",
             "- [`", stringify!($prop), "`]: arrays and a correlation matrix.\n",
         )]
@@ -1243,7 +1243,7 @@ macro_rules! scalar_u {
             "let [", stringify!($($arg),+), ", ..] = [1.0; 3];\nlet values = [", stringify!($($arg),+), "];\n",
             "let [", stringify!($($arg),+), ", ..] = [0.01; 3];\nlet std_devs = [", stringify!($($arg),+), "];\n",
             "let r = ", $module, "::", stringify!($prop), "(&values, &std_devs, None)?;\n",
-            "# Ok::<(), Box<dyn core::error::Error>>(())\n```\n\n",
+            "# Ok::<(), ricemath_psychro::UncertainError>(())\n```\n\n",
             "# See also\n\n- [`", stringify!($u), "`]: one `Measured` for each input.\n",
         )]
         pub fn $prop(
@@ -1325,7 +1325,7 @@ macro_rules! calc_u {
             "# Examples\n\n```no_run\nuse ricemath_psychro::{", $module, ", Measured};\n",
             "let m = Measured::new(1.0, 0.01)?;\n",
             "let r = ", $module, "::", stringify!($u), "(m, m, m)?;\n",
-            "# Ok::<(), Box<dyn core::error::Error>>(())\n```\n\n",
+            "# Ok::<(), ricemath_psychro::UncertainError>(())\n```\n\n",
             "# See also\n\n- [`", stringify!($name), "`]: the plain function.\n",
         )]
         pub fn $u(
@@ -1348,7 +1348,7 @@ macro_rules! calc_u {
             "# Errors\n\nAs [`", stringify!($u), "`], and [`UncertainError::BadCorrelation`].\n\n",
             "# Examples\n\n```no_run\nuse ricemath_psychro::", $module, ";\n",
             "let r = ", $module, "::", stringify!($prop), "(&[1.0; 3], &[0.01; 3], None)?;\n",
-            "# Ok::<(), Box<dyn core::error::Error>>(())\n```\n\n",
+            "# Ok::<(), ricemath_psychro::UncertainError>(())\n```\n\n",
             "# See also\n\n- [`", stringify!($u), "`]: one `Measured` for each input.\n",
         )]
         pub fn $prop(
