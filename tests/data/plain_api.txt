@@ -1,1 +1,902 @@
-# placeholder
+# plain_api.txt: pinned plain API of ricemath-psychro. Written by the ignored test
+# write_plain_api_data of tests/plain_api_unchanged.rs (command in its header).
+# Lines: sig<TAB>file<TAB>text; c<TAB>text; bits<TAB>module<TAB>function<TAB>point<TAB>args<TAB>result.
+sig	src/batch.rs	pub enum Units {
+sig	src/batch.rs	pub const BATCH_CHUNK: usize = 64;
+sig	src/batch.rs	pub enum BatchError {
+sig	src/batch.rs	pub fn batch_kernel() -> &'static str
+sig	src/batch.rs	pub fn $name(units: Units, $a: &[f64], $b: &[f64], $($p: &[f64],)? out: &mut [Result<f64, Error>]) -> Result<(), BatchError>
+sig	src/error.rs	pub enum ErrorKind {
+sig	src/error.rs	pub const fn as_str(self) -> &'static str
+sig	src/error.rs	pub struct Error {
+sig	src/error.rs	pub const fn kind(&self) -> ErrorKind
+sig	src/error.rs	pub const fn input(&self) -> &'static str
+sig	src/ip.rs	pub fn calc_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> Result<MoistAir, Error>
+sig	src/ip.rs	pub fn calc_from_t_dew_point(t_dry_bulb: f64, t_dew_point: f64, pressure: f64) -> Result<MoistAir, Error>
+sig	src/ip.rs	pub fn calc_from_t_wet_bulb(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64) -> Result<MoistAir, Error>
+sig	src/ip.rs	pub fn degree_of_saturation(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn dry_air_density(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn dry_air_enthalpy(t_dry_bulb: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn dry_air_volume(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn hum_ratio_from_enthalpy_and_t_dry_bulb(enthalpy: f64, t_dry_bulb: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn hum_ratio_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn hum_ratio_from_specific_hum(specific_hum: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn hum_ratio_from_t_dew_point(t_dew_point: f64, pressure: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn hum_ratio_from_t_wet_bulb(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn hum_ratio_from_vap_pres(vap_pres: f64, pressure: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn moist_air_density(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn moist_air_enthalpy(t_dry_bulb: f64, hum_ratio: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn moist_air_volume(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn rel_hum_from_hum_ratio(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn rel_hum_from_t_dew_point(t_dry_bulb: f64, t_dew_point: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn rel_hum_from_t_wet_bulb(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn rel_hum_from_vap_pres(t_dry_bulb: f64, vap_pres: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn sat_air_enthalpy(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn sat_hum_ratio(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn sat_vap_pres(t_dry_bulb: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn sea_level_pressure(station_pressure: f64, altitude: f64, t_dry_bulb: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn specific_hum_from_hum_ratio(hum_ratio: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn standard_atm_pressure(altitude: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn standard_atm_temperature(altitude: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn station_pressure(sea_level_pressure: f64, altitude: f64, t_dry_bulb: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn t_dew_point_from_hum_ratio(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn t_dew_point_from_rel_hum(t_dry_bulb: f64, rel_hum: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn t_dew_point_from_t_wet_bulb(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn t_dew_point_from_vap_pres(t_dry_bulb: f64, vap_pres: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy: f64, hum_ratio: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn t_dry_bulb_from_moist_air_volume_and_hum_ratio(volume: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn t_fahrenheit_from_t_rankine(t_rankine: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn t_rankine_from_t_fahrenheit(t_fahrenheit: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn t_wet_bulb_from_hum_ratio(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn t_wet_bulb_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn t_wet_bulb_from_t_dew_point(t_dry_bulb: f64, t_dew_point: f64, pressure: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn vap_pres_from_hum_ratio(hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn vap_pres_from_rel_hum(t_dry_bulb: f64, rel_hum: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn vap_pres_from_t_dew_point(t_dew_point: f64) -> Result<f64, Error>
+sig	src/ip.rs	pub fn vapor_pressure_deficit(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+sig	src/ip32.rs	pub fn calc_from_rel_hum(t_dry_bulb: f32, rel_hum: f32, pressure: f32) -> Result<MoistAir32, Error>
+sig	src/ip32.rs	pub fn calc_from_t_dew_point(t_dry_bulb: f32, t_dew_point: f32, pressure: f32) -> Result<MoistAir32, Error>
+sig	src/ip32.rs	pub fn calc_from_t_wet_bulb(t_dry_bulb: f32, t_wet_bulb: f32, pressure: f32) -> Result<MoistAir32, Error>
+sig	src/ip32.rs	pub fn degree_of_saturation(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn dry_air_density(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn dry_air_enthalpy(t_dry_bulb: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn dry_air_volume(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn hum_ratio_from_enthalpy_and_t_dry_bulb(enthalpy: f32, t_dry_bulb: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn hum_ratio_from_rel_hum(t_dry_bulb: f32, rel_hum: f32, pressure: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn hum_ratio_from_specific_hum(specific_hum: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn hum_ratio_from_t_dew_point(t_dew_point: f32, pressure: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn hum_ratio_from_t_wet_bulb(t_dry_bulb: f32, t_wet_bulb: f32, pressure: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn hum_ratio_from_vap_pres(vap_pres: f32, pressure: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn moist_air_density(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn moist_air_enthalpy(t_dry_bulb: f32, hum_ratio: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn moist_air_volume(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn rel_hum_from_hum_ratio(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn rel_hum_from_t_dew_point(t_dry_bulb: f32, t_dew_point: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn rel_hum_from_t_wet_bulb(t_dry_bulb: f32, t_wet_bulb: f32, pressure: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn rel_hum_from_vap_pres(t_dry_bulb: f32, vap_pres: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn sat_air_enthalpy(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn sat_hum_ratio(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn sat_vap_pres(t_dry_bulb: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn sea_level_pressure(station_pressure: f32, altitude: f32, t_dry_bulb: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn specific_hum_from_hum_ratio(hum_ratio: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn standard_atm_pressure(altitude: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn standard_atm_temperature(altitude: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn station_pressure(sea_level_pressure: f32, altitude: f32, t_dry_bulb: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn t_dew_point_from_hum_ratio(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn t_dew_point_from_rel_hum(t_dry_bulb: f32, rel_hum: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn t_dew_point_from_t_wet_bulb(t_dry_bulb: f32, t_wet_bulb: f32, pressure: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn t_dew_point_from_vap_pres(t_dry_bulb: f32, vap_pres: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy: f32, hum_ratio: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn t_dry_bulb_from_moist_air_volume_and_hum_ratio(volume: f32, hum_ratio: f32, pressure: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn t_fahrenheit_from_t_rankine(t_rankine: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn t_rankine_from_t_fahrenheit(t_fahrenheit: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn t_wet_bulb_from_hum_ratio(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn t_wet_bulb_from_rel_hum(t_dry_bulb: f32, rel_hum: f32, pressure: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn t_wet_bulb_from_t_dew_point(t_dry_bulb: f32, t_dew_point: f32, pressure: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn vap_pres_from_hum_ratio(hum_ratio: f32, pressure: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn vap_pres_from_rel_hum(t_dry_bulb: f32, rel_hum: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn vap_pres_from_t_dew_point(t_dew_point: f32) -> Result<f32, Error>
+sig	src/ip32.rs	pub fn vapor_pressure_deficit(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> Result<f32, Error>
+sig	src/lib.rs	pub mod batch;
+sig	src/lib.rs	pub mod ip;
+sig	src/lib.rs	pub mod ip32;
+sig	src/lib.rs	pub mod si;
+sig	src/lib.rs	pub mod si32;
+sig	src/lib.rs	pub use error::{Error, ErrorKind};
+sig	src/lib.rs	pub use single_precision::MoistAir32;
+sig	src/lib.rs	pub use system::MoistAir;
+sig	src/si.rs	pub fn calc_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> Result<MoistAir, Error>
+sig	src/si.rs	pub fn calc_from_t_dew_point(t_dry_bulb: f64, t_dew_point: f64, pressure: f64) -> Result<MoistAir, Error>
+sig	src/si.rs	pub fn calc_from_t_wet_bulb(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64) -> Result<MoistAir, Error>
+sig	src/si.rs	pub fn degree_of_saturation(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn dry_air_density(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn dry_air_enthalpy(t_dry_bulb: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn dry_air_volume(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn hum_ratio_from_enthalpy_and_t_dry_bulb(enthalpy: f64, t_dry_bulb: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn hum_ratio_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn hum_ratio_from_specific_hum(specific_hum: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn hum_ratio_from_t_dew_point(t_dew_point: f64, pressure: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn hum_ratio_from_t_wet_bulb(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn hum_ratio_from_vap_pres(vap_pres: f64, pressure: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn moist_air_density(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn moist_air_enthalpy(t_dry_bulb: f64, hum_ratio: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn moist_air_volume(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn rel_hum_from_hum_ratio(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn rel_hum_from_t_dew_point(t_dry_bulb: f64, t_dew_point: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn rel_hum_from_t_wet_bulb(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn rel_hum_from_vap_pres(t_dry_bulb: f64, vap_pres: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn sat_air_enthalpy(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn sat_hum_ratio(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn sat_vap_pres(t_dry_bulb: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn sea_level_pressure(station_pressure: f64, altitude: f64, t_dry_bulb: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn specific_hum_from_hum_ratio(hum_ratio: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn standard_atm_pressure(altitude: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn standard_atm_temperature(altitude: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn station_pressure(sea_level_pressure: f64, altitude: f64, t_dry_bulb: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn t_celsius_from_t_kelvin(t_kelvin: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn t_dew_point_from_hum_ratio(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn t_dew_point_from_rel_hum(t_dry_bulb: f64, rel_hum: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn t_dew_point_from_t_wet_bulb(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn t_dew_point_from_vap_pres(t_dry_bulb: f64, vap_pres: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy: f64, hum_ratio: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn t_dry_bulb_from_moist_air_volume_and_hum_ratio(volume: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn t_kelvin_from_t_celsius(t_celsius: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn t_wet_bulb_from_hum_ratio(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn t_wet_bulb_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn t_wet_bulb_from_t_dew_point(t_dry_bulb: f64, t_dew_point: f64, pressure: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn vap_pres_from_hum_ratio(hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn vap_pres_from_rel_hum(t_dry_bulb: f64, rel_hum: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn vap_pres_from_t_dew_point(t_dew_point: f64) -> Result<f64, Error>
+sig	src/si.rs	pub fn vapor_pressure_deficit(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error>
+sig	src/si32.rs	pub fn calc_from_rel_hum(t_dry_bulb: f32, rel_hum: f32, pressure: f32) -> Result<MoistAir32, Error>
+sig	src/si32.rs	pub fn calc_from_t_dew_point(t_dry_bulb: f32, t_dew_point: f32, pressure: f32) -> Result<MoistAir32, Error>
+sig	src/si32.rs	pub fn calc_from_t_wet_bulb(t_dry_bulb: f32, t_wet_bulb: f32, pressure: f32) -> Result<MoistAir32, Error>
+sig	src/si32.rs	pub fn degree_of_saturation(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn dry_air_density(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn dry_air_enthalpy(t_dry_bulb: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn dry_air_volume(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn hum_ratio_from_enthalpy_and_t_dry_bulb(enthalpy: f32, t_dry_bulb: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn hum_ratio_from_rel_hum(t_dry_bulb: f32, rel_hum: f32, pressure: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn hum_ratio_from_specific_hum(specific_hum: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn hum_ratio_from_t_dew_point(t_dew_point: f32, pressure: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn hum_ratio_from_t_wet_bulb(t_dry_bulb: f32, t_wet_bulb: f32, pressure: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn hum_ratio_from_vap_pres(vap_pres: f32, pressure: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn moist_air_density(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn moist_air_enthalpy(t_dry_bulb: f32, hum_ratio: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn moist_air_volume(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn rel_hum_from_hum_ratio(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn rel_hum_from_t_dew_point(t_dry_bulb: f32, t_dew_point: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn rel_hum_from_t_wet_bulb(t_dry_bulb: f32, t_wet_bulb: f32, pressure: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn rel_hum_from_vap_pres(t_dry_bulb: f32, vap_pres: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn sat_air_enthalpy(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn sat_hum_ratio(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn sat_vap_pres(t_dry_bulb: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn sea_level_pressure(station_pressure: f32, altitude: f32, t_dry_bulb: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn specific_hum_from_hum_ratio(hum_ratio: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn standard_atm_pressure(altitude: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn standard_atm_temperature(altitude: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn station_pressure(sea_level_pressure: f32, altitude: f32, t_dry_bulb: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn t_celsius_from_t_kelvin(t_kelvin: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn t_dew_point_from_hum_ratio(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn t_dew_point_from_rel_hum(t_dry_bulb: f32, rel_hum: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn t_dew_point_from_t_wet_bulb(t_dry_bulb: f32, t_wet_bulb: f32, pressure: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn t_dew_point_from_vap_pres(t_dry_bulb: f32, vap_pres: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy: f32, hum_ratio: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn t_dry_bulb_from_moist_air_volume_and_hum_ratio(volume: f32, hum_ratio: f32, pressure: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn t_kelvin_from_t_celsius(t_celsius: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn t_wet_bulb_from_hum_ratio(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn t_wet_bulb_from_rel_hum(t_dry_bulb: f32, rel_hum: f32, pressure: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn t_wet_bulb_from_t_dew_point(t_dry_bulb: f32, t_dew_point: f32, pressure: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn vap_pres_from_hum_ratio(hum_ratio: f32, pressure: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn vap_pres_from_rel_hum(t_dry_bulb: f32, rel_hum: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn vap_pres_from_t_dew_point(t_dew_point: f32) -> Result<f32, Error>
+sig	src/si32.rs	pub fn vapor_pressure_deficit(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> Result<f32, Error>
+sig	src/single_precision.rs	pub struct MoistAir32 {
+sig	src/single_precision.rs	pub hum_ratio: f32,
+sig	src/single_precision.rs	pub t_wet_bulb: f32,
+sig	src/single_precision.rs	pub t_dew_point: f32,
+sig	src/single_precision.rs	pub rel_hum: f32,
+sig	src/single_precision.rs	pub vap_pres: f32,
+sig	src/single_precision.rs	pub moist_air_enthalpy: f32,
+sig	src/single_precision.rs	pub moist_air_volume: f32,
+sig	src/single_precision.rs	pub degree_of_saturation: f32,
+sig	src/system.rs	pub struct MoistAir {
+sig	src/system.rs	pub hum_ratio: f64,
+sig	src/system.rs	pub t_wet_bulb: f64,
+sig	src/system.rs	pub t_dew_point: f64,
+sig	src/system.rs	pub rel_hum: f64,
+sig	src/system.rs	pub vap_pres: f64,
+sig	src/system.rs	pub moist_air_enthalpy: f64,
+sig	src/system.rs	pub moist_air_volume: f64,
+sig	src/system.rs	pub degree_of_saturation: f64,
+c	int32_t rm_psychro_error_kind(int32_t code);
+c	const char *rm_psychro_error_kind_name(int32_t code);
+c	const char *rm_psychro_version(void);
+c	int32_t rm_psychro_calc_from_rel_hum_si(double t_dry_bulb, double rel_hum, double pressure, double *out_hum_ratio, double *out_t_wet_bulb, double *out_t_dew_point, double *out_vap_pres, double *out_moist_air_enthalpy, double *out_moist_air_volume, double *out_degree_of_saturation);
+c	int32_t rm_psychro_calc_from_rel_hum_si_f32(float t_dry_bulb, float rel_hum, float pressure, float *out_hum_ratio, float *out_t_wet_bulb, float *out_t_dew_point, float *out_vap_pres, float *out_moist_air_enthalpy, float *out_moist_air_volume, float *out_degree_of_saturation);
+c	int32_t rm_psychro_calc_from_rel_hum_ip(double t_dry_bulb, double rel_hum, double pressure, double *out_hum_ratio, double *out_t_wet_bulb, double *out_t_dew_point, double *out_vap_pres, double *out_moist_air_enthalpy, double *out_moist_air_volume, double *out_degree_of_saturation);
+c	int32_t rm_psychro_calc_from_rel_hum_ip_f32(float t_dry_bulb, float rel_hum, float pressure, float *out_hum_ratio, float *out_t_wet_bulb, float *out_t_dew_point, float *out_vap_pres, float *out_moist_air_enthalpy, float *out_moist_air_volume, float *out_degree_of_saturation);
+c	int32_t rm_psychro_calc_from_t_dew_point_si(double t_dry_bulb, double t_dew_point, double pressure, double *out_hum_ratio, double *out_t_wet_bulb, double *out_rel_hum, double *out_vap_pres, double *out_moist_air_enthalpy, double *out_moist_air_volume, double *out_degree_of_saturation);
+c	int32_t rm_psychro_calc_from_t_dew_point_si_f32(float t_dry_bulb, float t_dew_point, float pressure, float *out_hum_ratio, float *out_t_wet_bulb, float *out_rel_hum, float *out_vap_pres, float *out_moist_air_enthalpy, float *out_moist_air_volume, float *out_degree_of_saturation);
+c	int32_t rm_psychro_calc_from_t_dew_point_ip(double t_dry_bulb, double t_dew_point, double pressure, double *out_hum_ratio, double *out_t_wet_bulb, double *out_rel_hum, double *out_vap_pres, double *out_moist_air_enthalpy, double *out_moist_air_volume, double *out_degree_of_saturation);
+c	int32_t rm_psychro_calc_from_t_dew_point_ip_f32(float t_dry_bulb, float t_dew_point, float pressure, float *out_hum_ratio, float *out_t_wet_bulb, float *out_rel_hum, float *out_vap_pres, float *out_moist_air_enthalpy, float *out_moist_air_volume, float *out_degree_of_saturation);
+c	int32_t rm_psychro_calc_from_t_wet_bulb_si(double t_dry_bulb, double t_wet_bulb, double pressure, double *out_hum_ratio, double *out_t_dew_point, double *out_rel_hum, double *out_vap_pres, double *out_moist_air_enthalpy, double *out_moist_air_volume, double *out_degree_of_saturation);
+c	int32_t rm_psychro_calc_from_t_wet_bulb_si_f32(float t_dry_bulb, float t_wet_bulb, float pressure, float *out_hum_ratio, float *out_t_dew_point, float *out_rel_hum, float *out_vap_pres, float *out_moist_air_enthalpy, float *out_moist_air_volume, float *out_degree_of_saturation);
+c	int32_t rm_psychro_calc_from_t_wet_bulb_ip(double t_dry_bulb, double t_wet_bulb, double pressure, double *out_hum_ratio, double *out_t_dew_point, double *out_rel_hum, double *out_vap_pres, double *out_moist_air_enthalpy, double *out_moist_air_volume, double *out_degree_of_saturation);
+c	int32_t rm_psychro_calc_from_t_wet_bulb_ip_f32(float t_dry_bulb, float t_wet_bulb, float pressure, float *out_hum_ratio, float *out_t_dew_point, float *out_rel_hum, float *out_vap_pres, float *out_moist_air_enthalpy, float *out_moist_air_volume, float *out_degree_of_saturation);
+c	int32_t rm_psychro_degree_of_saturation_si(double t_dry_bulb, double hum_ratio, double pressure, double *out_degree_of_saturation);
+c	int32_t rm_psychro_degree_of_saturation_si_f32(float t_dry_bulb, float hum_ratio, float pressure, float *out_degree_of_saturation);
+c	int32_t rm_psychro_degree_of_saturation_ip(double t_dry_bulb, double hum_ratio, double pressure, double *out_degree_of_saturation);
+c	int32_t rm_psychro_degree_of_saturation_ip_f32(float t_dry_bulb, float hum_ratio, float pressure, float *out_degree_of_saturation);
+c	int32_t rm_psychro_dry_air_density_si(double t_dry_bulb, double pressure, double *out_dry_air_density);
+c	int32_t rm_psychro_dry_air_density_si_f32(float t_dry_bulb, float pressure, float *out_dry_air_density);
+c	int32_t rm_psychro_dry_air_density_ip(double t_dry_bulb, double pressure, double *out_dry_air_density);
+c	int32_t rm_psychro_dry_air_density_ip_f32(float t_dry_bulb, float pressure, float *out_dry_air_density);
+c	int32_t rm_psychro_dry_air_enthalpy_si(double t_dry_bulb, double *out_dry_air_enthalpy);
+c	int32_t rm_psychro_dry_air_enthalpy_si_f32(float t_dry_bulb, float *out_dry_air_enthalpy);
+c	int32_t rm_psychro_dry_air_enthalpy_ip(double t_dry_bulb, double *out_dry_air_enthalpy);
+c	int32_t rm_psychro_dry_air_enthalpy_ip_f32(float t_dry_bulb, float *out_dry_air_enthalpy);
+c	int32_t rm_psychro_dry_air_volume_si(double t_dry_bulb, double pressure, double *out_dry_air_volume);
+c	int32_t rm_psychro_dry_air_volume_si_f32(float t_dry_bulb, float pressure, float *out_dry_air_volume);
+c	int32_t rm_psychro_dry_air_volume_ip(double t_dry_bulb, double pressure, double *out_dry_air_volume);
+c	int32_t rm_psychro_dry_air_volume_ip_f32(float t_dry_bulb, float pressure, float *out_dry_air_volume);
+c	int32_t rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si(double enthalpy, double t_dry_bulb, double *out_hum_ratio);
+c	int32_t rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_f32(float enthalpy, float t_dry_bulb, float *out_hum_ratio);
+c	int32_t rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip(double enthalpy, double t_dry_bulb, double *out_hum_ratio);
+c	int32_t rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_f32(float enthalpy, float t_dry_bulb, float *out_hum_ratio);
+c	int32_t rm_psychro_hum_ratio_from_rel_hum_si(double t_dry_bulb, double rel_hum, double pressure, double *out_hum_ratio);
+c	int32_t rm_psychro_hum_ratio_from_rel_hum_si_f32(float t_dry_bulb, float rel_hum, float pressure, float *out_hum_ratio);
+c	int32_t rm_psychro_hum_ratio_from_rel_hum_ip(double t_dry_bulb, double rel_hum, double pressure, double *out_hum_ratio);
+c	int32_t rm_psychro_hum_ratio_from_rel_hum_ip_f32(float t_dry_bulb, float rel_hum, float pressure, float *out_hum_ratio);
+c	int32_t rm_psychro_hum_ratio_from_specific_hum_si(double specific_hum, double *out_hum_ratio);
+c	int32_t rm_psychro_hum_ratio_from_specific_hum_si_f32(float specific_hum, float *out_hum_ratio);
+c	int32_t rm_psychro_hum_ratio_from_specific_hum_ip(double specific_hum, double *out_hum_ratio);
+c	int32_t rm_psychro_hum_ratio_from_specific_hum_ip_f32(float specific_hum, float *out_hum_ratio);
+c	int32_t rm_psychro_hum_ratio_from_t_dew_point_si(double t_dew_point, double pressure, double *out_hum_ratio);
+c	int32_t rm_psychro_hum_ratio_from_t_dew_point_si_f32(float t_dew_point, float pressure, float *out_hum_ratio);
+c	int32_t rm_psychro_hum_ratio_from_t_dew_point_ip(double t_dew_point, double pressure, double *out_hum_ratio);
+c	int32_t rm_psychro_hum_ratio_from_t_dew_point_ip_f32(float t_dew_point, float pressure, float *out_hum_ratio);
+c	int32_t rm_psychro_hum_ratio_from_t_wet_bulb_si(double t_dry_bulb, double t_wet_bulb, double pressure, double *out_hum_ratio);
+c	int32_t rm_psychro_hum_ratio_from_t_wet_bulb_si_f32(float t_dry_bulb, float t_wet_bulb, float pressure, float *out_hum_ratio);
+c	int32_t rm_psychro_hum_ratio_from_t_wet_bulb_ip(double t_dry_bulb, double t_wet_bulb, double pressure, double *out_hum_ratio);
+c	int32_t rm_psychro_hum_ratio_from_t_wet_bulb_ip_f32(float t_dry_bulb, float t_wet_bulb, float pressure, float *out_hum_ratio);
+c	int32_t rm_psychro_hum_ratio_from_vap_pres_si(double vap_pres, double pressure, double *out_hum_ratio);
+c	int32_t rm_psychro_hum_ratio_from_vap_pres_si_f32(float vap_pres, float pressure, float *out_hum_ratio);
+c	int32_t rm_psychro_hum_ratio_from_vap_pres_ip(double vap_pres, double pressure, double *out_hum_ratio);
+c	int32_t rm_psychro_hum_ratio_from_vap_pres_ip_f32(float vap_pres, float pressure, float *out_hum_ratio);
+c	int32_t rm_psychro_moist_air_density_si(double t_dry_bulb, double hum_ratio, double pressure, double *out_moist_air_density);
+c	int32_t rm_psychro_moist_air_density_si_f32(float t_dry_bulb, float hum_ratio, float pressure, float *out_moist_air_density);
+c	int32_t rm_psychro_moist_air_density_ip(double t_dry_bulb, double hum_ratio, double pressure, double *out_moist_air_density);
+c	int32_t rm_psychro_moist_air_density_ip_f32(float t_dry_bulb, float hum_ratio, float pressure, float *out_moist_air_density);
+c	int32_t rm_psychro_moist_air_enthalpy_si(double t_dry_bulb, double hum_ratio, double *out_moist_air_enthalpy);
+c	int32_t rm_psychro_moist_air_enthalpy_si_f32(float t_dry_bulb, float hum_ratio, float *out_moist_air_enthalpy);
+c	int32_t rm_psychro_moist_air_enthalpy_ip(double t_dry_bulb, double hum_ratio, double *out_moist_air_enthalpy);
+c	int32_t rm_psychro_moist_air_enthalpy_ip_f32(float t_dry_bulb, float hum_ratio, float *out_moist_air_enthalpy);
+c	int32_t rm_psychro_moist_air_volume_si(double t_dry_bulb, double hum_ratio, double pressure, double *out_moist_air_volume);
+c	int32_t rm_psychro_moist_air_volume_si_f32(float t_dry_bulb, float hum_ratio, float pressure, float *out_moist_air_volume);
+c	int32_t rm_psychro_moist_air_volume_ip(double t_dry_bulb, double hum_ratio, double pressure, double *out_moist_air_volume);
+c	int32_t rm_psychro_moist_air_volume_ip_f32(float t_dry_bulb, float hum_ratio, float pressure, float *out_moist_air_volume);
+c	int32_t rm_psychro_rel_hum_from_hum_ratio_si(double t_dry_bulb, double hum_ratio, double pressure, double *out_rel_hum);
+c	int32_t rm_psychro_rel_hum_from_hum_ratio_si_f32(float t_dry_bulb, float hum_ratio, float pressure, float *out_rel_hum);
+c	int32_t rm_psychro_rel_hum_from_hum_ratio_ip(double t_dry_bulb, double hum_ratio, double pressure, double *out_rel_hum);
+c	int32_t rm_psychro_rel_hum_from_hum_ratio_ip_f32(float t_dry_bulb, float hum_ratio, float pressure, float *out_rel_hum);
+c	int32_t rm_psychro_rel_hum_from_t_dew_point_si(double t_dry_bulb, double t_dew_point, double *out_rel_hum);
+c	int32_t rm_psychro_rel_hum_from_t_dew_point_si_f32(float t_dry_bulb, float t_dew_point, float *out_rel_hum);
+c	int32_t rm_psychro_rel_hum_from_t_dew_point_ip(double t_dry_bulb, double t_dew_point, double *out_rel_hum);
+c	int32_t rm_psychro_rel_hum_from_t_dew_point_ip_f32(float t_dry_bulb, float t_dew_point, float *out_rel_hum);
+c	int32_t rm_psychro_rel_hum_from_t_wet_bulb_si(double t_dry_bulb, double t_wet_bulb, double pressure, double *out_rel_hum);
+c	int32_t rm_psychro_rel_hum_from_t_wet_bulb_si_f32(float t_dry_bulb, float t_wet_bulb, float pressure, float *out_rel_hum);
+c	int32_t rm_psychro_rel_hum_from_t_wet_bulb_ip(double t_dry_bulb, double t_wet_bulb, double pressure, double *out_rel_hum);
+c	int32_t rm_psychro_rel_hum_from_t_wet_bulb_ip_f32(float t_dry_bulb, float t_wet_bulb, float pressure, float *out_rel_hum);
+c	int32_t rm_psychro_rel_hum_from_vap_pres_si(double t_dry_bulb, double vap_pres, double *out_rel_hum);
+c	int32_t rm_psychro_rel_hum_from_vap_pres_si_f32(float t_dry_bulb, float vap_pres, float *out_rel_hum);
+c	int32_t rm_psychro_rel_hum_from_vap_pres_ip(double t_dry_bulb, double vap_pres, double *out_rel_hum);
+c	int32_t rm_psychro_rel_hum_from_vap_pres_ip_f32(float t_dry_bulb, float vap_pres, float *out_rel_hum);
+c	int32_t rm_psychro_sat_air_enthalpy_si(double t_dry_bulb, double pressure, double *out_sat_air_enthalpy);
+c	int32_t rm_psychro_sat_air_enthalpy_si_f32(float t_dry_bulb, float pressure, float *out_sat_air_enthalpy);
+c	int32_t rm_psychro_sat_air_enthalpy_ip(double t_dry_bulb, double pressure, double *out_sat_air_enthalpy);
+c	int32_t rm_psychro_sat_air_enthalpy_ip_f32(float t_dry_bulb, float pressure, float *out_sat_air_enthalpy);
+c	int32_t rm_psychro_sat_hum_ratio_si(double t_dry_bulb, double pressure, double *out_sat_hum_ratio);
+c	int32_t rm_psychro_sat_hum_ratio_si_f32(float t_dry_bulb, float pressure, float *out_sat_hum_ratio);
+c	int32_t rm_psychro_sat_hum_ratio_ip(double t_dry_bulb, double pressure, double *out_sat_hum_ratio);
+c	int32_t rm_psychro_sat_hum_ratio_ip_f32(float t_dry_bulb, float pressure, float *out_sat_hum_ratio);
+c	int32_t rm_psychro_sat_vap_pres_si(double t_dry_bulb, double *out_sat_vap_pres);
+c	int32_t rm_psychro_sat_vap_pres_si_f32(float t_dry_bulb, float *out_sat_vap_pres);
+c	int32_t rm_psychro_sat_vap_pres_ip(double t_dry_bulb, double *out_sat_vap_pres);
+c	int32_t rm_psychro_sat_vap_pres_ip_f32(float t_dry_bulb, float *out_sat_vap_pres);
+c	int32_t rm_psychro_sea_level_pressure_si(double station_pressure, double altitude, double t_dry_bulb, double *out_sea_level_pressure);
+c	int32_t rm_psychro_sea_level_pressure_si_f32(float station_pressure, float altitude, float t_dry_bulb, float *out_sea_level_pressure);
+c	int32_t rm_psychro_sea_level_pressure_ip(double station_pressure, double altitude, double t_dry_bulb, double *out_sea_level_pressure);
+c	int32_t rm_psychro_sea_level_pressure_ip_f32(float station_pressure, float altitude, float t_dry_bulb, float *out_sea_level_pressure);
+c	int32_t rm_psychro_specific_hum_from_hum_ratio_si(double hum_ratio, double *out_specific_hum);
+c	int32_t rm_psychro_specific_hum_from_hum_ratio_si_f32(float hum_ratio, float *out_specific_hum);
+c	int32_t rm_psychro_specific_hum_from_hum_ratio_ip(double hum_ratio, double *out_specific_hum);
+c	int32_t rm_psychro_specific_hum_from_hum_ratio_ip_f32(float hum_ratio, float *out_specific_hum);
+c	int32_t rm_psychro_standard_atm_pressure_si(double altitude, double *out_standard_atm_pressure);
+c	int32_t rm_psychro_standard_atm_pressure_si_f32(float altitude, float *out_standard_atm_pressure);
+c	int32_t rm_psychro_standard_atm_pressure_ip(double altitude, double *out_standard_atm_pressure);
+c	int32_t rm_psychro_standard_atm_pressure_ip_f32(float altitude, float *out_standard_atm_pressure);
+c	int32_t rm_psychro_standard_atm_temperature_si(double altitude, double *out_standard_atm_temperature);
+c	int32_t rm_psychro_standard_atm_temperature_si_f32(float altitude, float *out_standard_atm_temperature);
+c	int32_t rm_psychro_standard_atm_temperature_ip(double altitude, double *out_standard_atm_temperature);
+c	int32_t rm_psychro_standard_atm_temperature_ip_f32(float altitude, float *out_standard_atm_temperature);
+c	int32_t rm_psychro_station_pressure_si(double sea_level_pressure, double altitude, double t_dry_bulb, double *out_station_pressure);
+c	int32_t rm_psychro_station_pressure_si_f32(float sea_level_pressure, float altitude, float t_dry_bulb, float *out_station_pressure);
+c	int32_t rm_psychro_station_pressure_ip(double sea_level_pressure, double altitude, double t_dry_bulb, double *out_station_pressure);
+c	int32_t rm_psychro_station_pressure_ip_f32(float sea_level_pressure, float altitude, float t_dry_bulb, float *out_station_pressure);
+c	int32_t rm_psychro_t_celsius_from_t_kelvin_si(double t_kelvin, double *out_t_celsius);
+c	int32_t rm_psychro_t_celsius_from_t_kelvin_si_f32(float t_kelvin, float *out_t_celsius);
+c	int32_t rm_psychro_t_dew_point_from_hum_ratio_si(double t_dry_bulb, double hum_ratio, double pressure, double *out_t_dew_point);
+c	int32_t rm_psychro_t_dew_point_from_hum_ratio_si_f32(float t_dry_bulb, float hum_ratio, float pressure, float *out_t_dew_point);
+c	int32_t rm_psychro_t_dew_point_from_hum_ratio_ip(double t_dry_bulb, double hum_ratio, double pressure, double *out_t_dew_point);
+c	int32_t rm_psychro_t_dew_point_from_hum_ratio_ip_f32(float t_dry_bulb, float hum_ratio, float pressure, float *out_t_dew_point);
+c	int32_t rm_psychro_t_dew_point_from_rel_hum_si(double t_dry_bulb, double rel_hum, double *out_t_dew_point);
+c	int32_t rm_psychro_t_dew_point_from_rel_hum_si_f32(float t_dry_bulb, float rel_hum, float *out_t_dew_point);
+c	int32_t rm_psychro_t_dew_point_from_rel_hum_ip(double t_dry_bulb, double rel_hum, double *out_t_dew_point);
+c	int32_t rm_psychro_t_dew_point_from_rel_hum_ip_f32(float t_dry_bulb, float rel_hum, float *out_t_dew_point);
+c	int32_t rm_psychro_t_dew_point_from_t_wet_bulb_si(double t_dry_bulb, double t_wet_bulb, double pressure, double *out_t_dew_point);
+c	int32_t rm_psychro_t_dew_point_from_t_wet_bulb_si_f32(float t_dry_bulb, float t_wet_bulb, float pressure, float *out_t_dew_point);
+c	int32_t rm_psychro_t_dew_point_from_t_wet_bulb_ip(double t_dry_bulb, double t_wet_bulb, double pressure, double *out_t_dew_point);
+c	int32_t rm_psychro_t_dew_point_from_t_wet_bulb_ip_f32(float t_dry_bulb, float t_wet_bulb, float pressure, float *out_t_dew_point);
+c	int32_t rm_psychro_t_dew_point_from_vap_pres_si(double t_dry_bulb, double vap_pres, double *out_t_dew_point);
+c	int32_t rm_psychro_t_dew_point_from_vap_pres_si_f32(float t_dry_bulb, float vap_pres, float *out_t_dew_point);
+c	int32_t rm_psychro_t_dew_point_from_vap_pres_ip(double t_dry_bulb, double vap_pres, double *out_t_dew_point);
+c	int32_t rm_psychro_t_dew_point_from_vap_pres_ip_f32(float t_dry_bulb, float vap_pres, float *out_t_dew_point);
+c	int32_t rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si(double enthalpy, double hum_ratio, double *out_t_dry_bulb);
+c	int32_t rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32(float enthalpy, float hum_ratio, float *out_t_dry_bulb);
+c	int32_t rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip(double enthalpy, double hum_ratio, double *out_t_dry_bulb);
+c	int32_t rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32(float enthalpy, float hum_ratio, float *out_t_dry_bulb);
+c	int32_t rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si(double volume, double hum_ratio, double pressure, double *out_t_dry_bulb);
+c	int32_t rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_f32(float volume, float hum_ratio, float pressure, float *out_t_dry_bulb);
+c	int32_t rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip(double volume, double hum_ratio, double pressure, double *out_t_dry_bulb);
+c	int32_t rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_f32(float volume, float hum_ratio, float pressure, float *out_t_dry_bulb);
+c	int32_t rm_psychro_t_fahrenheit_from_t_rankine_ip(double t_rankine, double *out_t_fahrenheit);
+c	int32_t rm_psychro_t_fahrenheit_from_t_rankine_ip_f32(float t_rankine, float *out_t_fahrenheit);
+c	int32_t rm_psychro_t_kelvin_from_t_celsius_si(double t_celsius, double *out_t_kelvin);
+c	int32_t rm_psychro_t_kelvin_from_t_celsius_si_f32(float t_celsius, float *out_t_kelvin);
+c	int32_t rm_psychro_t_rankine_from_t_fahrenheit_ip(double t_fahrenheit, double *out_t_rankine);
+c	int32_t rm_psychro_t_rankine_from_t_fahrenheit_ip_f32(float t_fahrenheit, float *out_t_rankine);
+c	int32_t rm_psychro_t_wet_bulb_from_hum_ratio_si(double t_dry_bulb, double hum_ratio, double pressure, double *out_t_wet_bulb);
+c	int32_t rm_psychro_t_wet_bulb_from_hum_ratio_si_f32(float t_dry_bulb, float hum_ratio, float pressure, float *out_t_wet_bulb);
+c	int32_t rm_psychro_t_wet_bulb_from_hum_ratio_ip(double t_dry_bulb, double hum_ratio, double pressure, double *out_t_wet_bulb);
+c	int32_t rm_psychro_t_wet_bulb_from_hum_ratio_ip_f32(float t_dry_bulb, float hum_ratio, float pressure, float *out_t_wet_bulb);
+c	int32_t rm_psychro_t_wet_bulb_from_rel_hum_si(double t_dry_bulb, double rel_hum, double pressure, double *out_t_wet_bulb);
+c	int32_t rm_psychro_t_wet_bulb_from_rel_hum_si_f32(float t_dry_bulb, float rel_hum, float pressure, float *out_t_wet_bulb);
+c	int32_t rm_psychro_t_wet_bulb_from_rel_hum_ip(double t_dry_bulb, double rel_hum, double pressure, double *out_t_wet_bulb);
+c	int32_t rm_psychro_t_wet_bulb_from_rel_hum_ip_f32(float t_dry_bulb, float rel_hum, float pressure, float *out_t_wet_bulb);
+c	int32_t rm_psychro_t_wet_bulb_from_t_dew_point_si(double t_dry_bulb, double t_dew_point, double pressure, double *out_t_wet_bulb);
+c	int32_t rm_psychro_t_wet_bulb_from_t_dew_point_si_f32(float t_dry_bulb, float t_dew_point, float pressure, float *out_t_wet_bulb);
+c	int32_t rm_psychro_t_wet_bulb_from_t_dew_point_ip(double t_dry_bulb, double t_dew_point, double pressure, double *out_t_wet_bulb);
+c	int32_t rm_psychro_t_wet_bulb_from_t_dew_point_ip_f32(float t_dry_bulb, float t_dew_point, float pressure, float *out_t_wet_bulb);
+c	int32_t rm_psychro_vap_pres_from_hum_ratio_si(double hum_ratio, double pressure, double *out_vap_pres);
+c	int32_t rm_psychro_vap_pres_from_hum_ratio_si_f32(float hum_ratio, float pressure, float *out_vap_pres);
+c	int32_t rm_psychro_vap_pres_from_hum_ratio_ip(double hum_ratio, double pressure, double *out_vap_pres);
+c	int32_t rm_psychro_vap_pres_from_hum_ratio_ip_f32(float hum_ratio, float pressure, float *out_vap_pres);
+c	int32_t rm_psychro_vap_pres_from_rel_hum_si(double t_dry_bulb, double rel_hum, double *out_vap_pres);
+c	int32_t rm_psychro_vap_pres_from_rel_hum_si_f32(float t_dry_bulb, float rel_hum, float *out_vap_pres);
+c	int32_t rm_psychro_vap_pres_from_rel_hum_ip(double t_dry_bulb, double rel_hum, double *out_vap_pres);
+c	int32_t rm_psychro_vap_pres_from_rel_hum_ip_f32(float t_dry_bulb, float rel_hum, float *out_vap_pres);
+c	int32_t rm_psychro_vap_pres_from_t_dew_point_si(double t_dew_point, double *out_vap_pres);
+c	int32_t rm_psychro_vap_pres_from_t_dew_point_si_f32(float t_dew_point, float *out_vap_pres);
+c	int32_t rm_psychro_vap_pres_from_t_dew_point_ip(double t_dew_point, double *out_vap_pres);
+c	int32_t rm_psychro_vap_pres_from_t_dew_point_ip_f32(float t_dew_point, float *out_vap_pres);
+c	int32_t rm_psychro_vapor_pressure_deficit_si(double t_dry_bulb, double hum_ratio, double pressure, double *out_vapor_pressure_deficit);
+c	int32_t rm_psychro_vapor_pressure_deficit_si_f32(float t_dry_bulb, float hum_ratio, float pressure, float *out_vapor_pressure_deficit);
+c	int32_t rm_psychro_vapor_pressure_deficit_ip(double t_dry_bulb, double hum_ratio, double pressure, double *out_vapor_pressure_deficit);
+c	int32_t rm_psychro_vapor_pressure_deficit_ip_f32(float t_dry_bulb, float hum_ratio, float pressure, float *out_vapor_pressure_deficit);
+bits	si	calc_from_rel_hum	0	4039000000000000,3fe0000000000000,40f8bcd000000000	3f843c833c0455b7,4031e3abef0d9877,402bba5ab45252ee,3fe0000000000000,4098c26ed52cb6c9,40e8923eae81eb42,3feb7517259999cc,3fdf7dd9dc2d9ceb
+bits	si	calc_from_rel_hum	1	402e000000000000,3fe6666666666666,40f7318000000000	3f8035cc1dd501a2,4027ad4980b8cff6,402328a0ecece5b0,3fe6666666666666,4092a740faa364c1,40e12450b71161bc,3fec3714ecf7b5cb,3fe6471fa6f2cf5c
+bits	si	calc_from_rel_hum	2	403e000000000000,3fd999999999999a,40f86a0000000000	3f8601d6cf61ac92,403405e665fa76e1,402ddf24b5bbea8e,3fd999999999999a,409a89a5fcdedb70,40ec26d3001edc81,3fec53938ca30489,3fd8efc12ef4b1bf
+bits	si	calc_from_t_dew_point	0	4039000000000000,4028000000000000,40f8bcd000000000	3f81e118cc1b1172,4030eff80e8260d7,4028000000000000,3fdc530541e22d6b,4095ea5d5b5b4ead,40e723bf56584cfe,3feb68494e1a7be1,3fdbd2d29ca91ec0
+bits	si	calc_from_t_dew_point	1	402e000000000000,4014000000000000,40f7318000000000	3f779cf8254deb5e,402350304ac9e27c,4014000000000000,3fe05eedd4f167f3,408b43e4aafda3d9,40dcf93bef7d7f50,3fec1e6c8dea42fc,3fe039d7a17534d7
+bits	si	calc_from_t_dew_point	2	403e000000000000,4034000000000000,40f86a0000000000	3f8e80f7c034aa22,4036e9aed69b4dd7,4034000000000000,3fe1a053e4938cb3,40a2459b7e937b04,40f0aa6103564d47,3fec83207e874cd2,3fe14834d75465da
+bits	si	calc_from_t_wet_bulb	0	4039000000000000,4032000000000000,40f8bcd000000000	3f84842cf643157a,4032000000000000,402c24fc8aefbd12,3fe037c33716facf,409918b949103302,40e8bdc559c0cfcd,3feb769c6e3f275e,3fdfed5f425027c1
+bits	si	calc_from_t_wet_bulb	1	402e000000000000,4024000000000000,40f7318000000000	3f78f3ae1a1efb59,4024000000000000,40172491cf0a12dd,3fe14a39190069fb,408ccbc51450bb56,40ddc7ddf626b3ba,3fec222c0e6fc9aa,3fe125569f848dc3
+bits	si	calc_from_t_wet_bulb	2	403e000000000000,4036000000000000,40f86a0000000000	3f8bb4cf7a36d491,4036000000000000,40327d9addaa68d7,3fe00b505161f1ca,40a0a1c225e1b687,40efa03251d21889,3fec737892ca8d8a,3fdf64edac7c5b54
+bits	si	degree_of_saturation	0	4039000000000000,3f80624dd2f1a9fc,40f8bcd000000000	3fd97f20057c93fb
+bits	si	degree_of_saturation	1	402e000000000000,3f747ae147ae147b,40f7318000000000	3fdc255cba02bfb6
+bits	si	degree_of_saturation	2	403e000000000000,3f889374bc6a7efa,40f86a0000000000	3fdbd8e806447e9b
+bits	si	dry_air_density	0	4039000000000000,40f8bcd000000000	3ff2f17e19d5c2ac
+bits	si	dry_air_density	1	402e000000000000,40f7318000000000	3ff26090aa0117ba
+bits	si	dry_air_density	2	403e000000000000,40f86a0000000000	3ff2632352021eb6
+bits	si	dry_air_enthalpy	0	4039000000000000	40d88f8000000000
+bits	si	dry_air_enthalpy	1	402e000000000000	40cd790000000000
+bits	si	dry_air_enthalpy	2	403e000000000000	40dd790000000000
+bits	si	dry_air_volume	0	4039000000000000,40f8bcd000000000	3feb0729da424ef5
+bits	si	dry_air_volume	1	402e000000000000,40f7318000000000	3febdc5031c45ede
+bits	si	dry_air_volume	2	403e000000000000,40f86a0000000000	3febd86a30ba20e7
+bits	si	hum_ratio_from_enthalpy_and_t_dry_bulb	0	40e5f90000000000,4039000000000000	3f7fea746db2145d
+bits	si	hum_ratio_from_enthalpy_and_t_dry_bulb	1	40dd4c0000000000,402e000000000000	3f78263d958aef0f
+bits	si	hum_ratio_from_enthalpy_and_t_dry_bulb	2	40ed4c0000000000,403e000000000000	3f87e2c78ba16af3
+bits	si	hum_ratio_from_rel_hum	0	4039000000000000,3fe0000000000000,40f8bcd000000000	3f843c833c0455b7
+bits	si	hum_ratio_from_rel_hum	1	402e000000000000,3fe6666666666666,40f7318000000000	3f8035cc1dd501a2
+bits	si	hum_ratio_from_rel_hum	2	403e000000000000,3fd999999999999a,40f86a0000000000	3f8601d6cf61ac92
+bits	si	hum_ratio_from_specific_hum	0	3f80624dd2f1a9fc	3f80842108421084
+bits	si	hum_ratio_from_specific_hum	1	3f747ae147ae147b	3f749539e3b2d067
+bits	si	hum_ratio_from_specific_hum	2	3f889374bc6a7efa	3f88dfded5818dfe
+bits	si	hum_ratio_from_t_dew_point	0	4028000000000000,40f8bcd000000000	3f81e118cc1b1172
+bits	si	hum_ratio_from_t_dew_point	1	4014000000000000,40f7318000000000	3f779cf8254deb5e
+bits	si	hum_ratio_from_t_dew_point	2	4034000000000000,40f86a0000000000	3f8e80f7c034aa22
+bits	si	hum_ratio_from_t_wet_bulb	0	4039000000000000,4032000000000000,40f8bcd000000000	3f84842cf643157a
+bits	si	hum_ratio_from_t_wet_bulb	1	402e000000000000,4024000000000000,40f7318000000000	3f78f3ae1a1efb59
+bits	si	hum_ratio_from_t_wet_bulb	2	403e000000000000,4036000000000000,40f86a0000000000	3f8bb4cf7a36d491
+bits	si	hum_ratio_from_vap_pres	0	4097700000000000,40f8bcd000000000	3f8323bfc29c1f5e
+bits	si	hum_ratio_from_vap_pres	1	408f400000000000,40f7318000000000	3f7b19d60f7962e2
+bits	si	hum_ratio_from_vap_pres	2	40a3880000000000,40f86a0000000000	3f90547db3fda7e4
+bits	si	moist_air_density	0	4039000000000000,3f80624dd2f1a9fc,40f8bcd000000000	3ff2da35ab3bf7b1
+bits	si	moist_air_density	1	402e000000000000,3f747ae147ae147b,40f7318000000000	3ff252616e54945c
+bits	si	moist_air_density	2	403e000000000000,3f889374bc6a7efa,40f86a0000000000	3ff24173e0ace715
+bits	si	moist_air_enthalpy	0	4039000000000000,3f80624dd2f1a9fc	40e63b4000000000
+bits	si	moist_air_enthalpy	1	402e000000000000,3f747ae147ae147b	40db15a000000000
+bits	si	moist_air_enthalpy	2	403e000000000000,3f889374bc6a7efa	40edb7b333333334
+bits	si	moist_air_volume	0	4039000000000000,3f80624dd2f1a9fc,40f8bcd000000000	3feb6029eb3a4d12
+bits	si	moist_air_volume	1	402e000000000000,3f747ae147ae147b,40f7318000000000	3fec15a6e914faa7
+bits	si	moist_air_volume	2	403e000000000000,3f889374bc6a7efa,40f86a0000000000	3fec61f3da66cfbb
+bits	si	rel_hum_from_hum_ratio	0	4039000000000000,3f80624dd2f1a9fc,40f8bcd000000000	3fd9fc4d7c463992
+bits	si	rel_hum_from_hum_ratio	1	402e000000000000,3f747ae147ae147b,40f7318000000000	3fdc6e904265c9a3
+bits	si	rel_hum_from_hum_ratio	2	403e000000000000,3f889374bc6a7efa,40f86a0000000000	3fdc8818c90c81af
+bits	si	rel_hum_from_t_dew_point	0	4039000000000000,4028000000000000	3fdc530541e22d6b
+bits	si	rel_hum_from_t_dew_point	1	402e000000000000,4014000000000000	3fe05eedd4f167f2
+bits	si	rel_hum_from_t_dew_point	2	403e000000000000,4034000000000000	3fe1a053e4938cb3
+bits	si	rel_hum_from_t_wet_bulb	0	4039000000000000,4032000000000000,40f8bcd000000000	3fe037c33716facf
+bits	si	rel_hum_from_t_wet_bulb	1	402e000000000000,4024000000000000,40f7318000000000	3fe14a39190069fb
+bits	si	rel_hum_from_t_wet_bulb	2	403e000000000000,4036000000000000,40f86a0000000000	3fe00b505161f1ca
+bits	si	rel_hum_from_vap_pres	0	4039000000000000,4097700000000000	3fde4a991cb651a8
+bits	si	rel_hum_from_vap_pres	1	402e000000000000,408f400000000000	3fe2c36e3717e62f
+bits	si	rel_hum_from_vap_pres	2	403e000000000000,40a3880000000000	3fe2d7542cdc496d
+bits	si	sat_air_enthalpy	0	4039000000000000,40f8bcd000000000	40f2a12a902f5d58
+bits	si	sat_air_enthalpy	1	402e000000000000,40f7318000000000	40e5683b2ce32426
+bits	si	sat_air_enthalpy	2	403e000000000000,40f86a0000000000	40f8955f2cc23997
+bits	si	sat_hum_ratio	0	4039000000000000,40f8bcd000000000	3f94902555e26e09
+bits	si	sat_hum_ratio	1	402e000000000000,40f7318000000000	3f8748cb04ed3fe3
+bits	si	sat_hum_ratio	2	403e000000000000,40f86a0000000000	3f9c3daa57b39350
+bits	si	sat_vap_pres	0	4039000000000000	40a8c26ed52cb6c9
+bits	si	sat_vap_pres	1	402e000000000000	409aa5ca8aa046cc
+bits	si	sat_vap_pres	2	403e000000000000	40b09607be0b4926
+bits	si	sea_level_pressure	0	40f7318000000000,0000000000000000,4039000000000000	40f7318000000000
+bits	si	sea_level_pressure	1	40f5f90000000000,407f400000000000,402e000000000000	40f74e8f36c12590
+bits	si	sea_level_pressure	2	40f4c08000000000,4097700000000000,403e000000000000	40f8821e6a172fad
+bits	si	specific_hum_from_hum_ratio	0	3f80624dd2f1a9fc	3f80410410410410
+bits	si	specific_hum_from_hum_ratio	1	3f747ae147ae147b	3f7460cbc7f5cf9b
+bits	si	specific_hum_from_hum_ratio	2	3f889374bc6a7efa	3f8848da8faf0d28
+bits	si	standard_atm_pressure	0	0000000000000000	40f8bcd000000000
+bits	si	standard_atm_pressure	1	407f400000000000	40f74e4cff7a5902
+bits	si	standard_atm_pressure	2	4097700000000000	40f4a4beeabf6464
+bits	si	standard_atm_temperature	0	0000000000000000	402e000000000000
+bits	si	standard_atm_temperature	1	407f400000000000	4027800000000000
+bits	si	standard_atm_temperature	2	4097700000000000	4015000000000000
+bits	si	station_pressure	0	40f8bcd000000000,0000000000000000,4039000000000000	40f8bcd000000000
+bits	si	station_pressure	1	40f86a0000000000,407f400000000000,402e000000000000	40f70436ff9d6551
+bits	si	station_pressure	2	40f8e70000000000,4097700000000000,403e000000000000	40f515eb5c84ce93
+bits	si	t_dew_point_from_hum_ratio	0	4039000000000000,3f80624dd2f1a9fc,40f8bcd000000000	4025665370ee9b50
+bits	si	t_dew_point_from_hum_ratio	1	402e000000000000,3f747ae147ae147b,40f7318000000000	4007f12ba27713c8
+bits	si	t_dew_point_from_hum_ratio	2	403e000000000000,3f889374bc6a7efa,40f86a0000000000	4030a130a44c3277
+bits	si	t_dew_point_from_rel_hum	0	4039000000000000,3fe0000000000000	402bba5ab45252ee
+bits	si	t_dew_point_from_rel_hum	1	402e000000000000,3fe6666666666666	402328a0ecece5b0
+bits	si	t_dew_point_from_rel_hum	2	403e000000000000,3fd999999999999a	402ddf24b5bbea8e
+bits	si	t_dew_point_from_t_wet_bulb	0	4039000000000000,4032000000000000,40f8bcd000000000	402c24fc8aefbd12
+bits	si	t_dew_point_from_t_wet_bulb	1	402e000000000000,4024000000000000,40f7318000000000	40172491cf0a12dd
+bits	si	t_dew_point_from_t_wet_bulb	2	403e000000000000,4036000000000000,40f86a0000000000	40327d9addaa68d7
+bits	si	t_dew_point_from_vap_pres	0	4039000000000000,4097700000000000	402a0b6e428ee6d2
+bits	si	t_dew_point_from_vap_pres	1	402e000000000000,408f400000000000	401be2caa3e78b20
+bits	si	t_dew_point_from_vap_pres	2	403e000000000000,40a3880000000000	4035149a438f9997
+bits	si	t_dry_bulb_from_enthalpy_and_hum_ratio	0	40e5f90000000000,3f80624dd2f1a9fc	40387b18558a66d6
+bits	si	t_dry_bulb_from_enthalpy_and_hum_ratio	1	40dd4c0000000000,3f747ae147ae147b	40313b3a6bddcf3b
+bits	si	t_dry_bulb_from_enthalpy_and_hum_ratio	2	40ed4c0000000000,3f889374bc6a7efa	403d29814134756d
+bits	si	t_dry_bulb_from_moist_air_volume_and_hum_ratio	0	3feb851eb851eb85,3f80624dd2f1a9fc,40f8bcd000000000	403a927e3eb141b0
+bits	si	t_dry_bulb_from_moist_air_volume_and_hum_ratio	1	3fea8f5c28f5c28f,3f747ae147ae147b,40f7318000000000	bfe48da89943e000
+bits	si	t_dry_bulb_from_moist_air_volume_and_hum_ratio	2	3fec28f5c28f5c29,3f889374bc6a7efa,40f86a0000000000	403b9f45b41e7080
+bits	si	t_wet_bulb_from_hum_ratio	0	4039000000000000,3f80624dd2f1a9fc,40f8bcd000000000	40305063103fdc79
+bits	si	t_wet_bulb_from_hum_ratio	1	402e000000000000,3f747ae147ae147b,40f7318000000000	4021abc8866b5110
+bits	si	t_wet_bulb_from_hum_ratio	2	403e000000000000,3f889374bc6a7efa,40f86a0000000000	4034ef437f9a1ca9
+bits	si	t_wet_bulb_from_rel_hum	0	4039000000000000,3fe0000000000000,40f8bcd000000000	4031e3abef0d9877
+bits	si	t_wet_bulb_from_rel_hum	1	402e000000000000,3fe6666666666666,40f7318000000000	4027ad4980b8cff6
+bits	si	t_wet_bulb_from_rel_hum	2	403e000000000000,3fd999999999999a,40f86a0000000000	403405e665fa76e1
+bits	si	t_wet_bulb_from_t_dew_point	0	4039000000000000,4028000000000000,40f8bcd000000000	4030eff80e8260d7
+bits	si	t_wet_bulb_from_t_dew_point	1	402e000000000000,4014000000000000,40f7318000000000	402350304ac9e27c
+bits	si	t_wet_bulb_from_t_dew_point	2	403e000000000000,4034000000000000,40f86a0000000000	4036e9aed69b4dd7
+bits	si	vap_pres_from_hum_ratio	0	3f80624dd2f1a9fc,40f8bcd000000000	40941b1db35c2338
+bits	si	vap_pres_from_hum_ratio	1	3f747ae147ae147b,40f7318000000000	4087ad2342e2e9a5
+bits	si	vap_pres_from_hum_ratio	2	3f889374bc6a7efa,40f86a0000000000	409d93a27fd87539
+bits	si	vap_pres_from_rel_hum	0	4039000000000000,3fe0000000000000	4098c26ed52cb6c9
+bits	si	vap_pres_from_rel_hum	1	402e000000000000,3fe6666666666666	4092a740faa364c2
+bits	si	vap_pres_from_rel_hum	2	403e000000000000,3fd999999999999a	409a89a5fcdedb70
+bits	si	vap_pres_from_t_dew_point	0	4028000000000000	4095ea5d5b5b4ead
+bits	si	vap_pres_from_t_dew_point	1	4014000000000000	408b43e4aafda3d8
+bits	si	vap_pres_from_t_dew_point	2	4034000000000000	40a2459b7e937b04
+bits	si	vapor_pressure_deficit	0	4039000000000000,3f80624dd2f1a9fc,40f8bcd000000000	409d69bff6fd4a5a
+bits	si	vapor_pressure_deficit	1	402e000000000000,3f747ae147ae147b,40f7318000000000	408d9e71d25da3f2
+bits	si	vapor_pressure_deficit	2	403e000000000000,3f889374bc6a7efa,40f86a0000000000	40a2623e3c2a57af
+bits	si	t_celsius_from_t_kelvin	0	4072a26666666666	4039000000000000
+bits	si	t_celsius_from_t_kelvin	1	4072026666666666	402e000000000000
+bits	si	t_celsius_from_t_kelvin	2	4072f26666666666	403e000000000000
+bits	si	t_kelvin_from_t_celsius	0	4039000000000000	4072a26666666666
+bits	si	t_kelvin_from_t_celsius	1	402e000000000000	4072026666666666
+bits	si	t_kelvin_from_t_celsius	2	403e000000000000	4072f26666666666
+bits	si32	calc_from_rel_hum	0	41c80000,3f000000,47c5e680	3c21e41a,418f1d5f,415dd2d6,3f000000,44c61377,474491f5,3f5ba8b9,3efbeecf
+bits	si32	calc_from_rel_hum	1	41700000,3f333333,47b98c00	3c01ae61,413d6a4c,41194507,3f333333,44953a08,47092286,3f61b8a7,3f3238fd
+bits	si32	calc_from_rel_hum	2	41f00000,3ecccccd,47c35000	3c300eb7,41a02f33,416ef926,3ecccccd,44d44d30,47613698,3f629c9c,3ec77e0a
+bits	si32	calc_from_t_dew_point	0	41c80000,41400000,47c5e680	3c0f08c6,41877fc0,41400000,3ee2982a,44af52eb,47391dfb,3f5b424a,3ede9695
+bits	si32	calc_from_t_dew_point	1	41700000,40a00000,47b98c00	3bbce7c1,411a8182,40a00000,3f02f76f,445a1f25,46e7c9df,3f60f364,3f01cebd
+bits	si32	calc_from_t_dew_point	2	41f00000,41a00000,47c35000	3c7407be,41b74d77,41a00000,3f0d029f,45122cdc,47855308,3f641904,3f0a41a7
+bits	si32	calc_from_t_wet_bulb	0	41c80000,41900000,47c5e680	3c242168,41900000,416127e4,3f01be1a,44c8c5ca,4745ee2b,3f5bb4e3,3eff6afa
+bits	si32	calc_from_t_wet_bulb	1	41700000,41200000,47b98c00	3bc79d71,41200000,40b9248e,3f0a51c9,44665e29,46ee3ef0,3f611160,3f092ab5
+bits	si32	calc_from_t_wet_bulb	2	41f00000,41b00000,47c35000	3c5da67c,41b00000,4193ecd7,3f005a83,45050e11,477d0193,3f639bc5,3efb276d
+bits	si32	degree_of_saturation	0	41c80000,3c03126f,47c5e680	3ecbf901
+bits	si32	degree_of_saturation	1	41700000,3ba3d70a,47b98c00	3ee12ae5
+bits	si32	degree_of_saturation	2	41f00000,3c449ba6,47c35000	3edec740
+bits	si32	dry_air_density	0	41c80000,47c5e680	3f978bf1
+bits	si32	dry_air_density	1	41700000,47b98c00	3f930485
+bits	si32	dry_air_density	2	41f00000,47c35000	3f93191b
+bits	si32	dry_air_enthalpy	0	41c80000	46c47c00
+bits	si32	dry_air_enthalpy	1	41700000	466bc800
+bits	si32	dry_air_enthalpy	2	41f00000	46ebc800
+bits	si32	dry_air_volume	0	41c80000,47c5e680	3f58394f
+bits	si32	dry_air_volume	1	41700000,47b98c00	3f5ee282
+bits	si32	dry_air_volume	2	41f00000,47c35000	3f5ec352
+bits	si32	hum_ratio_from_enthalpy_and_t_dry_bulb	0	472fc800,41c80000	3bff53a3
+bits	si32	hum_ratio_from_enthalpy_and_t_dry_bulb	1	46ea6000,41700000	3bc131ed
+bits	si32	hum_ratio_from_enthalpy_and_t_dry_bulb	2	476a6000,41f00000	3c3f163c
+bits	si32	hum_ratio_from_rel_hum	0	41c80000,3f000000,47c5e680	3c21e41a
+bits	si32	hum_ratio_from_rel_hum	1	41700000,3f333333,47b98c00	3c01ae61
+bits	si32	hum_ratio_from_rel_hum	2	41f00000,3ecccccd,47c35000	3c300eb7
+bits	si32	hum_ratio_from_specific_hum	0	3c03126f	3c042109
+bits	si32	hum_ratio_from_specific_hum	1	3ba3d70a	3ba4a9cf
+bits	si32	hum_ratio_from_specific_hum	2	3c449ba6	3c46fef7
+bits	si32	hum_ratio_from_t_dew_point	0	41400000,47c5e680	3c0f08c6
+bits	si32	hum_ratio_from_t_dew_point	1	40a00000,47b98c00	3bbce7c1
+bits	si32	hum_ratio_from_t_dew_point	2	41a00000,47c35000	3c7407be
+bits	si32	hum_ratio_from_t_wet_bulb	0	41c80000,41900000,47c5e680	3c242168
+bits	si32	hum_ratio_from_t_wet_bulb	1	41700000,41200000,47b98c00	3bc79d71
+bits	si32	hum_ratio_from_t_wet_bulb	2	41f00000,41b00000,47c35000	3c5da67c
+bits	si32	hum_ratio_from_vap_pres	0	44bb8000,47c5e680	3c191dfe
+bits	si32	hum_ratio_from_vap_pres	1	447a0000,47b98c00	3bd8ceb0
+bits	si32	hum_ratio_from_vap_pres	2	451c4000,47c35000	3c82a3ee
+bits	si32	moist_air_density	0	41c80000,3c03126f,47c5e680	3f96d1ad
+bits	si32	moist_air_density	1	41700000,3ba3d70a,47b98c00	3f92930b
+bits	si32	moist_air_density	2	41f00000,3c449ba6,47c35000	3f920b9f
+bits	si32	moist_air_enthalpy	0	41c80000,3c03126f	4731da00
+bits	si32	moist_air_enthalpy	1	41700000,3ba3d70a	46d8ad00
+bits	si32	moist_air_enthalpy	2	41f00000,3c449ba6	476dbd9a
+bits	si32	moist_air_volume	0	41c80000,3c03126f,47c5e680	3f5b014f
+bits	si32	moist_air_volume	1	41700000,3ba3d70a,47b98c00	3f60ad37
+bits	si32	moist_air_volume	2	41f00000,3c449ba6,47c35000	3f630f9f
+bits	si32	rel_hum_from_hum_ratio	0	41c80000,3c03126f,47c5e680	3ecfe26d
+bits	si32	rel_hum_from_hum_ratio	1	41700000,3ba3d70a,47b98c00	3ee37482
+bits	si32	rel_hum_from_hum_ratio	2	41f00000,3c449ba6,47c35000	3ee440c6
+bits	si32	rel_hum_from_t_dew_point	0	41c80000,41400000	3ee2982a
+bits	si32	rel_hum_from_t_dew_point	1	41700000,40a00000	3f02f76f
+bits	si32	rel_hum_from_t_dew_point	2	41f00000,41a00000	3f0d029f
+bits	si32	rel_hum_from_t_wet_bulb	0	41c80000,41900000,47c5e680	3f01be1a
+bits	si32	rel_hum_from_t_wet_bulb	1	41700000,41200000,47b98c00	3f0a51c9
+bits	si32	rel_hum_from_t_wet_bulb	2	41f00000,41b00000,47c35000	3f005a83
+bits	si32	rel_hum_from_vap_pres	0	41c80000,44bb8000	3ef254c9
+bits	si32	rel_hum_from_vap_pres	1	41700000,447a0000	3f161b72
+bits	si32	rel_hum_from_vap_pres	2	41f00000,451c4000	3f16baa1
+bits	si32	sat_air_enthalpy	0	41c80000,47c5e680	47950955
+bits	si32	sat_air_enthalpy	1	41700000,47b98c00	472b41d9
+bits	si32	sat_air_enthalpy	2	41f00000,47c35000	47c4aaf9
+bits	si32	sat_hum_ratio	0	41c80000,47c5e680	3ca4812b
+bits	si32	sat_hum_ratio	1	41700000,47b98c00	3c3a4658
+bits	si32	sat_hum_ratio	2	41f00000,47c35000	3ce1ed53
+bits	si32	sat_vap_pres	0	41c80000	45461377
+bits	si32	sat_vap_pres	1	41700000	44d52e54
+bits	si32	sat_vap_pres	2	41f00000	4584b03e
+bits	si32	sea_level_pressure	0	47b98c00,00000000,41c80000	47b98c00
+bits	si32	sea_level_pressure	1	47afc800,43fa0000,41700000	47ba747a
+bits	si32	sea_level_pressure	2	47a60400,44bb8000,41f00000	47c410f3
+bits	si32	specific_hum_from_hum_ratio	0	3c03126f	3c020821
+bits	si32	specific_hum_from_hum_ratio	1	3ba3d70a	3ba3065e
+bits	si32	specific_hum_from_hum_ratio	2	3c449ba6	3c4246d5
+bits	si32	standard_atm_pressure	0	00000000	47c5e680
+bits	si32	standard_atm_pressure	1	43fa0000	47ba7268
+bits	si32	standard_atm_pressure	2	44bb8000	47a525f7
+bits	si32	standard_atm_temperature	0	00000000	41700000
+bits	si32	standard_atm_temperature	1	43fa0000	413c0000
+bits	si32	standard_atm_temperature	2	44bb8000	40a80000
+bits	si32	station_pressure	0	47c5e680,00000000,41c80000	47c5e680
+bits	si32	station_pressure	1	47c35000,43fa0000,41700000	47b821b8
+bits	si32	station_pressure	2	47c73800,44bb8000,41f00000	47a8af5b
+bits	si32	t_dew_point_from_hum_ratio	0	41c80000,3c03126f,47c5e680	412b329c
+bits	si32	t_dew_point_from_hum_ratio	1	41700000,3ba3d70a,47b98c00	403f895c
+bits	si32	t_dew_point_from_hum_ratio	2	41f00000,3c449ba6,47c35000	41850985
+bits	si32	t_dew_point_from_rel_hum	0	41c80000,3f000000	415dd2d6
+bits	si32	t_dew_point_from_rel_hum	1	41700000,3f333333	41194507
+bits	si32	t_dew_point_from_rel_hum	2	41f00000,3ecccccd	416ef926
+bits	si32	t_dew_point_from_t_wet_bulb	0	41c80000,41900000,47c5e680	416127e4
+bits	si32	t_dew_point_from_t_wet_bulb	1	41700000,41200000,47b98c00	40b9248e
+bits	si32	t_dew_point_from_t_wet_bulb	2	41f00000,41b00000,47c35000	4193ecd7
+bits	si32	t_dew_point_from_vap_pres	0	41c80000,44bb8000	41505b72
+bits	si32	t_dew_point_from_vap_pres	1	41700000,447a0000	40df1655
+bits	si32	t_dew_point_from_vap_pres	2	41f00000,451c4000	41a8a4d2
+bits	si32	t_dry_bulb_from_enthalpy_and_hum_ratio	0	472fc800,3c03126f	41c3d8c2
+bits	si32	t_dry_bulb_from_enthalpy_and_hum_ratio	1	46ea6000,3ba3d70a	4189d9d4
+bits	si32	t_dry_bulb_from_enthalpy_and_hum_ratio	2	476a6000,3c449ba6	41e94c0a
+bits	si32	t_dry_bulb_from_moist_air_volume_and_hum_ratio	0	3f5c28f6,3c03126f,47c5e680	41d493f4
+bits	si32	t_dry_bulb_from_moist_air_volume_and_hum_ratio	1	3f547ae1,3ba3d70a,47b98c00	bf246da0
+bits	si32	t_dry_bulb_from_moist_air_volume_and_hum_ratio	2	3f6147ae,3c449ba6,47c35000	41dcfa2d
+bits	si32	t_wet_bulb_from_hum_ratio	0	41c80000,3c03126f,47c5e680	41828319
+bits	si32	t_wet_bulb_from_hum_ratio	1	41700000,3ba3d70a,47b98c00	410d5e44
+bits	si32	t_wet_bulb_from_hum_ratio	2	41f00000,3c449ba6,47c35000	41a77a1c
+bits	si32	t_wet_bulb_from_rel_hum	0	41c80000,3f000000,47c5e680	418f1d5f
+bits	si32	t_wet_bulb_from_rel_hum	1	41700000,3f333333,47b98c00	413d6a4c
+bits	si32	t_wet_bulb_from_rel_hum	2	41f00000,3ecccccd,47c35000	41a02f33
+bits	si32	t_wet_bulb_from_t_dew_point	0	41c80000,41400000,47c5e680	41877fc0
+bits	si32	t_wet_bulb_from_t_dew_point	1	41700000,40a00000,47b98c00	411a8182
+bits	si32	t_wet_bulb_from_t_dew_point	2	41f00000,41a00000,47c35000	41b74d77
+bits	si32	vap_pres_from_hum_ratio	0	3c03126f,47c5e680	44a0d8ee
+bits	si32	vap_pres_from_hum_ratio	1	3ba3d70a,47b98c00	443d691a
+bits	si32	vap_pres_from_hum_ratio	2	3c449ba6,47c35000	44ec9d14
+bits	si32	vap_pres_from_rel_hum	0	41c80000,3f000000	44c61377
+bits	si32	vap_pres_from_rel_hum	1	41700000,3f333333	44953a08
+bits	si32	vap_pres_from_rel_hum	2	41f00000,3ecccccd	44d44d30
+bits	si32	vap_pres_from_t_dew_point	0	41400000	44af52eb
+bits	si32	vap_pres_from_t_dew_point	1	40a00000	445a1f25
+bits	si32	vap_pres_from_t_dew_point	2	41a00000	45122cdc
+bits	si32	vapor_pressure_deficit	0	41c80000,3c03126f,47c5e680	44eb4dff
+bits	si32	vapor_pressure_deficit	1	41700000,3ba3d70a,47b98c00	446cf38f
+bits	si32	vapor_pressure_deficit	2	41f00000,3c449ba6,47c35000	451311f2
+bits	si32	t_celsius_from_t_kelvin	0	43951333	41c7fffd
+bits	si32	t_celsius_from_t_kelvin	1	43901333	416ffffa
+bits	si32	t_celsius_from_t_kelvin	2	43979333	41effffd
+bits	si32	t_kelvin_from_t_celsius	0	41c80000	43951333
+bits	si32	t_kelvin_from_t_celsius	1	41700000	43901333
+bits	si32	t_kelvin_from_t_celsius	2	41f00000	43979333
+bits	ip	calc_from_rel_hum	0	4053400000000000,3fe0000000000000,402d645a1cac0831	3f843c7df8d58dd6,40500c8c2a66f752,404c7a4266df4680,3fe0000000000000,3fcd6b0022a5aff5,403d4d32dff0635c,402b7d214caf7a4e,3fdf7dd9fe05ef06
+bits	ip	calc_from_rel_hum	1	404d800000000000,3fe6666666666666,402b99999999999a	3f802f462d1e177a,404aa7b65e245900,40489f153597ba44,3fe6666666666666,3fc629b622457f52,4036c072a45f3a58,402c34012faa7063,3fe6472c3cfbaf1d
+bits	ip	calc_from_rel_hum	2	4055800000000000,3fd999999999999a,402d000000000000	3f860354086be847,4051022b7e5df330,404d7136e618dad0,3fd999999999999a,3fcf87dd34f178d2,40403a30ef89349d,402c5dd17d0a8627,3fd8efb5b0c88642
+bits	ip	calc_from_t_dew_point	0	4053400000000000,404b000000000000,402d645a1cac0831	3f82258c24aa4ac6,404f56fbbfb3c0ca,404b000000000000,3fdcbdf718e56850,3fca6c433fe9cdb4,403c2f21c165a6c0,402b71c414380854,3fdc3d5fb1624c16
+bits	ip	calc_from_t_dew_point	1	404d800000000000,4044800000000000,402b99999999999a	3f77937fdfe2d3d4,4048b11fc015b004,4044800000000000,3fe05eedd90f5046,3fc03293529728f9,40346af4715d3159,402c1b65638d9bb4,3fe039e685297567
+bits	ip	calc_from_t_dew_point	2	4055800000000000,4051000000000000,402d000000000000	3f8e830ba757a3d6,40524f40005e81d0,4051000000000000,3fe1a053e900952e,3fd5b5b1652dbc27,4042820e894cdc14,402c8d72debabcc4,3fe1482edb442190
+bits	ip	calc_from_t_wet_bulb	0	4053400000000000,4050000000000000,402d645a1cac0831	3f83f64d636c4d5a,4050000000000000,404c4aae4c1c24d0,3fdf92b8685bad6b,3fcd0689d95f65c6,403d27a9ffcabd38,402b7ba395178469,3fdf109f6326a458
+bits	ip	calc_from_t_wet_bulb	1	404d800000000000,4049000000000000,402b99999999999a	3f78e8b401ea0186,4049000000000000,40453487a9667a24,3fe1498f51152e0d,3fc11ab91aa6609d,4034c5852528b7b8,402c1f204883f533,3fe124bb68962e23
+bits	ip	calc_from_t_wet_bulb	2	4055800000000000,4052000000000000,402d000000000000	3f8c64dac3a205b7,4052000000000000,40507dcdaa122008,3fe06df118e10fde,3fd43c53b09f5f1c,4041f08e8efe3fa3,402c8194444f8f95,3fe01515e936786e
+bits	ip	degree_of_saturation	0	4053400000000000,3f80624dd2f1a9fc,402d645a1cac0831	3fd97f26c243236c
+bits	ip	degree_of_saturation	1	404d800000000000,3f747ae147ae147b,402b99999999999a	3fdc30c4c35efe65
+bits	ip	degree_of_saturation	2	4055800000000000,3f889374bc6a7efa,402d000000000000	3fdbd6f8ee98ad9b
+bits	ip	dry_air_density	0	4053400000000000,402d645a1cac0831	3fb2ebf3b0cd7806
+bits	ip	dry_air_density	1	404d800000000000,402b99999999999a	3fb2627a27ca847f
+bits	ip	dry_air_density	2	4055800000000000,402d000000000000	3fb25c852bf0e6ea
+bits	ip	dry_air_enthalpy	0	4053400000000000	40327ae147ae147b
+bits	ip	dry_air_enthalpy	1	404d800000000000	402c51eb851eb852
+bits	ip	dry_air_enthalpy	2	4055800000000000	4034a3d70a3d70a4
+bits	ip	dry_air_volume	0	4053400000000000,402d645a1cac0831	402b0f13ed9ad38c
+bits	ip	dry_air_volume	1	404d800000000000,402b99999999999a	402bd96a682e4d79
+bits	ip	dry_air_volume	2	4055800000000000,402d000000000000	402be27364eabe42
+bits	ip	hum_ratio_from_enthalpy_and_t_dry_bulb	0	403e000000000000,4053400000000000	3f858ad9a6a83644
+bits	ip	hum_ratio_from_enthalpy_and_t_dry_bulb	1	4034000000000000,404d800000000000	3f76008c54daecd2
+bits	ip	hum_ratio_from_enthalpy_and_t_dry_bulb	2	4044000000000000,4055800000000000	3f920928d4862a53
+bits	ip	hum_ratio_from_rel_hum	0	4053400000000000,3fe0000000000000,402d645a1cac0831	3f843c7df8d58dd6
+bits	ip	hum_ratio_from_rel_hum	1	404d800000000000,3fe6666666666666,402b99999999999a	3f802f462d1e177a
+bits	ip	hum_ratio_from_rel_hum	2	4055800000000000,3fd999999999999a,402d000000000000	3f860354086be847
+bits	ip	hum_ratio_from_specific_hum	0	3f80624dd2f1a9fc	3f80842108421084
+bits	ip	hum_ratio_from_specific_hum	1	3f747ae147ae147b	3f749539e3b2d067
+bits	ip	hum_ratio_from_specific_hum	2	3f889374bc6a7efa	3f88dfded5818dfe
+bits	ip	hum_ratio_from_t_dew_point	0	404b000000000000,402d645a1cac0831	3f82258c24aa4ac6
+bits	ip	hum_ratio_from_t_dew_point	1	4044800000000000,402b99999999999a	3f77937fdfe2d3d4
+bits	ip	hum_ratio_from_t_dew_point	2	4051000000000000,402d000000000000	3f8e830ba757a3d6
+bits	ip	hum_ratio_from_t_wet_bulb	0	4053400000000000,4050000000000000,402d645a1cac0831	3f83f64d636c4d5a
+bits	ip	hum_ratio_from_t_wet_bulb	1	404d800000000000,4049000000000000,402b99999999999a	3f78e8b401ea0186
+bits	ip	hum_ratio_from_t_wet_bulb	2	4055800000000000,4052000000000000,402d000000000000	3f8c64dac3a205b7
+bits	ip	hum_ratio_from_vap_pres	0	3fc999999999999a,402d645a1cac0831	3f8192df6f793d28
+bits	ip	hum_ratio_from_vap_pres	1	3fc3333333333333,402b99999999999a	3f7bfe8e59208d87
+bits	ip	hum_ratio_from_vap_pres	2	3fd6666666666666,402d000000000000	3f8f818a7e8a6732
+bits	ip	moist_air_density	0	4053400000000000,3f80624dd2f1a9fc,402d645a1cac0831	3fb2d4b2118bf76d
+bits	ip	moist_air_density	1	404d800000000000,3f747ae147ae147b,402b99999999999a	3fb25449724d4223
+bits	ip	moist_air_density	2	4055800000000000,3f889374bc6a7efa,402d000000000000	3fb23ae1da46bbf7
+bits	ip	moist_air_enthalpy	0	4053400000000000,3f80624dd2f1a9fc	403b3dd334c5da6a
+bits	ip	moist_air_enthalpy	1	404d800000000000,3f747ae147ae147b	40339892253111f1
+bits	ip	moist_air_enthalpy	2	4055800000000000,3f889374bc6a7efa	4040ea4441787054
+bits	ip	moist_air_volume	0	4053400000000000,3f80624dd2f1a9fc,402d645a1cac0831	402b682e0e39546c
+bits	ip	moist_air_volume	1	404d800000000000,3f747ae147ae147b,402b99999999999a	402c12bb28da9e80
+bits	ip	moist_air_volume	2	4055800000000000,3f889374bc6a7efa,402d000000000000	402c6c2ea0c32a09
+bits	ip	rel_hum_from_hum_ratio	0	4053400000000000,3f80624dd2f1a9fc,402d645a1cac0831	3fd9fc54232567f1
+bits	ip	rel_hum_from_hum_ratio	1	404d800000000000,3f747ae147ae147b,402b99999999999a	3fdc79e102136861
+bits	ip	rel_hum_from_hum_ratio	2	4055800000000000,3f889374bc6a7efa,402d000000000000	3fdc863310850899
+bits	ip	rel_hum_from_t_dew_point	0	4053400000000000,404b000000000000	3fdcbdf718e56850
+bits	ip	rel_hum_from_t_dew_point	1	404d800000000000,4044800000000000	3fe05eedd90f5046
+bits	ip	rel_hum_from_t_dew_point	2	4055800000000000,4051000000000000	3fe1a053e900952e
+bits	ip	rel_hum_from_t_wet_bulb	0	4053400000000000,4050000000000000,402d645a1cac0831	3fdf92b8685bad6b
+bits	ip	rel_hum_from_t_wet_bulb	1	404d800000000000,4049000000000000,402b99999999999a	3fe1498f51152e0d
+bits	ip	rel_hum_from_t_wet_bulb	2	4055800000000000,4052000000000000,402d000000000000	3fe06df118e10fde
+bits	ip	rel_hum_from_vap_pres	0	4053400000000000,3fc999999999999a	3fdbd8d0044bcb23
+bits	ip	rel_hum_from_vap_pres	1	404d800000000000,3fc3333333333333	3fe367c67123416b
+bits	ip	rel_hum_from_vap_pres	2	4055800000000000,3fd6666666666666	3fe22fcc2269bbb3
+bits	ip	sat_air_enthalpy	0	4053400000000000,402d645a1cac0831	40443c7b675e5dc2
+bits	ip	sat_air_enthalpy	1	404d800000000000,402b99999999999a	403a804a353e9d4a
+bits	ip	sat_air_enthalpy	2	4055800000000000,402d000000000000	40497b36a316e681
+bits	ip	sat_hum_ratio	0	4053400000000000,402d645a1cac0831	3f94901fe6da7968
+bits	ip	sat_hum_ratio	1	404d800000000000,402b99999999999a	3f873f5f2c619619
+bits	ip	sat_hum_ratio	2	4055800000000000,402d000000000000	3f9c3fa091a16518
+bits	ip	sat_vap_pres	0	4053400000000000	3fdd6b0022a5aff4
+bits	ip	sat_vap_pres	1	404d800000000000	3fcfa94d5587da78
+bits	ip	sat_vap_pres	2	4055800000000000	3fe3b4ea4116eb83
+bits	ip	sea_level_pressure	0	402c000000000000,0000000000000000,4053400000000000	402c000000000000
+bits	ip	sea_level_pressure	1	402a000000000000,4099000000000000,404d800000000000	402b89f32b3b6eac
+bits	ip	sea_level_pressure	2	4028000000000000,40b3880000000000,4055800000000000	402c6af7dcc8e524
+bits	ip	specific_hum_from_hum_ratio	0	3f80624dd2f1a9fc	3f80410410410410
+bits	ip	specific_hum_from_hum_ratio	1	3f747ae147ae147b	3f7460cbc7f5cf9b
+bits	ip	specific_hum_from_hum_ratio	2	3f889374bc6a7efa	3f8848da8faf0d28
+bits	ip	standard_atm_pressure	0	0000000000000000	402d645a1cac0831
+bits	ip	standard_atm_pressure	1	4099000000000000	402bbb5ebdd3e050
+bits	ip	standard_atm_pressure	2	40b3880000000000	402874a639316fcb
+bits	ip	standard_atm_temperature	0	0000000000000000	404d800000000000
+bits	ip	standard_atm_temperature	1	4099000000000000	404aa5a469d7342f
+bits	ip	standard_atm_temperature	2	40b3880000000000	404495a1cac08312
+bits	ip	station_pressure	0	402d645a1cac0831,0000000000000000,4053400000000000	402d645a1cac0831
+bits	ip	station_pressure	1	402d000000000000,4099000000000000,404d800000000000	402b6125f5144af2
+bits	ip	station_pressure	2	402d666666666666,40b3880000000000,4055800000000000	4028d45819dab93a
+bits	ip	t_dew_point_from_hum_ratio	0	4053400000000000,3f80624dd2f1a9fc,402d645a1cac0831	4049a142965eb1c4
+bits	ip	t_dew_point_from_hum_ratio	1	404d800000000000,3f747ae147ae147b,402b99999999999a	4042b694b91f7ad4
+bits	ip	t_dew_point_from_hum_ratio	2	4055800000000000,3f889374bc6a7efa,402d000000000000	404ef687939270c0
+bits	ip	t_dew_point_from_rel_hum	0	4053400000000000,3fe0000000000000	404c7a4266df4680
+bits	ip	t_dew_point_from_rel_hum	1	404d800000000000,3fe6666666666666	40489f153597ba44
+bits	ip	t_dew_point_from_rel_hum	2	4055800000000000,3fd999999999999a	404d7136e618dad0
+bits	ip	t_dew_point_from_t_wet_bulb	0	4053400000000000,4050000000000000,402d645a1cac0831	404c4aae4c1c24d0
+bits	ip	t_dew_point_from_t_wet_bulb	1	404d800000000000,4049000000000000,402b99999999999a	40453487a9667a24
+bits	ip	t_dew_point_from_t_wet_bulb	2	4055800000000000,4052000000000000,402d000000000000	40507dcdaa122008
+bits	ip	t_dew_point_from_vap_pres	0	4053400000000000,3fc999999999999a	404a9178f9f3c110
+bits	ip	t_dew_point_from_vap_pres	1	404d800000000000,3fc3333333333333	4046b75eb42c7514
+bits	ip	t_dew_point_from_vap_pres	2	4055800000000000,3fd6666666666666	40513a52dec24f78
+bits	ip	t_dry_bulb_from_enthalpy_and_hum_ratio	0	403e000000000000,3f80624dd2f1a9fc	405614deefafd01b
+bits	ip	t_dry_bulb_from_enthalpy_and_hum_ratio	1	4034000000000000,3f747ae147ae147b	404e55809fa1faa2
+bits	ip	t_dry_bulb_from_enthalpy_and_hum_ratio	2	4044000000000000,3f889374bc6a7efa	405bc98bc328e378
+bits	ip	t_dry_bulb_from_moist_air_volume_and_hum_ratio	0	402b666666666666,3f80624dd2f1a9fc,402d645a1cac0831	40533749645b18cc
+bits	ip	t_dry_bulb_from_moist_air_volume_and_hum_ratio	1	402a99999999999a,3f747ae147ae147b,402b99999999999a	403fc84224c10310
+bits	ip	t_dry_bulb_from_moist_air_volume_and_hum_ratio	2	402c000000000000,3f889374bc6a7efa,402d000000000000	405378c46bd92f0c
+bits	ip	t_wet_bulb_from_hum_ratio	0	4053400000000000,3f80624dd2f1a9fc,402d645a1cac0831	404eadf6c1d42410
+bits	ip	t_wet_bulb_from_hum_ratio	1	404d800000000000,3f747ae147ae147b,402b99999999999a	4047f5f3846d5e64
+bits	ip	t_wet_bulb_from_hum_ratio	2	4055800000000000,3f889374bc6a7efa,402d000000000000	40516afb740a2c60
+bits	ip	t_wet_bulb_from_rel_hum	0	4053400000000000,3fe0000000000000,402d645a1cac0831	40500c8c2a66f752
+bits	ip	t_wet_bulb_from_rel_hum	1	404d800000000000,3fe6666666666666,402b99999999999a	404aa7b65e245900
+bits	ip	t_wet_bulb_from_rel_hum	2	4055800000000000,3fd999999999999a,402d000000000000	4051022b7e5df330
+bits	ip	t_wet_bulb_from_t_dew_point	0	4053400000000000,404b000000000000,402d645a1cac0831	404f56fbbfb3c0ca
+bits	ip	t_wet_bulb_from_t_dew_point	1	404d800000000000,4044800000000000,402b99999999999a	4048b11fc015b004
+bits	ip	t_wet_bulb_from_t_dew_point	2	4055800000000000,4051000000000000,402d000000000000	40524f40005e81d0
+bits	ip	vap_pres_from_hum_ratio	0	3f80624dd2f1a9fc,402d645a1cac0831	3fc7e3901552109f
+bits	ip	vap_pres_from_hum_ratio	1	3f747ae147ae147b,402b99999999999a	3fbc2cba77b7d2e0
+bits	ip	vap_pres_from_hum_ratio	2	3f889374bc6a7efa,402d000000000000	3fd190f200665823
+bits	ip	vap_pres_from_rel_hum	0	4053400000000000,3fe0000000000000	3fcd6b0022a5aff4
+bits	ip	vap_pres_from_rel_hum	1	404d800000000000,3fe6666666666666	3fc629b622457f54
+bits	ip	vap_pres_from_rel_hum	2	4055800000000000,3fd999999999999a	3fcf87dd34f178d2
+bits	ip	vap_pres_from_t_dew_point	0	404b000000000000	3fca6c433fe9cdb4
+bits	ip	vap_pres_from_t_dew_point	1	4044800000000000	3fc03293529728f9
+bits	ip	vap_pres_from_t_dew_point	2	4051000000000000	3fd5b5b1652dbc27
+bits	ip	vapor_pressure_deficit	0	4053400000000000,3f80624dd2f1a9fc,402d645a1cac0831	3fd1793817fca7a5
+bits	ip	vapor_pressure_deficit	1	404d800000000000,3f747ae147ae147b,402b99999999999a	3fc192f019abf109
+bits	ip	vapor_pressure_deficit	2	4055800000000000,3f889374bc6a7efa,402d000000000000	3fd5d8e281c77ee4
+bits	ip	t_fahrenheit_from_t_rankine	0	4080c55c28f5c28f	40533ffffffffffc
+bits	ip	t_fahrenheit_from_t_rankine	1	4080355c28f5c28f	404d7ffffffffff8
+bits	ip	t_fahrenheit_from_t_rankine	2	40810d5c28f5c28f	40557ffffffffffc
+bits	ip	t_rankine_from_t_fahrenheit	0	4053400000000000	4080c55c28f5c290
+bits	ip	t_rankine_from_t_fahrenheit	1	404d800000000000	4080355c28f5c290
+bits	ip	t_rankine_from_t_fahrenheit	2	4055800000000000	40810d5c28f5c290
+bits	ip32	calc_from_rel_hum	0	429a0000,3f000000,416b22d1	3c21e3f0,42806461,4263d213,3f000000,3e6b5801,41ea6997,415be90a,3efbeed0
+bits	ip32	calc_from_rel_hum	1	426c0000,3f333333,415ccccd	3c017a31,42553db3,4244f8aa,3f333333,3e314db1,41b60395,4161a009,3f323962
+bits	ip32	calc_from_rel_hum	2	42ac0000,3ecccccd,41680000	3c301aa0,4288115c,426b89b7,3ecccccd,3e7c3eea,4201d188,4162ee8c,3ec77dae
+bits	ip32	calc_from_t_dew_point	0	429a0000,42580000,416b22d1	3c112c61,427ab7de,42580000,3ee5efb9,3e53621a,41e1790e,415b8e21,3ee1eafe
+bits	ip32	calc_from_t_dew_point	1	426c0000,42240000,415ccccd	3bbc9bff,424588fe,42240000,3f02f76f,3e01949b,41a357a3,4160db2b,3f01cf34
+bits	ip32	calc_from_t_dew_point	2	42ac0000,42880000,41680000	3c74185d,42927a00,42880000,3f0d029f,3eadad8b,42141074,41646b97,3f0a4177
+bits	ip32	calc_from_t_wet_bulb	0	429a0000,42800000,416b22d1	3c1fb26b,42800000,42625572,3efc95c3,3e68344f,41e93d50,415bdd1d,3ef884fb
+bits	ip32	calc_from_t_wet_bulb	1	426c0000,42480000,415ccccd	3bc745a0,42480000,4229a43d,3f0a4c7a,3e08d5c9,41a62c29,4160f902,3f0925db
+bits	ip32	calc_from_t_wet_bulb	2	42ac0000,42900000,41680000	3c6326d6,42900000,4283ee6d,3f036f89,3ea1e29e,420f8474,41640ca2,3f00a8af
+bits	ip32	degree_of_saturation	0	429a0000,3c03126f,416b22d1	3ecbf937
+bits	ip32	degree_of_saturation	1	426c0000,3ba3d70a,415ccccd	3ee18626
+bits	ip32	degree_of_saturation	2	42ac0000,3c449ba6,41680000	3edeb7c8
+bits	ip32	dry_air_density	0	429a0000,416b22d1	3d975f9e
+bits	ip32	dry_air_density	1	426c0000,415ccccd	3d9313d1
+bits	ip32	dry_air_density	2	42ac0000,41680000	3d92e429
+bits	ip32	dry_air_enthalpy	0	429a0000	4193d70a
+bits	ip32	dry_air_enthalpy	1	426c0000	41628f5c
+bits	ip32	dry_air_enthalpy	2	42ac0000	41a51eb8
+bits	ip32	dry_air_volume	0	429a0000,416b22d1	4158789f
+bits	ip32	dry_air_volume	1	426c0000,415ccccd	415ecb53
+bits	ip32	dry_air_volume	2	42ac0000,41680000	415f139b
+bits	ip32	hum_ratio_from_enthalpy_and_t_dry_bulb	0	41f00000,429a0000	3c2c56cd
+bits	ip32	hum_ratio_from_enthalpy_and_t_dry_bulb	1	41a00000,426c0000	3bb00463
+bits	ip32	hum_ratio_from_enthalpy_and_t_dry_bulb	2	42200000,42ac0000	3c904947
+bits	ip32	hum_ratio_from_rel_hum	0	429a0000,3f000000,416b22d1	3c21e3f0
+bits	ip32	hum_ratio_from_rel_hum	1	426c0000,3f333333,415ccccd	3c017a31
+bits	ip32	hum_ratio_from_rel_hum	2	42ac0000,3ecccccd,41680000	3c301aa0
+bits	ip32	hum_ratio_from_specific_hum	0	3c03126f	3c042109
+bits	ip32	hum_ratio_from_specific_hum	1	3ba3d70a	3ba4a9cf
+bits	ip32	hum_ratio_from_specific_hum	2	3c449ba6	3c46fef7
+bits	ip32	hum_ratio_from_t_dew_point	0	42580000,416b22d1	3c112c61
+bits	ip32	hum_ratio_from_t_dew_point	1	42240000,415ccccd	3bbc9bff
+bits	ip32	hum_ratio_from_t_dew_point	2	42880000,41680000	3c74185d
+bits	ip32	hum_ratio_from_t_wet_bulb	0	429a0000,42800000,416b22d1	3c1fb26b
+bits	ip32	hum_ratio_from_t_wet_bulb	1	426c0000,42480000,415ccccd	3bc745a0
+bits	ip32	hum_ratio_from_t_wet_bulb	2	42ac0000,42900000,41680000	3c6326d6
+bits	ip32	hum_ratio_from_vap_pres	0	3e4ccccd,416b22d1	3c0c96fc
+bits	ip32	hum_ratio_from_vap_pres	1	3e19999a,415ccccd	3bdff473
+bits	ip32	hum_ratio_from_vap_pres	2	3eb33333,41680000	3c7c0c54
+bits	ip32	moist_air_density	0	429a0000,3c03126f,416b22d1	3d96a591
+bits	ip32	moist_air_density	1	426c0000,3ba3d70a,415ccccd	3d92a24c
+bits	ip32	moist_air_density	2	42ac0000,3c449ba6,41680000	3d91d70f
+bits	ip32	moist_air_enthalpy	0	429a0000,3c03126f	41d9ee9a
+bits	ip32	moist_air_enthalpy	1	426c0000,3ba3d70a	419cc491
+bits	ip32	moist_air_enthalpy	2	42ac0000,3c449ba6	42075222
+bits	ip32	moist_air_volume	0	429a0000,3c03126f,416b22d1	415b4170
+bits	ip32	moist_air_volume	1	426c0000,3ba3d70a,415ccccd	416095d9
+bits	ip32	moist_air_volume	2	42ac0000,3c449ba6,41680000	41636175
+bits	ip32	rel_hum_from_hum_ratio	0	429a0000,3c03126f,416b22d1	3ecfe2a2
+bits	ip32	rel_hum_from_hum_ratio	1	426c0000,3ba3d70a,415ccccd	3ee3cf08
+bits	ip32	rel_hum_from_hum_ratio	2	42ac0000,3c449ba6,41680000	3ee43199
+bits	ip32	rel_hum_from_t_dew_point	0	429a0000,42580000	3ee5efb9
+bits	ip32	rel_hum_from_t_dew_point	1	426c0000,42240000	3f02f76f
+bits	ip32	rel_hum_from_t_dew_point	2	42ac0000,42880000	3f0d029f
+bits	ip32	rel_hum_from_t_wet_bulb	0	429a0000,42800000,416b22d1	3efc95c3
+bits	ip32	rel_hum_from_t_wet_bulb	1	426c0000,42480000,415ccccd	3f0a4c7a
+bits	ip32	rel_hum_from_t_wet_bulb	2	42ac0000,42900000,41680000	3f036f89
+bits	ip32	rel_hum_from_vap_pres	0	429a0000,3e4ccccd	3edec680
+bits	ip32	rel_hum_from_vap_pres	1	426c0000,3e19999a	3f1b3e34
+bits	ip32	rel_hum_from_vap_pres	2	42ac0000,3eb33333	3f117e61
+bits	ip32	sat_air_enthalpy	0	429a0000,416b22d1	4221e3db
+bits	ip32	sat_air_enthalpy	1	426c0000,415ccccd	41d40252
+bits	ip32	sat_air_enthalpy	2	42ac0000,41680000	424bd9b5
+bits	ip32	sat_hum_ratio	0	429a0000,416b22d1	3ca480ff
+bits	ip32	sat_hum_ratio	1	426c0000,415ccccd	3c39faf9
+bits	ip32	sat_hum_ratio	2	42ac0000,41680000	3ce1fd05
+bits	ip32	sat_vap_pres	0	429a0000	3eeb5801
+bits	ip32	sat_vap_pres	1	426c0000	3e7d4a6b
+bits	ip32	sat_vap_pres	2	42ac0000	3f1da752
+bits	ip32	sea_level_pressure	0	41600000,00000000,429a0000	41600000
+bits	ip32	sea_level_pressure	1	41500000,44c80000,426c0000	415c4f99
+bits	ip32	sea_level_pressure	2	41400000,459c4000,42ac0000	416357bf
+bits	ip32	specific_hum_from_hum_ratio	0	3c03126f	3c020821
+bits	ip32	specific_hum_from_hum_ratio	1	3ba3d70a	3ba3065e
+bits	ip32	specific_hum_from_hum_ratio	2	3c449ba6	3c4246d5
+bits	ip32	standard_atm_pressure	0	00000000	416b22d1
+bits	ip32	standard_atm_pressure	1	44c80000	415ddaf6
+bits	ip32	standard_atm_pressure	2	459c4000	4143a532
+bits	ip32	standard_atm_temperature	0	00000000	426c0000
+bits	ip32	standard_atm_temperature	1	44c80000	42552d23
+bits	ip32	standard_atm_temperature	2	459c4000	4224ad0e
+bits	ip32	station_pressure	0	416b22d1,00000000,429a0000	416b22d1
+bits	ip32	station_pressure	1	41680000,44c80000,426c0000	415b0930
+bits	ip32	station_pressure	2	416b3333,459c4000,42ac0000	4146a2c1
+bits	ip32	t_dew_point_from_hum_ratio	0	429a0000,3c03126f,416b22d1	424d0a15
+bits	ip32	t_dew_point_from_hum_ratio	1	426c0000,3ba3d70a,415ccccd	4215b4a6
+bits	ip32	t_dew_point_from_hum_ratio	2	42ac0000,3c449ba6,41680000	4277b43d
+bits	ip32	t_dew_point_from_rel_hum	0	429a0000,3f000000	4263d213
+bits	ip32	t_dew_point_from_rel_hum	1	426c0000,3f333333	4244f8aa
+bits	ip32	t_dew_point_from_rel_hum	2	42ac0000,3ecccccd	426b89b7
+bits	ip32	t_dew_point_from_t_wet_bulb	0	429a0000,42800000,416b22d1	42625572
+bits	ip32	t_dew_point_from_t_wet_bulb	1	426c0000,42480000,415ccccd	4229a43d
+bits	ip32	t_dew_point_from_t_wet_bulb	2	42ac0000,42900000,41680000	4283ee6d
+bits	ip32	t_dew_point_from_vap_pres	0	429a0000,3e4ccccd	42548bc8
+bits	ip32	t_dew_point_from_vap_pres	1	426c0000,3e19999a	4235baf6
+bits	ip32	t_dew_point_from_vap_pres	2	42ac0000,3eb33333	4289d297
+bits	ip32	t_dry_bulb_from_enthalpy_and_hum_ratio	0	41f00000,3c03126f	42b0a6f7
+bits	ip32	t_dry_bulb_from_enthalpy_and_hum_ratio	1	41a00000,3ba3d70a	4272ac05
+bits	ip32	t_dry_bulb_from_enthalpy_and_hum_ratio	2	42200000,3c449ba6	42de4c5e
+bits	ip32	t_dry_bulb_from_moist_air_volume_and_hum_ratio	0	415b3333,3c03126f,416b22d1	4299ba4b
+bits	ip32	t_dry_bulb_from_moist_air_volume_and_hum_ratio	1	4154cccd,3ba3d70a,415ccccd	41fe4218
+bits	ip32	t_dry_bulb_from_moist_air_volume_and_hum_ratio	2	41600000,3c449ba6,41680000	429bc623
+bits	ip32	t_wet_bulb_from_hum_ratio	0	429a0000,3c03126f,416b22d1	42756fb6
+bits	ip32	t_wet_bulb_from_hum_ratio	1	426c0000,3ba3d70a,415ccccd	423faf9c
+bits	ip32	t_wet_bulb_from_hum_ratio	2	42ac0000,3c449ba6,41680000	428b57dc
+bits	ip32	t_wet_bulb_from_rel_hum	0	429a0000,3f000000,416b22d1	42806461
+bits	ip32	t_wet_bulb_from_rel_hum	1	426c0000,3f333333,415ccccd	42553db3
+bits	ip32	t_wet_bulb_from_rel_hum	2	42ac0000,3ecccccd,41680000	4288115c
+bits	ip32	t_wet_bulb_from_t_dew_point	0	429a0000,42580000,416b22d1	427ab7de
+bits	ip32	t_wet_bulb_from_t_dew_point	1	426c0000,42240000,415ccccd	424588fe
+bits	ip32	t_wet_bulb_from_t_dew_point	2	42ac0000,42880000,41680000	42927a00
+bits	ip32	vap_pres_from_hum_ratio	0	3c03126f,416b22d1	3e3f1c81
+bits	ip32	vap_pres_from_hum_ratio	1	3ba3d70a,415ccccd	3de165d4
+bits	ip32	vap_pres_from_hum_ratio	2	3c449ba6,41680000	3e8c8790
+bits	ip32	vap_pres_from_rel_hum	0	429a0000,3f000000	3e6b5801
+bits	ip32	vap_pres_from_rel_hum	1	426c0000,3f333333	3e314db1
+bits	ip32	vap_pres_from_rel_hum	2	42ac0000,3ecccccd	3e7c3eea
+bits	ip32	vap_pres_from_t_dew_point	0	42580000	3e53621a
+bits	ip32	vap_pres_from_t_dew_point	1	42240000	3e01949b
+bits	ip32	vap_pres_from_t_dew_point	2	42880000	3eadad8b
+bits	ip32	vapor_pressure_deficit	0	429a0000,3c03126f,416b22d1	3e8bc9c0
+bits	ip32	vapor_pressure_deficit	1	426c0000,3ba3d70a,415ccccd	3e0c9781
+bits	ip32	vapor_pressure_deficit	2	42ac0000,3c449ba6,41680000	3eaec714
+bits	ip32	t_fahrenheit_from_t_rankine	0	44062ae1	4299fffe
+bits	ip32	t_fahrenheit_from_t_rankine	1	4401aae1	426bfffc
+bits	ip32	t_fahrenheit_from_t_rankine	2	44086ae1	42abfffe
+bits	ip32	t_rankine_from_t_fahrenheit	0	429a0000	44062ae1
+bits	ip32	t_rankine_from_t_fahrenheit	1	426c0000	4401aae1
+bits	ip32	t_rankine_from_t_fahrenheit	2	42ac0000	44086ae1
