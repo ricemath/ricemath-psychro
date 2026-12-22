@@ -15,13 +15,13 @@ use ricemath_psychro::si;
 
 fn main() -> Result<(), ricemath_psychro::Error> {
     let value = si::specific_hum_from_hum_ratio(0.01)?;
-    println!("specific humidity: {value:.6f} kg/kg");
+    println!("specific humidity: {value:.6} kg/kg");
     Ok(())
 }
 ```
 
 ```text output
-TODO
+specific humidity: 0.009901 kg/kg
 ```
 
 ### Read an error
@@ -43,7 +43,8 @@ fn main() {
 ```
 
 ```text output
-TODO
+Err: Error { kind: OutOfRange, input: "hum_ratio" }
+kind: out_of_range, input: hum_ratio
 ```
 
 ## C
@@ -71,7 +72,7 @@ int main(void)
 ```
 
 ```text output
-TODO
+specific humidity: 0.009901 kg/kg
 ```
 
 ### Read an error
@@ -99,7 +100,9 @@ int main(void)
 ```
 
 ```text output
-TODO
+status code: 257
+kind: out_of_range
+input: 0 (hum_ratio)
 ```
 
 ## Python
@@ -116,7 +119,7 @@ print(f"specific humidity: {result['specific_hum']:.6f} kg/kg")
 ```
 
 ```text output
-TODO
+specific humidity: 0.009901 kg/kg
 ```
 
 ### Read an error
@@ -134,7 +137,8 @@ except psy.PsychroError as e:
 ```
 
 ```text output
-TODO
+exception: OutOfRangeError
+kind: out_of_range, input: hum_ratio, status: 257, code: 1
 ```
 
 ## JavaScript
@@ -154,7 +158,7 @@ console.log(`specific humidity: ${result.specific_hum.toFixed(6)} kg/kg`);
 ```
 
 ```text output
-TODO
+specific humidity: 0.009901 kg/kg
 ```
 
 ### Read an error
@@ -177,7 +181,8 @@ try {
 ```
 
 ```text output
-TODO
+error: PsychroError
+kind: out_of_range, input: hum_ratio, code: 1
 ```
 
 ## Go
@@ -206,7 +211,7 @@ func main() {
 ```
 
 ```text output
-TODO
+specific humidity: 0.009901 kg/kg
 ```
 
 ### Read an error
@@ -234,5 +239,6 @@ func main() {
 ```
 
 ```text output
-TODO
+error: input `hum_ratio` is out of range
+kind: out_of_range, input: hum_ratio
 ```

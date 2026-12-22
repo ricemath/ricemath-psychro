@@ -15,13 +15,13 @@ use ricemath_psychro::si;
 
 fn main() -> Result<(), ricemath_psychro::Error> {
     let value = si::sea_level_pressure(95_000.0, 500.0, 15.0)?;
-    println!("sea-level pressure: {value:.1f} Pa");
+    println!("sea-level pressure: {value:.1} Pa");
     Ok(())
 }
 ```
 
 ```text output
-TODO
+sea-level pressure: 100768.6 Pa
 ```
 
 ### Read an error
@@ -43,7 +43,8 @@ fn main() {
 ```
 
 ```text output
-TODO
+Err: Error { kind: OutOfRange, input: "t_dry_bulb" }
+kind: out_of_range, input: t_dry_bulb
 ```
 
 ## C
@@ -71,7 +72,7 @@ int main(void)
 ```
 
 ```text output
-TODO
+sea-level pressure: 100768.6 Pa
 ```
 
 ### Read an error
@@ -99,7 +100,9 @@ int main(void)
 ```
 
 ```text output
-TODO
+status code: 769
+kind: out_of_range
+input: 2 (t_dry_bulb)
 ```
 
 ## Python
@@ -116,7 +119,7 @@ print(f"sea-level pressure: {result['sea_level_pressure']:.1f} Pa")
 ```
 
 ```text output
-TODO
+sea-level pressure: 100768.6 Pa
 ```
 
 ### Read an error
@@ -134,7 +137,8 @@ except psy.PsychroError as e:
 ```
 
 ```text output
-TODO
+exception: OutOfRangeError
+kind: out_of_range, input: t_dry_bulb, status: 769, code: 1
 ```
 
 ## JavaScript
@@ -154,7 +158,7 @@ console.log(`sea-level pressure: ${result.sea_level_pressure.toFixed(1)} Pa`);
 ```
 
 ```text output
-TODO
+sea-level pressure: 100768.6 Pa
 ```
 
 ### Read an error
@@ -177,7 +181,8 @@ try {
 ```
 
 ```text output
-TODO
+error: PsychroError
+kind: out_of_range, input: t_dry_bulb, code: 1
 ```
 
 ## Go
@@ -206,7 +211,7 @@ func main() {
 ```
 
 ```text output
-TODO
+sea-level pressure: 100768.6 Pa
 ```
 
 ### Read an error
@@ -234,5 +239,6 @@ func main() {
 ```
 
 ```text output
-TODO
+error: input `t_dry_bulb` is out of range
+kind: out_of_range, input: t_dry_bulb
 ```
