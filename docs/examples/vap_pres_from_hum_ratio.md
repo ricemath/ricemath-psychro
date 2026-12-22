@@ -21,7 +21,7 @@ fn main() -> Result<(), ricemath_psychro::Error> {
 ```
 
 ```text output
-vapour pressure: 1445.4 Pa
+vapour pressure: 1445.3 Pa
 ```
 
 ### Read an error
@@ -72,7 +72,7 @@ int main(void)
 ```
 
 ```text output
-vapour pressure: 1445.4 Pa
+vapour pressure: 1445.3 Pa
 ```
 
 ### Read an error
@@ -120,7 +120,7 @@ print(f"vapour pressure: {result['vap_pres']:.1f} Pa")
 ```
 
 ```text output
-vapour pressure: 1445.4 Pa
+vapour pressure: 1445.3 Pa
 ```
 
 ### Read an error
@@ -162,7 +162,7 @@ console.log(`vapour pressure: ${result.vap_pres.toFixed(1)} Pa`);
 ```
 
 ```text output
-vapour pressure: 1445.4 Pa
+vapour pressure: 1445.3 Pa
 ```
 
 ### Read an error
@@ -216,7 +216,7 @@ func main() {
 ```
 
 ```text output
-vapour pressure: 1445.4 Pa
+vapour pressure: 1445.3 Pa
 ```
 
 ### Read an error
