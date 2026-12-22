@@ -29,9 +29,7 @@ fn median_ns(calls: u32, call: impl Fn(f64) -> Fallible<f64>) -> Fallible<f64> {
         runs.push(elapsed * 1e9 / f64::from(calls));
     }
     runs.sort_by(f64::total_cmp);
-    runs.get(RUNS / 2)
-        .copied()
-        .ok_or_else(|| "no run".into())
+    runs.get(RUNS / 2).copied().ok_or_else(|| "no run".into())
 }
 
 fn main() -> Fallible<()> {
@@ -43,7 +41,13 @@ fn main() -> Fallible<()> {
         Ok(air.hum_ratio)
     })?;
     let mut out = io::stdout().lock();
-    writeln!(out, "sat_vap_pres: {sat:.1} ns per call (median of {RUNS} runs of {calls} calls)")?;
-    writeln!(out, "calc_from_rel_hum: {calc:.1} ns per call (median of {RUNS} runs of {calls} calls)")?;
+    writeln!(
+        out,
+        "sat_vap_pres: {sat:.1} ns per call (median of {RUNS} runs of {calls} calls)"
+    )?;
+    writeln!(
+        out,
+        "calc_from_rel_hum: {calc:.1} ns per call (median of {RUNS} runs of {calls} calls)"
+    )?;
     Ok(())
 }

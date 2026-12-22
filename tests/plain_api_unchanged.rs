@@ -11,8 +11,8 @@
 //! ```
 //!
 //! The check test never writes the data file.
-use ricemath_psychro::{Error, MoistAir, MoistAir32, ip, ip32, si, si32};
 use core::fmt::Write as _;
+use ricemath_psychro::{Error, MoistAir, MoistAir32, ip, ip32, si, si32};
 use std::path::{Path, PathBuf};
 
 type Fallible<T> = Result<T, Box<dyn core::error::Error>>;
@@ -266,17 +266,17 @@ fn build() -> Fallible<String> {
     collect_rs(&root.join("src"), &mut files)?;
     files.sort();
     for file in &files {
-        let rel = file.strip_prefix(&root)?.to_string_lossy().replace('\\', "/");
+        let rel = file
+            .strip_prefix(&root)?
+            .to_string_lossy()
+            .replace('\\', "/");
         for item in public_items(&std::fs::read_to_string(file)?) {
             writeln!(out, "sig\t{rel}\t{item}")?;
         }
     }
     let header = std::fs::read_to_string(root.join("capi/generated/ricemath_psychro.h"))?;
     for line in header.lines() {
-        let starts_plain = line
-            .chars()
-            .next()
-            .is_some_and(|c| c.is_ascii_alphabetic());
+        let starts_plain = line.chars().next().is_some_and(|c| c.is_ascii_alphabetic());
         if starts_plain && line.contains("rm_psychro_") && line.contains('(') {
             writeln!(out, "c\t{}", normalize(line))?;
         }
@@ -393,7 +393,11 @@ fn plain_api_agrees_with_pinned_data() -> Fallible<()> {
     // signature and result bit of tests/data/plain_api.txt is still there.
     let pinned = std::fs::read_to_string(root().join("tests/data/plain_api.txt"))?;
     let problems = differences(&pinned, &build()?);
-    assert!(problems.is_empty(), "plain API changed:\n{}", problems.join("\n"));
+    assert!(
+        problems.is_empty(),
+        "plain API changed:\n{}",
+        problems.join("\n")
+    );
     Ok(())
 }
 
@@ -421,7 +425,10 @@ fn changed_argument_type_is_reported_by_name() -> Fallible<()> {
         "pub fn sat_vap_pres(t_dry_bulb: f64)",
         "pub fn sat_vap_pres(t_dry_bulb: f32)",
     );
-    assert_ne!(pinned, current, "the signature of sat_vap_pres was not found");
+    assert_ne!(
+        pinned, current,
+        "the signature of sat_vap_pres was not found"
+    );
     let problems = differences(&pinned, &current);
     assert!(
         problems.iter().any(|p| p.contains("sat_vap_pres")),
@@ -457,7 +464,10 @@ fn missing_function_fails_and_new_function_is_allowed() -> Fallible<()> {
     let current = build()?;
     let with_extra = format!("{current}sig\tsrc/si.rs\tpub fn removed_function(x: f64) -> f64\n");
     let problems = differences(&with_extra, &current);
-    assert!(problems.iter().any(|p| p.contains("removed_function")), "{problems:?}");
+    assert!(
+        problems.iter().any(|p| p.contains("removed_function")),
+        "{problems:?}"
+    );
     let kept: Vec<&str> = current
         .lines()
         .filter(|l| !l.contains("pub fn sat_vap_pres("))
