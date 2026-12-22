@@ -63,7 +63,10 @@ impl Real for f32 {
     fn to_f64(self) -> f64 {
         f64::from(self)
     }
-    #[expect(clippy::cast_possible_truncation, reason = "the one rounding of the f32 forms")]
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "the one rounding of the f32 forms"
+    )]
     fn from_f64(value: f64) -> Self {
         value as f32
     }
@@ -91,7 +94,10 @@ impl<T: Real> Measured<T> {
     /// An exact number (standard deviation 0).
     #[must_use]
     pub fn exact(value: T) -> Self {
-        Self { value, std_dev: T::from_f64(0.0) }
+        Self {
+            value,
+            std_dev: T::from_f64(0.0),
+        }
     }
 
     /// The nominal value.
@@ -218,9 +224,7 @@ impl fmt::Display for UncertainError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Plain(e) => write!(f, "{e}"),
-            Self::BadStdDev { input: "" } => {
-                f.write_str("std_dev is negative, infinite or NaN")
-            }
+            Self::BadStdDev { input: "" } => f.write_str("std_dev is negative, infinite or NaN"),
             Self::BadStdDev { input } => {
                 write!(f, "std_dev of input `{input}` is negative, infinite or NaN")
             }
@@ -287,7 +291,10 @@ impl D {
         Self { v, g }
     }
     fn map(self, v: f64, slope: f64) -> Self {
-        Self { v, g: [self.g[0] * slope, self.g[1] * slope, self.g[2] * slope] }
+        Self {
+            v,
+            g: [self.g[0] * slope, self.g[1] * slope, self.g[2] * slope],
+        }
     }
     fn exp(self) -> Self {
         let e = math::exp(self.v);
@@ -380,8 +387,19 @@ struct Ctx {
 
 impl Ctx {
     fn new(cov: [[f64; 3]; 3]) -> Self {
-        let s = Site { q: D::c(0.0), th: 0.0, name: "" };
-        Self { cov, forced: [None; MAX_SITES], sites: [s; MAX_SITES], n: 0, notes: [s; MAX_SITES], nn: 0 }
+        let s = Site {
+            q: D::c(0.0),
+            th: 0.0,
+            name: "",
+        };
+        Self {
+            cov,
+            forced: [None; MAX_SITES],
+            sites: [s; MAX_SITES],
+            n: 0,
+            notes: [s; MAX_SITES],
+            nn: 0,
+        }
     }
 
     /// A place where the formula changes. `true` is the side with `q >= th`.
@@ -437,7 +455,10 @@ fn pws_d(sys: &System, t: D, ctx: &mut Ctx) -> D {
 }
 
 fn floor_plain(w: D) -> D {
-    D { v: w.v.max(MIN_HUM_RATIO), g: w.g }
+    D {
+        v: w.v.max(MIN_HUM_RATIO),
+        g: w.g,
+    }
 }
 
 /// The floor keeps the slope of the value without the floor.
@@ -476,11 +497,19 @@ fn dew_raw(sys: &System, pw: D, ctx: &mut Ctx) -> Result<D, Error> {
 fn dew_limited(sys: &System, td: D, pw: D, ctx: &mut Ctx) -> Result<D, Error> {
     let raw = dew_raw(sys, pw, ctx)?;
     // A dew point above the dry bulb is the dry bulb.
-    Ok(if ctx.branch(raw - td, 0.0, DEW_LIMIT) { td } else { raw })
+    Ok(if ctx.branch(raw - td, 0.0, DEW_LIMIT) {
+        td
+    } else {
+        raw
+    })
 }
 
 fn wb_formula(sys: &System, td: D, twb: D, wsat: D, upper: bool) -> D {
-    let k: &WetBulbSet = if upper { &sys.wet_bulb_above } else { &sys.wet_bulb_below };
+    let k: &WetBulbSet = if upper {
+        &sys.wet_bulb_above
+    } else {
+        &sys.wet_bulb_below
+    };
     let den = k.a + k.d * td - k.e * twb;
     let num = (k.a - k.b * twb) * wsat - k.c * (td - twb);
     floor_plain(num / den)
@@ -510,9 +539,17 @@ fn wb_inverse(sys: &System, td: D, w: D, p: D, ctx: &mut Ctx) -> Result<Res, Err
     let (lo, hi) = (a.min(b), a.max(b));
     let s2 = 2.0 * ctx.sigma(&w);
     if w.v + s2 >= lo && w.v - s2 <= hi {
-        return Ok(Err("the humidity ratio is in or near the band where two wet bulbs fit (freezing)"));
+        return Ok(Err(
+            "the humidity ratio is in or near the band where two wet bulbs fit (freezing)",
+        ));
     }
-    let f = wb_fixed(sys, D::var(td.v, 0), D::var(t0, 1), D::var(p.v, 2), t0 >= sys.t_freeze);
+    let f = wb_fixed(
+        sys,
+        D::var(td.v, 0),
+        D::var(t0, 1),
+        D::var(p.v, 2),
+        t0 >= sys.t_freeze,
+    );
     let mut g = [0.0; 3];
     for (i, gi) in g.iter_mut().enumerate() {
         *gi = (w.g[i] - f.g[0] * td.g[i] - f.g[2] * p.g[i]) / f.g[1];
@@ -652,7 +689,10 @@ fn eval(sys: &System, name: &str, x: [f64; 3], ctx: &mut Ctx) -> Result<Out, Err
         }
         "t_dry_bulb_from_moist_air_volume_and_hum_ratio" => {
             let w = floor_d(b, ctx);
-            one(a * sys.pressure_factor * c / (sys.r_da * (1.0 + VOLUME_FACTOR * w)) - sys.zero_offset)
+            one(
+                a * sys.pressure_factor * c / (sys.r_da * (1.0 + VOLUME_FACTOR * w))
+                    - sys.zero_offset,
+            )
         }
         "moist_air_density" => {
             let w = floor_d(b, ctx);
@@ -758,11 +798,15 @@ pub(crate) fn check_correlation(r: &[[f64; 3]; 3], n: usize) -> Result<(), Uncer
     const TOL: f64 = 1e-12;
     for i in 0..n {
         if !r[i][i].is_finite() || abs(r[i][i] - 1.0) > TOL {
-            return Err(UncertainError::BadCorrelation { reason: "has a diagonal other than 1" });
+            return Err(UncertainError::BadCorrelation {
+                reason: "has a diagonal other than 1",
+            });
         }
         for j in 0..i {
             if !r[i][j].is_finite() || abs(r[i][j] - r[j][i]) > TOL {
-                return Err(UncertainError::BadCorrelation { reason: "is not symmetric" });
+                return Err(UncertainError::BadCorrelation {
+                    reason: "is not symmetric",
+                });
             }
         }
     }
@@ -818,7 +862,10 @@ pub(crate) fn analyze(
     for i in 0..n {
         let (lo, hi) = range(sys, names[i]);
         if sd[i] > 0.0 && (values[i] - 2.0 * sd[i] < lo || values[i] + 2.0 * sd[i] > hi) {
-            input_warning = Some(Warning { kind: WarningKind::NearLimit, input: names[i] });
+            input_warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: names[i],
+            });
             break;
         }
     }
@@ -837,7 +884,10 @@ pub(crate) fn analyze(
     for s in notes.iter().take(n_notes) {
         let sg = ctx.sigma(&s.q);
         if sg > 0.0 && abs(s.q.v - s.th) <= 2.0 * sg {
-            note_warning = Some(Warning { kind: WarningKind::NearLimit, input: s.name });
+            note_warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: s.name,
+            });
         }
     }
 
@@ -852,7 +902,11 @@ pub(crate) fn analyze(
         let mut c = Ctx::new(cov);
         for (bit, &k) in near.iter().enumerate().take(m) {
             let natural = sites[k].q.v >= sites[k].th;
-            c.forced[k] = Some(if mask >> bit & 1 == 1 { !natural } else { natural });
+            c.forced[k] = Some(if mask >> bit & 1 == 1 {
+                !natural
+            } else {
+                natural
+            });
         }
         *slot = eval(sys, name, x, &mut c).ok();
     }
@@ -883,7 +937,11 @@ pub(crate) fn analyze(
         for o in 0..8 {
             if let (Some(Ok(a)), Some(Ok(b))) = (hi.map(|h| h[o]), lo.map(|l| l[o])) {
                 let s = abs(a.v - b.v);
-                let s = if s <= 1e-13 * abs(a.v).max(abs(b.v)) { 0.0 } else { s };
+                let s = if s <= 1e-13 * abs(a.v).max(abs(b.v)) {
+                    0.0
+                } else {
+                    s
+                };
                 if s.is_finite() {
                     steps[o][bit] = s;
                 } else {
@@ -924,16 +982,29 @@ pub(crate) fn analyze(
         let mut gradient = r0.g;
         if m > 0 && (changed || s > 0.0) {
             if bad_step[o] || s > 0.01 * u {
-                out[o] = Err("jump: the formula changes by a step at a seam within 2 standard deviations");
+                out[o] = Err(
+                    "jump: the formula changes by a step at a seam within 2 standard deviations",
+                );
                 continue;
             }
             std_dev = u + s;
             let f = if u > 0.0 { std_dev / u } else { 0.0 };
             gradient = [best[0] * f, best[1] * f, best[2] * f];
-            let seam = near[..m].iter().map(|&k| sites[k].name).next().unwrap_or("");
-            warning = input_warning.or(Some(Warning { kind: WarningKind::NearLimit, input: seam }));
+            let seam = near[..m]
+                .iter()
+                .map(|&k| sites[k].name)
+                .next()
+                .unwrap_or("");
+            warning = input_warning.or(Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: seam,
+            }));
         }
-        out[o] = Ok(Outcome { std_dev, gradient, warning });
+        out[o] = Ok(Outcome {
+            std_dev,
+            gradient,
+            warning,
+        });
     }
     Ok(out)
 }
@@ -1033,7 +1104,10 @@ macro_rules! scalar_u {
 }
 pub(crate) use scalar_u;
 
-#[expect(clippy::type_complexity, reason = "three arrays that the analysis needs")]
+#[expect(
+    clippy::type_complexity,
+    reason = "three arrays that the analysis needs"
+)]
 pub(crate) fn widen<T: Real, const N: usize>(
     values: &[T; N],
     std_devs: &[T; N],
@@ -1164,47 +1238,375 @@ pub(crate) use calc_u;
 /// plain functions are those of the module where the macro is used.
 macro_rules! define_u_functions {
     ($ty:ty, $sys:expr, $module:literal) => {
-        $crate::uncertain::calc_u!($ty, $sys, $module, calc_from_rel_hum, calc_from_rel_hum_u, calc_from_rel_hum_propagate, [t_dry_bulb, rel_hum, pressure]);
-        $crate::uncertain::calc_u!($ty, $sys, $module, calc_from_t_dew_point, calc_from_t_dew_point_u, calc_from_t_dew_point_propagate, [t_dry_bulb, t_dew_point, pressure]);
-        $crate::uncertain::calc_u!($ty, $sys, $module, calc_from_t_wet_bulb, calc_from_t_wet_bulb_u, calc_from_t_wet_bulb_propagate, [t_dry_bulb, t_wet_bulb, pressure]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, degree_of_saturation, degree_of_saturation_u, degree_of_saturation_propagate, [t_dry_bulb, hum_ratio, pressure]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, dry_air_density, dry_air_density_u, dry_air_density_propagate, [t_dry_bulb, pressure]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, dry_air_enthalpy, dry_air_enthalpy_u, dry_air_enthalpy_propagate, [t_dry_bulb]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, dry_air_volume, dry_air_volume_u, dry_air_volume_propagate, [t_dry_bulb, pressure]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, hum_ratio_from_enthalpy_and_t_dry_bulb, hum_ratio_from_enthalpy_and_t_dry_bulb_u, hum_ratio_from_enthalpy_and_t_dry_bulb_propagate, [enthalpy, t_dry_bulb]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, hum_ratio_from_rel_hum, hum_ratio_from_rel_hum_u, hum_ratio_from_rel_hum_propagate, [t_dry_bulb, rel_hum, pressure]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, hum_ratio_from_specific_hum, hum_ratio_from_specific_hum_u, hum_ratio_from_specific_hum_propagate, [specific_hum]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, hum_ratio_from_t_dew_point, hum_ratio_from_t_dew_point_u, hum_ratio_from_t_dew_point_propagate, [t_dew_point, pressure]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, hum_ratio_from_t_wet_bulb, hum_ratio_from_t_wet_bulb_u, hum_ratio_from_t_wet_bulb_propagate, [t_dry_bulb, t_wet_bulb, pressure]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, hum_ratio_from_vap_pres, hum_ratio_from_vap_pres_u, hum_ratio_from_vap_pres_propagate, [vap_pres, pressure]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, moist_air_density, moist_air_density_u, moist_air_density_propagate, [t_dry_bulb, hum_ratio, pressure]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, moist_air_enthalpy, moist_air_enthalpy_u, moist_air_enthalpy_propagate, [t_dry_bulb, hum_ratio]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, moist_air_volume, moist_air_volume_u, moist_air_volume_propagate, [t_dry_bulb, hum_ratio, pressure]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, rel_hum_from_hum_ratio, rel_hum_from_hum_ratio_u, rel_hum_from_hum_ratio_propagate, [t_dry_bulb, hum_ratio, pressure]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, rel_hum_from_t_dew_point, rel_hum_from_t_dew_point_u, rel_hum_from_t_dew_point_propagate, [t_dry_bulb, t_dew_point]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, rel_hum_from_t_wet_bulb, rel_hum_from_t_wet_bulb_u, rel_hum_from_t_wet_bulb_propagate, [t_dry_bulb, t_wet_bulb, pressure]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, rel_hum_from_vap_pres, rel_hum_from_vap_pres_u, rel_hum_from_vap_pres_propagate, [t_dry_bulb, vap_pres]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, sat_air_enthalpy, sat_air_enthalpy_u, sat_air_enthalpy_propagate, [t_dry_bulb, pressure]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, sat_hum_ratio, sat_hum_ratio_u, sat_hum_ratio_propagate, [t_dry_bulb, pressure]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, sat_vap_pres, sat_vap_pres_u, sat_vap_pres_propagate, [t_dry_bulb]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, sea_level_pressure, sea_level_pressure_u, sea_level_pressure_propagate, [station_pressure, altitude, t_dry_bulb]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, specific_hum_from_hum_ratio, specific_hum_from_hum_ratio_u, specific_hum_from_hum_ratio_propagate, [hum_ratio]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, standard_atm_pressure, standard_atm_pressure_u, standard_atm_pressure_propagate, [altitude]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, standard_atm_temperature, standard_atm_temperature_u, standard_atm_temperature_propagate, [altitude]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, station_pressure, station_pressure_u, station_pressure_propagate, [sea_level_pressure, altitude, t_dry_bulb]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, t_dew_point_from_hum_ratio, t_dew_point_from_hum_ratio_u, t_dew_point_from_hum_ratio_propagate, [t_dry_bulb, hum_ratio, pressure]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, t_dew_point_from_rel_hum, t_dew_point_from_rel_hum_u, t_dew_point_from_rel_hum_propagate, [t_dry_bulb, rel_hum]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, t_dew_point_from_t_wet_bulb, t_dew_point_from_t_wet_bulb_u, t_dew_point_from_t_wet_bulb_propagate, [t_dry_bulb, t_wet_bulb, pressure]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, t_dew_point_from_vap_pres, t_dew_point_from_vap_pres_u, t_dew_point_from_vap_pres_propagate, [t_dry_bulb, vap_pres]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, t_dry_bulb_from_enthalpy_and_hum_ratio, t_dry_bulb_from_enthalpy_and_hum_ratio_u, t_dry_bulb_from_enthalpy_and_hum_ratio_propagate, [enthalpy, hum_ratio]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, t_dry_bulb_from_moist_air_volume_and_hum_ratio, t_dry_bulb_from_moist_air_volume_and_hum_ratio_u, t_dry_bulb_from_moist_air_volume_and_hum_ratio_propagate, [volume, hum_ratio, pressure]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, t_wet_bulb_from_hum_ratio, t_wet_bulb_from_hum_ratio_u, t_wet_bulb_from_hum_ratio_propagate, [t_dry_bulb, hum_ratio, pressure]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, t_wet_bulb_from_rel_hum, t_wet_bulb_from_rel_hum_u, t_wet_bulb_from_rel_hum_propagate, [t_dry_bulb, rel_hum, pressure]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, t_wet_bulb_from_t_dew_point, t_wet_bulb_from_t_dew_point_u, t_wet_bulb_from_t_dew_point_propagate, [t_dry_bulb, t_dew_point, pressure]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, vap_pres_from_hum_ratio, vap_pres_from_hum_ratio_u, vap_pres_from_hum_ratio_propagate, [hum_ratio, pressure]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, vap_pres_from_rel_hum, vap_pres_from_rel_hum_u, vap_pres_from_rel_hum_propagate, [t_dry_bulb, rel_hum]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, vap_pres_from_t_dew_point, vap_pres_from_t_dew_point_u, vap_pres_from_t_dew_point_propagate, [t_dew_point]);
-        $crate::uncertain::scalar_u!($ty, $sys, $module, vapor_pressure_deficit, vapor_pressure_deficit_u, vapor_pressure_deficit_propagate, [t_dry_bulb, hum_ratio, pressure]);
+        $crate::uncertain::calc_u!(
+            $ty,
+            $sys,
+            $module,
+            calc_from_rel_hum,
+            calc_from_rel_hum_u,
+            calc_from_rel_hum_propagate,
+            [t_dry_bulb, rel_hum, pressure]
+        );
+        $crate::uncertain::calc_u!(
+            $ty,
+            $sys,
+            $module,
+            calc_from_t_dew_point,
+            calc_from_t_dew_point_u,
+            calc_from_t_dew_point_propagate,
+            [t_dry_bulb, t_dew_point, pressure]
+        );
+        $crate::uncertain::calc_u!(
+            $ty,
+            $sys,
+            $module,
+            calc_from_t_wet_bulb,
+            calc_from_t_wet_bulb_u,
+            calc_from_t_wet_bulb_propagate,
+            [t_dry_bulb, t_wet_bulb, pressure]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            degree_of_saturation,
+            degree_of_saturation_u,
+            degree_of_saturation_propagate,
+            [t_dry_bulb, hum_ratio, pressure]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            dry_air_density,
+            dry_air_density_u,
+            dry_air_density_propagate,
+            [t_dry_bulb, pressure]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            dry_air_enthalpy,
+            dry_air_enthalpy_u,
+            dry_air_enthalpy_propagate,
+            [t_dry_bulb]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            dry_air_volume,
+            dry_air_volume_u,
+            dry_air_volume_propagate,
+            [t_dry_bulb, pressure]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            hum_ratio_from_enthalpy_and_t_dry_bulb,
+            hum_ratio_from_enthalpy_and_t_dry_bulb_u,
+            hum_ratio_from_enthalpy_and_t_dry_bulb_propagate,
+            [enthalpy, t_dry_bulb]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            hum_ratio_from_rel_hum,
+            hum_ratio_from_rel_hum_u,
+            hum_ratio_from_rel_hum_propagate,
+            [t_dry_bulb, rel_hum, pressure]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            hum_ratio_from_specific_hum,
+            hum_ratio_from_specific_hum_u,
+            hum_ratio_from_specific_hum_propagate,
+            [specific_hum]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            hum_ratio_from_t_dew_point,
+            hum_ratio_from_t_dew_point_u,
+            hum_ratio_from_t_dew_point_propagate,
+            [t_dew_point, pressure]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            hum_ratio_from_t_wet_bulb,
+            hum_ratio_from_t_wet_bulb_u,
+            hum_ratio_from_t_wet_bulb_propagate,
+            [t_dry_bulb, t_wet_bulb, pressure]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            hum_ratio_from_vap_pres,
+            hum_ratio_from_vap_pres_u,
+            hum_ratio_from_vap_pres_propagate,
+            [vap_pres, pressure]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            moist_air_density,
+            moist_air_density_u,
+            moist_air_density_propagate,
+            [t_dry_bulb, hum_ratio, pressure]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            moist_air_enthalpy,
+            moist_air_enthalpy_u,
+            moist_air_enthalpy_propagate,
+            [t_dry_bulb, hum_ratio]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            moist_air_volume,
+            moist_air_volume_u,
+            moist_air_volume_propagate,
+            [t_dry_bulb, hum_ratio, pressure]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            rel_hum_from_hum_ratio,
+            rel_hum_from_hum_ratio_u,
+            rel_hum_from_hum_ratio_propagate,
+            [t_dry_bulb, hum_ratio, pressure]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            rel_hum_from_t_dew_point,
+            rel_hum_from_t_dew_point_u,
+            rel_hum_from_t_dew_point_propagate,
+            [t_dry_bulb, t_dew_point]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            rel_hum_from_t_wet_bulb,
+            rel_hum_from_t_wet_bulb_u,
+            rel_hum_from_t_wet_bulb_propagate,
+            [t_dry_bulb, t_wet_bulb, pressure]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            rel_hum_from_vap_pres,
+            rel_hum_from_vap_pres_u,
+            rel_hum_from_vap_pres_propagate,
+            [t_dry_bulb, vap_pres]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            sat_air_enthalpy,
+            sat_air_enthalpy_u,
+            sat_air_enthalpy_propagate,
+            [t_dry_bulb, pressure]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            sat_hum_ratio,
+            sat_hum_ratio_u,
+            sat_hum_ratio_propagate,
+            [t_dry_bulb, pressure]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            sat_vap_pres,
+            sat_vap_pres_u,
+            sat_vap_pres_propagate,
+            [t_dry_bulb]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            sea_level_pressure,
+            sea_level_pressure_u,
+            sea_level_pressure_propagate,
+            [station_pressure, altitude, t_dry_bulb]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            specific_hum_from_hum_ratio,
+            specific_hum_from_hum_ratio_u,
+            specific_hum_from_hum_ratio_propagate,
+            [hum_ratio]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            standard_atm_pressure,
+            standard_atm_pressure_u,
+            standard_atm_pressure_propagate,
+            [altitude]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            standard_atm_temperature,
+            standard_atm_temperature_u,
+            standard_atm_temperature_propagate,
+            [altitude]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            station_pressure,
+            station_pressure_u,
+            station_pressure_propagate,
+            [sea_level_pressure, altitude, t_dry_bulb]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            t_dew_point_from_hum_ratio,
+            t_dew_point_from_hum_ratio_u,
+            t_dew_point_from_hum_ratio_propagate,
+            [t_dry_bulb, hum_ratio, pressure]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            t_dew_point_from_rel_hum,
+            t_dew_point_from_rel_hum_u,
+            t_dew_point_from_rel_hum_propagate,
+            [t_dry_bulb, rel_hum]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            t_dew_point_from_t_wet_bulb,
+            t_dew_point_from_t_wet_bulb_u,
+            t_dew_point_from_t_wet_bulb_propagate,
+            [t_dry_bulb, t_wet_bulb, pressure]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            t_dew_point_from_vap_pres,
+            t_dew_point_from_vap_pres_u,
+            t_dew_point_from_vap_pres_propagate,
+            [t_dry_bulb, vap_pres]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            t_dry_bulb_from_enthalpy_and_hum_ratio,
+            t_dry_bulb_from_enthalpy_and_hum_ratio_u,
+            t_dry_bulb_from_enthalpy_and_hum_ratio_propagate,
+            [enthalpy, hum_ratio]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            t_dry_bulb_from_moist_air_volume_and_hum_ratio,
+            t_dry_bulb_from_moist_air_volume_and_hum_ratio_u,
+            t_dry_bulb_from_moist_air_volume_and_hum_ratio_propagate,
+            [volume, hum_ratio, pressure]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            t_wet_bulb_from_hum_ratio,
+            t_wet_bulb_from_hum_ratio_u,
+            t_wet_bulb_from_hum_ratio_propagate,
+            [t_dry_bulb, hum_ratio, pressure]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            t_wet_bulb_from_rel_hum,
+            t_wet_bulb_from_rel_hum_u,
+            t_wet_bulb_from_rel_hum_propagate,
+            [t_dry_bulb, rel_hum, pressure]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            t_wet_bulb_from_t_dew_point,
+            t_wet_bulb_from_t_dew_point_u,
+            t_wet_bulb_from_t_dew_point_propagate,
+            [t_dry_bulb, t_dew_point, pressure]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            vap_pres_from_hum_ratio,
+            vap_pres_from_hum_ratio_u,
+            vap_pres_from_hum_ratio_propagate,
+            [hum_ratio, pressure]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            vap_pres_from_rel_hum,
+            vap_pres_from_rel_hum_u,
+            vap_pres_from_rel_hum_propagate,
+            [t_dry_bulb, rel_hum]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            vap_pres_from_t_dew_point,
+            vap_pres_from_t_dew_point_u,
+            vap_pres_from_t_dew_point_propagate,
+            [t_dew_point]
+        );
+        $crate::uncertain::scalar_u!(
+            $ty,
+            $sys,
+            $module,
+            vapor_pressure_deficit,
+            vapor_pressure_deficit_u,
+            vapor_pressure_deficit_propagate,
+            [t_dry_bulb, hum_ratio, pressure]
+        );
     };
 }
 pub(crate) use define_u_functions;

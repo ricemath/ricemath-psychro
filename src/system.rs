@@ -400,7 +400,12 @@ impl System {
     ///
     /// `name` is the input reported when the vapour pressure is outside the
     /// range of the saturation pressure (the input the caller was given).
-    pub(crate) fn dew_point_from_pw(&self, t_dry_bulb: f64, vap_pres: f64, name: &'static str) -> Value {
+    pub(crate) fn dew_point_from_pw(
+        &self,
+        t_dry_bulb: f64,
+        vap_pres: f64,
+        name: &'static str,
+    ) -> Value {
         let lowest = self.pws_unchecked(self.t_min);
         let highest = self.pws_unchecked(self.t_max);
         if vap_pres < lowest || vap_pres > highest {

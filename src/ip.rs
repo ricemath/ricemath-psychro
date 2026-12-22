@@ -2807,5 +2807,21 @@ pub fn vapor_pressure_deficit(
 
 // ---- numbers with an uncertainty (the `_u` and `_propagate` forms) ------------------------------
 crate::uncertain::define_u_functions!(f64, crate::system::IP, "ip");
-crate::uncertain::scalar_u!(f64, crate::system::IP, "ip", t_fahrenheit_from_t_rankine, t_fahrenheit_from_t_rankine_u, t_fahrenheit_from_t_rankine_propagate, [t_rankine]);
-crate::uncertain::scalar_u!(f64, crate::system::IP, "ip", t_rankine_from_t_fahrenheit, t_rankine_from_t_fahrenheit_u, t_rankine_from_t_fahrenheit_propagate, [t_fahrenheit]);
+crate::uncertain::scalar_u!(
+    f64,
+    crate::system::IP,
+    "ip",
+    t_fahrenheit_from_t_rankine,
+    t_fahrenheit_from_t_rankine_u,
+    t_fahrenheit_from_t_rankine_propagate,
+    [t_rankine]
+);
+crate::uncertain::scalar_u!(
+    f64,
+    crate::system::IP,
+    "ip",
+    t_rankine_from_t_fahrenheit,
+    t_rankine_from_t_fahrenheit_u,
+    t_rankine_from_t_fahrenheit_propagate,
+    [t_fahrenheit]
+);
