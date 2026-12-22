@@ -166,6 +166,9 @@ impl fmt::Display for Unavailable {
     }
 }
 
+#[cfg(feature = "std")]
+impl core::error::Error for Unavailable {}
+
 /// One output of a function with more outputs: available, or unavailable with a reason.
 pub type Field<T> = Result<Uncertain<T>, Unavailable>;
 
