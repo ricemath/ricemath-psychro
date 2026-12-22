@@ -21,7 +21,7 @@ fn main() -> Result<(), ricemath_psychro::Error> {
 ```
 
 ```text output
-TODO
+relative humidity: 0.6414
 ```
 
 ### Read an error
@@ -43,7 +43,8 @@ fn main() {
 ```
 
 ```text output
-TODO
+Err: Error { kind: OutOfRange, input: "vap_pres" }
+kind: out_of_range, input: vap_pres
 ```
 
 
@@ -72,7 +73,7 @@ int main(void)
 ```
 
 ```text output
-TODO
+relative humidity: 0.6414
 ```
 
 ### Read an error
@@ -100,7 +101,9 @@ int main(void)
 ```
 
 ```text output
-TODO
+status code: 513
+kind: out_of_range
+input: 1 (vap_pres)
 ```
 
 
@@ -118,7 +121,7 @@ print(f"relative humidity: {result['rel_hum']:.4f}")
 ```
 
 ```text output
-TODO
+relative humidity: 0.6414
 ```
 
 ### Read an error
@@ -136,7 +139,8 @@ except psy.PsychroError as e:
 ```
 
 ```text output
-TODO
+exception: OutOfRangeError
+kind: out_of_range, input: vap_pres, status: 513, code: 1
 ```
 
 
@@ -157,7 +161,7 @@ console.log(`relative humidity: ${result.rel_hum.toFixed(4)}`);
 ```
 
 ```text output
-TODO
+relative humidity: 0.6414
 ```
 
 ### Read an error
@@ -180,7 +184,8 @@ try {
 ```
 
 ```text output
-TODO
+error: PsychroError
+kind: out_of_range, input: vap_pres, code: 1
 ```
 
 
@@ -210,7 +215,7 @@ func main() {
 ```
 
 ```text output
-TODO
+relative humidity: 0.6414
 ```
 
 ### Read an error
@@ -238,5 +243,6 @@ func main() {
 ```
 
 ```text output
-TODO
+error: input `vap_pres` is out of range
+kind: out_of_range, input: vap_pres
 ```
