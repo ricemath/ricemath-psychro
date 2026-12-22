@@ -140,7 +140,7 @@ except psy.PsychroError as e:
 
 ```text output
 exception: OutOfRangeError
-kind: out_of_range, input: specific_hum, status: 257, code: 0
+kind: out_of_range, input: specific_hum, status: 257, code: 1
 ```
 
 ## JavaScript
@@ -184,7 +184,7 @@ try {
 
 ```text output
 error: PsychroError
-kind: out_of_range, input: specific_hum, code: 0
+kind: out_of_range, input: specific_hum, code: 1
 ```
 
 ## Go
