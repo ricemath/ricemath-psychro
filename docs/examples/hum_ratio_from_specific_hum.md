@@ -21,7 +21,7 @@ fn main() -> Result<(), ricemath_psychro::Error> {
 ```
 
 ```text output
-OUT
+humidity ratio: 0.010101 kg/kg
 ```
 
 ### Read an error
@@ -43,7 +43,8 @@ fn main() {
 ```
 
 ```text output
-OUT
+Err: Error { kind: OutOfRange, input: "specific_hum" }
+kind: out_of_range, input: specific_hum
 ```
 
 ## C
@@ -71,7 +72,7 @@ int main(void)
 ```
 
 ```text output
-OUT
+humidity ratio: 0.010101 kg/kg
 ```
 
 ### Read an error
@@ -99,7 +100,9 @@ int main(void)
 ```
 
 ```text output
-OUT
+status code: 257
+kind: out_of_range
+input: 0 (specific_hum)
 ```
 
 ## Python
@@ -117,7 +120,7 @@ print(f"humidity ratio: {result['hum_ratio']:.6f} kg/kg")
 ```
 
 ```text output
-OUT
+humidity ratio: 0.010101 kg/kg
 ```
 
 ### Read an error
@@ -136,7 +139,8 @@ except psy.PsychroError as e:
 ```
 
 ```text output
-OUT
+exception: OutOfRangeError
+kind: out_of_range, input: specific_hum, status: 257, code: 0
 ```
 
 ## JavaScript
@@ -156,7 +160,7 @@ console.log(`humidity ratio: ${result.hum_ratio.toFixed(6)} kg/kg`);
 ```
 
 ```text output
-OUT
+humidity ratio: 0.010101 kg/kg
 ```
 
 ### Read an error
@@ -179,7 +183,8 @@ try {
 ```
 
 ```text output
-OUT
+error: PsychroError
+kind: out_of_range, input: specific_hum, code: 0
 ```
 
 ## Go
@@ -208,7 +213,7 @@ func main() {
 ```
 
 ```text output
-OUT
+humidity ratio: 0.010101 kg/kg
 ```
 
 ### Read an error
@@ -236,5 +241,6 @@ func main() {
 ```
 
 ```text output
-OUT
+error: input `specific_hum` is out of range
+kind: out_of_range, input: specific_hum
 ```
