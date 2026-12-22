@@ -2,3 +2,4 @@ Plan: write two examples files modelled on calc_from_rel_hum.md; run check_examp
 Wrote both examples files via generator; check_examples 0 failures; running gate.
 - 2026-12-22T15:14:04Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/examples/moist_air_density.md, docs/examples/moist_air_enthalpy.md, docs/worker-notes/demand-75bb3f6e0dd54950abb30bf8f93d2d40.md.
 - 2026-12-22T15:15:04Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/examples/moist_air_density.md, docs/examples/moist_air_enthalpy.md, docs/worker-notes/demand-75bb3f6e0dd54950abb30bf8f93d2d40.md.
+- 2026-12-22T15:16:05Z launcher: no commit for 60 s; 332 s elapsed. Files changed so far: docs/examples/moist_air_density.md, docs/examples/moist_air_enthalpy.md, docs/worker-notes/demand-75bb3f6e0dd54950abb30bf8f93d2d40.md.
