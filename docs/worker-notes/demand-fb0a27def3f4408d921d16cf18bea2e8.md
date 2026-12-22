@@ -19,3 +19,4 @@ SIMD/property tests continue passing in the full gate. Final workflow shell synt
 The SIMD suite reached its final documentation tests without a failure. Continuing to wait for downstream language gates and the final Java jar replay.
 - 2026-12-22T22:38:17Z launcher: no commit for 60 s; 634 s elapsed. Files changed so far: .github/workflows/maven.yml, docs/worker-notes/demand-fb0a27def3f4408d921d16cf18bea2e8.md, java/README.md, java/pom.xml, java/src/main/java/com/ricemath/psychro/Library.java, java/src/test/central.mjs, java/src/test/java/LoaderTest.java, java/src/test/java/PomTest.java, java/tools/central.py, java/tools/use-java.sh, tests/action_pins.rs, tools/gate.sh.
 Native SIMD passed; the gate is building and testing aarch64 SIMD under qemu-user. All task-specific checks remain green.
+Repository gate continues through the remaining language checks; task-specific jar, loader, metadata, and release-preflight checks have passed.
