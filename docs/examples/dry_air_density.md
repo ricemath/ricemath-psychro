@@ -226,7 +226,7 @@ try {
   if (!(e instanceof PsychroError)) throw e;
   console.log(`error: ${e.name}`);
   console.log(`kind: ${e.kind}, input: ${e.input}, code: ${e.code}`);
-  console.log(`function: ${e.function}, variant: ${e.variant}`);
+  console.log(`function: ${e.fn}, variant: ${e.variant}`);
 }
 ```
 
