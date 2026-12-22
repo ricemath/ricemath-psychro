@@ -4,3 +4,4 @@ Run the example checker and the project gate with local temporary folders.
 Keep implementation, fixtures, generators, and plans unchanged.
 Checked the existing example format and the Rust, C, Python, JavaScript, and Go bindings; use inconsistent temperature inputs for errors.
 Wrote both pages using complete programs; corrected C output pointer order from the generated header and started output capture for all 20 programs.
+Captured stdout from all 20 programs into their pages; the focused checker is running before the full gate.
