@@ -21,7 +21,7 @@ fn main() -> Result<(), ricemath_psychro::Error> {
 ```
 
 ```text output
-OUT
+relative humidity: 0.5156
 ```
 
 ### Read an error
@@ -43,7 +43,8 @@ fn main() {
 ```
 
 ```text output
-OUT
+Err: Error { kind: InconsistentInputs, input: "t_wet_bulb" }
+kind: inconsistent_inputs, input: t_wet_bulb
 ```
 
 ## C
@@ -71,7 +72,7 @@ int main(void)
 ```
 
 ```text output
-OUT
+relative humidity: 0.5156
 ```
 
 ### Read an error
@@ -85,7 +86,7 @@ This program gives a wet bulb of 25 degC above the dry bulb of 20 degC, and prin
 
 int main(void)
 {
-    static const char *const inputs[] = {Irel_hum_from_t_wet_bulbS};
+    static const char *const inputs[] = {"t_dry_bulb", "t_wet_bulb", "pressure"};
     double rel_hum;
     int32_t code = rm_psychro_rel_hum_from_t_wet_bulb_si(20.0, 25.0, 101325.0, &rel_hum);
     int32_t input = code / 256 - 1;
@@ -99,7 +100,9 @@ int main(void)
 ```
 
 ```text output
-OUT
+status code: 514
+kind: inconsistent_inputs
+input: 1 (t_wet_bulb)
 ```
 
 ## Python
@@ -117,7 +120,7 @@ print(f"relative humidity: {result['rel_hum']:.4f}")
 ```
 
 ```text output
-OUT
+relative humidity: 0.5156
 ```
 
 ### Read an error
@@ -136,7 +139,8 @@ except psy.PsychroError as e:
 ```
 
 ```text output
-OUT
+exception: InconsistentInputsError
+kind: inconsistent_inputs, input: t_wet_bulb, status: 514, code: 2
 ```
 
 ## JavaScript
@@ -156,7 +160,7 @@ console.log(`relative humidity: ${result.rel_hum.toFixed(4)}`);
 ```
 
 ```text output
-OUT
+relative humidity: 0.5156
 ```
 
 ### Read an error
@@ -179,7 +183,8 @@ try {
 ```
 
 ```text output
-OUT
+error: PsychroError
+kind: inconsistent_inputs, input: t_wet_bulb, code: 2
 ```
 
 ## Go
@@ -208,7 +213,7 @@ func main() {
 ```
 
 ```text output
-OUT
+relative humidity: 0.5156
 ```
 
 ### Read an error
@@ -236,5 +241,6 @@ func main() {
 ```
 
 ```text output
-OUT
+error: input `t_wet_bulb` is inconsistent with the other inputs
+kind: inconsistent_inputs, input: t_wet_bulb
 ```
