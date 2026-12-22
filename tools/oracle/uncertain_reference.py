@@ -15,6 +15,7 @@ Usage: python3 -I tools/oracle/uncertain_reference.py  (writes tests/data/uncert
 
 import inspect
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -24,8 +25,6 @@ from mpmath import mp, mpf
 
 _model = importlib.import_module("psychro_model")
 Model, OracleError = _model.Model, _model.OracleError
-
-mp.dps = 50
 
 POINTS = {
     "si": [
@@ -144,7 +143,7 @@ def outputs(result: object) -> dict:
     return {"value": result}
 
 
-def gradients(method: object, names: list, x: dict) -> dict | None:
+def gradients(method: Callable[..., object], names: list, x: dict) -> dict | None:
     """Central differences at 50 digits of each output; None when the model refuses a point."""
     try:
         base = outputs(method(**x))
@@ -185,7 +184,7 @@ def main() -> None:
                 grads = gradients(method, names, x) if len(x) == len(names) else None
                 for k, g in (grads or {}).items():
                     text = ",".join(repr(x[n]) for n in names)
-                    gtext = ",".join(mp.nstr(v, 30, min_fixed=-8, max_fixed=15) for v in g)
+                    gtext = ",".join(str(mp.nstr(v, 30, min_fixed=-8, max_fixed=15)) for v in g)
                     lines.append(f"{unit}\t{function}\t{k}\t{text}\t{gtext}")
     out = root / "tests" / "data" / "uncertain_reference.tsv"
     out.write_text("\n".join(lines) + "\n")
@@ -193,4 +192,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    with mp.workdps(50):
+        main()
