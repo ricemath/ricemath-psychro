@@ -238,6 +238,12 @@ fn maven_builds_and_replays_each_c_release_host_before_tag_publication() {
     }
     assert_eq!(data["jobs"]["package"]["needs"].as_str(), Some("native"));
     assert_eq!(replay["needs"].as_str(), Some("package"));
+}
+
+#[test]
+fn maven_publication_requires_tag_environment_and_all_platform_replays() {
+    // Given a manual run or an untested jar, when publication is considered, then deployment is gated.
+    let data = workflow("maven.yml", false);
     let publish = &data["jobs"]["publish"];
     assert_eq!(
         publish["if"].as_str(),

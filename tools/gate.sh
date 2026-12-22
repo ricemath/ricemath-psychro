@@ -700,6 +700,7 @@ java_run BehaviourTest capi/generated/ricemath_psychro.h java/README.md
 javadoc -Xdoclint:all -Werror --release 22 -quiet -d target/java/doc $(find java/src/main/java -name '*.java' | sort)
 
 step "Java jar: bundled library replay, private extraction, cleanup, missing-platform error and Maven metadata"
+node --test java/src/test/central.mjs
 java -cp target/java/test PomTest java/pom.xml Cargo.toml
 case "$(uname -m)" in
   x86_64|amd64) java_arch=x86_64 ;;
