@@ -21,6 +21,7 @@ fn main() -> Result<(), ricemath_psychro::Error> {
 ```
 
 ```text output
+temperature: 24.390006 degC
 ```
 
 ### Read an error
@@ -42,6 +43,8 @@ fn main() {
 ```
 
 ```text output
+Err: Error { kind: NonFinite, input: "enthalpy" }
+kind: non_finite, input: enthalpy
 ```
 
 ### Use f32
@@ -59,6 +62,7 @@ fn main() -> Result<(), ricemath_psychro::Error> {
 ```
 
 ```text output
+temperature: 24.390007 degC
 ```
 
 ## C
@@ -86,6 +90,7 @@ int main(void)
 ```
 
 ```text output
+temperature: 24.390006 degC
 ```
 
 ### Read an error
@@ -114,6 +119,9 @@ int main(void)
 ```
 
 ```text output
+status code: 260
+kind: non_finite
+input: 0 (enthalpy)
 ```
 
 ### Use f32
@@ -139,6 +147,7 @@ int main(void)
 ```
 
 ```text output
+temperature: 24.390007 degC
 ```
 
 ## Python
@@ -156,6 +165,7 @@ print(f"temperature: {result['t_dry_bulb']:.6f} degC")
 ```
 
 ```text output
+temperature: 24.390006 degC
 ```
 
 ### Read an error
@@ -174,6 +184,8 @@ except psy.PsychroError as e:
 ```
 
 ```text output
+exception: NonFiniteError
+kind: non_finite, input: enthalpy, status: 260, code: 4
 ```
 
 ### Use f32
@@ -189,6 +201,7 @@ print(f"temperature: {result['t_dry_bulb']:.6f} degC")
 ```
 
 ```text output
+temperature: 24.390007 degC
 ```
 
 ## JavaScript
@@ -208,6 +221,7 @@ console.log(`temperature: ${result.t_dry_bulb.toFixed(6)} degC`);
 ```
 
 ```text output
+temperature: 24.390006 degC
 ```
 
 ### Read an error
@@ -230,6 +244,8 @@ try {
 ```
 
 ```text output
+error: PsychroError
+kind: non_finite, input: enthalpy, code: 4
 ```
 
 ### Use f32
@@ -247,6 +263,7 @@ console.log(`temperature: ${result.t_dry_bulb.toFixed(6)} degC`);
 ```
 
 ```text output
+temperature: 24.390007 degC
 ```
 
 ## Go
@@ -275,6 +292,7 @@ func main() {
 ```
 
 ```text output
+temperature: 24.390006 degC
 ```
 
 ### Read an error
@@ -303,6 +321,8 @@ func main() {
 ```
 
 ```text output
+error: input `enthalpy` is not a finite number
+kind: non_finite, input: enthalpy
 ```
 
 ### Use f32
@@ -329,4 +349,5 @@ func main() {
 ```
 
 ```text output
+temperature: 24.390007 degC
 ```

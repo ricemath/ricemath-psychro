@@ -21,6 +21,7 @@ fn main() -> Result<(), ricemath_psychro::Error> {
 ```
 
 ```text output
+temperature: 25.623669 degC
 ```
 
 ### Read an error
@@ -42,6 +43,8 @@ fn main() {
 ```
 
 ```text output
+Err: Error { kind: OutOfRange, input: "pressure" }
+kind: out_of_range, input: pressure
 ```
 
 ### Use f32
@@ -59,6 +62,7 @@ fn main() -> Result<(), ricemath_psychro::Error> {
 ```
 
 ```text output
+temperature: 25.623674 degC
 ```
 
 ## C
@@ -86,6 +90,7 @@ int main(void)
 ```
 
 ```text output
+temperature: 25.623669 degC
 ```
 
 ### Read an error
@@ -113,6 +118,9 @@ int main(void)
 ```
 
 ```text output
+status code: 769
+kind: out_of_range
+input: 2 (pressure)
 ```
 
 ### Use f32
@@ -138,6 +146,7 @@ int main(void)
 ```
 
 ```text output
+temperature: 25.623674 degC
 ```
 
 ## Python
@@ -155,6 +164,7 @@ print(f"temperature: {result['t_dry_bulb']:.6f} degC")
 ```
 
 ```text output
+temperature: 25.623669 degC
 ```
 
 ### Read an error
@@ -173,6 +183,8 @@ except psy.PsychroError as e:
 ```
 
 ```text output
+exception: OutOfRangeError
+kind: out_of_range, input: pressure, status: 769, code: 1
 ```
 
 ### Use f32
@@ -188,6 +200,7 @@ print(f"temperature: {result['t_dry_bulb']:.6f} degC")
 ```
 
 ```text output
+temperature: 25.623674 degC
 ```
 
 ## JavaScript
@@ -207,6 +220,7 @@ console.log(`temperature: ${result.t_dry_bulb.toFixed(6)} degC`);
 ```
 
 ```text output
+temperature: 25.623669 degC
 ```
 
 ### Read an error
@@ -229,6 +243,8 @@ try {
 ```
 
 ```text output
+error: PsychroError
+kind: out_of_range, input: pressure, code: 1
 ```
 
 ### Use f32
@@ -246,6 +262,7 @@ console.log(`temperature: ${result.t_dry_bulb.toFixed(6)} degC`);
 ```
 
 ```text output
+temperature: 25.623674 degC
 ```
 
 ## Go
@@ -274,6 +291,7 @@ func main() {
 ```
 
 ```text output
+temperature: 25.623669 degC
 ```
 
 ### Read an error
@@ -301,6 +319,8 @@ func main() {
 ```
 
 ```text output
+error: input `pressure` is out of range
+kind: out_of_range, input: pressure
 ```
 
 ### Use f32
@@ -327,4 +347,5 @@ func main() {
 ```
 
 ```text output
+temperature: 25.623674 degC
 ```
