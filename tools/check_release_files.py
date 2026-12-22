@@ -87,9 +87,46 @@ def cpan_problems(text: str) -> list[str]:
     return out
 
 
+def maven_problems(text: str) -> list[str]:
+    """Only the tag-gated Maven deploy step may reference the four Central secrets."""
+    names = ("MAVEN_CENTRAL_USERNAME", "MAVEN_CENTRAL_PASSWORD",
+             "MAVEN_GPG_PRIVATE_KEY", "MAVEN_GPG_PASSPHRASE")
+    expected = {name: "${{ secrets." + name + " }}" for name in names}
+    out = []
+    if sorted(re.findall(r"secrets\.[A-Za-z_]+", text)) != sorted("secrets." + n for n in names):
+        out.append("maven.yml: must reference exactly the four Central secrets, each once")
+    job = yaml.safe_load(text).get("jobs", {}).get("publish", {})
+    if job.get("environment") != "maven-central" or job.get("if") != (
+        "github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')"
+    ):
+        out.append("maven.yml: publish requires v* tag pushes and environment maven-central")
+    deploy = [step for step in job.get("steps", []) if " deploy" in str(step.get("run", ""))]
+    if len(deploy) != 1:
+        out.append("maven.yml: publish requires exactly one deploy step")
+    else:
+        env = dict(deploy[0].get("env", {}))
+        env.pop("GNUPGHOME", None)
+        if env != expected or deploy[0].get("if") != "steps.central.outputs.exists == 'false'":
+            out.append("maven.yml: deploy requires step-only Central secrets and an absent version")
+    return out
+
+
+_maven = (ROOT / ".github/workflows/maven.yml").read_text()
+for _bad in (
+    _maven.replace("secrets.MAVEN_CENTRAL_USERNAME", "secrets.OTHER_TOKEN"),
+    _maven.replace("steps.central.outputs.exists == 'false'", "true"),
+    _maven.replace("environment: maven-central", "environment: other"),
+):
+    if not maven_problems(_bad):
+        problems.append("maven check self-test: damaged secret scope or publish gate accepted")
+
+
 for wf in sorted((ROOT / ".github/workflows").glob("*.yml")):
     text = wf.read_text()
     yaml.safe_load(text)
+    if wf.name == "maven.yml":
+        problems += maven_problems(text)
+        continue
     if wf.name == "cpan.yml":
         problems += cpan_problems(text)
         continue
