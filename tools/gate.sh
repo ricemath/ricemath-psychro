@@ -17,7 +17,7 @@ require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool '$1' is 
 step "required tools and Rust targets"
 for tool in python3 cargo rustup gcc g++ cc c++ clang-tidy cppcheck node tsc ruff \
             go gofumpt goimports staticcheck golangci-lint maturin nm \
-            Rscript R find sort grep awk diff javac java javadoc; do
+            Rscript R find sort grep awk diff javac java javadoc jar; do
   require_tool "$tool"
 done
 installed_targets=$(rustup target list --installed) || fail "cannot list installed Rust targets"
@@ -698,5 +698,26 @@ java_run() { java --enable-native-access=ALL-UNNAMED -Dricemath.psychro.lib="$PW
 java_run ReplayTest target/gate/capi-replay-table.txt
 java_run BehaviourTest capi/generated/ricemath_psychro.h java/README.md
 javadoc -Xdoclint:all -Werror --release 22 -quiet -d target/java/doc $(find java/src/main/java -name '*.java' | sort)
+
+step "Java jar: bundled library replay, private extraction, cleanup, missing-platform error and Maven metadata"
+java -cp target/java/test PomTest java/pom.xml Cargo.toml
+case "$(uname -m)" in
+  x86_64|amd64) java_arch=x86_64 ;;
+  aarch64|arm64) java_arch=aarch64 ;;
+  *) fail "Java jar: unsupported architecture $(uname -m)" ;;
+esac
+mkdir -p "target/java/resources/native/linux-$java_arch" target/java/resources/META-INF
+cp target/release/libricemath_psychro_capi.so "target/java/resources/native/linux-$java_arch/"
+cp LICENSE-MIT LICENSE-APACHE NOTICE target/java/resources/META-INF/
+jar --create --file target/java/ricemath-psychro.jar -C target/java/classes . -C target/java/resources .
+java_jar_run() {
+  env -u RICEMATH_PSYCHRO_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
+    -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS \
+    java --enable-native-access=ALL-UNNAMED -Djava.library.path= \
+    -cp target/java/ricemath-psychro.jar:target/java/test "$@"
+}
+java_jar_run ReplayTest target/gate/capi-replay-table.txt
+java_jar_run BehaviourTest capi/generated/ricemath_psychro.h java/README.md
+java_jar_run LoaderTest
 
 printf '\nGATE GREEN\n'
