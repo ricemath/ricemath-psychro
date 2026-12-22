@@ -18,8 +18,12 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from mpmath import mp, mpf  # noqa: E402
-from psychro_model import Model, OracleError  # noqa: E402
+import importlib
+
+from mpmath import mp, mpf
+
+_model = importlib.import_module("psychro_model")
+Model, OracleError = _model.Model, _model.OracleError
 
 mp.dps = 50
 

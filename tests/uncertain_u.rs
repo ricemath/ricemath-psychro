@@ -1,9 +1,4 @@
 //! Numbers with an uncertainty: the `_u` and `_propagate` functions.
-#![allow(
-    clippy::cast_precision_loss,
-    clippy::cast_possible_truncation,
-    reason = "test random generator and f32 comparison"
-)]
 //!
 //! Given/When/Then checks of the rules of the row: bits of the value, exact input, corners and
 //! jumps at the seams, `near_limit`, bad standard deviations and correlation matrices, `f32`.
@@ -19,7 +14,7 @@ impl Rng {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        (f64::from(u32::try_from(self.0 >> 32).unwrap_or(1)) + 0.5) / 4_294_967_296.0
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.uniform(), self.uniform());
@@ -67,6 +62,10 @@ fn value_bits_equal_the_plain_result_and_exact_inputs_give_zero() -> Fallible {
 }
 
 #[test]
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "the f32 form rounds the f64 result once"
+)]
 fn f32_forms_round_once_and_keep_the_plain_bits() -> Fallible {
     let t = Measured::new(25.0_f32, 0.2)?;
     let u = si32::sat_vap_pres_u(t)?;
