@@ -1786,3 +1786,24 @@ pub fn vapor_pressure_deficit(
     )
     .map(crate::single_precision::round_to_f32)
 }
+
+// ---- numbers with an uncertainty (the `_u` and `_propagate` forms) ------------------------------
+crate::uncertain::define_u_functions!(f32, crate::system::SI, "si32");
+crate::uncertain::scalar_u!(
+    f32,
+    crate::system::SI,
+    "si32",
+    t_celsius_from_t_kelvin,
+    t_celsius_from_t_kelvin_u,
+    t_celsius_from_t_kelvin_propagate,
+    [t_kelvin]
+);
+crate::uncertain::scalar_u!(
+    f32,
+    crate::system::SI,
+    "si32",
+    t_kelvin_from_t_celsius,
+    t_kelvin_from_t_celsius_u,
+    t_kelvin_from_t_celsius_propagate,
+    [t_celsius]
+);

@@ -26,14 +26,14 @@ pub(crate) type Value = Result<f64, Error>;
 
 /// Coefficients of the equation for the logarithm of the saturation pressure.
 #[derive(Clone, Copy)]
-struct LnPws {
-    inverse: f64,
-    constant: f64,
-    linear: f64,
-    square: f64,
-    cube: f64,
-    fourth: f64,
-    log: f64,
+pub(crate) struct LnPws {
+    pub(crate) inverse: f64,
+    pub(crate) constant: f64,
+    pub(crate) linear: f64,
+    pub(crate) square: f64,
+    pub(crate) cube: f64,
+    pub(crate) fourth: f64,
+    pub(crate) log: f64,
 }
 
 impl LnPws {
@@ -46,12 +46,12 @@ impl LnPws {
 
 /// Constants of the wet-bulb equation: `W = ((a - b t*) Ws* - c (t - t*)) / (a + d t - e t*)`.
 #[derive(Clone, Copy)]
-struct WetBulbSet {
-    a: f64,
-    b: f64,
-    c: f64,
-    d: f64,
-    e: f64,
+pub(crate) struct WetBulbSet {
+    pub(crate) a: f64,
+    pub(crate) b: f64,
+    pub(crate) c: f64,
+    pub(crate) d: f64,
+    pub(crate) e: f64,
 }
 
 /// The constants of one unit system.
@@ -60,14 +60,14 @@ pub(crate) struct System {
     pub(crate) zero_offset: f64,
     /// Gas constant of dry air.
     pub(crate) r_da: f64,
-    t_min: f64,
-    t_max: f64,
-    t_triple: f64,
-    t_freeze: f64,
-    ice: LnPws,
-    water: LnPws,
-    wet_bulb_above: WetBulbSet,
-    wet_bulb_below: WetBulbSet,
+    pub(crate) t_min: f64,
+    pub(crate) t_max: f64,
+    pub(crate) t_triple: f64,
+    pub(crate) t_freeze: f64,
+    pub(crate) ice: LnPws,
+    pub(crate) water: LnPws,
+    pub(crate) wet_bulb_above: WetBulbSet,
+    pub(crate) wet_bulb_below: WetBulbSet,
     /// Divisor of the pressure in the volume equations (144 for psi to lbf/ft2).
     pub(crate) pressure_factor: f64,
     /// Scale of the enthalpy (1000 for J/kg, 1 for Btu/lb).
@@ -78,13 +78,13 @@ pub(crate) struct System {
     pub(crate) latent_heat: f64,
     /// Specific heat of the vapour in the enthalpy equation.
     pub(crate) cp_vapour: f64,
-    std_pressure_0: f64,
-    std_pressure_k: f64,
-    std_temperature_0: f64,
-    std_temperature_k: f64,
-    lapse_half: f64,
-    scale_height_r: f64,
-    scale_height_g: f64,
+    pub(crate) std_pressure_0: f64,
+    pub(crate) std_pressure_k: f64,
+    pub(crate) std_temperature_0: f64,
+    pub(crate) std_temperature_k: f64,
+    pub(crate) lapse_half: f64,
+    pub(crate) scale_height_r: f64,
+    pub(crate) scale_height_g: f64,
 }
 
 /// Constants of the SI system (degC, Pa, kg, m, J).
@@ -400,7 +400,12 @@ impl System {
     ///
     /// `name` is the input reported when the vapour pressure is outside the
     /// range of the saturation pressure (the input the caller was given).
-    fn dew_point_from_pw(&self, t_dry_bulb: f64, vap_pres: f64, name: &'static str) -> Value {
+    pub(crate) fn dew_point_from_pw(
+        &self,
+        t_dry_bulb: f64,
+        vap_pres: f64,
+        name: &'static str,
+    ) -> Value {
         let lowest = self.pws_unchecked(self.t_min);
         let highest = self.pws_unchecked(self.t_max);
         if vap_pres < lowest || vap_pres > highest {
