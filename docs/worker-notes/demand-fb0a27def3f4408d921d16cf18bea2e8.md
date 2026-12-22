@@ -13,3 +13,4 @@ Gate rerun continues through the Rust suites without a new failure; waiting for 
 The repeated gate remains active in numerical verification; no additional source changes or failures.
 The gate progressed beyond numerical verification into later package checks; temporary-cache rerun remains in progress.
 Go checks passed with the temporary cache. The complete gate is now checking later language bindings; no new code edits.
+Python binding checks passed (252 tests); the gate reached site-example validation before the remaining packaging checks.
