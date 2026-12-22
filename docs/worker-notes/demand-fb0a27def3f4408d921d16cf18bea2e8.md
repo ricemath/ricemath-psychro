@@ -44,3 +44,4 @@ The gate continues through its final binding checks; implementation and focused 
 The gate continues through its final binding checks; implementation and focused checks are stable.
 The gate continues through its final binding checks; implementation and focused checks are stable.
 The gate continues through its final binding checks; implementation and focused checks are stable.
+Final result: XDG_CACHE_HOME=$PWD/target/gate-cache nice -n 10 tools/gate.sh exited 0 with last line GATE GREEN. Jar replay, loader cleanup/missing platform, POM metadata, workflow policy, and Central preflight tests passed. Maven package execution remains unavailable offline (plugins uncached); browser smoke could not run because Playwright is absent.
