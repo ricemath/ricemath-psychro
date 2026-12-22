@@ -22,7 +22,7 @@ fn main() -> Result<(), ricemath_psychro::Error> {
 ```
 
 ```text output
-TBD
+temperature: 5.25 degC
 ```
 
 ### Read an error
@@ -44,7 +44,8 @@ fn main() {
 ```
 
 ```text output
-TBD
+Err: Error { kind: NonFinite, input: "altitude" }
+kind: non_finite, input: altitude
 ```
 
 ## C
@@ -72,7 +73,7 @@ int main(void)
 ```
 
 ```text output
-TBD
+temperature: 5.25 degC
 ```
 
 ### Read an error
@@ -101,7 +102,9 @@ int main(void)
 ```
 
 ```text output
-TBD
+status code: 260
+kind: non_finite
+input: 0 (altitude)
 ```
 
 ## Python
@@ -118,7 +121,7 @@ print(f"temperature: {result['standard_atm_temperature']:.2} degC")
 ```
 
 ```text output
-TBD
+temperature: 5.25 degC
 ```
 
 ### Read an error
@@ -136,7 +139,8 @@ except psy.PsychroError as e:
 ```
 
 ```text output
-TBD
+exception: NonFiniteError
+kind: non_finite, input: altitude, status: 260, code: 4
 ```
 
 ## JavaScript
@@ -156,7 +160,7 @@ console.log(`temperature: ${result.standard_atm_temperature.toFixed(2)} degC`);
 ```
 
 ```text output
-TBD
+temperature: 5.25 degC
 ```
 
 ### Read an error
@@ -179,7 +183,8 @@ try {
 ```
 
 ```text output
-TBD
+error: PsychroError
+kind: non_finite, input: altitude, code: 4
 ```
 
 ## Go
@@ -208,7 +213,7 @@ func main() {
 ```
 
 ```text output
-TBD
+temperature: 5.25 degC
 ```
 
 ### Read an error
@@ -237,5 +242,6 @@ func main() {
 ```
 
 ```text output
-TBD
+error: input `altitude` is not a finite number
+kind: non_finite, input: altitude
 ```

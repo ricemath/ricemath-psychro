@@ -22,7 +22,7 @@ fn main() -> Result<(), ricemath_psychro::Error> {
 ```
 
 ```text output
-TBD
+pressure: 84555.9 Pa
 ```
 
 ### Read an error
@@ -44,7 +44,8 @@ fn main() {
 ```
 
 ```text output
-TBD
+Err: Error { kind: OutOfRange, input: "altitude" }
+kind: out_of_range, input: altitude
 ```
 
 ## C
@@ -72,7 +73,7 @@ int main(void)
 ```
 
 ```text output
-TBD
+pressure: 84555.9 Pa
 ```
 
 ### Read an error
@@ -101,7 +102,9 @@ int main(void)
 ```
 
 ```text output
-TBD
+status code: 257
+kind: out_of_range
+input: 0 (altitude)
 ```
 
 ## Python
@@ -118,7 +121,7 @@ print(f"pressure: {result['standard_atm_pressure']:.1} Pa")
 ```
 
 ```text output
-TBD
+pressure: 84555.9 Pa
 ```
 
 ### Read an error
@@ -136,7 +139,8 @@ except psy.PsychroError as e:
 ```
 
 ```text output
-TBD
+exception: OutOfRangeError
+kind: out_of_range, input: altitude, status: 257, code: 1
 ```
 
 ## JavaScript
@@ -156,7 +160,7 @@ console.log(`pressure: ${result.standard_atm_pressure.toFixed(1)} Pa`);
 ```
 
 ```text output
-TBD
+pressure: 84555.9 Pa
 ```
 
 ### Read an error
@@ -179,7 +183,8 @@ try {
 ```
 
 ```text output
-TBD
+error: PsychroError
+kind: out_of_range, input: altitude, code: 1
 ```
 
 ## Go
@@ -208,7 +213,7 @@ func main() {
 ```
 
 ```text output
-TBD
+pressure: 84555.9 Pa
 ```
 
 ### Read an error
@@ -237,5 +242,6 @@ func main() {
 ```
 
 ```text output
-TBD
+error: input `altitude` is out of range
+kind: out_of_range, input: altitude
 ```
