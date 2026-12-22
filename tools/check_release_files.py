@@ -112,13 +112,15 @@ def maven_problems(text: str) -> list[str]:
 
 
 _maven = (ROOT / ".github/workflows/maven.yml").read_text()
-for _bad in (
-    _maven.replace("secrets.MAVEN_CENTRAL_USERNAME", "secrets.OTHER_TOKEN"),
-    _maven.replace("steps.central.outputs.exists == 'false'", "true"),
-    _maven.replace("environment: maven-central", "environment: other"),
-):
-    if not maven_problems(_bad):
-        problems.append("maven check self-test: damaged secret scope or publish gate accepted")
+problems.extend(
+    "maven check self-test: damaged secret scope or publish gate accepted"
+    for _bad in (
+        _maven.replace("secrets.MAVEN_CENTRAL_USERNAME", "secrets.OTHER_TOKEN"),
+        _maven.replace("steps.central.outputs.exists == 'false'", "true"),
+        _maven.replace("environment: maven-central", "environment: other"),
+    )
+    if not maven_problems(_bad)
+)
 
 
 for wf in sorted((ROOT / ".github/workflows").glob("*.yml")):

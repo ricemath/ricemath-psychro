@@ -21,3 +21,5 @@ The SIMD suite reached its final documentation tests without a failure. Continui
 Native SIMD passed; the gate is building and testing aarch64 SIMD under qemu-user. All task-specific checks remain green.
 Repository gate continues through the remaining language checks; task-specific jar, loader, metadata, and release-preflight checks have passed.
 Gate stopped at the workflow-list release check, which rejected Maven secret references. Added a narrow four-secret, deploy-step-only Maven exception with negative self-checks, mirroring the existing CPAN exception; focused release checks pass.
+Corrected the release-check self-test to satisfy Ruff; the release checker and Central preflight tests pass. Restarted the full offline gate with cached builds.
+The restarted gate is running; the narrow Maven workflow exception passed its positive and negative checks.
