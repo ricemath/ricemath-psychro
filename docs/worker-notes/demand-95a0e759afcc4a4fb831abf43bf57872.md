@@ -9,3 +9,4 @@ The example checker passed all 30 blocks with zero failures; structure checks co
 The full gate passed formatting and lint checks and reached Rust tests; no implementation or checker changes were needed.
 Verified the diff contains only the two requested example pages and this required worker record; whitespace checks pass. Waiting for the full gate.
 The gate passed standard Rust, no_std, and Cortex-M checks and continued through SIMD checks; no failures reported so far.
+The full gate reached the Go checks after the platform checks; the example pages remain unchanged after successful output verification.
