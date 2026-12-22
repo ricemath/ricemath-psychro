@@ -248,7 +248,7 @@ try {
 ```text output
 error: PsychroError
 kind: inconsistent_inputs, input: t_wet_bulb, code: 2
-function: undefined, variant: si
+function: hum_ratio_from_t_wet_bulb, variant: si
 ```
 
 ### Use f32

@@ -248,7 +248,7 @@ try {
 ```text output
 error: PsychroError
 kind: out_of_range, input: vap_pres, code: 1
-function: undefined, variant: si
+function: hum_ratio_from_vap_pres, variant: si
 ```
 
 ### Use f32
