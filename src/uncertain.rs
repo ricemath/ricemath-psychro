@@ -871,7 +871,7 @@ pub(crate) fn analyze(
         for i in 0..3 {
             xs[i] += cg[i] * shift;
         }
-        let mut at = |upper: bool| {
+        let at = |upper: bool| {
             let mut c = Ctx::new(cov);
             c.forced[k] = Some(upper);
             eval(sys, name, xs, &mut c).ok()
