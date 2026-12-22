@@ -3,3 +3,4 @@ Read PLAN.md, STATUS.md, and repository instructions before editing implementati
 Keep the existing task plan and packaging behavior; run focused lint and the offline project gate.
 Sorted imports and chained POM parsing with version lookup; ruff, refurb, and the existing offline Central Node test pass. The complete project gate is running.
 The gate passed prerequisite, documentation, Rust formatting/clippy, and lint-standard checks and is now running C lint; no further implementation changes are needed.
+The gate continues through Rust suites. An extra run of the broader baseline Ruff configuration reports existing security/path/line-length findings outside the requested two findings; keeping this repair limited to the requested import and assignment fixes.
