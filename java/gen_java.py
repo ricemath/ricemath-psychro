@@ -187,16 +187,19 @@ def main():
     OUT.write_text("".join(out))
 
     md = []
+    groups = {}
     for name in base:
-        f = funcs[name]
-        short = name[len(PREFIX):]
-        key = re.sub(r"_(si|ip)$", "", short)
-        md.append(f"### `{camel(short)}`\n")
+        groups.setdefault(re.sub(r"_(si|ip)$", "", name[len(PREFIX):]), []).append(name)
+    for key, names in sorted(groups.items()):
+        f = funcs[names[0]]
+        md.append(f"### `{camel(key)}`\n")
         md.append(f"**In plain words:** {words.get(key, f['desc'])}\n")
+        calls = " and ".join(f"`{camel(n[len(PREFIX):])}`" for n in names)
+        md.append(f"**Methods:** {calls}. Each has a float form with the same name.\n")
         md.append("**Inputs:**\n")
-        for a in f["args"]:
-            d = f["ins"].get(a, (a, "?"))
-            md.append(f"- `{camel(a)}`: {d[0]}, in {d[1]}.")
+        for a_ in f["args"]:
+            d = f["ins"].get(a_, (a_, "?"))
+            md.append(f"- `{camel(a_)}`: {d[0]}, in {d[1]} (SI form).")
         md.append("\n**Result:**\n")
         for o in f["outn"]:
             d = f["outs"][o]
