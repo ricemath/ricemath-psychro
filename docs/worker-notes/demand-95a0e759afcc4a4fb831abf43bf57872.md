@@ -12,3 +12,5 @@ The gate passed standard Rust, no_std, and Cortex-M checks and continued through
 The full gate reached the Go checks after the platform checks; the example pages remain unchanged after successful output verification.
 Go tests passed; the gate is checking Go cross builds. No page edits or implementation fixes are needed.
 The gate advanced past Go cross builds and reached supplemental verification; waiting for the final gate result.
+The gate reached MATLAB/Octave checks, with documentation and error tests passing so far; continue waiting for the final result.
+Finished: the full local-temp/cache gate exited 0 with GATE GREEN as its last line; all 20 new example programs pass, and only the two pages plus this mandatory record changed.
