@@ -21,6 +21,7 @@ fn main() -> Result<(), ricemath_psychro::Error> {
 ```
 
 ```text output
+vapour pressure: 1228.00 Pa
 ```
 
 ### Read an error
@@ -42,6 +43,8 @@ fn main() {
 ```
 
 ```text output
+Err: Error { kind: OutOfRange, input: "t_dew_point" }
+kind: out_of_range, input: t_dew_point
 ```
 
 ## C
@@ -69,6 +72,7 @@ int main(void)
 ```
 
 ```text output
+vapour pressure: 1228.00 Pa
 ```
 
 ### Read an error
@@ -96,6 +100,9 @@ int main(void)
 ```
 
 ```text output
+status code: 257
+kind: out_of_range
+input: 0 (t_dew_point)
 ```
 
 ## Python
@@ -112,6 +119,7 @@ print(f"vapour pressure: {result['vap_pres']:.2f} Pa")
 ```
 
 ```text output
+vapour pressure: 1228.00 Pa
 ```
 
 ### Read an error
@@ -130,6 +138,9 @@ except psy.PsychroError as e:
 ```
 
 ```text output
+exception: OutOfRangeError
+kind: out_of_range, input: t_dew_point, status: 257, code: 1
+function: vap_pres_from_t_dew_point, variant: si
 ```
 
 ## JavaScript
@@ -149,6 +160,7 @@ console.log(`vapour pressure: ${result.vap_pres.toFixed(2)} Pa`);
 ```
 
 ```text output
+vapour pressure: 1228.00 Pa
 ```
 
 ### Read an error
@@ -172,6 +184,9 @@ try {
 ```
 
 ```text output
+error: PsychroError
+kind: out_of_range, input: t_dew_point, code: 1
+function: vap_pres_from_t_dew_point, variant: si
 ```
 
 ## Go
@@ -199,6 +214,7 @@ func main() {
 ```
 
 ```text output
+vapour pressure: 1228.00 Pa
 ```
 
 ### Read an error
@@ -226,4 +242,6 @@ func main() {
 ```
 
 ```text output
+error: input `t_dew_point` is out of range
+kind: out_of_range, input: t_dew_point
 ```

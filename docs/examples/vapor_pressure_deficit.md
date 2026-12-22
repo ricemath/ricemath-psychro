@@ -21,6 +21,7 @@ fn main() -> Result<(), ricemath_psychro::Error> {
 ```
 
 ```text output
+vapour pressure deficit: 1565.83 Pa
 ```
 
 ### Read an error
@@ -42,6 +43,8 @@ fn main() {
 ```
 
 ```text output
+Err: Error { kind: OutOfRange, input: "hum_ratio" }
+kind: out_of_range, input: hum_ratio
 ```
 
 ## C
@@ -69,6 +72,7 @@ int main(void)
 ```
 
 ```text output
+vapour pressure deficit: 1565.83 Pa
 ```
 
 ### Read an error
@@ -96,6 +100,9 @@ int main(void)
 ```
 
 ```text output
+status code: 513
+kind: out_of_range
+input: 1 (hum_ratio)
 ```
 
 ## Python
@@ -113,6 +120,7 @@ print(f"vapour pressure deficit: {result['vapor_pressure_deficit']:.2f} Pa")
 ```
 
 ```text output
+vapour pressure deficit: 1565.83 Pa
 ```
 
 ### Read an error
@@ -132,6 +140,9 @@ except psy.PsychroError as e:
 ```
 
 ```text output
+exception: OutOfRangeError
+kind: out_of_range, input: hum_ratio, status: 513, code: 1
+function: vapor_pressure_deficit, variant: si
 ```
 
 ## JavaScript
@@ -151,6 +162,7 @@ console.log(`vapour pressure deficit: ${result.vapor_pressure_deficit.toFixed(2)
 ```
 
 ```text output
+vapour pressure deficit: 1565.83 Pa
 ```
 
 ### Read an error
@@ -174,6 +186,9 @@ try {
 ```
 
 ```text output
+error: PsychroError
+kind: out_of_range, input: hum_ratio, code: 1
+function: vapor_pressure_deficit, variant: si
 ```
 
 ## Go
@@ -201,6 +216,7 @@ func main() {
 ```
 
 ```text output
+vapour pressure deficit: 1565.83 Pa
 ```
 
 ### Read an error
@@ -228,4 +244,6 @@ func main() {
 ```
 
 ```text output
+error: input `hum_ratio` is out of range
+kind: out_of_range, input: hum_ratio
 ```
