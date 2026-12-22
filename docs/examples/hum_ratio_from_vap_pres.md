@@ -8,7 +8,7 @@ Its result is the mass of water per mass of dry air in kg/kg.
 
 ### Get a result
 
-Calculate the humidity ratio at a vapour pressure of 1500 Pa and a total pressure of 101325 Pa.
+Calculate the humidity ratio with 1500 Pa vapour pressure and 101325 Pa total pressure.
 
 ```rust run
 use ricemath_psychro::si;
@@ -21,6 +21,7 @@ fn main() -> Result<(), ricemath_psychro::Error> {
 ```
 
 ```text output
+humidity ratio: 0.009346 kg/kg
 ```
 
 ### Read an error
@@ -42,6 +43,8 @@ fn main() {
 ```
 
 ```text output
+Err: Error { kind: OutOfRange, input: "vap_pres" }
+kind: out_of_range, input: vap_pres
 ```
 
 ### Use f32
@@ -59,13 +62,14 @@ fn main() -> Result<(), ricemath_psychro::Error> {
 ```
 
 ```text output
+humidity ratio: 0.009346 kg/kg
 ```
 
 ## C
 
 ### Get a result
 
-Calculate the humidity ratio at a vapour pressure of 1500 Pa and a total pressure of 101325 Pa.
+Calculate the humidity ratio with 1500 Pa vapour pressure and 101325 Pa total pressure.
 
 ```c run
 #include "ricemath_psychro.h"
@@ -86,6 +90,7 @@ int main(void)
 ```
 
 ```text output
+humidity ratio: 0.009346 kg/kg
 ```
 
 ### Read an error
@@ -113,6 +118,9 @@ int main(void)
 ```
 
 ```text output
+status code: 257
+kind: out_of_range
+input: 0 (vap_pres)
 ```
 
 ### Use f32
@@ -138,13 +146,14 @@ int main(void)
 ```
 
 ```text output
+humidity ratio: 0.009346 kg/kg
 ```
 
 ## Python
 
 ### Get a result
 
-Calculate the humidity ratio at a vapour pressure of 1500 Pa and a total pressure of 101325 Pa.
+Calculate the humidity ratio with 1500 Pa vapour pressure and 101325 Pa total pressure.
 
 ```python run
 import pyrmathpsychro as psy
@@ -155,6 +164,7 @@ print(f"humidity ratio: {result['hum_ratio']:.6f} kg/kg")
 ```
 
 ```text output
+humidity ratio: 0.009346 kg/kg
 ```
 
 ### Read an error
@@ -174,6 +184,9 @@ except psy.PsychroError as e:
 ```
 
 ```text output
+exception: OutOfRangeError
+kind: out_of_range, input: vap_pres, status: 257, code: 1
+function: hum_ratio_from_vap_pres, variant: si
 ```
 
 ### Use f32
@@ -189,13 +202,14 @@ print(f"humidity ratio: {result['hum_ratio']:.6f} kg/kg")
 ```
 
 ```text output
+humidity ratio: 0.009346 kg/kg
 ```
 
 ## JavaScript
 
 ### Get a result
 
-Calculate the humidity ratio at a vapour pressure of 1500 Pa and a total pressure of 101325 Pa.
+Calculate the humidity ratio with 1500 Pa vapour pressure and 101325 Pa total pressure.
 
 ```js run
 import { readFileSync } from "node:fs";
@@ -208,6 +222,7 @@ console.log(`humidity ratio: ${result.hum_ratio.toFixed(6)} kg/kg`);
 ```
 
 ```text output
+humidity ratio: 0.009346 kg/kg
 ```
 
 ### Read an error
@@ -226,11 +241,14 @@ try {
   if (!(e instanceof PsychroError)) throw e;
   console.log(`error: ${e.name}`);
   console.log(`kind: ${e.kind}, input: ${e.input}, code: ${e.code}`);
-  console.log(`function: ${e.function}, variant: ${e.variant}`);
+  console.log(`function: ${e.fn}, variant: ${e.variant}`);
 }
 ```
 
 ```text output
+error: PsychroError
+kind: out_of_range, input: vap_pres, code: 1
+function: undefined, variant: si
 ```
 
 ### Use f32
@@ -248,13 +266,14 @@ console.log(`humidity ratio: ${result.hum_ratio.toFixed(6)} kg/kg`);
 ```
 
 ```text output
+humidity ratio: 0.009346 kg/kg
 ```
 
 ## Go
 
 ### Get a result
 
-Calculate the humidity ratio at a vapour pressure of 1500 Pa and a total pressure of 101325 Pa.
+Calculate the humidity ratio with 1500 Pa vapour pressure and 101325 Pa total pressure.
 
 ```go run
 package main
@@ -275,6 +294,7 @@ func main() {
 ```
 
 ```text output
+humidity ratio: 0.009346 kg/kg
 ```
 
 ### Read an error
@@ -302,6 +322,8 @@ func main() {
 ```
 
 ```text output
+error: input `vap_pres` is out of range
+kind: out_of_range, input: vap_pres
 ```
 
 ### Use f32
@@ -327,4 +349,5 @@ func main() {
 ```
 
 ```text output
+humidity ratio: 0.009346 kg/kg
 ```

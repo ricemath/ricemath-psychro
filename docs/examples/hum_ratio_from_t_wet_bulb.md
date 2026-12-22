@@ -21,6 +21,7 @@ fn main() -> Result<(), ricemath_psychro::Error> {
 ```
 
 ```text output
+humidity ratio: 0.010018 kg/kg
 ```
 
 ### Read an error
@@ -42,6 +43,8 @@ fn main() {
 ```
 
 ```text output
+Err: Error { kind: InconsistentInputs, input: "t_wet_bulb" }
+kind: inconsistent_inputs, input: t_wet_bulb
 ```
 
 ### Use f32
@@ -59,6 +62,7 @@ fn main() -> Result<(), ricemath_psychro::Error> {
 ```
 
 ```text output
+humidity ratio: 0.010018 kg/kg
 ```
 
 ## C
@@ -86,6 +90,7 @@ int main(void)
 ```
 
 ```text output
+humidity ratio: 0.010018 kg/kg
 ```
 
 ### Read an error
@@ -113,6 +118,9 @@ int main(void)
 ```
 
 ```text output
+status code: 514
+kind: inconsistent_inputs
+input: 1 (t_wet_bulb)
 ```
 
 ### Use f32
@@ -138,6 +146,7 @@ int main(void)
 ```
 
 ```text output
+humidity ratio: 0.010018 kg/kg
 ```
 
 ## Python
@@ -155,6 +164,7 @@ print(f"humidity ratio: {result['hum_ratio']:.6f} kg/kg")
 ```
 
 ```text output
+humidity ratio: 0.010018 kg/kg
 ```
 
 ### Read an error
@@ -174,6 +184,9 @@ except psy.PsychroError as e:
 ```
 
 ```text output
+exception: InconsistentInputsError
+kind: inconsistent_inputs, input: t_wet_bulb, status: 514, code: 2
+function: hum_ratio_from_t_wet_bulb, variant: si
 ```
 
 ### Use f32
@@ -189,6 +202,7 @@ print(f"humidity ratio: {result['hum_ratio']:.6f} kg/kg")
 ```
 
 ```text output
+humidity ratio: 0.010018 kg/kg
 ```
 
 ## JavaScript
@@ -208,6 +222,7 @@ console.log(`humidity ratio: ${result.hum_ratio.toFixed(6)} kg/kg`);
 ```
 
 ```text output
+humidity ratio: 0.010018 kg/kg
 ```
 
 ### Read an error
@@ -226,11 +241,14 @@ try {
   if (!(e instanceof PsychroError)) throw e;
   console.log(`error: ${e.name}`);
   console.log(`kind: ${e.kind}, input: ${e.input}, code: ${e.code}`);
-  console.log(`function: ${e.function}, variant: ${e.variant}`);
+  console.log(`function: ${e.fn}, variant: ${e.variant}`);
 }
 ```
 
 ```text output
+error: PsychroError
+kind: inconsistent_inputs, input: t_wet_bulb, code: 2
+function: undefined, variant: si
 ```
 
 ### Use f32
@@ -248,6 +266,7 @@ console.log(`humidity ratio: ${result.hum_ratio.toFixed(6)} kg/kg`);
 ```
 
 ```text output
+humidity ratio: 0.010018 kg/kg
 ```
 
 ## Go
@@ -275,6 +294,7 @@ func main() {
 ```
 
 ```text output
+humidity ratio: 0.010018 kg/kg
 ```
 
 ### Read an error
@@ -302,6 +322,8 @@ func main() {
 ```
 
 ```text output
+error: input `t_wet_bulb` is inconsistent with the other inputs
+kind: inconsistent_inputs, input: t_wet_bulb
 ```
 
 ### Use f32
@@ -327,4 +349,5 @@ func main() {
 ```
 
 ```text output
+humidity ratio: 0.010018 kg/kg
 ```
