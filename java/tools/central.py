@@ -1,13 +1,13 @@
 """Central release checks; only the tag workflow invokes preparation and deployment."""
 
 import os
-from pathlib import Path
 import subprocess
 import sys
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 NS = {"m": "http://maven.apache.org/POM/4.0.0"}
@@ -15,8 +15,7 @@ NS = {"m": "http://maven.apache.org/POM/4.0.0"}
 
 def main() -> None:
     """Check existence, or prepare signing and reproduce the already tested main jar."""
-    pom = ET.parse(ROOT / "java/pom.xml")
-    version = pom.findtext("m:version", namespaces=NS)
+    version = ET.parse(ROOT / "java/pom.xml").findtext("m:version", namespaces=NS)
     if os.environ["GITHUB_REF_NAME"] != f"v{version}":
         sys.exit("ERROR: tag must equal v plus the version in java/pom.xml")
     if len(sys.argv) == 1:
