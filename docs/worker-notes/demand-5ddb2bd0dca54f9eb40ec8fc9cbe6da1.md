@@ -2,3 +2,4 @@ I will read the repository rules and the example checker.
 I will verify both functions and their five language bindings.
 I will capture program output for the two example pages.
 I will run the example checker and project gate, then review the diff.
+Verified signatures and binding error forms; both functions have f32 forms in all five languages. Next: write programs and capture stdout.
