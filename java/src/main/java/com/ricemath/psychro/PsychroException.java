@@ -1,0 +1,66 @@
+package com.ricemath.psychro;
+
+/** Thrown when the C library rejects a call. It carries the error kind and the bad input. */
+public final class PsychroException extends RuntimeException {
+    private static final long serialVersionUID = 1L;
+
+    /** The error kind. */
+    private final ErrorKind kind;
+    /** The C function that failed. */
+    private final String function;
+    /** The index of the bad input. */
+    private final int inputIndex;
+    /** The name of the bad input. */
+    private final String inputName;
+
+    PsychroException(ErrorKind kind, String function, int inputIndex, String inputName) {
+        super(kind.kindName() + " in " + function
+                + (inputName == null ? "" : ": input " + inputName + " (number " + inputIndex + ")"));
+        this.kind = kind;
+        this.function = function;
+        this.inputIndex = inputIndex;
+        this.inputName = inputName;
+    }
+
+    static PsychroException of(String function, int code, String[] inputs) {
+        int index = code >= 256 ? code / 256 - 1 : -1;
+        String name = index >= 0 && index < inputs.length ? inputs[index] : null;
+        return new PsychroException(ErrorKind.fromCode(code), function, name == null ? -1 : index, name);
+    }
+
+    /**
+     * Returns the kind of the error.
+     *
+     * @return the kind
+     */
+    public ErrorKind kind() {
+        return kind;
+    }
+
+    /**
+     * Returns the C name of the function, without the prefix, such as sat_vap_pres_si.
+     *
+     * @return the function name
+     */
+    public String function() {
+        return function;
+    }
+
+    /**
+     * Returns the place of the bad input, counted from 0.
+     *
+     * @return the index, or -1 when the error names no input
+     */
+    public int inputIndex() {
+        return inputIndex;
+    }
+
+    /**
+     * Returns the C name of the bad input, such as rel_hum.
+     *
+     * @return the input name, or null when the error names no input
+     */
+    public String inputName() {
+        return inputName;
+    }
+}

@@ -17,7 +17,7 @@ require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool '$1' is 
 step "required tools and Rust targets"
 for tool in python3 cargo rustup gcc g++ cc c++ clang-tidy cppcheck node tsc ruff \
             go gofumpt goimports staticcheck golangci-lint maturin nm \
-            Rscript R find sort grep awk diff; do
+            Rscript R find sort grep awk diff javac java javadoc; do
   require_tool "$tool"
 done
 installed_targets=$(rustup target list --installed) || fail "cannot list installed Rust targets"
@@ -168,7 +168,7 @@ for need in spec/psychro/sat_vap_pres.yaml src/si.rs Cargo.toml README.md LICENS
 done
 while IFS= read -r listed; do
     case "$listed" in
-        tools/*|site/*|python/*|go/*|perl/*|ada/*|matlab/*|capi/*|wasm/*)
+        tools/*|site/*|python/*|go/*|perl/*|ada/*|matlab/*|capi/*|java/*|wasm/*)
             echo "cargo package --list holds a path that must stay out of the crate: $listed" >&2
             exit 1 ;;
     esac
@@ -687,5 +687,16 @@ step "R: package builds over the C library and testthat replays the fixture tabl
 Rscript -e 'if (!requireNamespace("testthat", quietly = TRUE)) quit(status = 1)' || fail "required R package testthat is not installed"
 cargo build --offline --locked $J --release -p ricemath-psychro-capi
 bash r/tools/test.sh target/gate/capi-replay-table.txt
+
+step "Java: javac -Xlint:all -Werror, replay and behaviour tests over the C library, javadoc -Xdoclint:all (java/)"
+cargo build --offline --locked $J --release -p ricemath-psychro-capi
+python3 -I java/gen_java.py
+mkdir -p target/java/classes target/java/test target/java/doc
+javac --release 22 -Xlint:all -Werror -d target/java/classes $(find java/src/main/java -name '*.java' | sort)
+javac --release 22 -Xlint:all -Werror -cp target/java/classes -d target/java/test $(find java/src/test/java -name '*.java' | sort)
+java_run() { java --enable-native-access=ALL-UNNAMED -Dricemath.psychro.lib="$PWD/target/release/libricemath_psychro_capi.so" -cp target/java/classes:target/java/test "$@"; }
+java_run ReplayTest target/gate/capi-replay-table.txt
+java_run BehaviourTest capi/generated/ricemath_psychro.h java/README.md
+javadoc -Xdoclint:all -Werror --release 22 -quiet -d target/java/doc $(find java/src/main/java -name '*.java' | sort)
 
 printf '\nGATE GREEN\n'
