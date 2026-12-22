@@ -17,3 +17,5 @@ Python binding checks passed (252 tests); the gate reached site-example validati
 Still waiting for the gate's site-example execution; no failure reported and focused lint/test checks are complete.
 Perl tests passed (251 tests) and gate reached Ada verification; retaining the narrow requested repair.
 Ada verification completed and MATLAB/Octave package tests are running successfully so far; waiting for Java jar checks and the final gate status.
+MATLAB/Octave checks completed and the gate reached XLL validation immediately before Java; no additional edits needed.
+Completed: requested import sorting and chained POM lookup pass ruff I and refurb. Full offline gate with XDG_CACHE_HOME=/tmp/psychro-java-2-cache exited 0 and ended GATE GREEN; jar replay, loader checks, POM metadata checks, and Central preflight passed. No publishing or git writes performed.
