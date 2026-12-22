@@ -36,3 +36,16 @@ Batch scalar kernel: scalar; batch SIMD kernel: x86-64-v3 avx2. On targets witho
 The SIMD kernel is slower than the scalar kernel for `hum_ratio_from_vap_pres` at 100000 lanes.
 
 Numbers vary per machine; the gate does not compare them. Every batch result equals the scalar function bit for bit on every target.
+
+## Plain scalar calls
+
+Time per call of the plain SI functions, recorded at head cd3f391d (before any uncertain-number code), so that a later change can be compared with it.
+
+Rerun from the repository root: `cargo bench --offline --locked --bench plain_calls` (add `-- --quick` for a short run).
+
+Method: the default build (no `simd` feature) with `rustc 1.100.0 (0ef1bc386 2026-11-09)`. Call k uses t_dry_bulb = -20 + 60 * (k % 1000) / 1000 degC; `calc_from_rel_hum` also uses rel_hum = 0.5 and pressure = 101325 Pa. The harness reads the clock around a loop of 2,000,000 calls and divides by the number of calls. It reports the median of 7 runs. Inputs and results pass through `black_box`.
+
+- `sat_vap_pres`: 49.1 ns per call.
+- `calc_from_rel_hum`: 14336.1 ns per call.
+
+x86_64, 2 logical CPUs. Numbers vary per machine and run; the gate does not compare them.
