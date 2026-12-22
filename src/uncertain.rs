@@ -354,14 +354,14 @@ impl D {
             g: [self.g[0] * slope, self.g[1] * slope, self.g[2] * slope],
         }
     }
-    fn exp(self) -> Self {
+    fn exp_d(self) -> Self {
         let e = math::exp(self.v);
         self.map(e, e)
     }
-    fn ln(self) -> Self {
+    fn ln_d(self) -> Self {
         self.map(math::ln(self.v), 1.0 / self.v)
     }
-    fn powf(self, e: f64) -> Self {
+    fn pow_d(self, e: f64) -> Self {
         self.map(math::pow(self.v, e), e * math::pow(self.v, e - 1.0))
     }
 }
@@ -498,13 +498,13 @@ const FLOOR: &str = "hum_ratio floor";
 
 fn ln_pws_d(c: &LnPws, t: D) -> D {
     let poly = t * (c.linear + t * (c.square + t * (c.cube + t * c.fourth)));
-    c.inverse / t + c.constant + poly + c.log * t.ln()
+    c.inverse / t + c.constant + poly + c.log * t.ln_d()
 }
 
 /// Saturation pressure on a fixed side of the triple point.
 fn pws_fixed(sys: &System, t: D, upper: bool) -> D {
     let c = if upper { &sys.water } else { &sys.ice };
-    ln_pws_d(c, t + sys.zero_offset).exp()
+    ln_pws_d(c, t + sys.zero_offset).exp_d()
 }
 
 /// Saturation pressure; the triple point is a seam.
@@ -765,11 +765,11 @@ fn eval_thermal(sys: &System, name: &str, [a, b, c]: [D; 3], ctx: &mut Ctx) -> R
             one((1.0 + w) / volume(sys, a, w, c))
         }
         "standard_atm_pressure" => {
-            one(sys.std_pressure_0 * (1.0 - sys.std_pressure_k * a).powf(5.2559))
+            one(sys.std_pressure_0 * (1.0 - sys.std_pressure_k * a).pow_d(5.2559))
         }
         "standard_atm_temperature" => one(sys.std_temperature_0 - sys.std_temperature_k * a),
-        "sea_level_pressure" => one(a * (b / scale_height(sys, b, c)).exp()),
-        "station_pressure" => one(a / (b / scale_height(sys, b, c)).exp()),
+        "sea_level_pressure" => one(a * (b / scale_height(sys, b, c)).exp_d()),
+        "station_pressure" => one(a / (b / scale_height(sys, b, c)).exp_d()),
         "t_kelvin_from_t_celsius" | "t_rankine_from_t_fahrenheit" => one(a + sys.zero_offset),
         "t_celsius_from_t_kelvin" | "t_fahrenheit_from_t_rankine" => one(a - sys.zero_offset),
         "calc_from_rel_hum" | "calc_from_t_dew_point" | "calc_from_t_wet_bulb" => {

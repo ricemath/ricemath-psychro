@@ -102,6 +102,8 @@ fn a_bad_correlation_matrix_is_refused() {
         [[1.0, 0.5], [0.4, 1.0]],
         [[1.0, 0.0], [0.0, 2.0]],
         [[1.0, 1.5], [1.5, 1.0]],
+        [[1.0, f64::NAN], [0.5, 1.0]],
+        [[1.0, 0.5], [f64::NAN, 1.0]],
     ] {
         let e = si::vap_pres_from_rel_hum_propagate(&v, &s, Some(&bad)).unwrap_err();
         assert!(matches!(e, UncertainError::BadCorrelation { .. }), "{e}");
