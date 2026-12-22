@@ -65,7 +65,12 @@ public final class LoaderTest {
                         "DYLD_LIBRARY_PATH", "JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS", "_JAVA_OPTIONS")) {
                     builder.environment().remove(variable);
                 }
-                if (builder.start().waitFor() != 0) {
+                Process process = builder.start();
+                if (!process.waitFor(10, java.util.concurrent.TimeUnit.SECONDS)) {
+                    process.destroyForcibly();
+                    throw new AssertionError("loader child timed out: " + mode);
+                }
+                if (process.exitValue() != 0) {
                     throw new AssertionError("loader child failed: " + mode);
                 }
                 try (var files = Files.list(root)) {
