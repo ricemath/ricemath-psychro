@@ -8,7 +8,7 @@ The result contains humidity ratio, relative humidity, vapour pressure, enthalpy
 
 ### Get a result
 
-Calculate the air state with a dry bulb of 20 degC, a wet-bulb temperature of 15 degC and 101325 Pa.
+This program uses 20 degC dry-bulb temperature, 15 degC wet-bulb temperature and 101325 Pa pressure.
 
 ```rust run
 use ricemath_psychro::si;
@@ -24,11 +24,15 @@ fn main() -> Result<(), ricemath_psychro::Error> {
 ```
 
 ```text output
+humidity ratio: 0.008575 kg/kg
+wet-bulb temperature: 15.000 degC
+dew-point temperature: 11.733 degC
+enthalpy: 41886.2 J/kg
 ```
 
 ### Read an error
 
-Give a wet-bulb temperature of 25 degC above the dry bulb of 20 degC, and print the error.
+This program prints the error for a wet-bulb temperature of 25 degC above the dry bulb of 20 degC.
 
 ```rust run
 use ricemath_psychro::si;
@@ -45,13 +49,15 @@ fn main() {
 ```
 
 ```text output
+Err: Error { kind: InconsistentInputs, input: "t_wet_bulb" }
+kind: inconsistent_inputs, input: t_wet_bulb
 ```
 
 ## C
 
 ### Get a result
 
-Calculate the air state with a dry bulb of 20 degC, a wet-bulb temperature of 15 degC and 101325 Pa.
+This program uses 20 degC dry-bulb temperature, 15 degC wet-bulb temperature and 101325 Pa pressure.
 
 ```c run
 #include "ricemath_psychro.h"
@@ -62,7 +68,7 @@ int main(void)
 {
     double w, rh, t_dp, p_w, h, v, mu;
     int32_t code = rm_psychro_calc_from_t_wet_bulb_si(20.0, 15.0, 101325.0,
-                                                   &w, &rh, &t_dp, &p_w, &h, &v, &mu);
+                                                   &w, &t_dp, &rh, &p_w, &h, &v, &mu);
     if (code != 0) {
         printf("error: code %" PRId32 "\n", code);
         return 1;
@@ -76,11 +82,15 @@ int main(void)
 ```
 
 ```text output
+humidity ratio: 0.008575 kg/kg
+relative humidity: 0.589
+dew-point temperature: 11.733 degC
+enthalpy: 41886.2 J/kg
 ```
 
 ### Read an error
 
-Give a wet-bulb temperature of 25 degC above the dry bulb of 20 degC, and print the error.
+This program prints the error for a wet-bulb temperature of 25 degC above the dry bulb of 20 degC.
 
 ```c run
 #include "ricemath_psychro.h"
@@ -92,7 +102,7 @@ int main(void)
     static const char *const inputs[] = {"t_dry_bulb", "t_wet_bulb", "pressure"};
     double w, rh, t_dp, p_w, h, v, mu;
     int32_t code = rm_psychro_calc_from_t_wet_bulb_si(20.0, 25.0, 101325.0,
-                                                   &w, &rh, &t_dp, &p_w, &h, &v, &mu);
+                                                   &w, &t_dp, &rh, &p_w, &h, &v, &mu);
     int32_t input = code / 256 - 1;
     printf("status code: %" PRId32 "\n", code);
     printf("kind: %s\n", rm_psychro_error_kind_name(code));
@@ -104,13 +114,16 @@ int main(void)
 ```
 
 ```text output
+status code: 514
+kind: inconsistent_inputs
+input: 1 (t_wet_bulb)
 ```
 
 ## Python
 
 ### Get a result
 
-Calculate the air state with a dry bulb of 20 degC, a wet-bulb temperature of 15 degC and 101325 Pa.
+This program uses 20 degC dry-bulb temperature, 15 degC wet-bulb temperature and 101325 Pa pressure.
 
 ```python run
 import pyrmathpsychro as psy
@@ -124,11 +137,15 @@ print(f"enthalpy: {state.moist_air_enthalpy:.1f} J/kg")
 ```
 
 ```text output
+humidity ratio: 0.008575 kg/kg
+wet-bulb temperature: 15.000 degC
+dew-point temperature: 11.733 degC
+enthalpy: 41886.2 J/kg
 ```
 
 ### Read an error
 
-Give a wet-bulb temperature of 25 degC above the dry bulb of 20 degC, and print the error.
+This program prints the error for a wet-bulb temperature of 25 degC above the dry bulb of 20 degC.
 
 ```python run
 import pyrmathpsychro as psy
@@ -142,13 +159,15 @@ except psy.PsychroError as e:
 ```
 
 ```text output
+exception: InconsistentInputsError
+kind: inconsistent_inputs, input: t_wet_bulb, status: 514, code: 2
 ```
 
 ## JavaScript
 
 ### Get a result
 
-Calculate the air state with a dry bulb of 20 degC, a wet-bulb temperature of 15 degC and 101325 Pa.
+This program uses 20 degC dry-bulb temperature, 15 degC wet-bulb temperature and 101325 Pa pressure.
 
 ```js run
 import { readFileSync } from "node:fs";
@@ -164,11 +183,15 @@ console.log(`enthalpy: ${state.moist_air_enthalpy.toFixed(1)} J/kg`);
 ```
 
 ```text output
+humidity ratio: 0.008575 kg/kg
+wet-bulb temperature: 15.000 degC
+dew-point temperature: 11.733 degC
+enthalpy: 41886.2 J/kg
 ```
 
 ### Read an error
 
-Give a wet-bulb temperature of 25 degC above the dry bulb of 20 degC, and print the error.
+This program prints the error for a wet-bulb temperature of 25 degC above the dry bulb of 20 degC.
 
 ```js run
 import { readFileSync } from "node:fs";
@@ -186,13 +209,15 @@ try {
 ```
 
 ```text output
+error: PsychroError
+kind: inconsistent_inputs, input: t_wet_bulb, code: 2
 ```
 
 ## Go
 
 ### Get a result
 
-Calculate the air state with a dry bulb of 20 degC, a wet-bulb temperature of 15 degC and 101325 Pa.
+This program uses 20 degC dry-bulb temperature, 15 degC wet-bulb temperature and 101325 Pa pressure.
 
 ```go run
 package main
@@ -217,11 +242,15 @@ func main() {
 ```
 
 ```text output
+humidity ratio: 0.008575 kg/kg
+wet-bulb temperature: 15.000 degC
+dew-point temperature: 11.733 degC
+enthalpy: 41886.2 J/kg
 ```
 
 ### Read an error
 
-Give a wet-bulb temperature of 25 degC above the dry bulb of 20 degC, and print the error.
+This program prints the error for a wet-bulb temperature of 25 degC above the dry bulb of 20 degC.
 
 ```go run
 package main
@@ -244,4 +273,6 @@ func main() {
 ```
 
 ```text output
+error: input `t_wet_bulb` is inconsistent with the other inputs
+kind: inconsistent_inputs, input: t_wet_bulb
 ```

@@ -8,7 +8,7 @@ The result contains humidity ratio, relative humidity, vapour pressure, enthalpy
 
 ### Get a result
 
-Calculate the air state with a dry bulb of 20 degC, a dew-point temperature of 10 degC and 101325 Pa.
+This program uses 20 degC dry-bulb temperature, 10 degC dew-point temperature and 101325 Pa pressure.
 
 ```rust run
 use ricemath_psychro::si;
@@ -24,11 +24,15 @@ fn main() -> Result<(), ricemath_psychro::Error> {
 ```
 
 ```text output
+humidity ratio: 0.007630 kg/kg
+wet-bulb temperature: 14.130 degC
+dew-point temperature: 10.000 degC
+enthalpy: 39486.6 J/kg
 ```
 
 ### Read an error
 
-Give a dew-point temperature of 25 degC above the dry bulb of 20 degC, and print the error.
+This program prints the error for a dew-point temperature of 25 degC above the dry bulb of 20 degC.
 
 ```rust run
 use ricemath_psychro::si;
@@ -45,13 +49,15 @@ fn main() {
 ```
 
 ```text output
+Err: Error { kind: InconsistentInputs, input: "t_dew_point" }
+kind: inconsistent_inputs, input: t_dew_point
 ```
 
 ## C
 
 ### Get a result
 
-Calculate the air state with a dry bulb of 20 degC, a dew-point temperature of 10 degC and 101325 Pa.
+This program uses 20 degC dry-bulb temperature, 10 degC dew-point temperature and 101325 Pa pressure.
 
 ```c run
 #include "ricemath_psychro.h"
@@ -76,11 +82,15 @@ int main(void)
 ```
 
 ```text output
+humidity ratio: 0.007630 kg/kg
+wet-bulb temperature: 14.130 degC
+relative humidity: 0.525
+enthalpy: 39486.6 J/kg
 ```
 
 ### Read an error
 
-Give a dew-point temperature of 25 degC above the dry bulb of 20 degC, and print the error.
+This program prints the error for a dew-point temperature of 25 degC above the dry bulb of 20 degC.
 
 ```c run
 #include "ricemath_psychro.h"
@@ -104,13 +114,16 @@ int main(void)
 ```
 
 ```text output
+status code: 514
+kind: inconsistent_inputs
+input: 1 (t_dew_point)
 ```
 
 ## Python
 
 ### Get a result
 
-Calculate the air state with a dry bulb of 20 degC, a dew-point temperature of 10 degC and 101325 Pa.
+This program uses 20 degC dry-bulb temperature, 10 degC dew-point temperature and 101325 Pa pressure.
 
 ```python run
 import pyrmathpsychro as psy
@@ -124,11 +137,15 @@ print(f"enthalpy: {state.moist_air_enthalpy:.1f} J/kg")
 ```
 
 ```text output
+humidity ratio: 0.007630 kg/kg
+wet-bulb temperature: 14.130 degC
+dew-point temperature: 10.000 degC
+enthalpy: 39486.6 J/kg
 ```
 
 ### Read an error
 
-Give a dew-point temperature of 25 degC above the dry bulb of 20 degC, and print the error.
+This program prints the error for a dew-point temperature of 25 degC above the dry bulb of 20 degC.
 
 ```python run
 import pyrmathpsychro as psy
@@ -142,13 +159,15 @@ except psy.PsychroError as e:
 ```
 
 ```text output
+exception: InconsistentInputsError
+kind: inconsistent_inputs, input: t_dew_point, status: 514, code: 2
 ```
 
 ## JavaScript
 
 ### Get a result
 
-Calculate the air state with a dry bulb of 20 degC, a dew-point temperature of 10 degC and 101325 Pa.
+This program uses 20 degC dry-bulb temperature, 10 degC dew-point temperature and 101325 Pa pressure.
 
 ```js run
 import { readFileSync } from "node:fs";
@@ -164,11 +183,15 @@ console.log(`enthalpy: ${state.moist_air_enthalpy.toFixed(1)} J/kg`);
 ```
 
 ```text output
+humidity ratio: 0.007630 kg/kg
+wet-bulb temperature: 14.130 degC
+dew-point temperature: 10.000 degC
+enthalpy: 39486.6 J/kg
 ```
 
 ### Read an error
 
-Give a dew-point temperature of 25 degC above the dry bulb of 20 degC, and print the error.
+This program prints the error for a dew-point temperature of 25 degC above the dry bulb of 20 degC.
 
 ```js run
 import { readFileSync } from "node:fs";
@@ -186,13 +209,15 @@ try {
 ```
 
 ```text output
+error: PsychroError
+kind: inconsistent_inputs, input: t_dew_point, code: 2
 ```
 
 ## Go
 
 ### Get a result
 
-Calculate the air state with a dry bulb of 20 degC, a dew-point temperature of 10 degC and 101325 Pa.
+This program uses 20 degC dry-bulb temperature, 10 degC dew-point temperature and 101325 Pa pressure.
 
 ```go run
 package main
@@ -217,11 +242,15 @@ func main() {
 ```
 
 ```text output
+humidity ratio: 0.007630 kg/kg
+wet-bulb temperature: 14.130 degC
+dew-point temperature: 10.000 degC
+enthalpy: 39486.6 J/kg
 ```
 
 ### Read an error
 
-Give a dew-point temperature of 25 degC above the dry bulb of 20 degC, and print the error.
+This program prints the error for a dew-point temperature of 25 degC above the dry bulb of 20 degC.
 
 ```go run
 package main
@@ -244,4 +273,6 @@ func main() {
 ```
 
 ```text output
+error: input `t_dew_point` is inconsistent with the other inputs
+kind: inconsistent_inputs, input: t_dew_point
 ```
