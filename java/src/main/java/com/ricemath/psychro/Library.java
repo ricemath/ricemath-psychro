@@ -30,15 +30,24 @@ final class Library {
                 () -> new UnsatisfiedLinkError("the C library has no function " + symbol));
     }
 
+    private static SymbolLookup named(Path path, String file) {
+        try {
+            return SymbolLookup.libraryLookup(path, Arena.global());
+        } catch (IllegalArgumentException e) {
+            throw new UnsatisfiedLinkError("cannot load " + path + ". The system property " + PROPERTY
+                    + " or the environment variable " + ENVIRONMENT + " must name the file " + file);
+        }
+    }
+
     private static SymbolLookup open() {
         String file = System.mapLibraryName(NAME);
         String path = System.getProperty(PROPERTY);
         if (path != null && !path.isEmpty()) {
-            return SymbolLookup.libraryLookup(Path.of(path), Arena.global());
+            return named(Path.of(path), file);
         }
         path = System.getenv(ENVIRONMENT);
         if (path != null && !path.isEmpty()) {
-            return SymbolLookup.libraryLookup(Path.of(path), Arena.global());
+            return named(Path.of(path), file);
         }
         try (InputStream in = Library.class.getResourceAsStream("native/" + file)) {
             if (in != null) {
