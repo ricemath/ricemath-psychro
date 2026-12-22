@@ -15,9 +15,8 @@ UC = "docs/pages/under-construction.md"
 _LIVE = [("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
          ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
          ("Ada", "docs/ada.md"), ("Excel", "docs/excel.md"),
-         ("R", "r/README.md"), ("COBOL", "cobol/README.md"),
-         ("Java", "java/README.md")]
-_SOON = [("Perl", "perl"), ("Kotlin", "kotlin"),
+         ("R", "r/README.md"), ("COBOL", "cobol/README.md")]
+_SOON = [("Perl", "perl"), ("Java", "java"), ("Kotlin", "kotlin"),
          ("Fortran", "fortran"), ("MATLAB and Octave", "matlab"), ("C# and .NET", "csharp"),
          ("PHP", "php"), ("Swift", "swift"), ("Visual Basic", "vb")]
 LANGUAGES_LINE = "**Languages:** " + " | ".join(
