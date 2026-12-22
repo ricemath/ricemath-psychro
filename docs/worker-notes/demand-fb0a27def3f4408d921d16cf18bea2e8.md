@@ -4,3 +4,4 @@ I will verify bundled loading, unsupported-platform diagnostics, metadata, and w
 I will run the project gate and record any environment limits without publishing.
 Inspected the binding and five-target C matrix; added platform paths, private extraction cleanup, Maven metadata, and dependency examples.
 - 2026-12-22T22:31:14Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-fb0a27def3f4408d921d16cf18bea2e8.md, java/README.md, java/pom.xml, java/src/main/java/com/ricemath/psychro/Library.java, java/src/test/java/LoaderTest.java, java/src/test/java/PomTest.java, tools/gate.sh.
+Added jar loader/POM tests and the offline gate jar replay; wrote the five-host build, combined-jar replay, and tag-only Central workflow with explicit secret checks and an existing-version skip.
