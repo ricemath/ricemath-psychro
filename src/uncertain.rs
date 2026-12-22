@@ -30,6 +30,17 @@
 //! # Ok::<(), Box<dyn core::error::Error>>(())
 //! ```
 
+#![expect(
+    clippy::indexing_slicing,
+    clippy::cognitive_complexity,
+    clippy::needless_range_loop,
+    clippy::float_cmp,
+    clippy::match_same_arms,
+    clippy::too_many_lines,
+    reason = "arrays of at most 3 inputs and 8 outputs with fixed indices; one arm for each function; \
+              gradients are compared bit for bit to find a changed side"
+)]
+
 use crate::error::Error;
 use crate::math;
 use crate::system::{LnPws, MIN_HUM_RATIO, MOLAR_MASS_RATIO, System, VOLUME_FACTOR, WetBulbSet};
@@ -83,15 +94,48 @@ pub struct Measured<T> {
 impl<T: Real> Measured<T> {
     /// A measured number. The standard deviation must be finite and not negative.
     ///
+    /// # Usage
+    ///
+    /// Use it for each input of a `_u` function: the value and its standard deviation.
+    ///
     /// # Errors
     ///
     /// [`UncertainError::BadStdDev`] when `std_dev` is negative, infinite or NaN.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_psychro::Measured;
+    /// let t = Measured::new(25.0, 0.2)?;
+    /// assert_eq!(t.value(), 25.0);
+    /// assert!(Measured::new(25.0, -1.0).is_err());
+    /// # Ok::<(), ricemath_psychro::UncertainError>(())
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Measured::exact`]: an input without uncertainty.
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         check_std_dev("", std_dev.to_f64())?;
         Ok(Self { value, std_dev })
     }
 
     /// An exact number (standard deviation 0).
+    ///
+    /// # Usage
+    ///
+    /// Use it for an input that has no uncertainty, such as a fixed pressure.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_psychro::Measured;
+    /// assert_eq!(Measured::exact(101_325.0).std_dev(), 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Measured::new`]: a number with a standard deviation.
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -101,12 +145,42 @@ impl<T: Real> Measured<T> {
     }
 
     /// The nominal value.
+    ///
+    /// # Usage
+    ///
+    /// Read the value that was given to [`Measured::new`].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_psychro::Measured;
+    /// assert_eq!(Measured::exact(1.5).value(), 1.5);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Measured::std_dev`]: the standard deviation.
     #[must_use]
     pub fn value(&self) -> T {
         self.value
     }
 
     /// The standard deviation.
+    ///
+    /// # Usage
+    ///
+    /// Read the standard deviation that was given to [`Measured::new`].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_psychro::Measured;
+    /// assert_eq!(Measured::exact(1.5).std_dev(), 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Measured::value`]: the nominal value.
     #[must_use]
     pub fn std_dev(&self) -> T {
         self.std_dev
@@ -578,7 +652,6 @@ fn one(d: D) -> Out {
 }
 
 /// Evaluate one function: values and gradients of all its outputs.
-#[expect(clippy::too_many_lines, reason = "one arm for each function")]
 fn eval(sys: &System, name: &str, x: [f64; 3], ctx: &mut Ctx) -> Result<Out, Error> {
     let v = [D::var(x[0], 0), D::var(x[1], 1), D::var(x[2], 2)];
     let (a, b, c) = (v[0], v[1], v[2]);
@@ -1009,6 +1082,52 @@ pub(crate) fn analyze(
     Ok(out)
 }
 
+/// The one output of a scalar function, from its analysis (used by the generated functions).
+pub(crate) fn finish_scalar<T: Real, const N: usize>(
+    value: T,
+    analysis: &Analysis,
+) -> Result<Propagated<T, N>, UncertainError> {
+    match analysis[0] {
+        Ok(o) => {
+            let mut gradient = [T::from_f64(0.0); N];
+            for (g, x) in gradient.iter_mut().zip(o.gradient) {
+                *g = T::from_f64(x);
+            }
+            Ok(Propagated {
+                output: Uncertain {
+                    value,
+                    std_dev: T::from_f64(o.std_dev),
+                    warning: o.warning,
+                },
+                gradient,
+            })
+        }
+        Err(reason) => Err(UncertainError::Unavailable(Unavailable { reason })),
+    }
+}
+
+/// One field of a `calc_from_*` state, with its gradient written into `gradient`.
+pub(crate) fn finish_field<T: Real>(
+    analysis: &Analysis,
+    k: usize,
+    value: T,
+    gradient: &mut [[T; 3]; 8],
+) -> Field<T> {
+    match analysis[k] {
+        Ok(o) => {
+            for (g, x) in gradient[k].iter_mut().zip(o.gradient) {
+                *g = T::from_f64(x);
+            }
+            Ok(Uncertain {
+                value,
+                std_dev: T::from_f64(o.std_dev),
+                warning: o.warning,
+            })
+        }
+        Err(reason) => Err(Unavailable { reason }),
+    }
+}
+
 // ---- generated functions -----------------------------------------------------------------------
 
 macro_rules! count {
@@ -1080,25 +1199,7 @@ macro_rules! scalar_u {
             let (v, s, r) = $crate::uncertain::widen::<$ty, N>(values, std_devs, correlation);
             let names: [&'static str; N] = [$(stringify!($arg)),+];
             let a = $crate::uncertain::analyze(&$sys, stringify!($name), &names, &v, &s, r.as_ref())?;
-            match a[0] {
-                Ok(o) => {
-                    let mut gradient = [<$ty>::from_f64(0.0); N];
-                    for i in 0..N {
-                        gradient[i] = <$ty>::from_f64(o.gradient[i]);
-                    }
-                    Ok($crate::uncertain::Propagated {
-                        output: $crate::uncertain::Uncertain {
-                            value,
-                            std_dev: <$ty>::from_f64(o.std_dev),
-                            warning: o.warning,
-                        },
-                        gradient,
-                    })
-                }
-                Err(reason) => Err($crate::uncertain::UncertainError::Unavailable(
-                    $crate::uncertain::Unavailable { reason },
-                )),
-            }
+            $crate::uncertain::finish_scalar(value, &a)
         }
     };
 }
@@ -1203,20 +1304,8 @@ macro_rules! calc_u {
             let names: [&'static str; 3] = [stringify!($a), stringify!($b), stringify!($c)];
             let an = $crate::uncertain::analyze(&$sys, stringify!($name), &names, &v, &s, r.as_ref())?;
             let mut gradient = [[<$ty>::from_f64(0.0); 3]; 8];
-            let mut field = |k: usize, value: $ty| -> $crate::uncertain::Field<$ty> {
-                match an[k] {
-                    Ok(o) => {
-                        for i in 0..3 {
-                            gradient[k][i] = <$ty>::from_f64(o.gradient[i]);
-                        }
-                        Ok($crate::uncertain::Uncertain {
-                            value,
-                            std_dev: <$ty>::from_f64(o.std_dev),
-                            warning: o.warning,
-                        })
-                    }
-                    Err(reason) => Err($crate::uncertain::Unavailable { reason }),
-                }
+            let mut field = |k: usize, value: $ty| {
+                $crate::uncertain::finish_field(&an, k, value, &mut gradient)
             };
             let state = $crate::uncertain::MoistAirU {
                 hum_ratio: field(0, plain.hum_ratio),
