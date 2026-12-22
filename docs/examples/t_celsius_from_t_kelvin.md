@@ -21,7 +21,7 @@ fn main() -> Result<(), ricemath_psychro::Error> {
 ```
 
 ```text output
-TBD
+temperature: 20.00 degC
 ```
 
 ### Read an error
@@ -43,7 +43,8 @@ fn main() {
 ```
 
 ```text output
-TBD
+Err: Error { kind: NonFinite, input: "t_kelvin" }
+kind: non_finite, input: t_kelvin
 ```
 
 ## C
@@ -71,7 +72,7 @@ int main(void)
 ```
 
 ```text output
-TBD
+temperature: 20.00 degC
 ```
 
 ### Read an error
@@ -100,7 +101,9 @@ int main(void)
 ```
 
 ```text output
-TBD
+status code: 260
+kind: non_finite
+input: 0 (t_kelvin)
 ```
 
 ## Python
@@ -117,7 +120,7 @@ print(f"temperature: {result['t_celsius']:.2f} degC")
 ```
 
 ```text output
-TBD
+temperature: 20.00 degC
 ```
 
 ### Read an error
@@ -135,7 +138,8 @@ except psy.PsychroError as e:
 ```
 
 ```text output
-TBD
+exception: NonFiniteError
+kind: non_finite, input: t_kelvin, status: 260, code: 4
 ```
 
 ## JavaScript
@@ -155,7 +159,7 @@ console.log(`temperature: ${result.t_celsius.toFixed(2)} degC`);
 ```
 
 ```text output
-TBD
+temperature: 20.00 degC
 ```
 
 ### Read an error
@@ -178,7 +182,8 @@ try {
 ```
 
 ```text output
-TBD
+error: PsychroError
+kind: non_finite, input: t_kelvin, code: 4
 ```
 
 ## Go
@@ -207,7 +212,7 @@ func main() {
 ```
 
 ```text output
-TBD
+temperature: 20.00 degC
 ```
 
 ### Read an error
@@ -236,5 +241,6 @@ func main() {
 ```
 
 ```text output
-TBD
+error: input `t_kelvin` is not a finite number
+kind: non_finite, input: t_kelvin
 ```

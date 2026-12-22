@@ -21,7 +21,7 @@ fn main() -> Result<(), ricemath_psychro::Error> {
 ```
 
 ```text output
-TBD
+station pressure: 95524.6 Pa
 ```
 
 ### Read an error
@@ -43,7 +43,8 @@ fn main() {
 ```
 
 ```text output
-TBD
+Err: Error { kind: NonFinite, input: "t_dry_bulb" }
+kind: non_finite, input: t_dry_bulb
 ```
 
 ## C
@@ -71,7 +72,7 @@ int main(void)
 ```
 
 ```text output
-TBD
+station pressure: 95524.6 Pa
 ```
 
 ### Read an error
@@ -100,7 +101,9 @@ int main(void)
 ```
 
 ```text output
-TBD
+status code: 772
+kind: non_finite
+input: 2 (t_dry_bulb)
 ```
 
 ## Python
@@ -117,7 +120,7 @@ print(f"station pressure: {result['station_pressure']:.1f} Pa")
 ```
 
 ```text output
-TBD
+station pressure: 95524.6 Pa
 ```
 
 ### Read an error
@@ -136,7 +139,8 @@ except psy.PsychroError as e:
 ```
 
 ```text output
-TBD
+exception: NonFiniteError
+kind: non_finite, input: t_dry_bulb, status: 772, code: 4
 ```
 
 ## JavaScript
@@ -156,7 +160,7 @@ console.log(`station pressure: ${result.station_pressure.toFixed(1)} Pa`);
 ```
 
 ```text output
-TBD
+station pressure: 95524.6 Pa
 ```
 
 ### Read an error
@@ -179,7 +183,8 @@ try {
 ```
 
 ```text output
-TBD
+error: PsychroError
+kind: non_finite, input: t_dry_bulb, code: 4
 ```
 
 ## Go
@@ -208,7 +213,7 @@ func main() {
 ```
 
 ```text output
-TBD
+station pressure: 95524.6 Pa
 ```
 
 ### Read an error
@@ -237,5 +242,6 @@ func main() {
 ```
 
 ```text output
-TBD
+error: input `t_dry_bulb` is not a finite number
+kind: non_finite, input: t_dry_bulb
 ```
