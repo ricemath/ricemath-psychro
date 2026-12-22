@@ -26,6 +26,20 @@ public final class ReplayTest {
         return b.toString();
     }
 
+    /** Reads a number as the C library writes it: also inf, -inf and nan. */
+    static double num(String t) {
+        switch (t.toLowerCase(java.util.Locale.ROOT)) {
+            case "inf", "+inf", "infinity":
+                return Double.POSITIVE_INFINITY;
+            case "-inf", "-infinity":
+                return Double.NEGATIVE_INFINITY;
+            case "nan", "+nan", "-nan":
+                return Double.NaN;
+            default:
+                return Double.parseDouble(t);
+        }
+    }
+
     static double[] outputs(Object r) throws ReflectiveOperationException {
         if (r instanceof Number n) {
             return new double[] {n.doubleValue()};
@@ -68,7 +82,7 @@ public final class ReplayTest {
             int nin = m.getParameterCount();
             Object[] in = new Object[nin];
             for (int i = 0; i < nin; i++) {
-                double v = Double.parseDouble(t[5 + i]);
+                double v = num(t[5 + i]);
                 in[i] = f32 ? (Object) (float) v : (Object) v;
             }
             try {
@@ -78,14 +92,18 @@ public final class ReplayTest {
                     continue;
                 }
                 double[] got = outputs(r);
-                double tol = Double.parseDouble(t[5 + nin]);
+                double tol = num(t[5 + nin]);
                 int n = Integer.parseInt(t[6 + nin]);
                 for (int j = 0; j < n; j++) {
                     int k = Integer.parseInt(t[7 + nin + 4 * j]);
-                    double want = Double.parseDouble(t[8 + nin + 4 * j]);
-                    double a = Double.parseDouble(t[9 + nin + 4 * j]);
-                    double s = Double.parseDouble(t[10 + nin + 4 * j]);
+                    double want = num(t[8 + nin + 4 * j]);
+                    double a = num(t[9 + nin + 4 * j]);
+                    double s = num(t[10 + nin + 4 * j]);
                     double den = a * Math.abs(want) + s;
+                    if (f32) {
+                        want = (float) want;
+                        got[k] = (float) got[k];
+                    }
                     double d = Math.abs(got[k] - want);
                     double e = den > 0 ? d / den : d;
                     if (!(e <= tol)) {
