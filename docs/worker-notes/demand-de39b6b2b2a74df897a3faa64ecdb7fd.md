@@ -32,3 +32,5 @@ SIMD uncertainty tests are passing, including corner and jump cases. No addition
 Full gate reached aarch64 SIMD runtime checks; core, no_std, host SIMD and new C checks remain passing.
 All 10,404 fixtures replayed successfully and generated docs/site checks passed. The gate is now validating WebAssembly and language bindings.
 The full gate passed native C uncertainty replay/layout checks and both host/ARM symbol comparisons, then advanced to Go and the remaining language bindings.
+Gate stopped at Go staticcheck because its default cache is outside writable roots. Retrying the full gate with XDG_CACHE_HOME under /tmp; no product-source change is needed.
+Checking Go lint directly with the writable cache while the full gate retries, so any remaining environment issue is identified early.
