@@ -16,7 +16,7 @@ static void check(int condition)
 static void plain64(const struct rm_uncertain_entry *entry,
                     const double *input, const double *output)
 {
-    double result[7];
+    double result[7] = {0};
     const size_t count = sizeof(rm_replay_table) / sizeof(rm_replay_table[0]);
         for (size_t i = 0; i < count; ++i) {
             const struct rm_replay_entry *p = &rm_replay_table[i];
@@ -30,7 +30,7 @@ static void plain64(const struct rm_uncertain_entry *entry,
 static void plain32(const struct rm_uncertain_entry *entry,
                     const float *input, const float *output)
 {
-    float result[7];
+    float result[7] = {0};
     const size_t count = sizeof(rm_replay_table) / sizeof(rm_replay_table[0]);
         for (size_t i = 0; i < count; ++i) {
             const struct rm_replay_entry *p = &rm_replay_table[i];
@@ -44,16 +44,16 @@ static void plain32(const struct rm_uncertain_entry *entry,
 static void replay_row(const struct rm_uncertain_entry *entry, const char *field,
                        const double *value, const double *reference)
 {
-    double sd[3];
-    double v[7];
-    float vf[3];
-    float sf[3];
-    float ov[7];
-    int32_t notes[7];
-    rm_measured in[3];
-    rm_measured_f32 in32[3];
-    rm_measured_out out[7];
-    rm_measured_out_f32 out32[7];
+    double sd[3] = {0};
+    double v[7] = {0};
+    float vf[3] = {0};
+    float sf[3] = {0};
+    float ov[7] = {0};
+    int32_t notes[7] = {0};
+    rm_measured in[3] = {{0}};
+    rm_measured_f32 in32[3] = {{0}};
+    rm_measured_out out[7] = {{0}};
+    rm_measured_out_f32 out32[7] = {{0}};
     int k = 0;
     double expected = 0;
     for (int i = 0; i < entry->n; ++i) {
@@ -67,8 +67,8 @@ static void replay_row(const struct rm_uncertain_entry *entry, const char *field
     while (k < entry->m && strcmp(field, entry->outputs[k]) != 0) { ++k; }
     check(k < entry->m);
     if (entry->p != NULL) {
-        double s[7];
-        double g[21];
+        double s[7] = {0};
+        double g[21] = {0};
         check(entry->p(value, sd, NULL, v, s, notes, g) == 0);
         check(entry->u(in, out) == 0);
         plain64(entry, value, v);
@@ -84,12 +84,19 @@ static void replay_row(const struct rm_uncertain_entry *entry, const char *field
             check(out[i].std_dev == s[i] && out[i].note == notes[i]);
         }
     } else {
-        float os[7];
-        float og[21];
+        float os[7] = {0};
+        float og[21] = {0};
         check(entry->p32(vf, sf, NULL, ov, os, notes, og) == 0);
         check(entry->u32(in32, out32) == 0);
         plain32(entry, vf, ov);
         check(fabs((double)os[k] - expected) <= 1e-4 * fmax(expected, 1e-300));
+        for (int i = 0; i < entry->n; ++i) {
+            const double share = fabs(reference[i] * sd[i]) / fmax(expected, 1e-300);
+            const double err = share >= 1e-6 ?
+                fabs(((double)og[k * entry->n + i] - reference[i]) / reference[i]) :
+                fabs((double)og[k * entry->n + i] - reference[i]) * sd[i] / fmax(expected, 1e-300);
+            check(err <= 1e-4);
+        }
         for (int i = 0; i < entry->m; ++i) {
             check(memcmp((const void *)&out32[i].value, (const void *)&ov[i], sizeof(float)) == 0);
             check(out32[i].std_dev == os[i] && out32[i].note == notes[i]);
@@ -136,6 +143,27 @@ static void replay(void)
     }
     check(fclose(file) == 0);
     check(rows > 600);
+}
+
+static void pointer_contracts32(void)
+{
+    const float value[2] = {25, 0.5F};
+    const float sd[2] = {0.2F, 0.02F};
+    float ov = 123;
+    float os = 456;
+    int32_t note = 789;
+    const rm_measured_f32 t = {25, 0.2F};
+    const rm_measured_f32 bad = {0.5F, -1};
+    rm_measured_out_f32 out = {123, 456, 789};
+    for (int i = 0; i < 5; ++i) {
+        check(rm_psychro_vap_pres_from_rel_hum_si_f32_propagate(
+            i == 0 ? NULL : value, i == 1 ? NULL : sd, NULL,
+            i == 2 ? NULL : &ov, i == 3 ? NULL : &os, i == 4 ? NULL : &note, NULL) == 5);
+        check(ov == 123 && os == 456 && note == 789);
+    }
+    check(rm_psychro_vap_pres_from_rel_hum_si_f32_u(t, bad, &out) == 518);
+    check(out.value == 123 && out.std_dev == 456 && out.note == 789);
+    check(rm_psychro_vap_pres_from_rel_hum_si_f32_propagate(value, sd, NULL, &ov, &os, &note, NULL) == 0);
 }
 
 static void pointer_contracts(void)
@@ -227,7 +255,7 @@ static void *thread_run(void *arg)
 int main(void)
 {
     pthread_t threads[4];
-    replay(); contracts(); pointer_contracts();
+    replay(); contracts(); pointer_contracts(); pointer_contracts32();
     for (int i = 0; i < 4; ++i) { check(pthread_create(&threads[i], NULL, thread_run, NULL) == 0); }
     for (int i = 0; i < 4; ++i) { check(pthread_join(threads[i], NULL) == 0); }
     puts("uncertain C ABI: reference replay, errors, warnings and four threads passed");

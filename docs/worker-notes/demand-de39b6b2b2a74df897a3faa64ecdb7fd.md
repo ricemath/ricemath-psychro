@@ -11,3 +11,4 @@ Split plain-result and fixture parsing helpers to keep test complexity within th
 Expanded propagation checks to every required pointer, invalid correlations, error preservation across all output arrays, and an explicit corner. Both-header export check confirms 520 exported symbols.
 The gate self-test hit a race copying the transient codegraph index; excluded that index beside existing build/VCS exclusions. Added compilation and execution of the new documentation example.
 Focused C replay and strict GCC checks pass. Resolving cppcheck scope/nullability observations in the test harness; no runtime wrapper behavior changed.
+Added f32 gradient-reference comparisons, required-pointer checks, and bad-standard-deviation preservation. Documentation examples compile and execute in the Node test.
