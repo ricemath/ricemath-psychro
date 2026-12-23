@@ -18,3 +18,5 @@ The byte comparison used git-show output truncated by the workspace command wrap
 The latest gate is past Rust and lint checks. Running the requested real-browser checkout-page smoke check while the full gate continues.
 The browser smoke attempt could not import Playwright in the default Python environment; no served page changed in this task. The full gate has passed language lint and is running workspace tests.
 All new focused checks remain green; waiting for workspace compilation in the full gate. No core formulas, fixtures, specifications, or plain ABI declarations were changed.
+The requested Playwright package is absent from both installed Python and Node environments, so browser smoke cannot run offline. No HTML or served-page behavior changed; C and Node documentation validation passed.
+AddressSanitizer/UBSan replay and thread checks pass. Full gate is compiling workspace test targets; strict C lint, Python lint, generated-file checks and targeted documentation checks are green.
