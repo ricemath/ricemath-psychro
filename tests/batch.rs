@@ -6,13 +6,14 @@ use ricemath_psychro::batch::{self, BatchError, Units};
 use ricemath_psychro::{Error, ip, si};
 type Value = Result<f64, Error>;
 type Batch = fn(Units, &[f64], &[f64], &[f64], &mut [Value]) -> Result<(), BatchError>;
+type Values = fn(Units, &[f64], &[f64], &[f64], &mut [f64], &mut [i32]) -> Result<(), BatchError>;
 type Scalar = fn(f64, f64, f64) -> Value;
 #[derive(Clone, Copy)]
 struct Case {
     name: &'static str,
     args: &'static [&'static str],
     batch: Batch,
-    values: fn(Units, &[f64], &[f64], &[f64], &mut [f64], &mut [i32]) -> Result<(), BatchError>,
+    values: Values,
     scalar: [Scalar; 2],
 }
 macro_rules! cases {
@@ -192,5 +193,37 @@ fn value_status_shape_errors_do_not_write() {
         ));
         assert_eq!(values, [99.0]);
         assert_eq!(status, [77, 88]);
+    }
+}
+
+#[test]
+fn documented_value_status_example() {
+    // Given the documented SI example, when evaluated, then the printed values match every page.
+    let (mut out, mut status) = ([0.0; 2], [-1; 2]);
+    batch::moist_air_enthalpy_values(
+        Units::Si,
+        &[20.0, f64::NAN],
+        &[0.01, 0.01],
+        &mut out,
+        &mut status,
+    )
+    .unwrap();
+    let printed = format!(
+        "{:.2} {}\n{} {}",
+        out[0],
+        status[0],
+        out[1].is_nan(),
+        status[1]
+    );
+    assert_eq!(printed, "45502.00 0\ntrue 260");
+    for page in [
+        "README.md",
+        "docs/c-api.md",
+        "docs/python.md",
+        "docs/python-notes.md",
+        "python/README.md",
+    ] {
+        let text = std::fs::read_to_string(page).unwrap();
+        assert!(text.contains(&format!("```text\n{printed}\n```")), "{page}");
     }
 }

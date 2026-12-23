@@ -75,7 +75,19 @@ deviations and an optional correlation matrix. These are first-order estimates.
 Warnings use `near_limit`. A corner returns the larger standard deviation plus
 the measured step; a jump makes the affected output unavailable with a reason.
 A single unavailable output is an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
-Batch functions take plain numbers only.
+Batch functions take plain numbers only. For `moist_air_enthalpy`,
+`t_dry_bulb_from_enthalpy_and_hum_ratio`, `moist_air_volume`, `moist_air_density`,
+`dry_air_density` and `hum_ratio_from_vap_pres`, Rust also offers a `_values`
+form. These functions use the same inputs, units and error rules as the scalar
+functions below. They write f64 values and a separate i32 status array:
+0 for success, NaN and an error code for a failed lane. Other lanes stay correct.
+C offers `_batch` and `_f32_batch` forms for SI and IP. Python uses these columns
+through `call_batch` and `call32_batch`.
+
+For example, `moist_air_enthalpy_values` with SI temperatures `[20.0, NaN]`
+and humidity ratios `[0.01, 0.01]` gives the first enthalpy as `45502.00 J/kg`
+(to two decimal places) and statuses `[0, 260]`. The second enthalpy is NaN.
+See the [Rust example](../../README.md#batch-functions-and-simd).
 
 ## How the parts fit together
 

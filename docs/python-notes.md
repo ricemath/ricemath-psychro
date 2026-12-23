@@ -74,6 +74,33 @@ A buffer with a wrong format raises `BufferError`.
 Buffers with different lengths raise `LengthMismatchError`.
 In both cases the function writes nothing.
 
+
+For `moist_air_enthalpy`, `t_dry_bulb_from_enthalpy_and_hum_ratio`,
+`moist_air_volume`, `moist_air_density`, `dry_air_density` and
+`hum_ratio_from_vap_pres`, both Python backends use plain values and separate
+status columns. The ctypes backend makes one C call for the whole array.
+Inputs and results keep the scalar SI or IP units. Inputs are copied before
+outputs are written, so read-only inputs and overlapping buffers work.
+
+```python
+from array import array
+import math
+import pyrmathpsychro as psy
+
+inputs = {"t_dry_bulb": array("d", [20.0, math.nan]),
+          "hum_ratio": array("d", [0.01, 0.01])}
+out = {"moist_air_enthalpy": array("d", [0.0, 0.0])}
+status = array("i", [-1, -1])
+psy.call_batch("moist_air_enthalpy", "si", inputs, out, status)
+print(f"{out['moist_air_enthalpy'][0]:.2f} {status[0]}")
+print(f"{str(math.isnan(out['moist_air_enthalpy'][1])).lower()} {status[1]}")
+```
+
+```text
+45502.00 0
+true 260
+```
+
 ## NaN and infinity
 
 A NaN or infinite input raises `NonFiniteError`.
