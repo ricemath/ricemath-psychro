@@ -296,6 +296,13 @@ func (s *System) eval(name string, x [3]float64, c *evalCtx) (outs, error) {
 		pt := s.pwsD(a, c)
 		d, err := s.dewLimited(a, mul(b, pt), c)
 		return single(d), err
+	}
+	return s.evalMoist(name, a, b, p, c)
+}
+
+// evalMoist is the second half of eval.
+func (s *System) evalMoist(name string, a, b, p dual, c *evalCtx) (outs, error) {
+	switch name {
 	case "hum_ratio_from_vap_pres":
 		return single(wFromPw(a, b, c)), nil
 	case "vap_pres_from_hum_ratio":
@@ -318,17 +325,17 @@ func (s *System) eval(name string, x [3]float64, c *evalCtx) (outs, error) {
 		return single(div(w, add(kc(1.0), w))), nil
 	case "hum_ratio_from_specific_hum":
 		return single(floorD(div(a, sub(kc(1.0), a)), c)), nil
+	}
+	return s.evalWet(name, a, b, p, c)
+}
+
+// evalWet is the third part of eval.
+func (s *System) evalWet(name string, a, b, p dual, c *evalCtx) (outs, error) {
+	switch name {
 	case "hum_ratio_from_t_wet_bulb":
 		return single(s.wbForward(a, b, p, c)), nil
 	case "t_wet_bulb_from_hum_ratio", "t_wet_bulb_from_t_dew_point", "t_wet_bulb_from_rel_hum":
 		return s.wetBulbOutput(name, a, b, p, c)
-	}
-	return s.evalMoist(name, a, b, p, c)
-}
-
-// evalMoist is the second half of eval.
-func (s *System) evalMoist(name string, a, b, p dual, c *evalCtx) (outs, error) {
-	switch name {
 	case "rel_hum_from_t_wet_bulb":
 		w := s.wbForward(a, b, p, c)
 		pw := pwFromW(w, p, c)
