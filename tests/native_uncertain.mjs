@@ -96,5 +96,13 @@ for(const language of ['fortran','cobol','ada']) {
     const invalid=run(language,[{...base,sd:[NaN,0]},{...base,sd:[Infinity,0]}]);
     invalid.forEach(r=>assert.equal(r.code%256,6));
   }
+  const saturation=run(language,[{name:'sat_vap_pres',unit:'ip',values:[77],sd:[0]}])[0].result[0].value;
+  const corner=run(language,[{name:'t_dew_point_from_vap_pres',unit:'ip',values:[77,saturation],
+    sd:[0.1,0.01],corr:[1,0.9,0.9,1,0,0,0,0,0]}])[0];
+  assert.equal(corner.code,0);
+  const cg=corner.result[0].gradient;
+  assert.equal(corner.result[0].note%256,1);
+  close(corner.result[0].sd,Math.sqrt((cg[0]*0.1)**2+(cg[1]*0.01)**2+
+    2*0.9*cg[0]*0.1*cg[1]*0.01));
   console.log(`${language}: ${cases.length} reference rows and uncertainty edge cases passed`);
 }

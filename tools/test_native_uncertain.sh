@@ -21,6 +21,11 @@ mkdir -p target/native-uncertain/ada
    ../../../ada/tests/uncertain_contract.adb -o ../ada-contract -largs \
    -Wl,--whole-archive "$lib" -Wl,--no-whole-archive -ldl -lpthread -lm)
 target/native-uncertain/ada-contract
+(cd target/native-uncertain/ada
+ nice -n 10 gnatmake -q -j4 -gnat2022 -gnata -gnatVa -gnatVF -I../../../ada/src \
+   ../../../ada/tests/nonfinite_uncertain.adb -o ../ada-nonfinite -largs \
+   -Wl,--whole-archive "$lib" -Wl,--no-whole-archive -ldl -lpthread -lm)
+target/native-uncertain/ada-nonfinite
 gfortran -std=f2008 -I target/native-uncertain -o target/native-uncertain/fortran-contract \
   fortran/test/uncertain_contract.f90 target/native-uncertain/psychro.o "$lib" -ldl -lpthread -lm
 target/native-uncertain/fortran-contract
