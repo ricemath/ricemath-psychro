@@ -7,7 +7,7 @@ import ctypes
 import importlib
 import sys
 import warnings
-from math import copysign
+from math import copysign, isfinite
 from typing import TYPE_CHECKING
 
 from ._errors import ERROR_TYPES, PsychroError
@@ -90,6 +90,9 @@ def propagate(name: str, variant: str, inputs: Mapping, *, single: bool = False)
     objects, values, deviations, measured = _inputs(inputs, info.inputs)
     supplied = STATE_INPUTS.get(name)
     keys = [key for key in info.outputs if key != supplied]
+    for index, deviation in enumerate(deviations):
+        if deviation < 0 or not isfinite(deviation):
+            _failure(6 + 256 * (index + 1), name, variant, info.inputs, keys)
     scalar = ctypes.c_float if single else ctypes.c_double
     n, m = len(values), len(keys)
     vector, output = scalar * n, scalar * m

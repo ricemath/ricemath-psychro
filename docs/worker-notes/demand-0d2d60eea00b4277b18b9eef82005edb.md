@@ -29,3 +29,4 @@ Full gate continues with platform and binding validation; focused uncertainty su
 Full gate continues with platform and binding validation; focused uncertainty suites pass. No additional code changes are needed.
 Full gate continues with platform and binding validation; focused uncertainty suites pass. No additional code changes are needed.
 Full gate continues with platform and binding validation; focused uncertainty suites pass. No additional code changes are needed.
+Gate reached Go checks, then failed because staticcheck cannot write its default cache in this sandbox. Restarting with XDG_CACHE_HOME under target/. Added pre-conversion rejection of tiny negative f32 standard deviations in both bindings.

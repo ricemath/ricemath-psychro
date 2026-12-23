@@ -69,8 +69,9 @@ test_that("Given one shared source, When results are subtracted, Then derivative
 })
 
 test_that("Given bad inputs and limits, When called, Then errors and warnings name inputs", {
-  for (sd in c(-1, Inf, NaN)) {
+  for (sd in c(-1, -1e-50, Inf, NaN)) {
     expect_error(sat_vap_pres_si(measured(25, sd)), "std_dev", class = "ricemath_psychro_error")
+    expect_error(sat_vap_pres_si_f32(measured(25, sd)), "std_dev", class = "ricemath_psychro_error")
   }
   expect_error(sat_vap_pres_si(measured(500, 0.1)), "t_dry_bulb", class = "ricemath_psychro_error")
   expect_warning(sat_vap_pres_si(measured(199.9, 0.1)), "t_dry_bulb",

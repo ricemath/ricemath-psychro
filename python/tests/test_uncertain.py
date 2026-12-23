@@ -97,11 +97,12 @@ def test_shared_source(invoke: object) -> None:
     assert bits(a.nominal) == bits(plain["dry_air_enthalpy"])
 
 
-@pytest.mark.parametrize("sd", [-1, math.inf, math.nan])
-def test_bad_deviation(sd: float) -> None:
+@pytest.mark.parametrize("invoke", [psy.call, psy.call32, _call.call, _call.call32])
+@pytest.mark.parametrize("sd", [-1, -1e-50, math.inf, math.nan])
+def test_bad_deviation(invoke: object, sd: float) -> None:
     """Given a bad std_dev, when dispatched, then the binding error names it."""
     with pytest.raises(psy.PsychroError, match="t_dry_bulb std_dev"):
-        psy.call("sat_vap_pres", "si", {"t_dry_bulb": Measured(25, sd)})
+        invoke("sat_vap_pres", "si", {"t_dry_bulb": Measured(25, sd)})
 
 
 def test_errors_limits_and_jump() -> None:

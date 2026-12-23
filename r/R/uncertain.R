@@ -22,6 +22,8 @@
   }
   values <- vapply(args, number, numeric(1), "nominal")
   sd <- vapply(args, number, numeric(1), "std_dev")
+  invalid <- which(!is.finite(sd) | sd < 0)
+  if (length(invalid)) .rm_stop(as.integer(6 + 256 * invalid[1]), in_names, out_names)
   n <- length(args)
   corr <- diag(n)
   op <- utils::getS3method("Ops", "uncertain", optional = TRUE)
