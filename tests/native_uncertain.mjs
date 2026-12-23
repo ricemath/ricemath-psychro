@@ -32,8 +32,8 @@ function run(language, cases) {
     for(let j=0;j<e.m;j++) {
       const nums = lines[pos++].trim().split(/\s+/).map(Number), text=lines[pos++].trim();
       const [value,sd,note] = nums;
-      const plain = language==='fortran'?nums[3]:value;
-      const gradient=nums.slice(language==='fortran'?4:3);
+      const plain = language!=='cobol'?nums[3]:value;
+      const gradient=nums.slice(language!=='cobol'?4:3);
       if(note%256!==2) assert.equal(value,plain,'nominal result must match plain result');
       if(note) assert.match(text,/near_limit|unavailable/);
       result.push({value,sd,note,gradient,text});
@@ -41,8 +41,9 @@ function run(language, cases) {
     return {code,result};
   });
 }
-for(const language of ['fortran','cobol']) {
-  const cases = rows.map(r=>({...r,sd:r.values.map(v=>v===0?1e-4:1e-4*Math.abs(v))}));
+for(const language of ['fortran','cobol','ada']) {
+  const selected = language==='ada'?rows.filter(r=>r.unit==='ip'||['sat_vap_pres','vap_pres_from_rel_hum','rel_hum_from_vap_pres','vap_pres_from_t_dew_point','hum_ratio_from_vap_pres','vap_pres_from_hum_ratio','hum_ratio_from_rel_hum','rel_hum_from_hum_ratio','hum_ratio_from_t_dew_point'].includes(r.name)):rows;
+  const cases = selected.map(r=>({...r,sd:r.values.map(v=>v===0?1e-4:1e-4*Math.abs(v))}));
   const results = run(language,cases);
   for(let i=0;i<cases.length;i++) {
     const c=cases[i], r=results[i]; assert.equal(r.code,0,`${language} ${c.name}`);
@@ -72,11 +73,11 @@ for(const language of ['fortran','cobol']) {
   assert.equal(e[8].code,0);assert.equal(e[8].result[0].note%256,1);
   const g=e[5].result[0].gradient, sd=base.sd;
   close(e[5].result[0].sd,Math.sqrt((g[0]*sd[0])**2+(g[1]*sd[1])**2+g[0]*sd[0]*g[1]*sd[1]));
-  if(language==='fortran') {
+  if(language!=='cobol') {
     const narrow=run(language,[{...base,width:32}]);assert.equal(narrow[0].code,0);
     close(narrow[0].result[0].sd,e[0].result[0].sd,1e-4);
     assert.match(e[3].text,/std_dev/);
     assert.match(e[2].result[0].text,/rel_hum/);
   }
-  console.log(`${language}: ${rows.length} reference rows and uncertainty edge cases passed`);
+  console.log(`${language}: ${cases.length} reference rows and uncertainty edge cases passed`);
 }
