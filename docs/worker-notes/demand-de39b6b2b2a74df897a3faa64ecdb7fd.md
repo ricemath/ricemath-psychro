@@ -40,3 +40,4 @@ Full gate continues through repeated Rust feature configurations; no additional 
 Repeated uncertainty suite passed all 14 tests, including its Monte Carlo checks; the full gate continues.
 Full gate is running Rust documentation tests after passing the repeated runtime suites; no new failures.
 All 554 Rust documentation tests passed. Full gate advanced to host/ARM bit and nonfinite-error interoperability comparisons.
+The full retry reached Go lint with the verified writable-cache environment; native C uncertainty checks passed again in this run.
