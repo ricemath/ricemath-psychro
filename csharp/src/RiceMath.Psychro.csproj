@@ -9,10 +9,30 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <AssemblyName>RiceMath.Psychro</AssemblyName>
     <RootNamespace>RiceMath.Psychro</RootNamespace>
+    <PackageId>RiceMath.Psychro</PackageId>
+    <Version>0.1.2</Version>
+    <Description>Psychrometric functions (moist air properties) in SI and IP units. The package holds the psychro C library for each platform, so there is no library to install.</Description>
+    <Authors>RiceMath</Authors>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-psychro</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>psychrometrics;humidity;air;dew-point;hvac</PackageTags>
+    <!-- NativeStage: a folder with one subfolder for each platform (rid) that holds the C library files. -->
+    <NativeStage></NativeStage>
   </PropertyGroup>
 
   <ItemGroup>
     <Compile Remove="obj/**;bin/**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(NativeStage)' != ''">
+    <None Include="$(NativeStage)/*/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)native/" Visible="false" />
   </ItemGroup>
 
 </Project>
