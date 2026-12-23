@@ -34,10 +34,7 @@ def text(root: ET.Element, path: str) -> str:
 def check_pom(pom: str, cargo: str) -> None:
     """Check the POM metadata, attached jars and version against Cargo.toml."""
     try:
-        parser = ET.XMLPullParser()
-        parser.feed(Path(pom).read_bytes())
-        parser.close()
-        root = list(parser.read_events())[-1][1]
+        root = ET.fromstring(Path(pom).read_bytes())  # noqa: S314 - trusted local pom
     except ET.ParseError as error:
         fail("pom-well-formed", str(error))
     check_fields(root)

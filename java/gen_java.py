@@ -4,6 +4,7 @@ Run from the repository root: python3 -I java/gen_java.py
 """
 import html
 import re
+from collections.abc import Callable
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -160,10 +161,12 @@ def measured_methods(funcs: dict, base: list) -> str:
         out.append("     * @return propagated output with gradient and warnings\n"
                    "     * @throws PsychroException when propagation fails\n     */\n")
         params = ", ".join("Measured " + p for p in ps)
-        out.append(f"    public static {rtype} {jn}({params}) {{\n")
         args = ", ".join(ps)
-        out.append(f"        return {jn}Propagate(Propagation.values({args}), "
-                   f"Propagation.deviations({args}), null);\n    }}\n\n")
+        out.extend((
+            f"    public static {rtype} {jn}({params}) {{\n",
+            (f"        return {jn}Propagate(Propagation.values({args}), "
+             f"Propagation.deviations({args}), null);\n    }}\n\n"),
+        ))
         out.append("    /** Propagates arrays with an optional correlation matrix.\n"
                    "     * @param value nominal inputs in plain input order\n"
                    "     * @param stdDev standard deviations in the input units\n"
@@ -172,19 +175,21 @@ def measured_methods(funcs: dict, base: list) -> str:
                    "     * @return propagated output with gradient and warnings\n"
                    "     * @throws PsychroException for invalid arrays, inputs or unavailable "
                    "outputs\n     */\n")
-        out.append(f"    public static {rtype} {jn}Propagate(double[] value, double[] stdDev, "
-                   "double[][] correlation) {\n")
         ins = ", ".join('"' + a + '"' for a in f["args"])
         outs = ", ".join('"' + o[4:] + '"' for o in f["outn"])
-        out.append(f'        MeasuredResult[] r = Propagation.call("{short}", value, stdDev, '
-                   f'correlation, new String[] {{{ins}}}, new String[] {{{outs}}});\n')
+        out.extend((
+            (f"    public static {rtype} {jn}Propagate(double[] value, double[] stdDev, "
+             "double[][] correlation) {\n"),
+            (f'        MeasuredResult[] r = Propagation.call("{short}", value, stdDev, '
+             f'correlation, new String[] {{{ins}}}, new String[] {{{outs}}});\n'),
+        ))
         picks = ", ".join(f"r[{i}]" for i in range(len(f["outn"])))
         result = f"new {rtype}({picks})" if multi else "r[0]"
         out.append(f"        return {result};\n    }}\n\n")
     return "".join(out)
 
 
-def record_section(base: list, funcs: dict, w: callable) -> None:
+def record_section(base: list, funcs: dict, w: Callable[[str], object]) -> None:
     """Write the result records of the multi-output functions."""
     records = {}
     for name in base:
@@ -202,7 +207,7 @@ def record_section(base: list, funcs: dict, w: callable) -> None:
             w(f"    public record {pascal(rb)}{suffix}({fields}) {{\n    }}\n\n")
 
 
-def method_section(name: str, funcs: dict, prec: str, w: callable) -> None:
+def method_section(name: str, funcs: dict, prec: str, w: Callable[[str], object]) -> None:
     """Write the handle and the method of one function and one precision."""
     f = funcs[name]
     short = name[len(PREFIX):]
@@ -254,11 +259,11 @@ def markdown_part(base: list, funcs: dict, words: dict) -> str:
         groups.setdefault(re.sub(r"_(si|ip)$", "", name[len(PREFIX):]), []).append(name)
     for key, names in sorted(groups.items()):
         f = funcs[names[0]]
-        md.append(f"### `{camel(key)}`\n")
-        md.append(f"**In plain words:** {words.get(key, f['desc'])}\n")
+        md.extend((f"### `{camel(key)}`\n",
+                   f"**In plain words:** {words.get(key, f['desc'])}\n"))
         calls = " and ".join(f"`{camel(n[len(PREFIX):])}`" for n in names)
-        md.append(f"**Methods:** {calls}. Each has a float form with the same name.\n")
-        md.append("**Inputs:**\n")
+        md.extend((f"**Methods:** {calls}. Each has a float form with the same name.\n",
+                   "**Inputs:**\n"))
         for a_ in f["args"]:
             d = f["ins"].get(a_, (a_, "?"))
             md.append(f"- `{camel(a_)}`: {d[0]}, in {d[1]} (SI form).")
