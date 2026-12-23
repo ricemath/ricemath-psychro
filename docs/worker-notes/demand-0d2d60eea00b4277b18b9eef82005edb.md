@@ -25,3 +25,4 @@ All 291 Python tests also passed against the installed wheel (10.87 s), includin
 Documentation examples passed, and the gate reached Perl source and distribution checks. Waiting for the remaining language checks; no additional source edits are planned.
 The gate passed Perl, Ada, and Excel stages and reached MATLAB/Octave tests. Remaining stages include XLL, R, and Java; targeted Python verification is complete.
 MATLAB/Octave replay passed all 21,516 reference rows with zero differences. The gate has entered the XLL stage before R and Java validation.
+Final: full project gate exits 0 and ends GATE GREEN with XDG_CACHE_HOME in target/gate-cache. Python suite: 291 passed; compiled-binding suite: 33 passed; R uncertainty tests passed. Targeted Pyright/Refurb and exact gate Ruff checks passed. Browser smoke was unavailable because Playwright is not installed. Work is complete.
