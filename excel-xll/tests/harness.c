@@ -200,6 +200,7 @@ XLL_UDF_LIST(DEFINE_TEST)
 #define RUN_TEST(name, id, shape, args, help, h1, h2, h3) test_##name(xll), ++rows;
 
 #include "replay.c" // NOLINT(bugprone-suspicious-include)
+#include "uncertain.c" // NOLINT(bugprone-suspicious-include): shared harness helpers
 #include "docs.c" // NOLINT(bugprone-suspicious-include)
 
 /* Numeric C exports end in _ip, _si, _ip_f32 or _si_f32. Error helpers and callbacks are not UDFs. */
@@ -294,8 +295,10 @@ int main(int argc, char **argv) {
     check(open.automatic != NULL && open.automatic() == 1,"returns 1", "xlAutoOpen");
     size_t rows = 0;
     XLL_UDF_LIST(RUN_TEST)
-    check(seen_count == rows, "one registration for each row", "xlAutoOpen");
+    check(seen_count == rows * 2, "one registration for each row", "xlAutoOpen");
     check(close.automatic != NULL && close.automatic() == 1,"returns 1", "xlAutoClose");
+    check_uncertain_reference(xll);
+    check_uncertain_cells(xll);
     check_c_exports();
     check_document(xll);
     if (argc >= 3) {
