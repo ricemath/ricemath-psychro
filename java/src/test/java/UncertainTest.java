@@ -201,6 +201,13 @@ public final class UncertainTest {
         error(ErrorKind.UNAVAILABLE, "jump", () -> bundle.tWetBulb().stdDev());
         error(ErrorKind.UNAVAILABLE, "jump", () -> bundle.tWetBulb().gradient());
         check(bundle.toString().contains("jump"), "unavailable toString");
+        try {
+            bundle.tWetBulb().value();
+            throw new AssertionError("unavailable");
+        } catch (PsychroException e) {
+            check(e.function().equals("calc_from_rel_hum_si"), "unavailable function metadata");
+            check(e.inputName() == null && e.inputIndex() == -1, "output error does not name an input");
+        }
     }
 
     // Given a corner or input limit, when propagated, then results carry and log near_limit once.

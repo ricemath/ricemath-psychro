@@ -14,12 +14,22 @@ public final class PsychroException extends RuntimeException {
     private final String inputName;
 
     PsychroException(ErrorKind kind, String function, int inputIndex, String inputName) {
-        super(kind.kindName() + " in " + function
+        this(kind, function, inputIndex, inputName, kind.kindName() + " in " + function
                 + (inputName == null ? "" : ": input " + inputName + " (number " + inputIndex + ")"));
+    }
+
+    private PsychroException(ErrorKind kind, String function, int inputIndex, String inputName,
+            String message) {
+        super(message);
         this.kind = kind;
         this.function = function;
         this.inputIndex = inputIndex;
         this.inputName = inputName;
+    }
+
+    static PsychroException unavailable(String function, String output, String reason) {
+        return new PsychroException(ErrorKind.UNAVAILABLE, function, -1, null,
+                "unavailable in " + function + ": output " + output + ": " + reason);
     }
 
     static PsychroException of(String function, int code, String[] inputs) {

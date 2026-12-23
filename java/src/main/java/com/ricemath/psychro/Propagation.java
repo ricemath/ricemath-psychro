@@ -85,8 +85,7 @@ final class Propagation {
                     .invokeExact(v, s, c, ov, os, note, grad);
             if (status != 0) {
                 if ((status & 255) == 8) {
-                    throw new PsychroException(ErrorKind.UNAVAILABLE,
-                            function + ", output " + String.join(", ", outputs) + ": " + JUMP, -1, null);
+                    throw PsychroException.unavailable(function, String.join(", ", outputs), JUMP);
                 }
                 throw PsychroException.of(function, status, inputs);
             }
@@ -103,7 +102,7 @@ final class Propagation {
                             + ", output " + outputs[i];
                     allWarnings.add(warning);
                 } else if ((code & 255) == 2) {
-                    reason = function + ", output " + outputs[i] + ": " + JUMP;
+                    reason = JUMP;
                 }
                 double[] g = new double[n];
                 for (int j = 0; j < n; j++) {
@@ -111,7 +110,7 @@ final class Propagation {
                 }
                 result[i] = new MeasuredResult(ov.getAtIndex(ValueLayout.JAVA_DOUBLE, i),
                         os.getAtIndex(ValueLayout.JAVA_DOUBLE, i), g,
-                        warning == null ? List.of() : List.of(warning), reason);
+                        warning == null ? List.of() : List.of(warning), function, outputs[i], reason);
             }
             if (!allWarnings.isEmpty()) {
                 LOGGER.log(System.Logger.Level.WARNING, String.join("; ", allWarnings));

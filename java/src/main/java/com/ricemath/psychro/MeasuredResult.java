@@ -10,10 +10,12 @@ import java.util.List;
  * @param stdDev propagated standard deviation
  * @param gradient partial derivatives; exact input components are zero
  * @param warnings near_limit messages, including an input name when supplied by C
- * @param unavailableReason null for an available output, otherwise function, output and reason
+ * @param function C function name without the prefix
+ * @param output C output name
+ * @param unavailableReason null for an available output, otherwise the reason
  */
 public record MeasuredResult(double value, double stdDev, double[] gradient,
-        List<String> warnings, String unavailableReason) {
+        List<String> warnings, String function, String output, String unavailableReason) {
     /** Copies mutable input storage. */
     public MeasuredResult {
         gradient = gradient.clone();
@@ -28,7 +30,7 @@ public record MeasuredResult(double value, double stdDev, double[] gradient,
 
     private void requireAvailable() {
         if (!isAvailable()) {
-            throw new PsychroException(ErrorKind.UNAVAILABLE, unavailableReason, -1, null);
+            throw PsychroException.unavailable(function, output, unavailableReason);
         }
     }
 
@@ -70,6 +72,7 @@ public record MeasuredResult(double value, double stdDev, double[] gradient,
     public String toString() {
         return "MeasuredResult[value=" + value + ", stdDev=" + stdDev
                 + ", gradient=" + Arrays.toString(gradient) + ", warnings=" + warnings
+                + ", function=" + function + ", output=" + output
                 + ", unavailableReason=" + unavailableReason + "]";
     }
 }
