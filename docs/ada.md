@@ -78,7 +78,7 @@ humidity ratio 0.009881 kg/kg
 error: input `rel_hum` is out of range
 ```
 
-## Numbers with an uncertainty
+## Numbers with uncertainty
 
 Plain calls do not change. Plain numeric literals still work without a qualified
 expression. The same name also accepts a `Measured` record for each input:

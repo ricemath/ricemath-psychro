@@ -92,7 +92,7 @@ Each function has four forms: `rm_psychro_<name>_si`, `rm_psychro_<name>_ip`, an
 
 The C header has no struct and no callback, so no function takes a `PROCEDURE-POINTER`. Every function of the header can be called from COBOL.
 
-## Numbers with an uncertainty
+## Numbers with uncertainty
 
 Plain calls do not change. A plain call passes each input number by value:
 

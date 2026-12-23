@@ -48,3 +48,7 @@ Near freezing, `t_wet_bulb_from_hum_ratio` can have both ice-side and liquid-sid
 - Use [`t_wet_bulb_from_hum_ratio`](../../spec/psychro/t_wet_bulb_from_hum_ratio.yaml) or [`t_wet_bulb_from_t_dew_point`](../../spec/psychro/t_wet_bulb_from_t_dew_point.yaml) for other measurements.
 
 See also: ASHRAE Handbook, Fundamentals (2017), ch. 1. Further reading only.
+
+## Add measurement uncertainty
+
+Start with the plain calculation above. See [numbers with an uncertainty](numbers-with-an-uncertainty.md) when you also need a standard deviation.

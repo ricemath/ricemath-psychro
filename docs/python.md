@@ -233,7 +233,7 @@ f32 si sat_vap_pres=3169.21655
 kind=out_of_range input=t_dry_bulb status=257
 ```
 
-## Numbers with an uncertainty
+## Uncertainty
 
 Plain calls do not change. To include measurement uncertainty, replace one input
 number with an object that has numeric `nominal` and `std_dev` attributes and

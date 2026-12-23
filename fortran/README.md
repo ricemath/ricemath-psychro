@@ -14,7 +14,7 @@ Build the module with a Fortran 2008 compiler and link the C library of this
 repository. The `_si` functions use SI units; `_ip` functions use IP units.
 The `_f32` forms accept `real(c_float)` numbers.
 
-## Numbers with an uncertainty
+## Numbers with uncertainty
 
 Plain calls do not change. Replace each input number with `measured(value, std_dev)`
 and each output with `measured_result`. The function name stays the same:

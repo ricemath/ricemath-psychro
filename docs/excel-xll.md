@@ -2130,7 +2130,7 @@ t_kelvin = 293.15
 **Method:** It adds 273.15 to the input.
 
 
-## Numbers with an uncertainty
+## Uncertainty
 
 Existing formulas do not change. Each existing function has a companion with `_U` at the end.
 The same name cannot work because a cell holds one number.

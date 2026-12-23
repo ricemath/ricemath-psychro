@@ -2209,7 +2209,7 @@ no_such_function (si): unknown_function
 - All forms give Python `float` values. An f32 value becomes a Python `float` with exactly the same value.
 - An f32 result has about 7 correct digits. An f64 result has about 15.
 
-## Numbers with an uncertainty
+## Uncertainty
 
 Plain calls do not change. To include measurement uncertainty, replace one input
 number with an object that has numeric `nominal` and `std_dev` attributes and

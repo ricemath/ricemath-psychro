@@ -56,3 +56,7 @@ CoolProp model comparisons give maximum relative differences 0.00125808026722493
 - Recover temperature from volume with [`t_dry_bulb_from_moist_air_volume_and_hum_ratio`](../../spec/psychro/t_dry_bulb_from_moist_air_volume_and_hum_ratio.yaml).
 
 See also: ASHRAE Handbook, Fundamentals (2017), ch. 1. Further reading only.
+
+## Add measurement uncertainty
+
+Start with the plain calculation above. See [numbers with an uncertainty](numbers-with-an-uncertainty.md) when you also need a standard deviation.

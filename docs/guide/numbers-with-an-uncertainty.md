@@ -355,7 +355,9 @@ end program
 
 ## Ada
 
-Use the same name with `Measured` records. Check `Status` and read `Image`
+Use the same name with `Measured` records. Saturation pressure below is SI;
+the complete state uses IP inputs (77 degF and 14.6959487755142 psi).
+Its humidity ratio in lb/lb has the same numerical units as kg/kg. Check `Status` and read `Image`
 and `Note`, even on success. `Image` shows `near_limit: t_dry_bulb`.
 Check `Available` before reading `Value` or `Std_Dev`; an unavailable field
 has a reason in `Image`. An optional `Links` matrix supplies correlations.
@@ -366,16 +368,18 @@ Plain:
 ```ada run
 with Ada.Text_IO;
 with Ricemath_Psychro.Si_Units;
+with Ricemath_Psychro.Inch_Pound;
 procedure Guide_Example is
    package Si is new Ricemath_Psychro.Si_Units (Long_Float);
+   package Ip is new Ricemath_Psychro.Inch_Pound (Long_Float);
    package Numbers is new Ada.Text_IO.Float_IO (Long_Float);
    P : constant Si.Value := Si.Sat_Vap_Pres (25.0);
-   S : constant Si.State := Si.Calc_From_Rel_Hum (25.0, 0.5, 101325.0);
+   S : constant Ip.State_Result := Ip.Calc_From_Rel_Hum (77.0, 0.5, 14.6959487755142);
 begin
    if not P.Ok or else not S.Ok then raise Program_Error; end if;
    Numbers.Put (P.Data, Fore => 1, Aft => 3, Exp => 0);
    Ada.Text_IO.Put (" Pa; ");
-   Numbers.Put (S.Hum_Ratio, Fore => 1, Aft => 6, Exp => 0);
+   Numbers.Put (S.Value.Hum_Ratio, Fore => 1, Aft => 6, Exp => 0);
    Ada.Text_IO.Put_Line (" kg/kg");
 end Guide_Example;
 ```
@@ -388,12 +392,14 @@ With an uncertainty:
 ```ada run
 with Ada.Text_IO;
 with Ricemath_Psychro.Si_Units;
+with Ricemath_Psychro.Inch_Pound;
 procedure Guide_Example is
    package Si is new Ricemath_Psychro.Si_Units (Long_Float);
+   package Ip is new Ricemath_Psychro.Inch_Pound (Long_Float);
    package Numbers is new Ada.Text_IO.Float_IO (Long_Float);
    T : constant Si.Measured := (25.0, 0.1);
    P : constant Si.Measured_Result := Si.Sat_Vap_Pres (T);
-   S : constant Si.Measured_State := Si.Calc_From_Rel_Hum (T, (0.5, 0.01), (101325.0, 0.0));
+   S : constant Ip.Measured_State := Ip.Calc_From_Rel_Hum ((77.0, 0.18), (0.5, 0.01), (14.6959487755142, 0.0));
 begin
    if not P.Available or else not S.Hum_Ratio.Available then raise Program_Error; end if;
    Numbers.Put (P.Value, Fore => 1, Aft => 3, Exp => 0);

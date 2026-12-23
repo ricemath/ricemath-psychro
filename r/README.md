@@ -966,7 +966,7 @@ First release of `ricemathpsychro`.
 - All functions of the library in SI and in inch-pound units, in 64-bit and in 32-bit (`_f32`) numbers.
 - Errors are R errors with a kind and the name of the bad input.
 
-## Numbers with an uncertainty
+## Uncertainty
 
 Plain calls do not change. With an optional S3 class `uncertain`, replace an input
 number with a measured number in the same position:

@@ -55,3 +55,7 @@ The specs classify these conversions as exact formulas; floating-point evaluatio
 
 - [Compute dew point](dew-point-from-relative-humidity.md) with Celsius or Fahrenheit input.
 - [Compute standard-atmosphere temperature](standard-atmosphere-and-station-pressure.md) or [choose another task](index.md).
+
+## Add measurement uncertainty
+
+Start with the plain calculation above. See [numbers with an uncertainty](numbers-with-an-uncertainty.md) when you also need a standard deviation.
