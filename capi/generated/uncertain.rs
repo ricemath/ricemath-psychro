@@ -11,7 +11,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_si_u(t_dry_bulb: RmMeasure
     let value = [t_dry_bulb.value, rel_hum.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, rel_hum.std_dev, pressure.std_dev];
     let mut v = [0.0; 7]; let mut s = [0.0; 7]; let mut notes = [0; 7];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_calc_from_rel_hum_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -60,8 +60,8 @@ pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_si_propagate(value: *const
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -81,7 +81,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_si_f32_u(t_dry_bulb: RmMea
     let value = [t_dry_bulb.value, rel_hum.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, rel_hum.std_dev, pressure.std_dev];
     let mut v = [0.0; 7]; let mut s = [0.0; 7]; let mut notes = [0; 7];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_calc_from_rel_hum_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -130,8 +130,8 @@ pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_si_f32_propagate(value: *c
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -151,7 +151,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_ip_u(t_dry_bulb: RmMeasure
     let value = [t_dry_bulb.value, rel_hum.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, rel_hum.std_dev, pressure.std_dev];
     let mut v = [0.0; 7]; let mut s = [0.0; 7]; let mut notes = [0; 7];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_calc_from_rel_hum_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -200,8 +200,8 @@ pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_ip_propagate(value: *const
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -221,7 +221,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_ip_f32_u(t_dry_bulb: RmMea
     let value = [t_dry_bulb.value, rel_hum.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, rel_hum.std_dev, pressure.std_dev];
     let mut v = [0.0; 7]; let mut s = [0.0; 7]; let mut notes = [0; 7];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_calc_from_rel_hum_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -270,8 +270,8 @@ pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_ip_f32_propagate(value: *c
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -291,7 +291,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_si_u(t_dry_bulb: RmMea
     let value = [t_dry_bulb.value, t_dew_point.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, t_dew_point.std_dev, pressure.std_dev];
     let mut v = [0.0; 7]; let mut s = [0.0; 7]; let mut notes = [0; 7];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_calc_from_t_dew_point_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -340,8 +340,8 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_si_propagate(value: *c
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -361,7 +361,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_si_f32_u(t_dry_bulb: R
     let value = [t_dry_bulb.value, t_dew_point.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, t_dew_point.std_dev, pressure.std_dev];
     let mut v = [0.0; 7]; let mut s = [0.0; 7]; let mut notes = [0; 7];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_calc_from_t_dew_point_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -410,8 +410,8 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_si_f32_propagate(value
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -431,7 +431,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_ip_u(t_dry_bulb: RmMea
     let value = [t_dry_bulb.value, t_dew_point.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, t_dew_point.std_dev, pressure.std_dev];
     let mut v = [0.0; 7]; let mut s = [0.0; 7]; let mut notes = [0; 7];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_calc_from_t_dew_point_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -480,8 +480,8 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_ip_propagate(value: *c
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -501,7 +501,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_ip_f32_u(t_dry_bulb: R
     let value = [t_dry_bulb.value, t_dew_point.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, t_dew_point.std_dev, pressure.std_dev];
     let mut v = [0.0; 7]; let mut s = [0.0; 7]; let mut notes = [0; 7];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_calc_from_t_dew_point_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -550,8 +550,8 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_ip_f32_propagate(value
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -571,7 +571,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_si_u(t_dry_bulb: RmMeas
     let value = [t_dry_bulb.value, t_wet_bulb.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, t_wet_bulb.std_dev, pressure.std_dev];
     let mut v = [0.0; 7]; let mut s = [0.0; 7]; let mut notes = [0; 7];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_calc_from_t_wet_bulb_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -620,8 +620,8 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_si_propagate(value: *co
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -641,7 +641,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_si_f32_u(t_dry_bulb: Rm
     let value = [t_dry_bulb.value, t_wet_bulb.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, t_wet_bulb.std_dev, pressure.std_dev];
     let mut v = [0.0; 7]; let mut s = [0.0; 7]; let mut notes = [0; 7];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_calc_from_t_wet_bulb_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -690,8 +690,8 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_si_f32_propagate(value:
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -711,7 +711,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_ip_u(t_dry_bulb: RmMeas
     let value = [t_dry_bulb.value, t_wet_bulb.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, t_wet_bulb.std_dev, pressure.std_dev];
     let mut v = [0.0; 7]; let mut s = [0.0; 7]; let mut notes = [0; 7];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_calc_from_t_wet_bulb_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -760,8 +760,8 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_ip_propagate(value: *co
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -781,7 +781,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_ip_f32_u(t_dry_bulb: Rm
     let value = [t_dry_bulb.value, t_wet_bulb.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, t_wet_bulb.std_dev, pressure.std_dev];
     let mut v = [0.0; 7]; let mut s = [0.0; 7]; let mut notes = [0; 7];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_calc_from_t_wet_bulb_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -830,8 +830,8 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_ip_f32_propagate(value:
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -851,7 +851,7 @@ pub unsafe extern "C" fn rm_psychro_degree_of_saturation_si_u(t_dry_bulb: RmMeas
     let value = [t_dry_bulb.value, hum_ratio.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_degree_of_saturation_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -888,8 +888,8 @@ pub unsafe extern "C" fn rm_psychro_degree_of_saturation_si_propagate(value: *co
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -909,7 +909,7 @@ pub unsafe extern "C" fn rm_psychro_degree_of_saturation_si_f32_u(t_dry_bulb: Rm
     let value = [t_dry_bulb.value, hum_ratio.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_degree_of_saturation_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -946,8 +946,8 @@ pub unsafe extern "C" fn rm_psychro_degree_of_saturation_si_f32_propagate(value:
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -967,7 +967,7 @@ pub unsafe extern "C" fn rm_psychro_degree_of_saturation_ip_u(t_dry_bulb: RmMeas
     let value = [t_dry_bulb.value, hum_ratio.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_degree_of_saturation_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -1004,8 +1004,8 @@ pub unsafe extern "C" fn rm_psychro_degree_of_saturation_ip_propagate(value: *co
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -1025,7 +1025,7 @@ pub unsafe extern "C" fn rm_psychro_degree_of_saturation_ip_f32_u(t_dry_bulb: Rm
     let value = [t_dry_bulb.value, hum_ratio.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_degree_of_saturation_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -1062,8 +1062,8 @@ pub unsafe extern "C" fn rm_psychro_degree_of_saturation_ip_f32_propagate(value:
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -1083,7 +1083,7 @@ pub unsafe extern "C" fn rm_psychro_dry_air_density_si_u(t_dry_bulb: RmMeasured,
     let value = [t_dry_bulb.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_dry_air_density_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -1120,8 +1120,8 @@ pub unsafe extern "C" fn rm_psychro_dry_air_density_si_propagate(value: *const f
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -1141,7 +1141,7 @@ pub unsafe extern "C" fn rm_psychro_dry_air_density_si_f32_u(t_dry_bulb: RmMeasu
     let value = [t_dry_bulb.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_dry_air_density_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -1178,8 +1178,8 @@ pub unsafe extern "C" fn rm_psychro_dry_air_density_si_f32_propagate(value: *con
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -1199,7 +1199,7 @@ pub unsafe extern "C" fn rm_psychro_dry_air_density_ip_u(t_dry_bulb: RmMeasured,
     let value = [t_dry_bulb.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_dry_air_density_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -1236,8 +1236,8 @@ pub unsafe extern "C" fn rm_psychro_dry_air_density_ip_propagate(value: *const f
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -1257,7 +1257,7 @@ pub unsafe extern "C" fn rm_psychro_dry_air_density_ip_f32_u(t_dry_bulb: RmMeasu
     let value = [t_dry_bulb.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_dry_air_density_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -1294,8 +1294,8 @@ pub unsafe extern "C" fn rm_psychro_dry_air_density_ip_f32_propagate(value: *con
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -1315,7 +1315,7 @@ pub unsafe extern "C" fn rm_psychro_dry_air_enthalpy_si_u(t_dry_bulb: RmMeasured
     let value = [t_dry_bulb.value];
     let std_dev = [t_dry_bulb.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_dry_air_enthalpy_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -1352,8 +1352,8 @@ pub unsafe extern "C" fn rm_psychro_dry_air_enthalpy_si_propagate(value: *const 
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -1373,7 +1373,7 @@ pub unsafe extern "C" fn rm_psychro_dry_air_enthalpy_si_f32_u(t_dry_bulb: RmMeas
     let value = [t_dry_bulb.value];
     let std_dev = [t_dry_bulb.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_dry_air_enthalpy_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -1410,8 +1410,8 @@ pub unsafe extern "C" fn rm_psychro_dry_air_enthalpy_si_f32_propagate(value: *co
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -1431,7 +1431,7 @@ pub unsafe extern "C" fn rm_psychro_dry_air_enthalpy_ip_u(t_dry_bulb: RmMeasured
     let value = [t_dry_bulb.value];
     let std_dev = [t_dry_bulb.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_dry_air_enthalpy_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -1468,8 +1468,8 @@ pub unsafe extern "C" fn rm_psychro_dry_air_enthalpy_ip_propagate(value: *const 
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -1489,7 +1489,7 @@ pub unsafe extern "C" fn rm_psychro_dry_air_enthalpy_ip_f32_u(t_dry_bulb: RmMeas
     let value = [t_dry_bulb.value];
     let std_dev = [t_dry_bulb.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_dry_air_enthalpy_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -1526,8 +1526,8 @@ pub unsafe extern "C" fn rm_psychro_dry_air_enthalpy_ip_f32_propagate(value: *co
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -1547,7 +1547,7 @@ pub unsafe extern "C" fn rm_psychro_dry_air_volume_si_u(t_dry_bulb: RmMeasured, 
     let value = [t_dry_bulb.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_dry_air_volume_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -1584,8 +1584,8 @@ pub unsafe extern "C" fn rm_psychro_dry_air_volume_si_propagate(value: *const f6
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -1605,7 +1605,7 @@ pub unsafe extern "C" fn rm_psychro_dry_air_volume_si_f32_u(t_dry_bulb: RmMeasur
     let value = [t_dry_bulb.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_dry_air_volume_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -1642,8 +1642,8 @@ pub unsafe extern "C" fn rm_psychro_dry_air_volume_si_f32_propagate(value: *cons
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -1663,7 +1663,7 @@ pub unsafe extern "C" fn rm_psychro_dry_air_volume_ip_u(t_dry_bulb: RmMeasured, 
     let value = [t_dry_bulb.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_dry_air_volume_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -1700,8 +1700,8 @@ pub unsafe extern "C" fn rm_psychro_dry_air_volume_ip_propagate(value: *const f6
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -1721,7 +1721,7 @@ pub unsafe extern "C" fn rm_psychro_dry_air_volume_ip_f32_u(t_dry_bulb: RmMeasur
     let value = [t_dry_bulb.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_dry_air_volume_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -1758,8 +1758,8 @@ pub unsafe extern "C" fn rm_psychro_dry_air_volume_ip_f32_propagate(value: *cons
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -1779,7 +1779,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_u(
     let value = [enthalpy.value, t_dry_bulb.value];
     let std_dev = [enthalpy.std_dev, t_dry_bulb.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -1816,8 +1816,8 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_pr
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -1837,7 +1837,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_f3
     let value = [enthalpy.value, t_dry_bulb.value];
     let std_dev = [enthalpy.std_dev, t_dry_bulb.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -1874,8 +1874,8 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_f3
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -1895,7 +1895,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_u(
     let value = [enthalpy.value, t_dry_bulb.value];
     let std_dev = [enthalpy.std_dev, t_dry_bulb.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -1932,8 +1932,8 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_pr
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -1953,7 +1953,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_f3
     let value = [enthalpy.value, t_dry_bulb.value];
     let std_dev = [enthalpy.std_dev, t_dry_bulb.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -1990,8 +1990,8 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_f3
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -2011,7 +2011,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_rel_hum_si_u(t_dry_bulb: RmMe
     let value = [t_dry_bulb.value, rel_hum.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, rel_hum.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_hum_ratio_from_rel_hum_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -2048,8 +2048,8 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_rel_hum_si_propagate(value: *
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -2069,7 +2069,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_rel_hum_si_f32_u(t_dry_bulb: 
     let value = [t_dry_bulb.value, rel_hum.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, rel_hum.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_hum_ratio_from_rel_hum_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -2106,8 +2106,8 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_rel_hum_si_f32_propagate(valu
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -2127,7 +2127,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_rel_hum_ip_u(t_dry_bulb: RmMe
     let value = [t_dry_bulb.value, rel_hum.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, rel_hum.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_hum_ratio_from_rel_hum_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -2164,8 +2164,8 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_rel_hum_ip_propagate(value: *
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -2185,7 +2185,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_rel_hum_ip_f32_u(t_dry_bulb: 
     let value = [t_dry_bulb.value, rel_hum.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, rel_hum.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_hum_ratio_from_rel_hum_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -2222,8 +2222,8 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_rel_hum_ip_f32_propagate(valu
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -2243,7 +2243,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_specific_hum_si_u(specific_hu
     let value = [specific_hum.value];
     let std_dev = [specific_hum.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_hum_ratio_from_specific_hum_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -2280,8 +2280,8 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_specific_hum_si_propagate(val
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -2301,7 +2301,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_specific_hum_si_f32_u(specifi
     let value = [specific_hum.value];
     let std_dev = [specific_hum.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_hum_ratio_from_specific_hum_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -2338,8 +2338,8 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_specific_hum_si_f32_propagate
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -2359,7 +2359,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_specific_hum_ip_u(specific_hu
     let value = [specific_hum.value];
     let std_dev = [specific_hum.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_hum_ratio_from_specific_hum_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -2396,8 +2396,8 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_specific_hum_ip_propagate(val
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -2417,7 +2417,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_specific_hum_ip_f32_u(specifi
     let value = [specific_hum.value];
     let std_dev = [specific_hum.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_hum_ratio_from_specific_hum_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -2454,8 +2454,8 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_specific_hum_ip_f32_propagate
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -2475,7 +2475,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_dew_point_si_u(t_dew_point:
     let value = [t_dew_point.value, pressure.value];
     let std_dev = [t_dew_point.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_hum_ratio_from_t_dew_point_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -2512,8 +2512,8 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_dew_point_si_propagate(valu
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -2533,7 +2533,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_dew_point_si_f32_u(t_dew_po
     let value = [t_dew_point.value, pressure.value];
     let std_dev = [t_dew_point.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_hum_ratio_from_t_dew_point_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -2570,8 +2570,8 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_dew_point_si_f32_propagate(
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -2591,7 +2591,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_dew_point_ip_u(t_dew_point:
     let value = [t_dew_point.value, pressure.value];
     let std_dev = [t_dew_point.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_hum_ratio_from_t_dew_point_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -2628,8 +2628,8 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_dew_point_ip_propagate(valu
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -2649,7 +2649,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_dew_point_ip_f32_u(t_dew_po
     let value = [t_dew_point.value, pressure.value];
     let std_dev = [t_dew_point.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_hum_ratio_from_t_dew_point_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -2686,8 +2686,8 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_dew_point_ip_f32_propagate(
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -2707,7 +2707,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_wet_bulb_si_u(t_dry_bulb: R
     let value = [t_dry_bulb.value, t_wet_bulb.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, t_wet_bulb.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_hum_ratio_from_t_wet_bulb_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -2744,8 +2744,8 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_wet_bulb_si_propagate(value
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -2765,7 +2765,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_wet_bulb_si_f32_u(t_dry_bul
     let value = [t_dry_bulb.value, t_wet_bulb.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, t_wet_bulb.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_hum_ratio_from_t_wet_bulb_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -2802,8 +2802,8 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_wet_bulb_si_f32_propagate(v
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -2823,7 +2823,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_wet_bulb_ip_u(t_dry_bulb: R
     let value = [t_dry_bulb.value, t_wet_bulb.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, t_wet_bulb.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_hum_ratio_from_t_wet_bulb_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -2860,8 +2860,8 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_wet_bulb_ip_propagate(value
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -2881,7 +2881,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_wet_bulb_ip_f32_u(t_dry_bul
     let value = [t_dry_bulb.value, t_wet_bulb.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, t_wet_bulb.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_hum_ratio_from_t_wet_bulb_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -2918,8 +2918,8 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_wet_bulb_ip_f32_propagate(v
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -2939,7 +2939,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_vap_pres_si_u(vap_pres: RmMea
     let value = [vap_pres.value, pressure.value];
     let std_dev = [vap_pres.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_hum_ratio_from_vap_pres_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -2976,8 +2976,8 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_vap_pres_si_propagate(value: 
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -2997,7 +2997,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_vap_pres_si_f32_u(vap_pres: R
     let value = [vap_pres.value, pressure.value];
     let std_dev = [vap_pres.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_hum_ratio_from_vap_pres_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -3034,8 +3034,8 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_vap_pres_si_f32_propagate(val
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -3055,7 +3055,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_vap_pres_ip_u(vap_pres: RmMea
     let value = [vap_pres.value, pressure.value];
     let std_dev = [vap_pres.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_hum_ratio_from_vap_pres_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -3092,8 +3092,8 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_vap_pres_ip_propagate(value: 
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -3113,7 +3113,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_vap_pres_ip_f32_u(vap_pres: R
     let value = [vap_pres.value, pressure.value];
     let std_dev = [vap_pres.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_hum_ratio_from_vap_pres_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -3150,8 +3150,8 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_vap_pres_ip_f32_propagate(val
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -3171,7 +3171,7 @@ pub unsafe extern "C" fn rm_psychro_moist_air_density_si_u(t_dry_bulb: RmMeasure
     let value = [t_dry_bulb.value, hum_ratio.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_moist_air_density_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -3208,8 +3208,8 @@ pub unsafe extern "C" fn rm_psychro_moist_air_density_si_propagate(value: *const
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -3229,7 +3229,7 @@ pub unsafe extern "C" fn rm_psychro_moist_air_density_si_f32_u(t_dry_bulb: RmMea
     let value = [t_dry_bulb.value, hum_ratio.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_moist_air_density_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -3266,8 +3266,8 @@ pub unsafe extern "C" fn rm_psychro_moist_air_density_si_f32_propagate(value: *c
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -3287,7 +3287,7 @@ pub unsafe extern "C" fn rm_psychro_moist_air_density_ip_u(t_dry_bulb: RmMeasure
     let value = [t_dry_bulb.value, hum_ratio.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_moist_air_density_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -3324,8 +3324,8 @@ pub unsafe extern "C" fn rm_psychro_moist_air_density_ip_propagate(value: *const
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -3345,7 +3345,7 @@ pub unsafe extern "C" fn rm_psychro_moist_air_density_ip_f32_u(t_dry_bulb: RmMea
     let value = [t_dry_bulb.value, hum_ratio.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_moist_air_density_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -3382,8 +3382,8 @@ pub unsafe extern "C" fn rm_psychro_moist_air_density_ip_f32_propagate(value: *c
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -3403,7 +3403,7 @@ pub unsafe extern "C" fn rm_psychro_moist_air_enthalpy_si_u(t_dry_bulb: RmMeasur
     let value = [t_dry_bulb.value, hum_ratio.value];
     let std_dev = [t_dry_bulb.std_dev, hum_ratio.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_moist_air_enthalpy_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -3440,8 +3440,8 @@ pub unsafe extern "C" fn rm_psychro_moist_air_enthalpy_si_propagate(value: *cons
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -3461,7 +3461,7 @@ pub unsafe extern "C" fn rm_psychro_moist_air_enthalpy_si_f32_u(t_dry_bulb: RmMe
     let value = [t_dry_bulb.value, hum_ratio.value];
     let std_dev = [t_dry_bulb.std_dev, hum_ratio.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_moist_air_enthalpy_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -3498,8 +3498,8 @@ pub unsafe extern "C" fn rm_psychro_moist_air_enthalpy_si_f32_propagate(value: *
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -3519,7 +3519,7 @@ pub unsafe extern "C" fn rm_psychro_moist_air_enthalpy_ip_u(t_dry_bulb: RmMeasur
     let value = [t_dry_bulb.value, hum_ratio.value];
     let std_dev = [t_dry_bulb.std_dev, hum_ratio.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_moist_air_enthalpy_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -3556,8 +3556,8 @@ pub unsafe extern "C" fn rm_psychro_moist_air_enthalpy_ip_propagate(value: *cons
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -3577,7 +3577,7 @@ pub unsafe extern "C" fn rm_psychro_moist_air_enthalpy_ip_f32_u(t_dry_bulb: RmMe
     let value = [t_dry_bulb.value, hum_ratio.value];
     let std_dev = [t_dry_bulb.std_dev, hum_ratio.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_moist_air_enthalpy_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -3614,8 +3614,8 @@ pub unsafe extern "C" fn rm_psychro_moist_air_enthalpy_ip_f32_propagate(value: *
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -3635,7 +3635,7 @@ pub unsafe extern "C" fn rm_psychro_moist_air_volume_si_u(t_dry_bulb: RmMeasured
     let value = [t_dry_bulb.value, hum_ratio.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_moist_air_volume_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -3672,8 +3672,8 @@ pub unsafe extern "C" fn rm_psychro_moist_air_volume_si_propagate(value: *const 
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -3693,7 +3693,7 @@ pub unsafe extern "C" fn rm_psychro_moist_air_volume_si_f32_u(t_dry_bulb: RmMeas
     let value = [t_dry_bulb.value, hum_ratio.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_moist_air_volume_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -3730,8 +3730,8 @@ pub unsafe extern "C" fn rm_psychro_moist_air_volume_si_f32_propagate(value: *co
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -3751,7 +3751,7 @@ pub unsafe extern "C" fn rm_psychro_moist_air_volume_ip_u(t_dry_bulb: RmMeasured
     let value = [t_dry_bulb.value, hum_ratio.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_moist_air_volume_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -3788,8 +3788,8 @@ pub unsafe extern "C" fn rm_psychro_moist_air_volume_ip_propagate(value: *const 
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -3809,7 +3809,7 @@ pub unsafe extern "C" fn rm_psychro_moist_air_volume_ip_f32_u(t_dry_bulb: RmMeas
     let value = [t_dry_bulb.value, hum_ratio.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_moist_air_volume_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -3846,8 +3846,8 @@ pub unsafe extern "C" fn rm_psychro_moist_air_volume_ip_f32_propagate(value: *co
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -3867,7 +3867,7 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_hum_ratio_si_u(t_dry_bulb: RmMe
     let value = [t_dry_bulb.value, hum_ratio.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_rel_hum_from_hum_ratio_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -3904,8 +3904,8 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_hum_ratio_si_propagate(value: *
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -3925,7 +3925,7 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_hum_ratio_si_f32_u(t_dry_bulb: 
     let value = [t_dry_bulb.value, hum_ratio.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_rel_hum_from_hum_ratio_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -3962,8 +3962,8 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_hum_ratio_si_f32_propagate(valu
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -3983,7 +3983,7 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_hum_ratio_ip_u(t_dry_bulb: RmMe
     let value = [t_dry_bulb.value, hum_ratio.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_rel_hum_from_hum_ratio_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -4020,8 +4020,8 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_hum_ratio_ip_propagate(value: *
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -4041,7 +4041,7 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_hum_ratio_ip_f32_u(t_dry_bulb: 
     let value = [t_dry_bulb.value, hum_ratio.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_rel_hum_from_hum_ratio_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -4078,8 +4078,8 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_hum_ratio_ip_f32_propagate(valu
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -4099,7 +4099,7 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_dew_point_si_u(t_dry_bulb: Rm
     let value = [t_dry_bulb.value, t_dew_point.value];
     let std_dev = [t_dry_bulb.std_dev, t_dew_point.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_rel_hum_from_t_dew_point_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -4136,8 +4136,8 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_dew_point_si_propagate(value:
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -4157,7 +4157,7 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_dew_point_si_f32_u(t_dry_bulb
     let value = [t_dry_bulb.value, t_dew_point.value];
     let std_dev = [t_dry_bulb.std_dev, t_dew_point.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_rel_hum_from_t_dew_point_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -4194,8 +4194,8 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_dew_point_si_f32_propagate(va
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -4215,7 +4215,7 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_dew_point_ip_u(t_dry_bulb: Rm
     let value = [t_dry_bulb.value, t_dew_point.value];
     let std_dev = [t_dry_bulb.std_dev, t_dew_point.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_rel_hum_from_t_dew_point_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -4252,8 +4252,8 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_dew_point_ip_propagate(value:
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -4273,7 +4273,7 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_dew_point_ip_f32_u(t_dry_bulb
     let value = [t_dry_bulb.value, t_dew_point.value];
     let std_dev = [t_dry_bulb.std_dev, t_dew_point.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_rel_hum_from_t_dew_point_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -4310,8 +4310,8 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_dew_point_ip_f32_propagate(va
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -4331,7 +4331,7 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_wet_bulb_si_u(t_dry_bulb: RmM
     let value = [t_dry_bulb.value, t_wet_bulb.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, t_wet_bulb.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_rel_hum_from_t_wet_bulb_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -4368,8 +4368,8 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_wet_bulb_si_propagate(value: 
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -4389,7 +4389,7 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_wet_bulb_si_f32_u(t_dry_bulb:
     let value = [t_dry_bulb.value, t_wet_bulb.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, t_wet_bulb.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_rel_hum_from_t_wet_bulb_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -4426,8 +4426,8 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_wet_bulb_si_f32_propagate(val
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -4447,7 +4447,7 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_wet_bulb_ip_u(t_dry_bulb: RmM
     let value = [t_dry_bulb.value, t_wet_bulb.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, t_wet_bulb.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_rel_hum_from_t_wet_bulb_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -4484,8 +4484,8 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_wet_bulb_ip_propagate(value: 
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -4505,7 +4505,7 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_wet_bulb_ip_f32_u(t_dry_bulb:
     let value = [t_dry_bulb.value, t_wet_bulb.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, t_wet_bulb.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_rel_hum_from_t_wet_bulb_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -4542,8 +4542,8 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_wet_bulb_ip_f32_propagate(val
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -4563,7 +4563,7 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_vap_pres_si_u(t_dry_bulb: RmMea
     let value = [t_dry_bulb.value, vap_pres.value];
     let std_dev = [t_dry_bulb.std_dev, vap_pres.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_rel_hum_from_vap_pres_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -4600,8 +4600,8 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_vap_pres_si_propagate(value: *c
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -4621,7 +4621,7 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_vap_pres_si_f32_u(t_dry_bulb: R
     let value = [t_dry_bulb.value, vap_pres.value];
     let std_dev = [t_dry_bulb.std_dev, vap_pres.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_rel_hum_from_vap_pres_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -4658,8 +4658,8 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_vap_pres_si_f32_propagate(value
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -4679,7 +4679,7 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_vap_pres_ip_u(t_dry_bulb: RmMea
     let value = [t_dry_bulb.value, vap_pres.value];
     let std_dev = [t_dry_bulb.std_dev, vap_pres.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_rel_hum_from_vap_pres_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -4716,8 +4716,8 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_vap_pres_ip_propagate(value: *c
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -4737,7 +4737,7 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_vap_pres_ip_f32_u(t_dry_bulb: R
     let value = [t_dry_bulb.value, vap_pres.value];
     let std_dev = [t_dry_bulb.std_dev, vap_pres.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_rel_hum_from_vap_pres_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -4774,8 +4774,8 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_vap_pres_ip_f32_propagate(value
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -4795,7 +4795,7 @@ pub unsafe extern "C" fn rm_psychro_sat_air_enthalpy_si_u(t_dry_bulb: RmMeasured
     let value = [t_dry_bulb.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_sat_air_enthalpy_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -4832,8 +4832,8 @@ pub unsafe extern "C" fn rm_psychro_sat_air_enthalpy_si_propagate(value: *const 
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -4853,7 +4853,7 @@ pub unsafe extern "C" fn rm_psychro_sat_air_enthalpy_si_f32_u(t_dry_bulb: RmMeas
     let value = [t_dry_bulb.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_sat_air_enthalpy_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -4890,8 +4890,8 @@ pub unsafe extern "C" fn rm_psychro_sat_air_enthalpy_si_f32_propagate(value: *co
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -4911,7 +4911,7 @@ pub unsafe extern "C" fn rm_psychro_sat_air_enthalpy_ip_u(t_dry_bulb: RmMeasured
     let value = [t_dry_bulb.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_sat_air_enthalpy_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -4948,8 +4948,8 @@ pub unsafe extern "C" fn rm_psychro_sat_air_enthalpy_ip_propagate(value: *const 
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -4969,7 +4969,7 @@ pub unsafe extern "C" fn rm_psychro_sat_air_enthalpy_ip_f32_u(t_dry_bulb: RmMeas
     let value = [t_dry_bulb.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_sat_air_enthalpy_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -5006,8 +5006,8 @@ pub unsafe extern "C" fn rm_psychro_sat_air_enthalpy_ip_f32_propagate(value: *co
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -5027,7 +5027,7 @@ pub unsafe extern "C" fn rm_psychro_sat_hum_ratio_si_u(t_dry_bulb: RmMeasured, p
     let value = [t_dry_bulb.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_sat_hum_ratio_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -5064,8 +5064,8 @@ pub unsafe extern "C" fn rm_psychro_sat_hum_ratio_si_propagate(value: *const f64
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -5085,7 +5085,7 @@ pub unsafe extern "C" fn rm_psychro_sat_hum_ratio_si_f32_u(t_dry_bulb: RmMeasure
     let value = [t_dry_bulb.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_sat_hum_ratio_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -5122,8 +5122,8 @@ pub unsafe extern "C" fn rm_psychro_sat_hum_ratio_si_f32_propagate(value: *const
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -5143,7 +5143,7 @@ pub unsafe extern "C" fn rm_psychro_sat_hum_ratio_ip_u(t_dry_bulb: RmMeasured, p
     let value = [t_dry_bulb.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_sat_hum_ratio_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -5180,8 +5180,8 @@ pub unsafe extern "C" fn rm_psychro_sat_hum_ratio_ip_propagate(value: *const f64
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -5201,7 +5201,7 @@ pub unsafe extern "C" fn rm_psychro_sat_hum_ratio_ip_f32_u(t_dry_bulb: RmMeasure
     let value = [t_dry_bulb.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_sat_hum_ratio_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -5238,8 +5238,8 @@ pub unsafe extern "C" fn rm_psychro_sat_hum_ratio_ip_f32_propagate(value: *const
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -5259,7 +5259,7 @@ pub unsafe extern "C" fn rm_psychro_sat_vap_pres_si_u(t_dry_bulb: RmMeasured, ou
     let value = [t_dry_bulb.value];
     let std_dev = [t_dry_bulb.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_sat_vap_pres_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -5296,8 +5296,8 @@ pub unsafe extern "C" fn rm_psychro_sat_vap_pres_si_propagate(value: *const f64,
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -5317,7 +5317,7 @@ pub unsafe extern "C" fn rm_psychro_sat_vap_pres_si_f32_u(t_dry_bulb: RmMeasured
     let value = [t_dry_bulb.value];
     let std_dev = [t_dry_bulb.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_sat_vap_pres_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -5354,8 +5354,8 @@ pub unsafe extern "C" fn rm_psychro_sat_vap_pres_si_f32_propagate(value: *const 
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -5375,7 +5375,7 @@ pub unsafe extern "C" fn rm_psychro_sat_vap_pres_ip_u(t_dry_bulb: RmMeasured, ou
     let value = [t_dry_bulb.value];
     let std_dev = [t_dry_bulb.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_sat_vap_pres_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -5412,8 +5412,8 @@ pub unsafe extern "C" fn rm_psychro_sat_vap_pres_ip_propagate(value: *const f64,
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -5433,7 +5433,7 @@ pub unsafe extern "C" fn rm_psychro_sat_vap_pres_ip_f32_u(t_dry_bulb: RmMeasured
     let value = [t_dry_bulb.value];
     let std_dev = [t_dry_bulb.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_sat_vap_pres_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -5470,8 +5470,8 @@ pub unsafe extern "C" fn rm_psychro_sat_vap_pres_ip_f32_propagate(value: *const 
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -5491,7 +5491,7 @@ pub unsafe extern "C" fn rm_psychro_sea_level_pressure_si_u(station_pressure: Rm
     let value = [station_pressure.value, altitude.value, t_dry_bulb.value];
     let std_dev = [station_pressure.std_dev, altitude.std_dev, t_dry_bulb.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_sea_level_pressure_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -5528,8 +5528,8 @@ pub unsafe extern "C" fn rm_psychro_sea_level_pressure_si_propagate(value: *cons
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -5549,7 +5549,7 @@ pub unsafe extern "C" fn rm_psychro_sea_level_pressure_si_f32_u(station_pressure
     let value = [station_pressure.value, altitude.value, t_dry_bulb.value];
     let std_dev = [station_pressure.std_dev, altitude.std_dev, t_dry_bulb.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_sea_level_pressure_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -5586,8 +5586,8 @@ pub unsafe extern "C" fn rm_psychro_sea_level_pressure_si_f32_propagate(value: *
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -5607,7 +5607,7 @@ pub unsafe extern "C" fn rm_psychro_sea_level_pressure_ip_u(station_pressure: Rm
     let value = [station_pressure.value, altitude.value, t_dry_bulb.value];
     let std_dev = [station_pressure.std_dev, altitude.std_dev, t_dry_bulb.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_sea_level_pressure_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -5644,8 +5644,8 @@ pub unsafe extern "C" fn rm_psychro_sea_level_pressure_ip_propagate(value: *cons
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -5665,7 +5665,7 @@ pub unsafe extern "C" fn rm_psychro_sea_level_pressure_ip_f32_u(station_pressure
     let value = [station_pressure.value, altitude.value, t_dry_bulb.value];
     let std_dev = [station_pressure.std_dev, altitude.std_dev, t_dry_bulb.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_sea_level_pressure_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -5702,8 +5702,8 @@ pub unsafe extern "C" fn rm_psychro_sea_level_pressure_ip_f32_propagate(value: *
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -5723,7 +5723,7 @@ pub unsafe extern "C" fn rm_psychro_specific_hum_from_hum_ratio_si_u(hum_ratio: 
     let value = [hum_ratio.value];
     let std_dev = [hum_ratio.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_specific_hum_from_hum_ratio_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -5760,8 +5760,8 @@ pub unsafe extern "C" fn rm_psychro_specific_hum_from_hum_ratio_si_propagate(val
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -5781,7 +5781,7 @@ pub unsafe extern "C" fn rm_psychro_specific_hum_from_hum_ratio_si_f32_u(hum_rat
     let value = [hum_ratio.value];
     let std_dev = [hum_ratio.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_specific_hum_from_hum_ratio_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -5818,8 +5818,8 @@ pub unsafe extern "C" fn rm_psychro_specific_hum_from_hum_ratio_si_f32_propagate
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -5839,7 +5839,7 @@ pub unsafe extern "C" fn rm_psychro_specific_hum_from_hum_ratio_ip_u(hum_ratio: 
     let value = [hum_ratio.value];
     let std_dev = [hum_ratio.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_specific_hum_from_hum_ratio_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -5876,8 +5876,8 @@ pub unsafe extern "C" fn rm_psychro_specific_hum_from_hum_ratio_ip_propagate(val
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -5897,7 +5897,7 @@ pub unsafe extern "C" fn rm_psychro_specific_hum_from_hum_ratio_ip_f32_u(hum_rat
     let value = [hum_ratio.value];
     let std_dev = [hum_ratio.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_specific_hum_from_hum_ratio_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -5934,8 +5934,8 @@ pub unsafe extern "C" fn rm_psychro_specific_hum_from_hum_ratio_ip_f32_propagate
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -5955,7 +5955,7 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_pressure_si_u(altitude: RmMeasu
     let value = [altitude.value];
     let std_dev = [altitude.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_standard_atm_pressure_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -5992,8 +5992,8 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_pressure_si_propagate(value: *c
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -6013,7 +6013,7 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_pressure_si_f32_u(altitude: RmM
     let value = [altitude.value];
     let std_dev = [altitude.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_standard_atm_pressure_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -6050,8 +6050,8 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_pressure_si_f32_propagate(value
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -6071,7 +6071,7 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_pressure_ip_u(altitude: RmMeasu
     let value = [altitude.value];
     let std_dev = [altitude.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_standard_atm_pressure_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -6108,8 +6108,8 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_pressure_ip_propagate(value: *c
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -6129,7 +6129,7 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_pressure_ip_f32_u(altitude: RmM
     let value = [altitude.value];
     let std_dev = [altitude.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_standard_atm_pressure_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -6166,8 +6166,8 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_pressure_ip_f32_propagate(value
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -6187,7 +6187,7 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_temperature_si_u(altitude: RmMe
     let value = [altitude.value];
     let std_dev = [altitude.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_standard_atm_temperature_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -6224,8 +6224,8 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_temperature_si_propagate(value:
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -6245,7 +6245,7 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_temperature_si_f32_u(altitude: 
     let value = [altitude.value];
     let std_dev = [altitude.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_standard_atm_temperature_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -6282,8 +6282,8 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_temperature_si_f32_propagate(va
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -6303,7 +6303,7 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_temperature_ip_u(altitude: RmMe
     let value = [altitude.value];
     let std_dev = [altitude.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_standard_atm_temperature_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -6340,8 +6340,8 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_temperature_ip_propagate(value:
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -6361,7 +6361,7 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_temperature_ip_f32_u(altitude: 
     let value = [altitude.value];
     let std_dev = [altitude.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_standard_atm_temperature_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -6398,8 +6398,8 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_temperature_ip_f32_propagate(va
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -6419,7 +6419,7 @@ pub unsafe extern "C" fn rm_psychro_station_pressure_si_u(sea_level_pressure: Rm
     let value = [sea_level_pressure.value, altitude.value, t_dry_bulb.value];
     let std_dev = [sea_level_pressure.std_dev, altitude.std_dev, t_dry_bulb.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_station_pressure_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -6456,8 +6456,8 @@ pub unsafe extern "C" fn rm_psychro_station_pressure_si_propagate(value: *const 
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -6477,7 +6477,7 @@ pub unsafe extern "C" fn rm_psychro_station_pressure_si_f32_u(sea_level_pressure
     let value = [sea_level_pressure.value, altitude.value, t_dry_bulb.value];
     let std_dev = [sea_level_pressure.std_dev, altitude.std_dev, t_dry_bulb.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_station_pressure_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -6514,8 +6514,8 @@ pub unsafe extern "C" fn rm_psychro_station_pressure_si_f32_propagate(value: *co
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -6535,7 +6535,7 @@ pub unsafe extern "C" fn rm_psychro_station_pressure_ip_u(sea_level_pressure: Rm
     let value = [sea_level_pressure.value, altitude.value, t_dry_bulb.value];
     let std_dev = [sea_level_pressure.std_dev, altitude.std_dev, t_dry_bulb.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_station_pressure_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -6572,8 +6572,8 @@ pub unsafe extern "C" fn rm_psychro_station_pressure_ip_propagate(value: *const 
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -6593,7 +6593,7 @@ pub unsafe extern "C" fn rm_psychro_station_pressure_ip_f32_u(sea_level_pressure
     let value = [sea_level_pressure.value, altitude.value, t_dry_bulb.value];
     let std_dev = [sea_level_pressure.std_dev, altitude.std_dev, t_dry_bulb.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_station_pressure_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -6630,8 +6630,8 @@ pub unsafe extern "C" fn rm_psychro_station_pressure_ip_f32_propagate(value: *co
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -6651,7 +6651,7 @@ pub unsafe extern "C" fn rm_psychro_t_celsius_from_t_kelvin_si_u(t_kelvin: RmMea
     let value = [t_kelvin.value];
     let std_dev = [t_kelvin.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_celsius_from_t_kelvin_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -6688,8 +6688,8 @@ pub unsafe extern "C" fn rm_psychro_t_celsius_from_t_kelvin_si_propagate(value: 
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -6709,7 +6709,7 @@ pub unsafe extern "C" fn rm_psychro_t_celsius_from_t_kelvin_si_f32_u(t_kelvin: R
     let value = [t_kelvin.value];
     let std_dev = [t_kelvin.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_celsius_from_t_kelvin_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -6746,8 +6746,8 @@ pub unsafe extern "C" fn rm_psychro_t_celsius_from_t_kelvin_si_f32_propagate(val
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -6767,7 +6767,7 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_hum_ratio_si_u(t_dry_bulb: 
     let value = [t_dry_bulb.value, hum_ratio.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_dew_point_from_hum_ratio_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -6804,8 +6804,8 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_hum_ratio_si_propagate(valu
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -6825,7 +6825,7 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_hum_ratio_si_f32_u(t_dry_bu
     let value = [t_dry_bulb.value, hum_ratio.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_dew_point_from_hum_ratio_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -6862,8 +6862,8 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_hum_ratio_si_f32_propagate(
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -6883,7 +6883,7 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_hum_ratio_ip_u(t_dry_bulb: 
     let value = [t_dry_bulb.value, hum_ratio.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_dew_point_from_hum_ratio_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -6920,8 +6920,8 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_hum_ratio_ip_propagate(valu
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -6941,7 +6941,7 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_hum_ratio_ip_f32_u(t_dry_bu
     let value = [t_dry_bulb.value, hum_ratio.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_dew_point_from_hum_ratio_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -6978,8 +6978,8 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_hum_ratio_ip_f32_propagate(
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -6999,7 +6999,7 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_rel_hum_si_u(t_dry_bulb: Rm
     let value = [t_dry_bulb.value, rel_hum.value];
     let std_dev = [t_dry_bulb.std_dev, rel_hum.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_dew_point_from_rel_hum_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -7036,8 +7036,8 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_rel_hum_si_propagate(value:
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -7057,7 +7057,7 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_rel_hum_si_f32_u(t_dry_bulb
     let value = [t_dry_bulb.value, rel_hum.value];
     let std_dev = [t_dry_bulb.std_dev, rel_hum.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_dew_point_from_rel_hum_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -7094,8 +7094,8 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_rel_hum_si_f32_propagate(va
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -7115,7 +7115,7 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_rel_hum_ip_u(t_dry_bulb: Rm
     let value = [t_dry_bulb.value, rel_hum.value];
     let std_dev = [t_dry_bulb.std_dev, rel_hum.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_dew_point_from_rel_hum_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -7152,8 +7152,8 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_rel_hum_ip_propagate(value:
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -7173,7 +7173,7 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_rel_hum_ip_f32_u(t_dry_bulb
     let value = [t_dry_bulb.value, rel_hum.value];
     let std_dev = [t_dry_bulb.std_dev, rel_hum.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_dew_point_from_rel_hum_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -7210,8 +7210,8 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_rel_hum_ip_f32_propagate(va
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -7231,7 +7231,7 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_t_wet_bulb_si_u(t_dry_bulb:
     let value = [t_dry_bulb.value, t_wet_bulb.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, t_wet_bulb.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_dew_point_from_t_wet_bulb_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -7268,8 +7268,8 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_t_wet_bulb_si_propagate(val
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -7289,7 +7289,7 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_t_wet_bulb_si_f32_u(t_dry_b
     let value = [t_dry_bulb.value, t_wet_bulb.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, t_wet_bulb.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_dew_point_from_t_wet_bulb_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -7326,8 +7326,8 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_t_wet_bulb_si_f32_propagate
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -7347,7 +7347,7 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_t_wet_bulb_ip_u(t_dry_bulb:
     let value = [t_dry_bulb.value, t_wet_bulb.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, t_wet_bulb.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_dew_point_from_t_wet_bulb_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -7384,8 +7384,8 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_t_wet_bulb_ip_propagate(val
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -7405,7 +7405,7 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_t_wet_bulb_ip_f32_u(t_dry_b
     let value = [t_dry_bulb.value, t_wet_bulb.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, t_wet_bulb.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_dew_point_from_t_wet_bulb_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -7442,8 +7442,8 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_t_wet_bulb_ip_f32_propagate
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -7463,7 +7463,7 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_vap_pres_si_u(t_dry_bulb: R
     let value = [t_dry_bulb.value, vap_pres.value];
     let std_dev = [t_dry_bulb.std_dev, vap_pres.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_dew_point_from_vap_pres_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -7500,8 +7500,8 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_vap_pres_si_propagate(value
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -7521,7 +7521,7 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_vap_pres_si_f32_u(t_dry_bul
     let value = [t_dry_bulb.value, vap_pres.value];
     let std_dev = [t_dry_bulb.std_dev, vap_pres.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_dew_point_from_vap_pres_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -7558,8 +7558,8 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_vap_pres_si_f32_propagate(v
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -7579,7 +7579,7 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_vap_pres_ip_u(t_dry_bulb: R
     let value = [t_dry_bulb.value, vap_pres.value];
     let std_dev = [t_dry_bulb.std_dev, vap_pres.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_dew_point_from_vap_pres_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -7616,8 +7616,8 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_vap_pres_ip_propagate(value
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -7637,7 +7637,7 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_vap_pres_ip_f32_u(t_dry_bul
     let value = [t_dry_bulb.value, vap_pres.value];
     let std_dev = [t_dry_bulb.std_dev, vap_pres.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_dew_point_from_vap_pres_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -7674,8 +7674,8 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_vap_pres_ip_f32_propagate(v
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -7695,7 +7695,7 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_u(
     let value = [enthalpy.value, hum_ratio.value];
     let std_dev = [enthalpy.std_dev, hum_ratio.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -7732,8 +7732,8 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_pr
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -7753,7 +7753,7 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f3
     let value = [enthalpy.value, hum_ratio.value];
     let std_dev = [enthalpy.std_dev, hum_ratio.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -7790,8 +7790,8 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f3
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -7811,7 +7811,7 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_u(
     let value = [enthalpy.value, hum_ratio.value];
     let std_dev = [enthalpy.std_dev, hum_ratio.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -7848,8 +7848,8 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_pr
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -7869,7 +7869,7 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f3
     let value = [enthalpy.value, hum_ratio.value];
     let std_dev = [enthalpy.std_dev, hum_ratio.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -7906,8 +7906,8 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f3
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -7927,7 +7927,7 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_rat
     let value = [volume.value, hum_ratio.value, pressure.value];
     let std_dev = [volume.std_dev, hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -7964,8 +7964,8 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_rat
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -7985,7 +7985,7 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_rat
     let value = [volume.value, hum_ratio.value, pressure.value];
     let std_dev = [volume.std_dev, hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -8022,8 +8022,8 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_rat
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -8043,7 +8043,7 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_rat
     let value = [volume.value, hum_ratio.value, pressure.value];
     let std_dev = [volume.std_dev, hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -8080,8 +8080,8 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_rat
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -8101,7 +8101,7 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_rat
     let value = [volume.value, hum_ratio.value, pressure.value];
     let std_dev = [volume.std_dev, hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -8138,8 +8138,8 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_rat
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -8159,7 +8159,7 @@ pub unsafe extern "C" fn rm_psychro_t_fahrenheit_from_t_rankine_ip_u(t_rankine: 
     let value = [t_rankine.value];
     let std_dev = [t_rankine.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_fahrenheit_from_t_rankine_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -8196,8 +8196,8 @@ pub unsafe extern "C" fn rm_psychro_t_fahrenheit_from_t_rankine_ip_propagate(val
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -8217,7 +8217,7 @@ pub unsafe extern "C" fn rm_psychro_t_fahrenheit_from_t_rankine_ip_f32_u(t_ranki
     let value = [t_rankine.value];
     let std_dev = [t_rankine.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_fahrenheit_from_t_rankine_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -8254,8 +8254,8 @@ pub unsafe extern "C" fn rm_psychro_t_fahrenheit_from_t_rankine_ip_f32_propagate
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -8275,7 +8275,7 @@ pub unsafe extern "C" fn rm_psychro_t_kelvin_from_t_celsius_si_u(t_celsius: RmMe
     let value = [t_celsius.value];
     let std_dev = [t_celsius.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_kelvin_from_t_celsius_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -8312,8 +8312,8 @@ pub unsafe extern "C" fn rm_psychro_t_kelvin_from_t_celsius_si_propagate(value: 
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -8333,7 +8333,7 @@ pub unsafe extern "C" fn rm_psychro_t_kelvin_from_t_celsius_si_f32_u(t_celsius: 
     let value = [t_celsius.value];
     let std_dev = [t_celsius.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_kelvin_from_t_celsius_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -8370,8 +8370,8 @@ pub unsafe extern "C" fn rm_psychro_t_kelvin_from_t_celsius_si_f32_propagate(val
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -8391,7 +8391,7 @@ pub unsafe extern "C" fn rm_psychro_t_rankine_from_t_fahrenheit_ip_u(t_fahrenhei
     let value = [t_fahrenheit.value];
     let std_dev = [t_fahrenheit.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_rankine_from_t_fahrenheit_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -8428,8 +8428,8 @@ pub unsafe extern "C" fn rm_psychro_t_rankine_from_t_fahrenheit_ip_propagate(val
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -8449,7 +8449,7 @@ pub unsafe extern "C" fn rm_psychro_t_rankine_from_t_fahrenheit_ip_f32_u(t_fahre
     let value = [t_fahrenheit.value];
     let std_dev = [t_fahrenheit.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_rankine_from_t_fahrenheit_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -8486,8 +8486,8 @@ pub unsafe extern "C" fn rm_psychro_t_rankine_from_t_fahrenheit_ip_f32_propagate
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -8507,7 +8507,7 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_hum_ratio_si_u(t_dry_bulb: R
     let value = [t_dry_bulb.value, hum_ratio.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_wet_bulb_from_hum_ratio_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -8544,8 +8544,8 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_hum_ratio_si_propagate(value
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -8565,7 +8565,7 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_hum_ratio_si_f32_u(t_dry_bul
     let value = [t_dry_bulb.value, hum_ratio.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_wet_bulb_from_hum_ratio_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -8602,8 +8602,8 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_hum_ratio_si_f32_propagate(v
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -8623,7 +8623,7 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_hum_ratio_ip_u(t_dry_bulb: R
     let value = [t_dry_bulb.value, hum_ratio.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_wet_bulb_from_hum_ratio_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -8660,8 +8660,8 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_hum_ratio_ip_propagate(value
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -8681,7 +8681,7 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_hum_ratio_ip_f32_u(t_dry_bul
     let value = [t_dry_bulb.value, hum_ratio.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_wet_bulb_from_hum_ratio_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -8718,8 +8718,8 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_hum_ratio_ip_f32_propagate(v
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -8739,7 +8739,7 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_rel_hum_si_u(t_dry_bulb: RmM
     let value = [t_dry_bulb.value, rel_hum.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, rel_hum.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_wet_bulb_from_rel_hum_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -8776,8 +8776,8 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_rel_hum_si_propagate(value: 
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -8797,7 +8797,7 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_rel_hum_si_f32_u(t_dry_bulb:
     let value = [t_dry_bulb.value, rel_hum.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, rel_hum.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_wet_bulb_from_rel_hum_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -8834,8 +8834,8 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_rel_hum_si_f32_propagate(val
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -8855,7 +8855,7 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_rel_hum_ip_u(t_dry_bulb: RmM
     let value = [t_dry_bulb.value, rel_hum.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, rel_hum.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_wet_bulb_from_rel_hum_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -8892,8 +8892,8 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_rel_hum_ip_propagate(value: 
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -8913,7 +8913,7 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_rel_hum_ip_f32_u(t_dry_bulb:
     let value = [t_dry_bulb.value, rel_hum.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, rel_hum.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_wet_bulb_from_rel_hum_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -8950,8 +8950,8 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_rel_hum_ip_f32_propagate(val
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -8971,7 +8971,7 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_t_dew_point_si_u(t_dry_bulb:
     let value = [t_dry_bulb.value, t_dew_point.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, t_dew_point.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_wet_bulb_from_t_dew_point_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -9008,8 +9008,8 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_t_dew_point_si_propagate(val
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -9029,7 +9029,7 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_t_dew_point_si_f32_u(t_dry_b
     let value = [t_dry_bulb.value, t_dew_point.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, t_dew_point.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_wet_bulb_from_t_dew_point_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -9066,8 +9066,8 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_t_dew_point_si_f32_propagate
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -9087,7 +9087,7 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_t_dew_point_ip_u(t_dry_bulb:
     let value = [t_dry_bulb.value, t_dew_point.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, t_dew_point.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_wet_bulb_from_t_dew_point_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -9124,8 +9124,8 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_t_dew_point_ip_propagate(val
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -9145,7 +9145,7 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_t_dew_point_ip_f32_u(t_dry_b
     let value = [t_dry_bulb.value, t_dew_point.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, t_dew_point.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_t_wet_bulb_from_t_dew_point_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -9182,8 +9182,8 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_t_dew_point_ip_f32_propagate
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -9203,7 +9203,7 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_hum_ratio_si_u(hum_ratio: RmMe
     let value = [hum_ratio.value, pressure.value];
     let std_dev = [hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_vap_pres_from_hum_ratio_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -9240,8 +9240,8 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_hum_ratio_si_propagate(value: 
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -9261,7 +9261,7 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_hum_ratio_si_f32_u(hum_ratio: 
     let value = [hum_ratio.value, pressure.value];
     let std_dev = [hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_vap_pres_from_hum_ratio_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -9298,8 +9298,8 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_hum_ratio_si_f32_propagate(val
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -9319,7 +9319,7 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_hum_ratio_ip_u(hum_ratio: RmMe
     let value = [hum_ratio.value, pressure.value];
     let std_dev = [hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_vap_pres_from_hum_ratio_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -9356,8 +9356,8 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_hum_ratio_ip_propagate(value: 
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -9377,7 +9377,7 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_hum_ratio_ip_f32_u(hum_ratio: 
     let value = [hum_ratio.value, pressure.value];
     let std_dev = [hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_vap_pres_from_hum_ratio_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -9414,8 +9414,8 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_hum_ratio_ip_f32_propagate(val
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -9435,7 +9435,7 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_rel_hum_si_u(t_dry_bulb: RmMea
     let value = [t_dry_bulb.value, rel_hum.value];
     let std_dev = [t_dry_bulb.std_dev, rel_hum.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_vap_pres_from_rel_hum_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -9472,8 +9472,8 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_rel_hum_si_propagate(value: *c
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -9493,7 +9493,7 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_rel_hum_si_f32_u(t_dry_bulb: R
     let value = [t_dry_bulb.value, rel_hum.value];
     let std_dev = [t_dry_bulb.std_dev, rel_hum.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_vap_pres_from_rel_hum_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -9530,8 +9530,8 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_rel_hum_si_f32_propagate(value
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -9551,7 +9551,7 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_rel_hum_ip_u(t_dry_bulb: RmMea
     let value = [t_dry_bulb.value, rel_hum.value];
     let std_dev = [t_dry_bulb.std_dev, rel_hum.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_vap_pres_from_rel_hum_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -9588,8 +9588,8 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_rel_hum_ip_propagate(value: *c
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -9609,7 +9609,7 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_rel_hum_ip_f32_u(t_dry_bulb: R
     let value = [t_dry_bulb.value, rel_hum.value];
     let std_dev = [t_dry_bulb.std_dev, rel_hum.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_vap_pres_from_rel_hum_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -9646,8 +9646,8 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_rel_hum_ip_f32_propagate(value
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -9667,7 +9667,7 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_t_dew_point_si_u(t_dew_point: 
     let value = [t_dew_point.value];
     let std_dev = [t_dew_point.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_vap_pres_from_t_dew_point_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -9704,8 +9704,8 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_t_dew_point_si_propagate(value
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -9725,7 +9725,7 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_t_dew_point_si_f32_u(t_dew_poi
     let value = [t_dew_point.value];
     let std_dev = [t_dew_point.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_vap_pres_from_t_dew_point_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -9762,8 +9762,8 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_t_dew_point_si_f32_propagate(v
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -9783,7 +9783,7 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_t_dew_point_ip_u(t_dew_point: 
     let value = [t_dew_point.value];
     let std_dev = [t_dew_point.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_vap_pres_from_t_dew_point_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -9820,8 +9820,8 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_t_dew_point_ip_propagate(value
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -9841,7 +9841,7 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_t_dew_point_ip_f32_u(t_dew_poi
     let value = [t_dew_point.value];
     let std_dev = [t_dew_point.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_vap_pres_from_t_dew_point_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -9878,8 +9878,8 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_t_dew_point_ip_f32_propagate(v
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
@@ -9899,7 +9899,7 @@ pub unsafe extern "C" fn rm_psychro_vapor_pressure_deficit_si_u(t_dry_bulb: RmMe
     let value = [t_dry_bulb.value, hum_ratio.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_vapor_pressure_deficit_si_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -9936,8 +9936,8 @@ pub unsafe extern "C" fn rm_psychro_vapor_pressure_deficit_si_propagate(value: *
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -9957,7 +9957,7 @@ pub unsafe extern "C" fn rm_psychro_vapor_pressure_deficit_si_f32_u(t_dry_bulb: 
     let value = [t_dry_bulb.value, hum_ratio.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_vapor_pressure_deficit_si_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -9994,8 +9994,8 @@ pub unsafe extern "C" fn rm_psychro_vapor_pressure_deficit_si_f32_propagate(valu
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -10015,7 +10015,7 @@ pub unsafe extern "C" fn rm_psychro_vapor_pressure_deficit_ip_u(t_dry_bulb: RmMe
     let value = [t_dry_bulb.value, hum_ratio.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_vapor_pressure_deficit_ip_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -10052,8 +10052,8 @@ pub unsafe extern "C" fn rm_psychro_vapor_pressure_deficit_ip_propagate(value: *
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -10073,7 +10073,7 @@ pub unsafe extern "C" fn rm_psychro_vapor_pressure_deficit_ip_f32_u(t_dry_bulb: 
     let value = [t_dry_bulb.value, hum_ratio.value, pressure.value];
     let std_dev = [t_dry_bulb.std_dev, hum_ratio.std_dev, pressure.std_dev];
     let mut v = [0.0; 1]; let mut s = [0.0; 1]; let mut notes = [0; 1];
-    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.
+    // SAFETY: local arrays have required lengths; other pointers are optional.
     let status = unsafe { rm_psychro_vapor_pressure_deficit_ip_f32_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) };
     if status != 0 { return status; }
     // SAFETY: checked non-null above; caller guarantees aligned writable storage.
@@ -10110,8 +10110,8 @@ pub unsafe extern "C" fn rm_psychro_vapor_pressure_deficit_ip_f32_propagate(valu
         // SAFETY: same output array contract.
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
-            for (j, g) in gradient.into_iter().enumerate() {
-                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
+            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {
+                let g = if sd == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }

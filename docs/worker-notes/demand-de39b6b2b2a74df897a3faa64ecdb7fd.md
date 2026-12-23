@@ -6,3 +6,4 @@ The generator now defines the optional header, measured wrappers, propagation wr
 Added frozen measured layouts and error/note conversions, plus C reference replay for both precisions and both call forms, error preservation, jumps, limits, and thread checks.
 Added the later C documentation section, release archive staging, both-header symbol checks, and focused gate commands. The plain header has no edits.
 Focused replay passed through both precisions; the exact-input test caught nonzero core gradient entries, so the ABI now zeros those entries explicitly without changing the core. Addressing lint findings and running the full gate.
+The focused C test passes, including four threads. Finishing strict Python/C lint and extending null-pointer coverage before the final gate rerun.

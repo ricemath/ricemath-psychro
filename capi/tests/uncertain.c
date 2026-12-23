@@ -8,6 +8,11 @@
 #include <stdlib.h>
 #include <string.h>
 
+static void check(int condition)
+{
+    assert(condition);
+}
+
 static void replay_row(const struct rm_uncertain_entry *entry, const char *field,
                        const double *value, const double *reference)
 {
@@ -30,42 +35,42 @@ static void replay_row(const struct rm_uncertain_entry *entry, const char *field
     }
     expected = sqrt(expected);
     while (k < entry->m && strcmp(field, entry->outputs[k]) != 0) { ++k; }
-    assert(k < entry->m);
+    check(k < entry->m);
     if (entry->p != NULL) {
-        assert(entry->p(value, sd, NULL, v, s, notes, g) == 0);
-        assert(entry->u(in, out) == 0);
+        check(entry->p(value, sd, NULL, v, s, notes, g) == 0);
+        check(entry->u(in, out) == 0);
         for (size_t i = 0; i < count; ++i) {
             const struct rm_replay_entry *p = &rm_replay_table[i];
             if (strcmp(p->name, entry->name) == 0 && strcmp(p->unit, entry->unit) == 0 && p->f64 != NULL) {
-                assert(p->f64(value, plain) == 0);
-                assert(memcmp(plain, v, (size_t)entry->m * sizeof(double)) == 0);
+                check(p->f64(value, plain) == 0);
+                check(memcmp(plain, v, (size_t)entry->m * sizeof(double)) == 0);
             }
         }
-        assert(fabs(s[k] - expected) <= 1e-9 * fmax(expected, 1e-300));
+        check(fabs(s[k] - expected) <= 1e-9 * fmax(expected, 1e-300));
         for (int i = 0; i < entry->n; ++i) {
             const double share = fabs(reference[i] * sd[i]) / fmax(expected, 1e-300);
             const double err = share >= 1e-6 ? fabs((g[k * entry->n + i] - reference[i]) / reference[i]) :
                 fabs(g[k * entry->n + i] - reference[i]) * sd[i] / fmax(expected, 1e-300);
-            assert(err <= 1e-9);
+            check(err <= 1e-9);
         }
         for (int i = 0; i < entry->m; ++i) {
-            assert(memcmp(&out[i].value, &v[i], sizeof(double)) == 0);
-            assert(out[i].std_dev == s[i] && out[i].note == notes[i]);
+            check(memcmp(&out[i].value, &v[i], sizeof(double)) == 0);
+            check(out[i].std_dev == s[i] && out[i].note == notes[i]);
         }
     } else {
-        assert(entry->p32(vf, sf, NULL, ov, os, notes, og) == 0);
-        assert(entry->u32(in32, out32) == 0);
+        check(entry->p32(vf, sf, NULL, ov, os, notes, og) == 0);
+        check(entry->u32(in32, out32) == 0);
         for (size_t i = 0; i < count; ++i) {
             const struct rm_replay_entry *p = &rm_replay_table[i];
             if (strcmp(p->name, entry->name) == 0 && strcmp(p->unit, entry->unit) == 0 && p->f32 != NULL) {
-                assert(p->f32(vf, pf) == 0);
-                assert(memcmp(pf, ov, (size_t)entry->m * sizeof(float)) == 0);
+                check(p->f32(vf, pf) == 0);
+                check(memcmp(pf, ov, (size_t)entry->m * sizeof(float)) == 0);
             }
         }
-        assert(fabs((double)os[k] - expected) <= 1e-4 * fmax(expected, 1e-300));
+        check(fabs((double)os[k] - expected) <= 1e-4 * fmax(expected, 1e-300));
         for (int i = 0; i < entry->m; ++i) {
-            assert(memcmp(&out32[i].value, &ov[i], sizeof(float)) == 0);
-            assert(out32[i].std_dev == os[i] && out32[i].note == notes[i]);
+            check(memcmp(&out32[i].value, &ov[i], sizeof(float)) == 0);
+            check(out32[i].std_dev == os[i] && out32[i].note == notes[i]);
         }
     }
 }
@@ -75,16 +80,16 @@ static void replay(void)
     FILE *file = fopen("tests/data/uncertain_reference.tsv", "r");
     char line[2048];
     size_t rows = 0;
-    assert(file != NULL);
+    check(file != NULL);
     while (fgets(line, sizeof(line), file) != NULL) {
         char *unit, *name, *field, *values, *gradients, *cursor;
         double value[3] = {0}, reference[3] = {0};
         if (line[0] == '#') { continue; }
         unit = line;
-        name = strchr(unit, '\t'); assert(name != NULL); *name++ = '\0';
-        field = strchr(name, '\t'); assert(field != NULL); *field++ = '\0';
-        values = strchr(field, '\t'); assert(values != NULL); *values++ = '\0';
-        gradients = strchr(values, '\t'); assert(gradients != NULL); *gradients++ = '\0';
+        name = strchr(unit, '\t'); check(name != NULL); *name++ = '\0';
+        field = strchr(name, '\t'); check(field != NULL); *field++ = '\0';
+        values = strchr(field, '\t'); check(values != NULL); *values++ = '\0';
+        gradients = strchr(values, '\t'); check(gradients != NULL); *gradients++ = '\0';
         cursor = values;
         for (int i = 0; i < 3 && cursor != NULL; ++i) {
             value[i] = strtod(cursor, NULL); cursor = strchr(cursor, ',');
@@ -102,8 +107,8 @@ static void replay(void)
             }
         }
     }
-    assert(fclose(file) == 0);
-    assert(rows > 600);
+    check(fclose(file) == 0);
+    check(rows > 600);
 }
 
 static void contracts(void)
@@ -115,30 +120,30 @@ static void contracts(void)
     double ov = 123, os = 456, grad[2]; int32_t note = 789;
     for (size_t i = 0; i < sizeof(bad) / sizeof(bad[0]); ++i) {
         const int32_t status = rm_psychro_vap_pres_from_rel_hum_si_u(t, bad[i], &out);
-        assert(status == (i == 3 ? 513 : 518));
-        assert(memcmp(&out, &before, sizeof(out)) == 0);
+        check(status == (i == 3 ? 513 : 518));
+        check(memcmp(&out, &before, sizeof(out)) == 0);
     }
-    assert(strcmp(rm_psychro_error_kind_name(518), "bad_std_dev") == 0);
-    assert(rm_psychro_vap_pres_from_rel_hum_si_u(t, rh, NULL) == 5);
-    assert(rm_psychro_vap_pres_from_rel_hum_si_u(t, rh, &out) == 0 && out.note == 513);
-    assert(strstr(rm_psychro_note_text(out.note), "input 2") != NULL);
+    check(strcmp(rm_psychro_error_kind_name(518), "bad_std_dev") == 0);
+    check(rm_psychro_vap_pres_from_rel_hum_si_u(t, rh, NULL) == 5);
+    check(rm_psychro_vap_pres_from_rel_hum_si_u(t, rh, &out) == 0 && out.note == 513);
+    check(strstr(rm_psychro_note_text(out.note), "input 2") != NULL);
     {
         const rm_measured a = {2, 0.1}, b = {0.05, 0.1};
-        assert(rm_psychro_hum_ratio_from_t_wet_bulb_si_u(a, b, p, &before) == 8);
-        assert(before.value == 123 && before.std_dev == 456 && before.note == 789);
+        check(rm_psychro_hum_ratio_from_t_wet_bulb_si_u(a, b, p, &before) == 8);
+        check(before.value == 123 && before.std_dev == 456 && before.note == 789);
     }
     {
         const rm_measured a = {2, 0.05}, b = {0.69, 0.01};
-        assert(rm_psychro_calc_from_rel_hum_si_u(a, b, p, &fields[0], &fields[1], &fields[2], &fields[3], &fields[4], &fields[5], &fields[6]) == 0);
-        assert(fields[1].note == 2 && isnan(fields[1].value) && isnan(fields[1].std_dev));
-        assert(isfinite(fields[0].value) && fields[0].note != 2);
+        check(rm_psychro_calc_from_rel_hum_si_u(a, b, p, &fields[0], &fields[1], &fields[2], &fields[3], &fields[4], &fields[5], &fields[6]) == 0);
+        check(fields[1].note == 2 && isnan(fields[1].value) && isnan(fields[1].std_dev));
+        check(isfinite(fields[0].value) && fields[0].note != 2);
     }
-    assert(rm_psychro_vap_pres_from_rel_hum_si_propagate(v, sd, corr, &ov, &os, &note, grad) == 0);
-    assert(os > 0 && grad[0] > 0 && grad[1] > 0);
+    check(rm_psychro_vap_pres_from_rel_hum_si_propagate(v, sd, corr, &ov, &os, &note, grad) == 0);
+    check(os > 0 && grad[0] > 0 && grad[1] > 0);
     {
         const double exact[2] = {0, 0};
-        assert(rm_psychro_vap_pres_from_rel_hum_si_propagate(v, exact, NULL, &ov, &os, &note, grad) == 0);
-        assert(os == 0 && grad[0] == 0 && grad[1] == 0);
+        check(rm_psychro_vap_pres_from_rel_hum_si_propagate(v, exact, NULL, &ov, &os, &note, grad) == 0);
+        check(os == 0 && grad[0] == 0 && grad[1] == 0);
     }
 }
 
@@ -153,8 +158,8 @@ int main(void)
 {
     pthread_t threads[4];
     replay(); contracts();
-    for (int i = 0; i < 4; ++i) { assert(pthread_create(&threads[i], NULL, thread_run, NULL) == 0); }
-    for (int i = 0; i < 4; ++i) { assert(pthread_join(threads[i], NULL) == 0); }
+    for (int i = 0; i < 4; ++i) { check(pthread_create(&threads[i], NULL, thread_run, NULL) == 0); }
+    for (int i = 0; i < 4; ++i) { check(pthread_join(threads[i], NULL) == 0); }
     puts("uncertain C ABI: reference replay, errors, warnings and four threads passed");
     return 0;
 }

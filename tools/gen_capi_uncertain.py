@@ -55,22 +55,36 @@ def entry(
         "    let value = [" + ", ".join(f"{p}.value" for p in fn.params) + "];",
         "    let std_dev = [" + ", ".join(f"{p}.std_dev" for p in fn.params) + "];",
         f"    let mut v = [0.0; {m}]; let mut s = [0.0; {m}]; let mut notes = [0; {m}];",
-        "    // SAFETY: local arrays have the required lengths; correlation and gradient are optional.",
-        f"    let status = unsafe {{ {base}_propagate(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), core::ptr::null_mut()) }};",
+        "    // SAFETY: local arrays have required lengths; other pointers are optional.",
+        (
+            f"    let status = unsafe {{ {base}_propagate(value.as_ptr(), std_dev.as_ptr(), "
+            "core::ptr::null(), v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), "
+            "core::ptr::null_mut()) };"
+        ),
         "    if status != 0 { return status; }",
     ]
     for i, o in enumerate(outputs):
         rust += [
             "    // SAFETY: checked non-null above; caller guarantees aligned writable storage.",
-            f"    unsafe {{ out_{o}.write({ot} {{ value: v[{i}], std_dev: s[{i}], note: notes[{i}] }}); }}",
+            (
+                f"    unsafe {{ out_{o}.write({ot} {{ value: v[{i}], "
+                f"std_dev: s[{i}], note: notes[{i}] }}); }}"
+            ),
         ]
     rust += [
         "    0",
         "}",
         "",
         *safety,
-        f'pub unsafe extern "C" fn {base}_propagate(value: *const {typ}, std_dev: *const {typ}, corr: *const {typ}, out_value: *mut {typ}, out_std_dev: *mut {typ}, out_note: *mut i32, out_grad: *mut {typ}) -> i32 {{',
-        "    if value.is_null() || std_dev.is_null() || out_value.is_null() || out_std_dev.is_null() || out_note.is_null() { return 5; }",
+        (
+            f'pub unsafe extern "C" fn {base}_propagate(value: *const {typ}, '
+            f"std_dev: *const {typ}, corr: *const {typ}, out_value: *mut {typ}, "
+            f"out_std_dev: *mut {typ}, out_note: *mut i32, out_grad: *mut {typ}) -> i32 {{"
+        ),
+        (
+            "    if value.is_null() || std_dev.is_null() || out_value.is_null() || "
+            "out_std_dev.is_null() || out_note.is_null() { return 5; }"
+        ),
         "    // SAFETY: caller guarantees readable aligned input arrays of the documented lengths.",
         f"    let value = unsafe {{ value.cast::<[{typ}; {n}]>().read() }};",
         "    // SAFETY: same input contract for standard deviations.",
@@ -79,7 +93,10 @@ def entry(
         "        // SAFETY: caller supplies an aligned readable row-major n by n matrix.",
         f"        Some(unsafe {{ corr.cast::<[[{typ}; {n}]; {n}]>().read() }})",
         "    };",
-        f"    let result = ricemath_psychro::{module}::{fn.name}_propagate(&value, &std_dev, correlation.as_ref());",
+        (
+            f"    let result = ricemath_psychro::{module}::{fn.name}_propagate("
+            "&value, &std_dev, correlation.as_ref());"
+        ),
         "    let result = match result { Ok(r) => r, Err(e) => return uncertain_error_code(e, &"
         + names
         + ") };",
@@ -108,8 +125,8 @@ def entry(
         "        // SAFETY: same output array contract.",
         "        unsafe { out_note.wrapping_add(i).write(note); }",
         "        if !out_grad.is_null() {",
-        "            for (j, g) in gradient.into_iter().enumerate() {",
-        "                let g = if std_dev[j] == 0.0 { 0.0 } else { g };",
+        "            for (j, (g, sd)) in gradient.into_iter().zip(std_dev).enumerate() {",
+        "                let g = if sd == 0.0 { 0.0 } else { g };",
         "                // SAFETY: optional gradient has m by n writable elements.",
         f"                unsafe {{ out_grad.wrapping_add({offset}).write(g); }};",
         "            }",
@@ -120,9 +137,16 @@ def entry(
         "",
     ]
     header = [
-        f"/* {fn.name}: {n} inputs ({', '.join(fn.params)}); {m} outputs ({', '.join(outputs)}). */",
+        (
+            f"/* {fn.name}: {n} inputs ({', '.join(fn.params)}); "
+            f"{m} outputs ({', '.join(outputs)}). */"
+        ),
         f"int32_t {base}_u({cargs});",
-        f"int32_t {base}_propagate(const {ctyp} *value, const {ctyp} *std_dev, const {ctyp} *corr, {ctyp} *out_value, {ctyp} *out_std_dev, int32_t *out_note, {ctyp} *out_grad);",
+        (
+            f"int32_t {base}_propagate(const {ctyp} *value, const {ctyp} *std_dev, "
+            f"const {ctyp} *corr, {ctyp} *out_value, {ctyp} *out_std_dev, "
+            f"int32_t *out_note, {ctyp} *out_grad);"
+        ),
         "",
     ]
     calls = [f"in[{i}]" for i in range(n)] + [f"&out[{i}]" for i in range(m)]
@@ -201,9 +225,15 @@ def build(functions: list["Fn"], note: str) -> dict[str, str]:
         "struct rm_uncertain_entry {",
         "const char *name, *unit, *precision; int n, m;",
         "int32_t (*u)(const rm_measured *, rm_measured_out *);",
-        "int32_t (*p)(const double *, const double *, const double *, double *, double *, int32_t *, double *);",
+        (
+            "int32_t (*p)(const double *, const double *, const double *, "
+            "double *, double *, int32_t *, double *);"
+        ),
         "int32_t (*u32)(const rm_measured_f32 *, rm_measured_out_f32 *);",
-        "int32_t (*p32)(const float *, const float *, const float *, float *, float *, int32_t *, float *);",
+        (
+            "int32_t (*p32)(const float *, const float *, const float *, "
+            "float *, float *, int32_t *, float *);"
+        ),
         "const char *outputs[7];",
         "};",
         "static const struct rm_uncertain_entry rm_uncertain_table[] = {",
