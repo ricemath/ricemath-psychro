@@ -33,6 +33,8 @@ def parse(header: str) -> list[tuple[str, list[tuple[str, bool, str]], dict]]:
         m = PROTO.match(line.strip())
         if not m:
             continue
+        if "_batch(" in line:
+            continue
         args = []
         for a in filter(None, (x.strip() for x in m.group(2).split(","))):
             mm = re.match(r"^(double|float|int32_t)\s*(\*?)\s*(\w+)$", a)

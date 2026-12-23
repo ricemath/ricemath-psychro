@@ -2354,6 +2354,36 @@ All slice lengths must be equal.
 If they are not equal, the function returns `BatchError::LengthMismatch` and writes no output.
 Each output element receives its own result or scalar `Error`.
 
+Each of the six names also has a `_values` form, such as
+`batch::moist_air_enthalpy_values`. Pass the same inputs, then `&mut [f64]`
+for values and `&mut [i32]` for statuses. All slices must have equal lengths.
+The input and result units are those listed above. A good lane has status 0.
+A failed lane has NaN and the kind code (1 range, 2 inconsistent inputs,
+3 no convergence, 4 nonfinite) plus 256 times the one-based input position.
+A shape error writes neither output. Empty slices succeed.
+
+```rust
+use ricemath_psychro::batch::{self, Units};
+let (mut out, mut status) = ([0.0; 2], [-1; 2]);
+let dry_bulb_temperatures = [20.0, f64::NAN];
+let humidity_ratios = [0.01, 0.01];
+batch::moist_air_enthalpy_values(
+    Units::Si,
+    &dry_bulb_temperatures,
+    &humidity_ratios,
+    &mut out,
+    &mut status,
+).unwrap();
+println!("{:.2} {}", out[0], status[0]);
+println!("{} {}", out[1].is_nan(), status[1]);
+```
+
+```text
+45502.00 0
+true 260
+```
+
+
 The default build uses scalar kernels and forbids unsafe code.
 To enable SIMD, run this command:
 

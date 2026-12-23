@@ -23,6 +23,8 @@ def parse(header: str) -> list[tuple[str, str, list[tuple[str, bool, str]]]]:
         m = PROTO.match(line.strip())
         if not m:
             continue
+        if "_batch(" in line:
+            continue
         args = []
         for a in filter(None, (x.strip() for x in m.group(3).split(","))):
             if a == "void":
@@ -123,7 +125,8 @@ end module ricemath_psychro
 
 def module_text(protos: list) -> str:
     """Return the source of the module."""
-    spec = importlib.util.spec_from_file_location("uncertain", REPO / "tools/gen_native_uncertain.py")
+    spec = importlib.util.spec_from_file_location(
+        "uncertain", REPO / "tools/gen_native_uncertain.py")
     uncertain = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(uncertain)
     declarations, imports, bodies = uncertain.fortran_parts(protos, wrap)
@@ -152,8 +155,11 @@ def module_text(protos: list) -> str:
     text = TEMPLATE_HEAD
     for n in pub:
         text += f"    public :: {n}\n"
-    tail = TEMPLATE_TAIL.replace("end module ricemath_psychro", bodies + "\nend module ricemath_psychro")
-    text = text.replace("c_null_char, c_associated, c_f_pointer", "c_null_char, c_associated, c_f_pointer, c_loc, c_null_ptr")
+    tail = TEMPLATE_TAIL.replace(
+        "end module ricemath_psychro", bodies + "\nend module ricemath_psychro")
+    text = text.replace(
+        "c_null_char, c_associated, c_f_pointer",
+        "c_null_char, c_associated, c_f_pointer, c_loc, c_null_ptr")
     return text + declarations + TEMPLATE_MID + imports + "\n".join(ifc) + "\n" + tail
 
 

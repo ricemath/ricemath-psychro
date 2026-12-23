@@ -130,24 +130,31 @@ fn columns<T: Copy>(
 }
 
 /// Run one of the six SIMD functions; `None` for any other name.
-fn simd(
-    name: &str,
-    units: Units,
-    ins: &[Vec<f64>],
-) -> Option<Result<Vec<Result<f64, Error>>, BatchError>> {
-    let mut o: Vec<Result<f64, Error>> = ins.first()?.iter().map(|_| Ok(0.0)).collect();
+fn simd(name: &str, units: Units, ins: &[Vec<f64>]) -> Option<Result<Columns<f64>, BatchError>> {
+    let mut o = vec![0.0; ins.first()?.len()];
+    let mut codes = vec![0; o.len()];
     let r = match (name, ins) {
-        ("moist_air_enthalpy", [a, b]) => batch::moist_air_enthalpy(units, a, b, &mut o),
-        ("t_dry_bulb_from_enthalpy_and_hum_ratio", [a, b]) => {
-            batch::t_dry_bulb_from_enthalpy_and_hum_ratio(units, a, b, &mut o)
+        ("moist_air_enthalpy", [a, b]) => {
+            batch::moist_air_enthalpy_values(units, a, b, &mut o, &mut codes)
         }
-        ("moist_air_volume", [a, b, c]) => batch::moist_air_volume(units, a, b, c, &mut o),
-        ("moist_air_density", [a, b, c]) => batch::moist_air_density(units, a, b, c, &mut o),
-        ("dry_air_density", [a, b]) => batch::dry_air_density(units, a, b, &mut o),
-        ("hum_ratio_from_vap_pres", [a, b]) => batch::hum_ratio_from_vap_pres(units, a, b, &mut o),
+        ("t_dry_bulb_from_enthalpy_and_hum_ratio", [a, b]) => {
+            batch::t_dry_bulb_from_enthalpy_and_hum_ratio_values(units, a, b, &mut o, &mut codes)
+        }
+        ("moist_air_volume", [a, b, c]) => {
+            batch::moist_air_volume_values(units, a, b, c, &mut o, &mut codes)
+        }
+        ("moist_air_density", [a, b, c]) => {
+            batch::moist_air_density_values(units, a, b, c, &mut o, &mut codes)
+        }
+        ("dry_air_density", [a, b]) => {
+            batch::dry_air_density_values(units, a, b, &mut o, &mut codes)
+        }
+        ("hum_ratio_from_vap_pres", [a, b]) => {
+            batch::hum_ratio_from_vap_pres_values(units, a, b, &mut o, &mut codes)
+        }
         _ => return None,
     };
-    Some(r.map(|()| o))
+    Some(r.map(|()| (vec![o], codes)))
 }
 
 fn lanes<T: Copy>(ins: &[Vec<T>], count: usize) -> impl Iterator<Item = Vec<T>> {
@@ -163,10 +170,7 @@ fn compute64(
 ) -> Result<Columns<f64>, BatchError> {
     let units = if metric { Units::Si } else { Units::Ip };
     if let Some(done) = simd(name, units, ins) {
-        let done = done?
-            .into_iter()
-            .map(|r| r.map(|v| ([v; table::MAX_OUT], 1)));
-        return Ok(columns(entry, f64::NAN, done));
+        return done;
     }
     let run = if metric { entry.si } else { entry.ip };
     let done =
@@ -217,8 +221,12 @@ fn compute32(
         .map(|c| c.iter().map(|&v| f64::from(v)).collect())
         .collect();
     if let Some(done) = simd(name, units, &wide) {
-        let done = done?.into_iter().map(|r| r.map(|v| (round32(v), 1)));
-        return Ok(columns(entry, f32::NAN, done));
+        let (cols, codes) = done?;
+        let cols = cols
+            .into_iter()
+            .map(|col| col.into_iter().map(|v| round32(v)[0]).collect())
+            .collect();
+        return Ok((cols, codes));
     }
     let run = if metric { entry.si32 } else { entry.ip32 };
     let done =
