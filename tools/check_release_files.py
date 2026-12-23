@@ -94,8 +94,7 @@ def maven_problems(text: str) -> list[str]:
         "MAVEN_GPG_PRIVATE_KEY", "MAVEN_GPG_PASSPHRASE",
     )
     expected = {name: "${{ secrets." + name + " }}" for name in names}
-    jobs = yaml.safe_load(text).get("jobs", {})
-    publish = jobs.get("publish", {})
+    publish = yaml.safe_load(text).get("jobs", {}).get("publish", {})
     out = []
     if sorted(re.findall(r"secrets\.[A-Za-z_]+", text)) != sorted(
         f"secrets.{name}" for name in names
