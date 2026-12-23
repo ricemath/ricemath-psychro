@@ -2209,6 +2209,35 @@ no_such_function (si): unknown_function
 - All forms give Python `float` values. An f32 value becomes a Python `float` with exactly the same value.
 - An f32 result has about 7 correct digits. An f64 result has about 15.
 
+## Uncertainty
+
+Plain calls do not change. To include measurement uncertainty, replace one input
+number with an object that has numeric `nominal` and `std_dev` attributes and
+supports arithmetic. Other inputs can stay plain numbers. The package does not
+import or require `pyrmathuncertain`.
+
+```python
+import pyrmathpsychro as psy
+from pyrmathuncertain import Uncertain  # optional, supplied by your application
+
+plain = psy.call("sat_vap_pres", "si", {"t_dry_bulb": 25.0})
+measured = psy.call("sat_vap_pres", "si", {"t_dry_bulb": Uncertain(25.0, 0.1)})
+```
+
+Each measured output uses the input objects' arithmetic, so reusing a measurement
+in later calls keeps its correlation. A `covariance(other)` method, or a
+`covariance(x, y)` function in the type's module, supplies correlations to the
+calculation near formula seams. Standard deviations use the input's unit;
+for temperature they are temperature differences. Zero means an exact input.
+Negative or non-finite standard deviations raise `PsychroError` naming `std_dev`.
+
+An input limit or a continuous formula corner within two standard deviations emits
+`NearLimitWarning` with the input name and returns the full result. A jump makes
+that field `None`; the result's `unavailable` mapping explains why, and its printed
+form shows the reasons. A single unavailable output raises `PsychroError`.
+`moist_air` and `moist_air32` expose the same mapping on measured states.
+Batch calls accept numeric buffers only; measured numbers raise `TypeError`.
+
 ## Accuracy
 
 The results of the Python package are the results of the Rust core, bit for bit. The package tests replay 21,516 stored test rows, f64 and f32 together, and compare the bits with the Rust results.

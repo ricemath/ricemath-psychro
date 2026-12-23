@@ -6,3 +6,4 @@ Validate focused tests and tools/gate.sh, without publishing or changing the pla
 Added optional Python propagation with caller arithmetic; numeric paths retain native dispatch. Next: R gateway and focused tests.
 Added R propagation gateway and S3 arithmetic path; generated namespace registers printing of unavailable fields. Preparing shared-reference tests.
 Python reference and correlation tests run; added R source-aware test class, reference replay, warnings and unavailable-field tests. Checking failures next.
+Both focused binding suites pass (Python 11 tests, R reference replay and edge cases). Fixed compiled fallback cast; added overloads and user examples. Starting full gate.

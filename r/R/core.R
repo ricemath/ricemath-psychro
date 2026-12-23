@@ -2,7 +2,7 @@
 
 .rm_call <- function(base, unit, prec, args, out_names, in_names) {
   x <- tryCatch(vapply(args, function(a) {
-    if (!is.numeric(a) || length(a) != 1L) {
+    if (!is.numeric(a) || length(a) != 1L || inherits(a, "uncertain")) {
       stop("each input must be one number", call. = FALSE)
     }
     as.double(a)

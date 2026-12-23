@@ -7,6 +7,8 @@ Before version 1.0, a change of the minor number can change the API.
 
 ## Unreleased
 
+- Python and R calls accept optional measured numbers under the same names, preserve shared measurement correlations, and report nearby limits and unavailable outputs. Plain calls do not change.
+
 - The fast batch calculations can use SIMD (several numbers in one CPU step). This is an opt-in feature named `simd`. The default build does not use it, and the crate still has no unsafe code in the default build.
 - A new test pins the plain function signatures and results, so that a later change for numbers with an uncertainty cannot change a plain call. A new benchmark records the time per call of `sat_vap_pres` and `calc_from_rel_hum`. No library code changes.
 
