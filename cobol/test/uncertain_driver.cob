@@ -49,176 +49,348 @@ main.
         evaluate function trim(function-name)
         when "psychro_calc_from_rel_hum_si"
             perform CALC-FROM-REL-HUM-SI-U
+        when "psychro_calc_from_rel_hum_si_f32"
+            perform CALC-FROM-REL-HUM-SI-F32-U
         when "psychro_calc_from_rel_hum_ip"
             perform CALC-FROM-REL-HUM-IP-U
+        when "psychro_calc_from_rel_hum_ip_f32"
+            perform CALC-FROM-REL-HUM-IP-F32-U
         when "psychro_calc_from_t_dew_point_si"
             perform CALC-FROM-T-DEW-POINT-SI-U
+        when "psychro_calc_from_t_dew_point_si_f32"
+            perform CALC-FROM-T-DEW-POINT-SI-F32-U
         when "psychro_calc_from_t_dew_point_ip"
             perform CALC-FROM-T-DEW-POINT-IP-U
+        when "psychro_calc_from_t_dew_point_ip_f32"
+            perform CALC-FROM-T-DEW-POINT-IP-F32-U
         when "psychro_calc_from_t_wet_bulb_si"
             perform CALC-FROM-T-WET-BULB-SI-U
+        when "psychro_calc_from_t_wet_bulb_si_f32"
+            perform CALC-FROM-T-WET-BULB-SI-F32-U
         when "psychro_calc_from_t_wet_bulb_ip"
             perform CALC-FROM-T-WET-BULB-IP-U
+        when "psychro_calc_from_t_wet_bulb_ip_f32"
+            perform CALC-FROM-T-WET-BULB-IP-F32-U
         when "psychro_degree_of_saturation_si"
             perform DEGREE-OF-SATURATION-SI-U
+        when "psychro_degree_of_saturation_si_f32"
+            perform DEGREE-OF-SATURATION-SI-F32-U
         when "psychro_degree_of_saturation_ip"
             perform DEGREE-OF-SATURATION-IP-U
+        when "psychro_degree_of_saturation_ip_f32"
+            perform DEGREE-OF-SATURATION-IP-F32-U
         when "psychro_dry_air_density_si"
             perform DRY-AIR-DENSITY-SI-U
+        when "psychro_dry_air_density_si_f32"
+            perform DRY-AIR-DENSITY-SI-F32-U
         when "psychro_dry_air_density_ip"
             perform DRY-AIR-DENSITY-IP-U
+        when "psychro_dry_air_density_ip_f32"
+            perform DRY-AIR-DENSITY-IP-F32-U
         when "psychro_dry_air_enthalpy_si"
             perform DRY-AIR-ENTHALPY-SI-U
+        when "psychro_dry_air_enthalpy_si_f32"
+            perform DRY-AIR-ENTHALPY-SI-F32-U
         when "psychro_dry_air_enthalpy_ip"
             perform DRY-AIR-ENTHALPY-IP-U
+        when "psychro_dry_air_enthalpy_ip_f32"
+            perform DRY-AIR-ENTHALPY-IP-F32-U
         when "psychro_dry_air_volume_si"
             perform DRY-AIR-VOLUME-SI-U
+        when "psychro_dry_air_volume_si_f32"
+            perform DRY-AIR-VOLUME-SI-F32-U
         when "psychro_dry_air_volume_ip"
             perform DRY-AIR-VOLUME-IP-U
+        when "psychro_dry_air_volume_ip_f32"
+            perform DRY-AIR-VOLUME-IP-F32-U
         when "psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si"
             perform HUM-RATIO-FROM-ENTHALPY-AND-T-DRY-BULB-SI-U
+        when "psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_f32"
+            perform HUM-RATIO-FROM-ENTHALPY-AND-T-DRY-BULB-SI-F32-U
         when "psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip"
             perform HUM-RATIO-FROM-ENTHALPY-AND-T-DRY-BULB-IP-U
+        when "psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_f32"
+            perform HUM-RATIO-FROM-ENTHALPY-AND-T-DRY-BULB-IP-F32-U
         when "psychro_hum_ratio_from_rel_hum_si"
             perform HUM-RATIO-FROM-REL-HUM-SI-U
+        when "psychro_hum_ratio_from_rel_hum_si_f32"
+            perform HUM-RATIO-FROM-REL-HUM-SI-F32-U
         when "psychro_hum_ratio_from_rel_hum_ip"
             perform HUM-RATIO-FROM-REL-HUM-IP-U
+        when "psychro_hum_ratio_from_rel_hum_ip_f32"
+            perform HUM-RATIO-FROM-REL-HUM-IP-F32-U
         when "psychro_hum_ratio_from_specific_hum_si"
             perform HUM-RATIO-FROM-SPECIFIC-HUM-SI-U
+        when "psychro_hum_ratio_from_specific_hum_si_f32"
+            perform HUM-RATIO-FROM-SPECIFIC-HUM-SI-F32-U
         when "psychro_hum_ratio_from_specific_hum_ip"
             perform HUM-RATIO-FROM-SPECIFIC-HUM-IP-U
+        when "psychro_hum_ratio_from_specific_hum_ip_f32"
+            perform HUM-RATIO-FROM-SPECIFIC-HUM-IP-F32-U
         when "psychro_hum_ratio_from_t_dew_point_si"
             perform HUM-RATIO-FROM-T-DEW-POINT-SI-U
+        when "psychro_hum_ratio_from_t_dew_point_si_f32"
+            perform HUM-RATIO-FROM-T-DEW-POINT-SI-F32-U
         when "psychro_hum_ratio_from_t_dew_point_ip"
             perform HUM-RATIO-FROM-T-DEW-POINT-IP-U
+        when "psychro_hum_ratio_from_t_dew_point_ip_f32"
+            perform HUM-RATIO-FROM-T-DEW-POINT-IP-F32-U
         when "psychro_hum_ratio_from_t_wet_bulb_si"
             perform HUM-RATIO-FROM-T-WET-BULB-SI-U
+        when "psychro_hum_ratio_from_t_wet_bulb_si_f32"
+            perform HUM-RATIO-FROM-T-WET-BULB-SI-F32-U
         when "psychro_hum_ratio_from_t_wet_bulb_ip"
             perform HUM-RATIO-FROM-T-WET-BULB-IP-U
+        when "psychro_hum_ratio_from_t_wet_bulb_ip_f32"
+            perform HUM-RATIO-FROM-T-WET-BULB-IP-F32-U
         when "psychro_hum_ratio_from_vap_pres_si"
             perform HUM-RATIO-FROM-VAP-PRES-SI-U
+        when "psychro_hum_ratio_from_vap_pres_si_f32"
+            perform HUM-RATIO-FROM-VAP-PRES-SI-F32-U
         when "psychro_hum_ratio_from_vap_pres_ip"
             perform HUM-RATIO-FROM-VAP-PRES-IP-U
+        when "psychro_hum_ratio_from_vap_pres_ip_f32"
+            perform HUM-RATIO-FROM-VAP-PRES-IP-F32-U
         when "psychro_moist_air_density_si"
             perform MOIST-AIR-DENSITY-SI-U
+        when "psychro_moist_air_density_si_f32"
+            perform MOIST-AIR-DENSITY-SI-F32-U
         when "psychro_moist_air_density_ip"
             perform MOIST-AIR-DENSITY-IP-U
+        when "psychro_moist_air_density_ip_f32"
+            perform MOIST-AIR-DENSITY-IP-F32-U
         when "psychro_moist_air_enthalpy_si"
             perform MOIST-AIR-ENTHALPY-SI-U
+        when "psychro_moist_air_enthalpy_si_f32"
+            perform MOIST-AIR-ENTHALPY-SI-F32-U
         when "psychro_moist_air_enthalpy_ip"
             perform MOIST-AIR-ENTHALPY-IP-U
+        when "psychro_moist_air_enthalpy_ip_f32"
+            perform MOIST-AIR-ENTHALPY-IP-F32-U
         when "psychro_moist_air_volume_si"
             perform MOIST-AIR-VOLUME-SI-U
+        when "psychro_moist_air_volume_si_f32"
+            perform MOIST-AIR-VOLUME-SI-F32-U
         when "psychro_moist_air_volume_ip"
             perform MOIST-AIR-VOLUME-IP-U
+        when "psychro_moist_air_volume_ip_f32"
+            perform MOIST-AIR-VOLUME-IP-F32-U
         when "psychro_rel_hum_from_hum_ratio_si"
             perform REL-HUM-FROM-HUM-RATIO-SI-U
+        when "psychro_rel_hum_from_hum_ratio_si_f32"
+            perform REL-HUM-FROM-HUM-RATIO-SI-F32-U
         when "psychro_rel_hum_from_hum_ratio_ip"
             perform REL-HUM-FROM-HUM-RATIO-IP-U
+        when "psychro_rel_hum_from_hum_ratio_ip_f32"
+            perform REL-HUM-FROM-HUM-RATIO-IP-F32-U
         when "psychro_rel_hum_from_t_dew_point_si"
             perform REL-HUM-FROM-T-DEW-POINT-SI-U
+        when "psychro_rel_hum_from_t_dew_point_si_f32"
+            perform REL-HUM-FROM-T-DEW-POINT-SI-F32-U
         when "psychro_rel_hum_from_t_dew_point_ip"
             perform REL-HUM-FROM-T-DEW-POINT-IP-U
+        when "psychro_rel_hum_from_t_dew_point_ip_f32"
+            perform REL-HUM-FROM-T-DEW-POINT-IP-F32-U
         when "psychro_rel_hum_from_t_wet_bulb_si"
             perform REL-HUM-FROM-T-WET-BULB-SI-U
+        when "psychro_rel_hum_from_t_wet_bulb_si_f32"
+            perform REL-HUM-FROM-T-WET-BULB-SI-F32-U
         when "psychro_rel_hum_from_t_wet_bulb_ip"
             perform REL-HUM-FROM-T-WET-BULB-IP-U
+        when "psychro_rel_hum_from_t_wet_bulb_ip_f32"
+            perform REL-HUM-FROM-T-WET-BULB-IP-F32-U
         when "psychro_rel_hum_from_vap_pres_si"
             perform REL-HUM-FROM-VAP-PRES-SI-U
+        when "psychro_rel_hum_from_vap_pres_si_f32"
+            perform REL-HUM-FROM-VAP-PRES-SI-F32-U
         when "psychro_rel_hum_from_vap_pres_ip"
             perform REL-HUM-FROM-VAP-PRES-IP-U
+        when "psychro_rel_hum_from_vap_pres_ip_f32"
+            perform REL-HUM-FROM-VAP-PRES-IP-F32-U
         when "psychro_sat_air_enthalpy_si"
             perform SAT-AIR-ENTHALPY-SI-U
+        when "psychro_sat_air_enthalpy_si_f32"
+            perform SAT-AIR-ENTHALPY-SI-F32-U
         when "psychro_sat_air_enthalpy_ip"
             perform SAT-AIR-ENTHALPY-IP-U
+        when "psychro_sat_air_enthalpy_ip_f32"
+            perform SAT-AIR-ENTHALPY-IP-F32-U
         when "psychro_sat_hum_ratio_si"
             perform SAT-HUM-RATIO-SI-U
+        when "psychro_sat_hum_ratio_si_f32"
+            perform SAT-HUM-RATIO-SI-F32-U
         when "psychro_sat_hum_ratio_ip"
             perform SAT-HUM-RATIO-IP-U
+        when "psychro_sat_hum_ratio_ip_f32"
+            perform SAT-HUM-RATIO-IP-F32-U
         when "psychro_sat_vap_pres_si"
             perform SAT-VAP-PRES-SI-U
+        when "psychro_sat_vap_pres_si_f32"
+            perform SAT-VAP-PRES-SI-F32-U
         when "psychro_sat_vap_pres_ip"
             perform SAT-VAP-PRES-IP-U
+        when "psychro_sat_vap_pres_ip_f32"
+            perform SAT-VAP-PRES-IP-F32-U
         when "psychro_sea_level_pressure_si"
             perform SEA-LEVEL-PRESSURE-SI-U
+        when "psychro_sea_level_pressure_si_f32"
+            perform SEA-LEVEL-PRESSURE-SI-F32-U
         when "psychro_sea_level_pressure_ip"
             perform SEA-LEVEL-PRESSURE-IP-U
+        when "psychro_sea_level_pressure_ip_f32"
+            perform SEA-LEVEL-PRESSURE-IP-F32-U
         when "psychro_specific_hum_from_hum_ratio_si"
             perform SPECIFIC-HUM-FROM-HUM-RATIO-SI-U
+        when "psychro_specific_hum_from_hum_ratio_si_f32"
+            perform SPECIFIC-HUM-FROM-HUM-RATIO-SI-F32-U
         when "psychro_specific_hum_from_hum_ratio_ip"
             perform SPECIFIC-HUM-FROM-HUM-RATIO-IP-U
+        when "psychro_specific_hum_from_hum_ratio_ip_f32"
+            perform SPECIFIC-HUM-FROM-HUM-RATIO-IP-F32-U
         when "psychro_standard_atm_pressure_si"
             perform STANDARD-ATM-PRESSURE-SI-U
+        when "psychro_standard_atm_pressure_si_f32"
+            perform STANDARD-ATM-PRESSURE-SI-F32-U
         when "psychro_standard_atm_pressure_ip"
             perform STANDARD-ATM-PRESSURE-IP-U
+        when "psychro_standard_atm_pressure_ip_f32"
+            perform STANDARD-ATM-PRESSURE-IP-F32-U
         when "psychro_standard_atm_temperature_si"
             perform STANDARD-ATM-TEMPERATURE-SI-U
+        when "psychro_standard_atm_temperature_si_f32"
+            perform STANDARD-ATM-TEMPERATURE-SI-F32-U
         when "psychro_standard_atm_temperature_ip"
             perform STANDARD-ATM-TEMPERATURE-IP-U
+        when "psychro_standard_atm_temperature_ip_f32"
+            perform STANDARD-ATM-TEMPERATURE-IP-F32-U
         when "psychro_station_pressure_si"
             perform STATION-PRESSURE-SI-U
+        when "psychro_station_pressure_si_f32"
+            perform STATION-PRESSURE-SI-F32-U
         when "psychro_station_pressure_ip"
             perform STATION-PRESSURE-IP-U
+        when "psychro_station_pressure_ip_f32"
+            perform STATION-PRESSURE-IP-F32-U
         when "psychro_t_celsius_from_t_kelvin_si"
             perform T-CELSIUS-FROM-T-KELVIN-SI-U
+        when "psychro_t_celsius_from_t_kelvin_si_f32"
+            perform T-CELSIUS-FROM-T-KELVIN-SI-F32-U
         when "psychro_t_dew_point_from_hum_ratio_si"
             perform T-DEW-POINT-FROM-HUM-RATIO-SI-U
+        when "psychro_t_dew_point_from_hum_ratio_si_f32"
+            perform T-DEW-POINT-FROM-HUM-RATIO-SI-F32-U
         when "psychro_t_dew_point_from_hum_ratio_ip"
             perform T-DEW-POINT-FROM-HUM-RATIO-IP-U
+        when "psychro_t_dew_point_from_hum_ratio_ip_f32"
+            perform T-DEW-POINT-FROM-HUM-RATIO-IP-F32-U
         when "psychro_t_dew_point_from_rel_hum_si"
             perform T-DEW-POINT-FROM-REL-HUM-SI-U
+        when "psychro_t_dew_point_from_rel_hum_si_f32"
+            perform T-DEW-POINT-FROM-REL-HUM-SI-F32-U
         when "psychro_t_dew_point_from_rel_hum_ip"
             perform T-DEW-POINT-FROM-REL-HUM-IP-U
+        when "psychro_t_dew_point_from_rel_hum_ip_f32"
+            perform T-DEW-POINT-FROM-REL-HUM-IP-F32-U
         when "psychro_t_dew_point_from_t_wet_bulb_si"
             perform T-DEW-POINT-FROM-T-WET-BULB-SI-U
+        when "psychro_t_dew_point_from_t_wet_bulb_si_f32"
+            perform T-DEW-POINT-FROM-T-WET-BULB-SI-F32-U
         when "psychro_t_dew_point_from_t_wet_bulb_ip"
             perform T-DEW-POINT-FROM-T-WET-BULB-IP-U
+        when "psychro_t_dew_point_from_t_wet_bulb_ip_f32"
+            perform T-DEW-POINT-FROM-T-WET-BULB-IP-F32-U
         when "psychro_t_dew_point_from_vap_pres_si"
             perform T-DEW-POINT-FROM-VAP-PRES-SI-U
+        when "psychro_t_dew_point_from_vap_pres_si_f32"
+            perform T-DEW-POINT-FROM-VAP-PRES-SI-F32-U
         when "psychro_t_dew_point_from_vap_pres_ip"
             perform T-DEW-POINT-FROM-VAP-PRES-IP-U
+        when "psychro_t_dew_point_from_vap_pres_ip_f32"
+            perform T-DEW-POINT-FROM-VAP-PRES-IP-F32-U
         when "psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si"
             perform T-DRY-BULB-FROM-ENTHALPY-AND-HUM-RATIO-SI-U
+        when "psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32"
+            perform T-DRY-BULB-FROM-ENTHALPY-AND-HUM-RATIO-SI-F32-U
         when "psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip"
             perform T-DRY-BULB-FROM-ENTHALPY-AND-HUM-RATIO-IP-U
+        when "psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32"
+            perform T-DRY-BULB-FROM-ENTHALPY-AND-HUM-RATIO-IP-F32-U
         when "psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si"
             perform T-DRY-BULB-FROM-MOIST-AIR-VOLUME-AND-HUM-RATIO-SI-U
+        when "psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_f32"
+            perform T-DRY-BULB-FROM-MOIST-AIR-VOLUME-AND-HUM-RATIO-SI-F32-U
         when "psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip"
             perform T-DRY-BULB-FROM-MOIST-AIR-VOLUME-AND-HUM-RATIO-IP-U
+        when "psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_f32"
+            perform T-DRY-BULB-FROM-MOIST-AIR-VOLUME-AND-HUM-RATIO-IP-F32-U
         when "psychro_t_fahrenheit_from_t_rankine_ip"
             perform T-FAHRENHEIT-FROM-T-RANKINE-IP-U
+        when "psychro_t_fahrenheit_from_t_rankine_ip_f32"
+            perform T-FAHRENHEIT-FROM-T-RANKINE-IP-F32-U
         when "psychro_t_kelvin_from_t_celsius_si"
             perform T-KELVIN-FROM-T-CELSIUS-SI-U
+        when "psychro_t_kelvin_from_t_celsius_si_f32"
+            perform T-KELVIN-FROM-T-CELSIUS-SI-F32-U
         when "psychro_t_rankine_from_t_fahrenheit_ip"
             perform T-RANKINE-FROM-T-FAHRENHEIT-IP-U
+        when "psychro_t_rankine_from_t_fahrenheit_ip_f32"
+            perform T-RANKINE-FROM-T-FAHRENHEIT-IP-F32-U
         when "psychro_t_wet_bulb_from_hum_ratio_si"
             perform T-WET-BULB-FROM-HUM-RATIO-SI-U
+        when "psychro_t_wet_bulb_from_hum_ratio_si_f32"
+            perform T-WET-BULB-FROM-HUM-RATIO-SI-F32-U
         when "psychro_t_wet_bulb_from_hum_ratio_ip"
             perform T-WET-BULB-FROM-HUM-RATIO-IP-U
+        when "psychro_t_wet_bulb_from_hum_ratio_ip_f32"
+            perform T-WET-BULB-FROM-HUM-RATIO-IP-F32-U
         when "psychro_t_wet_bulb_from_rel_hum_si"
             perform T-WET-BULB-FROM-REL-HUM-SI-U
+        when "psychro_t_wet_bulb_from_rel_hum_si_f32"
+            perform T-WET-BULB-FROM-REL-HUM-SI-F32-U
         when "psychro_t_wet_bulb_from_rel_hum_ip"
             perform T-WET-BULB-FROM-REL-HUM-IP-U
+        when "psychro_t_wet_bulb_from_rel_hum_ip_f32"
+            perform T-WET-BULB-FROM-REL-HUM-IP-F32-U
         when "psychro_t_wet_bulb_from_t_dew_point_si"
             perform T-WET-BULB-FROM-T-DEW-POINT-SI-U
+        when "psychro_t_wet_bulb_from_t_dew_point_si_f32"
+            perform T-WET-BULB-FROM-T-DEW-POINT-SI-F32-U
         when "psychro_t_wet_bulb_from_t_dew_point_ip"
             perform T-WET-BULB-FROM-T-DEW-POINT-IP-U
+        when "psychro_t_wet_bulb_from_t_dew_point_ip_f32"
+            perform T-WET-BULB-FROM-T-DEW-POINT-IP-F32-U
         when "psychro_vap_pres_from_hum_ratio_si"
             perform VAP-PRES-FROM-HUM-RATIO-SI-U
+        when "psychro_vap_pres_from_hum_ratio_si_f32"
+            perform VAP-PRES-FROM-HUM-RATIO-SI-F32-U
         when "psychro_vap_pres_from_hum_ratio_ip"
             perform VAP-PRES-FROM-HUM-RATIO-IP-U
+        when "psychro_vap_pres_from_hum_ratio_ip_f32"
+            perform VAP-PRES-FROM-HUM-RATIO-IP-F32-U
         when "psychro_vap_pres_from_rel_hum_si"
             perform VAP-PRES-FROM-REL-HUM-SI-U
+        when "psychro_vap_pres_from_rel_hum_si_f32"
+            perform VAP-PRES-FROM-REL-HUM-SI-F32-U
         when "psychro_vap_pres_from_rel_hum_ip"
             perform VAP-PRES-FROM-REL-HUM-IP-U
+        when "psychro_vap_pres_from_rel_hum_ip_f32"
+            perform VAP-PRES-FROM-REL-HUM-IP-F32-U
         when "psychro_vap_pres_from_t_dew_point_si"
             perform VAP-PRES-FROM-T-DEW-POINT-SI-U
+        when "psychro_vap_pres_from_t_dew_point_si_f32"
+            perform VAP-PRES-FROM-T-DEW-POINT-SI-F32-U
         when "psychro_vap_pres_from_t_dew_point_ip"
             perform VAP-PRES-FROM-T-DEW-POINT-IP-U
+        when "psychro_vap_pres_from_t_dew_point_ip_f32"
+            perform VAP-PRES-FROM-T-DEW-POINT-IP-F32-U
         when "psychro_vapor_pressure_deficit_si"
             perform VAPOR-PRESSURE-DEFICIT-SI-U
+        when "psychro_vapor_pressure_deficit_si_f32"
+            perform VAPOR-PRESSURE-DEFICIT-SI-F32-U
         when "psychro_vapor_pressure_deficit_ip"
             perform VAPOR-PRESSURE-DEFICIT-IP-U
+        when "psychro_vapor_pressure_deficit_ip_f32"
+            perform VAPOR-PRESSURE-DEFICIT-IP-F32-U
         when other move -1 to RM-STATUS-U
         end-evaluate
         display RM-STATUS-U

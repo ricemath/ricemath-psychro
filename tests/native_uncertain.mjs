@@ -43,7 +43,7 @@ function run(language, cases) {
 }
 for(const language of ['fortran','cobol','ada']) {
   const selected = language==='ada'?rows.filter(r=>r.unit==='ip'||['sat_vap_pres','vap_pres_from_rel_hum','rel_hum_from_vap_pres','vap_pres_from_t_dew_point','hum_ratio_from_vap_pres','vap_pres_from_hum_ratio','hum_ratio_from_rel_hum','rel_hum_from_hum_ratio','hum_ratio_from_t_dew_point'].includes(r.name)):rows;
-  const cases = selected.map(r=>({...r,sd:r.values.map(v=>v===0?1e-4:1e-4*Math.abs(v))}));
+  const cases = [64,32].flatMap(width=>selected.map(r=>({...r,width,sd:r.values.map(v=>v===0?1e-4:1e-4*Math.abs(v))})));
   const results = run(language,cases);
   for(let i=0;i<cases.length;i++) {
     const c=cases[i], r=results[i]; assert.equal(r.code,0,`${language} ${c.name}`);
@@ -52,9 +52,9 @@ for(const language of ['fortran','cobol','ada']) {
     c.gradient.forEach((g,j)=> {
       const share=Math.abs(g*c.sd[j])/Math.max(expected,1e-300);
       const error=share>=1e-6?Math.abs((out.gradient[j]-g)/g):Math.abs(out.gradient[j]-g)*c.sd[j]/Math.max(expected,1e-300);
-      assert.ok(error<=1e-9,`${language} ${c.name}: gradient ${j} error ${error}`);
+      assert.ok(error<=(c.width===32?1e-4:1e-9),`${language} ${c.name}: gradient ${j} error ${error}`);
     });
-    close(out.sd,expected);
+    close(out.sd,expected,c.width===32?1e-4:1e-9);
   }
   const base={name:'vap_pres_from_rel_hum',unit:'si',values:[25,0.5],sd:[0.1,0.01]};
   const edge=[base,{...base,sd:[0,0]}, {...base,values:[25,1],sd:[0,0.01]},

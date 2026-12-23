@@ -112,9 +112,8 @@ def main() -> None:
             "            end if",
             p.wrap(f"            pc = {fn}(", pc, ")", "                "),
         ]
-        if not narrow:
-            label = name.removeprefix("rm_psychro_").replace("_", "-").upper() + "-U"
-            c += [f'        when "{fn}"', f"            perform {label}"]
+        label = name.removeprefix("rm_psychro_").replace("_", "-").upper() + "-U"
+        c += [f'        when "{fn}"', f"            perform {label}"]
     f += [
         "        end select",
         "        write (*, *) code",
