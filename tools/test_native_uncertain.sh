@@ -16,6 +16,14 @@ mkdir -p target/native-uncertain/ada
  nice -n 10 gnatmake -q -j4 -gnat2022 -gnata -I../../../ada/src \
    ../../../ada/tests/uncertain_driver.adb -o ../ada-driver -largs \
    -Wl,--whole-archive "$lib" -Wl,--no-whole-archive -ldl -lpthread -lm)
+(cd target/native-uncertain/ada
+ nice -n 10 gnatmake -q -j4 -gnat2022 -gnata -I../../../ada/src \
+   ../../../ada/tests/uncertain_contract.adb -o ../ada-contract -largs \
+   -Wl,--whole-archive "$lib" -Wl,--no-whole-archive -ldl -lpthread -lm)
+target/native-uncertain/ada-contract
+gfortran -std=f2008 -I target/native-uncertain -o target/native-uncertain/fortran-contract \
+  fortran/test/uncertain_contract.f90 target/native-uncertain/psychro.o "$lib" -ldl -lpthread -lm
+target/native-uncertain/fortran-contract
 node tests/native_uncertain.mjs
 # Existing source programs compile and run against the overloaded interface.
 gfortran -std=f2008 -I target/native-uncertain -o target/native-uncertain/plain-fortran \
@@ -27,3 +35,8 @@ target/native-uncertain/plain-cobol
 cobc -x -free -fstatic-call -Wall -I cobol/copy -o target/native-uncertain/example-cobol \
   cobol/examples/uncertain.cob "$lib" -ldl -lpthread -lm
 target/native-uncertain/example-cobol
+
+(cd target/native-uncertain/ada
+ nice -n 10 gnatmake -q -j4 -gnat2022 -gnata -I../../../ada/src -I../../../ada/examples \
+   ../../../ada/examples/psychro_example.adb -o ../plain-ada)
+target/native-uncertain/plain-ada
