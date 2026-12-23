@@ -20,6 +20,7 @@ from ._errors import (
     UnknownFunctionError,
     UnknownVariantError,
 )
+from ._uncertain import propagate
 from .generated.table import FUNCTIONS
 
 STATE_FIELDS = (
@@ -147,8 +148,6 @@ def _call(
     try:
         values = [scalar(float(inputs[key])) for key in info.inputs]
     except (TypeError, ValueError):
-        from ._uncertain import propagate  # noqa: PLC0415 -- optional measured inputs
-
         return propagate(name, variant, inputs, single=bool(suffix))
     status = getattr(LIB, f"rm_psychro_{name}_{variant}{suffix}")(
         *values,

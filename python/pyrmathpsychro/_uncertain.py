@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import ctypes
+import importlib
 import sys
 import warnings
 from math import copysign
@@ -82,7 +83,8 @@ def _inputs(inputs: Mapping, names: tuple[str, ...]) -> tuple:
 def propagate(name: str, variant: str, inputs: Mapping, *, single: bool = False) -> dict:
     """Call the propagation ABI after ordinary number conversion has failed."""
     # Imported only on the optional path to avoid a cycle with the plain dispatcher.
-    from ._call import LIB, STATE_INPUTS, find  # noqa: PLC0415 -- optional path
+    binding = importlib.import_module(f"{__package__}._call")
+    LIB, STATE_INPUTS, find = binding.LIB, binding.STATE_INPUTS, binding.find
 
     info = find(name, variant)
     objects, values, deviations, measured = _inputs(inputs, info.inputs)
@@ -125,7 +127,7 @@ def propagate(name: str, variant: str, inputs: Mapping, *, single: bool = False)
 
 def _failure(status: int, name: str, variant: str, inputs: tuple, keys: list) -> None:
     """Translate native propagation errors to the binding's exception class."""
-    from ._call import _ERRORS, LIB  # noqa: PLC0415 -- shared binding errors
+    from ._call import LIB  # noqa: PLC0415 -- shared binding errors
 
     kind = LIB.rm_psychro_error_kind_name(status).decode("utf-8")
     index = status // 256 - 1
@@ -134,7 +136,7 @@ def _failure(status: int, name: str, variant: str, inputs: tuple, keys: list) ->
         input_name += " std_dev"
     if status % 256 == 8:
         input_name = ", ".join(keys)
-    raise _ERRORS.get(kind, PsychroError)(status, kind, input_name, name, variant)
+    raise errors.get(kind, PsychroError)(status, kind, input_name, name, variant)
 
 
 def _compose(value: float, slopes: list[float], measured: list) -> object:

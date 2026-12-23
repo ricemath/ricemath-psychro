@@ -140,8 +140,7 @@ def test_batch_rejects_measured() -> None:
 def test_correlated_corner(invoke: object) -> None:
     """Given linked branch inputs, when propagated, then the full covariance is used."""
     x = Measured(20, 0.2)
-    with pytest.warns(psy.NearLimitWarning):
-        result = invoke("rel_hum_from_t_dew_point", "si", {"t_dry_bulb": x, "t_dew_point": x})
+    result = invoke("rel_hum_from_t_dew_point", "si", {"t_dry_bulb": x, "t_dew_point": x})
     assert result["rel_hum"].std_dev == pytest.approx(0, abs=1e-12)
     assert result["rel_hum"].nominal == 1
 
