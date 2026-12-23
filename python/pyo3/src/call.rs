@@ -71,8 +71,8 @@ macro_rules! calls {
             let values: Vec<$scalar> = match entry.inputs.iter()
                 .map(|key| inputs.get_item(key)?.extract()).collect::<PyResult<_>>() {
                 Ok(values) => values,
-                Err(_) => return py.import("pyrmathpsychro._call")?
-                    .getattr(stringify!($name))?.call1((name, variant, inputs))?.cast_into::<PyDict>(),
+                Err(_) => return Ok(py.import("pyrmathpsychro._call")?
+                    .getattr(stringify!($name))?.call1((name, variant, inputs))?.cast_into::<PyDict>()?),
             };
             let run = if variant == "si" { entry.$si } else { entry.$ip };
             let (values, count) = run

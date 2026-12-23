@@ -2,7 +2,7 @@
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import SupportsFloat
+from typing import Generic, Protocol, Self, SupportsFloat, TypeVar, overload
 
 from typing_extensions import Buffer
 
@@ -44,12 +44,45 @@ class LengthMismatchError(PsychroError, ValueError):
         found: int,
     ) -> None: ...
 
+class NearLimitWarning(UserWarning): ...
+
+class UncertainNumber(Protocol):
+    @property
+    def nominal(self) -> float: ...
+    @property
+    def std_dev(self) -> float: ...
+    def __sub__(self, other: float) -> Self: ...
+    def __rmul__(self, other: float) -> Self: ...
+    def __radd__(self, other: float) -> Self: ...
+
+_U = TypeVar("_U", bound=UncertainNumber)
+
+class UncertainResult(dict[str, _U | None]):
+    unavailable: dict[str, str]
+
+@dataclass(frozen=True)
+class UncertainMoistAir(Generic[_U]):
+    hum_ratio: _U | None
+    t_wet_bulb: _U | None
+    t_dew_point: _U | None
+    rel_hum: _U | None
+    vap_pres: _U | None
+    moist_air_enthalpy: _U | None
+    moist_air_volume: _U | None
+    degree_of_saturation: _U | None
+    unavailable: dict[str, str]
+
 names: tuple[str, ...]
 functions: Mapping[str, FunctionInfo]
 __version__: str
 
 def has(name: str, variant: str) -> bool: ...
+@overload
 def call(name: str, variant: str, inputs: Mapping[str, SupportsFloat]) -> dict[str, float]: ...
+@overload
+def call(
+    name: str, variant: str, inputs: Mapping[str, SupportsFloat | _U]
+) -> UncertainResult[_U]: ...
 
 @dataclass(frozen=True)
 class MoistAir:
@@ -73,9 +106,24 @@ class MoistAir32:
     moist_air_volume: float
     degree_of_saturation: float
 
+@overload
 def call32(name: str, variant: str, inputs: Mapping[str, SupportsFloat]) -> dict[str, float]: ...
+@overload
+def call32(
+    name: str, variant: str, inputs: Mapping[str, SupportsFloat | _U]
+) -> UncertainResult[_U]: ...
+@overload
 def moist_air(name: str, variant: str, inputs: Mapping[str, SupportsFloat]) -> MoistAir: ...
+@overload
+def moist_air(
+    name: str, variant: str, inputs: Mapping[str, SupportsFloat | _U]
+) -> UncertainMoistAir[_U]: ...
+@overload
 def moist_air32(name: str, variant: str, inputs: Mapping[str, SupportsFloat]) -> MoistAir32: ...
+@overload
+def moist_air32(
+    name: str, variant: str, inputs: Mapping[str, SupportsFloat | _U]
+) -> UncertainMoistAir[_U]: ...
 def batch_kernel() -> str: ...
 def call_batch(
     name: str,

@@ -21,11 +21,16 @@ macro_rules! states {
                 .inputs
                 .iter()
                 .map(|key| inputs.get_item(key)?.extract())
-                .collect::<PyResult<_>>() {
-                    Ok(values) => values,
-                    Err(_) => return py.import("pyrmathpsychro._state")?
-                        .getattr(stringify!($fun))?.call1((name, variant, inputs)),
-                };
+                .collect::<PyResult<_>>()
+            {
+                Ok(values) => values,
+                Err(_) => {
+                    return py
+                        .import("pyrmathpsychro._state")?
+                        .getattr(stringify!($fun))?
+                        .call1((name, variant, inputs))
+                }
+            };
             let &[a, b, c] = values.as_slice() else {
                 return Err(errors::failure(py, (name, variant), 100, ""));
             };
