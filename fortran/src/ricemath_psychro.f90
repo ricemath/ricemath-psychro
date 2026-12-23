@@ -3339,7 +3339,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
         integer(c_int32_t), target :: note(7)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -3444,7 +3443,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
         integer(c_int32_t), target :: note(7)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -3549,7 +3547,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
         integer(c_int32_t), target :: note(7)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -3654,7 +3651,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
         integer(c_int32_t), target :: note(7)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -3759,7 +3755,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
         integer(c_int32_t), target :: note(7)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -3864,7 +3859,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
         integer(c_int32_t), target :: note(7)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -3969,7 +3963,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
         integer(c_int32_t), target :: note(7)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -4074,7 +4067,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
         integer(c_int32_t), target :: note(7)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -4179,7 +4171,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
         integer(c_int32_t), target :: note(7)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -4284,7 +4275,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
         integer(c_int32_t), target :: note(7)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -4389,7 +4379,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
         integer(c_int32_t), target :: note(7)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -4494,7 +4483,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
         integer(c_int32_t), target :: note(7)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -4596,7 +4584,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -4632,7 +4619,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -4668,7 +4654,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -4704,7 +4689,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -4739,7 +4723,6 @@ contains
         real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -4772,7 +4755,6 @@ contains
         real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -4805,7 +4787,6 @@ contains
         real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -4838,7 +4819,6 @@ contains
         real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -4871,7 +4851,6 @@ contains
         real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -4902,7 +4881,6 @@ contains
         real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -4933,7 +4911,6 @@ contains
         real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -4964,7 +4941,6 @@ contains
         real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -4995,7 +4971,6 @@ contains
         real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -5028,7 +5003,6 @@ contains
         real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -5061,7 +5035,6 @@ contains
         real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -5094,7 +5067,6 @@ contains
         real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -5127,7 +5099,6 @@ contains
         real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -5160,7 +5131,6 @@ contains
         real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -5193,7 +5163,6 @@ contains
         real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -5226,7 +5195,6 @@ contains
         real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -5259,7 +5227,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -5294,7 +5261,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -5329,7 +5295,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -5364,7 +5329,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -5399,7 +5363,6 @@ contains
         real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -5430,7 +5393,6 @@ contains
         real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -5461,7 +5423,6 @@ contains
         real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -5492,7 +5453,6 @@ contains
         real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -5523,7 +5483,6 @@ contains
         real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -5556,7 +5515,6 @@ contains
         real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -5589,7 +5547,6 @@ contains
         real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -5622,7 +5579,6 @@ contains
         real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -5655,7 +5611,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -5690,7 +5645,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -5725,7 +5679,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -5760,7 +5713,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -5795,7 +5747,6 @@ contains
         real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -5828,7 +5779,6 @@ contains
         real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -5861,7 +5811,6 @@ contains
         real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -5894,7 +5843,6 @@ contains
         real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -5928,7 +5876,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -5964,7 +5911,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -6000,7 +5946,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -6036,7 +5981,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -6071,7 +6015,6 @@ contains
         real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -6104,7 +6047,6 @@ contains
         real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -6137,7 +6079,6 @@ contains
         real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -6170,7 +6111,6 @@ contains
         real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -6204,7 +6144,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -6240,7 +6179,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -6276,7 +6214,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -6312,7 +6249,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -6347,7 +6283,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -6382,7 +6317,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -6417,7 +6351,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -6452,7 +6385,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -6487,7 +6419,6 @@ contains
         real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -6520,7 +6451,6 @@ contains
         real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -6553,7 +6483,6 @@ contains
         real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -6586,7 +6515,6 @@ contains
         real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -6619,7 +6547,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -6654,7 +6581,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -6689,7 +6615,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -6724,7 +6649,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -6759,7 +6683,6 @@ contains
         real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -6792,7 +6715,6 @@ contains
         real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -6825,7 +6747,6 @@ contains
         real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -6858,7 +6779,6 @@ contains
         real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -6891,7 +6811,6 @@ contains
         real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -6924,7 +6843,6 @@ contains
         real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -6957,7 +6875,6 @@ contains
         real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -6990,7 +6907,6 @@ contains
         real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -7023,7 +6939,6 @@ contains
         real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -7056,7 +6971,6 @@ contains
         real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -7089,7 +7003,6 @@ contains
         real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -7122,7 +7035,6 @@ contains
         real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -7155,7 +7067,6 @@ contains
         real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -7186,7 +7097,6 @@ contains
         real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -7217,7 +7127,6 @@ contains
         real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -7248,7 +7157,6 @@ contains
         real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -7280,7 +7188,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -7316,7 +7223,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -7352,7 +7258,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -7388,7 +7293,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -7423,7 +7327,6 @@ contains
         real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -7454,7 +7357,6 @@ contains
         real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -7485,7 +7387,6 @@ contains
         real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -7516,7 +7417,6 @@ contains
         real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -7547,7 +7447,6 @@ contains
         real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -7578,7 +7477,6 @@ contains
         real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -7609,7 +7507,6 @@ contains
         real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -7640,7 +7537,6 @@ contains
         real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -7671,7 +7567,6 @@ contains
         real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -7702,7 +7597,6 @@ contains
         real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -7733,7 +7627,6 @@ contains
         real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -7764,7 +7657,6 @@ contains
         real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -7796,7 +7688,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -7832,7 +7723,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -7868,7 +7758,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -7904,7 +7793,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -7939,7 +7827,6 @@ contains
         real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -7970,7 +7857,6 @@ contains
         real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -8001,7 +7887,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -8036,7 +7921,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -8071,7 +7955,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -8106,7 +7989,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -8141,7 +8023,6 @@ contains
         real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -8174,7 +8055,6 @@ contains
         real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -8207,7 +8087,6 @@ contains
         real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -8240,7 +8119,6 @@ contains
         real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -8274,7 +8152,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -8310,7 +8187,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -8346,7 +8222,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -8382,7 +8257,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -8417,7 +8291,6 @@ contains
         real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -8450,7 +8323,6 @@ contains
         real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -8483,7 +8355,6 @@ contains
         real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -8516,7 +8387,6 @@ contains
         real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -8549,7 +8419,6 @@ contains
         real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -8582,7 +8451,6 @@ contains
         real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -8615,7 +8483,6 @@ contains
         real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -8648,7 +8515,6 @@ contains
         real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -8681,7 +8547,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -8716,7 +8581,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -8751,7 +8615,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -8786,7 +8649,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -8821,7 +8683,6 @@ contains
         real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -8852,7 +8713,6 @@ contains
         real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -8883,7 +8743,6 @@ contains
         real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -8914,7 +8773,6 @@ contains
         real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -8945,7 +8803,6 @@ contains
         real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -8976,7 +8833,6 @@ contains
         real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -9007,7 +8863,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -9042,7 +8897,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -9077,7 +8931,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -9112,7 +8965,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -9147,7 +8999,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -9182,7 +9033,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -9217,7 +9067,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -9252,7 +9101,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -9288,7 +9136,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -9324,7 +9171,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -9360,7 +9206,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -9396,7 +9241,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -9431,7 +9275,6 @@ contains
         real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -9464,7 +9307,6 @@ contains
         real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -9497,7 +9339,6 @@ contains
         real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -9530,7 +9371,6 @@ contains
         real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -9563,7 +9403,6 @@ contains
         real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -9596,7 +9435,6 @@ contains
         real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -9629,7 +9467,6 @@ contains
         real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -9662,7 +9499,6 @@ contains
         real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [2, 2])) then
@@ -9695,7 +9531,6 @@ contains
         real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -9726,7 +9561,6 @@ contains
         real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -9757,7 +9591,6 @@ contains
         real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -9788,7 +9621,6 @@ contains
         real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [1, 1])) then
@@ -9820,7 +9652,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -9856,7 +9687,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -9892,7 +9722,6 @@ contains
         real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then
@@ -9928,7 +9757,6 @@ contains
         real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
-        integer :: j
         rp = c_null_ptr
         if (present(correlation)) then
             if (any(shape(correlation) /= [3, 3])) then

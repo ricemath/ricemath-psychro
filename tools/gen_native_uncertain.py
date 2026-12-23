@@ -48,7 +48,7 @@ def fortran_parts(protos, wrap):
                    '        integer(c_int32_t) :: code',
                    f'        real({kind}), target :: v({n}), s({n}), r({n},{n}), ov({m}), os({m}), g({n},{m})',
                    f'        integer(c_int32_t), target :: note({m})',
-                   '        type(c_ptr) :: rp', '        integer :: j',
+                   '        type(c_ptr) :: rp',
                    '        rp = c_null_ptr', '        if (present(correlation)) then',
                    f'            if (any(shape(correlation) /= [{n}, {n}])) then',
                    '                code = 7', '                return', '            end if',
