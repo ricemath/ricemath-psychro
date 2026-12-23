@@ -53,14 +53,10 @@ def _correlation(objects: list, deviations: list[float]) -> list[float]:
     return result
 
 
-def propagate(name: str, variant: str, inputs: Mapping, *, single: bool = False) -> dict:
-    """Call the propagation ABI after ordinary number conversion has failed."""
-    # Imported only on the optional path to avoid a cycle with the plain dispatcher.
-    from ._call import LIB, STATE_INPUTS, _ERRORS, find  # noqa: PLC0415 -- optional path
-
-    info = find(name, variant)
+def _inputs(inputs: Mapping, names: tuple[str, ...]) -> tuple:
+    """Convert numeric inputs first, then read measured attributes."""
     objects, values, deviations, measured = [], [], [], []
-    for key in info.inputs:
+    for key in names:
         x = inputs[key]
         objects.append(x)
         try:
@@ -79,6 +75,16 @@ def propagate(name: str, variant: str, inputs: Mapping, *, single: bool = False)
     if not any(x is not None for x in measured):
         message = "each input must be a number or have nominal and std_dev attributes"
         raise TypeError(message)
+    return objects, values, deviations, measured
+
+
+def propagate(name: str, variant: str, inputs: Mapping, *, single: bool = False) -> dict:
+    """Call the propagation ABI after ordinary number conversion has failed."""
+    # Imported only on the optional path to avoid a cycle with the plain dispatcher.
+    from ._call import LIB, STATE_INPUTS, find  # noqa: PLC0415 -- optional path
+
+    info = find(name, variant)
+    objects, values, deviations, measured = _inputs(inputs, info.inputs)
     supplied = STATE_INPUTS.get(name)
     keys = [key for key in info.outputs if key != supplied]
     scalar = ctypes.c_float if single else ctypes.c_double
@@ -93,14 +99,7 @@ def propagate(name: str, variant: str, inputs: Mapping, *, single: bool = False)
     fn.restype = ctypes.c_int32
     status = fn(vector(*values), vector(*deviations), corr, out, sd, notes, gradient)
     if status:
-        kind = LIB.rm_psychro_error_kind_name(status).decode("utf-8")
-        index = status // 256 - 1
-        input_name = info.inputs[index] if 0 <= index < n else ""
-        if status % 256 == 6:
-            input_name += " std_dev"
-        if status % 256 == 8:
-            input_name = ", ".join(keys)
-        raise _ERRORS.get(kind, PsychroError)(status, kind, input_name, name, variant)
+        _failure(status, name, variant, info.inputs, keys)
     result = UncertainResult()
     for k, key in enumerate(keys):
         note = notes[k]
@@ -123,7 +122,21 @@ def propagate(name: str, variant: str, inputs: Mapping, *, single: bool = False)
     return ordered
 
 
+def _failure(status: int, name: str, variant: str, inputs: tuple, keys: list) -> None:
+    """Translate native propagation errors to the binding's exception class."""
+    from ._call import _ERRORS, LIB  # noqa: PLC0415 -- shared binding errors
+
+    kind = LIB.rm_psychro_error_kind_name(status).decode("utf-8")
+    index = status // 256 - 1
+    input_name = inputs[index] if 0 <= index < len(inputs) else ""
+    if status % 256 == 6:
+        input_name += " std_dev"
+    if status % 256 == 8:
+        input_name = ", ".join(keys)
+    raise _ERRORS.get(kind, PsychroError)(status, kind, input_name, name, variant)
+
+
 def _compose(value: float, slopes: list[float], measured: list) -> object:
     """Retain all caller source identities, including exact measured inputs."""
-    delta = sum(g * (x - x.nominal) for g, x in zip(slopes, measured) if x is not None)
+    delta = sum(g * (x - x.nominal) for g, x in zip(slopes, measured, strict=True) if x is not None)
     return value + delta
