@@ -37,9 +37,8 @@ static XLOPER12 uncertain_note(XCHAR buffer[TEXT_MAX + 1], int32_t note,
             if (length >= sizeof name) { length = sizeof name - 1; }
             memcpy(name, input, length);
             return text(buffer, unavailable ? "unavailable: " : "near_limit: ", name);
-        } else {
-            return text(buffer, "", message);
         }
+        return text(buffer, "", message);
 }
 
 static XLOPER12 *uncertain_answer(int32_t status, const double *value, const double *sd,
