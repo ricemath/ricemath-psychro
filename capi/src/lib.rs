@@ -10,6 +10,9 @@
 
 #![cfg_attr(not(feature = "std"), no_std)]
 
+mod uncertain;
+pub use uncertain::*;
+
 use core::ffi::c_char;
 use ricemath_psychro::{Error, ErrorKind};
 
@@ -56,6 +59,9 @@ pub extern "C" fn rm_psychro_error_kind_name(code: i32) -> *const c_char {
         3 => c"no_convergence".as_ptr(),
         4 => c"non_finite".as_ptr(),
         5 => c"null_pointer".as_ptr(),
+        6 => c"bad_std_dev".as_ptr(),
+        7 => c"bad_correlation".as_ptr(),
+        8 => c"unavailable".as_ptr(),
         _ => c"unknown".as_ptr(),
     }
 }
