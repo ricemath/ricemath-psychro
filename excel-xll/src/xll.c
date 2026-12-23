@@ -186,7 +186,9 @@ static int register_udf(const XLOPER12 *module, const char *const texts[], int c
         if (i == 3) {
             prefix = "PSYCHRO.";
         }
-        if (i == 5) {
+        if (i == 0) {
+            opers[i] = *module;
+        } else if (i == 5) {
             opers[i] = (XLOPER12){.val = {.num = 1.0}, .xltype = xltypeNum};
         } else {
             opers[i] = texts[i] != NULL ? text(buffers[i], prefix, texts[i])
@@ -194,7 +196,6 @@ static int register_udf(const XLOPER12 *module, const char *const texts[], int c
         }
         pointers[i] = &opers[i];
     }
-    opers[0] = *module;
     return excel12v(xlfRegister, count, pointers, &id) == xlretSuccess &&
            id.xltype != xltypeErr;
 }
