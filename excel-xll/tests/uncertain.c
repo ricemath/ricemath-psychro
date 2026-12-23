@@ -50,7 +50,7 @@ static void uncertain_reference_row(HMODULE xll, const char *unit, const char *f
     double v[3] = {0}, g[3] = {0};
     int const n = parse_csv(inputs, v);
     (void)parse_csv(grad, g);
-    XLOPER12 s[3] = {{0}};
+    XLOPER12 s[3] = {0};
     double variance = 0;
     for (int i = 0; i < n; ++i) {
         s[i] = (XLOPER12){.val = {.num = v[i] == 0 ? 1e-4 : fabs(v[i]) * 1e-4}, .xltype = xltypeNum};
@@ -71,7 +71,7 @@ static void uncertain_reference_row(HMODULE xll, const char *unit, const char *f
         const XLOPER12 *out = call_uncertain(xll, key, n, v, s);
         check(out->xltype == xltypeMulti && out->val.array.columns == 3, "uncertain row", key);
         if (out->xltype != xltypeMulti) continue;
-        const XLOPER12 *cell = &out->val.array.lparray[index * 3];
+        const XLOPER12 *cell = &out->val.array.lparray[(size_t)index * 3];
         check(cell[0].xltype == xltypeNum && bits(cell[0].val.num) == bits(nominal), "nominal bits", key);
         double const tolerance = f32 ? 1e-4 : 1e-9;
         check(cell[1].xltype == xltypeNum && fabs(cell[1].val.num - expected) <= tolerance * fmax(expected, 1e-300), "reference std_dev", key);
@@ -109,10 +109,10 @@ static void check_uncertain_cells(HMODULE xll) {
         out = call_uncertain(xll, key, 1, v, s);
         check(out->xltype == xltypeErr && out->val.err == xlerrNum, "bad std_dev", key);
     }
-    double const near[3] = {25, 0.99, 101325};
+    double const nearby[3] = {25, 0.99, 101325};
     s[0] = (XLOPER12){.val = {.num = 0}, .xltype = xltypeNum};
     s[1] = (XLOPER12){.val = {.num = 0.01}, .xltype = xltypeNum};
-    out = call_uncertain(xll, "xll_calc_from_rel_hum_si_u", 3, near, s);
+    out = call_uncertain(xll, "xll_calc_from_rel_hum_si_u", 3, nearby, s);
     check(out->xltype == xltypeMulti && out->val.array.lparray[2].val.str[0] > 0, "near_limit note", key);
     double const jump[3] = {2, 0.69, 101325};
     s[0].val.num = 0.05;
