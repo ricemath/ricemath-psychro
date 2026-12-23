@@ -2129,6 +2129,34 @@ t_kelvin = 293.15
 
 **Method:** It adds 273.15 to the input.
 
+
+## Uncertainty
+
+Existing formulas do not change. Each existing function has a companion with `_U` at the end.
+The same name cannot work because a cell holds one number.
+
+| Plain formula | With independent standard deviations |
+|---|---|
+| `=PSYCHRO.SI_SAT_VAP_PRES(A1)` | `=PSYCHRO.SI_SAT_VAP_PRES_U(A1,B1)` |
+
+Put the nominal temperature in A1 and its standard deviation in B1.
+Supply all nominal inputs in the plain order, then their standard deviations in the same order.
+A blank standard deviation cell counts as 0 (an exact input). Standard deviations use the input unit;
+for temperatures they are differences. Negative, infinite and NaN standard deviations are errors.
+The inputs count as independent; these worksheet functions do not take correlations.
+
+The result spills into three columns: value, std_dev, note. Bundles have one row per output,
+in the same output order as the plain call. A note is empty or contains `near_limit` and the input
+name. A nearby formula seam can also cause a `near_limit` note. A jump leaves the affected row's
+first two cells as `#N/A` and places the reason in the note; other rows remain available.
+If no output is available, the call returns `#NUM!`. Nominal inputs outside their ranges also return
+`#NUM!`. The Office.js add-in includes the reason in the error message. The XLL uses Excel's
+numeric error cell; Excel's C error values cannot carry a custom message.
+
+All 45 functions in the Rust API already have Excel equivalents. No additional function is in scope.
+The prefixes and precision of the plain call also apply to `_U`; f32 calls round inputs and results
+in the same way as their plain companions.
+
 ## Errors
 
 - `#NUM!`: the C function returns a status that is not 0 (an input is outside its limits), or an integer argument is above 2^53.

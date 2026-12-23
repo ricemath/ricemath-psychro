@@ -31,3 +31,7 @@ export function call<T>(fn: () => T): T {
     throw errorFactory(numeric ? "#NUM!" : "#VALUE!", error.message);
   }
 }
+
+export function excelError(code: ExcelErrorCode, message: string): Error {
+  return errorFactory(code, message);
+}

@@ -36,6 +36,8 @@ _Static_assert(offsetof(XLOPER12, xltype) == 24, "xltype follows the 24-byte uni
 #define xltypeStr 0x0002U
 #define xltypeErr 0x0010U
 #define xltypeMulti 0x0040U
+#define xltypeNil 0x0100U
+#define xlerrNA 42
 #define xltypeMissing 0x0080U
 #define xltypeInt 0x0800U
 #define xlerrValue 15

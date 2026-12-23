@@ -50,6 +50,9 @@ __declspec(dllexport) int MdCallBack12(int xlfn, int count, XLOPER12 **opers, XL
         for (size_t i = 0; i < 3; ++i) {
             plain(opers[i + 1], seen[seen_count][i]);
         }
+        size_t const length = strlen(seen[seen_count][0]);
+        int const measured = length >= 2 && strcmp(seen[seen_count][0] + length - 2, "_u") == 0;
+        check(count == (measured ? 16 : 13), "registration argument count", seen[seen_count][0]);
         ++seen_count;
     } else if (xlfn == xlCoerce && count >= 1 && result != NULL) {
         *result = *opers[0];
@@ -182,6 +185,14 @@ static void run_udf(HMODULE xll, const char *procedure, int nargs, const double 
     check_result(call_udf(found, nargs, invalid), status, bad_out, count, procedure);
 }
 
+#define UTYPE_B1R1 "QBQ$"
+#define UTYPE_B2R1 "QBBQQ$"
+#define UTYPE_B3R1 "QBBBQQQ$"
+#define UTYPE_B3R7 "QBBBQQQ$"
+#define UTYPE_F1R1 "QBQ$"
+#define UTYPE_F2R1 "QBBQQ$"
+#define UTYPE_F3R1 "QBBBQQQ$"
+#define UTYPE_F3R7 "QBBBQQQ$"
 #define DEFINE_TEST(name, id, shape, args, help, h1, h2, h3)                                     \
     static int32_t c_##name(const double *v, double *out) {                                      \
         float fl[COUNT_B3R7] = {0.0F};                                                           \
@@ -193,6 +204,7 @@ static void run_udf(HMODULE xll, const char *procedure, int nargs, const double 
         double invalid[3] = {INVALID_INPUT, INVALID_INPUT, INVALID_INPUT};                       \
         sample_inputs(args, unit_si(#name), valid);                                              \
         check_registered("xll_" #name, "PSYCHRO." id, TYPE_##shape);                             \
+        check_registered("xll_" #name "_u", "PSYCHRO." id "_U", UTYPE_##shape); \
         run_udf(xll, "xll_" #name, NARGS_##shape, valid, invalid, c_##name, COUNT_##shape);      \
     }
 XLL_UDF_LIST(DEFINE_TEST)
@@ -200,6 +212,7 @@ XLL_UDF_LIST(DEFINE_TEST)
 #define RUN_TEST(name, id, shape, args, help, h1, h2, h3) test_##name(xll), ++rows;
 
 #include "replay.c" // NOLINT(bugprone-suspicious-include)
+#include "uncertain.h"
 #include "docs.c" // NOLINT(bugprone-suspicious-include)
 
 /* Numeric C exports end in _ip, _si, _ip_f32 or _si_f32. Error helpers and callbacks are not UDFs. */
@@ -294,8 +307,10 @@ int main(int argc, char **argv) {
     check(open.automatic != NULL && open.automatic() == 1,"returns 1", "xlAutoOpen");
     size_t rows = 0;
     XLL_UDF_LIST(RUN_TEST)
-    check(seen_count == rows, "one registration for each row", "xlAutoOpen");
+    check(seen_count == rows * 2, "one registration for each row", "xlAutoOpen");
     check(close.automatic != NULL && close.automatic() == 1,"returns 1", "xlAutoClose");
+    check_uncertain_reference(xll);
+    check_uncertain_cells(xll);
     check_c_exports();
     check_document(xll);
     if (argc >= 3) {
