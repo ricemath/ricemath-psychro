@@ -29,3 +29,4 @@ Workspace suite completed; no_std test suite is progressing without new failures
 The Cortex-M no_std static library builds and its 520 exports match both headers. The focused C test also satisfies the under-one-minute runtime limit.
 Full gate continues through SIMD build/test coverage; host and ARM C ABI symbol checks and focused runtime checks are green.
 SIMD uncertainty tests are passing, including corner and jump cases. No additional edits made during validation.
+Full gate reached aarch64 SIMD runtime checks; core, no_std, host SIMD and new C checks remain passing.
