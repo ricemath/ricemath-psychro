@@ -16,3 +16,4 @@ Host/ARM matched all 173 records; specs, generated files and native C replays pa
 Writable cache resolved the environment failure: Go lint reports zero issues; Go race tests and cross builds passed. Gate continues with Python bindings.
 Python ctypes tests (252), compiled binding checks and installed wheel tests passed. The gate is checking documentation examples next.
 Documentation example checks remain active without new output or failures; waiting for the gate to finish.
+The example checker is still silent and running. Waiting for its completion; generator lint and focused C ABI validation already passed.
