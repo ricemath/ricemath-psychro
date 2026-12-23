@@ -5,7 +5,7 @@ import "math"
 // This file ports the seam analysis of src/uncertain.rs: nearby seams, the step of the value across
 // each seam, the corner (warning, std_dev u + s) and the jump (output not available).
 
-// outcome is the analysed result of one output.
+// outcome is the analyzed result of one output.
 type outcome struct {
 	stdDev   float64
 	gradient [3]float64

@@ -35,7 +35,7 @@ func floats(t *testing.T, text string) []float64 {
 	return out
 }
 
-func fieldOf(st MoistAirU, name string) Result {
+func fieldOf(st *MoistAirU, name string) Result {
 	fields := map[string]Result{
 		"hum_ratio": st.HumRatio, "t_wet_bulb": st.TWetBulb, "t_dew_point": st.TDewPoint, "rel_hum": st.RelHum,
 		"vap_pres": st.VapPres, "moist_air_enthalpy": st.MoistAirEnthalpy, "moist_air_volume": st.MoistAirVolume,
@@ -44,7 +44,7 @@ func fieldOf(st MoistAirU, name string) Result {
 	return fields[name]
 }
 
-func uncertainRow(t *testing.T, cols []string, x, sd []float64) (float64, []float64) {
+func uncertainRow(t *testing.T, cols []string, x, sd []float64) (value float64, grad []float64) {
 	t.Helper()
 	sys := SI
 	if cols[0] == "ip" {
@@ -56,7 +56,7 @@ func uncertainRow(t *testing.T, cols []string, x, sd []float64) (float64, []floa
 	case strings.HasPrefix(cols[1], "calc_from_"):
 		var st MoistAirU
 		st, err = sys.calcP(cols[1], x, sd, nil)
-		r = fieldOf(st, cols[2])
+		r = fieldOf(&st, cols[2])
 	case strings.HasPrefix(cols[1], "t_") && uncertainSpecs[cols[1]].plain == nil:
 		conversions := map[string]func(Measured) (Result, error){
 			"t_celsius_from_t_kelvin":     TCelsiusFromTKelvinU,
@@ -184,8 +184,14 @@ func TestUncertainBadCorrelationIsRefusedAndCorrelationIsUsed(t *testing.T) {
 			t.Fatalf("%v: %v", bad, err)
 		}
 	}
-	a, _ := SI.VapPresFromRelHumPropagate(v, s, nil)
-	b, _ := SI.VapPresFromRelHumPropagate(v, s, [][]float64{{1, 1}, {1, 1}})
+	a, err := SI.VapPresFromRelHumPropagate(v, s, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := SI.VapPresFromRelHumPropagate(v, s, [][]float64{{1, 1}, {1, 1}})
+	if err != nil {
+		t.Fatal(err)
+	}
 	g := a.Grad
 	want := math.Abs(g[0]*s[0] + g[1]*s[1])
 	if math.Abs(b.StdDev-want) > 1e-12*want {
@@ -198,7 +204,10 @@ func TestUncertainCornerAtTheTriplePointWarns(t *testing.T) {
 	if err != nil || u.Warning == nil || u.Warning.Kind != NearLimit || u.StdDev <= 0 {
 		t.Fatalf("%v %v", u, err)
 	}
-	far, _ := SI.SatVapPresU(mustMeasured(t, 20.0, 0.05))
+	far, err := SI.SatVapPresU(mustMeasured(t, 20.0, 0.05))
+	if err != nil {
+		t.Fatal(err)
+	}
 	if far.Warning != nil {
 		t.Fatal("warning far from the seam")
 	}
@@ -220,7 +229,10 @@ func TestUncertainWetBulbAtFreezingIsAJumpAndTheBandLosesOnlyTheWetBulb(t *testi
 	if !errors.As(st.TWetBulb.Err, &un) || !math.IsNaN(st.TWetBulb.Value) || st.HumRatio.Err != nil || st.RelHum.Err != nil {
 		t.Fatalf("%v", st)
 	}
-	plain, _ := SI.CalcFromRelHum(2, 0.69, 101325)
+	plain, err := SI.CalcFromRelHum(2, 0.69, 101325)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if math.Float64bits(st.HumRatio.Value) != math.Float64bits(plain.HumRatio) {
 		t.Fatal("bits")
 	}
