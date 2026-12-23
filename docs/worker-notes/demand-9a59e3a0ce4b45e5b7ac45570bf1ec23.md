@@ -18,3 +18,4 @@ Gate rerun reached host/ARM verification again; monitoring for the prior Go cach
 Writable cache configuration resolved the environment failure: Go staticcheck and golangci-lint passed with zero issues. Remaining binding stages are running.
 Go and Python binding checks passed, including the compiled wheel. The gate is checking documentation examples and remaining language bindings.
 Documentation checker self-tests passed; executable documentation examples are still running, with no new failures.
+All 540 executable documentation examples and independent cross-binding comparisons passed. Perl checks are running.
