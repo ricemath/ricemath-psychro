@@ -1,9 +1,10 @@
 """Generate the Excel uncertainty entry points from the existing plain functions."""
 
+import os
 import re
 import shutil
-import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -17,13 +18,19 @@ def emit(path: str, data: str, *, typescript: bool = False) -> None:
             prettier = str(
                 Path.home() / ".local/share/ricemath-js-tools/node_modules/.bin/prettier"
             )
-        data = subprocess.run(  # noqa: S603 -- local repository tooling, no shell
-            [prettier, "--config", str(ROOT / "excel/package.json"), "--stdin-filepath", path],
-            input=data,
-            text=True,
-            capture_output=True,
-            check=True,
-        ).stdout
+        argv = [prettier, "--config", str(ROOT / "excel/package.json"), "--stdin-filepath", path]
+        with tempfile.TemporaryFile() as source_file, tempfile.TemporaryFile() as output_file:
+            source_file.write(data.encode())
+            source_file.seek(0)
+            actions = [
+                (os.POSIX_SPAWN_DUP2, source_file.fileno(), 0),
+                (os.POSIX_SPAWN_DUP2, output_file.fileno(), 1),
+            ]
+            pid = os.posix_spawn(prettier, argv, os.environ, file_actions=actions)
+            if os.waitpid(pid, 0)[1] != 0:
+                sys.exit("prettier failed")
+            output_file.seek(0)
+            data = output_file.read().decode()
     target = ROOT / path
     if "--check" in sys.argv:
         if target.read_text() != data:

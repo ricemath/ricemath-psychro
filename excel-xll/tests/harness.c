@@ -200,7 +200,7 @@ XLL_UDF_LIST(DEFINE_TEST)
 #define RUN_TEST(name, id, shape, args, help, h1, h2, h3) test_##name(xll), ++rows;
 
 #include "replay.c" // NOLINT(bugprone-suspicious-include)
-#include "uncertain.c" // NOLINT(bugprone-suspicious-include): shared harness helpers
+#include "uncertain.h"
 #include "docs.c" // NOLINT(bugprone-suspicious-include)
 
 /* Numeric C exports end in _ip, _si, _ip_f32 or _si_f32. Error helpers and callbacks are not UDFs. */
