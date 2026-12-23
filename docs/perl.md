@@ -2617,6 +2617,12 @@ The library does not replace a check of the result by a qualified person.
 
 See the [measured accuracy](https://github.com/ricemath/ricemath-psychro/blob/main/docs/accuracy-measured.md) for every function.
 
+## Numbers with an uncertainty
+
+These functions currently take plain numbers only. Measured-input forms come later.
+Their measured inputs are intended to count as independent.
+See [numbers with an uncertainty](guide/numbers-with-an-uncertainty.md) for the available language interfaces.
+
 ## Release notes
 
 ### 0.1.1
