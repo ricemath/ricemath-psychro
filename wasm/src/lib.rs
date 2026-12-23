@@ -297,7 +297,7 @@ pub extern "C" fn psy_u_std_ptr() -> u32 {
     address(buf().uout.std_dev.as_ptr())
 }
 
-/// Address of the notes (8 i32): 0 none, 1 near_limit, 2 unavailable.
+/// Address of the notes (8 i32): 0 none, 1 `near_limit`, 2 unavailable.
 #[unsafe(no_mangle)]
 pub extern "C" fn psy_u_note_ptr() -> u32 {
     address(buf().uout.note.as_ptr())
@@ -312,7 +312,11 @@ pub extern "C" fn psy_u_grad_ptr() -> u32 {
 /// Pointer to the text of output `k`: the input a warning names, or the reason of an unavailable output.
 #[unsafe(no_mangle)]
 pub extern "C" fn psy_u_text(k: u32) -> u32 {
-    buf().uout.text.get(k as usize).map_or(0, |s| text(s, false))
+    buf()
+        .uout
+        .text
+        .get(k as usize)
+        .map_or(0, |s| text(s, false))
 }
 
 /// Length of `psy_u_text`.

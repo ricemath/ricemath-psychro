@@ -14,7 +14,7 @@ pub(crate) const IN: usize = 8;
 pub(crate) struct UOut {
     pub value: [f64; SLOTS],
     pub std_dev: [f64; SLOTS],
-    /// 0 none, 1 near_limit, 2 unavailable.
+    /// 0 none, 1 `near_limit`, 2 unavailable.
     pub note: [i32; SLOTS],
     /// The input named by a warning, or the reason of an unavailable output.
     pub text: [&'static str; SLOTS],
@@ -35,24 +35,30 @@ impl UOut {
     }
 
     pub(crate) fn put(&mut self, k: usize, field: Field<f64>, gradient: &[f64]) {
-        if k >= SLOTS {
+        let (Some(value), Some(std_dev), Some(note), Some(text), Some(derivatives)) = (
+            self.value.get_mut(k),
+            self.std_dev.get_mut(k),
+            self.note.get_mut(k),
+            self.text.get_mut(k),
+            self.gradient.get_mut(k),
+        ) else {
             return;
-        }
+        };
         match field {
             Ok(u) => {
-                self.value[k] = u.value;
-                self.std_dev[k] = u.std_dev;
+                *value = u.value;
+                *std_dev = u.std_dev;
                 if let Some(w) = u.warning {
-                    self.note[k] = 1;
-                    self.text[k] = w.input;
+                    *note = 1;
+                    *text = w.input;
                 }
-                for (d, g) in self.gradient[k].iter_mut().zip(gradient) {
+                for (d, g) in derivatives.iter_mut().zip(gradient) {
                     *d = *g;
                 }
             }
             Err(e) => {
-                self.note[k] = 2;
-                self.text[k] = e.reason;
+                *note = 2;
+                *text = e.reason;
             }
         }
         self.count = self.count.max(k + 1);
