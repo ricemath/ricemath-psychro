@@ -8,3 +8,5 @@ The gate continues beyond the retained review failure; no additional source chan
 Rust workspace tests and workflow action-pin tests passed; the gate is replaying the no-default-features suite.
 The no-default-features tests are passing, including action pins and fixture replay; waiting for the remaining gate stages.
 Gate feature suites continue to pass; monitoring the remaining checks without expanding the change.
+The gate reached host/ARM verification with all preceding stages passing; waiting for binding and packaging checks.
+The full gate stopped at Go staticcheck because its default cache is read-only. I will rerun with task-local writable cache directories; release checks passed.
