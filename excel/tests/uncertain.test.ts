@@ -88,7 +88,7 @@ void test("Given a seam jump, when a bundle runs, then only unavailable outputs 
 void test("Given a corner, when _U runs, then a full result has a seam warning", () => {
   const rows = measured.si_sat_vap_pres_u(0.01, 0.01);
   assert.ok(typeof rows[0]?.[0] === "number" && Number(rows[0][1]) > 0);
-  assert.match(String(rows[0]?.[2]), /near_limit/);
+  assert.match(String(rows[0][2]), /near_limit/);
 });
 
 void test("Given a scalar jump, when _U runs, then NUM explains the refusal", () => {
