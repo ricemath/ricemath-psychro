@@ -100,10 +100,8 @@ for package, unit, narrow in [
     ("Si32", "si", True),
     ("Ip32", "ip", True),
 ]:
-    s = (
-        ROOT
-        / f"ada/src/ricemath_psychro-{ {'Si': 'si_units', 'Ip': 'inch_pound', 'Si32': 'si_units_32', 'Ip32': 'inch_pound_32'}[package] }.ads"
-    ).read_text()
+    paths = {"Si": "si_units", "Ip": "inch_pound", "Si32": "si_units_32", "Ip32": "inch_pound_32"}
+    s = (ROOT / f"ada/src/ricemath_psychro-{paths[package]}.ads").read_text()
     for name, _ret, args in protos:
         m = re.fullmatch(r"rm_psychro_(\w+)_(si|ip)(_f32)?", name)
         if not m or m[2] != unit or bool(m[3]) != narrow or f"function {m[1].title()}" not in s:
@@ -121,7 +119,9 @@ for package, unit, narrow in [
             f'         {"if" if first else "elsif"} Name = "{name[3:]}" then',
             "            declare",
             f"               Links : {package}.Correlation (1 .. N, 1 .. N);",
-            f"               Plain : constant {package}.{'State_Result' if len(outs) > 1 else 'Value'} :=",
+            f"               Plain : constant {package}."
+            + ("State_Result" if len(outs) > 1 else "Value")
+            + " :=",
             f"                 {package}.{fn.title()} (" + ", ".join(plainargs) + ");",
             f"               Y : {package}.U.Results (1 .. {len(outs)});",
             "            begin",
@@ -137,7 +137,9 @@ for package, unit, narrow in [
                 f += ["               else"]
             f += [
                 "                  declare",
-                f"                     Out_Value : constant {package}.{'Measured_State' if len(outs) > 1 else 'Measured_Result'} :=",
+                f"                     Out_Value : constant {package}."
+                + ("Measured_State" if len(outs) > 1 else "Measured_Result")
+                + " :=",
                 f"                       {package}.{fn.title()} ("
                 + ", ".join([*actual, link])
                 + ");",
@@ -155,7 +157,10 @@ for package, unit, narrow in [
             "               end if;",
             f"               Print_{package} (Y, ["
             + ", ".join(
-                f"Plain.Value.{out.title()}" if len(outs) > 1 else "Plain.Data" for out in outs
+                f"(if Plain.Ok then Plain.Value.{out.title()} else 0.0)"
+                if len(outs) > 1
+                else "(if Plain.Ok then Plain.Data else 0.0)"
+                for out in outs
             )
             + "], N);",
             "            end;",

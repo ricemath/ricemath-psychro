@@ -3336,7 +3336,8 @@ contains
             out_degree_of_saturation
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(7), os(7), g(3,7)
         integer(c_int32_t), target :: note(7)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -3350,7 +3351,8 @@ contains
         end if
         v = [t_dry_bulb%value, rel_hum%value, pressure%value]
         s = [t_dry_bulb%std_dev, rel_hum%std_dev, pressure%std_dev]
-        code = propagate_3(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_3(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -3440,7 +3442,8 @@ contains
             out_degree_of_saturation
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(7), os(7), g(3,7)
         integer(c_int32_t), target :: note(7)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -3454,7 +3457,8 @@ contains
         end if
         v = [t_dry_bulb%value, rel_hum%value, pressure%value]
         s = [t_dry_bulb%std_dev, rel_hum%std_dev, pressure%std_dev]
-        code = propagate_4(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_4(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -3544,7 +3548,8 @@ contains
             out_degree_of_saturation
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(7), os(7), g(3,7)
         integer(c_int32_t), target :: note(7)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -3558,7 +3563,8 @@ contains
         end if
         v = [t_dry_bulb%value, rel_hum%value, pressure%value]
         s = [t_dry_bulb%std_dev, rel_hum%std_dev, pressure%std_dev]
-        code = propagate_5(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_5(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -3648,7 +3654,8 @@ contains
             out_degree_of_saturation
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(7), os(7), g(3,7)
         integer(c_int32_t), target :: note(7)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -3662,7 +3669,8 @@ contains
         end if
         v = [t_dry_bulb%value, rel_hum%value, pressure%value]
         s = [t_dry_bulb%std_dev, rel_hum%std_dev, pressure%std_dev]
-        code = propagate_6(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_6(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -3752,7 +3760,8 @@ contains
             out_degree_of_saturation
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(7), os(7), g(3,7)
         integer(c_int32_t), target :: note(7)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -3766,7 +3775,8 @@ contains
         end if
         v = [t_dry_bulb%value, t_dew_point%value, pressure%value]
         s = [t_dry_bulb%std_dev, t_dew_point%std_dev, pressure%std_dev]
-        code = propagate_7(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_7(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -3856,7 +3866,8 @@ contains
             out_degree_of_saturation
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(7), os(7), g(3,7)
         integer(c_int32_t), target :: note(7)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -3870,7 +3881,8 @@ contains
         end if
         v = [t_dry_bulb%value, t_dew_point%value, pressure%value]
         s = [t_dry_bulb%std_dev, t_dew_point%std_dev, pressure%std_dev]
-        code = propagate_8(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_8(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -3960,7 +3972,8 @@ contains
             out_degree_of_saturation
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(7), os(7), g(3,7)
         integer(c_int32_t), target :: note(7)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -3974,7 +3987,8 @@ contains
         end if
         v = [t_dry_bulb%value, t_dew_point%value, pressure%value]
         s = [t_dry_bulb%std_dev, t_dew_point%std_dev, pressure%std_dev]
-        code = propagate_9(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_9(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -4064,7 +4078,8 @@ contains
             out_degree_of_saturation
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(7), os(7), g(3,7)
         integer(c_int32_t), target :: note(7)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -4078,7 +4093,8 @@ contains
         end if
         v = [t_dry_bulb%value, t_dew_point%value, pressure%value]
         s = [t_dry_bulb%std_dev, t_dew_point%std_dev, pressure%std_dev]
-        code = propagate_10(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_10(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -4168,7 +4184,8 @@ contains
             out_degree_of_saturation
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(7), os(7), g(3,7)
         integer(c_int32_t), target :: note(7)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -4182,7 +4199,8 @@ contains
         end if
         v = [t_dry_bulb%value, t_wet_bulb%value, pressure%value]
         s = [t_dry_bulb%std_dev, t_wet_bulb%std_dev, pressure%std_dev]
-        code = propagate_11(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_11(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -4272,7 +4290,8 @@ contains
             out_degree_of_saturation
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(7), os(7), g(3,7)
         integer(c_int32_t), target :: note(7)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -4286,7 +4305,8 @@ contains
         end if
         v = [t_dry_bulb%value, t_wet_bulb%value, pressure%value]
         s = [t_dry_bulb%std_dev, t_wet_bulb%std_dev, pressure%std_dev]
-        code = propagate_12(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_12(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -4376,7 +4396,8 @@ contains
             out_degree_of_saturation
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(7), os(7), g(3,7)
         integer(c_int32_t), target :: note(7)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -4390,7 +4411,8 @@ contains
         end if
         v = [t_dry_bulb%value, t_wet_bulb%value, pressure%value]
         s = [t_dry_bulb%std_dev, t_wet_bulb%std_dev, pressure%std_dev]
-        code = propagate_13(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_13(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -4480,7 +4502,8 @@ contains
             out_degree_of_saturation
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(7), os(7), g(3,7)
         integer(c_int32_t), target :: note(7)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -4494,7 +4517,8 @@ contains
         end if
         v = [t_dry_bulb%value, t_wet_bulb%value, pressure%value]
         s = [t_dry_bulb%std_dev, t_wet_bulb%std_dev, pressure%std_dev]
-        code = propagate_14(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_14(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -4581,7 +4605,8 @@ contains
         type(measured_result), intent(inout) :: out_degree_of_saturation
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -4595,7 +4620,8 @@ contains
         end if
         v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
         s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_15(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_15(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_degree_of_saturation%value = ov(1); out_degree_of_saturation%std_dev = os(1)
         out_degree_of_saturation%gradient = g(:,1); out_degree_of_saturation%note = note(1)
@@ -4616,7 +4642,8 @@ contains
         type(measured_result32), intent(inout) :: out_degree_of_saturation
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -4630,7 +4657,8 @@ contains
         end if
         v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
         s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_16(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_16(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_degree_of_saturation%value = ov(1); out_degree_of_saturation%std_dev = os(1)
         out_degree_of_saturation%gradient = g(:,1); out_degree_of_saturation%note = note(1)
@@ -4651,7 +4679,8 @@ contains
         type(measured_result), intent(inout) :: out_degree_of_saturation
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -4665,7 +4694,8 @@ contains
         end if
         v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
         s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_17(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_17(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_degree_of_saturation%value = ov(1); out_degree_of_saturation%std_dev = os(1)
         out_degree_of_saturation%gradient = g(:,1); out_degree_of_saturation%note = note(1)
@@ -4686,7 +4716,8 @@ contains
         type(measured_result32), intent(inout) :: out_degree_of_saturation
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -4700,7 +4731,8 @@ contains
         end if
         v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
         s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_18(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_18(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_degree_of_saturation%value = ov(1); out_degree_of_saturation%std_dev = os(1)
         out_degree_of_saturation%gradient = g(:,1); out_degree_of_saturation%note = note(1)
@@ -4720,7 +4752,8 @@ contains
         type(measured_result), intent(inout) :: out_dry_air_density
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_double), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -4734,7 +4767,8 @@ contains
         end if
         v = [t_dry_bulb%value, pressure%value]
         s = [t_dry_bulb%std_dev, pressure%std_dev]
-        code = propagate_19(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_19(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_dry_air_density%value = ov(1); out_dry_air_density%std_dev = os(1)
         out_dry_air_density%gradient = g(:,1); out_dry_air_density%note = note(1)
@@ -4752,7 +4786,8 @@ contains
         type(measured_result32), intent(inout) :: out_dry_air_density
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_float), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -4766,7 +4801,8 @@ contains
         end if
         v = [t_dry_bulb%value, pressure%value]
         s = [t_dry_bulb%std_dev, pressure%std_dev]
-        code = propagate_20(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_20(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_dry_air_density%value = ov(1); out_dry_air_density%std_dev = os(1)
         out_dry_air_density%gradient = g(:,1); out_dry_air_density%note = note(1)
@@ -4784,7 +4820,8 @@ contains
         type(measured_result), intent(inout) :: out_dry_air_density
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_double), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -4798,7 +4835,8 @@ contains
         end if
         v = [t_dry_bulb%value, pressure%value]
         s = [t_dry_bulb%std_dev, pressure%std_dev]
-        code = propagate_21(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_21(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_dry_air_density%value = ov(1); out_dry_air_density%std_dev = os(1)
         out_dry_air_density%gradient = g(:,1); out_dry_air_density%note = note(1)
@@ -4816,7 +4854,8 @@ contains
         type(measured_result32), intent(inout) :: out_dry_air_density
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_float), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -4830,7 +4869,8 @@ contains
         end if
         v = [t_dry_bulb%value, pressure%value]
         s = [t_dry_bulb%std_dev, pressure%std_dev]
-        code = propagate_22(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_22(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_dry_air_density%value = ov(1); out_dry_air_density%std_dev = os(1)
         out_dry_air_density%gradient = g(:,1); out_dry_air_density%note = note(1)
@@ -4848,7 +4888,8 @@ contains
         type(measured_result), intent(inout) :: out_dry_air_enthalpy
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_double), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -4862,7 +4903,8 @@ contains
         end if
         v = [t_dry_bulb%value]
         s = [t_dry_bulb%std_dev]
-        code = propagate_23(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_23(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_dry_air_enthalpy%value = ov(1); out_dry_air_enthalpy%std_dev = os(1)
         out_dry_air_enthalpy%gradient = g(:,1); out_dry_air_enthalpy%note = note(1)
@@ -4878,7 +4920,8 @@ contains
         type(measured_result32), intent(inout) :: out_dry_air_enthalpy
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_float), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -4892,7 +4935,8 @@ contains
         end if
         v = [t_dry_bulb%value]
         s = [t_dry_bulb%std_dev]
-        code = propagate_24(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_24(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_dry_air_enthalpy%value = ov(1); out_dry_air_enthalpy%std_dev = os(1)
         out_dry_air_enthalpy%gradient = g(:,1); out_dry_air_enthalpy%note = note(1)
@@ -4908,7 +4952,8 @@ contains
         type(measured_result), intent(inout) :: out_dry_air_enthalpy
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_double), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -4922,7 +4967,8 @@ contains
         end if
         v = [t_dry_bulb%value]
         s = [t_dry_bulb%std_dev]
-        code = propagate_25(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_25(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_dry_air_enthalpy%value = ov(1); out_dry_air_enthalpy%std_dev = os(1)
         out_dry_air_enthalpy%gradient = g(:,1); out_dry_air_enthalpy%note = note(1)
@@ -4938,7 +4984,8 @@ contains
         type(measured_result32), intent(inout) :: out_dry_air_enthalpy
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_float), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -4952,7 +4999,8 @@ contains
         end if
         v = [t_dry_bulb%value]
         s = [t_dry_bulb%std_dev]
-        code = propagate_26(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_26(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_dry_air_enthalpy%value = ov(1); out_dry_air_enthalpy%std_dev = os(1)
         out_dry_air_enthalpy%gradient = g(:,1); out_dry_air_enthalpy%note = note(1)
@@ -4968,7 +5016,8 @@ contains
         type(measured_result), intent(inout) :: out_dry_air_volume
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_double), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -4982,7 +5031,8 @@ contains
         end if
         v = [t_dry_bulb%value, pressure%value]
         s = [t_dry_bulb%std_dev, pressure%std_dev]
-        code = propagate_27(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_27(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_dry_air_volume%value = ov(1); out_dry_air_volume%std_dev = os(1)
         out_dry_air_volume%gradient = g(:,1); out_dry_air_volume%note = note(1)
@@ -5000,7 +5050,8 @@ contains
         type(measured_result32), intent(inout) :: out_dry_air_volume
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_float), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -5014,7 +5065,8 @@ contains
         end if
         v = [t_dry_bulb%value, pressure%value]
         s = [t_dry_bulb%std_dev, pressure%std_dev]
-        code = propagate_28(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_28(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_dry_air_volume%value = ov(1); out_dry_air_volume%std_dev = os(1)
         out_dry_air_volume%gradient = g(:,1); out_dry_air_volume%note = note(1)
@@ -5032,7 +5084,8 @@ contains
         type(measured_result), intent(inout) :: out_dry_air_volume
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_double), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -5046,7 +5099,8 @@ contains
         end if
         v = [t_dry_bulb%value, pressure%value]
         s = [t_dry_bulb%std_dev, pressure%std_dev]
-        code = propagate_29(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_29(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_dry_air_volume%value = ov(1); out_dry_air_volume%std_dev = os(1)
         out_dry_air_volume%gradient = g(:,1); out_dry_air_volume%note = note(1)
@@ -5064,7 +5118,8 @@ contains
         type(measured_result32), intent(inout) :: out_dry_air_volume
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_float), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -5078,7 +5133,8 @@ contains
         end if
         v = [t_dry_bulb%value, pressure%value]
         s = [t_dry_bulb%std_dev, pressure%std_dev]
-        code = propagate_30(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_30(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_dry_air_volume%value = ov(1); out_dry_air_volume%std_dev = os(1)
         out_dry_air_volume%gradient = g(:,1); out_dry_air_volume%note = note(1)
@@ -5096,7 +5152,8 @@ contains
         type(measured_result), intent(inout) :: out_hum_ratio
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_double), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -5110,7 +5167,8 @@ contains
         end if
         v = [enthalpy%value, t_dry_bulb%value]
         s = [enthalpy%std_dev, t_dry_bulb%std_dev]
-        code = propagate_31(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_31(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -5128,7 +5186,8 @@ contains
         type(measured_result32), intent(inout) :: out_hum_ratio
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_float), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -5142,7 +5201,8 @@ contains
         end if
         v = [enthalpy%value, t_dry_bulb%value]
         s = [enthalpy%std_dev, t_dry_bulb%std_dev]
-        code = propagate_32(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_32(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -5160,7 +5220,8 @@ contains
         type(measured_result), intent(inout) :: out_hum_ratio
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_double), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -5174,7 +5235,8 @@ contains
         end if
         v = [enthalpy%value, t_dry_bulb%value]
         s = [enthalpy%std_dev, t_dry_bulb%std_dev]
-        code = propagate_33(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_33(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -5192,7 +5254,8 @@ contains
         type(measured_result32), intent(inout) :: out_hum_ratio
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_float), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -5206,7 +5269,8 @@ contains
         end if
         v = [enthalpy%value, t_dry_bulb%value]
         s = [enthalpy%std_dev, t_dry_bulb%std_dev]
-        code = propagate_34(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_34(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -5224,7 +5288,8 @@ contains
         type(measured_result), intent(inout) :: out_hum_ratio
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -5238,7 +5303,8 @@ contains
         end if
         v = [t_dry_bulb%value, rel_hum%value, pressure%value]
         s = [t_dry_bulb%std_dev, rel_hum%std_dev, pressure%std_dev]
-        code = propagate_35(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_35(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -5258,7 +5324,8 @@ contains
         type(measured_result32), intent(inout) :: out_hum_ratio
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -5272,7 +5339,8 @@ contains
         end if
         v = [t_dry_bulb%value, rel_hum%value, pressure%value]
         s = [t_dry_bulb%std_dev, rel_hum%std_dev, pressure%std_dev]
-        code = propagate_36(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_36(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -5292,7 +5360,8 @@ contains
         type(measured_result), intent(inout) :: out_hum_ratio
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -5306,7 +5375,8 @@ contains
         end if
         v = [t_dry_bulb%value, rel_hum%value, pressure%value]
         s = [t_dry_bulb%std_dev, rel_hum%std_dev, pressure%std_dev]
-        code = propagate_37(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_37(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -5326,7 +5396,8 @@ contains
         type(measured_result32), intent(inout) :: out_hum_ratio
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -5340,7 +5411,8 @@ contains
         end if
         v = [t_dry_bulb%value, rel_hum%value, pressure%value]
         s = [t_dry_bulb%std_dev, rel_hum%std_dev, pressure%std_dev]
-        code = propagate_38(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_38(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -5360,7 +5432,8 @@ contains
         type(measured_result), intent(inout) :: out_hum_ratio
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_double), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -5374,7 +5447,8 @@ contains
         end if
         v = [specific_hum%value]
         s = [specific_hum%std_dev]
-        code = propagate_39(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_39(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -5390,7 +5464,8 @@ contains
         type(measured_result32), intent(inout) :: out_hum_ratio
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_float), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -5404,7 +5479,8 @@ contains
         end if
         v = [specific_hum%value]
         s = [specific_hum%std_dev]
-        code = propagate_40(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_40(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -5420,7 +5496,8 @@ contains
         type(measured_result), intent(inout) :: out_hum_ratio
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_double), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -5434,7 +5511,8 @@ contains
         end if
         v = [specific_hum%value]
         s = [specific_hum%std_dev]
-        code = propagate_41(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_41(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -5450,7 +5528,8 @@ contains
         type(measured_result32), intent(inout) :: out_hum_ratio
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_float), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -5464,7 +5543,8 @@ contains
         end if
         v = [specific_hum%value]
         s = [specific_hum%std_dev]
-        code = propagate_42(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_42(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -5480,7 +5560,8 @@ contains
         type(measured_result), intent(inout) :: out_hum_ratio
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_double), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -5494,7 +5575,8 @@ contains
         end if
         v = [t_dew_point%value, pressure%value]
         s = [t_dew_point%std_dev, pressure%std_dev]
-        code = propagate_43(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_43(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -5512,7 +5594,8 @@ contains
         type(measured_result32), intent(inout) :: out_hum_ratio
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_float), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -5526,7 +5609,8 @@ contains
         end if
         v = [t_dew_point%value, pressure%value]
         s = [t_dew_point%std_dev, pressure%std_dev]
-        code = propagate_44(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_44(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -5544,7 +5628,8 @@ contains
         type(measured_result), intent(inout) :: out_hum_ratio
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_double), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -5558,7 +5643,8 @@ contains
         end if
         v = [t_dew_point%value, pressure%value]
         s = [t_dew_point%std_dev, pressure%std_dev]
-        code = propagate_45(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_45(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -5576,7 +5662,8 @@ contains
         type(measured_result32), intent(inout) :: out_hum_ratio
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_float), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -5590,7 +5677,8 @@ contains
         end if
         v = [t_dew_point%value, pressure%value]
         s = [t_dew_point%std_dev, pressure%std_dev]
-        code = propagate_46(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_46(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -5608,7 +5696,8 @@ contains
         type(measured_result), intent(inout) :: out_hum_ratio
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -5622,7 +5711,8 @@ contains
         end if
         v = [t_dry_bulb%value, t_wet_bulb%value, pressure%value]
         s = [t_dry_bulb%std_dev, t_wet_bulb%std_dev, pressure%std_dev]
-        code = propagate_47(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_47(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -5642,7 +5732,8 @@ contains
         type(measured_result32), intent(inout) :: out_hum_ratio
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -5656,7 +5747,8 @@ contains
         end if
         v = [t_dry_bulb%value, t_wet_bulb%value, pressure%value]
         s = [t_dry_bulb%std_dev, t_wet_bulb%std_dev, pressure%std_dev]
-        code = propagate_48(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_48(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -5676,7 +5768,8 @@ contains
         type(measured_result), intent(inout) :: out_hum_ratio
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -5690,7 +5783,8 @@ contains
         end if
         v = [t_dry_bulb%value, t_wet_bulb%value, pressure%value]
         s = [t_dry_bulb%std_dev, t_wet_bulb%std_dev, pressure%std_dev]
-        code = propagate_49(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_49(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -5710,7 +5804,8 @@ contains
         type(measured_result32), intent(inout) :: out_hum_ratio
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -5724,7 +5819,8 @@ contains
         end if
         v = [t_dry_bulb%value, t_wet_bulb%value, pressure%value]
         s = [t_dry_bulb%std_dev, t_wet_bulb%std_dev, pressure%std_dev]
-        code = propagate_50(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_50(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -5744,7 +5840,8 @@ contains
         type(measured_result), intent(inout) :: out_hum_ratio
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_double), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -5758,7 +5855,8 @@ contains
         end if
         v = [vap_pres%value, pressure%value]
         s = [vap_pres%std_dev, pressure%std_dev]
-        code = propagate_51(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_51(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -5776,7 +5874,8 @@ contains
         type(measured_result32), intent(inout) :: out_hum_ratio
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_float), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -5790,7 +5889,8 @@ contains
         end if
         v = [vap_pres%value, pressure%value]
         s = [vap_pres%std_dev, pressure%std_dev]
-        code = propagate_52(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_52(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -5808,7 +5908,8 @@ contains
         type(measured_result), intent(inout) :: out_hum_ratio
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_double), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -5822,7 +5923,8 @@ contains
         end if
         v = [vap_pres%value, pressure%value]
         s = [vap_pres%std_dev, pressure%std_dev]
-        code = propagate_53(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_53(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -5840,7 +5942,8 @@ contains
         type(measured_result32), intent(inout) :: out_hum_ratio
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_float), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -5854,7 +5957,8 @@ contains
         end if
         v = [vap_pres%value, pressure%value]
         s = [vap_pres%std_dev, pressure%std_dev]
-        code = propagate_54(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_54(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
         out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
@@ -5873,7 +5977,8 @@ contains
         type(measured_result), intent(inout) :: out_moist_air_density
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -5887,7 +5992,8 @@ contains
         end if
         v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
         s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_55(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_55(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_moist_air_density%value = ov(1); out_moist_air_density%std_dev = os(1)
         out_moist_air_density%gradient = g(:,1); out_moist_air_density%note = note(1)
@@ -5908,7 +6014,8 @@ contains
         type(measured_result32), intent(inout) :: out_moist_air_density
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -5922,7 +6029,8 @@ contains
         end if
         v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
         s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_56(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_56(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_moist_air_density%value = ov(1); out_moist_air_density%std_dev = os(1)
         out_moist_air_density%gradient = g(:,1); out_moist_air_density%note = note(1)
@@ -5943,7 +6051,8 @@ contains
         type(measured_result), intent(inout) :: out_moist_air_density
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -5957,7 +6066,8 @@ contains
         end if
         v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
         s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_57(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_57(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_moist_air_density%value = ov(1); out_moist_air_density%std_dev = os(1)
         out_moist_air_density%gradient = g(:,1); out_moist_air_density%note = note(1)
@@ -5978,7 +6088,8 @@ contains
         type(measured_result32), intent(inout) :: out_moist_air_density
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -5992,7 +6103,8 @@ contains
         end if
         v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
         s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_58(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_58(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_moist_air_density%value = ov(1); out_moist_air_density%std_dev = os(1)
         out_moist_air_density%gradient = g(:,1); out_moist_air_density%note = note(1)
@@ -6012,7 +6124,8 @@ contains
         type(measured_result), intent(inout) :: out_moist_air_enthalpy
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_double), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -6026,7 +6139,8 @@ contains
         end if
         v = [t_dry_bulb%value, hum_ratio%value]
         s = [t_dry_bulb%std_dev, hum_ratio%std_dev]
-        code = propagate_59(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_59(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_moist_air_enthalpy%value = ov(1); out_moist_air_enthalpy%std_dev = os(1)
         out_moist_air_enthalpy%gradient = g(:,1); out_moist_air_enthalpy%note = note(1)
@@ -6044,7 +6158,8 @@ contains
         type(measured_result32), intent(inout) :: out_moist_air_enthalpy
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_float), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -6058,7 +6173,8 @@ contains
         end if
         v = [t_dry_bulb%value, hum_ratio%value]
         s = [t_dry_bulb%std_dev, hum_ratio%std_dev]
-        code = propagate_60(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_60(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_moist_air_enthalpy%value = ov(1); out_moist_air_enthalpy%std_dev = os(1)
         out_moist_air_enthalpy%gradient = g(:,1); out_moist_air_enthalpy%note = note(1)
@@ -6076,7 +6192,8 @@ contains
         type(measured_result), intent(inout) :: out_moist_air_enthalpy
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_double), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -6090,7 +6207,8 @@ contains
         end if
         v = [t_dry_bulb%value, hum_ratio%value]
         s = [t_dry_bulb%std_dev, hum_ratio%std_dev]
-        code = propagate_61(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_61(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_moist_air_enthalpy%value = ov(1); out_moist_air_enthalpy%std_dev = os(1)
         out_moist_air_enthalpy%gradient = g(:,1); out_moist_air_enthalpy%note = note(1)
@@ -6108,7 +6226,8 @@ contains
         type(measured_result32), intent(inout) :: out_moist_air_enthalpy
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_float), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -6122,7 +6241,8 @@ contains
         end if
         v = [t_dry_bulb%value, hum_ratio%value]
         s = [t_dry_bulb%std_dev, hum_ratio%std_dev]
-        code = propagate_62(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_62(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_moist_air_enthalpy%value = ov(1); out_moist_air_enthalpy%std_dev = os(1)
         out_moist_air_enthalpy%gradient = g(:,1); out_moist_air_enthalpy%note = note(1)
@@ -6141,7 +6261,8 @@ contains
         type(measured_result), intent(inout) :: out_moist_air_volume
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -6155,7 +6276,8 @@ contains
         end if
         v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
         s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_63(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_63(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_moist_air_volume%value = ov(1); out_moist_air_volume%std_dev = os(1)
         out_moist_air_volume%gradient = g(:,1); out_moist_air_volume%note = note(1)
@@ -6176,7 +6298,8 @@ contains
         type(measured_result32), intent(inout) :: out_moist_air_volume
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -6190,7 +6313,8 @@ contains
         end if
         v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
         s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_64(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_64(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_moist_air_volume%value = ov(1); out_moist_air_volume%std_dev = os(1)
         out_moist_air_volume%gradient = g(:,1); out_moist_air_volume%note = note(1)
@@ -6211,7 +6335,8 @@ contains
         type(measured_result), intent(inout) :: out_moist_air_volume
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -6225,7 +6350,8 @@ contains
         end if
         v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
         s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_65(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_65(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_moist_air_volume%value = ov(1); out_moist_air_volume%std_dev = os(1)
         out_moist_air_volume%gradient = g(:,1); out_moist_air_volume%note = note(1)
@@ -6246,7 +6372,8 @@ contains
         type(measured_result32), intent(inout) :: out_moist_air_volume
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -6260,7 +6387,8 @@ contains
         end if
         v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
         s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_66(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_66(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_moist_air_volume%value = ov(1); out_moist_air_volume%std_dev = os(1)
         out_moist_air_volume%gradient = g(:,1); out_moist_air_volume%note = note(1)
@@ -6280,7 +6408,8 @@ contains
         type(measured_result), intent(inout) :: out_rel_hum
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -6294,7 +6423,8 @@ contains
         end if
         v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
         s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_67(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_67(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_rel_hum%value = ov(1); out_rel_hum%std_dev = os(1)
         out_rel_hum%gradient = g(:,1); out_rel_hum%note = note(1)
@@ -6314,7 +6444,8 @@ contains
         type(measured_result32), intent(inout) :: out_rel_hum
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -6328,7 +6459,8 @@ contains
         end if
         v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
         s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_68(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_68(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_rel_hum%value = ov(1); out_rel_hum%std_dev = os(1)
         out_rel_hum%gradient = g(:,1); out_rel_hum%note = note(1)
@@ -6348,7 +6480,8 @@ contains
         type(measured_result), intent(inout) :: out_rel_hum
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -6362,7 +6495,8 @@ contains
         end if
         v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
         s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_69(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_69(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_rel_hum%value = ov(1); out_rel_hum%std_dev = os(1)
         out_rel_hum%gradient = g(:,1); out_rel_hum%note = note(1)
@@ -6382,7 +6516,8 @@ contains
         type(measured_result32), intent(inout) :: out_rel_hum
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -6396,7 +6531,8 @@ contains
         end if
         v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
         s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_70(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_70(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_rel_hum%value = ov(1); out_rel_hum%std_dev = os(1)
         out_rel_hum%gradient = g(:,1); out_rel_hum%note = note(1)
@@ -6416,7 +6552,8 @@ contains
         type(measured_result), intent(inout) :: out_rel_hum
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_double), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -6430,7 +6567,8 @@ contains
         end if
         v = [t_dry_bulb%value, t_dew_point%value]
         s = [t_dry_bulb%std_dev, t_dew_point%std_dev]
-        code = propagate_71(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_71(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_rel_hum%value = ov(1); out_rel_hum%std_dev = os(1)
         out_rel_hum%gradient = g(:,1); out_rel_hum%note = note(1)
@@ -6448,7 +6586,8 @@ contains
         type(measured_result32), intent(inout) :: out_rel_hum
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_float), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -6462,7 +6601,8 @@ contains
         end if
         v = [t_dry_bulb%value, t_dew_point%value]
         s = [t_dry_bulb%std_dev, t_dew_point%std_dev]
-        code = propagate_72(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_72(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_rel_hum%value = ov(1); out_rel_hum%std_dev = os(1)
         out_rel_hum%gradient = g(:,1); out_rel_hum%note = note(1)
@@ -6480,7 +6620,8 @@ contains
         type(measured_result), intent(inout) :: out_rel_hum
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_double), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -6494,7 +6635,8 @@ contains
         end if
         v = [t_dry_bulb%value, t_dew_point%value]
         s = [t_dry_bulb%std_dev, t_dew_point%std_dev]
-        code = propagate_73(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_73(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_rel_hum%value = ov(1); out_rel_hum%std_dev = os(1)
         out_rel_hum%gradient = g(:,1); out_rel_hum%note = note(1)
@@ -6512,7 +6654,8 @@ contains
         type(measured_result32), intent(inout) :: out_rel_hum
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_float), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -6526,7 +6669,8 @@ contains
         end if
         v = [t_dry_bulb%value, t_dew_point%value]
         s = [t_dry_bulb%std_dev, t_dew_point%std_dev]
-        code = propagate_74(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_74(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_rel_hum%value = ov(1); out_rel_hum%std_dev = os(1)
         out_rel_hum%gradient = g(:,1); out_rel_hum%note = note(1)
@@ -6544,7 +6688,8 @@ contains
         type(measured_result), intent(inout) :: out_rel_hum
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -6558,7 +6703,8 @@ contains
         end if
         v = [t_dry_bulb%value, t_wet_bulb%value, pressure%value]
         s = [t_dry_bulb%std_dev, t_wet_bulb%std_dev, pressure%std_dev]
-        code = propagate_75(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_75(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_rel_hum%value = ov(1); out_rel_hum%std_dev = os(1)
         out_rel_hum%gradient = g(:,1); out_rel_hum%note = note(1)
@@ -6578,7 +6724,8 @@ contains
         type(measured_result32), intent(inout) :: out_rel_hum
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -6592,7 +6739,8 @@ contains
         end if
         v = [t_dry_bulb%value, t_wet_bulb%value, pressure%value]
         s = [t_dry_bulb%std_dev, t_wet_bulb%std_dev, pressure%std_dev]
-        code = propagate_76(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_76(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_rel_hum%value = ov(1); out_rel_hum%std_dev = os(1)
         out_rel_hum%gradient = g(:,1); out_rel_hum%note = note(1)
@@ -6612,7 +6760,8 @@ contains
         type(measured_result), intent(inout) :: out_rel_hum
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -6626,7 +6775,8 @@ contains
         end if
         v = [t_dry_bulb%value, t_wet_bulb%value, pressure%value]
         s = [t_dry_bulb%std_dev, t_wet_bulb%std_dev, pressure%std_dev]
-        code = propagate_77(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_77(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_rel_hum%value = ov(1); out_rel_hum%std_dev = os(1)
         out_rel_hum%gradient = g(:,1); out_rel_hum%note = note(1)
@@ -6646,7 +6796,8 @@ contains
         type(measured_result32), intent(inout) :: out_rel_hum
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -6660,7 +6811,8 @@ contains
         end if
         v = [t_dry_bulb%value, t_wet_bulb%value, pressure%value]
         s = [t_dry_bulb%std_dev, t_wet_bulb%std_dev, pressure%std_dev]
-        code = propagate_78(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_78(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_rel_hum%value = ov(1); out_rel_hum%std_dev = os(1)
         out_rel_hum%gradient = g(:,1); out_rel_hum%note = note(1)
@@ -6680,7 +6832,8 @@ contains
         type(measured_result), intent(inout) :: out_rel_hum
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_double), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -6694,7 +6847,8 @@ contains
         end if
         v = [t_dry_bulb%value, vap_pres%value]
         s = [t_dry_bulb%std_dev, vap_pres%std_dev]
-        code = propagate_79(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_79(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_rel_hum%value = ov(1); out_rel_hum%std_dev = os(1)
         out_rel_hum%gradient = g(:,1); out_rel_hum%note = note(1)
@@ -6712,7 +6866,8 @@ contains
         type(measured_result32), intent(inout) :: out_rel_hum
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_float), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -6726,7 +6881,8 @@ contains
         end if
         v = [t_dry_bulb%value, vap_pres%value]
         s = [t_dry_bulb%std_dev, vap_pres%std_dev]
-        code = propagate_80(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_80(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_rel_hum%value = ov(1); out_rel_hum%std_dev = os(1)
         out_rel_hum%gradient = g(:,1); out_rel_hum%note = note(1)
@@ -6744,7 +6900,8 @@ contains
         type(measured_result), intent(inout) :: out_rel_hum
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_double), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -6758,7 +6915,8 @@ contains
         end if
         v = [t_dry_bulb%value, vap_pres%value]
         s = [t_dry_bulb%std_dev, vap_pres%std_dev]
-        code = propagate_81(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_81(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_rel_hum%value = ov(1); out_rel_hum%std_dev = os(1)
         out_rel_hum%gradient = g(:,1); out_rel_hum%note = note(1)
@@ -6776,7 +6934,8 @@ contains
         type(measured_result32), intent(inout) :: out_rel_hum
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_float), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -6790,7 +6949,8 @@ contains
         end if
         v = [t_dry_bulb%value, vap_pres%value]
         s = [t_dry_bulb%std_dev, vap_pres%std_dev]
-        code = propagate_82(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_82(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_rel_hum%value = ov(1); out_rel_hum%std_dev = os(1)
         out_rel_hum%gradient = g(:,1); out_rel_hum%note = note(1)
@@ -6808,7 +6968,8 @@ contains
         type(measured_result), intent(inout) :: out_sat_air_enthalpy
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_double), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -6822,7 +6983,8 @@ contains
         end if
         v = [t_dry_bulb%value, pressure%value]
         s = [t_dry_bulb%std_dev, pressure%std_dev]
-        code = propagate_83(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_83(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_sat_air_enthalpy%value = ov(1); out_sat_air_enthalpy%std_dev = os(1)
         out_sat_air_enthalpy%gradient = g(:,1); out_sat_air_enthalpy%note = note(1)
@@ -6840,7 +7002,8 @@ contains
         type(measured_result32), intent(inout) :: out_sat_air_enthalpy
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_float), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -6854,7 +7017,8 @@ contains
         end if
         v = [t_dry_bulb%value, pressure%value]
         s = [t_dry_bulb%std_dev, pressure%std_dev]
-        code = propagate_84(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_84(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_sat_air_enthalpy%value = ov(1); out_sat_air_enthalpy%std_dev = os(1)
         out_sat_air_enthalpy%gradient = g(:,1); out_sat_air_enthalpy%note = note(1)
@@ -6872,7 +7036,8 @@ contains
         type(measured_result), intent(inout) :: out_sat_air_enthalpy
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_double), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -6886,7 +7051,8 @@ contains
         end if
         v = [t_dry_bulb%value, pressure%value]
         s = [t_dry_bulb%std_dev, pressure%std_dev]
-        code = propagate_85(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_85(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_sat_air_enthalpy%value = ov(1); out_sat_air_enthalpy%std_dev = os(1)
         out_sat_air_enthalpy%gradient = g(:,1); out_sat_air_enthalpy%note = note(1)
@@ -6904,7 +7070,8 @@ contains
         type(measured_result32), intent(inout) :: out_sat_air_enthalpy
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_float), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -6918,7 +7085,8 @@ contains
         end if
         v = [t_dry_bulb%value, pressure%value]
         s = [t_dry_bulb%std_dev, pressure%std_dev]
-        code = propagate_86(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_86(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_sat_air_enthalpy%value = ov(1); out_sat_air_enthalpy%std_dev = os(1)
         out_sat_air_enthalpy%gradient = g(:,1); out_sat_air_enthalpy%note = note(1)
@@ -6936,7 +7104,8 @@ contains
         type(measured_result), intent(inout) :: out_sat_hum_ratio
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_double), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -6950,7 +7119,8 @@ contains
         end if
         v = [t_dry_bulb%value, pressure%value]
         s = [t_dry_bulb%std_dev, pressure%std_dev]
-        code = propagate_87(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_87(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_sat_hum_ratio%value = ov(1); out_sat_hum_ratio%std_dev = os(1)
         out_sat_hum_ratio%gradient = g(:,1); out_sat_hum_ratio%note = note(1)
@@ -6968,7 +7138,8 @@ contains
         type(measured_result32), intent(inout) :: out_sat_hum_ratio
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_float), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -6982,7 +7153,8 @@ contains
         end if
         v = [t_dry_bulb%value, pressure%value]
         s = [t_dry_bulb%std_dev, pressure%std_dev]
-        code = propagate_88(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_88(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_sat_hum_ratio%value = ov(1); out_sat_hum_ratio%std_dev = os(1)
         out_sat_hum_ratio%gradient = g(:,1); out_sat_hum_ratio%note = note(1)
@@ -7000,7 +7172,8 @@ contains
         type(measured_result), intent(inout) :: out_sat_hum_ratio
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_double), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -7014,7 +7187,8 @@ contains
         end if
         v = [t_dry_bulb%value, pressure%value]
         s = [t_dry_bulb%std_dev, pressure%std_dev]
-        code = propagate_89(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_89(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_sat_hum_ratio%value = ov(1); out_sat_hum_ratio%std_dev = os(1)
         out_sat_hum_ratio%gradient = g(:,1); out_sat_hum_ratio%note = note(1)
@@ -7032,7 +7206,8 @@ contains
         type(measured_result32), intent(inout) :: out_sat_hum_ratio
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_float), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -7046,7 +7221,8 @@ contains
         end if
         v = [t_dry_bulb%value, pressure%value]
         s = [t_dry_bulb%std_dev, pressure%std_dev]
-        code = propagate_90(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_90(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_sat_hum_ratio%value = ov(1); out_sat_hum_ratio%std_dev = os(1)
         out_sat_hum_ratio%gradient = g(:,1); out_sat_hum_ratio%note = note(1)
@@ -7064,7 +7240,8 @@ contains
         type(measured_result), intent(inout) :: out_sat_vap_pres
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_double), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -7078,7 +7255,8 @@ contains
         end if
         v = [t_dry_bulb%value]
         s = [t_dry_bulb%std_dev]
-        code = propagate_91(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_91(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_sat_vap_pres%value = ov(1); out_sat_vap_pres%std_dev = os(1)
         out_sat_vap_pres%gradient = g(:,1); out_sat_vap_pres%note = note(1)
@@ -7094,7 +7272,8 @@ contains
         type(measured_result32), intent(inout) :: out_sat_vap_pres
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_float), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -7108,7 +7287,8 @@ contains
         end if
         v = [t_dry_bulb%value]
         s = [t_dry_bulb%std_dev]
-        code = propagate_92(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_92(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_sat_vap_pres%value = ov(1); out_sat_vap_pres%std_dev = os(1)
         out_sat_vap_pres%gradient = g(:,1); out_sat_vap_pres%note = note(1)
@@ -7124,7 +7304,8 @@ contains
         type(measured_result), intent(inout) :: out_sat_vap_pres
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_double), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -7138,7 +7319,8 @@ contains
         end if
         v = [t_dry_bulb%value]
         s = [t_dry_bulb%std_dev]
-        code = propagate_93(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_93(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_sat_vap_pres%value = ov(1); out_sat_vap_pres%std_dev = os(1)
         out_sat_vap_pres%gradient = g(:,1); out_sat_vap_pres%note = note(1)
@@ -7154,7 +7336,8 @@ contains
         type(measured_result32), intent(inout) :: out_sat_vap_pres
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_float), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -7168,7 +7351,8 @@ contains
         end if
         v = [t_dry_bulb%value]
         s = [t_dry_bulb%std_dev]
-        code = propagate_94(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_94(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_sat_vap_pres%value = ov(1); out_sat_vap_pres%std_dev = os(1)
         out_sat_vap_pres%gradient = g(:,1); out_sat_vap_pres%note = note(1)
@@ -7185,7 +7369,8 @@ contains
         type(measured_result), intent(inout) :: out_sea_level_pressure
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -7199,7 +7384,8 @@ contains
         end if
         v = [station_pressure%value, altitude%value, t_dry_bulb%value]
         s = [station_pressure%std_dev, altitude%std_dev, t_dry_bulb%std_dev]
-        code = propagate_95(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_95(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_sea_level_pressure%value = ov(1); out_sea_level_pressure%std_dev = os(1)
         out_sea_level_pressure%gradient = g(:,1); out_sea_level_pressure%note = note(1)
@@ -7220,7 +7406,8 @@ contains
         type(measured_result32), intent(inout) :: out_sea_level_pressure
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -7234,7 +7421,8 @@ contains
         end if
         v = [station_pressure%value, altitude%value, t_dry_bulb%value]
         s = [station_pressure%std_dev, altitude%std_dev, t_dry_bulb%std_dev]
-        code = propagate_96(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_96(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_sea_level_pressure%value = ov(1); out_sea_level_pressure%std_dev = os(1)
         out_sea_level_pressure%gradient = g(:,1); out_sea_level_pressure%note = note(1)
@@ -7255,7 +7443,8 @@ contains
         type(measured_result), intent(inout) :: out_sea_level_pressure
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -7269,7 +7458,8 @@ contains
         end if
         v = [station_pressure%value, altitude%value, t_dry_bulb%value]
         s = [station_pressure%std_dev, altitude%std_dev, t_dry_bulb%std_dev]
-        code = propagate_97(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_97(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_sea_level_pressure%value = ov(1); out_sea_level_pressure%std_dev = os(1)
         out_sea_level_pressure%gradient = g(:,1); out_sea_level_pressure%note = note(1)
@@ -7290,7 +7480,8 @@ contains
         type(measured_result32), intent(inout) :: out_sea_level_pressure
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -7304,7 +7495,8 @@ contains
         end if
         v = [station_pressure%value, altitude%value, t_dry_bulb%value]
         s = [station_pressure%std_dev, altitude%std_dev, t_dry_bulb%std_dev]
-        code = propagate_98(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_98(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_sea_level_pressure%value = ov(1); out_sea_level_pressure%std_dev = os(1)
         out_sea_level_pressure%gradient = g(:,1); out_sea_level_pressure%note = note(1)
@@ -7324,7 +7516,8 @@ contains
         type(measured_result), intent(inout) :: out_specific_hum
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_double), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -7338,7 +7531,8 @@ contains
         end if
         v = [hum_ratio%value]
         s = [hum_ratio%std_dev]
-        code = propagate_99(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_99(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_specific_hum%value = ov(1); out_specific_hum%std_dev = os(1)
         out_specific_hum%gradient = g(:,1); out_specific_hum%note = note(1)
@@ -7354,7 +7548,8 @@ contains
         type(measured_result32), intent(inout) :: out_specific_hum
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_float), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -7368,7 +7563,8 @@ contains
         end if
         v = [hum_ratio%value]
         s = [hum_ratio%std_dev]
-        code = propagate_100(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_100(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_specific_hum%value = ov(1); out_specific_hum%std_dev = os(1)
         out_specific_hum%gradient = g(:,1); out_specific_hum%note = note(1)
@@ -7384,7 +7580,8 @@ contains
         type(measured_result), intent(inout) :: out_specific_hum
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_double), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -7398,7 +7595,8 @@ contains
         end if
         v = [hum_ratio%value]
         s = [hum_ratio%std_dev]
-        code = propagate_101(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_101(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_specific_hum%value = ov(1); out_specific_hum%std_dev = os(1)
         out_specific_hum%gradient = g(:,1); out_specific_hum%note = note(1)
@@ -7414,7 +7612,8 @@ contains
         type(measured_result32), intent(inout) :: out_specific_hum
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_float), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -7428,7 +7627,8 @@ contains
         end if
         v = [hum_ratio%value]
         s = [hum_ratio%std_dev]
-        code = propagate_102(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_102(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_specific_hum%value = ov(1); out_specific_hum%std_dev = os(1)
         out_specific_hum%gradient = g(:,1); out_specific_hum%note = note(1)
@@ -7444,7 +7644,8 @@ contains
         type(measured_result), intent(inout) :: out_standard_atm_pressure
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_double), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -7458,7 +7659,8 @@ contains
         end if
         v = [altitude%value]
         s = [altitude%std_dev]
-        code = propagate_103(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_103(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_standard_atm_pressure%value = ov(1); out_standard_atm_pressure%std_dev = os(1)
         out_standard_atm_pressure%gradient = g(:,1); out_standard_atm_pressure%note = note(1)
@@ -7474,7 +7676,8 @@ contains
         type(measured_result32), intent(inout) :: out_standard_atm_pressure
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_float), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -7488,7 +7691,8 @@ contains
         end if
         v = [altitude%value]
         s = [altitude%std_dev]
-        code = propagate_104(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_104(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_standard_atm_pressure%value = ov(1); out_standard_atm_pressure%std_dev = os(1)
         out_standard_atm_pressure%gradient = g(:,1); out_standard_atm_pressure%note = note(1)
@@ -7504,7 +7708,8 @@ contains
         type(measured_result), intent(inout) :: out_standard_atm_pressure
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_double), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -7518,7 +7723,8 @@ contains
         end if
         v = [altitude%value]
         s = [altitude%std_dev]
-        code = propagate_105(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_105(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_standard_atm_pressure%value = ov(1); out_standard_atm_pressure%std_dev = os(1)
         out_standard_atm_pressure%gradient = g(:,1); out_standard_atm_pressure%note = note(1)
@@ -7534,7 +7740,8 @@ contains
         type(measured_result32), intent(inout) :: out_standard_atm_pressure
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_float), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -7548,7 +7755,8 @@ contains
         end if
         v = [altitude%value]
         s = [altitude%std_dev]
-        code = propagate_106(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_106(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_standard_atm_pressure%value = ov(1); out_standard_atm_pressure%std_dev = os(1)
         out_standard_atm_pressure%gradient = g(:,1); out_standard_atm_pressure%note = note(1)
@@ -7564,7 +7772,8 @@ contains
         type(measured_result), intent(inout) :: out_standard_atm_temperature
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_double), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -7578,7 +7787,8 @@ contains
         end if
         v = [altitude%value]
         s = [altitude%std_dev]
-        code = propagate_107(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_107(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_standard_atm_temperature%value = ov(1); out_standard_atm_temperature%std_dev = os(1)
         out_standard_atm_temperature%gradient = g(:,1); out_standard_atm_temperature%note = note(1)
@@ -7594,7 +7804,8 @@ contains
         type(measured_result32), intent(inout) :: out_standard_atm_temperature
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_float), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -7608,7 +7819,8 @@ contains
         end if
         v = [altitude%value]
         s = [altitude%std_dev]
-        code = propagate_108(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_108(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_standard_atm_temperature%value = ov(1); out_standard_atm_temperature%std_dev = os(1)
         out_standard_atm_temperature%gradient = g(:,1); out_standard_atm_temperature%note = note(1)
@@ -7624,7 +7836,8 @@ contains
         type(measured_result), intent(inout) :: out_standard_atm_temperature
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_double), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -7638,7 +7851,8 @@ contains
         end if
         v = [altitude%value]
         s = [altitude%std_dev]
-        code = propagate_109(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_109(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_standard_atm_temperature%value = ov(1); out_standard_atm_temperature%std_dev = os(1)
         out_standard_atm_temperature%gradient = g(:,1); out_standard_atm_temperature%note = note(1)
@@ -7654,7 +7868,8 @@ contains
         type(measured_result32), intent(inout) :: out_standard_atm_temperature
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_float), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -7668,7 +7883,8 @@ contains
         end if
         v = [altitude%value]
         s = [altitude%std_dev]
-        code = propagate_110(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_110(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_standard_atm_temperature%value = ov(1); out_standard_atm_temperature%std_dev = os(1)
         out_standard_atm_temperature%gradient = g(:,1); out_standard_atm_temperature%note = note(1)
@@ -7685,7 +7901,8 @@ contains
         type(measured_result), intent(inout) :: out_station_pressure
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -7699,7 +7916,8 @@ contains
         end if
         v = [sea_level_pressure%value, altitude%value, t_dry_bulb%value]
         s = [sea_level_pressure%std_dev, altitude%std_dev, t_dry_bulb%std_dev]
-        code = propagate_111(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_111(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_station_pressure%value = ov(1); out_station_pressure%std_dev = os(1)
         out_station_pressure%gradient = g(:,1); out_station_pressure%note = note(1)
@@ -7720,7 +7938,8 @@ contains
         type(measured_result32), intent(inout) :: out_station_pressure
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -7734,7 +7953,8 @@ contains
         end if
         v = [sea_level_pressure%value, altitude%value, t_dry_bulb%value]
         s = [sea_level_pressure%std_dev, altitude%std_dev, t_dry_bulb%std_dev]
-        code = propagate_112(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_112(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_station_pressure%value = ov(1); out_station_pressure%std_dev = os(1)
         out_station_pressure%gradient = g(:,1); out_station_pressure%note = note(1)
@@ -7755,7 +7975,8 @@ contains
         type(measured_result), intent(inout) :: out_station_pressure
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -7769,7 +7990,8 @@ contains
         end if
         v = [sea_level_pressure%value, altitude%value, t_dry_bulb%value]
         s = [sea_level_pressure%std_dev, altitude%std_dev, t_dry_bulb%std_dev]
-        code = propagate_113(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_113(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_station_pressure%value = ov(1); out_station_pressure%std_dev = os(1)
         out_station_pressure%gradient = g(:,1); out_station_pressure%note = note(1)
@@ -7790,7 +8012,8 @@ contains
         type(measured_result32), intent(inout) :: out_station_pressure
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -7804,7 +8027,8 @@ contains
         end if
         v = [sea_level_pressure%value, altitude%value, t_dry_bulb%value]
         s = [sea_level_pressure%std_dev, altitude%std_dev, t_dry_bulb%std_dev]
-        code = propagate_114(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_114(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_station_pressure%value = ov(1); out_station_pressure%std_dev = os(1)
         out_station_pressure%gradient = g(:,1); out_station_pressure%note = note(1)
@@ -7824,7 +8048,8 @@ contains
         type(measured_result), intent(inout) :: out_t_celsius
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_double), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -7838,7 +8063,8 @@ contains
         end if
         v = [t_kelvin%value]
         s = [t_kelvin%std_dev]
-        code = propagate_115(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_115(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_celsius%value = ov(1); out_t_celsius%std_dev = os(1)
         out_t_celsius%gradient = g(:,1); out_t_celsius%note = note(1)
@@ -7854,7 +8080,8 @@ contains
         type(measured_result32), intent(inout) :: out_t_celsius
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_float), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -7868,7 +8095,8 @@ contains
         end if
         v = [t_kelvin%value]
         s = [t_kelvin%std_dev]
-        code = propagate_116(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_116(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_celsius%value = ov(1); out_t_celsius%std_dev = os(1)
         out_t_celsius%gradient = g(:,1); out_t_celsius%note = note(1)
@@ -7884,7 +8112,8 @@ contains
         type(measured_result), intent(inout) :: out_t_dew_point
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -7898,7 +8127,8 @@ contains
         end if
         v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
         s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_117(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_117(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_dew_point%value = ov(1); out_t_dew_point%std_dev = os(1)
         out_t_dew_point%gradient = g(:,1); out_t_dew_point%note = note(1)
@@ -7918,7 +8148,8 @@ contains
         type(measured_result32), intent(inout) :: out_t_dew_point
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -7932,7 +8163,8 @@ contains
         end if
         v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
         s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_118(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_118(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_dew_point%value = ov(1); out_t_dew_point%std_dev = os(1)
         out_t_dew_point%gradient = g(:,1); out_t_dew_point%note = note(1)
@@ -7952,7 +8184,8 @@ contains
         type(measured_result), intent(inout) :: out_t_dew_point
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -7966,7 +8199,8 @@ contains
         end if
         v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
         s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_119(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_119(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_dew_point%value = ov(1); out_t_dew_point%std_dev = os(1)
         out_t_dew_point%gradient = g(:,1); out_t_dew_point%note = note(1)
@@ -7986,7 +8220,8 @@ contains
         type(measured_result32), intent(inout) :: out_t_dew_point
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -8000,7 +8235,8 @@ contains
         end if
         v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
         s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_120(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_120(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_dew_point%value = ov(1); out_t_dew_point%std_dev = os(1)
         out_t_dew_point%gradient = g(:,1); out_t_dew_point%note = note(1)
@@ -8020,7 +8256,8 @@ contains
         type(measured_result), intent(inout) :: out_t_dew_point
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_double), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -8034,7 +8271,8 @@ contains
         end if
         v = [t_dry_bulb%value, rel_hum%value]
         s = [t_dry_bulb%std_dev, rel_hum%std_dev]
-        code = propagate_121(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_121(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_dew_point%value = ov(1); out_t_dew_point%std_dev = os(1)
         out_t_dew_point%gradient = g(:,1); out_t_dew_point%note = note(1)
@@ -8052,7 +8290,8 @@ contains
         type(measured_result32), intent(inout) :: out_t_dew_point
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_float), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -8066,7 +8305,8 @@ contains
         end if
         v = [t_dry_bulb%value, rel_hum%value]
         s = [t_dry_bulb%std_dev, rel_hum%std_dev]
-        code = propagate_122(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_122(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_dew_point%value = ov(1); out_t_dew_point%std_dev = os(1)
         out_t_dew_point%gradient = g(:,1); out_t_dew_point%note = note(1)
@@ -8084,7 +8324,8 @@ contains
         type(measured_result), intent(inout) :: out_t_dew_point
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_double), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -8098,7 +8339,8 @@ contains
         end if
         v = [t_dry_bulb%value, rel_hum%value]
         s = [t_dry_bulb%std_dev, rel_hum%std_dev]
-        code = propagate_123(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_123(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_dew_point%value = ov(1); out_t_dew_point%std_dev = os(1)
         out_t_dew_point%gradient = g(:,1); out_t_dew_point%note = note(1)
@@ -8116,7 +8358,8 @@ contains
         type(measured_result32), intent(inout) :: out_t_dew_point
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_float), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -8130,7 +8373,8 @@ contains
         end if
         v = [t_dry_bulb%value, rel_hum%value]
         s = [t_dry_bulb%std_dev, rel_hum%std_dev]
-        code = propagate_124(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_124(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_dew_point%value = ov(1); out_t_dew_point%std_dev = os(1)
         out_t_dew_point%gradient = g(:,1); out_t_dew_point%note = note(1)
@@ -8149,7 +8393,8 @@ contains
         type(measured_result), intent(inout) :: out_t_dew_point
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -8163,7 +8408,8 @@ contains
         end if
         v = [t_dry_bulb%value, t_wet_bulb%value, pressure%value]
         s = [t_dry_bulb%std_dev, t_wet_bulb%std_dev, pressure%std_dev]
-        code = propagate_125(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_125(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_dew_point%value = ov(1); out_t_dew_point%std_dev = os(1)
         out_t_dew_point%gradient = g(:,1); out_t_dew_point%note = note(1)
@@ -8184,7 +8430,8 @@ contains
         type(measured_result32), intent(inout) :: out_t_dew_point
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -8198,7 +8445,8 @@ contains
         end if
         v = [t_dry_bulb%value, t_wet_bulb%value, pressure%value]
         s = [t_dry_bulb%std_dev, t_wet_bulb%std_dev, pressure%std_dev]
-        code = propagate_126(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_126(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_dew_point%value = ov(1); out_t_dew_point%std_dev = os(1)
         out_t_dew_point%gradient = g(:,1); out_t_dew_point%note = note(1)
@@ -8219,7 +8467,8 @@ contains
         type(measured_result), intent(inout) :: out_t_dew_point
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -8233,7 +8482,8 @@ contains
         end if
         v = [t_dry_bulb%value, t_wet_bulb%value, pressure%value]
         s = [t_dry_bulb%std_dev, t_wet_bulb%std_dev, pressure%std_dev]
-        code = propagate_127(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_127(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_dew_point%value = ov(1); out_t_dew_point%std_dev = os(1)
         out_t_dew_point%gradient = g(:,1); out_t_dew_point%note = note(1)
@@ -8254,7 +8504,8 @@ contains
         type(measured_result32), intent(inout) :: out_t_dew_point
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -8268,7 +8519,8 @@ contains
         end if
         v = [t_dry_bulb%value, t_wet_bulb%value, pressure%value]
         s = [t_dry_bulb%std_dev, t_wet_bulb%std_dev, pressure%std_dev]
-        code = propagate_128(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_128(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_dew_point%value = ov(1); out_t_dew_point%std_dev = os(1)
         out_t_dew_point%gradient = g(:,1); out_t_dew_point%note = note(1)
@@ -8288,7 +8540,8 @@ contains
         type(measured_result), intent(inout) :: out_t_dew_point
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_double), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -8302,7 +8555,8 @@ contains
         end if
         v = [t_dry_bulb%value, vap_pres%value]
         s = [t_dry_bulb%std_dev, vap_pres%std_dev]
-        code = propagate_129(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_129(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_dew_point%value = ov(1); out_t_dew_point%std_dev = os(1)
         out_t_dew_point%gradient = g(:,1); out_t_dew_point%note = note(1)
@@ -8320,7 +8574,8 @@ contains
         type(measured_result32), intent(inout) :: out_t_dew_point
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_float), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -8334,7 +8589,8 @@ contains
         end if
         v = [t_dry_bulb%value, vap_pres%value]
         s = [t_dry_bulb%std_dev, vap_pres%std_dev]
-        code = propagate_130(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_130(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_dew_point%value = ov(1); out_t_dew_point%std_dev = os(1)
         out_t_dew_point%gradient = g(:,1); out_t_dew_point%note = note(1)
@@ -8352,7 +8608,8 @@ contains
         type(measured_result), intent(inout) :: out_t_dew_point
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_double), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -8366,7 +8623,8 @@ contains
         end if
         v = [t_dry_bulb%value, vap_pres%value]
         s = [t_dry_bulb%std_dev, vap_pres%std_dev]
-        code = propagate_131(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_131(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_dew_point%value = ov(1); out_t_dew_point%std_dev = os(1)
         out_t_dew_point%gradient = g(:,1); out_t_dew_point%note = note(1)
@@ -8384,7 +8642,8 @@ contains
         type(measured_result32), intent(inout) :: out_t_dew_point
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_float), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -8398,7 +8657,8 @@ contains
         end if
         v = [t_dry_bulb%value, vap_pres%value]
         s = [t_dry_bulb%std_dev, vap_pres%std_dev]
-        code = propagate_132(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_132(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_dew_point%value = ov(1); out_t_dew_point%std_dev = os(1)
         out_t_dew_point%gradient = g(:,1); out_t_dew_point%note = note(1)
@@ -8416,7 +8676,8 @@ contains
         type(measured_result), intent(inout) :: out_t_dry_bulb
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_double), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -8430,7 +8691,8 @@ contains
         end if
         v = [enthalpy%value, hum_ratio%value]
         s = [enthalpy%std_dev, hum_ratio%std_dev]
-        code = propagate_133(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_133(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_dry_bulb%value = ov(1); out_t_dry_bulb%std_dev = os(1)
         out_t_dry_bulb%gradient = g(:,1); out_t_dry_bulb%note = note(1)
@@ -8448,7 +8710,8 @@ contains
         type(measured_result32), intent(inout) :: out_t_dry_bulb
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_float), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -8462,7 +8725,8 @@ contains
         end if
         v = [enthalpy%value, hum_ratio%value]
         s = [enthalpy%std_dev, hum_ratio%std_dev]
-        code = propagate_134(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_134(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_dry_bulb%value = ov(1); out_t_dry_bulb%std_dev = os(1)
         out_t_dry_bulb%gradient = g(:,1); out_t_dry_bulb%note = note(1)
@@ -8480,7 +8744,8 @@ contains
         type(measured_result), intent(inout) :: out_t_dry_bulb
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_double), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -8494,7 +8759,8 @@ contains
         end if
         v = [enthalpy%value, hum_ratio%value]
         s = [enthalpy%std_dev, hum_ratio%std_dev]
-        code = propagate_135(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_135(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_dry_bulb%value = ov(1); out_t_dry_bulb%std_dev = os(1)
         out_t_dry_bulb%gradient = g(:,1); out_t_dry_bulb%note = note(1)
@@ -8512,7 +8778,8 @@ contains
         type(measured_result32), intent(inout) :: out_t_dry_bulb
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_float), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -8526,7 +8793,8 @@ contains
         end if
         v = [enthalpy%value, hum_ratio%value]
         s = [enthalpy%std_dev, hum_ratio%std_dev]
-        code = propagate_136(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_136(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_dry_bulb%value = ov(1); out_t_dry_bulb%std_dev = os(1)
         out_t_dry_bulb%gradient = g(:,1); out_t_dry_bulb%note = note(1)
@@ -8544,7 +8812,8 @@ contains
         type(measured_result), intent(inout) :: out_t_dry_bulb
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -8558,7 +8827,8 @@ contains
         end if
         v = [volume%value, hum_ratio%value, pressure%value]
         s = [volume%std_dev, hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_137(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_137(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_dry_bulb%value = ov(1); out_t_dry_bulb%std_dev = os(1)
         out_t_dry_bulb%gradient = g(:,1); out_t_dry_bulb%note = note(1)
@@ -8578,7 +8848,8 @@ contains
         type(measured_result32), intent(inout) :: out_t_dry_bulb
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -8592,7 +8863,8 @@ contains
         end if
         v = [volume%value, hum_ratio%value, pressure%value]
         s = [volume%std_dev, hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_138(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_138(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_dry_bulb%value = ov(1); out_t_dry_bulb%std_dev = os(1)
         out_t_dry_bulb%gradient = g(:,1); out_t_dry_bulb%note = note(1)
@@ -8612,7 +8884,8 @@ contains
         type(measured_result), intent(inout) :: out_t_dry_bulb
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -8626,7 +8899,8 @@ contains
         end if
         v = [volume%value, hum_ratio%value, pressure%value]
         s = [volume%std_dev, hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_139(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_139(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_dry_bulb%value = ov(1); out_t_dry_bulb%std_dev = os(1)
         out_t_dry_bulb%gradient = g(:,1); out_t_dry_bulb%note = note(1)
@@ -8646,7 +8920,8 @@ contains
         type(measured_result32), intent(inout) :: out_t_dry_bulb
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -8660,7 +8935,8 @@ contains
         end if
         v = [volume%value, hum_ratio%value, pressure%value]
         s = [volume%std_dev, hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_140(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_140(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_dry_bulb%value = ov(1); out_t_dry_bulb%std_dev = os(1)
         out_t_dry_bulb%gradient = g(:,1); out_t_dry_bulb%note = note(1)
@@ -8680,7 +8956,8 @@ contains
         type(measured_result), intent(inout) :: out_t_fahrenheit
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_double), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -8694,7 +8971,8 @@ contains
         end if
         v = [t_rankine%value]
         s = [t_rankine%std_dev]
-        code = propagate_141(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_141(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_fahrenheit%value = ov(1); out_t_fahrenheit%std_dev = os(1)
         out_t_fahrenheit%gradient = g(:,1); out_t_fahrenheit%note = note(1)
@@ -8710,7 +8988,8 @@ contains
         type(measured_result32), intent(inout) :: out_t_fahrenheit
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_float), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -8724,7 +9003,8 @@ contains
         end if
         v = [t_rankine%value]
         s = [t_rankine%std_dev]
-        code = propagate_142(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_142(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_fahrenheit%value = ov(1); out_t_fahrenheit%std_dev = os(1)
         out_t_fahrenheit%gradient = g(:,1); out_t_fahrenheit%note = note(1)
@@ -8740,7 +9020,8 @@ contains
         type(measured_result), intent(inout) :: out_t_kelvin
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_double), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -8754,7 +9035,8 @@ contains
         end if
         v = [t_celsius%value]
         s = [t_celsius%std_dev]
-        code = propagate_143(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_143(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_kelvin%value = ov(1); out_t_kelvin%std_dev = os(1)
         out_t_kelvin%gradient = g(:,1); out_t_kelvin%note = note(1)
@@ -8770,7 +9052,8 @@ contains
         type(measured_result32), intent(inout) :: out_t_kelvin
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_float), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -8784,7 +9067,8 @@ contains
         end if
         v = [t_celsius%value]
         s = [t_celsius%std_dev]
-        code = propagate_144(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_144(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_kelvin%value = ov(1); out_t_kelvin%std_dev = os(1)
         out_t_kelvin%gradient = g(:,1); out_t_kelvin%note = note(1)
@@ -8800,7 +9084,8 @@ contains
         type(measured_result), intent(inout) :: out_t_rankine
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_double), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -8814,7 +9099,8 @@ contains
         end if
         v = [t_fahrenheit%value]
         s = [t_fahrenheit%std_dev]
-        code = propagate_145(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_145(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_rankine%value = ov(1); out_t_rankine%std_dev = os(1)
         out_t_rankine%gradient = g(:,1); out_t_rankine%note = note(1)
@@ -8830,7 +9116,8 @@ contains
         type(measured_result32), intent(inout) :: out_t_rankine
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_float), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -8844,7 +9131,8 @@ contains
         end if
         v = [t_fahrenheit%value]
         s = [t_fahrenheit%std_dev]
-        code = propagate_146(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_146(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_rankine%value = ov(1); out_t_rankine%std_dev = os(1)
         out_t_rankine%gradient = g(:,1); out_t_rankine%note = note(1)
@@ -8860,7 +9148,8 @@ contains
         type(measured_result), intent(inout) :: out_t_wet_bulb
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -8874,7 +9163,8 @@ contains
         end if
         v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
         s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_147(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_147(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_wet_bulb%value = ov(1); out_t_wet_bulb%std_dev = os(1)
         out_t_wet_bulb%gradient = g(:,1); out_t_wet_bulb%note = note(1)
@@ -8894,7 +9184,8 @@ contains
         type(measured_result32), intent(inout) :: out_t_wet_bulb
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -8908,7 +9199,8 @@ contains
         end if
         v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
         s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_148(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_148(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_wet_bulb%value = ov(1); out_t_wet_bulb%std_dev = os(1)
         out_t_wet_bulb%gradient = g(:,1); out_t_wet_bulb%note = note(1)
@@ -8928,7 +9220,8 @@ contains
         type(measured_result), intent(inout) :: out_t_wet_bulb
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -8942,7 +9235,8 @@ contains
         end if
         v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
         s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_149(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_149(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_wet_bulb%value = ov(1); out_t_wet_bulb%std_dev = os(1)
         out_t_wet_bulb%gradient = g(:,1); out_t_wet_bulb%note = note(1)
@@ -8962,7 +9256,8 @@ contains
         type(measured_result32), intent(inout) :: out_t_wet_bulb
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -8976,7 +9271,8 @@ contains
         end if
         v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
         s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_150(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_150(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_wet_bulb%value = ov(1); out_t_wet_bulb%std_dev = os(1)
         out_t_wet_bulb%gradient = g(:,1); out_t_wet_bulb%note = note(1)
@@ -8996,7 +9292,8 @@ contains
         type(measured_result), intent(inout) :: out_t_wet_bulb
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -9010,7 +9307,8 @@ contains
         end if
         v = [t_dry_bulb%value, rel_hum%value, pressure%value]
         s = [t_dry_bulb%std_dev, rel_hum%std_dev, pressure%std_dev]
-        code = propagate_151(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_151(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_wet_bulb%value = ov(1); out_t_wet_bulb%std_dev = os(1)
         out_t_wet_bulb%gradient = g(:,1); out_t_wet_bulb%note = note(1)
@@ -9030,7 +9328,8 @@ contains
         type(measured_result32), intent(inout) :: out_t_wet_bulb
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -9044,7 +9343,8 @@ contains
         end if
         v = [t_dry_bulb%value, rel_hum%value, pressure%value]
         s = [t_dry_bulb%std_dev, rel_hum%std_dev, pressure%std_dev]
-        code = propagate_152(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_152(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_wet_bulb%value = ov(1); out_t_wet_bulb%std_dev = os(1)
         out_t_wet_bulb%gradient = g(:,1); out_t_wet_bulb%note = note(1)
@@ -9064,7 +9364,8 @@ contains
         type(measured_result), intent(inout) :: out_t_wet_bulb
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -9078,7 +9379,8 @@ contains
         end if
         v = [t_dry_bulb%value, rel_hum%value, pressure%value]
         s = [t_dry_bulb%std_dev, rel_hum%std_dev, pressure%std_dev]
-        code = propagate_153(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_153(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_wet_bulb%value = ov(1); out_t_wet_bulb%std_dev = os(1)
         out_t_wet_bulb%gradient = g(:,1); out_t_wet_bulb%note = note(1)
@@ -9098,7 +9400,8 @@ contains
         type(measured_result32), intent(inout) :: out_t_wet_bulb
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -9112,7 +9415,8 @@ contains
         end if
         v = [t_dry_bulb%value, rel_hum%value, pressure%value]
         s = [t_dry_bulb%std_dev, rel_hum%std_dev, pressure%std_dev]
-        code = propagate_154(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_154(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_wet_bulb%value = ov(1); out_t_wet_bulb%std_dev = os(1)
         out_t_wet_bulb%gradient = g(:,1); out_t_wet_bulb%note = note(1)
@@ -9133,7 +9437,8 @@ contains
         type(measured_result), intent(inout) :: out_t_wet_bulb
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -9147,7 +9452,8 @@ contains
         end if
         v = [t_dry_bulb%value, t_dew_point%value, pressure%value]
         s = [t_dry_bulb%std_dev, t_dew_point%std_dev, pressure%std_dev]
-        code = propagate_155(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_155(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_wet_bulb%value = ov(1); out_t_wet_bulb%std_dev = os(1)
         out_t_wet_bulb%gradient = g(:,1); out_t_wet_bulb%note = note(1)
@@ -9168,7 +9474,8 @@ contains
         type(measured_result32), intent(inout) :: out_t_wet_bulb
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -9182,7 +9489,8 @@ contains
         end if
         v = [t_dry_bulb%value, t_dew_point%value, pressure%value]
         s = [t_dry_bulb%std_dev, t_dew_point%std_dev, pressure%std_dev]
-        code = propagate_156(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_156(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_wet_bulb%value = ov(1); out_t_wet_bulb%std_dev = os(1)
         out_t_wet_bulb%gradient = g(:,1); out_t_wet_bulb%note = note(1)
@@ -9203,7 +9511,8 @@ contains
         type(measured_result), intent(inout) :: out_t_wet_bulb
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -9217,7 +9526,8 @@ contains
         end if
         v = [t_dry_bulb%value, t_dew_point%value, pressure%value]
         s = [t_dry_bulb%std_dev, t_dew_point%std_dev, pressure%std_dev]
-        code = propagate_157(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_157(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_wet_bulb%value = ov(1); out_t_wet_bulb%std_dev = os(1)
         out_t_wet_bulb%gradient = g(:,1); out_t_wet_bulb%note = note(1)
@@ -9238,7 +9548,8 @@ contains
         type(measured_result32), intent(inout) :: out_t_wet_bulb
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -9252,7 +9563,8 @@ contains
         end if
         v = [t_dry_bulb%value, t_dew_point%value, pressure%value]
         s = [t_dry_bulb%std_dev, t_dew_point%std_dev, pressure%std_dev]
-        code = propagate_158(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_158(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_t_wet_bulb%value = ov(1); out_t_wet_bulb%std_dev = os(1)
         out_t_wet_bulb%gradient = g(:,1); out_t_wet_bulb%note = note(1)
@@ -9272,7 +9584,8 @@ contains
         type(measured_result), intent(inout) :: out_vap_pres
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_double), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -9286,7 +9599,8 @@ contains
         end if
         v = [hum_ratio%value, pressure%value]
         s = [hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_159(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_159(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_vap_pres%value = ov(1); out_vap_pres%std_dev = os(1)
         out_vap_pres%gradient = g(:,1); out_vap_pres%note = note(1)
@@ -9304,7 +9618,8 @@ contains
         type(measured_result32), intent(inout) :: out_vap_pres
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_float), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -9318,7 +9633,8 @@ contains
         end if
         v = [hum_ratio%value, pressure%value]
         s = [hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_160(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_160(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_vap_pres%value = ov(1); out_vap_pres%std_dev = os(1)
         out_vap_pres%gradient = g(:,1); out_vap_pres%note = note(1)
@@ -9336,7 +9652,8 @@ contains
         type(measured_result), intent(inout) :: out_vap_pres
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_double), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -9350,7 +9667,8 @@ contains
         end if
         v = [hum_ratio%value, pressure%value]
         s = [hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_161(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_161(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_vap_pres%value = ov(1); out_vap_pres%std_dev = os(1)
         out_vap_pres%gradient = g(:,1); out_vap_pres%note = note(1)
@@ -9368,7 +9686,8 @@ contains
         type(measured_result32), intent(inout) :: out_vap_pres
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_float), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -9382,7 +9701,8 @@ contains
         end if
         v = [hum_ratio%value, pressure%value]
         s = [hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_162(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_162(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_vap_pres%value = ov(1); out_vap_pres%std_dev = os(1)
         out_vap_pres%gradient = g(:,1); out_vap_pres%note = note(1)
@@ -9400,7 +9720,8 @@ contains
         type(measured_result), intent(inout) :: out_vap_pres
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_double), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -9414,7 +9735,8 @@ contains
         end if
         v = [t_dry_bulb%value, rel_hum%value]
         s = [t_dry_bulb%std_dev, rel_hum%std_dev]
-        code = propagate_163(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_163(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_vap_pres%value = ov(1); out_vap_pres%std_dev = os(1)
         out_vap_pres%gradient = g(:,1); out_vap_pres%note = note(1)
@@ -9432,7 +9754,8 @@ contains
         type(measured_result32), intent(inout) :: out_vap_pres
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_float), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -9446,7 +9769,8 @@ contains
         end if
         v = [t_dry_bulb%value, rel_hum%value]
         s = [t_dry_bulb%std_dev, rel_hum%std_dev]
-        code = propagate_164(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_164(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_vap_pres%value = ov(1); out_vap_pres%std_dev = os(1)
         out_vap_pres%gradient = g(:,1); out_vap_pres%note = note(1)
@@ -9464,7 +9788,8 @@ contains
         type(measured_result), intent(inout) :: out_vap_pres
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_double), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -9478,7 +9803,8 @@ contains
         end if
         v = [t_dry_bulb%value, rel_hum%value]
         s = [t_dry_bulb%std_dev, rel_hum%std_dev]
-        code = propagate_165(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_165(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_vap_pres%value = ov(1); out_vap_pres%std_dev = os(1)
         out_vap_pres%gradient = g(:,1); out_vap_pres%note = note(1)
@@ -9496,7 +9822,8 @@ contains
         type(measured_result32), intent(inout) :: out_vap_pres
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        real(c_float), target :: v(2), s(2), r(2,2), &
+            ov(1), os(1), g(2,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -9510,7 +9837,8 @@ contains
         end if
         v = [t_dry_bulb%value, rel_hum%value]
         s = [t_dry_bulb%std_dev, rel_hum%std_dev]
-        code = propagate_166(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_166(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_vap_pres%value = ov(1); out_vap_pres%std_dev = os(1)
         out_vap_pres%gradient = g(:,1); out_vap_pres%note = note(1)
@@ -9528,7 +9856,8 @@ contains
         type(measured_result), intent(inout) :: out_vap_pres
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_double), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -9542,7 +9871,8 @@ contains
         end if
         v = [t_dew_point%value]
         s = [t_dew_point%std_dev]
-        code = propagate_167(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_167(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_vap_pres%value = ov(1); out_vap_pres%std_dev = os(1)
         out_vap_pres%gradient = g(:,1); out_vap_pres%note = note(1)
@@ -9558,7 +9888,8 @@ contains
         type(measured_result32), intent(inout) :: out_vap_pres
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_float), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -9572,7 +9903,8 @@ contains
         end if
         v = [t_dew_point%value]
         s = [t_dew_point%std_dev]
-        code = propagate_168(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_168(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_vap_pres%value = ov(1); out_vap_pres%std_dev = os(1)
         out_vap_pres%gradient = g(:,1); out_vap_pres%note = note(1)
@@ -9588,7 +9920,8 @@ contains
         type(measured_result), intent(inout) :: out_vap_pres
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_double), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -9602,7 +9935,8 @@ contains
         end if
         v = [t_dew_point%value]
         s = [t_dew_point%std_dev]
-        code = propagate_169(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_169(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_vap_pres%value = ov(1); out_vap_pres%std_dev = os(1)
         out_vap_pres%gradient = g(:,1); out_vap_pres%note = note(1)
@@ -9618,7 +9952,8 @@ contains
         type(measured_result32), intent(inout) :: out_vap_pres
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        real(c_float), target :: v(1), s(1), r(1,1), &
+            ov(1), os(1), g(1,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -9632,7 +9967,8 @@ contains
         end if
         v = [t_dew_point%value]
         s = [t_dew_point%std_dev]
-        code = propagate_170(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_170(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_vap_pres%value = ov(1); out_vap_pres%std_dev = os(1)
         out_vap_pres%gradient = g(:,1); out_vap_pres%note = note(1)
@@ -9649,7 +9985,8 @@ contains
         type(measured_result), intent(inout) :: out_vapor_pressure_deficit
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -9663,7 +10000,8 @@ contains
         end if
         v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
         s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_171(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_171(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_vapor_pressure_deficit%value = ov(1); out_vapor_pressure_deficit%std_dev = os(1)
         out_vapor_pressure_deficit%gradient = g(:,1); out_vapor_pressure_deficit%note = note(1)
@@ -9684,7 +10022,8 @@ contains
         type(measured_result32), intent(inout) :: out_vapor_pressure_deficit
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -9698,7 +10037,8 @@ contains
         end if
         v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
         s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_172(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_172(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_vapor_pressure_deficit%value = ov(1); out_vapor_pressure_deficit%std_dev = os(1)
         out_vapor_pressure_deficit%gradient = g(:,1); out_vapor_pressure_deficit%note = note(1)
@@ -9719,7 +10059,8 @@ contains
         type(measured_result), intent(inout) :: out_vapor_pressure_deficit
         real(c_double), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_double), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -9733,7 +10074,8 @@ contains
         end if
         v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
         s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_173(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_173(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_vapor_pressure_deficit%value = ov(1); out_vapor_pressure_deficit%std_dev = os(1)
         out_vapor_pressure_deficit%gradient = g(:,1); out_vapor_pressure_deficit%note = note(1)
@@ -9754,7 +10096,8 @@ contains
         type(measured_result32), intent(inout) :: out_vapor_pressure_deficit
         real(c_float), optional, intent(in) :: correlation(:,:)
         integer(c_int32_t) :: code
-        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        real(c_float), target :: v(3), s(3), r(3,3), &
+            ov(1), os(1), g(3,1)
         integer(c_int32_t), target :: note(1)
         type(c_ptr) :: rp
         rp = c_null_ptr
@@ -9768,7 +10111,8 @@ contains
         end if
         v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
         s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
-        code = propagate_174(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        code = propagate_174(c_loc(v), c_loc(s), rp, &
+            c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
         if (code /= 0) return
         out_vapor_pressure_deficit%value = ov(1); out_vapor_pressure_deficit%std_dev = os(1)
         out_vapor_pressure_deficit%gradient = g(:,1); out_vapor_pressure_deficit%note = note(1)

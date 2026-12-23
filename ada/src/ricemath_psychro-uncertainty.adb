@@ -125,7 +125,10 @@ package body Ricemath_Psychro.Uncertainty is
       end if;
       --  C compares every combination of nearby seam sides. Native Ada
       --  derivatives are used away from those neighborhoods.
-      Native := D.Evaluate (Function_Name, X);
+      Native := [others => [others => 0.0]];
+      if (for some E of S => E /= 0.0) then
+         Native := D.Evaluate (Function_Name, X);
+      end if;
       for I in 1 .. M loop
          if Notes (I) mod 256 = 2 then
             Answer (I) :=

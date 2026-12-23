@@ -110,7 +110,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Si (Y, [Plain.Data], N);
+               Print_Si (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_hum_ratio_from_t_dew_point_si" then
             declare
@@ -139,7 +139,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Si (Y, [Plain.Data], N);
+               Print_Si (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_hum_ratio_from_vap_pres_si" then
             declare
@@ -168,7 +168,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Si (Y, [Plain.Data], N);
+               Print_Si (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_rel_hum_from_hum_ratio_si" then
             declare
@@ -197,7 +197,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Si (Y, [Plain.Data], N);
+               Print_Si (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_rel_hum_from_vap_pres_si" then
             declare
@@ -226,7 +226,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Si (Y, [Plain.Data], N);
+               Print_Si (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_sat_vap_pres_si" then
             declare
@@ -255,7 +255,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Si (Y, [Plain.Data], N);
+               Print_Si (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_vap_pres_from_hum_ratio_si" then
             declare
@@ -284,7 +284,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Si (Y, [Plain.Data], N);
+               Print_Si (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_vap_pres_from_rel_hum_si" then
             declare
@@ -313,7 +313,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Si (Y, [Plain.Data], N);
+               Print_Si (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_vap_pres_from_t_dew_point_si" then
             declare
@@ -342,7 +342,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Si (Y, [Plain.Data], N);
+               Print_Si (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_calc_from_rel_hum_ip" then
             declare
@@ -383,7 +383,7 @@ begin
                      Y (7) := Out_Value.Degree_Of_Saturation;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Value.Hum_Ratio, Plain.Value.T_Wet_Bulb, Plain.Value.T_Dew_Point, Plain.Value.Vap_Pres, Plain.Value.Moist_Air_Enthalpy, Plain.Value.Moist_Air_Volume, Plain.Value.Degree_Of_Saturation], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Value.Hum_Ratio else 0.0), (if Plain.Ok then Plain.Value.T_Wet_Bulb else 0.0), (if Plain.Ok then Plain.Value.T_Dew_Point else 0.0), (if Plain.Ok then Plain.Value.Vap_Pres else 0.0), (if Plain.Ok then Plain.Value.Moist_Air_Enthalpy else 0.0), (if Plain.Ok then Plain.Value.Moist_Air_Volume else 0.0), (if Plain.Ok then Plain.Value.Degree_Of_Saturation else 0.0)], N);
             end;
          elsif Name = "psychro_calc_from_t_dew_point_ip" then
             declare
@@ -424,7 +424,7 @@ begin
                      Y (7) := Out_Value.Degree_Of_Saturation;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Value.Hum_Ratio, Plain.Value.T_Wet_Bulb, Plain.Value.Rel_Hum, Plain.Value.Vap_Pres, Plain.Value.Moist_Air_Enthalpy, Plain.Value.Moist_Air_Volume, Plain.Value.Degree_Of_Saturation], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Value.Hum_Ratio else 0.0), (if Plain.Ok then Plain.Value.T_Wet_Bulb else 0.0), (if Plain.Ok then Plain.Value.Rel_Hum else 0.0), (if Plain.Ok then Plain.Value.Vap_Pres else 0.0), (if Plain.Ok then Plain.Value.Moist_Air_Enthalpy else 0.0), (if Plain.Ok then Plain.Value.Moist_Air_Volume else 0.0), (if Plain.Ok then Plain.Value.Degree_Of_Saturation else 0.0)], N);
             end;
          elsif Name = "psychro_calc_from_t_wet_bulb_ip" then
             declare
@@ -465,7 +465,7 @@ begin
                      Y (7) := Out_Value.Degree_Of_Saturation;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Value.Hum_Ratio, Plain.Value.T_Dew_Point, Plain.Value.Rel_Hum, Plain.Value.Vap_Pres, Plain.Value.Moist_Air_Enthalpy, Plain.Value.Moist_Air_Volume, Plain.Value.Degree_Of_Saturation], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Value.Hum_Ratio else 0.0), (if Plain.Ok then Plain.Value.T_Dew_Point else 0.0), (if Plain.Ok then Plain.Value.Rel_Hum else 0.0), (if Plain.Ok then Plain.Value.Vap_Pres else 0.0), (if Plain.Ok then Plain.Value.Moist_Air_Enthalpy else 0.0), (if Plain.Ok then Plain.Value.Moist_Air_Volume else 0.0), (if Plain.Ok then Plain.Value.Degree_Of_Saturation else 0.0)], N);
             end;
          elsif Name = "psychro_degree_of_saturation_ip" then
             declare
@@ -494,7 +494,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_dry_air_density_ip" then
             declare
@@ -523,7 +523,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_dry_air_enthalpy_ip" then
             declare
@@ -552,7 +552,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_dry_air_volume_ip" then
             declare
@@ -581,7 +581,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip" then
             declare
@@ -610,7 +610,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_hum_ratio_from_rel_hum_ip" then
             declare
@@ -639,7 +639,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_hum_ratio_from_specific_hum_ip" then
             declare
@@ -668,7 +668,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_hum_ratio_from_t_dew_point_ip" then
             declare
@@ -697,7 +697,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_hum_ratio_from_t_wet_bulb_ip" then
             declare
@@ -726,7 +726,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_hum_ratio_from_vap_pres_ip" then
             declare
@@ -755,7 +755,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_moist_air_density_ip" then
             declare
@@ -784,7 +784,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_moist_air_enthalpy_ip" then
             declare
@@ -813,7 +813,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_moist_air_volume_ip" then
             declare
@@ -842,7 +842,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_rel_hum_from_hum_ratio_ip" then
             declare
@@ -871,7 +871,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_rel_hum_from_t_dew_point_ip" then
             declare
@@ -900,7 +900,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_rel_hum_from_t_wet_bulb_ip" then
             declare
@@ -929,7 +929,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_rel_hum_from_vap_pres_ip" then
             declare
@@ -958,7 +958,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_sat_air_enthalpy_ip" then
             declare
@@ -987,7 +987,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_sat_hum_ratio_ip" then
             declare
@@ -1016,7 +1016,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_sat_vap_pres_ip" then
             declare
@@ -1045,7 +1045,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_sea_level_pressure_ip" then
             declare
@@ -1074,7 +1074,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_specific_hum_from_hum_ratio_ip" then
             declare
@@ -1103,7 +1103,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_standard_atm_pressure_ip" then
             declare
@@ -1132,7 +1132,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_standard_atm_temperature_ip" then
             declare
@@ -1161,7 +1161,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_station_pressure_ip" then
             declare
@@ -1190,7 +1190,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_t_dew_point_from_hum_ratio_ip" then
             declare
@@ -1219,7 +1219,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_t_dew_point_from_rel_hum_ip" then
             declare
@@ -1248,7 +1248,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_t_dew_point_from_t_wet_bulb_ip" then
             declare
@@ -1277,7 +1277,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_t_dew_point_from_vap_pres_ip" then
             declare
@@ -1306,7 +1306,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip" then
             declare
@@ -1335,7 +1335,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip" then
             declare
@@ -1364,7 +1364,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_t_fahrenheit_from_t_rankine_ip" then
             declare
@@ -1393,7 +1393,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_t_rankine_from_t_fahrenheit_ip" then
             declare
@@ -1422,7 +1422,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_t_wet_bulb_from_hum_ratio_ip" then
             declare
@@ -1451,7 +1451,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_t_wet_bulb_from_rel_hum_ip" then
             declare
@@ -1480,7 +1480,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_t_wet_bulb_from_t_dew_point_ip" then
             declare
@@ -1509,7 +1509,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_vap_pres_from_hum_ratio_ip" then
             declare
@@ -1538,7 +1538,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_vap_pres_from_rel_hum_ip" then
             declare
@@ -1567,7 +1567,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_vap_pres_from_t_dew_point_ip" then
             declare
@@ -1596,7 +1596,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_vapor_pressure_deficit_ip" then
             declare
@@ -1625,7 +1625,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip (Y, [Plain.Data], N);
+               Print_Ip (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_hum_ratio_from_rel_hum_si_f32" then
             declare
@@ -1654,7 +1654,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Si32 (Y, [Plain.Data], N);
+               Print_Si32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_hum_ratio_from_t_dew_point_si_f32" then
             declare
@@ -1683,7 +1683,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Si32 (Y, [Plain.Data], N);
+               Print_Si32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_hum_ratio_from_vap_pres_si_f32" then
             declare
@@ -1712,7 +1712,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Si32 (Y, [Plain.Data], N);
+               Print_Si32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_rel_hum_from_hum_ratio_si_f32" then
             declare
@@ -1741,7 +1741,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Si32 (Y, [Plain.Data], N);
+               Print_Si32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_rel_hum_from_vap_pres_si_f32" then
             declare
@@ -1770,7 +1770,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Si32 (Y, [Plain.Data], N);
+               Print_Si32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_sat_vap_pres_si_f32" then
             declare
@@ -1799,7 +1799,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Si32 (Y, [Plain.Data], N);
+               Print_Si32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_vap_pres_from_hum_ratio_si_f32" then
             declare
@@ -1828,7 +1828,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Si32 (Y, [Plain.Data], N);
+               Print_Si32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_vap_pres_from_rel_hum_si_f32" then
             declare
@@ -1857,7 +1857,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Si32 (Y, [Plain.Data], N);
+               Print_Si32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_vap_pres_from_t_dew_point_si_f32" then
             declare
@@ -1886,7 +1886,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Si32 (Y, [Plain.Data], N);
+               Print_Si32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_calc_from_rel_hum_ip_f32" then
             declare
@@ -1927,7 +1927,7 @@ begin
                      Y (7) := Out_Value.Degree_Of_Saturation;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Value.Hum_Ratio, Plain.Value.T_Wet_Bulb, Plain.Value.T_Dew_Point, Plain.Value.Vap_Pres, Plain.Value.Moist_Air_Enthalpy, Plain.Value.Moist_Air_Volume, Plain.Value.Degree_Of_Saturation], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Value.Hum_Ratio else 0.0), (if Plain.Ok then Plain.Value.T_Wet_Bulb else 0.0), (if Plain.Ok then Plain.Value.T_Dew_Point else 0.0), (if Plain.Ok then Plain.Value.Vap_Pres else 0.0), (if Plain.Ok then Plain.Value.Moist_Air_Enthalpy else 0.0), (if Plain.Ok then Plain.Value.Moist_Air_Volume else 0.0), (if Plain.Ok then Plain.Value.Degree_Of_Saturation else 0.0)], N);
             end;
          elsif Name = "psychro_calc_from_t_dew_point_ip_f32" then
             declare
@@ -1968,7 +1968,7 @@ begin
                      Y (7) := Out_Value.Degree_Of_Saturation;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Value.Hum_Ratio, Plain.Value.T_Wet_Bulb, Plain.Value.Rel_Hum, Plain.Value.Vap_Pres, Plain.Value.Moist_Air_Enthalpy, Plain.Value.Moist_Air_Volume, Plain.Value.Degree_Of_Saturation], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Value.Hum_Ratio else 0.0), (if Plain.Ok then Plain.Value.T_Wet_Bulb else 0.0), (if Plain.Ok then Plain.Value.Rel_Hum else 0.0), (if Plain.Ok then Plain.Value.Vap_Pres else 0.0), (if Plain.Ok then Plain.Value.Moist_Air_Enthalpy else 0.0), (if Plain.Ok then Plain.Value.Moist_Air_Volume else 0.0), (if Plain.Ok then Plain.Value.Degree_Of_Saturation else 0.0)], N);
             end;
          elsif Name = "psychro_calc_from_t_wet_bulb_ip_f32" then
             declare
@@ -2009,7 +2009,7 @@ begin
                      Y (7) := Out_Value.Degree_Of_Saturation;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Value.Hum_Ratio, Plain.Value.T_Dew_Point, Plain.Value.Rel_Hum, Plain.Value.Vap_Pres, Plain.Value.Moist_Air_Enthalpy, Plain.Value.Moist_Air_Volume, Plain.Value.Degree_Of_Saturation], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Value.Hum_Ratio else 0.0), (if Plain.Ok then Plain.Value.T_Dew_Point else 0.0), (if Plain.Ok then Plain.Value.Rel_Hum else 0.0), (if Plain.Ok then Plain.Value.Vap_Pres else 0.0), (if Plain.Ok then Plain.Value.Moist_Air_Enthalpy else 0.0), (if Plain.Ok then Plain.Value.Moist_Air_Volume else 0.0), (if Plain.Ok then Plain.Value.Degree_Of_Saturation else 0.0)], N);
             end;
          elsif Name = "psychro_degree_of_saturation_ip_f32" then
             declare
@@ -2038,7 +2038,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_dry_air_density_ip_f32" then
             declare
@@ -2067,7 +2067,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_dry_air_enthalpy_ip_f32" then
             declare
@@ -2096,7 +2096,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_dry_air_volume_ip_f32" then
             declare
@@ -2125,7 +2125,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_f32" then
             declare
@@ -2154,7 +2154,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_hum_ratio_from_rel_hum_ip_f32" then
             declare
@@ -2183,7 +2183,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_hum_ratio_from_specific_hum_ip_f32" then
             declare
@@ -2212,7 +2212,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_hum_ratio_from_t_dew_point_ip_f32" then
             declare
@@ -2241,7 +2241,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_hum_ratio_from_t_wet_bulb_ip_f32" then
             declare
@@ -2270,7 +2270,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_hum_ratio_from_vap_pres_ip_f32" then
             declare
@@ -2299,7 +2299,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_moist_air_density_ip_f32" then
             declare
@@ -2328,7 +2328,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_moist_air_enthalpy_ip_f32" then
             declare
@@ -2357,7 +2357,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_moist_air_volume_ip_f32" then
             declare
@@ -2386,7 +2386,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_rel_hum_from_hum_ratio_ip_f32" then
             declare
@@ -2415,7 +2415,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_rel_hum_from_t_dew_point_ip_f32" then
             declare
@@ -2444,7 +2444,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_rel_hum_from_t_wet_bulb_ip_f32" then
             declare
@@ -2473,7 +2473,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_rel_hum_from_vap_pres_ip_f32" then
             declare
@@ -2502,7 +2502,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_sat_air_enthalpy_ip_f32" then
             declare
@@ -2531,7 +2531,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_sat_hum_ratio_ip_f32" then
             declare
@@ -2560,7 +2560,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_sat_vap_pres_ip_f32" then
             declare
@@ -2589,7 +2589,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_sea_level_pressure_ip_f32" then
             declare
@@ -2618,7 +2618,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_specific_hum_from_hum_ratio_ip_f32" then
             declare
@@ -2647,7 +2647,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_standard_atm_pressure_ip_f32" then
             declare
@@ -2676,7 +2676,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_standard_atm_temperature_ip_f32" then
             declare
@@ -2705,7 +2705,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_station_pressure_ip_f32" then
             declare
@@ -2734,7 +2734,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_t_dew_point_from_hum_ratio_ip_f32" then
             declare
@@ -2763,7 +2763,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_t_dew_point_from_rel_hum_ip_f32" then
             declare
@@ -2792,7 +2792,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_t_dew_point_from_t_wet_bulb_ip_f32" then
             declare
@@ -2821,7 +2821,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_t_dew_point_from_vap_pres_ip_f32" then
             declare
@@ -2850,7 +2850,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32" then
             declare
@@ -2879,7 +2879,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_f32" then
             declare
@@ -2908,7 +2908,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_t_fahrenheit_from_t_rankine_ip_f32" then
             declare
@@ -2937,7 +2937,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_t_rankine_from_t_fahrenheit_ip_f32" then
             declare
@@ -2966,7 +2966,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_t_wet_bulb_from_hum_ratio_ip_f32" then
             declare
@@ -2995,7 +2995,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_t_wet_bulb_from_rel_hum_ip_f32" then
             declare
@@ -3024,7 +3024,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_t_wet_bulb_from_t_dew_point_ip_f32" then
             declare
@@ -3053,7 +3053,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_vap_pres_from_hum_ratio_ip_f32" then
             declare
@@ -3082,7 +3082,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_vap_pres_from_rel_hum_ip_f32" then
             declare
@@ -3111,7 +3111,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_vap_pres_from_t_dew_point_ip_f32" then
             declare
@@ -3140,7 +3140,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          elsif Name = "psychro_vapor_pressure_deficit_ip_f32" then
             declare
@@ -3169,7 +3169,7 @@ begin
                      Y (1) := Out_Value;
                   end;
                end if;
-               Print_Ip32 (Y, [Plain.Data], N);
+               Print_Ip32 (Y, [(if Plain.Ok then Plain.Data else 0.0)], N);
             end;
          else
             Put_Line ("-1"); Put_Line ("not implemented");

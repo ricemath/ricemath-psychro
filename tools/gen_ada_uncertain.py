@@ -114,8 +114,8 @@ for package, unit, narrow in (
                     f"{field} => Answer ({outs.index(field.lower()) + 1})"
                     if field.lower() in outs
                     else (
-                        f"{field} => (Available => True, "
-                        f"Value => Plain.Value.{field}, others => <>)"
+                        f"{field} => (if Plain.Ok then (Available => True, "
+                        f"Value => Plain.Value.{field}, others => <>) else Answer (1))"
                     )
                     for field in fields
                 )

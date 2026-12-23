@@ -11,6 +11,11 @@ gfortran -std=f2008 -Wall -Wextra -Werror -I target/native-uncertain \
   target/native-uncertain/psychro.o "$lib" -ldl -lpthread -lm
 cobc -x -free -fstatic-call -Wall -I cobol/copy -o target/native-uncertain/cobol \
   cobol/test/uncertain_driver.cob "$lib" -ldl -lpthread -lm
+mkdir -p target/native-uncertain/ada
+(cd target/native-uncertain/ada
+ nice -n 10 gnatmake -q -j4 -gnat2022 -gnata -I../../../ada/src \
+   ../../../ada/tests/uncertain_driver.adb -o ../ada-driver -largs \
+   -Wl,--whole-archive "$lib" -Wl,--no-whole-archive -ldl -lpthread -lm)
 node tests/native_uncertain.mjs
 # Existing source programs compile and run against the overloaded interface.
 gfortran -std=f2008 -I target/native-uncertain -o target/native-uncertain/plain-fortran \
