@@ -111,7 +111,34 @@ These two functions of the plain C header have no C# method:
 
 The C function `rm_psychro_version` is the method `Psychro.Version()`. It takes no input and gives the version text of the C library.
 
-The header has no function that takes a slice and none that takes a callback, so no method takes a `ReadOnlySpan` or a delegate. The measured-input functions of the second header, `ricemath_psychro_uncertain.h`, are not in this assembly.
+The batch functions of the C header take arrays of numbers and give arrays of values and status codes. This assembly has no method for them yet, so no method takes a `ReadOnlySpan` or a delegate. These are the batch functions:
+
+- `rm_psychro_dry_air_density_si_batch`
+- `rm_psychro_dry_air_density_si_f32_batch`
+- `rm_psychro_dry_air_density_ip_batch`
+- `rm_psychro_dry_air_density_ip_f32_batch`
+- `rm_psychro_hum_ratio_from_vap_pres_si_batch`
+- `rm_psychro_hum_ratio_from_vap_pres_si_f32_batch`
+- `rm_psychro_hum_ratio_from_vap_pres_ip_batch`
+- `rm_psychro_hum_ratio_from_vap_pres_ip_f32_batch`
+- `rm_psychro_moist_air_density_si_batch`
+- `rm_psychro_moist_air_density_si_f32_batch`
+- `rm_psychro_moist_air_density_ip_batch`
+- `rm_psychro_moist_air_density_ip_f32_batch`
+- `rm_psychro_moist_air_enthalpy_si_batch`
+- `rm_psychro_moist_air_enthalpy_si_f32_batch`
+- `rm_psychro_moist_air_enthalpy_ip_batch`
+- `rm_psychro_moist_air_enthalpy_ip_f32_batch`
+- `rm_psychro_moist_air_volume_si_batch`
+- `rm_psychro_moist_air_volume_si_f32_batch`
+- `rm_psychro_moist_air_volume_ip_batch`
+- `rm_psychro_moist_air_volume_ip_f32_batch`
+- `rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_batch`
+- `rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32_batch`
+- `rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_batch`
+- `rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32_batch`
+
+The C header has no function that takes a callback. The measured-input functions of the second header, `ricemath_psychro_uncertain.h`, are not in this assembly.
 
 The methods are safe to call from many threads.
 
