@@ -21,3 +21,4 @@ Core tests and 554 doctests pass in the full gate. Exported measured result type
 Full gate continues through all platform checks; no new failures reported. Python focused tests and installed R tests pass.
 Full gate continues through all platform checks; no new failures reported. Python focused tests and installed R tests pass.
 Full gate continues through all platform checks; no new failures reported. Python focused tests and installed R tests pass.
+Core and no_std test suites have passed their uncertainty checks; full gate is proceeding to cross-platform builds and bindings. Browser check remains unavailable without Playwright.
