@@ -2425,6 +2425,18 @@ It implements `std::error::Error` only with the default `std` feature.
 Your firmware must supply the entry point and the panic handler.
 [tools/no-std-check](https://github.com/ricemath/ricemath-psychro/blob/main/tools/no-std-check/) shows use without an allocator.
 
+## Numbers with an uncertainty
+
+Without uncertainty nothing changes: the plain call keeps its type, result bits and speed.
+There is no new argument and nothing more to install.
+
+| Plain call | Call with an uncertainty |
+|---|---|
+| `si::sat_vap_pres(25.0)?` | `si::sat_vap_pres_u(Measured::new(25.0, 0.1)?)?` |
+
+Use `ricemath_psychro::Measured` only when you want a value and standard deviation.
+See [numbers with an uncertainty](docs/guide/numbers-with-an-uncertainty.md) for examples, warnings and correlated inputs.
+
 ## Accuracy
 
 The project compares the results of each function with reference results.
