@@ -48,3 +48,6 @@ its numeric fields contain NaN. Other outputs remain available. A function with
 only one output returns an error for a jump. Errors leave outputs unchanged.
 A negative or nonfinite standard deviation returns `bad_std_dev`; the status
 also encodes the input position as `code / 256`.
+
+The method is first order. Near a corner, the larger +/- is given with a `near_limit` warning.
+See [numbers with an uncertainty](https://github.com/ricemath/ricemath-psychro/blob/main/docs/guide/numbers-with-an-uncertainty.md) for the same terms and worked examples in each language.

@@ -41,3 +41,7 @@ The [validation report](../../validation-report.json), SI numerical `t_dew_point
 - For other moisture inputs, see [`t_dew_point_from_hum_ratio`](../../spec/psychro/t_dew_point_from_hum_ratio.yaml) and [`t_dew_point_from_vap_pres`](../../spec/psychro/t_dew_point_from_vap_pres.yaml).
 
 See also: ASHRAE Handbook, Fundamentals (2017), ch. 1. Further reading only.
+
+## Add measurement uncertainty
+
+Start with the plain calculation above. See [numbers with an uncertainty](numbers-with-an-uncertainty.md) when you also need a standard deviation.

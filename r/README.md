@@ -991,6 +991,9 @@ A measured result with several fields is a named list with an `unavailable`
 mapping of field names to reasons. Printing it shows those reasons.
 A single unavailable output raises `ricemath_psychro_error`.
 
+The method is first order. Near a corner, the larger +/- is given with a `near_limit` warning.
+See [numbers with an uncertainty](https://github.com/ricemath/ricemath-psychro/blob/main/docs/guide/numbers-with-an-uncertainty.md) for the same terms and worked examples in each language.
+
 ## Source
 
 The source folder of this package is at [github.com/ricemath/ricemath-psychro/tree/main/r](https://github.com/ricemath/ricemath-psychro/tree/main/r).

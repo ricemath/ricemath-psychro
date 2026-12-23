@@ -57,3 +57,7 @@ No model comparison is recorded for this bundle. Numerical agreement with the or
 - [Convert humidity](humidity-and-vapour-pressure.md) or [compute enthalpy, density and volume](moist-air-enthalpy-density-volume.md).
 
 See also: ASHRAE Handbook, Fundamentals (2017), ch. 1. Further reading only.
+
+## Add measurement uncertainty
+
+Start with the plain calculation above. See [numbers with an uncertainty](numbers-with-an-uncertainty.md) when you also need a standard deviation.

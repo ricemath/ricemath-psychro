@@ -92,6 +92,10 @@ string), `function` and `variant`. Its subclasses are `OutOfRangeError`,
 `OSError` raised during import if the selected library cannot be found; it does not
 carry the computation error attributes.
 
+Plain call: `psy.call("sat_vap_pres", "si", {"t_dry_bulb": 25.0})` returns a dictionary with `sat_vap_pres` in Pa.
+
+### Numbers with an uncertainty
+
 Optional measured results use `UncertainResult` and `UncertainMoistAir`;
 `NearLimitWarning` reports a nearby limit. See [Uncertainty](#uncertainty).
 
@@ -264,3 +268,6 @@ form shows the reasons. A single unavailable output raises `PsychroError`.
 `moist_air` and `moist_air32` expose the same mapping on measured states.
 Batch calls accept numeric buffers only; measured numbers raise `TypeError`.
 
+
+The method is first order. Near a corner, the larger +/- is given with a `near_limit` warning.
+See [numbers with an uncertainty](https://github.com/ricemath/ricemath-psychro/blob/main/docs/guide/numbers-with-an-uncertainty.md) for the same terms and worked examples in each language.

@@ -395,6 +395,9 @@ Available companions:
 - `PSYCHRO.SI32_VAP_PRES_FROM_T_DEW_POINT_U`
 - `PSYCHRO.SI32_VAPOR_PRESSURE_DEFICIT_U`
 
+The method is first order. Near a corner, the larger +/- is given with a `near_limit` warning.
+See [numbers with an uncertainty](https://github.com/ricemath/ricemath-psychro/blob/main/docs/guide/numbers-with-an-uncertainty.md) for the same terms and worked examples in each language.
+
 ## Errors
 
 The add-in maps a failure of the module to an Excel error.

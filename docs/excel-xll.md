@@ -2157,6 +2157,9 @@ All 45 functions in the Rust API already have Excel equivalents. No additional f
 The prefixes and precision of the plain call also apply to `_U`; f32 calls round inputs and results
 in the same way as their plain companions.
 
+The method is first order. Near a corner, the larger +/- is given with a `near_limit` warning.
+See [numbers with an uncertainty](https://github.com/ricemath/ricemath-psychro/blob/main/docs/guide/numbers-with-an-uncertainty.md) for the same terms and worked examples in each language.
+
 ## Errors
 
 - `#NUM!`: the C function returns a status that is not 0 (an input is outside its limits), or an integer argument is above 2^53.

@@ -65,3 +65,7 @@ These measure agreement with the equations, not atmospheric variability or measu
 See also: ASHRAE Handbook, Fundamentals (2017), ch. 1. Further reading only.
 See also: Hess, Introduction to Theoretical Meteorology (1959). Further reading only.
 See also: Stull, Meteorology for Scientists and Engineers, 2nd edition (2000). Further reading only.
+
+## Add measurement uncertainty
+
+Start with the plain calculation above. See [numbers with an uncertainty](numbers-with-an-uncertainty.md) when you also need a standard deviation.

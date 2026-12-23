@@ -59,3 +59,7 @@ For `hum_ratio_from_rel_hum`, the CoolProp model comparison has maximum relative
 - Invert with [`vap_pres_from_hum_ratio`](../../spec/psychro/vap_pres_from_hum_ratio.yaml) and [`hum_ratio_from_specific_hum`](../../spec/psychro/hum_ratio_from_specific_hum.yaml).
 
 See also: ASHRAE Handbook, Fundamentals (2017), ch. 1. Further reading only.
+
+## Add measurement uncertainty
+
+Start with the plain calculation above. See [numbers with an uncertainty](numbers-with-an-uncertainty.md) when you also need a standard deviation.

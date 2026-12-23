@@ -6,6 +6,9 @@ set -euo pipefail
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/share/ricemath-js-tools/node_modules/.bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/.local/rlang/bin"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
+# Linter caches belong to build output, including when the home cache is read-only.
+export STATICCHECK_CACHE="$PWD/target/gate/staticcheck"
+export GOLANGCI_LINT_CACHE="$PWD/target/gate/golangci-lint"
 J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
@@ -711,6 +714,10 @@ java_run ReplayTest target/gate/capi-replay-table.txt
 java_run BehaviourTest capi/generated/ricemath_psychro.h java/README.md
 java_run UncertainTest tests/data/uncertain_reference.tsv
 javadoc -Xdoclint:all -Werror --release 22 -quiet -d target/java/doc $(find java/src/main/java -name '*.java' | sort)
+
+step "uncertainty guide: every example matches its displayed output"
+python3 -I tools/check_uncertainty_examples.py
+node --test tests/uncertainty_docs.mjs
 
 step "Java: jar with the library under native/<os>-<arch>, replay from the jar with no property and no path, pom.xml checked"
 java_os=linux; java_arch=x86_64

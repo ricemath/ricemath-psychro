@@ -2238,6 +2238,9 @@ form shows the reasons. A single unavailable output raises `PsychroError`.
 `moist_air` and `moist_air32` expose the same mapping on measured states.
 Batch calls accept numeric buffers only; measured numbers raise `TypeError`.
 
+The method is first order. Near a corner, the larger +/- is given with a `near_limit` warning.
+See [numbers with an uncertainty](https://github.com/ricemath/ricemath-psychro/blob/main/docs/guide/numbers-with-an-uncertainty.md) for the same terms and worked examples in each language.
+
 ## Accuracy
 
 The results of the Python package are the results of the Rust core, bit for bit. The package tests replay 21,516 stored test rows, f64 and f32 together, and compare the bits with the Rust results.

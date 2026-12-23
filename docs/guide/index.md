@@ -46,3 +46,7 @@ Function names below belong to `si` or `ip` unless the row names a module. Use `
 The moist-air guides name the corresponding PsychroLib functions as public formula sources. Numerical agreement with a formula and model agreement with reference data are separate checks; see the [validation report](../../validation-report.json) and [measured accuracy](../accuracy-measured.md).
 
 All task groups in the README have a page. No task pages remain to write.
+
+## Include measurement uncertainty
+
+- [Numbers with an uncertainty](numbers-with-an-uncertainty.md): Add standard deviations after you have a plain calculation.

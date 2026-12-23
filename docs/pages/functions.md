@@ -29,6 +29,15 @@ Air always holds some water. `ricemath-psychro` is a library that does the sums 
 
 Each function below lists the SI form. The IP form has the same name, with units in degrees Fahrenheit, psi, pounds and feet. The four temperature-scale functions exist in one unit system each.
 
+The scalar functions below have measured forms in `si`, `ip`, `si32` and `ip32`,
+in the same unit-specific modules as their plain forms. Each `_u` form takes
+one `Measured(value, std_dev)` per input; `_propagate` takes values, standard
+deviations and an optional correlation matrix. These are first-order estimates.
+Warnings use `near_limit`. A corner returns the larger standard deviation plus
+the measured step; a jump makes the affected output unavailable with a reason.
+A single unavailable output is an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+Batch functions take plain numbers only.
+
 ## Temperature scales
 
 ### t_kelvin_from_t_celsius
@@ -47,6 +56,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 
 **Method:** It adds 273.15 to the input.
 
+**With an uncertainty:** `t_kelvin_from_t_celsius_u` (or `t_kelvin_from_t_celsius_propagate` for correlated inputs). Limits: no finite input limits for this conversion; nominal inputs must be finite. Corners: none. Jumps: none.
+
 ### t_celsius_from_t_kelvin
 
 **In plain words:** Changes a temperature from kelvin to degrees Celsius. Use it to show an absolute temperature in a common scale.
@@ -62,6 +73,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 - An input is NaN (not a number) or infinite. The error kind is `non_finite`.
 
 **Method:** It subtracts 273.15 from the input.
+
+**With an uncertainty:** `t_celsius_from_t_kelvin_u` (or `t_celsius_from_t_kelvin_propagate` for correlated inputs). Limits: no finite input limits for this conversion; nominal inputs must be finite. Corners: none. Jumps: none.
 
 ### t_rankine_from_t_fahrenheit
 
@@ -80,6 +93,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 
 **Method:** It adds 459.67 to the input.
 
+**With an uncertainty:** `t_rankine_from_t_fahrenheit_u` (or `t_rankine_from_t_fahrenheit_propagate` for correlated inputs). Limits: no finite input limits for this conversion; nominal inputs must be finite. Corners: none. Jumps: none.
+
 ### t_fahrenheit_from_t_rankine
 
 **In plain words:** Changes a temperature from degrees Rankine to degrees Fahrenheit. Use it to show an absolute IP temperature in a common scale.
@@ -96,6 +111,9 @@ Each function below lists the SI form. The IP form has the same name, with units
 - The shift gives a result that is not finite. The error kind is `out_of_range`.
 
 **Method:** It subtracts 459.67 from the input.
+
+**With an uncertainty:** `t_fahrenheit_from_t_rankine_u` (or `t_fahrenheit_from_t_rankine_propagate` for correlated inputs). Limits: no finite input limits for this conversion; nominal inputs must be finite. Corners: none. Jumps: none.
+
 
 ## Saturation and vapour pressure
 
@@ -116,6 +134,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 
 **Method:** It evaluates the published saturation-pressure formulas, one for ice and one for liquid water.
 
+**With an uncertainty:** `sat_vap_pres_u` (or `sat_vap_pres_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF) give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
+
 ### vap_pres_from_rel_hum
 
 **In plain words:** Tells you how much water vapour the air holds, as a pressure, when you know the temperature and the relative humidity. Use it when a sensor gives relative humidity.
@@ -133,6 +153,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 - `t_dry_bulb` or `rel_hum` is outside its range. A common cause is 50 for 50 %. Pass 0.5.
 
 **Method:** It multiplies the saturation pressure by the relative humidity.
+
+**With an uncertainty:** `vap_pres_from_rel_hum_u` (or `vap_pres_from_rel_hum_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF) give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
 ### rel_hum_from_vap_pres
 
@@ -152,6 +174,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 
 **Method:** It divides the vapour pressure by the saturation pressure.
 
+**With an uncertainty:** `rel_hum_from_vap_pres_u` (or `rel_hum_from_vap_pres_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF) give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
+
 ### vap_pres_from_t_dew_point
 
 **In plain words:** Tells you how much water vapour the air holds when you know its dew point. Use it when a dew-point sensor is your source.
@@ -168,6 +192,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 - `t_dew_point` is outside -100 to 200. The error kind is `out_of_range`.
 
 **Method:** It takes the saturation pressure at the dew point.
+
+**With an uncertainty:** `vap_pres_from_t_dew_point_u` (or `vap_pres_from_t_dew_point_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF) give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
 ### vap_pres_from_hum_ratio
 
@@ -187,6 +213,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 
 **Method:** It splits the total pressure in proportion to the amounts of water and dry air.
 
+**With an uncertainty:** `vap_pres_from_hum_ratio_u` (or `vap_pres_from_hum_ratio_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
+
 ### vapor_pressure_deficit
 
 **In plain words:** Tells you how much more water vapour the air could still take. Use it for plants, drying and other work where dryness of the air matters.
@@ -205,6 +233,9 @@ Each function below lists the SI form. The IP form has the same name, with units
 - `t_dry_bulb` is outside its range, `hum_ratio` is negative, or `pressure` is 0 or below. The error kind is `out_of_range`.
 
 **Method:** It subtracts the actual vapour pressure from the saturation pressure.
+
+**With an uncertainty:** `vapor_pressure_deficit_u` (or `vapor_pressure_deficit_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
+
 
 ## Humidity conversions
 
@@ -227,6 +258,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 
 **Method:** It uses the ratio of the molar masses of water and dry air.
 
+**With an uncertainty:** `hum_ratio_from_vap_pres_u` (or `hum_ratio_from_vap_pres_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
+
 ### hum_ratio_from_rel_hum
 
 **In plain words:** Tells you how many kg of water the air holds for each kg of dry air, when you know the temperature, the relative humidity and the pressure. Use it when a sensor gives relative humidity.
@@ -247,6 +280,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 
 **Method:** It finds the vapour pressure from the relative humidity, then converts it to a humidity ratio.
 
+**With an uncertainty:** `hum_ratio_from_rel_hum_u` (or `hum_ratio_from_rel_hum_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
+
 ### rel_hum_from_hum_ratio
 
 **In plain words:** Tells you the relative humidity when you know how much water the air holds by mass. Use it to show a humidity that people know.
@@ -266,6 +301,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 
 **Method:** It converts the humidity ratio to a vapour pressure, then divides by the saturation pressure.
 
+**With an uncertainty:** `rel_hum_from_hum_ratio_u` (or `rel_hum_from_hum_ratio_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
+
 ### hum_ratio_from_t_dew_point
 
 **In plain words:** Tells you the humidity ratio of the air when you know its dew point and the pressure. Use it when a dew-point sensor is your source.
@@ -284,6 +321,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 - The saturation pressure at the dew point is not below `pressure`. The error kind is `inconsistent_inputs`.
 
 **Method:** It takes the saturation pressure at the dew point, then converts it to a humidity ratio.
+
+**With an uncertainty:** `hum_ratio_from_t_dew_point_u` (or `hum_ratio_from_t_dew_point_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
 ### hum_ratio_from_t_wet_bulb
 
@@ -305,6 +344,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 
 **Method:** It applies the published wet-bulb equation to the saturated humidity ratio at the wet bulb.
 
+**With an uncertainty:** `hum_ratio_from_t_wet_bulb_u` (or `hum_ratio_from_t_wet_bulb_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
+
 ### specific_hum_from_hum_ratio
 
 **In plain words:** Changes a humidity ratio into a specific humidity. The first counts water per kg of dry air. The second counts water per kg of moist air.
@@ -322,6 +363,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 
 **Method:** It divides the humidity ratio by one plus the humidity ratio.
 
+**With an uncertainty:** `specific_hum_from_hum_ratio_u` (or `specific_hum_from_hum_ratio_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
+
 ### hum_ratio_from_specific_hum
 
 **In plain words:** Changes a specific humidity into a humidity ratio. Use it when your data counts water per kg of moist air.
@@ -338,6 +381,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 - `specific_hum` is below 0, or is 1 or above. The error kind is `out_of_range`.
 
 **Method:** It divides the specific humidity by one minus the specific humidity.
+
+**With an uncertainty:** `hum_ratio_from_specific_hum_u` (or `hum_ratio_from_specific_hum_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
 
 ### sat_hum_ratio
 
@@ -358,6 +403,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 
 **Method:** It converts the saturation vapour pressure to a humidity ratio.
 
+**With an uncertainty:** `sat_hum_ratio_u` (or `sat_hum_ratio_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
+
 ### degree_of_saturation
 
 **In plain words:** Tells you how full of water the air is, compared with full air at the same temperature and pressure. The answer is 0 for dry air and 1 for full air.
@@ -377,6 +424,9 @@ Each function below lists the SI form. The IP form has the same name, with units
 - The saturation pressure at `t_dry_bulb` is not below `pressure`. The error kind is `inconsistent_inputs`.
 
 **Method:** It divides the humidity ratio by the saturated humidity ratio.
+
+**With an uncertainty:** `degree_of_saturation_u` (or `degree_of_saturation_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
+
 
 ## Dew point
 
@@ -399,6 +449,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 
 **Method:** It finds the vapour pressure, then searches by bisection for the temperature where that pressure is the saturation pressure.
 
+**With an uncertainty:** `t_dew_point_from_rel_hum_u` (or `t_dew_point_from_rel_hum_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), dew point limited to dry bulb give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
+
 ### t_dew_point_from_vap_pres
 
 **In plain words:** Tells you the dew point when you know the vapour pressure. Use it when your data is a pressure of water vapour.
@@ -417,6 +469,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 - The search for the answer does not reach its aim. The error kind is `no_convergence`. The search always ends, so this error is very rare.
 
 **Method:** It searches by bisection for the temperature where the saturation pressure equals the vapour pressure.
+
+**With an uncertainty:** `t_dew_point_from_vap_pres_u` (or `t_dew_point_from_vap_pres_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), dew point limited to dry bulb give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
 ### t_dew_point_from_hum_ratio
 
@@ -438,6 +492,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 
 **Method:** It converts the humidity ratio to a vapour pressure, then searches by bisection for the dew point.
 
+**With an uncertainty:** `t_dew_point_from_hum_ratio_u` (or `t_dew_point_from_hum_ratio_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7, dew point limited to dry bulb give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
+
 ### t_dew_point_from_t_wet_bulb
 
 **In plain words:** Tells you the dew point when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you have a wet-bulb thermometer.
@@ -458,6 +514,9 @@ Each function below lists the SI form. The IP form has the same name, with units
 - The search for the answer does not reach its aim. The error kind is `no_convergence`. The search always ends, so this error is very rare.
 
 **Method:** It finds the humidity ratio from the wet bulb, then the dew point from that ratio.
+
+**With an uncertainty:** `t_dew_point_from_t_wet_bulb_u` (or `t_dew_point_from_t_wet_bulb_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7, dew point limited to dry bulb give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
+
 
 ## Wet bulb
 
@@ -482,6 +541,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 
 **Method:** It finds the humidity ratio, then searches by bisection for the wet bulb that gives that ratio.
 
+**With an uncertainty:** `t_wet_bulb_from_rel_hum_u` (or `t_wet_bulb_from_rel_hum_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
+
 ### t_wet_bulb_from_hum_ratio
 
 **In plain words:** Tells you what a wet-bulb thermometer would show, when you know how much water the air holds by mass. Use it when your data is a humidity ratio.
@@ -501,6 +562,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 - The search for the answer does not reach its aim. The error kind is `no_convergence`. The search always ends, so this error is very rare.
 
 **Method:** It searches by bisection for the wet bulb whose humidity ratio equals the input.
+
+**With an uncertainty:** `t_wet_bulb_from_hum_ratio_u` (or `t_wet_bulb_from_hum_ratio_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
 
 ### t_wet_bulb_from_t_dew_point
 
@@ -523,6 +586,9 @@ Each function below lists the SI form. The IP form has the same name, with units
 
 **Method:** It finds the humidity ratio from the dew point, then the wet bulb from that ratio.
 
+**With an uncertainty:** `t_wet_bulb_from_t_dew_point_u` (or `t_wet_bulb_from_t_dew_point_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
+
+
 ## Relative humidity
 
 ### rel_hum_from_t_dew_point
@@ -544,6 +610,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 
 **Method:** It divides the saturation pressure at the dew point by the saturation pressure at the dry bulb.
 
+**With an uncertainty:** `rel_hum_from_t_dew_point_u` (or `rel_hum_from_t_dew_point_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF) give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
+
 ### rel_hum_from_t_wet_bulb
 
 **In plain words:** Tells you the relative humidity when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it with a wet-bulb thermometer.
@@ -564,6 +632,9 @@ Each function below lists the SI form. The IP form has the same name, with units
 
 **Method:** It finds the humidity ratio from the wet bulb, then the relative humidity from that ratio.
 
+**With an uncertainty:** `rel_hum_from_t_wet_bulb_u` (or `rel_hum_from_t_wet_bulb_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
+
+
 ## Moist-air properties
 
 ### dry_air_enthalpy
@@ -583,6 +654,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 
 **Method:** It multiplies the specific heat of dry air by the temperature.
 
+**With an uncertainty:** `dry_air_enthalpy_u` (or `dry_air_enthalpy_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: none. Jumps: none.
+
 ### dry_air_volume
 
 **In plain words:** Tells you how much space 1 kg of dry air takes, at a temperature and a pressure. Use it to size fans and ducts.
@@ -600,6 +673,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 - `pressure` is 0 or below, `t_dry_bulb` is at or below -273.15, or the result overflows. The error kind is `out_of_range`.
 
 **Method:** It applies the ideal gas law to dry air.
+
+**With an uncertainty:** `dry_air_volume_u` (or `dry_air_volume_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: none. Jumps: none.
 
 ### dry_air_density
 
@@ -619,6 +694,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 
 **Method:** It applies the ideal gas law to dry air.
 
+**With an uncertainty:** `dry_air_density_u` (or `dry_air_density_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: none. Jumps: none.
+
 ### moist_air_enthalpy
 
 **In plain words:** Tells you the heat content of moist air, for each kg of dry air in it. Use it to size heating, cooling and drying.
@@ -636,6 +713,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 - `hum_ratio` is negative or the result overflows. The error kind is `out_of_range`.
 
 **Method:** It adds the heat of the dry air and the heat of the water vapour.
+
+**With an uncertainty:** `moist_air_enthalpy_u` (or `moist_air_enthalpy_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
 
 ### t_dry_bulb_from_enthalpy_and_hum_ratio
 
@@ -655,6 +734,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 
 **Method:** It solves the enthalpy equation for the temperature.
 
+**With an uncertainty:** `t_dry_bulb_from_enthalpy_and_hum_ratio_u` (or `t_dry_bulb_from_enthalpy_and_hum_ratio_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
+
 ### hum_ratio_from_enthalpy_and_t_dry_bulb
 
 **In plain words:** Tells you the humidity ratio when you know the heat content and the air temperature. Use it to undo a moist-air enthalpy calculation.
@@ -672,6 +753,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 - `t_dry_bulb` is so low (below about -1344) that the latent term is not positive, or the result overflows. The error kind is `out_of_range`.
 
 **Method:** It solves the enthalpy equation for the humidity ratio.
+
+**With an uncertainty:** `hum_ratio_from_enthalpy_and_t_dry_bulb_u` (or `hum_ratio_from_enthalpy_and_t_dry_bulb_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
 
 ### moist_air_volume
 
@@ -692,6 +775,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 
 **Method:** It applies the ideal gas law to the mix of dry air and water vapour.
 
+**With an uncertainty:** `moist_air_volume_u` (or `moist_air_volume_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
+
 ### t_dry_bulb_from_moist_air_volume_and_hum_ratio
 
 **In plain words:** Tells you the air temperature when you know the volume of the air and the humidity ratio. Use it to undo a moist-air volume calculation.
@@ -710,6 +795,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 - `hum_ratio` is negative, `pressure` is 0 or below, or the result is not finite. The error kind is `out_of_range`.
 
 **Method:** It solves the ideal gas law for the temperature.
+
+**With an uncertainty:** `t_dry_bulb_from_moist_air_volume_and_hum_ratio_u` (or `t_dry_bulb_from_moist_air_volume_and_hum_ratio_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
 
 ### moist_air_density
 
@@ -730,6 +817,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 
 **Method:** It divides the mass of dry air plus water by the volume of the moist air.
 
+**With an uncertainty:** `moist_air_density_u` (or `moist_air_density_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
+
 ### sat_air_enthalpy
 
 **In plain words:** Tells you the heat content of air that is full of water, at a given temperature and pressure. Use it for cooling-coil and drying work.
@@ -748,6 +837,9 @@ Each function below lists the SI form. The IP form has the same name, with units
 - The saturation pressure is not below `pressure`. The error kind is `inconsistent_inputs`.
 
 **Method:** It finds the saturated humidity ratio, then the moist-air enthalpy at that ratio.
+
+**With an uncertainty:** `sat_air_enthalpy_u` (or `sat_air_enthalpy_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
+
 
 ## Atmosphere and station pressure
 
@@ -768,6 +860,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 
 **Method:** It applies the published standard-atmosphere formula for pressure.
 
+**With an uncertainty:** `standard_atm_pressure_u` (or `standard_atm_pressure_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: none. Jumps: none.
+
 ### standard_atm_temperature
 
 **In plain words:** Tells you the air temperature of a standard atmosphere at a height above sea level. Use it as a default when you have no measured temperature.
@@ -783,6 +877,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 - An input is NaN (not a number) or infinite. The error kind is `non_finite`.
 
 **Method:** It applies the published standard-atmosphere formula for temperature.
+
+**With an uncertainty:** `standard_atm_temperature_u` (or `standard_atm_temperature_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: none. Jumps: none.
 
 ### station_pressure
 
@@ -803,6 +899,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 
 **Method:** It applies the hypsometric formula with the mean temperature of the air column.
 
+**With an uncertainty:** `station_pressure_u` (or `station_pressure_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: none. Jumps: none.
+
 ### sea_level_pressure
 
 **In plain words:** Tells you what the pressure would be at sea level, when you know the pressure at your height. Use it to compare readings from places at different heights.
@@ -821,6 +919,9 @@ Each function below lists the SI form. The IP form has the same name, with units
 - The mean temperature of the air column, found from `t_dry_bulb` and `altitude`, is at or below absolute zero, or the result overflows. The error kind is `out_of_range`.
 
 **Method:** It applies the hypsometric formula with the mean temperature of the air column.
+
+**With an uncertainty:** `sea_level_pressure_u` (or `sea_level_pressure_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: none. Jumps: none.
+
 
 ## Complete states
 
@@ -845,6 +946,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 
 **Method:** It calls the single functions in order and collects the results in one state.
 
+**With an uncertainty:** `calc_from_rel_hum_u` (or `calc_from_rel_hum_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7, dew point limited to dry bulb give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
+
 ### calc_from_t_dew_point
 
 **In plain words:** Gives you the whole moist-air state in one call, when you know the temperature, the dew point and the pressure. Use it when you need many properties at once.
@@ -866,6 +969,8 @@ Each function below lists the SI form. The IP form has the same name, with units
 
 **Method:** It calls the single functions in order and collects the results in one state.
 
+**With an uncertainty:** `calc_from_t_dew_point_u` (or `calc_from_t_dew_point_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7, dew point limited to dry bulb give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
+
 ### calc_from_t_wet_bulb
 
 **In plain words:** Gives you the whole moist-air state in one call, when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you need many properties at once.
@@ -886,6 +991,9 @@ Each function below lists the SI form. The IP form has the same name, with units
 - The search for the answer does not reach its aim. The error kind is `no_convergence`. The search always ends, so this error is very rare.
 
 **Method:** It calls the single functions in order and collects the results in one state.
+
+**With an uncertainty:** `calc_from_t_wet_bulb_u` (or `calc_from_t_wet_bulb_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7, dew point limited to dry bulb give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
+
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

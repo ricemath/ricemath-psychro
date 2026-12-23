@@ -1934,6 +1934,11 @@ Use `errors.Is(err, psychro.ErrOutOfRange)` to test a kind. Use `errors.As(err, 
 
 The Go code gives the same bits as the Rust code for the same inputs. The tests compare the Go result with the reference values for every row of the test data, for both unit systems and both precisions. The Rust crate itself was compared with a 50-digit calculation, with PsychroLib, with published table values and, for five functions, with CoolProp. All 122 outputs (45 functions, SI and IP) stay inside their bounds. The largest relative error is 5.19e-10, for the dew point in `TDewPointFromHumRatio` (SI). Two temperature conversions give a result near 0, where a relative error has no meaning. Their largest absolute error is 2.84e-14. The largest absolute error of all is 8.79e-7 J/kg, for the enthalpy of `CalcFromRelHum` (SI), on a value of about 5e4 J/kg. The table of every output is in [docs/accuracy-measured.md](https://github.com/ricemath/ricemath-psychro/blob/main/docs/accuracy-measured.md).
 
+### Numbers with an uncertainty
+
+Plain calls keep their signature, type, result bits and speed. Nothing more is required.
+See [numbers with an uncertainty](https://github.com/ricemath/ricemath-psychro/blob/main/docs/guide/numbers-with-an-uncertainty.md) for measured inputs, warnings and unavailable outputs.
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-psychro/blob/main/CHANGELOG.md).

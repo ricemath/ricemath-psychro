@@ -1935,6 +1935,14 @@ The WebAssembly build gives the same bits as the native Rust build on every test
 See also: the formulas are those of the ASHRAE Handbook, Fundamentals (2017), chapter 1, as cited by PsychroLib.
 This is an alpha release. No standards body certifies or approves this library. It does not replace a check by a qualified person.
 
+### Numbers with an uncertainty
+
+Plain calls keep their signature, type, result bits and speed. Nothing more is required.
+See [numbers with an uncertainty](https://github.com/ricemath/ricemath-psychro/blob/main/docs/guide/numbers-with-an-uncertainty.md) for measured inputs, warnings and unavailable outputs.
+
+The inputs count as independent: `si.sat_vap_pres(25)` becomes
+`si.sat_vap_pres({ value: 25, stdDev: 0.1 })`. Read `warnings` and `unavailable`.
+
 ## Release notes
 
 ### JavaScript package 0.1.0 - 2026-12-11
