@@ -6,3 +6,4 @@ Pyright reports zero errors; Refurb and all seven packaging cases pass. The full
 The full gate has passed Rust clippy and the previously failing lint-standard baseline check; C lint is in progress. The obsolete tools/check_java_pom.py is absent and the gate uses java/check_pom.py.
 The gate continues beyond the retained review failure; no additional source changes are needed so far.
 Rust workspace tests and workflow action-pin tests passed; the gate is replaying the no-default-features suite.
+The no-default-features tests are passing, including action pins and fixture replay; waiting for the remaining gate stages.
