@@ -3,7 +3,7 @@
 from gen_native_uncertain import ROOT, load_fortran
 
 
-def main():
+def main() -> None:
     """Exercise every generated adapter through its public language interface."""
     p = load_fortran()
     protos = p.parse((ROOT / "capi/generated/ricemath_psychro.h").read_text())
@@ -103,7 +103,7 @@ def main():
             "            if (correlated == 1) then",
             p.wrap(
                 f"                code = {fn}(",
-                call + [("real(r(1:n,1:n), c_float)" if narrow else "r(1:n,1:n)")],
+                [*call, ("real(r(1:n,1:n), c_float)" if narrow else "r(1:n,1:n)")],
                 ")",
                 "                    ",
             ),
