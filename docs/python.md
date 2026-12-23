@@ -92,6 +92,12 @@ string), `function` and `variant`. Its subclasses are `OutOfRangeError`,
 `OSError` raised during import if the selected library cannot be found; it does not
 carry the computation error attributes.
 
+Plain call: `psy.call("sat_vap_pres", "si", {"t_dry_bulb": 25.0})` returns a dictionary with `sat_vap_pres` in Pa.
+
+### Numbers with an uncertainty
+
+Optional measured results use `UncertainResult` and `UncertainMoistAir`;
+`NearLimitWarning` reports a nearby limit. See [Uncertainty](#uncertainty).
 
 ## Units and precision
 
