@@ -186,12 +186,15 @@ static int register_udf(const XLOPER12 *module, const char *const texts[], int c
         if (i == 3) {
             prefix = "PSYCHRO.";
         }
-        opers[i] = texts[i] != NULL ? text(buffers[i], prefix, texts[i])
-                                    : (XLOPER12){.xltype = xltypeMissing};
+        if (i == 5) {
+            opers[i] = (XLOPER12){.val = {.num = 1.0}, .xltype = xltypeNum};
+        } else {
+            opers[i] = texts[i] != NULL ? text(buffers[i], prefix, texts[i])
+                                        : (XLOPER12){.xltype = xltypeMissing};
+        }
         pointers[i] = &opers[i];
     }
     opers[0] = *module;
-    opers[5] = (XLOPER12){.val = {.num = 1.0}, .xltype = xltypeNum}; /* a worksheet function */
     return excel12v(xlfRegister, count, pointers, &id) == xlretSuccess &&
            id.xltype != xltypeErr;
 }
