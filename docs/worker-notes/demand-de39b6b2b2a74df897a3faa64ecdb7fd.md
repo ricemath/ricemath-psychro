@@ -25,3 +25,5 @@ The full gate reached workspace tests and found older error-helper tests treatin
 Updated legacy error-kind tests for the new named kinds, including signed high-bit decoding. Running all C-ABI Rust tests before the final full-gate retry.
 All C-ABI Rust tests passed. The full gate retry is running with the corrected legacy expectations.
 Full-gate workspace tests are passing, including existing uncertainty seam and covariance tests; continuing through embedded and binding checks.
+Workspace suite completed; no_std test suite is progressing without new failures. Keeping the implementation stable during the full validation run.
+The Cortex-M no_std static library builds and its 520 exports match both headers. The focused C test also satisfies the under-one-minute runtime limit.
