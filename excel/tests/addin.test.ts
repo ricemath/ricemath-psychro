@@ -38,12 +38,12 @@ function scratch(
 const check = ["functions-json", "--check"];
 const fns = join(excel, "generated/functions.json");
 
-void test("functions.json matches the JSDoc and holds 172 functions", () => {
+void test("functions.json matches the JSDoc and holds 344 functions", () => {
   const run = scratch(check);
   assert.equal(run.status, 0, run.text);
   assert.equal(
     (JSON.parse(readFileSync(fns, "utf8")) as { functions: unknown[] }).functions.length,
-    172,
+    344,
   );
 });
 

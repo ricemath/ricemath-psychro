@@ -7,8 +7,12 @@ Before version 1.0, a change of the minor number can change the API.
 
 ## Unreleased
 
+- Java methods accept `Measured` inputs under the same names, with gradients, optional correlations, visible warnings and per-output availability. Plain calls keep their signatures and results.
+
 - The fast batch calculations can use SIMD (several numbers in one CPU step). This is an opt-in feature named `simd`. The default build does not use it, and the crate still has no unsafe code in the default build.
 - A new test pins the plain function signatures and results, so that a later change for numbers with an uncertainty cannot change a plain call. A new benchmark records the time per call of `sat_vap_pres` and `calc_from_rel_hum`. No library code changes.
+
+- Go: each function of `System` has a form with `U` at the end of its name (one `Measured` for each input) and a form with `Propagate` (slices and a correlation matrix). They return the value with its standard deviation, gradient, warning or reason when an output is not available. Plain calls do not change.
 
 ## [0.1.2] (Rust crate)
 
