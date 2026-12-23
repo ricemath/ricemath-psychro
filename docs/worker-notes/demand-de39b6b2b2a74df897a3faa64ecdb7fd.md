@@ -36,3 +36,4 @@ Gate stopped at Go staticcheck because its default cache is outside writable roo
 Checking Go lint directly with the writable cache while the full gate retries, so any remaining environment issue is identified early.
 The gate retry is progressing with caches redirected into writable temporary storage; implementation and generated outputs are unchanged.
 Direct Go staticcheck and golangci-lint both pass with the writable cache (0 issues). Full-gate retry remains in progress.
+Full gate continues through repeated Rust feature configurations; no additional failures or implementation changes.
