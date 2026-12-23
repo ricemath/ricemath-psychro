@@ -17,6 +17,8 @@
 //! The module keeps its buffers in static memory and has no state besides them: call it from one
 //! thread, one call at a time (a WebAssembly instance is single threaded).
 mod table;
+#[macro_use]
+mod uncertain;
 
 use core::cell::UnsafeCell;
 
@@ -49,6 +51,8 @@ struct Buffers {
     out32: [f32; MAX_OUT],
     kind: &'static str,
     input: &'static str,
+    std: [f64; 8],
+    uout: uncertain::UOut,
 }
 
 struct Shared(UnsafeCell<Buffers>);
@@ -62,6 +66,8 @@ static BUF: Shared = Shared(UnsafeCell::new(Buffers {
     out32: [0.0; MAX_OUT],
     kind: "",
     input: "",
+    std: [0.0; 8],
+    uout: uncertain::UOut::new(),
 }));
 
 fn buf() -> &'static mut Buffers {
@@ -271,6 +277,101 @@ pub extern "C" fn psy_call_f32(i: u32, variant: u32) -> i32 {
     let b = buf();
     let args = b.args32;
     finish(b, run(&args), |b, v| b.out32 = v)
+}
+
+/// Address of the buffer of standard deviations (8 f64 values) for `psy_call_u`.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_std_ptr() -> u32 {
+    address(buf().std.as_ptr())
+}
+
+/// Address of the uncertain values (8 f64): outputs of the last `psy_call_u`.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_u_value_ptr() -> u32 {
+    address(buf().uout.value.as_ptr())
+}
+
+/// Address of the uncertain standard deviations (8 f64) of the last `psy_call_u`.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_u_std_ptr() -> u32 {
+    address(buf().uout.std_dev.as_ptr())
+}
+
+/// Address of the notes (8 i32): 0 none, 1 near_limit, 2 unavailable.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_u_note_ptr() -> u32 {
+    address(buf().uout.note.as_ptr())
+}
+
+/// Address of the gradients (8 outputs by 8 inputs, f64, row for each output).
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_u_grad_ptr() -> u32 {
+    address(buf().uout.gradient.as_ptr())
+}
+
+/// Pointer to the text of output `k`: the input a warning names, or the reason of an unavailable output.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_u_text(k: u32) -> u32 {
+    buf().uout.text.get(k as usize).map_or(0, |s| text(s, false))
+}
+
+/// Length of `psy_u_text`.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_u_text_len(k: u32) -> u32 {
+    buf().uout.text.get(k as usize).map_or(0, |s| text(s, true))
+}
+
+/// Calls function `i` with numbers that have an uncertainty: values at `psy_args_ptr()`, standard
+/// deviations at `psy_std_ptr()` (inputs independent). Returns 0, a plain error code (1 to 4,
+/// 100, 101), 6 for a bad standard deviation (`psy_error_input` names the input) or 8 when no
+/// output is left (`psy_error_input` holds the reason).
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_call_u(i: u32, variant: u32) -> i32 {
+    let Some(e) = entry(i) else {
+        return Code::UnknownFunction as i32;
+    };
+    if variant > 1 || (variant == 0 && e.si.is_none()) || (variant == 1 && e.ip.is_none()) {
+        return Code::UnknownVariant as i32;
+    }
+    let b = buf();
+    let (args, std) = (b.args, b.std);
+    let Some(run) = uncertain::run(e.name, variant, &args, &std) else {
+        return Code::UnknownFunction as i32;
+    };
+    match run {
+        Ok(out) => {
+            b.uout = out;
+            b.kind = "";
+            b.input = "";
+            Code::Ok as i32
+        }
+        Err(err) => {
+            use ricemath_psychro::UncertainError as U;
+            match err {
+                U::Plain(plain) => finish::<()>(b, Err(plain), |_, _| ()),
+                U::BadStdDev { input } => {
+                    b.kind = "bad_std_dev";
+                    b.input = input;
+                    6
+                }
+                U::BadCorrelation { reason } => {
+                    b.kind = "bad_correlation";
+                    b.input = reason;
+                    7
+                }
+                U::Unavailable(u) => {
+                    b.kind = "unavailable";
+                    b.input = u.reason;
+                    8
+                }
+                _ => {
+                    b.kind = "unavailable";
+                    b.input = "";
+                    8
+                }
+            }
+        }
+    }
 }
 
 // Named entry points follow the dispatcher table's names and indices.

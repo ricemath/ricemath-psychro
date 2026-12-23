@@ -3,7 +3,7 @@
 //! Inputs are the values at `psy_args_ptr()` and the standard deviations at `psy_std_ptr()`.
 //! The inputs count as independent (no correlation matrix); the gradient is returned for callers
 //! that need to apply their own correlations.
-use ricemath_psychro::{Field, UncertainError, WarningKind};
+use ricemath_psychro::{Field, UncertainError};
 
 /// Number of output slots.
 pub(crate) const SLOTS: usize = 8;
@@ -23,7 +23,7 @@ pub(crate) struct UOut {
 }
 
 impl UOut {
-    pub(crate) fn new() -> Self {
+    pub(crate) const fn new() -> Self {
         Self {
             value: [f64::NAN; SLOTS],
             std_dev: [f64::NAN; SLOTS],
@@ -43,7 +43,6 @@ impl UOut {
                 self.value[k] = u.value;
                 self.std_dev[k] = u.std_dev;
                 if let Some(w) = u.warning {
-                    let WarningKind::NearLimit = w.kind;
                     self.note[k] = 1;
                     self.text[k] = w.input;
                 }
