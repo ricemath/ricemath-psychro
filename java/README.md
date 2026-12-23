@@ -836,7 +836,7 @@ A bad standard deviation names `std_dev`; a bad nominal input keeps the plain
 error kind and input name. No extra package is needed.
 
 The method is first order. Near a corner, the larger +/- is given with a `near_limit` warning.
-See [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md) for the same terms and worked examples in each language.
+See [numbers with an uncertainty](https://github.com/ricemath/ricemath-psychro/blob/main/docs/guide/numbers-with-an-uncertainty.md) for the same terms and worked examples in each language.
 
 ## Release notes
 
