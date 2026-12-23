@@ -56,7 +56,7 @@ Batch functions take plain numbers only.
 
 **Method:** It adds 273.15 to the input.
 
-**With an uncertainty:** `t_kelvin_from_t_celsius_u` (or `t_kelvin_from_t_celsius_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`; no finite input limits for this conversion. Corners: none. Jumps: none.
+**With an uncertainty:** `t_kelvin_from_t_celsius_u` (or `t_kelvin_from_t_celsius_propagate` for correlated inputs). Limits: no finite input limits for this conversion; nominal inputs must be finite. Corners: none. Jumps: none.
 
 ### t_celsius_from_t_kelvin
 
@@ -74,7 +74,7 @@ Batch functions take plain numbers only.
 
 **Method:** It subtracts 273.15 from the input.
 
-**With an uncertainty:** `t_celsius_from_t_kelvin_u` (or `t_celsius_from_t_kelvin_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`; no finite input limits for this conversion. Corners: none. Jumps: none.
+**With an uncertainty:** `t_celsius_from_t_kelvin_u` (or `t_celsius_from_t_kelvin_propagate` for correlated inputs). Limits: no finite input limits for this conversion; nominal inputs must be finite. Corners: none. Jumps: none.
 
 ### t_rankine_from_t_fahrenheit
 
@@ -93,7 +93,7 @@ Batch functions take plain numbers only.
 
 **Method:** It adds 459.67 to the input.
 
-**With an uncertainty:** `t_rankine_from_t_fahrenheit_u` (or `t_rankine_from_t_fahrenheit_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`; no finite input limits for this conversion. Corners: none. Jumps: none.
+**With an uncertainty:** `t_rankine_from_t_fahrenheit_u` (or `t_rankine_from_t_fahrenheit_propagate` for correlated inputs). Limits: no finite input limits for this conversion; nominal inputs must be finite. Corners: none. Jumps: none.
 
 ### t_fahrenheit_from_t_rankine
 
@@ -112,7 +112,7 @@ Batch functions take plain numbers only.
 
 **Method:** It subtracts 459.67 from the input.
 
-**With an uncertainty:** `t_fahrenheit_from_t_rankine_u` (or `t_fahrenheit_from_t_rankine_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`; no finite input limits for this conversion. Corners: none. Jumps: none.
+**With an uncertainty:** `t_fahrenheit_from_t_rankine_u` (or `t_fahrenheit_from_t_rankine_propagate` for correlated inputs). Limits: no finite input limits for this conversion; nominal inputs must be finite. Corners: none. Jumps: none.
 
 
 ## Saturation and vapour pressure
