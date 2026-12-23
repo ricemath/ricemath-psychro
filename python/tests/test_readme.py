@@ -24,7 +24,13 @@ def example_pairs(document: str) -> list[tuple[str, str]]:
 
 def test_readme_example_output() -> None:
     """Given the readme, when each example runs, then it prints the documented output."""
+    probe = ["/usr/bin/env", "python3", "-c", "import pandas"]
+    has_pandas = subprocess.run(probe, capture_output=True, check=False).returncode == 0
     for code, expected in example_pairs(README.read_text(encoding="utf-8")):
+        if "import pandas" in code and not has_pandas:
+            compile(code, str(README), "exec")
+            print("SKIP the pandas example: pandas is not installed")
+            continue
         result = subprocess.run(
             ["/usr/bin/env", "python3", "-"],
             input=code,
@@ -34,8 +40,6 @@ def test_readme_example_output() -> None:
             check=False,
             timeout=10,
         )
-        if "No module named 'pandas'" in result.stderr:
-            continue  # the pandas example runs only where pandas is installed
         check(result.stderr, "")
         check(bool(result.stdout == expected), expected=True)
 
