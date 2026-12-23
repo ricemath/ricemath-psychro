@@ -19,3 +19,4 @@ Documentation example checks remain active without new output or failures; waiti
 The example checker is still silent and running. Waiting for its completion; generator lint and focused C ABI validation already passed.
 Gate remains in tools/check_examples.py with no new output. No code failure is reported; continuing to wait for the full gate result.
 All 540 documentation example blocks passed with zero failures. Gate now runs independent fresh reference/error checks through each binding.
+Fresh reference/error cases passed through all six checked bindings. Perl syntax and lint checks passed; Perl tests are progressing.
