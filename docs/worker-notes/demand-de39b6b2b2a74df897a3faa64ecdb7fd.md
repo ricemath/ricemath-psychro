@@ -10,3 +10,4 @@ AArch64 tests and native C fixture replays passed (10,404 rows per precision, ze
 The full gate stopped at Go staticcheck because its default cache is read-only in this sandbox. This is an environment failure; rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under /tmp.
 The gate rerun with writable cache passed linting and continues through Rust tests. No additional source changes were made.
 The rerun remains green through no_std uncertainty reference and contract checks; waiting for platform and binding validation to finish.
+SIMD uncertainty contract tests passed on the rerun. The only change remains the three tuple substitutions; generated files and plain ABI are unchanged.
