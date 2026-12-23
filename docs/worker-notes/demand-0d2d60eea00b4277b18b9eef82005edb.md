@@ -17,3 +17,4 @@ The full gate passed Python lint/format and all 295 tests through both ctypes an
 Documentation example validation remains active; the already completed Python ctypes and wheel checks are green. Waiting for the gate's final result.
 Documentation examples and Perl checks passed. The gate reached Ada, where all 28 SPARK checks proved; remaining language checks are still running.
 Ada tests and all 276 Excel tests passed. MATLAB lint and its initial Octave tests passed; the gate is finishing the remaining bindings.
+MATLAB replay passed 21,516 rows and the XLL harness passed 12,406 checks. R installed successfully and its uncertainty tests are running; Java remains last.
