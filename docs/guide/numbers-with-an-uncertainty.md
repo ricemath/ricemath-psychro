@@ -147,7 +147,7 @@ func main() {
 3169.216 +/- 18.893 Pa; 0.009881 +/- 0.000209 kg/kg
 ```
 
-Read `Warning` on the result and `Available` on each state field.
+Read `Warning` on the result and `Err` on the state for each unavailable field.
 A warning says `near_limit` and names the input; an unavailable field has a reason.
 
 ## Warnings, corners and unavailable outputs
@@ -212,7 +212,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let links = [[1.0, 0.5, 0.0], [0.5, 1.0, 0.0], [0.0, 0.0, 1.0]];
     let result = si::calc_from_rel_hum_propagate(
         &[25.0, 0.5, 101_325.0], &[0.1, 0.01, 0.0], Some(&links))?;
-    println!("{:.6} kg/kg", result.hum_ratio?.output.value);
+    println!("{:.6} kg/kg", result.state.hum_ratio?.value);
     Ok(())
 }
 ```

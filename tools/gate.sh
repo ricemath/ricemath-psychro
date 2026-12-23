@@ -712,4 +712,8 @@ java_run BehaviourTest capi/generated/ricemath_psychro.h java/README.md
 java_run UncertainTest tests/data/uncertain_reference.tsv
 javadoc -Xdoclint:all -Werror --release 22 -quiet -d target/java/doc $(find java/src/main/java -name '*.java' | sort)
 
+step "uncertainty guide: every example matches its displayed output"
+python3 -I tools/check_uncertainty_examples.py
+node --test tests/uncertainty_docs.mjs
+
 printf '\nGATE GREEN\n'
