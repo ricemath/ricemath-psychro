@@ -689,10 +689,16 @@ fn readme_summary_facts_check_fails_when_a_fact_is_removed() {
 fn readme_batch_values() {
     use ricemath_psychro::batch::{self, Units};
     let (mut out, mut status) = ([0.0; 2], [-1; 2]);
-    let temperatures = [20.0, f64::NAN];
-    let humidity = [0.01, 0.01];
-    batch::moist_air_enthalpy_values(Units::Si, &temperatures, &humidity, &mut out, &mut status)
-        .unwrap();
+    let dry_bulb_temperatures = [20.0, f64::NAN];
+    let humidity_ratios = [0.01, 0.01];
+    batch::moist_air_enthalpy_values(
+        Units::Si,
+        &dry_bulb_temperatures,
+        &humidity_ratios,
+        &mut out,
+        &mut status,
+    )
+    .unwrap();
     println!("{:.2} {}", out[0], status[0]);
     println!("{} {}", out[1].is_nan(), status[1]);
 }

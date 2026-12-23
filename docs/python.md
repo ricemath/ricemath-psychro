@@ -128,7 +128,9 @@ NumPy arrays work through the buffer protocol; NumPy is not needed. Standard-lib
 Six functions use the SIMD batch module: `moist_air_enthalpy`,
 `t_dry_bulb_from_enthalpy_and_hum_ratio`, `moist_air_volume`, `moist_air_density`,
 `dry_air_density` and `hum_ratio_from_vap_pres`. All other functions use the dispatch
-table. `batch_kernel()` reports the active kernel.
+table. `batch_kernel()` reports the active kernel of the compiled module.
+Source builds can enable SIMD with `maturin build --features simd`; the default
+build uses scalar kernels. The ctypes backend reports `ctypes`.
 
 
 For `moist_air_enthalpy`, `t_dry_bulb_from_enthalpy_and_hum_ratio`,

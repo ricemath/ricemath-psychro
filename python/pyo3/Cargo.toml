@@ -9,6 +9,9 @@ publish = false
 [lib]
 name = "pyrmathpsychro_pyo3"
 crate-type = ["cdylib"]
+[features]
+simd = ["ricemath-psychro/simd"]
+
 [dependencies]
 ricemath-psychro = { path = "../.." }
 pyo3 = { version = "=0.30.1", features = ["abi3-py311", "extension-module"] }

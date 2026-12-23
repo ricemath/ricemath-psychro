@@ -2365,12 +2365,12 @@ A shape error writes neither output. Empty slices succeed.
 ```rust
 use ricemath_psychro::batch::{self, Units};
 let (mut out, mut status) = ([0.0; 2], [-1; 2]);
-let temperatures = [20.0, f64::NAN];
-let humidity = [0.01, 0.01];
+let dry_bulb_temperatures = [20.0, f64::NAN];
+let humidity_ratios = [0.01, 0.01];
 batch::moist_air_enthalpy_values(
     Units::Si,
-    &temperatures,
-    &humidity,
+    &dry_bulb_temperatures,
+    &humidity_ratios,
     &mut out,
     &mut status,
 ).unwrap();
