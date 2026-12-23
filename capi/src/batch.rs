@@ -30,7 +30,7 @@ macro_rules! batch_api {
         const CHUNK: usize = ricemath_psychro::batch::BATCH_CHUNK;
         for offset in (0..$out.len()).step_by(CHUNK) {
             let n = ($out.len() - offset).min(CHUNK);
-            $(let mut $input = {
+            $(let $input = {
                 let mut wide = [0.0; CHUNK];
                 for (v, &x) in wide.iter_mut().zip($input.iter().skip(offset).take(n)) { *v = f64::from(x); }
                 wide
@@ -38,7 +38,7 @@ macro_rules! batch_api {
             let mut values = [0.0; CHUNK];
             let mut codes = [0; CHUNK];
             let _ = ricemath_psychro::batch::$run(ricemath_psychro::batch::Units::$units,
-                $(&mut $input[..n],)+ &mut values[..n], &mut codes[..n]);
+                $(&$input[..n],)+ &mut values[..n], &mut codes[..n]);
             for ((v, &x), (status, &code)) in $out.iter_mut().skip(offset).zip(&values).take(n)
                 .zip($status.iter_mut().skip(offset).zip(&codes)) {
                 #[expect(clippy::cast_possible_truncation, reason = "f32 API rounds once after the f64 computation")]

@@ -1,18 +1,24 @@
 # Copyright (c) 2026 ricemath contributors
-"""Batch calls without the compiled module: one ctypes call for each lane."""
+"""Batch calls without the compiled module: one ctypes call per pilot batch."""
 
 from __future__ import annotations
 
+import ctypes
 from math import nan
 from typing import TYPE_CHECKING
 
-from ._call import call, call32, check_keys, find
+from ._call import LIB, call, call32, check_keys, find
 from ._errors import LengthMismatchError, PsychroError
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
 
     from typing_extensions import Buffer
+
+PILOT = frozenset({
+    "moist_air_enthalpy", "t_dry_bulb_from_enthalpy_and_hum_ratio",
+    "moist_air_volume", "moist_air_density", "dry_air_density", "hum_ratio_from_vap_pres",
+})
 
 FORMATS = {"d": ("d", 8), "f": ("f", 4), "i": ("il", 4)}
 
@@ -51,6 +57,27 @@ def _batch(
     for what, view in (*ins.items(), *outs.items(), ("out_status", status)):
         if len(view) != count:
             raise LengthMismatchError(*target, what, count, len(view))
+    if target[0] in PILOT:
+        scalar = ctypes.c_double if code == "d" else ctypes.c_float
+        pointer = ctypes.POINTER(scalar)
+        suffix = "" if code == "d" else "_f32"
+        fn = getattr(LIB, f"rm_psychro_{target[0]}_{target[1]}{suffix}_batch")
+        fn.argtypes = [ctypes.c_size_t, *([pointer] * (len(ins) + 1)), ctypes.POINTER(ctypes.c_int32)]
+        fn.restype = ctypes.c_int32
+        # Snapshot inputs to support read-only buffers and overlapping columns.
+        vectors = [(scalar * count)(*view) for view in ins.values()]
+        values = (scalar * count)()
+        codes = (ctypes.c_int32 * count)()
+        result = fn(count, *vectors, values, codes)
+        if result:
+            message = f"batch call failed with status {result}"
+            raise RuntimeError(message)
+        for view in outs.values():
+            for lane, value in enumerate(values):
+                view[lane] = value
+        for lane, value in enumerate(codes):
+            status[lane] = value
+        return
     # Read every lane before the first write: an output buffer can also be an input buffer.
     results = []
     for lane in range(count):

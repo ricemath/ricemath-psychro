@@ -153,52 +153,119 @@ impl Op {
         Ok(())
     }
 }
-fn shape(op: Op, a: &[f64], b: &[f64], p: Option<&[f64]>, out: usize, status: usize) -> Result<(), BatchError> {
-    for (argument, found) in [(op.names().1, b.len())].into_iter()
+fn shape(
+    op: Op,
+    a: &[f64],
+    b: &[f64],
+    p: Option<&[f64]>,
+    out: usize,
+    status: usize,
+) -> Result<(), BatchError> {
+    for (argument, found) in [(op.names().1, b.len())]
+        .into_iter()
         .chain(p.map(|p| ("pressure", p.len())))
-        .chain([("out", out), ("status", status)]) {
+        .chain([("out", out), ("status", status)])
+    {
         if found != a.len() {
-            return Err(BatchError::LengthMismatch { argument, expected: a.len(), found });
+            return Err(BatchError::LengthMismatch {
+                argument,
+                expected: a.len(),
+                found,
+            });
         }
     }
     Ok(())
 }
 fn code(op: Op, error: Error) -> i32 {
     let (a, b, _) = op.names();
-    let position = if error.input() == a { 1 } else if error.input() == b { 2 } else if error.input() == "pressure" { 3 } else { 0 };
+    let position = if error.input() == a {
+        1
+    } else if error.input() == b {
+        2
+    } else if error.input() == "pressure" {
+        3
+    } else {
+        0
+    };
     let kind = match error.kind() {
-        ErrorKind::OutOfRange => 1, ErrorKind::InconsistentInputs => 2,
-        ErrorKind::NoConvergence => 3, ErrorKind::NonFinite => 4,
+        ErrorKind::OutOfRange => 1,
+        ErrorKind::InconsistentInputs => 2,
+        ErrorKind::NoConvergence => 3,
+        ErrorKind::NonFinite => 4,
     };
     kind + 256 * position
 }
 fn error(op: Op, code: i32) -> Error {
     let kind = match code % 256 {
-        1 => ErrorKind::OutOfRange, 2 => ErrorKind::InconsistentInputs,
-        3 => ErrorKind::NoConvergence, _ => ErrorKind::NonFinite,
+        1 => ErrorKind::OutOfRange,
+        2 => ErrorKind::InconsistentInputs,
+        3 => ErrorKind::NoConvergence,
+        _ => ErrorKind::NonFinite,
     };
     let (a, b, _) = op.names();
-    let input = match code / 256 { 1 => a, 2 => b, 3 => "pressure", _ => "" };
+    let input = match code / 256 {
+        1 => a,
+        2 => b,
+        3 => "pressure",
+        _ => "",
+    };
     Error::new(kind, input)
 }
-fn run_values(op: Op, units: Units, a: &[f64], b: &[f64], p: Option<&[f64]>, out: &mut [f64], status: &mut [i32]) -> Result<(), BatchError> {
+fn run_values(
+    op: Op,
+    units: Units,
+    a: &[f64],
+    b: &[f64],
+    p: Option<&[f64]>,
+    out: &mut [f64],
+    status: &mut [i32],
+) -> Result<(), BatchError> {
     shape(op, a, b, p, out.len(), status.len())?;
-    let s = match units { Units::Si => &system::SI, Units::Ip => &system::IP };
-    for ((((a, b), p), out), status) in a.chunks(BATCH_CHUNK)
-        .zip(b.chunks(BATCH_CHUNK)).zip(p.unwrap_or(a).chunks(BATCH_CHUNK))
-        .zip(out.chunks_mut(BATCH_CHUNK)).zip(status.chunks_mut(BATCH_CHUNK)) {
+    let s = match units {
+        Units::Si => &system::SI,
+        Units::Ip => &system::IP,
+    };
+    for ((((a, b), p), out), status) in a
+        .chunks(BATCH_CHUNK)
+        .zip(b.chunks(BATCH_CHUNK))
+        .zip(p.unwrap_or(a).chunks(BATCH_CHUNK))
+        .zip(out.chunks_mut(BATCH_CHUNK))
+        .zip(status.chunks_mut(BATCH_CHUNK))
+    {
         let (mut aa, mut bb, mut pp) = ([1.0; BATCH_CHUNK], [1.0; BATCH_CHUNK], [1.0; BATCH_CHUNK]);
-        for (((((&a, &b), &p), aa), (bb, pp)), status) in a.iter().zip(b).zip(p)
-            .zip(&mut aa).zip(bb.iter_mut().zip(&mut pp)).zip(status.iter_mut()) {
-            let p = if matches!(op, Op::Volume | Op::Density) { p } else { 1.0 };
+        for (((((&a, &b), &p), aa), (bb, pp)), status) in a
+            .iter()
+            .zip(b)
+            .zip(p)
+            .zip(&mut aa)
+            .zip(bb.iter_mut().zip(&mut pp))
+            .zip(status.iter_mut())
+        {
+            let p = if matches!(op, Op::Volume | Op::Density) {
+                p
+            } else {
+                1.0
+            };
             *status = op.validate(s, a, b, p).err().map_or(0, |e| code(op, e));
-            if *status == 0 { *aa = a; *bb = b; *pp = p; }
+            if *status == 0 {
+                *aa = a;
+                *bb = b;
+                *pp = p;
+            }
         }
         compute(op, s, &aa, &bb, &pp, out, status);
     }
     Ok(())
 }
-fn compute(op: Op, s: &System, a: &[f64], b: &[f64], p: &[f64], out: &mut [f64], status: &mut [i32]) {
+fn compute(
+    op: Op,
+    s: &System,
+    a: &[f64],
+    b: &[f64],
+    p: &[f64],
+    out: &mut [f64],
+    status: &mut [i32],
+) {
     let (mut w, mut t) = ([1.0; BATCH_CHUNK], [1.0; BATCH_CHUNK]);
     lanes::floor_hum_ratio(b, &mut w);
     lanes::absolute(a, s.zero_offset, &mut t);
@@ -212,20 +279,34 @@ fn compute(op: Op, s: &System, a: &[f64], b: &[f64], p: &[f64], out: &mut [f64],
     }
     if matches!(op, Op::Density) {
         for (&v, status) in out.iter().zip(status.iter_mut()) {
-            if *status == 0 { *status = finite_result(v, "pressure").err().map_or(0, |e| code(op, e)); }
+            if *status == 0 {
+                *status = finite_result(v, "pressure")
+                    .err()
+                    .map_or(0, |e| code(op, e));
+            }
         }
         lanes::density_from_volume(&w, out, &mut t);
-        for (out, &v) in out.iter_mut().zip(&t) { *out = v; }
+        for (out, &v) in out.iter_mut().zip(&t) {
+            *out = v;
+        }
     }
     for (&v, status) in out.iter().zip(status.iter_mut()) {
-        if *status == 0 { *status = finite_result(v, op.names().2).err().map_or(0, |e| code(op, e)); }
+        if *status == 0 {
+            *status = finite_result(v, op.names().2)
+                .err()
+                .map_or(0, |e| code(op, e));
+        }
     }
     if matches!(op, Op::Humidity) {
         lanes::floor_hum_ratio(out, &mut w);
-        for (out, &v) in out.iter_mut().zip(&w) { *out = v; }
+        for (out, &v) in out.iter_mut().zip(&w) {
+            *out = v;
+        }
     }
     for (out, &status) in out.iter_mut().zip(status.iter()) {
-        if status != 0 { *out = f64::NAN; }
+        if status != 0 {
+            *out = f64::NAN;
+        }
     }
 }
 macro_rules! api {
