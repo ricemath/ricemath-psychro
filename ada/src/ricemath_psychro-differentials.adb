@@ -47,8 +47,8 @@ package body Ricemath_Psychro.Differentials is
       return R;
    end "/";
    function Power (A : Dual; P : Real) return Dual is
-      R : Dual := C (Math.Exp (P * Math.Log (A.V)));
-      S : constant Real := P * Math.Exp ((P - 1.0) * Math.Log (A.V));
+      R : Dual := C (Math."**" (A.V, P));
+      S : constant Real := P * Math."**" (A.V, P - 1.0);
    begin
       for I in R.G'Range loop
          R.G (I) := A.G (I) * S;
