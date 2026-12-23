@@ -22,10 +22,11 @@ macro_rules! compare {
         }
         // SAFETY: count zero requires no storage.
         assert_eq!(unsafe { $batch(0, $({let _ = stringify!($input); core::ptr::null()},)+ core::ptr::null_mut(), core::ptr::null_mut()) }, 0);
-        values.fill(99.0);
+        let sentinel: $typ = 99.0;
+        values.fill(sentinel);
         // SAFETY: null input is rejected before reading any column or writing outputs.
         assert_eq!(unsafe { $batch(n, $({let _ = stringify!($input); core::ptr::null()},)+ values.as_mut_ptr(), status.as_mut_ptr()) }, 5);
-        assert!(values.iter().all(|v| v.to_bits() == (99.0 as $typ).to_bits()));
+        assert!(values.iter().all(|v| v.to_bits() == sentinel.to_bits()));
         }
         verify(vec![$($input.to_vec()),+]);
     }};

@@ -51,9 +51,9 @@ def _pilot(
     ins: Mapping[str, Sequence],
     outs: Mapping[str, Sequence],
     status: Sequence,
-    count: int,
 ) -> None:
     """Run the pilot columns in one C call, preserving input/output aliasing."""
+    count = len(status)
     scalar = ctypes.c_double if code == "d" else ctypes.c_float
     pointer = ctypes.POINTER(scalar)
     suffix = "" if code == "d" else "_f32"
@@ -98,7 +98,7 @@ def _batch(
         if len(view) != count:
             raise LengthMismatchError(*target, what, count, len(view))
     if target[0] in PILOT:
-        _pilot(code, target, ins, outs, status, count)
+        _pilot(code, target, ins, outs, status)
         return
     # Read every lane before the first write: an output buffer can also be an input buffer.
     results = []
