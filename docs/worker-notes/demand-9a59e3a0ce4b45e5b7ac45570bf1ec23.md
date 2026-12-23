@@ -8,3 +8,4 @@ Focused POM, release-file (including negative self-checks), and lint-standard ch
 The gate has passed lint standard v1 and Python lint and is compiling the workspace tests. Browser execution is still blocked by the default Python/greenlet ABI mismatch; no page code was changed.
 Added a Node packaging regression script under java/ and wired it into the gate. All seven cases pass: valid inputs, malformed XML, missing metadata, version mismatch, manual publishing, unpinned actions, and a forbidden workflow reference.
 The real Chromium Playwright smoke test passed using cached Python 3.12 dependencies: local index loaded and navigation reached the temperature-conversion page. Workspace tests continue to pass in the full gate.
+The full gate is still running; the workspace test results received so far pass. I am waiting for the remaining cross-target and binding checks before reporting completion.
