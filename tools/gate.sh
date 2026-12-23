@@ -720,6 +720,6 @@ env -u RICEMATH_PSYCHRO_LIB -u LD_LIBRARY_PATH java --enable-native-access=ALL-U
   -cp target/java/ricemath-psychro.jar:target/java/jar-test ReplayTest target/gate/capi-replay-table.txt
 env -u RICEMATH_PSYCHRO_LIB -u LD_LIBRARY_PATH java --enable-native-access=ALL-UNNAMED \
   -cp target/java/ricemath-psychro.jar:target/java/jar-test com.ricemath.psychro.LoaderTest
-python3 -I tools/check_java_pom.py java/pom.xml Cargo.toml .github/workflows/maven.yml
+python3 -I java/check_pom.py java/pom.xml Cargo.toml .github/workflows/maven.yml
 
 printf '\nGATE GREEN\n'
