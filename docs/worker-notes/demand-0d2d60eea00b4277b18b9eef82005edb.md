@@ -9,3 +9,4 @@ Full gate remains active; focused tests and lint checks are green. Waiting for t
 No further edits are needed after the passing Python suite and clean targeted linters. Full gate validation is still active.
 The gate stopped at Go staticcheck because its default cache directory is read-only. I will rerun the unchanged gate with writable cache environment overrides under /tmp; this is an execution-environment fix, not a repository change.
 The gate rerun with writable cache directories is progressing through the Rust, C, documentation, and uncertainty checks without failures.
+Gate rerun continues successfully through the full Rust workspace and no-default-features validation, including covariance, corner, jump, and uncertainty reference tests.
