@@ -23,22 +23,22 @@ static int std_cell(const XLOPER12 *cell, double *out) {
 static XLOPER12 uncertain_note(XCHAR buffer[TEXT_MAX + 1], int32_t note,
                                 const char *inputs) {
     int const unavailable = (note & 255) == 2;
-        const char *message = note == 0 ? "" : rm_psychro_note_text(note);
-        int position = note / 256;
-        const char *input = inputs;
-        while (position > 1 && input != NULL) {
-            input = strchr(input, ',');
-            if (input != NULL) { ++input; }
-            --position;
-        }
-        if (note / 256 > 0 && input != NULL) {
-            char name[64] = {0};
-            size_t length = strcspn(input, ",");
-            if (length >= sizeof name) { length = sizeof name - 1; }
-            memcpy(name, input, length);
-            return text(buffer, unavailable ? "unavailable: " : "near_limit: ", name);
-        }
-        return text(buffer, "", message);
+    const char *message = note == 0 ? "" : rm_psychro_note_text(note);
+    int position = note / 256;
+    const char *input = inputs;
+    while (position > 1 && input != NULL) {
+        input = strchr(input, ',');
+        if (input != NULL) { ++input; }
+        --position;
+    }
+    if (note / 256 > 0 && input != NULL) {
+        char name[64] = {0};
+        size_t length = strcspn(input, ",");
+        if (length >= sizeof name) { length = sizeof name - 1; }
+        memcpy(name, input, length);
+        return text(buffer, unavailable ? "unavailable: " : "near_limit: ", name);
+    }
+    return text(buffer, "", message);
 }
 
 static XLOPER12 *uncertain_answer(int32_t status, const double *value, const double *sd,
