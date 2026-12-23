@@ -431,7 +431,7 @@ Plain:
 library(ricemathpsychro)
 p <- sat_vap_pres_si(25)
 s <- calc_from_rel_hum_si(25, 0.5, 101325)
-cat(sprintf("%.3f Pa; %.6f kg/kg\n", p, s$hum_ratio))
+cat(sprintf("%.3f Pa; %.6f kg/kg\n", p, s[["hum_ratio"]]))
 ```
 ```text output
 3169.216 Pa; 0.009881 kg/kg
