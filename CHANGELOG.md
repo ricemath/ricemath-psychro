@@ -7,6 +7,8 @@ Before version 1.0, a change of the minor number can change the API.
 
 ## Unreleased
 
+- C# methods accept `Measured` numbers under the same names, with a result that holds the value, standard deviation, gradient and warnings. Plain calls do not change.
+
 - Six Rust batch functions have `_values` forms with plain values and separate status codes; C has binary64 and binary32 batch forms, and Python uses bulk calls for these functions.
 
 - Python and R calls accept optional measured numbers under the same names, preserve shared measurement correlations, and report nearby limits and unavailable outputs. Plain calls do not change.
