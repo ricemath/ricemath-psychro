@@ -37,8 +37,19 @@ internal static class Uncertain
 
             object?[] pa = x.Select(v => (object)v).ToArray();
             object?[] ma = x.Select((v, i) => (object)new Measured(v, u[i])).ToArray();
-            object? rm = meas.Invoke(null, ma);
-            object? rp = plain.Invoke(null, pa);
+            object? rm;
+            object? rp;
+            try
+            {
+                rm = meas.Invoke(null, ma);
+                rp = plain.Invoke(null, pa);
+            }
+            catch (TargetInvocationException e)
+            {
+                failures.Add($"uncertain replay {method}({t[3]}): {e.InnerException?.Message}");
+                continue;
+            }
+
             string output = t[2];
             MeasuredResult r = rm is MeasuredResult single ? single : (MeasuredResult)rm!.GetType().GetProperty(Pascal(output))!.GetValue(rm)!;
             double plainValue = rp is double d ? d : (double)rp!.GetType().GetProperty(Pascal(output))!.GetValue(rp)!;
@@ -127,7 +138,7 @@ internal static class Uncertain
         }
 
         MeasuredResult r = Psychro.HumRatioFromRelHumSi(new Measured(25.0, 0.1), new Measured(0.995, 0.01), Measured.Exact(101325.0));
-        if (r.Warnings.Count != 1 || !r.Warnings[0].Contains("relHum", StringComparison.Ordinal) || !r.ToString().Contains("near_limit", StringComparison.Ordinal))
+        if (r.Warnings.Count != 1 || !r.Warnings[0].Contains("rel_hum", StringComparison.Ordinal) || !r.ToString().Contains("near_limit", StringComparison.Ordinal))
         {
             failures.Add("near_limit warning missing or does not name the input: " + r);
         }

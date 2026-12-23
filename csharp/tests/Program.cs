@@ -93,6 +93,11 @@ internal static class Program
 
         foreach (string n in names)
         {
+            if (n.EndsWith("_batch", StringComparison.Ordinal))
+            {
+                continue; // The batch entry points take arrays and are outside this binding.
+            }
+
             bool f32 = n.EndsWith("_f32", StringComparison.Ordinal);
             string bare = f32 ? n[..^4] : n;
             string method = Pascal(bare["rm_psychro_".Length..]);

@@ -109,6 +109,47 @@ The header has no function that takes a slice and none that takes a callback, so
 
 The methods are safe to call from many threads.
 
+## Numbers with an uncertainty
+
+Plain calls do not change. To add an uncertainty, give each input as a `Measured(value, stdDev)`, in the order of the plain method. The standard deviation has the unit of its input. For a temperature it is a difference. Use `Measured.Exact(x)` for an exact input.
+
+| Plain call | Call with uncertainty |
+| --- | --- |
+| `Psychro.SatVapPresSi(25.0)` | `Psychro.SatVapPresSi(new Measured(25.0, 0.1))` |
+
+```csharp
+var t = new Measured(25.0, 0.1);
+MeasuredResult p = Psychro.SatVapPresSi(t);
+Console.WriteLine($"{p.Value:F3} +/- {p.StdDev:F3} Pa");
+```
+
+Output:
+
+```text
+3169.216 +/- 18.893 Pa
+```
+
+`Value` has the same bits as the plain result. `Gradient` holds the partial derivatives in input order. A method that gives many values returns a record, for example `CalcFromRelHumMeasured`, with one `MeasuredResult` for each value.
+
+A `near_limit` warning means that the nominal value plus or minus two standard deviations leaves the range of an input. The result is complete, and the warning names the input. `ToString()` shows it.
+
+```csharp
+MeasuredResult w = Psychro.HumRatioFromRelHumSi(t, new Measured(0.995, 0.01), Measured.Exact(101325.0));
+Console.WriteLine($"{w.Value:F6} +/- {w.StdDev:F6} kg/kg");
+Console.WriteLine(w.Warnings[0]);
+```
+
+Output:
+
+```text
+0.019977 +/- 0.000241 kg/kg
+near_limit in hum_ratio_from_rel_hum_si: input rel_hum, output hum_ratio
+```
+
+At a formula seam with a large jump an output is unavailable. Test `IsAvailable` first: to read `Value`, `StdDev` or `Gradient` of an unavailable output throws `PsychroException` (kind `Unavailable`) with the reason. A bad standard deviation (negative, infinite or NaN) throws `PsychroException` with kind `BadStdDev`. The method with the ending `Propagate` takes spans of values and standard deviations, and an optional row-major correlation matrix. It calls the C functions with `_propagate` at the end.
+
+Plain calls do not change.
+
 ## Functions
 
 Each function exists in the SI form (name ends with `Si`) and in the IP form (name ends with `Ip`), except the four temperature-scale functions. SI units are degrees Celsius, pascals, kilograms and metres. IP units are degrees Fahrenheit, psi, pounds and feet.
