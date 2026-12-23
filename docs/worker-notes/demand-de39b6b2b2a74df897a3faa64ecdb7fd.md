@@ -45,3 +45,5 @@ Go lint, race tests, C interop tests and benchmarks passed. Gate is running Go c
 Go cross-builds passed. Full gate is building and testing Python compiled/ctypes bindings and the wheel.
 Python wheel build and compiled/ctypes tests passed so far; full gate is moving through the remaining binding checks.
 Python tests completed (33 wheel checks and 252 package tests). MATLAB generation check and whitespace check pass; plain header still has no diff from the dependency head.
+Full gate is validating runnable site examples after successful Python validation; no new source changes or failures.
+Site example validation is taking longer than earlier checks; inspecting its active command while retaining the full gate run.
