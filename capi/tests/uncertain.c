@@ -41,6 +41,13 @@ static void plain32(const struct rm_uncertain_entry *entry,
         }
 }
 
+static double gradient_error(double actual, double reference, double sd, double expected)
+{
+    const double share = fabs(reference * sd) / fmax(expected, 1e-300);
+    return share >= 1e-6 ? fabs((actual - reference) / reference) :
+        fabs(actual - reference) * sd / fmax(expected, 1e-300);
+}
+
 static void replay_row(const struct rm_uncertain_entry *entry, const char *field,
                        const double *value, const double *reference)
 {
@@ -74,9 +81,7 @@ static void replay_row(const struct rm_uncertain_entry *entry, const char *field
         plain64(entry, value, v);
         check(fabs(s[k] - expected) <= 1e-9 * fmax(expected, 1e-300));
         for (int i = 0; i < entry->n; ++i) {
-            const double share = fabs(reference[i] * sd[i]) / fmax(expected, 1e-300);
-            const double err = share >= 1e-6 ? fabs((g[k * entry->n + i] - reference[i]) / reference[i]) :
-                fabs(g[k * entry->n + i] - reference[i]) * sd[i] / fmax(expected, 1e-300);
+            const double err = gradient_error(g[k * entry->n + i], reference[i], sd[i], expected);
             check(err <= 1e-9);
         }
         for (int i = 0; i < entry->m; ++i) {
@@ -91,10 +96,7 @@ static void replay_row(const struct rm_uncertain_entry *entry, const char *field
         plain32(entry, vf, ov);
         check(fabs((double)os[k] - expected) <= 1e-4 * fmax(expected, 1e-300));
         for (int i = 0; i < entry->n; ++i) {
-            const double share = fabs(reference[i] * sd[i]) / fmax(expected, 1e-300);
-            const double err = share >= 1e-6 ?
-                fabs(((double)og[k * entry->n + i] - reference[i]) / reference[i]) :
-                fabs((double)og[k * entry->n + i] - reference[i]) * sd[i] / fmax(expected, 1e-300);
+            const double err = gradient_error((double)og[k * entry->n + i], reference[i], sd[i], expected);
             check(err <= 1e-4);
         }
         for (int i = 0; i < entry->m; ++i) {

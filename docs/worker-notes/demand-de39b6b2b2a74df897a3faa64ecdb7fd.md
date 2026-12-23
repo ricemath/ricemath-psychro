@@ -13,3 +13,4 @@ The gate self-test hit a race copying the transient codegraph index; excluded th
 Focused C replay and strict GCC checks pass. Resolving cppcheck scope/nullability observations in the test harness; no runtime wrapper behavior changed.
 Added f32 gradient-reference comparisons, required-pointer checks, and bad-standard-deviation preservation. Documentation examples compile and execute in the Node test.
 Confirmed the plain header is byte-for-byte identical to dependency head db3831a. Initialized replay storage explicitly for GCC analyzer paths; the latest full gate is running.
+Correction: the plain header matches the dependency blob after Git checkout line-ending conversion; git diff reports no change. Removed duplicated gradient-comparison logic to meet C cognitive-complexity limits.
