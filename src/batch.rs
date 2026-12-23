@@ -5,7 +5,7 @@ use self::kernel as lanes;
 #[cfg(feature = "simd")]
 use crate::simd as lanes;
 use crate::system::{
-    self, System, Value, check_finite, check_not_negative, check_pressure, finite_result,
+    self, System, check_finite, check_not_negative, check_pressure, finite_result,
 };
 use crate::{Error, ErrorKind};
 use core::fmt;
@@ -153,97 +153,86 @@ impl Op {
         Ok(())
     }
 }
-fn run(
-    op: Op,
-    units: Units,
-    a: &[f64],
-    b: &[f64],
-    p: Option<&[f64]>,
-    out: &mut [Value],
-) -> Result<(), BatchError> {
-    for (argument, found) in [(op.names().1, b.len())]
-        .into_iter()
+fn shape(op: Op, a: &[f64], b: &[f64], p: Option<&[f64]>, out: usize, status: usize) -> Result<(), BatchError> {
+    for (argument, found) in [(op.names().1, b.len())].into_iter()
         .chain(p.map(|p| ("pressure", p.len())))
-        .chain(core::iter::once(("out", out.len())))
-    {
+        .chain([("out", out), ("status", status)]) {
         if found != a.len() {
-            return Err(BatchError::LengthMismatch {
-                argument,
-                expected: a.len(),
-                found,
-            });
+            return Err(BatchError::LengthMismatch { argument, expected: a.len(), found });
         }
-    }
-    let s = match units {
-        Units::Si => &system::SI,
-        Units::Ip => &system::IP,
-    };
-    let dummy = [1.0; BATCH_CHUNK];
-    for (((a, b), p), out) in a
-        .chunks(BATCH_CHUNK)
-        .zip(b.chunks(BATCH_CHUNK))
-        .zip(p.unwrap_or(a).chunks(BATCH_CHUNK))
-        .zip(out.chunks_mut(BATCH_CHUNK))
-    {
-        let (mut aa, mut bb, mut pp) = ([1.0; BATCH_CHUNK], [1.0; BATCH_CHUNK], [1.0; BATCH_CHUNK]);
-        let p = if matches!(op, Op::Volume | Op::Density) {
-            p
-        } else {
-            &dummy
-        };
-        let inputs = a.iter().zip(b).zip(p);
-        let buffers = aa.iter_mut().zip(&mut bb).zip(&mut pp);
-        for ((((&a, &b), &p), ((aa, bb), pp)), out) in inputs.zip(buffers).zip(out.iter_mut()) {
-            *out = op.validate(s, a, b, p).map(|()| 1.0);
-            if out.is_ok() {
-                *aa = a;
-                *bb = b;
-                *pp = p;
-            }
-        }
-        compute(op, s, &aa, &bb, &pp, out);
     }
     Ok(())
 }
-fn compute(op: Op, s: &System, a: &[f64], b: &[f64], p: &[f64], out: &mut [Value]) {
-    let (mut w, mut t, mut result) = ([1.0; BATCH_CHUNK], [1.0; BATCH_CHUNK], [1.0; BATCH_CHUNK]);
+fn code(op: Op, error: Error) -> i32 {
+    let (a, b, _) = op.names();
+    let position = if error.input() == a { 1 } else if error.input() == b { 2 } else if error.input() == "pressure" { 3 } else { 0 };
+    let kind = match error.kind() {
+        ErrorKind::OutOfRange => 1, ErrorKind::InconsistentInputs => 2,
+        ErrorKind::NoConvergence => 3, ErrorKind::NonFinite => 4,
+    };
+    kind + 256 * position
+}
+fn error(op: Op, code: i32) -> Error {
+    let kind = match code % 256 {
+        1 => ErrorKind::OutOfRange, 2 => ErrorKind::InconsistentInputs,
+        3 => ErrorKind::NoConvergence, _ => ErrorKind::NonFinite,
+    };
+    let (a, b, _) = op.names();
+    let input = match code / 256 { 1 => a, 2 => b, 3 => "pressure", _ => "" };
+    Error::new(kind, input)
+}
+fn run_values(op: Op, units: Units, a: &[f64], b: &[f64], p: Option<&[f64]>, out: &mut [f64], status: &mut [i32]) -> Result<(), BatchError> {
+    shape(op, a, b, p, out.len(), status.len())?;
+    let s = match units { Units::Si => &system::SI, Units::Ip => &system::IP };
+    for ((((a, b), p), out), status) in a.chunks(BATCH_CHUNK)
+        .zip(b.chunks(BATCH_CHUNK)).zip(p.unwrap_or(a).chunks(BATCH_CHUNK))
+        .zip(out.chunks_mut(BATCH_CHUNK)).zip(status.chunks_mut(BATCH_CHUNK)) {
+        let (mut aa, mut bb, mut pp) = ([1.0; BATCH_CHUNK], [1.0; BATCH_CHUNK], [1.0; BATCH_CHUNK]);
+        for (((((&a, &b), &p), aa), (bb, pp)), status) in a.iter().zip(b).zip(p)
+            .zip(&mut aa).zip(bb.iter_mut().zip(&mut pp)).zip(status.iter_mut()) {
+            let p = if matches!(op, Op::Volume | Op::Density) { p } else { 1.0 };
+            *status = op.validate(s, a, b, p).err().map_or(0, |e| code(op, e));
+            if *status == 0 { *aa = a; *bb = b; *pp = p; }
+        }
+        compute(op, s, &aa, &bb, &pp, out, status);
+    }
+    Ok(())
+}
+fn compute(op: Op, s: &System, a: &[f64], b: &[f64], p: &[f64], out: &mut [f64], status: &mut [i32]) {
+    let (mut w, mut t) = ([1.0; BATCH_CHUNK], [1.0; BATCH_CHUNK]);
     lanes::floor_hum_ratio(b, &mut w);
     lanes::absolute(a, s.zero_offset, &mut t);
     let (ca, lh, cv, es) = (s.cp_air, s.latent_heat, s.cp_vapour, s.enthalpy_scale);
     match op {
-        Op::Enthalpy => lanes::enthalpy(a, &w, ca, lh, cv, es, &mut result),
-        Op::Temperature => lanes::t_from_enthalpy(a, &w, ca, lh, cv, es, &mut result),
-        Op::Volume | Op::Density => {
-            lanes::volume(&t, &w, p, s.r_da, s.pressure_factor, &mut result);
-        }
-        Op::DryDensity => lanes::dry_density(&t, b, s.r_da, s.pressure_factor, &mut result),
-        Op::Humidity => lanes::hum_ratio_from_pw(a, b, &mut result),
+        Op::Enthalpy => lanes::enthalpy(a, &w, ca, lh, cv, es, out),
+        Op::Temperature => lanes::t_from_enthalpy(a, &w, ca, lh, cv, es, out),
+        Op::Volume | Op::Density => lanes::volume(&t, &w, p, s.r_da, s.pressure_factor, out),
+        Op::DryDensity => lanes::dry_density(&t, b, s.r_da, s.pressure_factor, out),
+        Op::Humidity => lanes::hum_ratio_from_pw(a, b, out),
     }
     if matches!(op, Op::Density) {
-        for (out, &v) in out.iter_mut().zip(&result) {
-            *out = out.and_then(|_| finite_result(v, "pressure"));
+        for (&v, status) in out.iter().zip(status.iter_mut()) {
+            if *status == 0 { *status = finite_result(v, "pressure").err().map_or(0, |e| code(op, e)); }
         }
-        lanes::density_from_volume(&w, &result, &mut t);
-        result = t;
+        lanes::density_from_volume(&w, out, &mut t);
+        for (out, &v) in out.iter_mut().zip(&t) { *out = v; }
     }
-    for (out, &v) in out.iter_mut().zip(&result) {
-        *out = out.and_then(|_| finite_result(v, op.names().2));
+    for (&v, status) in out.iter().zip(status.iter_mut()) {
+        if *status == 0 { *status = finite_result(v, op.names().2).err().map_or(0, |e| code(op, e)); }
     }
     if matches!(op, Op::Humidity) {
-        for (v, lane) in result.iter_mut().zip(out.iter()) {
-            *v = lane.unwrap_or(1.0);
-        }
-        lanes::floor_hum_ratio(&result, &mut w);
-        for (out, &v) in out.iter_mut().zip(&w) {
-            *out = out.map(|_| v);
-        }
+        lanes::floor_hum_ratio(out, &mut w);
+        for (out, &v) in out.iter_mut().zip(&w) { *out = v; }
+    }
+    for (out, &status) in out.iter_mut().zip(status.iter()) {
+        if status != 0 { *out = f64::NAN; }
     }
 }
 macro_rules! api {
     (@pressure) => { None };
     (@pressure $p:ident) => { Some($p) };
     (@example $p:ident) => { "&[101_325.0], " };
-    ($op:ident => $name:ident($a:ident, $b:ident $(, $p:ident)?)) => {
+    ($op:ident => $name:ident, $values:ident($a:ident, $b:ident $(, $p:ident)?)) => {
         #[doc = concat!("Batch version of [`crate::si::", stringify!($name), "`] and [`crate::ip::", stringify!($name), "`].")]
         ///
         /// # Usage
@@ -268,13 +257,53 @@ macro_rules! api {
         /// ```
         pub fn $name(units: Units, $a: &[f64], $b: &[f64], $($p: &[f64],)? out: &mut [Result<f64, Error>]) -> Result<(), BatchError> {
             let pressure = api!(@pressure $($p)?);
-            run(Op::$op, units, $a, $b, pressure, out)
+            shape(Op::$op, $a, $b, pressure, out.len(), out.len())?;
+            let (mut values, mut status) = ([0.0; BATCH_CHUNK], [0; BATCH_CHUNK]);
+            for (((a, b), p), out) in $a.chunks(BATCH_CHUNK).zip($b.chunks(BATCH_CHUNK))
+                .zip(pressure.unwrap_or($a).chunks(BATCH_CHUNK)).zip(out.chunks_mut(BATCH_CHUNK)) {
+                let n = out.len();
+                let values = &mut values[..n];
+                let status = &mut status[..n];
+                $values(units, a, b, $( { let $p = p; $p }, )? values, status)?;
+                let _ = p;
+                for ((out, &v), &status) in out.iter_mut().zip(values.iter()).zip(status.iter()) {
+                    *out = if status == 0 { Ok(v) } else { Err(error(Op::$op, status)) };
+                }
+            }
+            Ok(())
+        }
+        #[doc = concat!("Plain values and C-compatible lane statuses for [`", stringify!($name), "`].")]
+        ///
+        /// # Usage
+        /// Inputs, units, ranges and sources follow the linked scalar function.
+        /// Pass equal-length input, output and status slices; empty slices succeed.
+        /// A successful lane has status 0. Failed lanes contain NaN and a code:
+        /// kind (1 range, 2 inconsistent, 3 convergence, 4 nonfinite) plus
+        /// 256 times the one-based input position, or kind alone for an unnamed input.
+        ///
+        /// # Errors
+        /// Unequal lengths return `BatchError` before either output is written.
+        ///
+        /// # Examples
+        /// ```
+        /// use ricemath_psychro::batch::{self, Units};
+        /// let (mut out, mut status) = ([0.0], [-1]);
+        #[doc = concat!("batch::", stringify!($values), "(Units::Si, &[0.0], &[0.01], ", $(api!(@example $p),)? "&mut out, &mut status)?;")]
+        /// assert_eq!(status, [0]);
+        /// assert!(out[0].is_finite());
+        /// # Ok::<(), batch::BatchError>(())
+        /// ```
+        ///
+        /// # See also
+        #[doc = concat!("[`", stringify!($name), "`] returns a `Result` per lane.")]
+        pub fn $values(units: Units, $a: &[f64], $b: &[f64], $($p: &[f64],)? out: &mut [f64], status: &mut [i32]) -> Result<(), BatchError> {
+            run_values(Op::$op, units, $a, $b, api!(@pressure $($p)?), out, status)
         }
     };
 }
-api!(Enthalpy => moist_air_enthalpy(t_dry_bulb, hum_ratio));
-api!(Temperature => t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy, hum_ratio));
-api!(Volume => moist_air_volume(t_dry_bulb, hum_ratio, pressure));
-api!(Density => moist_air_density(t_dry_bulb, hum_ratio, pressure));
-api!(DryDensity => dry_air_density(t_dry_bulb, pressure));
-api!(Humidity => hum_ratio_from_vap_pres(vap_pres, pressure));
+api!(Enthalpy => moist_air_enthalpy, moist_air_enthalpy_values(t_dry_bulb, hum_ratio));
+api!(Temperature => t_dry_bulb_from_enthalpy_and_hum_ratio, t_dry_bulb_from_enthalpy_and_hum_ratio_values(enthalpy, hum_ratio));
+api!(Volume => moist_air_volume, moist_air_volume_values(t_dry_bulb, hum_ratio, pressure));
+api!(Density => moist_air_density, moist_air_density_values(t_dry_bulb, hum_ratio, pressure));
+api!(DryDensity => dry_air_density, dry_air_density_values(t_dry_bulb, pressure));
+api!(Humidity => hum_ratio_from_vap_pres, hum_ratio_from_vap_pres_values(vap_pres, pressure));
