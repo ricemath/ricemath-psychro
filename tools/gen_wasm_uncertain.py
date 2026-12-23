@@ -24,12 +24,14 @@ def build() -> str:
     """Return the text of the generated file."""
     specs = load_specs()
     signatures = {v: rust_params(v) for v in ("si", "ip")}
-    lines = [f"// {NOTE}", "", "macro_rules! uncertain_arms {", "    ($name:expr, $sys:expr, $v:expr, $s:expr) => {"]
+    lines = [
+        f"// {NOTE}", "", "macro_rules! uncertain_arms {",
+        "    ($name:expr, $sys:expr, $v:expr, $s:expr) => {",
+    ]
     lines.append("        match ($name, $sys) {")
     for name, spec in specs.items():
-        for variant, data in spec["variants"].items():
+        for variant in spec["variants"]:
             n = len(signatures[variant][name])
-            outputs = [o["name"] for o in data["outputs"]]
             code = 0 if variant == "si" else 1
             if name.startswith("calc_from_"):
                 idx = ", ".join(str(i) for i in range(len(FIELDS)))  # the table lists all 8 fields
