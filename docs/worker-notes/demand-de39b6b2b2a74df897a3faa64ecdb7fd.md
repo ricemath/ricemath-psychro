@@ -1,3 +1,4 @@
 Implement the optional C uncertainty ABI using the existing Rust propagation API and repository generators.
 Preserve the plain C header and existing ABI; add generated wrappers, focused C validation, and later documentation.
 Run focused checks followed by tools/gate.sh; record results and any blockers here.
+- 2026-12-23T00:03:43Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-de39b6b2b2a74df897a3faa64ecdb7fd.md.
