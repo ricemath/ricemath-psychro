@@ -31,8 +31,8 @@ func Exact(value float64) Measured { return Measured{Value: value} }
 // WarningKind says what a warning is about.
 type WarningKind int
 
-// NearLimit: nominal +/- 2 standard deviations of an input leaves its range, or the nominal point
-// is within 2 standard deviations of a seam (a corner).
+// NearLimit means that nominal +/- 2 standard deviations of an input leaves its range, or that the
+// nominal point is within 2 standard deviations of a seam (a corner).
 const NearLimit WarningKind = iota
 
 // Warning names the input, or the seam, that is near its limit. It is not an error.
@@ -71,7 +71,7 @@ func (r Result) String() string {
 
 // MoistAirU is the state of moist air with an uncertainty for each field (see MoistAir).
 type MoistAirU struct {
-	HumRatio, TWetBulb, TDewPoint, RelHum                        Result
+	HumRatio, TWetBulb, TDewPoint, RelHum                         Result
 	VapPres, MoistAirEnthalpy, MoistAirVolume, DegreeOfSaturation Result
 }
 

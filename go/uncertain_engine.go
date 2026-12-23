@@ -278,7 +278,7 @@ func single(d dual) outs {
 
 // eval evaluates one function: values and gradients of all its outputs.
 //
-//nolint:gocyclo // one case for each function, as in the Rust module
+//nolint:gocyclo,funlen // one case for each function, as in the Rust module
 func (s *System) eval(name string, x [3]float64, c *evalCtx) (outs, error) {
 	a, b, p := dvar(x[0], 0), dvar(x[1], 1), dvar(x[2], 2)
 	switch name {
@@ -366,8 +366,6 @@ func (s *System) wetBulbOutput(name string, a, b, p dual, c *evalCtx) (outs, err
 }
 
 // evalThermal holds the thermal, volume and atmosphere formulas.
-//
-//nolint:gocyclo // one case for each function, as in the Rust module
 func (s *System) evalThermal(name string, a, b, p dual, c *evalCtx) (outs, error) {
 	switch name {
 	case "dry_air_enthalpy":

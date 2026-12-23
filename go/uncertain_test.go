@@ -23,8 +23,9 @@ func mustMeasured(t *testing.T, v, sd float64) Measured {
 
 func floats(t *testing.T, text string) []float64 {
 	t.Helper()
-	var out []float64
-	for _, f := range strings.Split(text, ",") {
+	parts := strings.Split(text, ",")
+	out := make([]float64, 0, len(parts))
+	for _, f := range parts {
 		v, err := strconv.ParseFloat(f, 64)
 		if err != nil {
 			t.Fatal(err)

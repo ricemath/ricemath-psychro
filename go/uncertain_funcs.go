@@ -22,9 +22,18 @@ func p3(f func(*System, float64, float64, float64) (float64, error)) plainFn {
 }
 
 var uncertainSpecs = map[string]funcSpec{
-	"calc_from_rel_hum":     {fields("t_dry_bulb rel_hum pressure"), func(s *System, x []float64) (float64, error) { _, err := s.CalcFromRelHum(x[0], x[1], x[2]); return 0, err }},
-	"calc_from_t_dew_point": {fields("t_dry_bulb t_dew_point pressure"), func(s *System, x []float64) (float64, error) { _, err := s.CalcFromTDewPoint(x[0], x[1], x[2]); return 0, err }},
-	"calc_from_t_wet_bulb":  {fields("t_dry_bulb t_wet_bulb pressure"), func(s *System, x []float64) (float64, error) { _, err := s.CalcFromTWetBulb(x[0], x[1], x[2]); return 0, err }},
+	"calc_from_rel_hum": {fields("t_dry_bulb rel_hum pressure"), func(s *System, x []float64) (float64, error) {
+		_, err := s.CalcFromRelHum(x[0], x[1], x[2])
+		return 0, err
+	}},
+	"calc_from_t_dew_point": {fields("t_dry_bulb t_dew_point pressure"), func(s *System, x []float64) (float64, error) {
+		_, err := s.CalcFromTDewPoint(x[0], x[1], x[2])
+		return 0, err
+	}},
+	"calc_from_t_wet_bulb": {fields("t_dry_bulb t_wet_bulb pressure"), func(s *System, x []float64) (float64, error) {
+		_, err := s.CalcFromTWetBulb(x[0], x[1], x[2])
+		return 0, err
+	}},
 
 	"degree_of_saturation":                           {fields("t_dry_bulb hum_ratio pressure"), p3((*System).DegreeOfSaturation)},
 	"dry_air_density":                                {fields("t_dry_bulb pressure"), p2((*System).DryAirDensity)},
