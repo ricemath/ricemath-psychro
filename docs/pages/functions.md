@@ -992,12 +992,12 @@ Batch functions take plain numbers only.
 
 **Method:** It calls the single functions in order and collects the results in one state.
 
+**With an uncertainty:** `calc_from_t_wet_bulb_u` (or `calc_from_t_wet_bulb_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7, dew point limited to dry bulb give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
+
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-psychro/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-psychro/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-**With an uncertainty:** `calc_from_t_wet_bulb_u` (or `calc_from_t_wet_bulb_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7, dew point limited to dry bulb give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
-
