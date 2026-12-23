@@ -66,6 +66,8 @@
 
 14. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 6 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
 
+15. The C# assembly `csharp/` (`RiceMath.Psychro`, `net10.0`, `LibraryImport` over the C library, no package) is written by `csharp/gen_csharp.py` from the C header (never edit `csharp/src/Psychro.g.cs` by hand); C# rows edit only `csharp/` (the document row also `README.md`), add at most 6 new files, keep the C# steps of `tools/gate.sh` green, put build output under `target/`, and write a lint exception only as `#pragma warning disable <id> // reason`.
+
 ## 5. Where things are
 
 | Path | Content |
