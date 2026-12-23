@@ -343,8 +343,7 @@ from array import array
 import math
 import pyrmathpsychro as psy
 
-inputs = {"t_dry_bulb": array("d", [20.0, math.nan]),
-          "hum_ratio": array("d", [0.01, 0.01])}
+inputs = {"t_dry_bulb": array("d", [20.0, math.nan]), "hum_ratio": array("d", [0.01, 0.01])}
 out = {"moist_air_enthalpy": array("d", [0.0, 0.0])}
 status = array("i", [-1, -1])
 psy.call_batch("moist_air_enthalpy", "si", inputs, out, status)
