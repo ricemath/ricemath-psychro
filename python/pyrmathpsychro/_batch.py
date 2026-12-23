@@ -45,6 +45,40 @@ def _view(item: Buffer, code: str, what: str, *, writable: bool) -> Sequence:
     return view.cast("B").cast(code) if view.nbytes else ()
 
 
+def _pilot(
+    code: str,
+    target: tuple[str, str],
+    ins: Mapping[str, Sequence],
+    outs: Mapping[str, Sequence],
+    status: Sequence,
+    count: int,
+) -> None:
+    """Run the pilot columns in one C call, preserving input/output aliasing."""
+    scalar = ctypes.c_double if code == "d" else ctypes.c_float
+    pointer = ctypes.POINTER(scalar)
+    suffix = "" if code == "d" else "_f32"
+    fn = getattr(LIB, f"rm_psychro_{target[0]}_{target[1]}{suffix}_batch")
+    fn.argtypes = [
+        ctypes.c_size_t,
+        *([pointer] * (len(ins) + 1)),
+        ctypes.POINTER(ctypes.c_int32),
+    ]
+    fn.restype = ctypes.c_int32
+    # Snapshot inputs to support read-only buffers and overlapping columns.
+    vectors = [(scalar * count)(*view) for view in ins.values()]
+    values = (scalar * count)()
+    codes = (ctypes.c_int32 * count)()
+    result = fn(count, *vectors, values, codes)
+    if result:
+        message = f"batch call failed with status {result}"
+        raise RuntimeError(message)
+    for view in outs.values():
+        for lane, value in enumerate(values):
+            view[lane] = value
+    for lane, value in enumerate(codes):
+        status[lane] = value
+
+
 def _batch(
     run: Callable,
     code: str,
@@ -64,29 +98,7 @@ def _batch(
         if len(view) != count:
             raise LengthMismatchError(*target, what, count, len(view))
     if target[0] in PILOT:
-        scalar = ctypes.c_double if code == "d" else ctypes.c_float
-        pointer = ctypes.POINTER(scalar)
-        suffix = "" if code == "d" else "_f32"
-        fn = getattr(LIB, f"rm_psychro_{target[0]}_{target[1]}{suffix}_batch")
-        fn.argtypes = [
-            ctypes.c_size_t,
-            *([pointer] * (len(ins) + 1)),
-            ctypes.POINTER(ctypes.c_int32),
-        ]
-        fn.restype = ctypes.c_int32
-        # Snapshot inputs to support read-only buffers and overlapping columns.
-        vectors = [(scalar * count)(*view) for view in ins.values()]
-        values = (scalar * count)()
-        codes = (ctypes.c_int32 * count)()
-        result = fn(count, *vectors, values, codes)
-        if result:
-            message = f"batch call failed with status {result}"
-            raise RuntimeError(message)
-        for view in outs.values():
-            for lane, value in enumerate(values):
-                view[lane] = value
-        for lane, value in enumerate(codes):
-            status[lane] = value
+        _pilot(code, target, ins, outs, status, count)
         return
     # Read every lane before the first write: an output buffer can also be an input buffer.
     results = []
