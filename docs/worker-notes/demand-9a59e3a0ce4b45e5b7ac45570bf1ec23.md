@@ -10,3 +10,4 @@ The no-default-features tests are passing, including action pins and fixture rep
 Gate feature suites continue to pass; monitoring the remaining checks without expanding the change.
 The gate reached host/ARM verification with all preceding stages passing; waiting for binding and packaging checks.
 The full gate stopped at Go staticcheck because its default cache is read-only. I will rerun with task-local writable cache directories; release checks passed.
+- 2026-12-23T03:56:39Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/generated/ricemath_psychro_uncertain.h, capi/generated/uncertain.rs, capi/generated/uncertain_table.h, capi/src/lib.rs, capi/src/uncertain.rs, capi/tests/doc_examples.mjs, capi/tests/mutants_11_error_code.rs, capi/tests/mutants_1_error_code.rs, capi/tests/mutants_20_error_code.rs, capi/tests/mutants_21_error_code.rs.
