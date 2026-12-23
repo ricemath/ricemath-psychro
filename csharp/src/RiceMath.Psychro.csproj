@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <AssemblyName>RiceMath.Psychro</AssemblyName>
+    <RootNamespace>RiceMath.Psychro</RootNamespace>
+    <BaseOutputPath>../../target/csharp/bin/</BaseOutputPath>
+    <BaseIntermediateOutputPath>../../target/csharp/obj/lib/</BaseIntermediateOutputPath>
+    <RestoreSources></RestoreSources>
+  </PropertyGroup>
+
+</Project>
