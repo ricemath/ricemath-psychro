@@ -30,3 +30,5 @@ The Cortex-M no_std static library builds and its 520 exports match both headers
 Full gate continues through SIMD build/test coverage; host and ARM C ABI symbol checks and focused runtime checks are green.
 SIMD uncertainty tests are passing, including corner and jump cases. No additional edits made during validation.
 Full gate reached aarch64 SIMD runtime checks; core, no_std, host SIMD and new C checks remain passing.
+All 10,404 fixtures replayed successfully and generated docs/site checks passed. The gate is now validating WebAssembly and language bindings.
+The full gate passed native C uncertainty replay/layout checks and both host/ARM symbol comparisons, then advanced to Go and the remaining language bindings.
