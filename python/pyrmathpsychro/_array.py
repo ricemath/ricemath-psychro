@@ -14,10 +14,10 @@ if TYPE_CHECKING:
 MESSAGE = "array calls need NumPy: install it with `pip install pyrmathpsychro[numpy]`"
 
 
-def _numpy() -> Any:  # noqa: ANN401 - the module has no stub when NumPy is absent
+def _numpy() -> Any:
     """Import NumPy on first use, or raise an ImportError that names the extra."""
     try:
-        import numpy  # noqa: PLC0415 - NumPy is an optional extra
+        import numpy
     except ImportError as error:
         raise ImportError(MESSAGE) from error
     return numpy
@@ -30,7 +30,7 @@ def _run(
     dtype: str,
 ) -> tuple[dict[str, Any], Any]:
     np = _numpy()
-    import pyrmathpsychro as psy  # noqa: PLC0415 - use the compiled kernel when present
+    import pyrmathpsychro as psy
 
     run = psy.call_batch if dtype == "float64" else psy.call32_batch
     info = find(name, variant)
