@@ -583,6 +583,29 @@ names an input or seam. An unavailable output has `#N/A` in its first two cells
 and a reason in the third. Other rows remain available. No available output gives
 `#NUM!`. See [Excel](../excel.md#uncertainty) and [XLL](../excel-xll.md#uncertainty).
 
+## C#
+
+C# has overloads under the same names. Each input is a `Measured(value, stdDev)`,
+or `Measured.Exact(value)` for an exact input. A result has `Value`, `StdDev`,
+`Gradient` and `Warnings`; `ToString()` shows the warnings. Test `IsAvailable`
+before you read an output that may be unavailable: reading it throws
+`PsychroException`. The `Propagate` forms take spans and a row-major
+correlation matrix.
+
+Plain:
+
+```csharp
+double p = Psychro.SatVapPresSi(25.0);
+```
+
+With an uncertainty:
+
+```csharp
+MeasuredResult p = Psychro.SatVapPresSi(new Measured(25.0, 0.1));
+Console.WriteLine($"{p.Value:F3} +/- {p.StdDev:F3} Pa");
+// 3169.216 +/- 18.893 Pa
+```
+
 ## Perl and MATLAB
 
 These interfaces currently take plain numbers only. Their measured-input forms

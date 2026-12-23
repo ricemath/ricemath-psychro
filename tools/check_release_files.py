@@ -110,7 +110,7 @@ def maven_problems(text: str) -> list[str]:
 
 
 def nuget_problems(text: str) -> list[str]:
-    """Allow only NUGET_API_KEY, once, in the env of the tag-only publish job (environment nuget)."""
+    """Allow only NUGET_API_KEY, once, in the env of the tag-only publish job."""
     out = []
     if re.findall(r"secrets\.[A-Za-z_]+", text) != ["secrets.NUGET_API_KEY"]:
         out.append("nuget.yml: the only secret may be NUGET_API_KEY, used once")
@@ -119,11 +119,12 @@ def nuget_problems(text: str) -> list[str]:
         out.append("nuget.yml: publish needs environment nuget")
     if publish.get("if") != "github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')":
         out.append("nuget.yml: publish must require a v* tag push")
-    for step in publish.get("steps", []):
-        if "nuget push" in str(step.get("run", "")) and step.get("env") != {
-            "NUGET_API_KEY": "${{ secrets.NUGET_API_KEY }}"
-        }:
-            out.append("nuget.yml: the push step env is not only NUGET_API_KEY from secrets")
+    key_env = {"NUGET_API_KEY": "${{ secrets.NUGET_API_KEY }}"}
+    out.extend(
+        "nuget.yml: the push step env is not only NUGET_API_KEY from secrets"
+        for step in publish.get("steps", [])
+        if "nuget push" in str(step.get("run", "")) and step.get("env") != key_env
+    )
     return out
 
 

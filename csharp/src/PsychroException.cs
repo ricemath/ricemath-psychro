@@ -14,6 +14,14 @@ public sealed class PsychroException : Exception
         InputName = inputName;
     }
 
+    private PsychroException(PsychroErrorKind kind, string function, string message)
+        : base(message)
+    {
+        Kind = kind;
+        Function = function;
+        InputIndex = -1;
+    }
+
     /// <summary>Gets the kind of the error.</summary>
     public PsychroErrorKind Kind { get; }
 
@@ -41,10 +49,24 @@ public sealed class PsychroException : Exception
                 2 => PsychroErrorKind.InconsistentInputs,
                 3 => PsychroErrorKind.NoConvergence,
                 4 => PsychroErrorKind.NonFinite,
+                6 => PsychroErrorKind.BadStdDev,
+                7 => PsychroErrorKind.BadCorrelation,
+                8 => PsychroErrorKind.Unavailable,
                 _ => PsychroErrorKind.Unknown,
             };
+        if (kind == PsychroErrorKind.BadStdDev)
+        {
+            name = name is null ? "std_dev" : "std_dev of " + name;
+        }
+
         return new PsychroException(kind, function, name is null ? -1 : index, name);
     }
+
+    internal static PsychroException Unavailable(string function, string output, string reason) =>
+        new(PsychroErrorKind.Unavailable, function, $"unavailable in {function}: output {output}: {reason}");
+
+    internal static PsychroException BadArgument(string function, PsychroErrorKind kind, string what) =>
+        new(kind, function, $"{KindText(kind)} in {function}: {what}");
 
     private static string KindText(PsychroErrorKind kind) => kind switch
     {
@@ -53,6 +75,9 @@ public sealed class PsychroException : Exception
         PsychroErrorKind.NoConvergence => "no_convergence",
         PsychroErrorKind.NonFinite => "non_finite",
         PsychroErrorKind.NullOutput => "null_output",
+        PsychroErrorKind.BadStdDev => "bad_std_dev",
+        PsychroErrorKind.BadCorrelation => "bad_correlation",
+        PsychroErrorKind.Unavailable => "unavailable",
         _ => "unknown",
     };
 
