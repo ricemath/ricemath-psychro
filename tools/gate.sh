@@ -699,4 +699,19 @@ java_run ReplayTest target/gate/capi-replay-table.txt
 java_run BehaviourTest capi/generated/ricemath_psychro.h java/README.md
 javadoc -Xdoclint:all -Werror --release 22 -quiet -d target/java/doc $(find java/src/main/java -name '*.java' | sort)
 
+step "Java: jar with the library under native/<os>-<arch>, replay from the jar with no property and no path, pom.xml checked"
+java_os=linux; java_arch=x86_64
+case "$(uname -m)" in aarch64|arm64) java_arch=aarch64;; esac
+rm -rf target/java/jar-native target/java/jar-test
+mkdir -p "target/java/jar-native/native/$java_os-$java_arch" target/java/jar-test
+cp target/release/libricemath_psychro_capi.so "target/java/jar-native/native/$java_os-$java_arch/"
+jar --create --file target/java/ricemath-psychro.jar -C target/java/classes . -C target/java/jar-native .
+javac --release 22 -Xlint:all -Werror -cp target/java/ricemath-psychro.jar -d target/java/jar-test \
+  java/src/test/java/ReplayTest.java java/src/test/java/com/ricemath/psychro/LoaderTest.java
+env -u RICEMATH_PSYCHRO_LIB -u LD_LIBRARY_PATH java --enable-native-access=ALL-UNNAMED \
+  -cp target/java/ricemath-psychro.jar:target/java/jar-test ReplayTest target/gate/capi-replay-table.txt
+env -u RICEMATH_PSYCHRO_LIB -u LD_LIBRARY_PATH java --enable-native-access=ALL-UNNAMED \
+  -cp target/java/ricemath-psychro.jar:target/java/jar-test com.ricemath.psychro.LoaderTest
+python3 -I tools/check_java_pom.py java/pom.xml Cargo.toml .github/workflows/maven.yml
+
 printf '\nGATE GREEN\n'

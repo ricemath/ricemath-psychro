@@ -78,6 +78,8 @@ jobs:
 
   jar:
     needs: build
+    env:
+      LIB_CAPI_PACKAGE: ricemath-psychro-capi
     strategy:
       fail-fast: false
       matrix:
@@ -93,6 +95,9 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: native-*
@@ -118,9 +123,11 @@ jobs:
           jar --create --file target/ricemath-psychro.jar -C target/java/classes . -C java/src/main/resources .
           jar tf target/ricemath-psychro.jar | grep '^native/'
           javac --release 22 -cp target/ricemath-psychro.jar -d target/java/test java/src/test/java/ReplayTest.java
-          echo "The replay table comes from the C library replay of the repository."
-          test -f tests/fixtures/capi-replay-table.txt || { echo "no replay table; run the build job on the factory"; exit 0; }
-          java --enable-native-access=ALL-UNNAMED -cp "target/ricemath-psychro.jar${PATH_SEP:-:}target/java/test" ReplayTest tests/fixtures/capi-replay-table.txt
+          mkdir -p target/gate
+          cargo run --locked --quiet --example validation_report -- target/gate/validation-report.json target/gate/replay-config.json
+          cargo run --locked --quiet -p "$LIB_CAPI_PACKAGE" --example fixture_table -- target/gate/replay-config.json target/gate/capi-replay-table.txt
+          sep=':'; if [[ "$RUNNER_OS" == Windows ]]; then sep=';'; fi
+          java --enable-native-access=ALL-UNNAMED -cp "target/ricemath-psychro.jar${sep}target/java/test" ReplayTest target/gate/capi-replay-table.txt
 
   publish:
     needs: jar

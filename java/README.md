@@ -8,6 +8,28 @@ Air always holds some water. This library does the sums about air and the water 
 
 ## Install
 
+Add one dependency. The jar holds the C library for each platform, so you install no C library.
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-psychro</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle:
+
+```text
+implementation("com.ricemath:ricemath-psychro:0.1.2")
+```
+
+Platforms in the jar (folder `native/<os>-<arch>/`): linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64, windows-x86_64. On another platform the loader stops with a message that names the platform and the property `ricemath.psychro.lib`.
+
+The rest of this section is for a build from source.
+
 You need Java 22 or later and the C library `ricemath_psychro_capi` (the file `libricemath_psychro_capi.so` on Linux, `.dylib` on macOS, `ricemath_psychro_capi.dll` on Windows). The package uses the Foreign Function and Memory API of Java. It has no other dependency.
 
 1. Put the compiled classes of `com.ricemath.psychro` on your class path.
