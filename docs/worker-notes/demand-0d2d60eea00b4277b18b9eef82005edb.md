@@ -54,3 +54,4 @@ All Python modes pass, including installed-wheel correlation and partial-result 
 All Python modes pass, including installed-wheel correlation and partial-result tests. Full gate is in the remaining language/example checks; expanded R fixture replay is also running directly.
 All Python modes pass, including installed-wheel correlation and partial-result tests. Full gate is in the remaining language/example checks; expanded R fixture replay is also running directly.
 All Python modes pass, including installed-wheel correlation and partial-result tests. Full gate is in the remaining language/example checks; expanded R fixture replay is also running directly.
+Completed: full tools/gate.sh exited 0 and ended GATE GREEN with XDG_CACHE_HOME under target/. Python: 290 tests in each mode plus 33 wheel tests; R: full fixture replay and uncertainty cases pass. Playwright browser smoke check could not run because the module is unavailable offline.
