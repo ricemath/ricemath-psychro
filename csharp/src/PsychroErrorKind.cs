@@ -18,6 +18,15 @@ public enum PsychroErrorKind
     /// <summary>The C library reports a null output pointer.</summary>
     NullOutput,
 
+    /// <summary>A standard deviation is negative, infinite or NaN.</summary>
+    BadStdDev,
+
+    /// <summary>A correlation matrix is not valid.</summary>
+    BadCorrelation,
+
+    /// <summary>An output is unavailable because of a jump at a formula seam.</summary>
+    Unavailable,
+
     /// <summary>The C library reports a kind that this version does not know.</summary>
     Unknown,
 }
