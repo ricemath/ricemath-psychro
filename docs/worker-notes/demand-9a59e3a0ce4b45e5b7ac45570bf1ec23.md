@@ -14,3 +14,4 @@ The full gate stopped at Go staticcheck because its default cache is read-only. 
 The gate rerun uses writable task-local caches. Independently built the native jar and ran its replay and missing-platform loader tests.
 Jar replay passed 8,324 value rows and 928 error rows; LoaderTest passed the missing-platform/property diagnostic. Full gate rerun continues.
 The cache-configured gate rerun remains green through Rust feature checks; no further source edits made.
+Gate rerun reached host/ARM verification again; monitoring for the prior Go cache failure and later binding checks.
