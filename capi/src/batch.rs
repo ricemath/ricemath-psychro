@@ -38,7 +38,7 @@ macro_rules! batch_api {
             let mut values = [0.0; CHUNK];
             let mut codes = [0; CHUNK];
             let _ = ricemath_psychro::batch::$run(ricemath_psychro::batch::Units::$units,
-                $(&$input[..n],)+ &mut values[..n], &mut codes[..n]);
+                $($input.get(..n).unwrap_or(&[]),)+ values.get_mut(..n).unwrap_or(&mut []), codes.get_mut(..n).unwrap_or(&mut []));
             for ((v, &x), (status, &code)) in $out.iter_mut().skip(offset).zip(&values).take(n)
                 .zip($status.iter_mut().skip(offset).zip(&codes)) {
                 #[expect(clippy::cast_possible_truncation, reason = "f32 API rounds once after the f64 computation")]

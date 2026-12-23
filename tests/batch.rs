@@ -27,12 +27,18 @@ macro_rules! cases {
     };
 }
 cases!(
-    moist_air_enthalpy, moist_air_enthalpy_values(t_dry_bulb, hum_ratio),
-    t_dry_bulb_from_enthalpy_and_hum_ratio, t_dry_bulb_from_enthalpy_and_hum_ratio_values(enthalpy, hum_ratio),
-    moist_air_volume, moist_air_volume_values(t_dry_bulb, hum_ratio, pressure),
-    moist_air_density, moist_air_density_values(t_dry_bulb, hum_ratio, pressure),
-    dry_air_density, dry_air_density_values(t_dry_bulb, pressure),
-    hum_ratio_from_vap_pres, hum_ratio_from_vap_pres_values(vap_pres, pressure)
+    moist_air_enthalpy,
+    moist_air_enthalpy_values(t_dry_bulb, hum_ratio),
+    t_dry_bulb_from_enthalpy_and_hum_ratio,
+    t_dry_bulb_from_enthalpy_and_hum_ratio_values(enthalpy, hum_ratio),
+    moist_air_volume,
+    moist_air_volume_values(t_dry_bulb, hum_ratio, pressure),
+    moist_air_density,
+    moist_air_density_values(t_dry_bulb, hum_ratio, pressure),
+    dry_air_density,
+    dry_air_density_values(t_dry_bulb, pressure),
+    hum_ratio_from_vap_pres,
+    hum_ratio_from_vap_pres_values(vap_pres, pressure)
 );
 fn same(x: Value, y: Value) {
     match (x, y) {
@@ -48,7 +54,10 @@ fn verify(c: &Case, u: Units, a: &[f64], b: &[f64], p: &[f64]) {
     (c.values)(u, a, b, p, &mut values, &mut status).unwrap();
     for ((old, value), code) in out.iter().zip(values).zip(status) {
         match old {
-            Ok(expected) => { assert_eq!(value.to_bits(), expected.to_bits()); assert_eq!(code, 0); }
+            Ok(expected) => {
+                assert_eq!(value.to_bits(), expected.to_bits());
+                assert_eq!(code, 0);
+            }
             Err(error) => {
                 assert!(value.is_nan());
                 let kind = match error.kind() {
@@ -57,7 +66,11 @@ fn verify(c: &Case, u: Units, a: &[f64], b: &[f64], p: &[f64]) {
                     ricemath_psychro::ErrorKind::NoConvergence => 3,
                     _ => 4,
                 };
-                let position = c.args.iter().position(|name| *name == error.input()).map_or(0, |i| i + 1);
+                let position = c
+                    .args
+                    .iter()
+                    .position(|name| *name == error.input())
+                    .map_or(0, |i| i + 1);
                 assert_eq!(code, kind + 256 * i32::try_from(position).unwrap());
             }
         }
@@ -170,7 +183,13 @@ fn value_status_shape_errors_do_not_write() {
         let mut values = [99.0];
         let mut status = [77, 88];
         let result = (c.values)(u, &[20.0], &[0.01], &[101_325.0], &mut values, &mut status);
-        assert!(matches!(result, Err(BatchError::LengthMismatch { argument: "status", .. })));
+        assert!(matches!(
+            result,
+            Err(BatchError::LengthMismatch {
+                argument: "status",
+                ..
+            })
+        ));
         assert_eq!(values, [99.0]);
         assert_eq!(status, [77, 88]);
     }

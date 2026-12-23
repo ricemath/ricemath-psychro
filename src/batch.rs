@@ -343,8 +343,8 @@ macro_rules! api {
             for (((a, b), p), out) in $a.chunks(BATCH_CHUNK).zip($b.chunks(BATCH_CHUNK))
                 .zip(pressure.unwrap_or($a).chunks(BATCH_CHUNK)).zip(out.chunks_mut(BATCH_CHUNK)) {
                 let n = out.len();
-                let values = &mut values[..n];
-                let status = &mut status[..n];
+                let values = values.get_mut(..n).unwrap_or(&mut []);
+                let status = status.get_mut(..n).unwrap_or(&mut []);
                 $values(units, a, b, $( { let $p = p; $p }, )? values, status)?;
                 let _ = p;
                 for ((out, &v), &status) in out.iter_mut().zip(values.iter()).zip(status.iter()) {

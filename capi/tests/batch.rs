@@ -33,11 +33,17 @@ macro_rules! compare {
 fn pilot_c_columns_match_scalar() {
     // Given good and bad lanes across chunk boundaries, when C batches run,
     // then their values and encoded errors equal independent scalar C calls.
-    let a: Vec<f64> = (0..129).map(|i| [20.0, 0.0, -300.0, f64::NAN, f64::MAX][i % 5]).collect();
-    let b: Vec<f64> = (0..129).map(|i| [0.01, -1.0, 0.0, f64::INFINITY, 100.0][i % 5]).collect();
-    let p: Vec<f64> = (0..129).map(|i| [101_325.0, 0.0, -1.0, f64::NAN, 1.0][i % 5]).collect();
-    macro_rules! run { ($($s:ident, $batch:ident, $typ:ty $(,$p:ident)?);+ $(;)?) => { $(compare!($s, $batch, $typ, &a, &b $(,&$p)?);)+ }; }
-    run!(
+    let a: Vec<f64> = (0..129)
+        .map(|i| [20.0, 0.0, -300.0, f64::NAN, f64::MAX][i % 5])
+        .collect();
+    let b: Vec<f64> = (0..129)
+        .map(|i| [0.01, -1.0, 0.0, f64::INFINITY, 100.0][i % 5])
+        .collect();
+    let p: Vec<f64> = (0..129)
+        .map(|i| [101_325.0, 0.0, -1.0, f64::NAN, 1.0][i % 5])
+        .collect();
+    macro_rules! run { ($a:ident, $b:ident; $($s:ident, $batch:ident, $typ:ty $(,$p:ident)?);+ $(;)?) => { $(compare!($s, $batch, $typ, &$a, &$b $(,&$p)?);)+ }; }
+    run!(a, b;
         rm_psychro_moist_air_enthalpy_si, rm_psychro_moist_air_enthalpy_si_batch, f64;
         rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si, rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_batch, f64;
         rm_psychro_moist_air_volume_si, rm_psychro_moist_air_volume_si_batch, f64,p;
@@ -54,7 +60,7 @@ fn pilot_c_columns_match_scalar() {
     let a: Vec<f32> = a.iter().map(|&v| v as f32).collect();
     let b: Vec<f32> = b.iter().map(|&v| v as f32).collect();
     let p: Vec<f32> = p.iter().map(|&v| v as f32).collect();
-    run!(
+    run!(a, b;
         rm_psychro_moist_air_enthalpy_si_f32, rm_psychro_moist_air_enthalpy_si_f32_batch, f32;
         rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32, rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32_batch, f32;
         rm_psychro_moist_air_volume_si_f32, rm_psychro_moist_air_volume_si_f32_batch, f32,p;
