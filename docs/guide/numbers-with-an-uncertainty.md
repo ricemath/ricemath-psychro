@@ -150,6 +150,266 @@ func main() {
 Read `Warning` on the result and `Err` on the state for each unavailable field.
 A warning says `near_limit` and names the input; an unavailable field has a reason.
 
+## C
+
+Use `_u` with `rm_measured`. Always read each output’s `note`: call
+`rm_psychro_note_text(note)` for `near_limit: t_dry_bulb`, or the reason
+an output is unavailable. Note kind 2 means unavailable; do not use its NaN
+numeric fields. `_propagate` accepts a row-major correlation matrix.
+
+Plain:
+
+```c run
+#include <stdio.h>
+#include "ricemath_psychro.h"
+int main(void) {
+    double p, h, wet, dew, vap, enthalpy, volume, degree;
+    if (rm_psychro_sat_vap_pres_si(25, &p)) return 1;
+    if (rm_psychro_calc_from_rel_hum_si(25, .5, 101325,
+        &h, &wet, &dew, &vap, &enthalpy, &volume, &degree)) return 1;
+    printf("%.3f Pa; %.6f kg/kg\n", p, h);
+    return 0;
+}
+```
+```text output
+3169.216 Pa; 0.009881 kg/kg
+```
+
+With an uncertainty:
+
+```c run
+#include <stdio.h>
+#include "ricemath_psychro_uncertain.h"
+int main(void) {
+    rm_measured t = {25, .1}, rh = {.5, .01}, pressure = {101325, 0};
+    rm_measured_out p, h, wet, dew, vap, enthalpy, volume, degree;
+    if (rm_psychro_sat_vap_pres_si_u(t, &p)) return 1;
+    if (rm_psychro_calc_from_rel_hum_si_u(t, rh, pressure,
+        &h, &wet, &dew, &vap, &enthalpy, &volume, &degree)) return 1;
+    printf("%.3f +/- %.3f Pa; %.6f +/- %.6f kg/kg\n", p.value, p.std_dev, h.value, h.std_dev);
+    return 0;
+}
+```
+```text output
+3169.216 +/- 18.893 Pa; 0.009881 +/- 0.000209 kg/kg
+```
+
+## Python
+
+Keep the same call. Your application supplies a measured type with `nominal`,
+`std_dev` and arithmetic operators. No uncertainty package is required. The
+small class below retains shared sources; your own type can do this too.
+`NearLimitWarning: near_limit: t_dry_bulb (…)` is a Python warning. A jump
+makes a field `None`; `result.unavailable` maps field names to reasons.
+A single unavailable output raises `PsychroError`. A `covariance(other)` method
+or a module-level `covariance(x, y)` function supplies linked inputs.
+
+Plain:
+
+```python run
+import pyrmathpsychro as psy
+p = psy.call("sat_vap_pres", "si", {"t_dry_bulb": 25.0})["vap_pres"]
+s = psy.call("calc_from_rel_hum", "si", {"t_dry_bulb": 25.0, "rel_hum": 0.5, "pressure": 101325.0})
+print(f"{p:.3f} Pa; {s['hum_ratio']:.6f} kg/kg")
+```
+```text output
+3169.216 Pa; 0.009881 kg/kg
+```
+
+With an uncertainty:
+
+```python run
+import math
+
+class Reading:
+    """A small caller-owned number for independent inputs in this example."""
+    def __init__(self, nominal, std_dev, slopes=None):
+        self.nominal, self.std_dev = nominal, std_dev
+        self.slopes = {object(): std_dev} if slopes is None else slopes
+    def __add__(self, other):
+        if not isinstance(other, Reading):
+            other = Reading(other, 0, {})
+        slopes = self.slopes.copy()
+        for key, value in other.slopes.items():
+            slopes[key] = slopes.get(key, 0) + value
+        return Reading(self.nominal + other.nominal, math.hypot(*slopes.values()), slopes)
+    __radd__ = __add__
+    def __mul__(self, factor):
+        return Reading(self.nominal * factor, self.std_dev * abs(factor),
+                       {key: factor * value for key, value in self.slopes.items()})
+    __rmul__ = __mul__
+    def __sub__(self, other):
+        return self + other * -1
+    def covariance(self, other):
+        return sum(value * getattr(other, "slopes", {}).get(key, 0)
+                   for key, value in self.slopes.items())
+
+import pyrmathpsychro as psy
+t = Reading(25.0, 0.1)
+rh = Reading(0.5, 0.01)
+p = psy.call("sat_vap_pres", "si", {"t_dry_bulb": t})["vap_pres"]
+s = psy.call("calc_from_rel_hum", "si", {"t_dry_bulb": t, "rel_hum": rh, "pressure": Reading(101325.0, 0)})
+h = s["hum_ratio"]
+print(f"{p.nominal:.3f} +/- {p.std_dev:.3f} Pa; {h.nominal:.6f} +/- {h.std_dev:.6f} kg/kg")
+```
+```text output
+3169.216 +/- 18.893 Pa; 0.009881 +/- 0.000209 kg/kg
+```
+
+## Java
+
+Java has measured overloads under the same names. `warnings()` lists
+`near_limit` messages; Java also sends them to its logger. Read `isAvailable()`
+before `value()` or `stdDev()`. `unavailableReason()` explains a missing field.
+The `Propagate` forms accept a correlation matrix. Single-output jumps throw
+`PsychroException`.
+
+Plain:
+
+```java run
+import com.ricemath.psychro.Psychro;
+public class GuideExample {
+    public static void main(String[] args) {
+        double p = Psychro.satVapPresSi(25.0);
+        var s = Psychro.calcFromRelHumSi(25.0, 0.5, 101325.0);
+        System.out.printf(java.util.Locale.ROOT, "%.3f Pa; %.6f kg/kg%n", p, s.humRatio());
+    }
+}
+```
+```text output
+3169.216 Pa; 0.009881 kg/kg
+```
+
+With an uncertainty:
+
+```java run
+import com.ricemath.psychro.Psychro;
+import com.ricemath.psychro.Measured;
+public class GuideExample {
+    public static void main(String[] args) {
+        var t = new Measured(25.0, 0.1);
+        var rh = new Measured(0.5, 0.01);
+        var p = Psychro.satVapPresSi(t);
+        var s = Psychro.calcFromRelHumSi(t, rh, Measured.exact(101325.0));
+        var h = s.humRatio();
+        System.out.printf(java.util.Locale.ROOT, "%.3f +/- %.3f Pa; %.6f +/- %.6f kg/kg%n",
+                          p.value(), p.stdDev(), h.value(), h.stdDev());
+    }
+}
+```
+```text output
+3169.216 +/- 18.893 Pa; 0.009881 +/- 0.000209 kg/kg
+```
+
+## Fortran
+
+Use the same name with `measured` inputs and `measured_result` outputs.
+Always read `psychro_note_text(result)`: it shows `near_limit: t_dry_bulb`
+or an unavailable reason. A note kind of 2 marks an unavailable field.
+The optional `correlation` matrix follows input order. Single-output jumps
+return a nonzero status.
+
+Plain:
+
+```fortran run
+program guide_example
+    use ricemath_psychro
+    implicit none
+    real(c_double) :: p, h, wet, dew, vap, enthalpy, volume, degree
+    integer(c_int32_t) :: code
+    code = psychro_sat_vap_pres_si(25.0_c_double, p)
+    if (code /= 0) stop 1
+    code = psychro_calc_from_rel_hum_si(25.0_c_double, 0.5_c_double, 101325.0_c_double, &
+        h, wet, dew, vap, enthalpy, volume, degree)
+    if (code /= 0) stop 1
+    write(*,'(F8.3,A,F8.6,A)') p, ' Pa; ', h, ' kg/kg'
+end program
+```
+```text output
+3169.216 Pa; 0.009881 kg/kg
+```
+
+With an uncertainty:
+
+```fortran run
+program guide_example
+    use ricemath_psychro
+    implicit none
+    type(measured) :: t, rh, pressure
+    type(measured_result) :: p, h, wet, dew, vap, enthalpy, volume, degree
+    integer(c_int32_t) :: code
+    t = measured(25.0_c_double, 0.1_c_double)
+    rh = measured(0.5_c_double, 0.01_c_double)
+    pressure = measured(101325.0_c_double, 0.0_c_double)
+    code = psychro_sat_vap_pres_si(t, p)
+    if (code /= 0) stop 1
+    code = psychro_calc_from_rel_hum_si(t, rh, pressure, h, wet, dew, vap, enthalpy, volume, degree)
+    if (code /= 0) stop 1
+    write(*,'(F8.3,A,F6.3,A,F8.6,A,F8.6,A)') &
+        p%value, ' +/- ', p%std_dev, ' Pa; ', h%value, ' +/- ', h%std_dev, ' kg/kg'
+end program
+```
+```text output
+3169.216 +/- 18.893 Pa; 0.009881 +/- 0.000209 kg/kg
+```
+
+## Ada
+
+Use the same name with `Measured` records. Check `Status` and read `Image`
+and `Note`, even on success. `Image` shows `near_limit: t_dry_bulb`.
+Check `Available` before reading `Value` or `Std_Dev`; an unavailable field
+has a reason in `Image`. An optional `Links` matrix supplies correlations.
+Single-output jumps return an error value.
+
+Plain:
+
+```ada run
+with Ada.Text_IO;
+with Ricemath_Psychro.Si_Units;
+procedure Guide_Example is
+   package Si is new Ricemath_Psychro.Si_Units (Long_Float);
+   package Numbers is new Ada.Text_IO.Float_IO (Long_Float);
+   P : constant Si.Value := Si.Sat_Vap_Pres (25.0);
+   S : constant Si.State := Si.Calc_From_Rel_Hum (25.0, 0.5, 101325.0);
+begin
+   if not P.Ok or else not S.Ok then raise Program_Error; end if;
+   Numbers.Put (P.Data, Fore => 1, Aft => 3, Exp => 0);
+   Ada.Text_IO.Put (" Pa; ");
+   Numbers.Put (S.Hum_Ratio, Fore => 1, Aft => 6, Exp => 0);
+   Ada.Text_IO.Put_Line (" kg/kg");
+end Guide_Example;
+```
+```text output
+3169.216 Pa; 0.009881 kg/kg
+```
+
+With an uncertainty:
+
+```ada run
+with Ada.Text_IO;
+with Ricemath_Psychro.Si_Units;
+procedure Guide_Example is
+   package Si is new Ricemath_Psychro.Si_Units (Long_Float);
+   package Numbers is new Ada.Text_IO.Float_IO (Long_Float);
+   T : constant Si.Measured := (25.0, 0.1);
+   P : constant Si.Measured_Result := Si.Sat_Vap_Pres (T);
+   S : constant Si.Measured_State := Si.Calc_From_Rel_Hum (T, (0.5, 0.01), (101325.0, 0.0));
+begin
+   if not P.Available or else not S.Hum_Ratio.Available then raise Program_Error; end if;
+   Numbers.Put (P.Value, Fore => 1, Aft => 3, Exp => 0);
+   Ada.Text_IO.Put (" +/- ");
+   Numbers.Put (P.Std_Dev, Fore => 1, Aft => 3, Exp => 0);
+   Ada.Text_IO.Put (" Pa; ");
+   Numbers.Put (S.Hum_Ratio.Value, Fore => 1, Aft => 6, Exp => 0);
+   Ada.Text_IO.Put (" +/- ");
+   Numbers.Put (S.Hum_Ratio.Std_Dev, Fore => 1, Aft => 6, Exp => 0);
+   Ada.Text_IO.Put_Line (" kg/kg");
+end Guide_Example;
+```
+```text output
+3169.216 +/- 18.893 Pa; 0.009881 +/- 0.000209 kg/kg
+```
+
 ## Warnings, corners and unavailable outputs
 
 A `near_limit` warning means that nominal +/- 2 standard deviations reaches
