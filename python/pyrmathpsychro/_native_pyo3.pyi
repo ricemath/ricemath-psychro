@@ -32,25 +32,33 @@ def has(name: str, variant: str) -> bool: ...
 def call(name: str, variant: str, inputs: Mapping[str, SupportsFloat]) -> dict[str, float]: ...
 @overload
 def call(
-    name: str, variant: str, inputs: Mapping[str, SupportsFloat | _U]
+    name: str,
+    variant: str,
+    inputs: Mapping[str, SupportsFloat | _U],
 ) -> UncertainResult[_U]: ...
 @overload
 def call32(name: str, variant: str, inputs: Mapping[str, SupportsFloat]) -> dict[str, float]: ...
 @overload
 def call32(
-    name: str, variant: str, inputs: Mapping[str, SupportsFloat | _U]
+    name: str,
+    variant: str,
+    inputs: Mapping[str, SupportsFloat | _U],
 ) -> UncertainResult[_U]: ...
 @overload
 def moist_air(name: str, variant: str, inputs: Mapping[str, SupportsFloat]) -> MoistAir: ...
 @overload
 def moist_air(
-    name: str, variant: str, inputs: Mapping[str, SupportsFloat | _U]
+    name: str,
+    variant: str,
+    inputs: Mapping[str, SupportsFloat | _U],
 ) -> UncertainMoistAir[_U]: ...
 @overload
 def moist_air32(name: str, variant: str, inputs: Mapping[str, SupportsFloat]) -> MoistAir32: ...
 @overload
 def moist_air32(
-    name: str, variant: str, inputs: Mapping[str, SupportsFloat | _U]
+    name: str,
+    variant: str,
+    inputs: Mapping[str, SupportsFloat | _U],
 ) -> UncertainMoistAir[_U]: ...
 def batch_kernel() -> str: ...
 def call_batch(

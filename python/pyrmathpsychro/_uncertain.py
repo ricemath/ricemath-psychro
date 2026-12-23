@@ -84,11 +84,11 @@ def propagate(name: str, variant: str, inputs: Mapping, *, single: bool = False)
     """Call the propagation ABI after ordinary number conversion has failed."""
     # Imported only on the optional path to avoid a cycle with the plain dispatcher.
     binding = importlib.import_module(f"{__package__}._call")
-    LIB, STATE_INPUTS, find = binding.LIB, binding.STATE_INPUTS, binding.find
+    lib, state_inputs, find = binding.LIB, binding.STATE_INPUTS, binding.find
 
     info = find(name, variant)
     objects, values, deviations, measured = _inputs(inputs, info.inputs)
-    supplied = STATE_INPUTS.get(name)
+    supplied = state_inputs.get(name)
     keys = [key for key in info.outputs if key != supplied]
     for index, deviation in enumerate(deviations):
         if deviation < 0 or not isfinite(deviation):
@@ -99,7 +99,7 @@ def propagate(name: str, variant: str, inputs: Mapping, *, single: bool = False)
     out, sd, notes, gradient = output(), output(), (ctypes.c_int32 * m)(), (scalar * (m * n))()
     corr = (scalar * (n * n))(*_correlation(objects, deviations))
     suffix = "_f32" if single else ""
-    fn = getattr(LIB, f"rm_psychro_{name}_{variant}{suffix}_propagate")
+    fn = getattr(lib, f"rm_psychro_{name}_{variant}{suffix}_propagate")
     pointer = ctypes.POINTER(scalar)
     fn.argtypes = [pointer] * 5 + [ctypes.POINTER(ctypes.c_int32), pointer]
     fn.restype = ctypes.c_int32
@@ -131,9 +131,9 @@ def propagate(name: str, variant: str, inputs: Mapping, *, single: bool = False)
 def _failure(status: int, name: str, variant: str, inputs: tuple, keys: list) -> None:
     """Translate native propagation errors to the binding's exception class."""
     binding = importlib.import_module(f"{__package__}._call")
-    LIB = binding.LIB
+    lib = binding.LIB
 
-    kind = LIB.rm_psychro_error_kind_name(status).decode("utf-8")
+    kind = lib.rm_psychro_error_kind_name(status).decode("utf-8")
     index = status // 256 - 1
     input_name = inputs[index] if 0 <= index < len(inputs) else ""
     if status % 256 == 6:

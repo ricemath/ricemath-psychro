@@ -10,6 +10,7 @@ from pathlib import Path
 import pyrmathpsychro as psy
 import pytest
 from pyrmathpsychro import _call, _state
+from test_call import check
 
 
 class Measured:
@@ -72,13 +73,13 @@ def test_reference_gradients(invoke: object) -> None:
         measured = [Measured(x, 1e-6) for x in values]
         inputs = dict(zip(args, measured, strict=True))
         result = invoke(name, unit, inputs)[output]
-        assert isinstance(result, Measured)
-        assert bits(result.nominal) == bits(plain)
-        assert result.std_dev == pytest.approx(math.hypot(*expected) * 1e-6, rel=1e-9)
+        check(isinstance(result, Measured), True)
+        check(bits(result.nominal), bits(plain))
+        check(result.std_dev, pytest.approx(math.hypot(*expected) * 1e-06, rel=1e-09))
         for x, g in zip(measured, expected, strict=True):
             key = next(iter(x.slopes))
-            assert result.slopes[key] / 1e-6 == pytest.approx(g, rel=1e-9, abs=1e-12)
-    assert "pyrmathuncertain" not in sys.modules
+            check(result.slopes[key] / 1e-06, pytest.approx(g, rel=1e-09, abs=1e-12))
+    check("pyrmathuncertain" not in sys.modules, True)
 
 
 @pytest.mark.parametrize("invoke", [psy.call, psy.call32, _call.call, _call.call32])
@@ -87,14 +88,14 @@ def test_shared_source(invoke: object) -> None:
     x = Measured(25, 0.1)
     a = invoke("dry_air_enthalpy", "si", {"t_dry_bulb": x})["dry_air_enthalpy"]
     b = invoke("t_kelvin_from_t_celsius", "si", {"t_celsius": x})["t_kelvin"]
-    assert (a - b).std_dev == pytest.approx(1005 * 0.1)
-    assert (a - a).std_dev == 0
+    check((a - b).std_dev, pytest.approx(1005 * 0.1))
+    check((a - a).std_dev, 0)
     exact = invoke("dry_air_enthalpy", "si", {"t_dry_bulb": Measured(25, 0)})
-    assert exact["dry_air_enthalpy"].std_dev == 0
+    check(exact["dry_air_enthalpy"].std_dev, 0)
     plain = invoke("dry_air_enthalpy", "si", {"t_dry_bulb": 25})
-    assert type(plain) is dict
-    assert type(plain["dry_air_enthalpy"]) is float
-    assert bits(a.nominal) == bits(plain["dry_air_enthalpy"])
+    check(type(plain) is dict, True)
+    check(type(plain["dry_air_enthalpy"]) is float, True)
+    check(bits(a.nominal), bits(plain["dry_air_enthalpy"]))
 
 
 @pytest.mark.parametrize("invoke", [psy.call, psy.call32, _call.call, _call.call32])
@@ -142,32 +143,33 @@ def test_correlated_corner(invoke: object) -> None:
     """Given linked branch inputs, when propagated, then the full covariance is used."""
     x = Measured(20, 0.2)
     result = invoke("rel_hum_from_t_dew_point", "si", {"t_dry_bulb": x, "t_dew_point": x + 0})
-    assert result["rel_hum"].std_dev == pytest.approx(0, abs=1e-12)
-    assert result["rel_hum"].nominal == 1
+    check(result["rel_hum"].std_dev, pytest.approx(0, abs=1e-12))
+    check(result["rel_hum"].nominal, 1)
 
 
 @pytest.mark.parametrize(
-    "invoke", [psy.moist_air, psy.moist_air32, _state.moist_air, _state.moist_air32]
+    "invoke",
+    [psy.moist_air, psy.moist_air32, _state.moist_air, _state.moist_air32],
 )
 def test_partial_state(invoke: object) -> None:
     """Given a jump in one field, when a state runs, then others and reasons survive."""
     inputs = {"t_dry_bulb": Measured(2, 0.05), "rel_hum": Measured(0.69, 0.01), "pressure": 101325}
     result = invoke("calc_from_rel_hum", "si", inputs)
-    assert result.t_wet_bulb is None
-    assert "jump" in result.unavailable["t_wet_bulb"]
-    assert isinstance(result.hum_ratio, Measured)
-    assert isinstance(result.rel_hum, Measured)
-    assert "jump" in repr(result)
+    check(result.t_wet_bulb is None, True)
+    check("jump" in result.unavailable["t_wet_bulb"], True)
+    check(isinstance(result.hum_ratio, Measured), True)
+    check(isinstance(result.rel_hum, Measured), True)
+    check("jump" in repr(result), True)
 
 
 def test_partial_mapping_and_mixed_inputs() -> None:
     """Given mixed inputs, when a bundle jumps, then available fields keep source links."""
     inputs = {"t_dry_bulb": Measured(2, 0.05), "rel_hum": 0.69, "pressure": 101325}
     result = psy.call("calc_from_rel_hum", "si", inputs)
-    assert result["t_wet_bulb"] is None
-    assert "jump" in repr(result)
-    assert result["rel_hum"].std_dev == 0
-    assert result["rel_hum"].nominal == 0.69
+    check(result["t_wet_bulb"] is None, True)
+    check("jump" in repr(result), True)
+    check(result["rel_hum"].std_dev, 0)
+    check(result["rel_hum"].nominal, 0.69)
 
 
 def test_numeric_conversion_does_not_probe_attributes() -> None:
@@ -188,10 +190,10 @@ def test_numeric_conversion_does_not_probe_attributes() -> None:
         std_dev = nominal
 
     inputs = {"t_dry_bulb": Number()}
-    assert psy.call("sat_vap_pres", "si", inputs) == psy.call(
-        "sat_vap_pres", "si", {"t_dry_bulb": 25}
+    check(
+        psy.call("sat_vap_pres", "si", inputs), psy.call("sat_vap_pres", "si", {"t_dry_bulb": 25})
     )
-    assert "pyrmathuncertain" not in sys.modules
+    check("pyrmathuncertain" not in sys.modules, True)
 
 
 @pytest.mark.parametrize("invoke", [psy.call, psy.call32, _call.call, _call.call32])
@@ -199,4 +201,4 @@ def test_signed_zero(invoke: object) -> None:
     """Given a negative zero nominal, when measured, then even its sign bit survives."""
     plain = invoke("dry_air_enthalpy", "si", {"t_dry_bulb": -0.0})["dry_air_enthalpy"]
     result = invoke("dry_air_enthalpy", "si", {"t_dry_bulb": Measured(-0.0, 0.1)})
-    assert bits(result["dry_air_enthalpy"].nominal) == bits(plain)
+    check(bits(result["dry_air_enthalpy"].nominal), bits(plain))
