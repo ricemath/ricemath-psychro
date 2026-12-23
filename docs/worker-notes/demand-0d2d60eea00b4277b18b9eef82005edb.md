@@ -5,3 +5,4 @@ Validate focused tests and tools/gate.sh, without publishing or changing the pla
 - 2026-12-23T02:14:06Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-0d2d60eea00b4277b18b9eef82005edb.md.
 Added optional Python propagation with caller arithmetic; numeric paths retain native dispatch. Next: R gateway and focused tests.
 Added R propagation gateway and S3 arithmetic path; generated namespace registers printing of unavailable fields. Preparing shared-reference tests.
+Python reference and correlation tests run; added R source-aware test class, reference replay, warnings and unavailable-field tests. Checking failures next.
