@@ -35,3 +35,4 @@ Reverted java/README.md; BehaviourTest skips _batch without README check; full g
 - 2026-12-23T12:04:18Z launcher: no commit for 60 s; 2219 s elapsed. Files changed so far: docs/worker-notes/demand-84a732fa9ce745acab702b6b25fd15db.md, java/README.md.
 - 2026-12-23T12:05:22Z launcher: no commit for 60 s; 2283 s elapsed. Files changed so far: docs/worker-notes/demand-84a732fa9ce745acab702b6b25fd15db.md, java/README.md.
 - 2026-12-23T12:06:23Z launcher: no commit for 60 s; 2343 s elapsed. Files changed so far: docs/worker-notes/demand-84a732fa9ce745acab702b6b25fd15db.md, java/README.md.
+- 2026-12-23T12:06:25Z launcher: about 60 s to the time limit of 40 minutes; 2345 s elapsed. Files changed so far: docs/worker-notes/demand-84a732fa9ce745acab702b6b25fd15db.md, java/README.md.
