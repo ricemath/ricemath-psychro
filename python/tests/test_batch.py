@@ -3,11 +3,15 @@
 """Compare the batch functions of the public package with its scalar calls."""
 
 import math
+import runpy
 import struct
 from array import array
+from pathlib import Path
+from types import SimpleNamespace
 
 import pyrmathpsychro as psy
 import pytest
+from pyrmathpsychro import _batch
 from test_call import check
 from test_replay import decode, parse, read_lines
 
@@ -88,3 +92,58 @@ def test_length_error_names_the_buffer() -> None:
     error = caught.value
     check((error.argument, error.expected, error.found), ("sat_vap_pres", 2, 1))
     check((error.kind, error.code, error.function), ("length_mismatch", 102, "sat_vap_pres"))
+
+
+@pytest.mark.parametrize("code", ["d", "f"])
+def test_pilot_one_c_call_with_overlapping_readonly_input(
+    code: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Given overlapping columns, when a pilot runs, then one C call preserves every lane."""
+    suffix = "" if code == "d" else "_f32"
+    symbol = f"rm_psychro_moist_air_enthalpy_si{suffix}_batch"
+    native = getattr(_batch.LIB, symbol)
+    calls = []
+
+    def counted(*args: object) -> int:
+        calls.append(1)
+        return native(*args)
+
+    monkeypatch.setattr(_batch, "LIB", SimpleNamespace(**{symbol: counted}))
+    temperatures = array(code, [20.0 + i for i in range(66)])
+    temperatures[3] = math.nan
+    original = temperatures.tolist()[:-1]
+    inputs = {
+        "t_dry_bulb": memoryview(temperatures)[:-1].toreadonly(),
+        "hum_ratio": array(code, [0.01] * 65),
+    }
+    out = {"moist_air_enthalpy": memoryview(temperatures)[1:]}
+    status = array("i", [-1] * 65)
+    run = _batch.call_batch if code == "d" else _batch.call32_batch
+    scalar = psy.call if code == "d" else psy.call32
+    run("moist_air_enthalpy", "si", inputs, out, status)
+    check(calls, [1])
+    for lane, temperature in enumerate(original):
+        if math.isnan(temperature):
+            check(status[lane], 260)
+            check(math.isnan(out["moist_air_enthalpy"][lane]), expected=True)
+        else:
+            expected = scalar(
+                "moist_air_enthalpy",
+                "si",
+                {"t_dry_bulb": temperature, "hum_ratio": 0.01},
+            )["moist_air_enthalpy"]
+            check(status[lane], 0)
+            check(struct.pack(code, out["moist_air_enthalpy"][lane]), struct.pack(code, expected))
+
+
+def test_documented_pilot_example(capsys: pytest.CaptureFixture[str], tmp_path: Path) -> None:
+    """Given the Python guide example, when run, then its output equals the printed block."""
+    document = (Path(__file__).resolve().parents[2] / "docs/python.md").read_text()
+    example = document.split("For `moist_air_enthalpy`,", 1)[1]
+    program = example.split("```python\n", 1)[1].split("```", 1)[0]
+    path = tmp_path / "example.py"
+    path.write_text(program, encoding="utf-8")
+    runpy.run_path(str(path))
+    expected = example.split("```text\n", 1)[1].split("```", 1)[0]
+    check(capsys.readouterr().out, expected)

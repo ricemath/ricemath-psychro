@@ -31,6 +31,7 @@ HEADER_TOP = [
     "#define RICEMATH_PSYCHRO_H",
     "",
     "#include <stdint.h>",
+    "#include <stddef.h>",
     "",
     "#ifdef __cplusplus",
     'extern "C" {',
@@ -39,7 +40,7 @@ HEADER_TOP = [
     "/* Return codes: 0 success; 5 null output pointer; otherwise kind +",
     " * 256 * (input index + 1), or kind alone if no input is named.",
     " * Kinds: 1 out_of_range, 2 inconsistent_inputs, 3 no_convergence, 4 non_finite.",
-    " * On any error no output is written. Every output pointer is required.",
+    " * Scalar calls: on error no output is written; every output pointer is required.",
     " * Non-null pointers must be aligned and writable for one value of their type.",
     (
         " * Aliased outputs are written in declaration order."
@@ -225,6 +226,39 @@ def funcs_file(funcs: list[str]) -> list[str]:
     ]
 
 
+PILOT = {
+    "moist_air_enthalpy", "t_dry_bulb_from_enthalpy_and_hum_ratio",
+    "moist_air_volume", "moist_air_density", "dry_air_density", "hum_ratio_from_vap_pres",
+}
+
+
+def batch_symbol(fn: Fn, kind: tuple[str, str, str, str]) -> dict[str, list[str]]:
+    """Generate the pilot batch exports; scalar specs also define each lane."""
+    typ, ctyp, suffix, _ = kind
+    symbol = f"rm_psychro_{fn.name}_{fn.variant}{suffix}_batch"
+    params = ", ".join(fn.params)
+    cargs = ["size_t count", *(f"const {ctyp} *{p}" for p in fn.params),
+             f"{ctyp} *out", "int32_t *status"]
+    return {
+        "rust": [
+            f"batch_api!({symbol}, {fn.name}_values, {fn.variant.title()}, {typ}, {params});",
+            "",
+        ],
+        "header": [
+            "/* Batch: scalar units and guards apply to every lane. Status 0 means success;",
+            " * failed lanes contain NaN and the scalar error code. Return 5 for a null",
+            " * pointer, 9 for excessive count, 0 otherwise. No writes on call errors.",
+            " * count=0 accepts null pointers. Otherwise all pointers are aligned and",
+            " * valid for count elements; outputs are disjoint from inputs and each other. */",
+            f"int32_t {symbol}({', '.join(cargs)});", "",
+        ],
+        "funcs": [
+            (f"| `{symbol}` | {fn.variant.upper()} | {ctyp} | count, {params} "
+             "(scalar units per lane) | out (scalar unit), status (code) |"),
+        ],
+    }
+
+
 def build() -> dict[str, str]:
     """Return the text of every generated file, by repository path."""
     specs = load_specs()
@@ -254,6 +288,11 @@ def build() -> dict[str, str]:
                 funcs += parts["funcs"]
                 replay += parts["replay"]
                 table += parts["table"]
+                if name in PILOT:
+                    batch = batch_symbol(Fn(name, spec, variant, data, params), kind)
+                    rust += batch["rust"]
+                    header += batch["header"]
+                    funcs += batch["funcs"]
     header += ["#ifdef __cplusplus", "}", "#endif", "", "#endif", ""]
     funcs = funcs_file(funcs)
     assert sum(line.startswith("| `rm_psychro_") for line in funcs) == sum(

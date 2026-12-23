@@ -91,6 +91,50 @@ The code is 1 + 256 * 1 = 257: kind 1 (`out_of_range`) and input 0 (the first in
 
 ## Functions
 
+### Batch values and statuses
+
+Six functions have bulk forms: `moist_air_enthalpy`,
+`t_dry_bulb_from_enthalpy_and_hum_ratio`, `moist_air_volume`, `moist_air_density`,
+`dry_air_density` and `hum_ratio_from_vap_pres`.
+Append `_batch` to a scalar C name, for example
+`rm_psychro_moist_air_enthalpy_si_batch` or
+`rm_psychro_moist_air_enthalpy_ip_f32_batch`.
+Pass `size_t count`, a pointer to each input column in scalar order,
+a pointer to the value column and an `int32_t *status` column.
+Every column has `count` elements. Units and input limits are the scalar units
+and limits listed below. Binary32 inputs widen to binary64; results round once.
+
+Each good lane has status 0. Each failed lane has NaN and the scalar error code;
+other lanes stay correct. The call returns 0 after writing all lanes, even when
+some lanes fail. It returns 5 for a null pointer or 9 for an excessive count,
+before writing. A zero count succeeds with null pointers.
+For a nonzero count, all pointers must be aligned and valid for that count.
+Output storage must be disjoint from inputs and from the other output.
+Build the C crate with `--features simd` to select SIMD kernels where available.
+
+```c
+#include "ricemath_psychro.h"
+#include <math.h>
+#include <stdio.h>
+
+int main(void)
+{
+    const double t[] = {20.0, NAN}, w[] = {0.01, 0.01};
+    double out[2];
+    int32_t status[2];
+    if (rm_psychro_moist_air_enthalpy_si_batch(2, t, w, out, status) != 0) return 1;
+    printf("%.2f %d\n", out[0], (int)status[0]);
+    printf("%s %d\n", isnan(out[1]) ? "true" : "false", (int)status[1]);
+    return 0;
+}
+```
+
+```text
+45502.00 0
+true 260
+```
+
+
 Each function has up to four C names: `rm_psychro_<name>_<units>` (f64) and `rm_psychro_<name>_<units>_f32` (f32). `<name>` is the function name below. `<units>` is `si` or `ip`.
 The inputs come first, in the order that the tables show. Then come one output pointer for each output, named `out_<output>`. Each function returns an `int32_t` code.
 SI units are degrees Celsius, pascals, kilograms and metres. IP units are degrees Fahrenheit, pounds per square inch, pounds and feet. The tables show the SI units.
