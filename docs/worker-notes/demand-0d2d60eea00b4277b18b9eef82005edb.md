@@ -25,3 +25,4 @@ Core and no_std test suites have passed their uncertainty checks; full gate is p
 Waiting for the full offline gate; focused uncertainty tests remain green and no feature changes are pending.
 Waiting for the full offline gate; focused uncertainty tests remain green and no feature changes are pending.
 Waiting for the full offline gate; focused uncertainty tests remain green and no feature changes are pending.
+Full gate continues with platform and binding validation; focused uncertainty suites pass. No additional code changes are needed.
