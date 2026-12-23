@@ -256,3 +256,39 @@ func TRankineFromTFahrenheitU(t Measured) (Result, error) {
 func TFahrenheitFromTRankineU(t Measured) (Result, error) {
 	return shiftU("t_rankine", TFahrenheitFromTRankine, t)
 }
+
+func shiftPropagate(input string, plain func(float64) (float64, error), values, stdDevs []float64, corr [][]float64) (Result, error) {
+	if len(values) != 1 || len(stdDevs) != 1 {
+		return Result{}, &Error{Kind: InconsistentInputs, Input: "values"}
+	}
+	r, err := shiftU(input, plain, Measured{Value: values[0], StdDev: stdDevs[0]})
+	if err != nil {
+		return Result{}, err
+	}
+	if corr != nil {
+		if err := checkCorrelation(corr, 1); err != nil {
+			return Result{}, err
+		}
+	}
+	return r, nil
+}
+
+// TKelvinFromTCelsiusPropagate is the slice form of TKelvinFromTCelsiusU.
+func TKelvinFromTCelsiusPropagate(values, stdDevs []float64, corr [][]float64) (Result, error) {
+	return shiftPropagate("t_celsius", TKelvinFromTCelsius, values, stdDevs, corr)
+}
+
+// TCelsiusFromTKelvinPropagate is the slice form of TCelsiusFromTKelvinU.
+func TCelsiusFromTKelvinPropagate(values, stdDevs []float64, corr [][]float64) (Result, error) {
+	return shiftPropagate("t_kelvin", TCelsiusFromTKelvin, values, stdDevs, corr)
+}
+
+// TRankineFromTFahrenheitPropagate is the slice form of TRankineFromTFahrenheitU.
+func TRankineFromTFahrenheitPropagate(values, stdDevs []float64, corr [][]float64) (Result, error) {
+	return shiftPropagate("t_fahrenheit", TRankineFromTFahrenheit, values, stdDevs, corr)
+}
+
+// TFahrenheitFromTRankinePropagate is the slice form of TFahrenheitFromTRankineU.
+func TFahrenheitFromTRankinePropagate(values, stdDevs []float64, corr [][]float64) (Result, error) {
+	return shiftPropagate("t_rankine", TFahrenheitFromTRankine, values, stdDevs, corr)
+}

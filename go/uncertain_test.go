@@ -59,8 +59,8 @@ func uncertainRow(t *testing.T, cols []string, x, sd []float64) (float64, []floa
 		r = fieldOf(st, cols[2])
 	case strings.HasPrefix(cols[1], "t_") && uncertainSpecs[cols[1]].plain == nil:
 		conversions := map[string]func(Measured) (Result, error){
-			"t_celsius_from_t_kelvin": TCelsiusFromTKelvinU,
-			"t_kelvin_from_t_celsius": TKelvinFromTCelsiusU,
+			"t_celsius_from_t_kelvin":     TCelsiusFromTKelvinU,
+			"t_kelvin_from_t_celsius":     TKelvinFromTCelsiusU,
 			"t_fahrenheit_from_t_rankine": TFahrenheitFromTRankineU,
 			"t_rankine_from_t_fahrenheit": TRankineFromTFahrenheitU,
 		}
@@ -282,6 +282,108 @@ func TestUncertainEveryScalarSpecHasAWorkingForm(t *testing.T) {
 		}
 		if _, err := SI.scalarP(name, x, sd, nil); err != nil {
 			t.Errorf("%s: %v", name, err)
+		}
+	}
+}
+
+// Given Rust's boundary cases, when evaluated in Go, then warning names and output availability agree.
+func TestUncertainRustBoundaryParity(t *testing.T) {
+	for _, w := range []float64{minHumRatio, 0} {
+		r, err := SI.SpecificHumFromHumRatioU(Measured{Value: w, StdDev: 2e-8})
+		if err != nil || r.StdDev <= 0 || r.Warning == nil || r.Warning.Input != floorName {
+			t.Fatalf("humidity floor: %v %v", r, err)
+		}
+	}
+	d, err := SI.TDewPointFromRelHumU(Measured{Value: 20, StdDev: 0.1}, Measured{Value: 1, StdDev: 0.01})
+	if err != nil || d.Warning == nil || d.StdDev <= 0 {
+		t.Fatalf("dew limit: %v %v", d, err)
+	}
+	for _, sd := range []float64{0.01, 0.001} {
+		st, e := SI.CalcFromRelHumU(Measured{Value: 2, StdDev: 0.05}, Measured{Value: 0.69, StdDev: sd}, Exact(101325))
+		var unavailable *UnavailableError
+		if e != nil || !errors.As(st.TWetBulb.Err, &unavailable) {
+			t.Fatalf("wet-bulb band: %v %v", st, e)
+		}
+		for _, r := range []Result{st.HumRatio, st.TDewPoint, st.RelHum, st.VapPres, st.MoistAirEnthalpy, st.MoistAirVolume, st.DegreeOfSaturation} {
+			if r.Err != nil || math.IsNaN(r.Value) {
+				t.Fatalf("other band output: %v", r)
+			}
+		}
+	}
+	plainDew, err := SI.TDewPointFromHumRatio(2, 0.003, 101325)
+	if err != nil {
+		t.Fatal(err)
+	}
+	st, err := SI.CalcFromTDewPointU(Measured{Value: 2, StdDev: 0.05}, Measured{Value: plainDew, StdDev: 0.1}, Exact(101325))
+	if err != nil || st.TWetBulb.Err == nil || st.RelHum.Err != nil {
+		t.Fatalf("dew input band: %v %v", st, err)
+	}
+	st, err = SI.CalcFromRelHumU(Measured{Value: 2, StdDev: 0.05}, Measured{Value: 0.5, StdDev: 0.005}, Exact(101325))
+	if err != nil || st.TWetBulb.Err != nil {
+		t.Fatalf("outside band: %v %v", st, err)
+	}
+}
+
+// Given linked inputs near seams, when propagated, then a complete side gradient defines the variance.
+func TestUncertainLinkedCornerGradientMatchesStdDev(t *testing.T) {
+	v, sd := []float64{0.01, 0.01}, []float64{0.04, 0.04}
+	corr := [][]float64{{1, 0.9}, {0.9, 1}}
+	r, err := SI.RelHumFromTDewPointPropagate(v, sd, corr)
+	if err != nil || r.Warning == nil {
+		t.Fatalf("%v %v", r, err)
+	}
+	cov := covFrom(sd, corr)
+	g := [3]float64{r.Grad[0], r.Grad[1], 0}
+	if want := sigma(&cov, &g); math.Abs(r.StdDev-want) > 1e-12*want {
+		t.Fatalf("std_dev %g differs from full gradient %g", r.StdDev, want)
+	}
+	bad := [][]float64{{1, 0.9, -0.9}, {0.9, 1, 0.9}, {-0.9, 0.9, 1}}
+	_, err = SI.HumRatioFromRelHumPropagate([]float64{25, 0.5, 101325}, []float64{0.2, 0.02, 10}, bad)
+	var ce *CorrelationError
+	if !errors.As(err, &ce) || ce.Reason != "is not positive semidefinite" {
+		t.Fatalf("%v", err)
+	}
+	_, err = SI.HumRatioFromTWetBulbPropagate([]float64{2, 0, 101325}, []float64{0.1, 0.1, 5},
+		[][]float64{{1, 0.5, 0}, {0.5, 1, 0}, {0, 0, 1}})
+	var ue *UnavailableError
+	if !errors.As(err, &ue) {
+		t.Fatalf("linked freezing jump: %v", err)
+	}
+}
+
+// Given temperature conversions, when either uncertain form runs, then both retain the plain bits and validate inputs.
+func TestUncertainConversionForms(t *testing.T) {
+	cases := []struct {
+		u func(Measured) (Result, error)
+		p func([]float64, []float64, [][]float64) (Result, error)
+	}{
+		{TKelvinFromTCelsiusU, TKelvinFromTCelsiusPropagate},
+		{TCelsiusFromTKelvinU, TCelsiusFromTKelvinPropagate},
+		{TRankineFromTFahrenheitU, TRankineFromTFahrenheitPropagate},
+		{TFahrenheitFromTRankineU, TFahrenheitFromTRankinePropagate},
+	}
+	for _, c := range cases {
+		for _, sd := range []float64{0, 0.2} {
+			u, err := c.u(Measured{Value: 25, StdDev: sd})
+			p, pe := c.p([]float64{25}, []float64{sd}, [][]float64{{1}})
+			if err != nil || pe != nil || math.Float64bits(u.Value) != math.Float64bits(p.Value) || p.StdDev != sd || len(p.Grad) != 1 || p.Grad[0] != 1 {
+				t.Fatalf("%v %v %v %v", u, err, p, pe)
+			}
+		}
+		_, err := c.p(nil, []float64{0}, nil)
+		var plain *Error
+		if !errors.As(err, &plain) || plain.Input != "values" {
+			t.Fatalf("dimensions: %v", err)
+		}
+		_, err = c.p([]float64{25}, []float64{-1}, nil)
+		var sdErr *StdDevError
+		if !errors.As(err, &sdErr) {
+			t.Fatalf("std_dev: %v", err)
+		}
+		_, err = c.p([]float64{25}, []float64{0}, [][]float64{{2}})
+		var corrErr *CorrelationError
+		if !errors.As(err, &corrErr) {
+			t.Fatalf("correlation: %v", err)
 		}
 	}
 }
