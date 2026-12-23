@@ -158,4 +158,4 @@ The ending `Propagate` takes slices of values and standard deviations and a corr
 When nominal +/- 2 standard deviations of an input leaves its range, or the point is near a place where the formula changes, `err` is nil and the `Warning` field names the input; `String` shows it. An output that is not available (a jump, for example the wet bulb near freezing in `CalcFromRelHumU`) has NaN and an `Err` field (`*UnavailableError`). A function with one output returns that error.
 
 The method is first order. Near a corner, the larger +/- is given with a `near_limit` warning.
-See [numbers with an uncertainty](guide/numbers-with-an-uncertainty.md) for the same terms and worked examples in each language.
+See [numbers with an uncertainty](https://github.com/ricemath/ricemath-psychro/blob/main/docs/guide/numbers-with-an-uncertainty.md) for the same terms and worked examples in each language.

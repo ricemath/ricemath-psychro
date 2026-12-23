@@ -2304,11 +2304,11 @@ The functions without `_f32` take and give `double`. The `_f32` functions take a
 
 The C library uses the equations of PsychroLib. A `double` result has the same bits as the result of the Rust library for the same input. A `single` result is the `double` calculation, rounded once to `single`.
 
-## Numbers with an uncertainty
+### Numbers with an uncertainty
 
 These functions currently take plain numbers only. Measured-input forms come later.
 Their measured inputs are intended to count as independent.
-See [numbers with an uncertainty](guide/numbers-with-an-uncertainty.md) for the available language interfaces.
+See [numbers with an uncertainty](https://github.com/ricemath/ricemath-psychro/blob/main/docs/guide/numbers-with-an-uncertainty.md) for the available language interfaces.
 
 ## Release notes
 

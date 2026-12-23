@@ -264,4 +264,4 @@ Batch calls accept numeric buffers only; measured numbers raise `TypeError`.
 
 
 The method is first order. Near a corner, the larger +/- is given with a `near_limit` warning.
-See [numbers with an uncertainty](guide/numbers-with-an-uncertainty.md) for the same terms and worked examples in each language.
+See [numbers with an uncertainty](https://github.com/ricemath/ricemath-psychro/blob/main/docs/guide/numbers-with-an-uncertainty.md) for the same terms and worked examples in each language.
