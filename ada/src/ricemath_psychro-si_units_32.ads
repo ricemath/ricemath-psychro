@@ -1,3 +1,5 @@
+with Interfaces.C;
+with Ricemath_Psychro.Uncertainty;
 with Ricemath_Psychro.Si_Units;
 
 --  Port of src/si32.rs for the functions that Si_Units already ports. The
@@ -40,4 +42,50 @@ package Ricemath_Psychro.Si_Units_32 with SPARK_Mode => Off is
          (Wide.Rel_Hum_From_Hum_Ratio (W (Dry), W (Hum), W (P)))); -- fraction
    function Hum_Ratio_From_T_Dew_Point (Dew, P : Real) return Value
    is (Round (Wide.Hum_Ratio_From_T_Dew_Point (W (Dew), W (P)))); -- kg/kg
+   --  BEGIN GENERATED UNCERTAINTY
+   package U is new Uncertainty (Real, Interfaces.C.C_float, Si);
+   subtype Measured is U.Measured;
+   subtype Measured_Result is U.Result;
+   subtype Correlation is U.Correlation;
+   function Image (Output : Measured_Result) return String renames U.Image;
+   type Measured_State is record
+      Hum_Ratio            : Measured_Result;
+      T_Wet_Bulb           : Measured_Result;
+      T_Dew_Point          : Measured_Result;
+      Rel_Hum              : Measured_Result;
+      Vap_Pres             : Measured_Result;
+      Moist_Air_Enthalpy   : Measured_Result;
+      Moist_Air_Volume     : Measured_Result;
+      Degree_Of_Saturation : Measured_Result;
+   end record;
+   function Hum_Ratio_From_Rel_Hum
+     (T_Dry_Bulb, Rel_Hum, Pressure : Measured;
+      Links                         : Correlation := U.Independent)
+      return Measured_Result;
+   function Hum_Ratio_From_T_Dew_Point
+     (T_Dew_Point, Pressure : Measured; Links : Correlation := U.Independent)
+      return Measured_Result;
+   function Hum_Ratio_From_Vap_Pres
+     (Vap_Pres, Pressure : Measured; Links : Correlation := U.Independent)
+      return Measured_Result;
+   function Rel_Hum_From_Hum_Ratio
+     (T_Dry_Bulb, Hum_Ratio, Pressure : Measured;
+      Links                           : Correlation := U.Independent)
+      return Measured_Result;
+   function Rel_Hum_From_Vap_Pres
+     (T_Dry_Bulb, Vap_Pres : Measured; Links : Correlation := U.Independent)
+      return Measured_Result;
+   function Sat_Vap_Pres
+     (T_Dry_Bulb : Measured; Links : Correlation := U.Independent)
+      return Measured_Result;
+   function Vap_Pres_From_Hum_Ratio
+     (Hum_Ratio, Pressure : Measured; Links : Correlation := U.Independent)
+      return Measured_Result;
+   function Vap_Pres_From_Rel_Hum
+     (T_Dry_Bulb, Rel_Hum : Measured; Links : Correlation := U.Independent)
+      return Measured_Result;
+   function Vap_Pres_From_T_Dew_Point
+     (T_Dew_Point : Measured; Links : Correlation := U.Independent)
+      return Measured_Result;
+   --  END GENERATED UNCERTAINTY
 end Ricemath_Psychro.Si_Units_32;
