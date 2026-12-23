@@ -6,23 +6,28 @@ import math
 import struct
 import sys
 from array import array
+from collections.abc import Callable, Mapping
 from pathlib import Path
+from typing import Any, cast
 
 import pyrmathpsychro as psy
 import pytest
 from pyrmathpsychro import _call, _state
 from test_call import check
+from typing_extensions import Buffer
 
 
 class Measured:
     """A linear measured number whose arithmetic retains shared source identities."""
 
-    def __init__(self, nominal: float, std_dev: float, slopes: dict | None = None) -> None:
+    def __init__(
+        self, nominal: float, std_dev: float, slopes: dict[object, float] | None = None
+    ) -> None:
         """Create an independent source, or a derived linear value."""
         self.nominal, self.std_dev = nominal, std_dev
         self.slopes = {object(): std_dev} if slopes is None else slopes
 
-    def __add__(self, other: object) -> object:
+    def __add__(self, other: "Measured | float") -> "Measured":
         """Add the contributions of shared sources before computing variance."""
         if not isinstance(other, Measured):
             other = Measured(other, 0, {})
@@ -33,7 +38,7 @@ class Measured:
 
     __radd__ = __add__
 
-    def __mul__(self, factor: float) -> object:
+    def __mul__(self, factor: float) -> "Measured":
         """Scale each source contribution."""
         return Measured(
             self.nominal * factor,
@@ -43,7 +48,7 @@ class Measured:
 
     __rmul__ = __mul__
 
-    def __sub__(self, other: object) -> object:
+    def __sub__(self, other: "Measured | float") -> "Measured":
         """Subtract through the same source-aware addition."""
         return self + other * -1
 
@@ -60,7 +65,7 @@ def bits(value: float) -> bytes:
 
 
 @pytest.mark.parametrize("invoke", [psy.call, _call.call])
-def test_reference_gradients(invoke: object) -> None:
+def test_reference_gradients(invoke: Callable[[str, str, Mapping[str, Any]], Any]) -> None:
     """Given reference rows, when measured inputs run, then bits and gradients agree."""
     source = Path(__file__).resolve().parents[2] / "tests/data/uncertain_reference.tsv"
     for line in source.read_text().splitlines():
@@ -84,7 +89,7 @@ def test_reference_gradients(invoke: object) -> None:
 
 
 @pytest.mark.parametrize("invoke", [psy.call, psy.call32, _call.call, _call.call32])
-def test_shared_source(invoke: object) -> None:
+def test_shared_source(invoke: Callable[[str, str, Mapping[str, Any]], Any]) -> None:
     """Given the same source in two calls, when subtracted, then derivatives combine."""
     x = Measured(25, 0.1)
     a = invoke("dry_air_enthalpy", "si", {"t_dry_bulb": x})["dry_air_enthalpy"]
@@ -101,7 +106,7 @@ def test_shared_source(invoke: object) -> None:
 
 @pytest.mark.parametrize("invoke", [psy.call, psy.call32, _call.call, _call.call32])
 @pytest.mark.parametrize("sd", [-1, -1e-50, math.inf, math.nan])
-def test_bad_deviation(invoke: object, sd: float) -> None:
+def test_bad_deviation(invoke: Callable[[str, str, Mapping[str, Any]], Any], sd: float) -> None:
     """Given a bad std_dev, when dispatched, then the binding error names it."""
     with pytest.raises(psy.PsychroError, match="t_dry_bulb std_dev"):
         invoke("sat_vap_pres", "si", {"t_dry_bulb": Measured(25, sd)})
@@ -133,14 +138,14 @@ def test_batch_rejects_measured() -> None:
         psy.call_batch(
             "sat_vap_pres",
             "si",
-            {"t_dry_bulb": [Measured(25, 0.1)]},
+            {"t_dry_bulb": cast("Buffer", [Measured(25, 0.1)])},
             {"vap_pres": array("d", [0])},
             array("i", [0]),
         )
 
 
 @pytest.mark.parametrize("invoke", [psy.call, _call.call, psy.call32, _call.call32])
-def test_correlated_corner(invoke: object) -> None:
+def test_correlated_corner(invoke: Callable[[str, str, Mapping[str, Any]], Any]) -> None:
     """Given linked branch inputs, when propagated, then the full covariance is used."""
     x = Measured(20, 0.2)
     result = invoke("rel_hum_from_t_dew_point", "si", {"t_dry_bulb": x, "t_dew_point": x + 0})
@@ -152,7 +157,7 @@ def test_correlated_corner(invoke: object) -> None:
     "invoke",
     [psy.moist_air, psy.moist_air32, _state.moist_air, _state.moist_air32],
 )
-def test_partial_state(invoke: object) -> None:
+def test_partial_state(invoke: Callable[[str, str, Mapping[str, Any]], Any]) -> None:
     """Given a jump in one field, when a state runs, then others and reasons survive."""
     inputs = {"t_dry_bulb": Measured(2, 0.05), "rel_hum": Measured(0.69, 0.01), "pressure": 101325}
     result = invoke("calc_from_rel_hum", "si", inputs)
@@ -169,8 +174,10 @@ def test_partial_mapping_and_mixed_inputs() -> None:
     result = psy.call("calc_from_rel_hum", "si", inputs)
     check(result["t_wet_bulb"] is None, expected=True)
     check("jump" in repr(result), expected=True)
-    check(result["rel_hum"].std_dev, 0)
-    check(result["rel_hum"].nominal, 0.69)
+    rel_hum = result["rel_hum"]
+    assert isinstance(rel_hum, Measured)
+    check(rel_hum.std_dev, 0)
+    check(rel_hum.nominal, 0.69)
 
 
 def test_numeric_conversion_does_not_probe_attributes() -> None:
@@ -199,7 +206,7 @@ def test_numeric_conversion_does_not_probe_attributes() -> None:
 
 
 @pytest.mark.parametrize("invoke", [psy.call, psy.call32, _call.call, _call.call32])
-def test_signed_zero(invoke: object) -> None:
+def test_signed_zero(invoke: Callable[[str, str, Mapping[str, Any]], Any]) -> None:
     """Given a negative zero nominal, when measured, then even its sign bit survives."""
     plain = invoke("dry_air_enthalpy", "si", {"t_dry_bulb": -0.0})["dry_air_enthalpy"]
     result = invoke("dry_air_enthalpy", "si", {"t_dry_bulb": Measured(-0.0, 0.1)})

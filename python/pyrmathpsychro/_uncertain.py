@@ -8,7 +8,7 @@ import importlib
 import sys
 import warnings
 from math import copysign, isfinite
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, SupportsFloat, cast
 
 from ._errors import ERROR_TYPES, PsychroError
 
@@ -49,12 +49,16 @@ def _correlation(objects: list, deviations: list[float]) -> list[float]:
                 else:
                     covariance = getattr(x, "covariance", None)
                     if callable(covariance):
-                        r = float(covariance(y)) / (deviations[i] * deviations[j])
+                        r = float(cast("SupportsFloat", covariance(y))) / (
+                            deviations[i] * deviations[j]
+                        )
                     else:
                         module = sys.modules.get(type(x).__module__)
                         covariance = getattr(module, "covariance", None)
                         if callable(covariance):
-                            r = float(covariance(x, y)) / (deviations[i] * deviations[j])
+                            r = float(cast("SupportsFloat", covariance(x, y))) / (
+                                deviations[i] * deviations[j]
+                            )
             result.append(r)
     return result
 
