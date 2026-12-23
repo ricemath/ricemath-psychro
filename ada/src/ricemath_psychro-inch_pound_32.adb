@@ -1,4 +1,3 @@
-with Interfaces.C;
 with System;
 --  Float arithmetic is outside the proofs.
 

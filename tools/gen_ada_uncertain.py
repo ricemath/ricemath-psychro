@@ -32,7 +32,7 @@ def main() -> None:
         if "with Ricemath_Psychro.Uncertainty;" not in s:
             s = "with Interfaces.C;\nwith Ricemath_Psychro.Uncertainty;\n" + s
         if "with System;" not in b:
-            b = "with Interfaces.C;\nwith System;\n" + b
+            b = "with System;\n" + b
         ctype = "Interfaces.C.C_float" if narrow else "Interfaces.C.double"
         declarations = [
             f"   package U is new Uncertainty (Real, {ctype}, {unit.title()});",
