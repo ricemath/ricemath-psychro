@@ -9,3 +9,5 @@ Python reference and correlation tests run; added R source-aware test class, ref
 Both focused binding suites pass (Python 11 tests, R reference replay and edge cases). Fixed compiled fallback cast; added overloads and user examples. Starting full gate.
 Expanded tests to partial bundles/states, mixed exact inputs, correlated corners and numeric attribute isolation. Full gate running; R unavailable errors now name the output.
 Added signed-zero preservation and tests, plus partial-result and correlated-corner coverage. Reviewing the full gate and rebuilding the installed R package.
+Gate found forbidden noqa comments; removed them using lazy module lookup. Corrected the linked-input test: equal dry/dew temperatures are smooth for relative humidity, so no warning is expected.
+R focused suite passes including signed zero. Replaced broad R conversion error handling with a private measured-input condition, preserving ordinary missing-argument errors without extra warnings.

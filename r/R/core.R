@@ -2,14 +2,15 @@
 
 .rm_call <- function(base, unit, prec, args, out_names, in_names) {
   x <- tryCatch(vapply(args, function(a) {
-    if (!is.numeric(a) || length(a) != 1L || inherits(a, "uncertain")) {
+    if (inherits(a, "uncertain")) {
+      stop(structure(list(message = "measured input", call = NULL),
+                     class = c("ricemath_measured_input", "error", "condition")))
+    }
+    if (!is.numeric(a) || length(a) != 1L) {
       stop("each input must be one number", call. = FALSE)
     }
     as.double(a)
-  }, numeric(1)), error = function(e) {
-    if (any(vapply(args, inherits, logical(1), "uncertain"))) return(NULL)
-    stop(e)
-  })
+  }, numeric(1)), ricemath_measured_input = function(e) NULL)
   if (is.null(x)) return(.rm_uncertain(base, unit, prec, args, out_names, in_names))
   res <- .Call(rm_r_call, base, unit, prec, unname(x))
   if (is.integer(res)) {
