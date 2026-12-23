@@ -7,6 +7,7 @@ Before version 1.0, a change of the minor number can change the API.
 
 ## Unreleased
 
+- C# and .NET: the NuGet package `RiceMath.Psychro` holds the C library for six platforms, so `dotnet add package RiceMath.Psychro` is all a .NET user needs. A `v*` tag publishes it after tests from the package pass on each platform.
 - Six Rust batch functions have `_values` forms with plain values and separate status codes; C has binary64 and binary32 batch forms, and Python uses bulk calls for these functions.
 
 - Python and R calls accept optional measured numbers under the same names, preserve shared measurement correlations, and report nearby limits and unavailable outputs. Plain calls do not change.
