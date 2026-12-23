@@ -18,3 +18,4 @@ Documentation example validation remains active; the already completed Python ct
 Documentation examples and Perl checks passed. The gate reached Ada, where all 28 SPARK checks proved; remaining language checks are still running.
 Ada tests and all 276 Excel tests passed. MATLAB lint and its initial Octave tests passed; the gate is finishing the remaining bindings.
 MATLAB replay passed 21,516 rows and the XLL harness passed 12,406 checks. R installed successfully and its uncertainty tests are running; Java remains last.
+Completed: full tools/gate.sh rerun exited 0 with final line GATE GREEN, including R uncertainty and Java tests. The only execution adjustment was writable /tmp cache environment variables. Public state fields remain intact; unused Buffer import removed; all eight fields now have direct nominal-bit, deviation, and source-cancellation checks.
