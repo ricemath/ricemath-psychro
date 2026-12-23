@@ -12,6 +12,12 @@ public enum ErrorKind {
     NON_FINITE("non_finite"),
     /** An output pointer was null. The Java methods never cause this. */
     NULL_OUTPUT("null_output"),
+    /** A standard deviation is negative or not finite. */
+    BAD_STD_DEV("bad_std_dev"),
+    /** A correlation matrix is invalid. */
+    BAD_CORRELATION("bad_correlation"),
+    /** A jump makes an output unavailable. */
+    UNAVAILABLE("unavailable"),
     /** A kind that this version of the Java package does not know. */
     UNKNOWN("unknown");
 
@@ -39,6 +45,9 @@ public enum ErrorKind {
             case 2 -> INCONSISTENT_INPUTS;
             case 3 -> NO_CONVERGENCE;
             case 4 -> NON_FINITE;
+            case 6 -> BAD_STD_DEV;
+            case 7 -> BAD_CORRELATION;
+            case 8 -> UNAVAILABLE;
             default -> UNKNOWN;
         };
     }

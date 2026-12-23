@@ -12,6 +12,9 @@ fn kind_and_name_for_each_kind() {
         "no_convergence",
         "non_finite",
         "null_pointer",
+        "bad_std_dev",
+        "bad_correlation",
+        "unavailable",
         "unknown",
     ];
     for (kind, name) in (0i32..).zip(names.iter()) {

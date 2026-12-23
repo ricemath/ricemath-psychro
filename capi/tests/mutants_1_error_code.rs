@@ -23,7 +23,10 @@ fn every_kind_has_its_exact_name_with_and_without_input_bits() {
         (3, c"no_convergence"),
         (4, c"non_finite"),
         (5, c"null_pointer"),
-        (6, c"unknown"),
+        (6, c"bad_std_dev"),
+        (7, c"bad_correlation"),
+        (8, c"unavailable"),
+        (9, c"unknown"),
         (255, c"unknown"),
     ] {
         for high_bits in [0, 256, 768, 0x1234_5600, i32::MIN, -256] {

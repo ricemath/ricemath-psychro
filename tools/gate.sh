@@ -62,7 +62,7 @@ step "lint standard v1"
 python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
-C_INC="-I capi/generated"; C_HEADERS="capi/generated/ricemath_psychro.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort)
+C_INC="-I capi/generated"; C_HEADERS="capi/generated/ricemath_psychro.h capi/generated/ricemath_psychro_uncertain.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort)
 [ -n "$C_FILES" ] || fail "C lint: no C files found"
 W="-Wall -Wextra -Wpedantic -Werror"
 cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -243,6 +243,13 @@ step "native C API C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/generated capi/tests/smoke.c \
   target/release/libricemath_psychro_capi.a -ldl -lpthread -lm -o target/gate/capi-smoke
 target/gate/capi-smoke
+
+step "native C uncertainty: reference replay, pointer contracts, warnings, threads and shared layouts"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -pthread -I capi/generated capi/tests/uncertain.c \
+  target/release/libricemath_psychro_capi.a -ldl -lm -o target/gate/capi-uncertain
+target/gate/capi-uncertain
+cc -std=c99 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/generated capi/tests/uncertain_headers.c
+c++ -std=c++11 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/generated -x c++ capi/tests/uncertain_headers.c
 
 step "native C API header is valid C++11"
 printf '#include "ricemath_psychro.h"\n' | \
@@ -697,6 +704,7 @@ javac --release 22 -Xlint:all -Werror -cp target/java/classes -d target/java/tes
 java_run() { java --enable-native-access=ALL-UNNAMED -Dricemath.psychro.lib="$PWD/target/release/libricemath_psychro_capi.so" -cp target/java/classes:target/java/test "$@"; }
 java_run ReplayTest target/gate/capi-replay-table.txt
 java_run BehaviourTest capi/generated/ricemath_psychro.h java/README.md
+java_run UncertainTest tests/data/uncertain_reference.tsv
 javadoc -Xdoclint:all -Werror --release 22 -quiet -d target/java/doc $(find java/src/main/java -name '*.java' | sort)
 
 step "Java: jar with the library under native/<os>-<arch>, replay from the jar with no property and no path, pom.xml checked"

@@ -4381,4 +4381,1967 @@ public final class Psychro {
         }
     }
 
+    /** Measured bundle outputs.
+     * @param humRatio propagated output
+     * @param tWetBulb propagated output
+     * @param tDewPoint propagated output
+     * @param vapPres propagated output
+     * @param moistAirEnthalpy propagated output
+     * @param moistAirVolume propagated output
+     * @param degreeOfSaturation propagated output
+     */
+    public record CalcFromRelHumMeasured(MeasuredResult humRatio, MeasuredResult tWetBulb, MeasuredResult tDewPoint, MeasuredResult vapPres, MeasuredResult moistAirEnthalpy, MeasuredResult moistAirVolume, MeasuredResult degreeOfSaturation) {
+        /** Collects warnings.
+         * @return all near_limit warnings */
+        public java.util.List<String> warnings() {
+            return java.util.stream.Stream.of(humRatio, tWetBulb, tDewPoint, vapPres, moistAirEnthalpy, moistAirVolume, degreeOfSaturation).flatMap(r -> r.warnings().stream()).toList();
+        }
+    }
+
+    /** Measured bundle outputs.
+     * @param humRatio propagated output
+     * @param tWetBulb propagated output
+     * @param relHum propagated output
+     * @param vapPres propagated output
+     * @param moistAirEnthalpy propagated output
+     * @param moistAirVolume propagated output
+     * @param degreeOfSaturation propagated output
+     */
+    public record CalcFromTDewPointMeasured(MeasuredResult humRatio, MeasuredResult tWetBulb, MeasuredResult relHum, MeasuredResult vapPres, MeasuredResult moistAirEnthalpy, MeasuredResult moistAirVolume, MeasuredResult degreeOfSaturation) {
+        /** Collects warnings.
+         * @return all near_limit warnings */
+        public java.util.List<String> warnings() {
+            return java.util.stream.Stream.of(humRatio, tWetBulb, relHum, vapPres, moistAirEnthalpy, moistAirVolume, degreeOfSaturation).flatMap(r -> r.warnings().stream()).toList();
+        }
+    }
+
+    /** Measured bundle outputs.
+     * @param humRatio propagated output
+     * @param tDewPoint propagated output
+     * @param relHum propagated output
+     * @param vapPres propagated output
+     * @param moistAirEnthalpy propagated output
+     * @param moistAirVolume propagated output
+     * @param degreeOfSaturation propagated output
+     */
+    public record CalcFromTWetBulbMeasured(MeasuredResult humRatio, MeasuredResult tDewPoint, MeasuredResult relHum, MeasuredResult vapPres, MeasuredResult moistAirEnthalpy, MeasuredResult moistAirVolume, MeasuredResult degreeOfSaturation) {
+        /** Collects warnings.
+         * @return all near_limit warnings */
+        public java.util.List<String> warnings() {
+            return java.util.stream.Stream.of(humRatio, tDewPoint, relHum, vapPres, moistAirEnthalpy, moistAirVolume, degreeOfSaturation).flatMap(r -> r.warnings().stream()).toList();
+        }
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param relHum measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static CalcFromRelHumMeasured calcFromRelHumIp(Measured tDryBulb, Measured relHum, Measured pressure) {
+        return calcFromRelHumIpPropagate(Propagation.values(tDryBulb, relHum, pressure), Propagation.deviations(tDryBulb, relHum, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static CalcFromRelHumMeasured calcFromRelHumIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("calc_from_rel_hum_ip", value, stdDev, correlation, new String[] {"t_dry_bulb", "rel_hum", "pressure"}, new String[] {"hum_ratio", "t_wet_bulb", "t_dew_point", "vap_pres", "moist_air_enthalpy", "moist_air_volume", "degree_of_saturation"});
+        return new CalcFromRelHumMeasured(r[0], r[1], r[2], r[3], r[4], r[5], r[6]);
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param relHum measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static CalcFromRelHumMeasured calcFromRelHumSi(Measured tDryBulb, Measured relHum, Measured pressure) {
+        return calcFromRelHumSiPropagate(Propagation.values(tDryBulb, relHum, pressure), Propagation.deviations(tDryBulb, relHum, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static CalcFromRelHumMeasured calcFromRelHumSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("calc_from_rel_hum_si", value, stdDev, correlation, new String[] {"t_dry_bulb", "rel_hum", "pressure"}, new String[] {"hum_ratio", "t_wet_bulb", "t_dew_point", "vap_pres", "moist_air_enthalpy", "moist_air_volume", "degree_of_saturation"});
+        return new CalcFromRelHumMeasured(r[0], r[1], r[2], r[3], r[4], r[5], r[6]);
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param tDewPoint measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static CalcFromTDewPointMeasured calcFromTDewPointIp(Measured tDryBulb, Measured tDewPoint, Measured pressure) {
+        return calcFromTDewPointIpPropagate(Propagation.values(tDryBulb, tDewPoint, pressure), Propagation.deviations(tDryBulb, tDewPoint, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static CalcFromTDewPointMeasured calcFromTDewPointIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("calc_from_t_dew_point_ip", value, stdDev, correlation, new String[] {"t_dry_bulb", "t_dew_point", "pressure"}, new String[] {"hum_ratio", "t_wet_bulb", "rel_hum", "vap_pres", "moist_air_enthalpy", "moist_air_volume", "degree_of_saturation"});
+        return new CalcFromTDewPointMeasured(r[0], r[1], r[2], r[3], r[4], r[5], r[6]);
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param tDewPoint measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static CalcFromTDewPointMeasured calcFromTDewPointSi(Measured tDryBulb, Measured tDewPoint, Measured pressure) {
+        return calcFromTDewPointSiPropagate(Propagation.values(tDryBulb, tDewPoint, pressure), Propagation.deviations(tDryBulb, tDewPoint, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static CalcFromTDewPointMeasured calcFromTDewPointSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("calc_from_t_dew_point_si", value, stdDev, correlation, new String[] {"t_dry_bulb", "t_dew_point", "pressure"}, new String[] {"hum_ratio", "t_wet_bulb", "rel_hum", "vap_pres", "moist_air_enthalpy", "moist_air_volume", "degree_of_saturation"});
+        return new CalcFromTDewPointMeasured(r[0], r[1], r[2], r[3], r[4], r[5], r[6]);
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param tWetBulb measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static CalcFromTWetBulbMeasured calcFromTWetBulbIp(Measured tDryBulb, Measured tWetBulb, Measured pressure) {
+        return calcFromTWetBulbIpPropagate(Propagation.values(tDryBulb, tWetBulb, pressure), Propagation.deviations(tDryBulb, tWetBulb, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static CalcFromTWetBulbMeasured calcFromTWetBulbIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("calc_from_t_wet_bulb_ip", value, stdDev, correlation, new String[] {"t_dry_bulb", "t_wet_bulb", "pressure"}, new String[] {"hum_ratio", "t_dew_point", "rel_hum", "vap_pres", "moist_air_enthalpy", "moist_air_volume", "degree_of_saturation"});
+        return new CalcFromTWetBulbMeasured(r[0], r[1], r[2], r[3], r[4], r[5], r[6]);
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param tWetBulb measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static CalcFromTWetBulbMeasured calcFromTWetBulbSi(Measured tDryBulb, Measured tWetBulb, Measured pressure) {
+        return calcFromTWetBulbSiPropagate(Propagation.values(tDryBulb, tWetBulb, pressure), Propagation.deviations(tDryBulb, tWetBulb, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static CalcFromTWetBulbMeasured calcFromTWetBulbSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("calc_from_t_wet_bulb_si", value, stdDev, correlation, new String[] {"t_dry_bulb", "t_wet_bulb", "pressure"}, new String[] {"hum_ratio", "t_dew_point", "rel_hum", "vap_pres", "moist_air_enthalpy", "moist_air_volume", "degree_of_saturation"});
+        return new CalcFromTWetBulbMeasured(r[0], r[1], r[2], r[3], r[4], r[5], r[6]);
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param humRatio measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult degreeOfSaturationIp(Measured tDryBulb, Measured humRatio, Measured pressure) {
+        return degreeOfSaturationIpPropagate(Propagation.values(tDryBulb, humRatio, pressure), Propagation.deviations(tDryBulb, humRatio, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult degreeOfSaturationIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("degree_of_saturation_ip", value, stdDev, correlation, new String[] {"t_dry_bulb", "hum_ratio", "pressure"}, new String[] {"degree_of_saturation"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param humRatio measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult degreeOfSaturationSi(Measured tDryBulb, Measured humRatio, Measured pressure) {
+        return degreeOfSaturationSiPropagate(Propagation.values(tDryBulb, humRatio, pressure), Propagation.deviations(tDryBulb, humRatio, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult degreeOfSaturationSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("degree_of_saturation_si", value, stdDev, correlation, new String[] {"t_dry_bulb", "hum_ratio", "pressure"}, new String[] {"degree_of_saturation"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult dryAirDensityIp(Measured tDryBulb, Measured pressure) {
+        return dryAirDensityIpPropagate(Propagation.values(tDryBulb, pressure), Propagation.deviations(tDryBulb, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult dryAirDensityIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("dry_air_density_ip", value, stdDev, correlation, new String[] {"t_dry_bulb", "pressure"}, new String[] {"dry_air_density"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult dryAirDensitySi(Measured tDryBulb, Measured pressure) {
+        return dryAirDensitySiPropagate(Propagation.values(tDryBulb, pressure), Propagation.deviations(tDryBulb, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult dryAirDensitySiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("dry_air_density_si", value, stdDev, correlation, new String[] {"t_dry_bulb", "pressure"}, new String[] {"dry_air_density"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult dryAirEnthalpyIp(Measured tDryBulb) {
+        return dryAirEnthalpyIpPropagate(Propagation.values(tDryBulb), Propagation.deviations(tDryBulb), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult dryAirEnthalpyIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("dry_air_enthalpy_ip", value, stdDev, correlation, new String[] {"t_dry_bulb"}, new String[] {"dry_air_enthalpy"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult dryAirEnthalpySi(Measured tDryBulb) {
+        return dryAirEnthalpySiPropagate(Propagation.values(tDryBulb), Propagation.deviations(tDryBulb), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult dryAirEnthalpySiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("dry_air_enthalpy_si", value, stdDev, correlation, new String[] {"t_dry_bulb"}, new String[] {"dry_air_enthalpy"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult dryAirVolumeIp(Measured tDryBulb, Measured pressure) {
+        return dryAirVolumeIpPropagate(Propagation.values(tDryBulb, pressure), Propagation.deviations(tDryBulb, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult dryAirVolumeIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("dry_air_volume_ip", value, stdDev, correlation, new String[] {"t_dry_bulb", "pressure"}, new String[] {"dry_air_volume"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult dryAirVolumeSi(Measured tDryBulb, Measured pressure) {
+        return dryAirVolumeSiPropagate(Propagation.values(tDryBulb, pressure), Propagation.deviations(tDryBulb, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult dryAirVolumeSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("dry_air_volume_si", value, stdDev, correlation, new String[] {"t_dry_bulb", "pressure"}, new String[] {"dry_air_volume"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param enthalpy measured input in the plain unit
+     * @param tDryBulb measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult humRatioFromEnthalpyAndTDryBulbIp(Measured enthalpy, Measured tDryBulb) {
+        return humRatioFromEnthalpyAndTDryBulbIpPropagate(Propagation.values(enthalpy, tDryBulb), Propagation.deviations(enthalpy, tDryBulb), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult humRatioFromEnthalpyAndTDryBulbIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("hum_ratio_from_enthalpy_and_t_dry_bulb_ip", value, stdDev, correlation, new String[] {"enthalpy", "t_dry_bulb"}, new String[] {"hum_ratio"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param enthalpy measured input in the plain unit
+     * @param tDryBulb measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult humRatioFromEnthalpyAndTDryBulbSi(Measured enthalpy, Measured tDryBulb) {
+        return humRatioFromEnthalpyAndTDryBulbSiPropagate(Propagation.values(enthalpy, tDryBulb), Propagation.deviations(enthalpy, tDryBulb), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult humRatioFromEnthalpyAndTDryBulbSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("hum_ratio_from_enthalpy_and_t_dry_bulb_si", value, stdDev, correlation, new String[] {"enthalpy", "t_dry_bulb"}, new String[] {"hum_ratio"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param relHum measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult humRatioFromRelHumIp(Measured tDryBulb, Measured relHum, Measured pressure) {
+        return humRatioFromRelHumIpPropagate(Propagation.values(tDryBulb, relHum, pressure), Propagation.deviations(tDryBulb, relHum, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult humRatioFromRelHumIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("hum_ratio_from_rel_hum_ip", value, stdDev, correlation, new String[] {"t_dry_bulb", "rel_hum", "pressure"}, new String[] {"hum_ratio"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param relHum measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult humRatioFromRelHumSi(Measured tDryBulb, Measured relHum, Measured pressure) {
+        return humRatioFromRelHumSiPropagate(Propagation.values(tDryBulb, relHum, pressure), Propagation.deviations(tDryBulb, relHum, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult humRatioFromRelHumSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("hum_ratio_from_rel_hum_si", value, stdDev, correlation, new String[] {"t_dry_bulb", "rel_hum", "pressure"}, new String[] {"hum_ratio"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param specificHum measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult humRatioFromSpecificHumIp(Measured specificHum) {
+        return humRatioFromSpecificHumIpPropagate(Propagation.values(specificHum), Propagation.deviations(specificHum), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult humRatioFromSpecificHumIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("hum_ratio_from_specific_hum_ip", value, stdDev, correlation, new String[] {"specific_hum"}, new String[] {"hum_ratio"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param specificHum measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult humRatioFromSpecificHumSi(Measured specificHum) {
+        return humRatioFromSpecificHumSiPropagate(Propagation.values(specificHum), Propagation.deviations(specificHum), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult humRatioFromSpecificHumSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("hum_ratio_from_specific_hum_si", value, stdDev, correlation, new String[] {"specific_hum"}, new String[] {"hum_ratio"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDewPoint measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult humRatioFromTDewPointIp(Measured tDewPoint, Measured pressure) {
+        return humRatioFromTDewPointIpPropagate(Propagation.values(tDewPoint, pressure), Propagation.deviations(tDewPoint, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult humRatioFromTDewPointIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("hum_ratio_from_t_dew_point_ip", value, stdDev, correlation, new String[] {"t_dew_point", "pressure"}, new String[] {"hum_ratio"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDewPoint measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult humRatioFromTDewPointSi(Measured tDewPoint, Measured pressure) {
+        return humRatioFromTDewPointSiPropagate(Propagation.values(tDewPoint, pressure), Propagation.deviations(tDewPoint, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult humRatioFromTDewPointSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("hum_ratio_from_t_dew_point_si", value, stdDev, correlation, new String[] {"t_dew_point", "pressure"}, new String[] {"hum_ratio"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param tWetBulb measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult humRatioFromTWetBulbIp(Measured tDryBulb, Measured tWetBulb, Measured pressure) {
+        return humRatioFromTWetBulbIpPropagate(Propagation.values(tDryBulb, tWetBulb, pressure), Propagation.deviations(tDryBulb, tWetBulb, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult humRatioFromTWetBulbIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("hum_ratio_from_t_wet_bulb_ip", value, stdDev, correlation, new String[] {"t_dry_bulb", "t_wet_bulb", "pressure"}, new String[] {"hum_ratio"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param tWetBulb measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult humRatioFromTWetBulbSi(Measured tDryBulb, Measured tWetBulb, Measured pressure) {
+        return humRatioFromTWetBulbSiPropagate(Propagation.values(tDryBulb, tWetBulb, pressure), Propagation.deviations(tDryBulb, tWetBulb, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult humRatioFromTWetBulbSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("hum_ratio_from_t_wet_bulb_si", value, stdDev, correlation, new String[] {"t_dry_bulb", "t_wet_bulb", "pressure"}, new String[] {"hum_ratio"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param vapPres measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult humRatioFromVapPresIp(Measured vapPres, Measured pressure) {
+        return humRatioFromVapPresIpPropagate(Propagation.values(vapPres, pressure), Propagation.deviations(vapPres, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult humRatioFromVapPresIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("hum_ratio_from_vap_pres_ip", value, stdDev, correlation, new String[] {"vap_pres", "pressure"}, new String[] {"hum_ratio"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param vapPres measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult humRatioFromVapPresSi(Measured vapPres, Measured pressure) {
+        return humRatioFromVapPresSiPropagate(Propagation.values(vapPres, pressure), Propagation.deviations(vapPres, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult humRatioFromVapPresSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("hum_ratio_from_vap_pres_si", value, stdDev, correlation, new String[] {"vap_pres", "pressure"}, new String[] {"hum_ratio"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param humRatio measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult moistAirDensityIp(Measured tDryBulb, Measured humRatio, Measured pressure) {
+        return moistAirDensityIpPropagate(Propagation.values(tDryBulb, humRatio, pressure), Propagation.deviations(tDryBulb, humRatio, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult moistAirDensityIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("moist_air_density_ip", value, stdDev, correlation, new String[] {"t_dry_bulb", "hum_ratio", "pressure"}, new String[] {"moist_air_density"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param humRatio measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult moistAirDensitySi(Measured tDryBulb, Measured humRatio, Measured pressure) {
+        return moistAirDensitySiPropagate(Propagation.values(tDryBulb, humRatio, pressure), Propagation.deviations(tDryBulb, humRatio, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult moistAirDensitySiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("moist_air_density_si", value, stdDev, correlation, new String[] {"t_dry_bulb", "hum_ratio", "pressure"}, new String[] {"moist_air_density"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param humRatio measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult moistAirEnthalpyIp(Measured tDryBulb, Measured humRatio) {
+        return moistAirEnthalpyIpPropagate(Propagation.values(tDryBulb, humRatio), Propagation.deviations(tDryBulb, humRatio), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult moistAirEnthalpyIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("moist_air_enthalpy_ip", value, stdDev, correlation, new String[] {"t_dry_bulb", "hum_ratio"}, new String[] {"moist_air_enthalpy"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param humRatio measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult moistAirEnthalpySi(Measured tDryBulb, Measured humRatio) {
+        return moistAirEnthalpySiPropagate(Propagation.values(tDryBulb, humRatio), Propagation.deviations(tDryBulb, humRatio), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult moistAirEnthalpySiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("moist_air_enthalpy_si", value, stdDev, correlation, new String[] {"t_dry_bulb", "hum_ratio"}, new String[] {"moist_air_enthalpy"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param humRatio measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult moistAirVolumeIp(Measured tDryBulb, Measured humRatio, Measured pressure) {
+        return moistAirVolumeIpPropagate(Propagation.values(tDryBulb, humRatio, pressure), Propagation.deviations(tDryBulb, humRatio, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult moistAirVolumeIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("moist_air_volume_ip", value, stdDev, correlation, new String[] {"t_dry_bulb", "hum_ratio", "pressure"}, new String[] {"moist_air_volume"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param humRatio measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult moistAirVolumeSi(Measured tDryBulb, Measured humRatio, Measured pressure) {
+        return moistAirVolumeSiPropagate(Propagation.values(tDryBulb, humRatio, pressure), Propagation.deviations(tDryBulb, humRatio, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult moistAirVolumeSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("moist_air_volume_si", value, stdDev, correlation, new String[] {"t_dry_bulb", "hum_ratio", "pressure"}, new String[] {"moist_air_volume"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param humRatio measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult relHumFromHumRatioIp(Measured tDryBulb, Measured humRatio, Measured pressure) {
+        return relHumFromHumRatioIpPropagate(Propagation.values(tDryBulb, humRatio, pressure), Propagation.deviations(tDryBulb, humRatio, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult relHumFromHumRatioIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("rel_hum_from_hum_ratio_ip", value, stdDev, correlation, new String[] {"t_dry_bulb", "hum_ratio", "pressure"}, new String[] {"rel_hum"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param humRatio measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult relHumFromHumRatioSi(Measured tDryBulb, Measured humRatio, Measured pressure) {
+        return relHumFromHumRatioSiPropagate(Propagation.values(tDryBulb, humRatio, pressure), Propagation.deviations(tDryBulb, humRatio, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult relHumFromHumRatioSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("rel_hum_from_hum_ratio_si", value, stdDev, correlation, new String[] {"t_dry_bulb", "hum_ratio", "pressure"}, new String[] {"rel_hum"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param tDewPoint measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult relHumFromTDewPointIp(Measured tDryBulb, Measured tDewPoint) {
+        return relHumFromTDewPointIpPropagate(Propagation.values(tDryBulb, tDewPoint), Propagation.deviations(tDryBulb, tDewPoint), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult relHumFromTDewPointIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("rel_hum_from_t_dew_point_ip", value, stdDev, correlation, new String[] {"t_dry_bulb", "t_dew_point"}, new String[] {"rel_hum"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param tDewPoint measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult relHumFromTDewPointSi(Measured tDryBulb, Measured tDewPoint) {
+        return relHumFromTDewPointSiPropagate(Propagation.values(tDryBulb, tDewPoint), Propagation.deviations(tDryBulb, tDewPoint), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult relHumFromTDewPointSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("rel_hum_from_t_dew_point_si", value, stdDev, correlation, new String[] {"t_dry_bulb", "t_dew_point"}, new String[] {"rel_hum"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param tWetBulb measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult relHumFromTWetBulbIp(Measured tDryBulb, Measured tWetBulb, Measured pressure) {
+        return relHumFromTWetBulbIpPropagate(Propagation.values(tDryBulb, tWetBulb, pressure), Propagation.deviations(tDryBulb, tWetBulb, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult relHumFromTWetBulbIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("rel_hum_from_t_wet_bulb_ip", value, stdDev, correlation, new String[] {"t_dry_bulb", "t_wet_bulb", "pressure"}, new String[] {"rel_hum"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param tWetBulb measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult relHumFromTWetBulbSi(Measured tDryBulb, Measured tWetBulb, Measured pressure) {
+        return relHumFromTWetBulbSiPropagate(Propagation.values(tDryBulb, tWetBulb, pressure), Propagation.deviations(tDryBulb, tWetBulb, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult relHumFromTWetBulbSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("rel_hum_from_t_wet_bulb_si", value, stdDev, correlation, new String[] {"t_dry_bulb", "t_wet_bulb", "pressure"}, new String[] {"rel_hum"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param vapPres measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult relHumFromVapPresIp(Measured tDryBulb, Measured vapPres) {
+        return relHumFromVapPresIpPropagate(Propagation.values(tDryBulb, vapPres), Propagation.deviations(tDryBulb, vapPres), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult relHumFromVapPresIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("rel_hum_from_vap_pres_ip", value, stdDev, correlation, new String[] {"t_dry_bulb", "vap_pres"}, new String[] {"rel_hum"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param vapPres measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult relHumFromVapPresSi(Measured tDryBulb, Measured vapPres) {
+        return relHumFromVapPresSiPropagate(Propagation.values(tDryBulb, vapPres), Propagation.deviations(tDryBulb, vapPres), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult relHumFromVapPresSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("rel_hum_from_vap_pres_si", value, stdDev, correlation, new String[] {"t_dry_bulb", "vap_pres"}, new String[] {"rel_hum"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult satAirEnthalpyIp(Measured tDryBulb, Measured pressure) {
+        return satAirEnthalpyIpPropagate(Propagation.values(tDryBulb, pressure), Propagation.deviations(tDryBulb, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult satAirEnthalpyIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("sat_air_enthalpy_ip", value, stdDev, correlation, new String[] {"t_dry_bulb", "pressure"}, new String[] {"sat_air_enthalpy"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult satAirEnthalpySi(Measured tDryBulb, Measured pressure) {
+        return satAirEnthalpySiPropagate(Propagation.values(tDryBulb, pressure), Propagation.deviations(tDryBulb, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult satAirEnthalpySiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("sat_air_enthalpy_si", value, stdDev, correlation, new String[] {"t_dry_bulb", "pressure"}, new String[] {"sat_air_enthalpy"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult satHumRatioIp(Measured tDryBulb, Measured pressure) {
+        return satHumRatioIpPropagate(Propagation.values(tDryBulb, pressure), Propagation.deviations(tDryBulb, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult satHumRatioIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("sat_hum_ratio_ip", value, stdDev, correlation, new String[] {"t_dry_bulb", "pressure"}, new String[] {"sat_hum_ratio"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult satHumRatioSi(Measured tDryBulb, Measured pressure) {
+        return satHumRatioSiPropagate(Propagation.values(tDryBulb, pressure), Propagation.deviations(tDryBulb, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult satHumRatioSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("sat_hum_ratio_si", value, stdDev, correlation, new String[] {"t_dry_bulb", "pressure"}, new String[] {"sat_hum_ratio"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult satVapPresIp(Measured tDryBulb) {
+        return satVapPresIpPropagate(Propagation.values(tDryBulb), Propagation.deviations(tDryBulb), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult satVapPresIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("sat_vap_pres_ip", value, stdDev, correlation, new String[] {"t_dry_bulb"}, new String[] {"sat_vap_pres"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult satVapPresSi(Measured tDryBulb) {
+        return satVapPresSiPropagate(Propagation.values(tDryBulb), Propagation.deviations(tDryBulb), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult satVapPresSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("sat_vap_pres_si", value, stdDev, correlation, new String[] {"t_dry_bulb"}, new String[] {"sat_vap_pres"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param stationPressure measured input in the plain unit
+     * @param altitude measured input in the plain unit
+     * @param tDryBulb measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult seaLevelPressureIp(Measured stationPressure, Measured altitude, Measured tDryBulb) {
+        return seaLevelPressureIpPropagate(Propagation.values(stationPressure, altitude, tDryBulb), Propagation.deviations(stationPressure, altitude, tDryBulb), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult seaLevelPressureIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("sea_level_pressure_ip", value, stdDev, correlation, new String[] {"station_pressure", "altitude", "t_dry_bulb"}, new String[] {"sea_level_pressure"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param stationPressure measured input in the plain unit
+     * @param altitude measured input in the plain unit
+     * @param tDryBulb measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult seaLevelPressureSi(Measured stationPressure, Measured altitude, Measured tDryBulb) {
+        return seaLevelPressureSiPropagate(Propagation.values(stationPressure, altitude, tDryBulb), Propagation.deviations(stationPressure, altitude, tDryBulb), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult seaLevelPressureSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("sea_level_pressure_si", value, stdDev, correlation, new String[] {"station_pressure", "altitude", "t_dry_bulb"}, new String[] {"sea_level_pressure"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param humRatio measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult specificHumFromHumRatioIp(Measured humRatio) {
+        return specificHumFromHumRatioIpPropagate(Propagation.values(humRatio), Propagation.deviations(humRatio), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult specificHumFromHumRatioIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("specific_hum_from_hum_ratio_ip", value, stdDev, correlation, new String[] {"hum_ratio"}, new String[] {"specific_hum"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param humRatio measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult specificHumFromHumRatioSi(Measured humRatio) {
+        return specificHumFromHumRatioSiPropagate(Propagation.values(humRatio), Propagation.deviations(humRatio), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult specificHumFromHumRatioSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("specific_hum_from_hum_ratio_si", value, stdDev, correlation, new String[] {"hum_ratio"}, new String[] {"specific_hum"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param altitude measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult standardAtmPressureIp(Measured altitude) {
+        return standardAtmPressureIpPropagate(Propagation.values(altitude), Propagation.deviations(altitude), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult standardAtmPressureIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("standard_atm_pressure_ip", value, stdDev, correlation, new String[] {"altitude"}, new String[] {"standard_atm_pressure"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param altitude measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult standardAtmPressureSi(Measured altitude) {
+        return standardAtmPressureSiPropagate(Propagation.values(altitude), Propagation.deviations(altitude), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult standardAtmPressureSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("standard_atm_pressure_si", value, stdDev, correlation, new String[] {"altitude"}, new String[] {"standard_atm_pressure"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param altitude measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult standardAtmTemperatureIp(Measured altitude) {
+        return standardAtmTemperatureIpPropagate(Propagation.values(altitude), Propagation.deviations(altitude), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult standardAtmTemperatureIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("standard_atm_temperature_ip", value, stdDev, correlation, new String[] {"altitude"}, new String[] {"standard_atm_temperature"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param altitude measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult standardAtmTemperatureSi(Measured altitude) {
+        return standardAtmTemperatureSiPropagate(Propagation.values(altitude), Propagation.deviations(altitude), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult standardAtmTemperatureSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("standard_atm_temperature_si", value, stdDev, correlation, new String[] {"altitude"}, new String[] {"standard_atm_temperature"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param seaLevelPressure measured input in the plain unit
+     * @param altitude measured input in the plain unit
+     * @param tDryBulb measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult stationPressureIp(Measured seaLevelPressure, Measured altitude, Measured tDryBulb) {
+        return stationPressureIpPropagate(Propagation.values(seaLevelPressure, altitude, tDryBulb), Propagation.deviations(seaLevelPressure, altitude, tDryBulb), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult stationPressureIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("station_pressure_ip", value, stdDev, correlation, new String[] {"sea_level_pressure", "altitude", "t_dry_bulb"}, new String[] {"station_pressure"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param seaLevelPressure measured input in the plain unit
+     * @param altitude measured input in the plain unit
+     * @param tDryBulb measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult stationPressureSi(Measured seaLevelPressure, Measured altitude, Measured tDryBulb) {
+        return stationPressureSiPropagate(Propagation.values(seaLevelPressure, altitude, tDryBulb), Propagation.deviations(seaLevelPressure, altitude, tDryBulb), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult stationPressureSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("station_pressure_si", value, stdDev, correlation, new String[] {"sea_level_pressure", "altitude", "t_dry_bulb"}, new String[] {"station_pressure"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tKelvin measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult tCelsiusFromTKelvinSi(Measured tKelvin) {
+        return tCelsiusFromTKelvinSiPropagate(Propagation.values(tKelvin), Propagation.deviations(tKelvin), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult tCelsiusFromTKelvinSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("t_celsius_from_t_kelvin_si", value, stdDev, correlation, new String[] {"t_kelvin"}, new String[] {"t_celsius"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param humRatio measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult tDewPointFromHumRatioIp(Measured tDryBulb, Measured humRatio, Measured pressure) {
+        return tDewPointFromHumRatioIpPropagate(Propagation.values(tDryBulb, humRatio, pressure), Propagation.deviations(tDryBulb, humRatio, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult tDewPointFromHumRatioIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("t_dew_point_from_hum_ratio_ip", value, stdDev, correlation, new String[] {"t_dry_bulb", "hum_ratio", "pressure"}, new String[] {"t_dew_point"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param humRatio measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult tDewPointFromHumRatioSi(Measured tDryBulb, Measured humRatio, Measured pressure) {
+        return tDewPointFromHumRatioSiPropagate(Propagation.values(tDryBulb, humRatio, pressure), Propagation.deviations(tDryBulb, humRatio, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult tDewPointFromHumRatioSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("t_dew_point_from_hum_ratio_si", value, stdDev, correlation, new String[] {"t_dry_bulb", "hum_ratio", "pressure"}, new String[] {"t_dew_point"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param relHum measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult tDewPointFromRelHumIp(Measured tDryBulb, Measured relHum) {
+        return tDewPointFromRelHumIpPropagate(Propagation.values(tDryBulb, relHum), Propagation.deviations(tDryBulb, relHum), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult tDewPointFromRelHumIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("t_dew_point_from_rel_hum_ip", value, stdDev, correlation, new String[] {"t_dry_bulb", "rel_hum"}, new String[] {"t_dew_point"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param relHum measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult tDewPointFromRelHumSi(Measured tDryBulb, Measured relHum) {
+        return tDewPointFromRelHumSiPropagate(Propagation.values(tDryBulb, relHum), Propagation.deviations(tDryBulb, relHum), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult tDewPointFromRelHumSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("t_dew_point_from_rel_hum_si", value, stdDev, correlation, new String[] {"t_dry_bulb", "rel_hum"}, new String[] {"t_dew_point"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param tWetBulb measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult tDewPointFromTWetBulbIp(Measured tDryBulb, Measured tWetBulb, Measured pressure) {
+        return tDewPointFromTWetBulbIpPropagate(Propagation.values(tDryBulb, tWetBulb, pressure), Propagation.deviations(tDryBulb, tWetBulb, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult tDewPointFromTWetBulbIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("t_dew_point_from_t_wet_bulb_ip", value, stdDev, correlation, new String[] {"t_dry_bulb", "t_wet_bulb", "pressure"}, new String[] {"t_dew_point"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param tWetBulb measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult tDewPointFromTWetBulbSi(Measured tDryBulb, Measured tWetBulb, Measured pressure) {
+        return tDewPointFromTWetBulbSiPropagate(Propagation.values(tDryBulb, tWetBulb, pressure), Propagation.deviations(tDryBulb, tWetBulb, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult tDewPointFromTWetBulbSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("t_dew_point_from_t_wet_bulb_si", value, stdDev, correlation, new String[] {"t_dry_bulb", "t_wet_bulb", "pressure"}, new String[] {"t_dew_point"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param vapPres measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult tDewPointFromVapPresIp(Measured tDryBulb, Measured vapPres) {
+        return tDewPointFromVapPresIpPropagate(Propagation.values(tDryBulb, vapPres), Propagation.deviations(tDryBulb, vapPres), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult tDewPointFromVapPresIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("t_dew_point_from_vap_pres_ip", value, stdDev, correlation, new String[] {"t_dry_bulb", "vap_pres"}, new String[] {"t_dew_point"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param vapPres measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult tDewPointFromVapPresSi(Measured tDryBulb, Measured vapPres) {
+        return tDewPointFromVapPresSiPropagate(Propagation.values(tDryBulb, vapPres), Propagation.deviations(tDryBulb, vapPres), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult tDewPointFromVapPresSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("t_dew_point_from_vap_pres_si", value, stdDev, correlation, new String[] {"t_dry_bulb", "vap_pres"}, new String[] {"t_dew_point"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param enthalpy measured input in the plain unit
+     * @param humRatio measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult tDryBulbFromEnthalpyAndHumRatioIp(Measured enthalpy, Measured humRatio) {
+        return tDryBulbFromEnthalpyAndHumRatioIpPropagate(Propagation.values(enthalpy, humRatio), Propagation.deviations(enthalpy, humRatio), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult tDryBulbFromEnthalpyAndHumRatioIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("t_dry_bulb_from_enthalpy_and_hum_ratio_ip", value, stdDev, correlation, new String[] {"enthalpy", "hum_ratio"}, new String[] {"t_dry_bulb"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param enthalpy measured input in the plain unit
+     * @param humRatio measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult tDryBulbFromEnthalpyAndHumRatioSi(Measured enthalpy, Measured humRatio) {
+        return tDryBulbFromEnthalpyAndHumRatioSiPropagate(Propagation.values(enthalpy, humRatio), Propagation.deviations(enthalpy, humRatio), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult tDryBulbFromEnthalpyAndHumRatioSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("t_dry_bulb_from_enthalpy_and_hum_ratio_si", value, stdDev, correlation, new String[] {"enthalpy", "hum_ratio"}, new String[] {"t_dry_bulb"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param volume measured input in the plain unit
+     * @param humRatio measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult tDryBulbFromMoistAirVolumeAndHumRatioIp(Measured volume, Measured humRatio, Measured pressure) {
+        return tDryBulbFromMoistAirVolumeAndHumRatioIpPropagate(Propagation.values(volume, humRatio, pressure), Propagation.deviations(volume, humRatio, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult tDryBulbFromMoistAirVolumeAndHumRatioIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip", value, stdDev, correlation, new String[] {"volume", "hum_ratio", "pressure"}, new String[] {"t_dry_bulb"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param volume measured input in the plain unit
+     * @param humRatio measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult tDryBulbFromMoistAirVolumeAndHumRatioSi(Measured volume, Measured humRatio, Measured pressure) {
+        return tDryBulbFromMoistAirVolumeAndHumRatioSiPropagate(Propagation.values(volume, humRatio, pressure), Propagation.deviations(volume, humRatio, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult tDryBulbFromMoistAirVolumeAndHumRatioSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("t_dry_bulb_from_moist_air_volume_and_hum_ratio_si", value, stdDev, correlation, new String[] {"volume", "hum_ratio", "pressure"}, new String[] {"t_dry_bulb"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tRankine measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult tFahrenheitFromTRankineIp(Measured tRankine) {
+        return tFahrenheitFromTRankineIpPropagate(Propagation.values(tRankine), Propagation.deviations(tRankine), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult tFahrenheitFromTRankineIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("t_fahrenheit_from_t_rankine_ip", value, stdDev, correlation, new String[] {"t_rankine"}, new String[] {"t_fahrenheit"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tCelsius measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult tKelvinFromTCelsiusSi(Measured tCelsius) {
+        return tKelvinFromTCelsiusSiPropagate(Propagation.values(tCelsius), Propagation.deviations(tCelsius), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult tKelvinFromTCelsiusSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("t_kelvin_from_t_celsius_si", value, stdDev, correlation, new String[] {"t_celsius"}, new String[] {"t_kelvin"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tFahrenheit measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult tRankineFromTFahrenheitIp(Measured tFahrenheit) {
+        return tRankineFromTFahrenheitIpPropagate(Propagation.values(tFahrenheit), Propagation.deviations(tFahrenheit), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult tRankineFromTFahrenheitIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("t_rankine_from_t_fahrenheit_ip", value, stdDev, correlation, new String[] {"t_fahrenheit"}, new String[] {"t_rankine"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param humRatio measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult tWetBulbFromHumRatioIp(Measured tDryBulb, Measured humRatio, Measured pressure) {
+        return tWetBulbFromHumRatioIpPropagate(Propagation.values(tDryBulb, humRatio, pressure), Propagation.deviations(tDryBulb, humRatio, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult tWetBulbFromHumRatioIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("t_wet_bulb_from_hum_ratio_ip", value, stdDev, correlation, new String[] {"t_dry_bulb", "hum_ratio", "pressure"}, new String[] {"t_wet_bulb"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param humRatio measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult tWetBulbFromHumRatioSi(Measured tDryBulb, Measured humRatio, Measured pressure) {
+        return tWetBulbFromHumRatioSiPropagate(Propagation.values(tDryBulb, humRatio, pressure), Propagation.deviations(tDryBulb, humRatio, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult tWetBulbFromHumRatioSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("t_wet_bulb_from_hum_ratio_si", value, stdDev, correlation, new String[] {"t_dry_bulb", "hum_ratio", "pressure"}, new String[] {"t_wet_bulb"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param relHum measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult tWetBulbFromRelHumIp(Measured tDryBulb, Measured relHum, Measured pressure) {
+        return tWetBulbFromRelHumIpPropagate(Propagation.values(tDryBulb, relHum, pressure), Propagation.deviations(tDryBulb, relHum, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult tWetBulbFromRelHumIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("t_wet_bulb_from_rel_hum_ip", value, stdDev, correlation, new String[] {"t_dry_bulb", "rel_hum", "pressure"}, new String[] {"t_wet_bulb"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param relHum measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult tWetBulbFromRelHumSi(Measured tDryBulb, Measured relHum, Measured pressure) {
+        return tWetBulbFromRelHumSiPropagate(Propagation.values(tDryBulb, relHum, pressure), Propagation.deviations(tDryBulb, relHum, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult tWetBulbFromRelHumSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("t_wet_bulb_from_rel_hum_si", value, stdDev, correlation, new String[] {"t_dry_bulb", "rel_hum", "pressure"}, new String[] {"t_wet_bulb"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param tDewPoint measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult tWetBulbFromTDewPointIp(Measured tDryBulb, Measured tDewPoint, Measured pressure) {
+        return tWetBulbFromTDewPointIpPropagate(Propagation.values(tDryBulb, tDewPoint, pressure), Propagation.deviations(tDryBulb, tDewPoint, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult tWetBulbFromTDewPointIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("t_wet_bulb_from_t_dew_point_ip", value, stdDev, correlation, new String[] {"t_dry_bulb", "t_dew_point", "pressure"}, new String[] {"t_wet_bulb"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param tDewPoint measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult tWetBulbFromTDewPointSi(Measured tDryBulb, Measured tDewPoint, Measured pressure) {
+        return tWetBulbFromTDewPointSiPropagate(Propagation.values(tDryBulb, tDewPoint, pressure), Propagation.deviations(tDryBulb, tDewPoint, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult tWetBulbFromTDewPointSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("t_wet_bulb_from_t_dew_point_si", value, stdDev, correlation, new String[] {"t_dry_bulb", "t_dew_point", "pressure"}, new String[] {"t_wet_bulb"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param humRatio measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult vapPresFromHumRatioIp(Measured humRatio, Measured pressure) {
+        return vapPresFromHumRatioIpPropagate(Propagation.values(humRatio, pressure), Propagation.deviations(humRatio, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult vapPresFromHumRatioIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("vap_pres_from_hum_ratio_ip", value, stdDev, correlation, new String[] {"hum_ratio", "pressure"}, new String[] {"vap_pres"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param humRatio measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult vapPresFromHumRatioSi(Measured humRatio, Measured pressure) {
+        return vapPresFromHumRatioSiPropagate(Propagation.values(humRatio, pressure), Propagation.deviations(humRatio, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult vapPresFromHumRatioSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("vap_pres_from_hum_ratio_si", value, stdDev, correlation, new String[] {"hum_ratio", "pressure"}, new String[] {"vap_pres"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param relHum measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult vapPresFromRelHumIp(Measured tDryBulb, Measured relHum) {
+        return vapPresFromRelHumIpPropagate(Propagation.values(tDryBulb, relHum), Propagation.deviations(tDryBulb, relHum), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult vapPresFromRelHumIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("vap_pres_from_rel_hum_ip", value, stdDev, correlation, new String[] {"t_dry_bulb", "rel_hum"}, new String[] {"vap_pres"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param relHum measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult vapPresFromRelHumSi(Measured tDryBulb, Measured relHum) {
+        return vapPresFromRelHumSiPropagate(Propagation.values(tDryBulb, relHum), Propagation.deviations(tDryBulb, relHum), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult vapPresFromRelHumSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("vap_pres_from_rel_hum_si", value, stdDev, correlation, new String[] {"t_dry_bulb", "rel_hum"}, new String[] {"vap_pres"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDewPoint measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult vapPresFromTDewPointIp(Measured tDewPoint) {
+        return vapPresFromTDewPointIpPropagate(Propagation.values(tDewPoint), Propagation.deviations(tDewPoint), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult vapPresFromTDewPointIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("vap_pres_from_t_dew_point_ip", value, stdDev, correlation, new String[] {"t_dew_point"}, new String[] {"vap_pres"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDewPoint measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult vapPresFromTDewPointSi(Measured tDewPoint) {
+        return vapPresFromTDewPointSiPropagate(Propagation.values(tDewPoint), Propagation.deviations(tDewPoint), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult vapPresFromTDewPointSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("vap_pres_from_t_dew_point_si", value, stdDev, correlation, new String[] {"t_dew_point"}, new String[] {"vap_pres"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param humRatio measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult vaporPressureDeficitIp(Measured tDryBulb, Measured humRatio, Measured pressure) {
+        return vaporPressureDeficitIpPropagate(Propagation.values(tDryBulb, humRatio, pressure), Propagation.deviations(tDryBulb, humRatio, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult vaporPressureDeficitIpPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("vapor_pressure_deficit_ip", value, stdDev, correlation, new String[] {"t_dry_bulb", "hum_ratio", "pressure"}, new String[] {"vapor_pressure_deficit"});
+        return r[0];
+    }
+
+    /** Propagates measured inputs in plain input order.
+     * @param tDryBulb measured input in the plain unit
+     * @param humRatio measured input in the plain unit
+     * @param pressure measured input in the plain unit
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException when propagation fails
+     */
+    public static MeasuredResult vaporPressureDeficitSi(Measured tDryBulb, Measured humRatio, Measured pressure) {
+        return vaporPressureDeficitSiPropagate(Propagation.values(tDryBulb, humRatio, pressure), Propagation.deviations(tDryBulb, humRatio, pressure), null);
+    }
+
+    /** Propagates arrays with an optional correlation matrix.
+     * @param value nominal inputs in plain input order
+     * @param stdDev standard deviations in the input units
+     * @param correlation square correlation matrix, or null for independent inputs
+     * @return propagated output with gradient and warnings
+     * @throws PsychroException for invalid arrays, inputs or unavailable outputs
+     */
+    public static MeasuredResult vaporPressureDeficitSiPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        MeasuredResult[] r = Propagation.call("vapor_pressure_deficit_si", value, stdDev, correlation, new String[] {"t_dry_bulb", "hum_ratio", "pressure"}, new String[] {"vapor_pressure_deficit"});
+        return r[0];
+    }
+
 }

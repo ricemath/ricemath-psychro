@@ -83,7 +83,7 @@ The relative humidity must be from 0 to 1, so 2.0 is out of range. The input num
 
 ## Functions the Java package does not offer
 
-No function of the C library takes a callback or an array. These two functions of the C header have no Java method:
+These two functions of the plain C header have no Java method:
 
 - `rm_psychro_error_kind`: it turns a status code into a kind. Java does this by itself and gives you an `ErrorKind`. A status code never goes back to you as a number.
 - `rm_psychro_error_kind_name`: it gives the name of a kind. Use `ErrorKind.kindName()`.
@@ -796,6 +796,66 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 **Result:**
 
 - Vapour pressure deficit, in psi.
+
+## Numbers with an uncertainty
+
+Plain calls do not change. To include uncertainty, replace each input with a
+`Measured(value, stdDev)`. Use `Measured.exact(value)` for an exact input. All inputs
+of a measured overload use `Measured`, in the same order as the plain call.
+
+| Plain call | Call with uncertainty |
+| --- | --- |
+| `Psychro.tKelvinFromTCelsiusSi(25.0)` | `Psychro.tKelvinFromTCelsiusSi(new Measured(25.0, 0.2))` |
+
+```java
+import com.ricemath.psychro.Measured;
+import com.ricemath.psychro.MeasuredResult;
+import com.ricemath.psychro.Psychro;
+
+MeasuredResult kelvin = Psychro.tKelvinFromTCelsiusSi(new Measured(25.0, 0.2));
+System.out.println(kelvin.value());   // 298.15, with the same bits as the plain call
+System.out.println(kelvin.stdDev());  // 0.2 K
+System.out.println(kelvin.gradient()[0]); // 1.0
+```
+
+A standard deviation uses the unit of its input. For a temperature it is a
+temperature difference. It must be finite and nonnegative. Zero means exact;
+all exact inputs give zero output standard deviation. A gradient component for
+an exact input is zero. The result keeps its own copy of the gradient.
+
+Every measured method also has a lower-level `Propagate` method. It takes arrays
+of nominal values and standard deviations, followed by a correlation matrix.
+Use `null` for independent inputs. The arrays follow the plain input order:
+
+```java
+MeasuredResult vapour = Psychro.vapPresFromRelHumSiPropagate(
+    new double[] {25.0, 0.5},
+    new double[] {0.1, 0.01},
+    new double[][] {{1.0, 0.8}, {0.8, 1.0}});
+```
+
+The output variance is the sum of `g[i] * g[j] * stdDev[i] * stdDev[j] * correlation[i][j]`
+over all input pairs. With no matrix, correlations are one on the diagonal and
+zero elsewhere. The C library checks the matrix and performs the propagation.
+
+Read `warnings()` on a result. A `near_limit` warning means that the nominal
+input plus or minus two standard deviations crosses an input limit or a formula
+seam. The call returns the full result; `toString()` shows the warnings, and one
+`System.Logger` WARNING reports them for the call. Input-limit warnings name the
+input. A nominal input outside its range still throws `PsychroException`.
+
+At a corner, the C library compares complete gradients from the nearby sides,
+adds the formula step to the largest standard deviation and scales the selected
+gradient to match. A larger jump makes that output unavailable. A bundle such as
+`Psychro.CalcFromRelHumMeasured` holds a `MeasuredResult` for each output and has
+its own `warnings()` method. Test `result.tWetBulb().isAvailable()` before reading
+an output that may be unavailable. Reading its `value()`, `stdDev()` or
+`gradient()` throws `PsychroException`, with the output name and reason. Other
+outputs stay available. A jump in a single-output call throws immediately.
+
+The additional error kinds are `BAD_STD_DEV`, `BAD_CORRELATION` and `UNAVAILABLE`.
+A bad standard deviation names `std_dev`; a bad nominal input keeps the plain
+error kind and input name. No extra package is needed.
 
 ## Release notes
 

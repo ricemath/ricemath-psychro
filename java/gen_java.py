@@ -122,6 +122,57 @@ public final class Psychro {
 """
 
 
+
+def measured_methods(funcs, base):
+    """Generate optional measured overloads without changing the plain bodies."""
+    out = []
+    for rb in sorted({re.sub(r"_(si|ip)$", "", n[len(PREFIX):]) for n in base
+                      if len(funcs[n]["outn"]) > 1}):
+        f = next(funcs[n] for n in base if re.sub(r"_(si|ip)$", "", n[len(PREFIX):]) == rb)
+        components = [camel(o[4:]) for o in f["outn"]]
+        out.append("    /** Measured bundle outputs.\n")
+        for c in components:
+            out.append(f"     * @param {c} propagated output\n")
+        out.append("     */\n    public record " + pascal(rb) + "Measured("
+                   + ", ".join("MeasuredResult " + c for c in components) + ") {\n")
+        out.append("        /** Collects warnings.\n         * @return all near_limit warnings */\n"
+                   "        public java.util.List<String> warnings() {\n"
+                   "            return java.util.stream.Stream.of(" + ", ".join(components)
+                   + ").flatMap(r -> r.warnings().stream()).toList();\n        }\n    }\n\n")
+    for name in base:
+        f = funcs[name]
+        short = name[len(PREFIX):]
+        jn = camel(short)
+        rb = re.sub(r"_(si|ip)$", "", short)
+        multi = len(f["outn"]) > 1
+        rtype = pascal(rb) + "Measured" if multi else "MeasuredResult"
+        ps = [camel(a) for a in f["args"]]
+        out.append("    /** Propagates measured inputs in plain input order.\n")
+        for p in ps:
+            out.append(f"     * @param {p} measured input in the plain unit\n")
+        out.append("     * @return propagated output with gradient and warnings\n"
+                   "     * @throws PsychroException when propagation fails\n     */\n")
+        out.append(f"    public static {rtype} {jn}(" + ", ".join("Measured " + p for p in ps) + ") {\n")
+        args = ", ".join(ps)
+        out.append(f"        return {jn}Propagate(Propagation.values({args}), "
+                   f"Propagation.deviations({args}), null);\n    }}\n\n")
+        out.append("    /** Propagates arrays with an optional correlation matrix.\n"
+                   "     * @param value nominal inputs in plain input order\n"
+                   "     * @param stdDev standard deviations in the input units\n"
+                   "     * @param correlation square correlation matrix, or null for independent inputs\n"
+                   "     * @return propagated output with gradient and warnings\n"
+                   "     * @throws PsychroException for invalid arrays, inputs or unavailable outputs\n     */\n")
+        out.append(f"    public static {rtype} {jn}Propagate(double[] value, double[] stdDev, "
+                   "double[][] correlation) {\n")
+        ins = ", ".join('"' + a + '"' for a in f["args"])
+        outs = ", ".join('"' + o[4:] + '"' for o in f["outn"])
+        out.append(f'        MeasuredResult[] r = Propagation.call("{short}", value, stdDev, correlation, '
+                   f'new String[] {{{ins}}}, new String[] {{{outs}}});\n')
+        result = "new " + rtype + "(" + ", ".join(f"r[{i}]" for i in range(len(f["outn"]))) + ")" if multi else "r[0]"
+        out.append(f"        return {result};\n    }}\n\n")
+    return "".join(out)
+
+
 def main():
     funcs = parse()
     words = plain_words()
@@ -185,6 +236,7 @@ def main():
             else:
                 w(f"            return {gets[0]};\n")
             w("        } catch (Throwable t) {\n            throw fail(t);\n        }\n    }\n\n")
+    w(measured_methods(funcs, base))
     w("}\n")
     OUT.write_text("".join(out))
 
