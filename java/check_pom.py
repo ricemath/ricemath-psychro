@@ -33,9 +33,17 @@ def text(root: ET.Element, path: str) -> str:
 def check_pom(pom: str, cargo: str) -> None:
     """Check the POM metadata, attached jars and version against Cargo.toml."""
     try:
-        root = ET.parse(pom).getroot()
+        root = ET.parse(pom).getroot()  # noqa: S314 -- Only the repository's POM is parsed.
     except ET.ParseError as error:
         fail("pom-well-formed", str(error))
+    check_fields(root)
+    match = re.search(r'^version\s*=\s*"([^"]+)"', Path(cargo).read_text(), re.MULTILINE)
+    if not match or text(root, "m:version") != match.group(1):
+        fail("pom-version", f"pom version {text(root, 'm:version')} differs from Cargo.toml")
+
+
+def check_fields(root: ET.Element) -> None:
+    """Check the metadata and source and javadoc jar plugins."""
     for path, want in [
         ("m:groupId", "com.ricemath"),
         ("m:artifactId", "ricemath-psychro"),
@@ -61,9 +69,6 @@ def check_pom(pom: str, cargo: str) -> None:
     for need in ("maven-source-plugin", "maven-javadoc-plugin"):
         if need not in plugins:
             fail("pom-fields", f"{need} is missing (source and javadoc jars)")
-    match = re.search(r'^version\s*=\s*"([^"]+)"', Path(cargo).read_text(), re.MULTILINE)
-    if not match or text(root, "m:version") != match.group(1):
-        fail("pom-version", f"pom version {text(root, 'm:version')} differs from Cargo.toml")
 
 def check_workflow(workflow: str) -> None:
     """Check the tag publication guard and action commit pins."""
