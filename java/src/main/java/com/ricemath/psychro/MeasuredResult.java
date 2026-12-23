@@ -20,7 +20,8 @@ public record MeasuredResult(double value, double stdDev, double[] gradient,
         warnings = List.copyOf(warnings);
     }
 
-    /** @return whether this output can be read */
+    /** Tests availability.
+     * @return whether this output can be read */
     public boolean isAvailable() {
         return unavailableReason == null;
     }
@@ -32,6 +33,7 @@ public record MeasuredResult(double value, double stdDev, double[] gradient,
     }
 
     /**
+     * Reads the nominal output.
      * @return the nominal output, with the same bits as the plain call
      * @throws PsychroException if a jump makes this output unavailable
      */
@@ -42,6 +44,7 @@ public record MeasuredResult(double value, double stdDev, double[] gradient,
     }
 
     /**
+     * Reads the uncertainty.
      * @return the propagated standard deviation
      * @throws PsychroException if this output is unavailable
      */
@@ -52,6 +55,7 @@ public record MeasuredResult(double value, double stdDev, double[] gradient,
     }
 
     /**
+     * Reads the gradient.
      * @return a copy of the gradient
      * @throws PsychroException if this output is unavailable
      */

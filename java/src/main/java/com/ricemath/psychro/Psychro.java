@@ -4391,7 +4391,8 @@ public final class Psychro {
      * @param degreeOfSaturation propagated output
      */
     public record CalcFromRelHumMeasured(MeasuredResult humRatio, MeasuredResult tWetBulb, MeasuredResult tDewPoint, MeasuredResult vapPres, MeasuredResult moistAirEnthalpy, MeasuredResult moistAirVolume, MeasuredResult degreeOfSaturation) {
-        /** @return all near_limit warnings */
+        /** Collects warnings.
+         * @return all near_limit warnings */
         public java.util.List<String> warnings() {
             return java.util.stream.Stream.of(humRatio, tWetBulb, tDewPoint, vapPres, moistAirEnthalpy, moistAirVolume, degreeOfSaturation).flatMap(r -> r.warnings().stream()).toList();
         }
@@ -4407,7 +4408,8 @@ public final class Psychro {
      * @param degreeOfSaturation propagated output
      */
     public record CalcFromTDewPointMeasured(MeasuredResult humRatio, MeasuredResult tWetBulb, MeasuredResult relHum, MeasuredResult vapPres, MeasuredResult moistAirEnthalpy, MeasuredResult moistAirVolume, MeasuredResult degreeOfSaturation) {
-        /** @return all near_limit warnings */
+        /** Collects warnings.
+         * @return all near_limit warnings */
         public java.util.List<String> warnings() {
             return java.util.stream.Stream.of(humRatio, tWetBulb, relHum, vapPres, moistAirEnthalpy, moistAirVolume, degreeOfSaturation).flatMap(r -> r.warnings().stream()).toList();
         }
@@ -4423,7 +4425,8 @@ public final class Psychro {
      * @param degreeOfSaturation propagated output
      */
     public record CalcFromTWetBulbMeasured(MeasuredResult humRatio, MeasuredResult tDewPoint, MeasuredResult relHum, MeasuredResult vapPres, MeasuredResult moistAirEnthalpy, MeasuredResult moistAirVolume, MeasuredResult degreeOfSaturation) {
-        /** @return all near_limit warnings */
+        /** Collects warnings.
+         * @return all near_limit warnings */
         public java.util.List<String> warnings() {
             return java.util.stream.Stream.of(humRatio, tDewPoint, relHum, vapPres, moistAirEnthalpy, moistAirVolume, degreeOfSaturation).flatMap(r -> r.warnings().stream()).toList();
         }

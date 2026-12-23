@@ -135,7 +135,7 @@ def measured_methods(funcs, base):
             out.append(f"     * @param {c} propagated output\n")
         out.append("     */\n    public record " + pascal(rb) + "Measured("
                    + ", ".join("MeasuredResult " + c for c in components) + ") {\n")
-        out.append("        /** @return all near_limit warnings */\n"
+        out.append("        /** Collects warnings.\n         * @return all near_limit warnings */\n"
                    "        public java.util.List<String> warnings() {\n"
                    "            return java.util.stream.Stream.of(" + ", ".join(components)
                    + ").flatMap(r -> r.warnings().stream()).toList();\n        }\n    }\n\n")
