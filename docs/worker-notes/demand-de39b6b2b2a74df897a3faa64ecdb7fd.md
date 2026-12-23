@@ -38,3 +38,4 @@ The gate retry is progressing with caches redirected into writable temporary sto
 Direct Go staticcheck and golangci-lint both pass with the writable cache (0 issues). Full-gate retry remains in progress.
 Full gate continues through repeated Rust feature configurations; no additional failures or implementation changes.
 Repeated uncertainty suite passed all 14 tests, including its Monte Carlo checks; the full gate continues.
+Full gate is running Rust documentation tests after passing the repeated runtime suites; no new failures.
