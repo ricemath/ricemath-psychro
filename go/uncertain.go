@@ -226,35 +226,33 @@ func (s *System) CalcFromTWetBulbPropagate(values, stdDevs []float64, corr [][]f
 // The temperature conversions have no System: each shifts by a fixed offset, so the standard
 // deviation does not change.
 
-func shiftU(name, input string, plain func(float64) (float64, error), offset float64, m Measured) (Result, error) {
-	if _, err := plain(m.Value); err != nil {
+func shiftU(input string, plain func(float64) (float64, error), m Measured) (Result, error) {
+	v, err := plain(m.Value)
+	if err != nil {
 		return Result{}, err
 	}
 	if err := checkStdDev(input, m.StdDev); err != nil {
 		return Result{}, err
 	}
-	v, _ := plain(m.Value)
-	_ = name
-	_ = offset
 	return Result{Value: v, StdDev: m.StdDev, Grad: []float64{1}}, nil
 }
 
 // TKelvinFromTCelsiusU is TKelvinFromTCelsius with an uncertainty.
 func TKelvinFromTCelsiusU(t Measured) (Result, error) {
-	return shiftU("t_kelvin_from_t_celsius", "t_celsius", TKelvinFromTCelsius, 273.15, t)
+	return shiftU("t_celsius", TKelvinFromTCelsius, t)
 }
 
 // TCelsiusFromTKelvinU is TCelsiusFromTKelvin with an uncertainty.
 func TCelsiusFromTKelvinU(t Measured) (Result, error) {
-	return shiftU("t_celsius_from_t_kelvin", "t_kelvin", TCelsiusFromTKelvin, -273.15, t)
+	return shiftU("t_kelvin", TCelsiusFromTKelvin, t)
 }
 
 // TRankineFromTFahrenheitU is TRankineFromTFahrenheit with an uncertainty.
 func TRankineFromTFahrenheitU(t Measured) (Result, error) {
-	return shiftU("t_rankine_from_t_fahrenheit", "t_fahrenheit", TRankineFromTFahrenheit, 459.67, t)
+	return shiftU("t_fahrenheit", TRankineFromTFahrenheit, t)
 }
 
 // TFahrenheitFromTRankineU is TFahrenheitFromTRankine with an uncertainty.
 func TFahrenheitFromTRankineU(t Measured) (Result, error) {
-	return shiftU("t_fahrenheit_from_t_rankine", "t_rankine", TFahrenheitFromTRankine, -459.67, t)
+	return shiftU("t_rankine", TFahrenheitFromTRankine, t)
 }
