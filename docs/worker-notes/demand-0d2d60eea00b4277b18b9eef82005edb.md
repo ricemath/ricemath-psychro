@@ -16,3 +16,4 @@ Writable cache overrides resolved Go lint: staticcheck/golangci report 0 issues.
 The full gate passed Python lint/format and all 295 tests through both ctypes and the compiled wheel, plus 33 wheel-specific tests. It is now running the remaining examples and bindings.
 Documentation example validation remains active; the already completed Python ctypes and wheel checks are green. Waiting for the gate's final result.
 Documentation examples and Perl checks passed. The gate reached Ada, where all 28 SPARK checks proved; remaining language checks are still running.
+Ada tests and all 276 Excel tests passed. MATLAB lint and its initial Octave tests passed; the gate is finishing the remaining bindings.
