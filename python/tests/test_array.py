@@ -70,7 +70,7 @@ def test_length_and_32() -> None:
 def test_without_numpy(monkeypatch: pytest.MonkeyPatch) -> None:
     """Given no NumPy, when imported, then scalar calls work and an array call names the extra."""
     monkeypatch.setitem(sys.modules, "numpy", None)
-    values, _ = psy.call("sat_vap_pres", "si", {"t_dry_bulb": 20.0})
-    check(len(values), 1)
+    values = psy.call("sat_vap_pres", "si", {"t_dry_bulb": 20.0})
+    check(bool(values), expected=True)
     with pytest.raises(ImportError, match=r"pyrmathpsychro\[numpy\]"):
         psy.call_array("sat_vap_pres", "si", {"t_dry_bulb": [20.0]})
