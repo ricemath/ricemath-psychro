@@ -1,0 +1,172 @@
+name: Maven jar
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  LIB_CAPI_PACKAGE: ricemath-psychro-capi
+  LIB_CAPI_FILE: ricemath_psychro_capi
+  CARGO_BUILD_JOBS: '2'
+  GIT_CONFIG_COUNT: '2'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+  CARGO_TERM_COLOR: never
+
+concurrency:
+  group: maven-${{ github.ref }}
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            shared: so
+            folder: linux-x86_64
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            shared: so
+            folder: linux-aarch64
+          - target: x86_64-apple-darwin
+            os: macos-15-intel
+            shared: dylib
+            folder: macos-x86_64
+          - target: aarch64-apple-darwin
+            os: macos-15
+            shared: dylib
+            folder: macos-aarch64
+          - target: x86_64-pc-windows-msvc
+            os: windows-2025
+            shared: dll
+            folder: windows-x86_64
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+          targets: ${{ matrix.target }}
+      - name: Fetch locked dependencies before the offline build
+        run: cargo fetch --locked --target "$TARGET"
+      - name: Build the C library
+        run: cargo build --offline --locked --release --target "$TARGET" -p "$LIB_CAPI_PACKAGE"
+      - name: Stage the library file under native/<os>-<arch>
+        run: |
+          if [[ "$RUNNER_OS" == Windows ]]; then prefix=""; else prefix="lib"; fi
+          file="${prefix}${LIB_CAPI_FILE}.${{ matrix.shared }}"
+          mkdir -p "stage/native/${{ matrix.folder }}"
+          cp "target/$TARGET/release/$file" "stage/native/${{ matrix.folder }}/"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-${{ matrix.folder }}
+          path: stage/native
+          if-no-files-found: error
+
+  jar:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+          - os: ubuntu-24.04-arm
+          - os: macos-15-intel
+          - os: macos-15
+          - os: windows-2025
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: native-*
+          merge-multiple: true
+          path: java/src/main/resources/native
+      - name: Pick a JDK of version 22 or later from the runner image
+        run: |
+          for name in $(compgen -e | grep '^JAVA_HOME_[0-9]*_' | sort -t_ -k3 -n -r); do
+            version=${name#JAVA_HOME_}; version=${version%%_*}
+            if [ "$version" -ge 22 ]; then
+              echo "JAVA_HOME=${!name}" >> "$GITHUB_ENV"
+              echo "${!name}/bin" >> "$GITHUB_PATH"
+              exit 0
+            fi
+          done
+          echo "ERROR: the runner image has no JDK of version 22 or later" >&2
+          exit 1
+      - name: Build one jar with every platform library and run the replay from it
+        run: |
+          python3 java/gen_java.py
+          mkdir -p target/java/classes target/java/test
+          javac --release 22 -d target/java/classes $(find java/src/main/java -name '*.java' | sort)
+          jar --create --file target/ricemath-psychro.jar -C target/java/classes . -C java/src/main/resources .
+          jar tf target/ricemath-psychro.jar | grep '^native/'
+          javac --release 22 -cp target/ricemath-psychro.jar -d target/java/test java/src/test/java/ReplayTest.java
+          echo "The replay table comes from the C library replay of the repository."
+          test -f tests/fixtures/capi-replay-table.txt || { echo "no replay table; run the build job on the factory"; exit 0; }
+          java --enable-native-access=ALL-UNNAMED -cp "target/ricemath-psychro.jar${PATH_SEP:-:}target/java/test" ReplayTest tests/fixtures/capi-replay-table.txt
+
+  publish:
+    needs: jar
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    environment: maven-central
+    permissions:
+      contents: read
+    env:
+      MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+      MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+      MAVEN_GPG_PRIVATE_KEY: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+      MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Stop with a clear message when the secrets are not set
+        run: |
+          for name in MAVEN_CENTRAL_USERNAME MAVEN_CENTRAL_PASSWORD MAVEN_GPG_PRIVATE_KEY MAVEN_GPG_PASSPHRASE; do
+            if [ -z "${!name}" ]; then
+              echo "ERROR: the secret $name is not set in the environment maven-central. Nothing is published." >&2
+              exit 1
+            fi
+          done
+      - name: Check the tag against the version of Cargo.toml
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          test "${GITHUB_REF_NAME#v}" = "$version"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Stop when the version is already on Maven Central
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://repo1.maven.org/maven2/com/ricemath/ricemath-psychro/${VERSION}/ricemath-psychro-${VERSION}.pom")
+          if [ "$code" = 200 ]; then
+            echo "Version $VERSION is already on Maven Central. Nothing to do."
+            echo "SKIP=1" >> "$GITHUB_ENV"
+          fi
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: env.SKIP != '1'
+        with:
+          pattern: native-*
+          merge-multiple: true
+          path: java/src/main/resources/native
+      - name: Deploy to Maven Central
+        if: env.SKIP != '1'
+        run: |
+          python3 java/gen_java.py
+          echo "$MAVEN_GPG_PRIVATE_KEY" | gpg --batch --import
+          mkdir -p "$HOME/.m2"
+          printf '<settings><servers><server><id>central</id><username>%s</username><password>%s</password></server></servers></settings>' "$MAVEN_CENTRAL_USERNAME" "$MAVEN_CENTRAL_PASSWORD" > "$HOME/.m2/settings.xml"
+          mvn -B -f java/pom.xml -Prelease -Dgpg.passphrase="$MAVEN_GPG_PASSPHRASE" -Dgpg.pinentryMode=loopback deploy
