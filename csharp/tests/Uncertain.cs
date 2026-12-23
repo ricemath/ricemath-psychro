@@ -9,8 +9,6 @@ using RiceMath.Psychro;
 // Tests of the measured overloads: reference replay, plain calls, errors and the README example.
 internal static class Uncertain
 {
-    private static readonly double[] Spread = [0.05, 0.002, 20.0];
-
     // Given the reference table, when the overloads run, then Value, StdDev and gradient agree with it.
     internal static void Replay(string table, List<string> failures)
     {
@@ -26,7 +24,7 @@ internal static class Uncertain
             string method = Pascal(t[1] + "_" + t[0]);
             double[] x = t[3].Split(',').Select(s => double.Parse(s, CultureInfo.InvariantCulture)).ToArray();
             double[] g = t[4].Split(',').Select(s => double.Parse(s, CultureInfo.InvariantCulture)).ToArray();
-            double[] u = x.Select((v, i) => Spread[i % 3]).ToArray();
+            double[] u = x.Select(v => 1e-5 * Math.Max(Math.Abs(v), 1.0)).ToArray();
             MethodInfo? plain = typeof(Psychro).GetMethods().FirstOrDefault(m => m.Name == method && m.GetParameters().All(p => p.ParameterType == typeof(double)));
             MethodInfo? meas = typeof(Psychro).GetMethods().FirstOrDefault(m => m.Name == method && m.GetParameters().All(p => p.ParameterType == typeof(Measured)));
             if (plain is null || meas is null)
