@@ -135,7 +135,7 @@ for name, identifier, shape, args in rows:
     registrations.append(
         f'    {{NULL, "{name}_u", "{typecode}", "{identifier}_U", "{all_args}", '
         'NULL, "ricemath psychro", NULL, NULL, '
-        '"Rows: value, std_dev, note. Empty standard deviation means exact."}},'
+        '"Rows: value, std_dev, note. Empty standard deviation means exact."},'
     )
 c += ["static const char *const uncertain_udfs[][REGISTER_COUNT] = {", *registrations, "};", ""]
 emit("excel-xll/src/uncertain_generated.h", "\n".join(c))
