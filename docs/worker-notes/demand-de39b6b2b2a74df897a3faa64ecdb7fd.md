@@ -37,3 +37,4 @@ Checking Go lint directly with the writable cache while the full gate retries, s
 The gate retry is progressing with caches redirected into writable temporary storage; implementation and generated outputs are unchanged.
 Direct Go staticcheck and golangci-lint both pass with the writable cache (0 issues). Full-gate retry remains in progress.
 Full gate continues through repeated Rust feature configurations; no additional failures or implementation changes.
+Repeated uncertainty suite passed all 14 tests, including its Monte Carlo checks; the full gate continues.
