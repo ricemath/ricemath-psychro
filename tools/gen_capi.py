@@ -40,7 +40,7 @@ HEADER_TOP = [
     "/* Return codes: 0 success; 5 null output pointer; otherwise kind +",
     " * 256 * (input index + 1), or kind alone if no input is named.",
     " * Kinds: 1 out_of_range, 2 inconsistent_inputs, 3 no_convergence, 4 non_finite.",
-    " * On any error no output is written. Every output pointer is required.",
+    " * Scalar calls: on error no output is written; every output pointer is required.",
     " * Non-null pointers must be aligned and writable for one value of their type.",
     (
         " * Aliased outputs are written in declaration order."
