@@ -32,7 +32,7 @@ def build() -> str:
             outputs = [o["name"] for o in data["outputs"]]
             code = 0 if variant == "si" else 1
             if name.startswith("calc_from_"):
-                idx = ", ".join(str(FIELDS.index(o)) for o in outputs)
+                idx = ", ".join(str(i) for i in range(len(FIELDS)))  # the table lists all 8 fields
                 call = f"bundle!({variant}, {name}_propagate, {n}, [{idx}], $v, $s)"
             else:
                 call = f"scalar!({variant}, {name}_propagate, {n}, $v, $s)"

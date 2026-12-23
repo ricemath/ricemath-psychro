@@ -3,12 +3,12 @@
 macro_rules! uncertain_arms {
     ($name:expr, $sys:expr, $v:expr, $s:expr) => {
         match ($name, $sys) {
-            ("calc_from_rel_hum", 0) => Some(bundle!(si, calc_from_rel_hum_propagate, 3, [0, 1, 2, 4, 5, 6, 7], $v, $s)),
-            ("calc_from_rel_hum", 1) => Some(bundle!(ip, calc_from_rel_hum_propagate, 3, [0, 1, 2, 4, 5, 6, 7], $v, $s)),
-            ("calc_from_t_dew_point", 0) => Some(bundle!(si, calc_from_t_dew_point_propagate, 3, [0, 1, 3, 4, 5, 6, 7], $v, $s)),
-            ("calc_from_t_dew_point", 1) => Some(bundle!(ip, calc_from_t_dew_point_propagate, 3, [0, 1, 3, 4, 5, 6, 7], $v, $s)),
-            ("calc_from_t_wet_bulb", 0) => Some(bundle!(si, calc_from_t_wet_bulb_propagate, 3, [0, 2, 3, 4, 5, 6, 7], $v, $s)),
-            ("calc_from_t_wet_bulb", 1) => Some(bundle!(ip, calc_from_t_wet_bulb_propagate, 3, [0, 2, 3, 4, 5, 6, 7], $v, $s)),
+            ("calc_from_rel_hum", 0) => Some(bundle!(si, calc_from_rel_hum_propagate, 3, [0, 1, 2, 3, 4, 5, 6, 7], $v, $s)),
+            ("calc_from_rel_hum", 1) => Some(bundle!(ip, calc_from_rel_hum_propagate, 3, [0, 1, 2, 3, 4, 5, 6, 7], $v, $s)),
+            ("calc_from_t_dew_point", 0) => Some(bundle!(si, calc_from_t_dew_point_propagate, 3, [0, 1, 2, 3, 4, 5, 6, 7], $v, $s)),
+            ("calc_from_t_dew_point", 1) => Some(bundle!(ip, calc_from_t_dew_point_propagate, 3, [0, 1, 2, 3, 4, 5, 6, 7], $v, $s)),
+            ("calc_from_t_wet_bulb", 0) => Some(bundle!(si, calc_from_t_wet_bulb_propagate, 3, [0, 1, 2, 3, 4, 5, 6, 7], $v, $s)),
+            ("calc_from_t_wet_bulb", 1) => Some(bundle!(ip, calc_from_t_wet_bulb_propagate, 3, [0, 1, 2, 3, 4, 5, 6, 7], $v, $s)),
             ("degree_of_saturation", 0) => Some(scalar!(si, degree_of_saturation_propagate, 3, $v, $s)),
             ("degree_of_saturation", 1) => Some(scalar!(ip, degree_of_saturation_propagate, 3, $v, $s)),
             ("dry_air_density", 0) => Some(scalar!(si, dry_air_density_propagate, 2, $v, $s)),
