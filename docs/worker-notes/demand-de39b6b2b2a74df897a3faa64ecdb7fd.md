@@ -22,3 +22,4 @@ All 540 documentation example blocks passed with zero failures. Gate now runs in
 Fresh reference/error cases passed through all six checked bindings. Perl syntax and lint checks passed; Perl tests are progressing.
 Perl tests and distribution checks passed, as did Excel's 276 tests and build. MATLAB lint passed; Octave validation is running.
 MATLAB/Octave replay passed all 21,516 rows with zero differences and covered all 172 bound functions. Gate is checking the Windows XLL next.
+Completed: the full gate with writable caches exited 0 and ended GATE GREEN. XLL (12,406 checks), R and Java passed. All three Refurb findings are fixed; generated output and the plain ABI remain unchanged.
