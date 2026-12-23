@@ -10,6 +10,10 @@ procedure Uncertain_Contract is
    Near : constant Si.Measured_Result := Si.Sat_Vap_Pres ((200.0, 0.1));
    State : constant Ip.Measured_State :=
      Ip.Calc_From_Rel_Hum ((35.6, 0.0), (0.69, 0.0), (14.696, 0.0));
+   Linked_State : constant Ip.Measured_State :=
+     Ip.Calc_From_Rel_Hum ((77.0, 0.1), (0.5, 0.02), (14.696, 0.0));
+   Limit_State : constant Ip.Measured_State :=
+     Ip.Calc_From_Rel_Hum ((77.0, 0.0), (1.0, 0.01), (14.696, 0.0));
    Raised : Boolean := False;
    function Read_Value (Output : Ip.Measured_Result) return Long_Float is
      (Output.Value);
@@ -25,5 +29,9 @@ begin
          Raised := True;
    end;
    pragma Assert (Raised);
+   pragma Assert (Linked_State.Rel_Hum.Available);
+   pragma Assert (Linked_State.Rel_Hum.Std_Dev = 0.02);
+   pragma Assert (Linked_State.Rel_Hum.Gradient (2) = 1.0);
+   pragma Assert (Ip.Image (Limit_State.Rel_Hum) = "near_limit: rel_hum");
    Ada.Text_IO.Put_Line ("Ada plain literals, exact inputs, notes and unavailable access: passed");
 end Uncertain_Contract;
