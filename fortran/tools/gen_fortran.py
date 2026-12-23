@@ -23,6 +23,8 @@ def parse(header: str) -> list[tuple[str, str, list[tuple[str, bool, str]]]]:
         m = PROTO.match(line.strip())
         if not m:
             continue
+        if "_batch(" in line:
+            continue
         args = []
         for a in filter(None, (x.strip() for x in m.group(3).split(","))):
             if a == "void":

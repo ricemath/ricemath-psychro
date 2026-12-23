@@ -3,6 +3,7 @@
 #define RICEMATH_PSYCHRO_H
 
 #include <stdint.h>
+#include <stddef.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -300,6 +301,13 @@ int32_t rm_psychro_degree_of_saturation_ip_f32(float t_dry_bulb, float hum_ratio
  */
 int32_t rm_psychro_dry_air_density_si(double t_dry_bulb, double pressure, double *out_dry_air_density);
 
+/* Batch: scalar units and guards apply to every lane. Status 0 means success;
+ * failed lanes contain NaN and the scalar error code. Return 5 for a null
+ * pointer, 9 for excessive count, 0 otherwise. No writes on call errors.
+ * count=0 accepts null pointers. Otherwise all pointers are aligned and
+ * valid for count elements; outputs are disjoint from inputs and each other. */
+int32_t rm_psychro_dry_air_density_si_batch(size_t count, const double *t_dry_bulb, const double *pressure, double *out, int32_t *status);
+
 /*
  * Density of dry air from dry-bulb temperature and pressure.
  * Units: SI; precision: f32.
@@ -311,6 +319,13 @@ int32_t rm_psychro_dry_air_density_si(double t_dry_bulb, double pressure, double
  * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_dry_air_density_si_f32(float t_dry_bulb, float pressure, float *out_dry_air_density);
+
+/* Batch: scalar units and guards apply to every lane. Status 0 means success;
+ * failed lanes contain NaN and the scalar error code. Return 5 for a null
+ * pointer, 9 for excessive count, 0 otherwise. No writes on call errors.
+ * count=0 accepts null pointers. Otherwise all pointers are aligned and
+ * valid for count elements; outputs are disjoint from inputs and each other. */
+int32_t rm_psychro_dry_air_density_si_f32_batch(size_t count, const float *t_dry_bulb, const float *pressure, float *out, int32_t *status);
 
 /*
  * Density of dry air from dry-bulb temperature and pressure.
@@ -324,6 +339,13 @@ int32_t rm_psychro_dry_air_density_si_f32(float t_dry_bulb, float pressure, floa
  */
 int32_t rm_psychro_dry_air_density_ip(double t_dry_bulb, double pressure, double *out_dry_air_density);
 
+/* Batch: scalar units and guards apply to every lane. Status 0 means success;
+ * failed lanes contain NaN and the scalar error code. Return 5 for a null
+ * pointer, 9 for excessive count, 0 otherwise. No writes on call errors.
+ * count=0 accepts null pointers. Otherwise all pointers are aligned and
+ * valid for count elements; outputs are disjoint from inputs and each other. */
+int32_t rm_psychro_dry_air_density_ip_batch(size_t count, const double *t_dry_bulb, const double *pressure, double *out, int32_t *status);
+
 /*
  * Density of dry air from dry-bulb temperature and pressure.
  * Units: IP; precision: f32.
@@ -335,6 +357,13 @@ int32_t rm_psychro_dry_air_density_ip(double t_dry_bulb, double pressure, double
  * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_dry_air_density_ip_f32(float t_dry_bulb, float pressure, float *out_dry_air_density);
+
+/* Batch: scalar units and guards apply to every lane. Status 0 means success;
+ * failed lanes contain NaN and the scalar error code. Return 5 for a null
+ * pointer, 9 for excessive count, 0 otherwise. No writes on call errors.
+ * count=0 accepts null pointers. Otherwise all pointers are aligned and
+ * valid for count elements; outputs are disjoint from inputs and each other. */
+int32_t rm_psychro_dry_air_density_ip_f32_batch(size_t count, const float *t_dry_bulb, const float *pressure, float *out, int32_t *status);
 
 /*
  * Enthalpy of dry air from dry-bulb temperature.
@@ -684,6 +713,13 @@ int32_t rm_psychro_hum_ratio_from_t_wet_bulb_ip_f32(float t_dry_bulb, float t_we
  */
 int32_t rm_psychro_hum_ratio_from_vap_pres_si(double vap_pres, double pressure, double *out_hum_ratio);
 
+/* Batch: scalar units and guards apply to every lane. Status 0 means success;
+ * failed lanes contain NaN and the scalar error code. Return 5 for a null
+ * pointer, 9 for excessive count, 0 otherwise. No writes on call errors.
+ * count=0 accepts null pointers. Otherwise all pointers are aligned and
+ * valid for count elements; outputs are disjoint from inputs and each other. */
+int32_t rm_psychro_hum_ratio_from_vap_pres_si_batch(size_t count, const double *vap_pres, const double *pressure, double *out, int32_t *status);
+
 /*
  * Humidity ratio from vapour pressure and total pressure.
  * Units: SI; precision: f32.
@@ -695,6 +731,13 @@ int32_t rm_psychro_hum_ratio_from_vap_pres_si(double vap_pres, double pressure, 
  * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_hum_ratio_from_vap_pres_si_f32(float vap_pres, float pressure, float *out_hum_ratio);
+
+/* Batch: scalar units and guards apply to every lane. Status 0 means success;
+ * failed lanes contain NaN and the scalar error code. Return 5 for a null
+ * pointer, 9 for excessive count, 0 otherwise. No writes on call errors.
+ * count=0 accepts null pointers. Otherwise all pointers are aligned and
+ * valid for count elements; outputs are disjoint from inputs and each other. */
+int32_t rm_psychro_hum_ratio_from_vap_pres_si_f32_batch(size_t count, const float *vap_pres, const float *pressure, float *out, int32_t *status);
 
 /*
  * Humidity ratio from vapour pressure and total pressure.
@@ -708,6 +751,13 @@ int32_t rm_psychro_hum_ratio_from_vap_pres_si_f32(float vap_pres, float pressure
  */
 int32_t rm_psychro_hum_ratio_from_vap_pres_ip(double vap_pres, double pressure, double *out_hum_ratio);
 
+/* Batch: scalar units and guards apply to every lane. Status 0 means success;
+ * failed lanes contain NaN and the scalar error code. Return 5 for a null
+ * pointer, 9 for excessive count, 0 otherwise. No writes on call errors.
+ * count=0 accepts null pointers. Otherwise all pointers are aligned and
+ * valid for count elements; outputs are disjoint from inputs and each other. */
+int32_t rm_psychro_hum_ratio_from_vap_pres_ip_batch(size_t count, const double *vap_pres, const double *pressure, double *out, int32_t *status);
+
 /*
  * Humidity ratio from vapour pressure and total pressure.
  * Units: IP; precision: f32.
@@ -719,6 +769,13 @@ int32_t rm_psychro_hum_ratio_from_vap_pres_ip(double vap_pres, double pressure, 
  * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_hum_ratio_from_vap_pres_ip_f32(float vap_pres, float pressure, float *out_hum_ratio);
+
+/* Batch: scalar units and guards apply to every lane. Status 0 means success;
+ * failed lanes contain NaN and the scalar error code. Return 5 for a null
+ * pointer, 9 for excessive count, 0 otherwise. No writes on call errors.
+ * count=0 accepts null pointers. Otherwise all pointers are aligned and
+ * valid for count elements; outputs are disjoint from inputs and each other. */
+int32_t rm_psychro_hum_ratio_from_vap_pres_ip_f32_batch(size_t count, const float *vap_pres, const float *pressure, float *out, int32_t *status);
 
 /*
  * Density of moist air: mass of dry air plus water per volume.
@@ -733,6 +790,13 @@ int32_t rm_psychro_hum_ratio_from_vap_pres_ip_f32(float vap_pres, float pressure
  */
 int32_t rm_psychro_moist_air_density_si(double t_dry_bulb, double hum_ratio, double pressure, double *out_moist_air_density);
 
+/* Batch: scalar units and guards apply to every lane. Status 0 means success;
+ * failed lanes contain NaN and the scalar error code. Return 5 for a null
+ * pointer, 9 for excessive count, 0 otherwise. No writes on call errors.
+ * count=0 accepts null pointers. Otherwise all pointers are aligned and
+ * valid for count elements; outputs are disjoint from inputs and each other. */
+int32_t rm_psychro_moist_air_density_si_batch(size_t count, const double *t_dry_bulb, const double *hum_ratio, const double *pressure, double *out, int32_t *status);
+
 /*
  * Density of moist air: mass of dry air plus water per volume.
  * Units: SI; precision: f32.
@@ -745,6 +809,13 @@ int32_t rm_psychro_moist_air_density_si(double t_dry_bulb, double hum_ratio, dou
  * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_moist_air_density_si_f32(float t_dry_bulb, float hum_ratio, float pressure, float *out_moist_air_density);
+
+/* Batch: scalar units and guards apply to every lane. Status 0 means success;
+ * failed lanes contain NaN and the scalar error code. Return 5 for a null
+ * pointer, 9 for excessive count, 0 otherwise. No writes on call errors.
+ * count=0 accepts null pointers. Otherwise all pointers are aligned and
+ * valid for count elements; outputs are disjoint from inputs and each other. */
+int32_t rm_psychro_moist_air_density_si_f32_batch(size_t count, const float *t_dry_bulb, const float *hum_ratio, const float *pressure, float *out, int32_t *status);
 
 /*
  * Density of moist air: mass of dry air plus water per volume.
@@ -759,6 +830,13 @@ int32_t rm_psychro_moist_air_density_si_f32(float t_dry_bulb, float hum_ratio, f
  */
 int32_t rm_psychro_moist_air_density_ip(double t_dry_bulb, double hum_ratio, double pressure, double *out_moist_air_density);
 
+/* Batch: scalar units and guards apply to every lane. Status 0 means success;
+ * failed lanes contain NaN and the scalar error code. Return 5 for a null
+ * pointer, 9 for excessive count, 0 otherwise. No writes on call errors.
+ * count=0 accepts null pointers. Otherwise all pointers are aligned and
+ * valid for count elements; outputs are disjoint from inputs and each other. */
+int32_t rm_psychro_moist_air_density_ip_batch(size_t count, const double *t_dry_bulb, const double *hum_ratio, const double *pressure, double *out, int32_t *status);
+
 /*
  * Density of moist air: mass of dry air plus water per volume.
  * Units: IP; precision: f32.
@@ -772,6 +850,13 @@ int32_t rm_psychro_moist_air_density_ip(double t_dry_bulb, double hum_ratio, dou
  */
 int32_t rm_psychro_moist_air_density_ip_f32(float t_dry_bulb, float hum_ratio, float pressure, float *out_moist_air_density);
 
+/* Batch: scalar units and guards apply to every lane. Status 0 means success;
+ * failed lanes contain NaN and the scalar error code. Return 5 for a null
+ * pointer, 9 for excessive count, 0 otherwise. No writes on call errors.
+ * count=0 accepts null pointers. Otherwise all pointers are aligned and
+ * valid for count elements; outputs are disjoint from inputs and each other. */
+int32_t rm_psychro_moist_air_density_ip_f32_batch(size_t count, const float *t_dry_bulb, const float *hum_ratio, const float *pressure, float *out, int32_t *status);
+
 /*
  * Enthalpy of moist air per mass of dry air.
  * Units: SI; precision: f64.
@@ -783,6 +868,13 @@ int32_t rm_psychro_moist_air_density_ip_f32(float t_dry_bulb, float hum_ratio, f
  * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_moist_air_enthalpy_si(double t_dry_bulb, double hum_ratio, double *out_moist_air_enthalpy);
+
+/* Batch: scalar units and guards apply to every lane. Status 0 means success;
+ * failed lanes contain NaN and the scalar error code. Return 5 for a null
+ * pointer, 9 for excessive count, 0 otherwise. No writes on call errors.
+ * count=0 accepts null pointers. Otherwise all pointers are aligned and
+ * valid for count elements; outputs are disjoint from inputs and each other. */
+int32_t rm_psychro_moist_air_enthalpy_si_batch(size_t count, const double *t_dry_bulb, const double *hum_ratio, double *out, int32_t *status);
 
 /*
  * Enthalpy of moist air per mass of dry air.
@@ -796,6 +888,13 @@ int32_t rm_psychro_moist_air_enthalpy_si(double t_dry_bulb, double hum_ratio, do
  */
 int32_t rm_psychro_moist_air_enthalpy_si_f32(float t_dry_bulb, float hum_ratio, float *out_moist_air_enthalpy);
 
+/* Batch: scalar units and guards apply to every lane. Status 0 means success;
+ * failed lanes contain NaN and the scalar error code. Return 5 for a null
+ * pointer, 9 for excessive count, 0 otherwise. No writes on call errors.
+ * count=0 accepts null pointers. Otherwise all pointers are aligned and
+ * valid for count elements; outputs are disjoint from inputs and each other. */
+int32_t rm_psychro_moist_air_enthalpy_si_f32_batch(size_t count, const float *t_dry_bulb, const float *hum_ratio, float *out, int32_t *status);
+
 /*
  * Enthalpy of moist air per mass of dry air.
  * Units: IP; precision: f64.
@@ -808,6 +907,13 @@ int32_t rm_psychro_moist_air_enthalpy_si_f32(float t_dry_bulb, float hum_ratio, 
  */
 int32_t rm_psychro_moist_air_enthalpy_ip(double t_dry_bulb, double hum_ratio, double *out_moist_air_enthalpy);
 
+/* Batch: scalar units and guards apply to every lane. Status 0 means success;
+ * failed lanes contain NaN and the scalar error code. Return 5 for a null
+ * pointer, 9 for excessive count, 0 otherwise. No writes on call errors.
+ * count=0 accepts null pointers. Otherwise all pointers are aligned and
+ * valid for count elements; outputs are disjoint from inputs and each other. */
+int32_t rm_psychro_moist_air_enthalpy_ip_batch(size_t count, const double *t_dry_bulb, const double *hum_ratio, double *out, int32_t *status);
+
 /*
  * Enthalpy of moist air per mass of dry air.
  * Units: IP; precision: f32.
@@ -819,6 +925,13 @@ int32_t rm_psychro_moist_air_enthalpy_ip(double t_dry_bulb, double hum_ratio, do
  * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_moist_air_enthalpy_ip_f32(float t_dry_bulb, float hum_ratio, float *out_moist_air_enthalpy);
+
+/* Batch: scalar units and guards apply to every lane. Status 0 means success;
+ * failed lanes contain NaN and the scalar error code. Return 5 for a null
+ * pointer, 9 for excessive count, 0 otherwise. No writes on call errors.
+ * count=0 accepts null pointers. Otherwise all pointers are aligned and
+ * valid for count elements; outputs are disjoint from inputs and each other. */
+int32_t rm_psychro_moist_air_enthalpy_ip_f32_batch(size_t count, const float *t_dry_bulb, const float *hum_ratio, float *out, int32_t *status);
 
 /*
  * Specific volume of moist air per mass of dry air.
@@ -833,6 +946,13 @@ int32_t rm_psychro_moist_air_enthalpy_ip_f32(float t_dry_bulb, float hum_ratio, 
  */
 int32_t rm_psychro_moist_air_volume_si(double t_dry_bulb, double hum_ratio, double pressure, double *out_moist_air_volume);
 
+/* Batch: scalar units and guards apply to every lane. Status 0 means success;
+ * failed lanes contain NaN and the scalar error code. Return 5 for a null
+ * pointer, 9 for excessive count, 0 otherwise. No writes on call errors.
+ * count=0 accepts null pointers. Otherwise all pointers are aligned and
+ * valid for count elements; outputs are disjoint from inputs and each other. */
+int32_t rm_psychro_moist_air_volume_si_batch(size_t count, const double *t_dry_bulb, const double *hum_ratio, const double *pressure, double *out, int32_t *status);
+
 /*
  * Specific volume of moist air per mass of dry air.
  * Units: SI; precision: f32.
@@ -845,6 +965,13 @@ int32_t rm_psychro_moist_air_volume_si(double t_dry_bulb, double hum_ratio, doub
  * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_moist_air_volume_si_f32(float t_dry_bulb, float hum_ratio, float pressure, float *out_moist_air_volume);
+
+/* Batch: scalar units and guards apply to every lane. Status 0 means success;
+ * failed lanes contain NaN and the scalar error code. Return 5 for a null
+ * pointer, 9 for excessive count, 0 otherwise. No writes on call errors.
+ * count=0 accepts null pointers. Otherwise all pointers are aligned and
+ * valid for count elements; outputs are disjoint from inputs and each other. */
+int32_t rm_psychro_moist_air_volume_si_f32_batch(size_t count, const float *t_dry_bulb, const float *hum_ratio, const float *pressure, float *out, int32_t *status);
 
 /*
  * Specific volume of moist air per mass of dry air.
@@ -859,6 +986,13 @@ int32_t rm_psychro_moist_air_volume_si_f32(float t_dry_bulb, float hum_ratio, fl
  */
 int32_t rm_psychro_moist_air_volume_ip(double t_dry_bulb, double hum_ratio, double pressure, double *out_moist_air_volume);
 
+/* Batch: scalar units and guards apply to every lane. Status 0 means success;
+ * failed lanes contain NaN and the scalar error code. Return 5 for a null
+ * pointer, 9 for excessive count, 0 otherwise. No writes on call errors.
+ * count=0 accepts null pointers. Otherwise all pointers are aligned and
+ * valid for count elements; outputs are disjoint from inputs and each other. */
+int32_t rm_psychro_moist_air_volume_ip_batch(size_t count, const double *t_dry_bulb, const double *hum_ratio, const double *pressure, double *out, int32_t *status);
+
 /*
  * Specific volume of moist air per mass of dry air.
  * Units: IP; precision: f32.
@@ -871,6 +1005,13 @@ int32_t rm_psychro_moist_air_volume_ip(double t_dry_bulb, double hum_ratio, doub
  * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_moist_air_volume_ip_f32(float t_dry_bulb, float hum_ratio, float pressure, float *out_moist_air_volume);
+
+/* Batch: scalar units and guards apply to every lane. Status 0 means success;
+ * failed lanes contain NaN and the scalar error code. Return 5 for a null
+ * pointer, 9 for excessive count, 0 otherwise. No writes on call errors.
+ * count=0 accepts null pointers. Otherwise all pointers are aligned and
+ * valid for count elements; outputs are disjoint from inputs and each other. */
+int32_t rm_psychro_moist_air_volume_ip_f32_batch(size_t count, const float *t_dry_bulb, const float *hum_ratio, const float *pressure, float *out, int32_t *status);
 
 /*
  * Relative humidity from dry-bulb temperature, humidity ratio and pressure.
@@ -1682,6 +1823,13 @@ int32_t rm_psychro_t_dew_point_from_vap_pres_ip_f32(float t_dry_bulb, float vap_
  */
 int32_t rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si(double enthalpy, double hum_ratio, double *out_t_dry_bulb);
 
+/* Batch: scalar units and guards apply to every lane. Status 0 means success;
+ * failed lanes contain NaN and the scalar error code. Return 5 for a null
+ * pointer, 9 for excessive count, 0 otherwise. No writes on call errors.
+ * count=0 accepts null pointers. Otherwise all pointers are aligned and
+ * valid for count elements; outputs are disjoint from inputs and each other. */
+int32_t rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_batch(size_t count, const double *enthalpy, const double *hum_ratio, double *out, int32_t *status);
+
 /*
  * Dry-bulb temperature from moist-air enthalpy and humidity ratio.
  * Units: SI; precision: f32.
@@ -1693,6 +1841,13 @@ int32_t rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si(double enthalpy, do
  * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32(float enthalpy, float hum_ratio, float *out_t_dry_bulb);
+
+/* Batch: scalar units and guards apply to every lane. Status 0 means success;
+ * failed lanes contain NaN and the scalar error code. Return 5 for a null
+ * pointer, 9 for excessive count, 0 otherwise. No writes on call errors.
+ * count=0 accepts null pointers. Otherwise all pointers are aligned and
+ * valid for count elements; outputs are disjoint from inputs and each other. */
+int32_t rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32_batch(size_t count, const float *enthalpy, const float *hum_ratio, float *out, int32_t *status);
 
 /*
  * Dry-bulb temperature from moist-air enthalpy and humidity ratio.
@@ -1706,6 +1861,13 @@ int32_t rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32(float enthalpy,
  */
 int32_t rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip(double enthalpy, double hum_ratio, double *out_t_dry_bulb);
 
+/* Batch: scalar units and guards apply to every lane. Status 0 means success;
+ * failed lanes contain NaN and the scalar error code. Return 5 for a null
+ * pointer, 9 for excessive count, 0 otherwise. No writes on call errors.
+ * count=0 accepts null pointers. Otherwise all pointers are aligned and
+ * valid for count elements; outputs are disjoint from inputs and each other. */
+int32_t rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_batch(size_t count, const double *enthalpy, const double *hum_ratio, double *out, int32_t *status);
+
 /*
  * Dry-bulb temperature from moist-air enthalpy and humidity ratio.
  * Units: IP; precision: f32.
@@ -1717,6 +1879,13 @@ int32_t rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip(double enthalpy, do
  * See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
  */
 int32_t rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32(float enthalpy, float hum_ratio, float *out_t_dry_bulb);
+
+/* Batch: scalar units and guards apply to every lane. Status 0 means success;
+ * failed lanes contain NaN and the scalar error code. Return 5 for a null
+ * pointer, 9 for excessive count, 0 otherwise. No writes on call errors.
+ * count=0 accepts null pointers. Otherwise all pointers are aligned and
+ * valid for count elements; outputs are disjoint from inputs and each other. */
+int32_t rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32_batch(size_t count, const float *enthalpy, const float *hum_ratio, float *out, int32_t *status);
 
 /*
  * Dry-bulb temperature from moist-air specific volume, humidity ratio and pressure.
