@@ -89,6 +89,12 @@ internal static class Program
 
         foreach (string n in names)
         {
+            if (n.Contains("_batch", StringComparison.Ordinal))
+            {
+                // The batch form is for Rust, the C library and Python only; C# has no wrapper.
+                continue;
+            }
+
             bool f32 = n.EndsWith("_f32", StringComparison.Ordinal);
             string bare = f32 ? n[..^4] : n;
             string method = Pascal(bare["rm_psychro_".Length..]);
