@@ -9,3 +9,5 @@ Focused replay passed through both precisions; the exact-input test caught nonze
 The focused C test passes, including four threads. Finishing strict Python/C lint and extending null-pointer coverage before the final gate rerun.
 Split plain-result and fixture parsing helpers to keep test complexity within the C lint policy; Rust clippy now passes.
 Expanded propagation checks to every required pointer, invalid correlations, error preservation across all output arrays, and an explicit corner. Both-header export check confirms 520 exported symbols.
+The gate self-test hit a race copying the transient codegraph index; excluded that index beside existing build/VCS exclusions. Added compilation and execution of the new documentation example.
+Focused C replay and strict GCC checks pass. Resolving cppcheck scope/nullability observations in the test harness; no runtime wrapper behavior changed.

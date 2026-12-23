@@ -10,7 +10,7 @@
 
 static void check(int condition)
 {
-    assert(condition);
+    if (!condition) { abort(); }
 }
 
 static void plain64(const struct rm_uncertain_entry *entry,
@@ -46,13 +46,9 @@ static void replay_row(const struct rm_uncertain_entry *entry, const char *field
 {
     double sd[3];
     double v[7];
-    double s[7];
-    double g[21];
     float vf[3];
     float sf[3];
     float ov[7];
-    float os[7];
-    float og[21];
     int32_t notes[7];
     rm_measured in[3];
     rm_measured_f32 in32[3];
@@ -71,6 +67,8 @@ static void replay_row(const struct rm_uncertain_entry *entry, const char *field
     while (k < entry->m && strcmp(field, entry->outputs[k]) != 0) { ++k; }
     check(k < entry->m);
     if (entry->p != NULL) {
+        double s[7];
+        double g[21];
         check(entry->p(value, sd, NULL, v, s, notes, g) == 0);
         check(entry->u(in, out) == 0);
         plain64(entry, value, v);
@@ -86,6 +84,8 @@ static void replay_row(const struct rm_uncertain_entry *entry, const char *field
             check(out[i].std_dev == s[i] && out[i].note == notes[i]);
         }
     } else {
+        float os[7];
+        float og[21];
         check(entry->p32(vf, sf, NULL, ov, os, notes, og) == 0);
         check(entry->u32(in32, out32) == 0);
         plain32(entry, vf, ov);
@@ -97,7 +97,7 @@ static void replay_row(const struct rm_uncertain_entry *entry, const char *field
     }
 }
 
-static void parse_values(char *cursor, double *value)
+static void parse_values(const char *cursor, double *value)
 {
     for (int i = 0; i < 3 && cursor != NULL; ++i) {
         value[i] = strtod(cursor, NULL); cursor = strchr(cursor, ',');
@@ -110,7 +110,7 @@ static void replay(void)
     FILE *file = fopen("tests/data/uncertain_reference.tsv", "r");
     char line[2048];
     size_t rows = 0;
-    check(file != NULL);
+    if (file == NULL) { abort(); }
     while (fgets(line, sizeof(line), file) != NULL) {
         char *unit;
         char *name;

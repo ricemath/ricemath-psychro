@@ -31,6 +31,7 @@ const order = [
   "## Release notes",
   "## Help",
   "## Technical notes",
+  "## Numbers with an uncertainty",
 ];
 
 test("sections are in the order of the row", () => {
@@ -96,4 +97,20 @@ test("every example compiles, runs and prints the text block after it", () => {
     rmSync(dir, { recursive: true, force: true });
   }
   assert.ok(runs >= base.length + 2, "ran " + runs + " examples");
+});
+
+// The new example has platform-formatted output, so check its status and two numbers.
+test("uncertainty example compiles and runs", () => {
+  const later = text.split("## Numbers with an uncertainty")[1];
+  const program = later.split("```c\n")[1].split("```")[0];
+  const dir = mkdtempSync(path.join(tmpdir(), "psychro-uncertain-example-"));
+  try {
+    const src = path.join(dir, "example.c");
+    const bin = path.join(dir, "example");
+    writeFileSync(src, program);
+    execFileSync("cc", ["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I", path.join(root, "capi", "generated"), src, lib, "-ldl", "-lpthread", "-lm", "-o", bin]);
+    assert.match(execFileSync(bin, { encoding: "utf8" }), /^\d+(?:\.\d+)? \+\/- \d/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

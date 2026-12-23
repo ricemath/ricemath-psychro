@@ -12,7 +12,7 @@ import tomllib
 from collections.abc import Iterator
 from pathlib import Path
 
-SKIP = {"target", ".git", "node_modules"}
+SKIP = {"target", ".git", ".codegraph", "node_modules"}
 G = '{ level = "deny", priority = -1 }'
 RUST = ["missing_docs", "missing_debug_implementations", "unreachable_pub", "trivial_casts",
         "trivial_numeric_casts", "unused_qualifications", "unsafe_op_in_unsafe_fn"]
