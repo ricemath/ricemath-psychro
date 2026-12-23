@@ -8,3 +8,4 @@ Added the later C documentation section, release archive staging, both-header sy
 Focused replay passed through both precisions; the exact-input test caught nonzero core gradient entries, so the ABI now zeros those entries explicitly without changing the core. Addressing lint findings and running the full gate.
 The focused C test passes, including four threads. Finishing strict Python/C lint and extending null-pointer coverage before the final gate rerun.
 Split plain-result and fixture parsing helpers to keep test complexity within the C lint policy; Rust clippy now passes.
+Expanded propagation checks to every required pointer, invalid correlations, error preservation across all output arrays, and an explicit corner. Both-header export check confirms 520 exported symbols.
