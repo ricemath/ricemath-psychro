@@ -48,13 +48,11 @@ static void replay_row(const struct rm_uncertain_entry *entry, const char *field
     double v[7];
     double s[7];
     double g[21];
-    double plain[7];
     float vf[3];
     float sf[3];
     float ov[7];
     float os[7];
     float og[21];
-    float pf[7];
     int32_t notes[7];
     rm_measured in[3];
     rm_measured_f32 in32[3];
@@ -119,7 +117,6 @@ static void replay(void)
         char *field;
         char *values;
         char *gradients;
-        char *cursor;
         double value[3] = {0};
         double reference[3] = {0};
         if (line[0] == '#') { continue; }
@@ -139,6 +136,37 @@ static void replay(void)
     }
     check(fclose(file) == 0);
     check(rows > 600);
+}
+
+static void pointer_contracts(void)
+{
+    double value[3] = {25, 0.5, 101325};
+    double sd[3] = {0.2, 0.02, 0};
+    double ov[7] = {123};
+    double os[7] = {456};
+    double grad[21] = {789};
+    int32_t note[7] = {321};
+    const double invalid[4] = {1, 2, 2, 1};
+    for (int i = 0; i < 5; ++i) {
+        check(rm_psychro_vap_pres_from_rel_hum_si_propagate(
+            i == 0 ? NULL : value, i == 1 ? NULL : sd, NULL,
+            i == 2 ? NULL : ov, i == 3 ? NULL : os, i == 4 ? NULL : note, grad) == 5);
+        check(ov[0] == 123 && os[0] == 456 && note[0] == 321 && grad[0] == 789);
+    }
+    check(rm_psychro_vap_pres_from_rel_hum_si_propagate(value, sd, invalid, ov, os, note, grad) == 7);
+    check(ov[0] == 123 && os[0] == 456 && note[0] == 321 && grad[0] == 789);
+    sd[1] = NAN;
+    check(rm_psychro_vap_pres_from_rel_hum_si_propagate(value, sd, NULL, ov, os, note, grad) == 518);
+    check(ov[0] == 123 && os[0] == 456 && note[0] == 321 && grad[0] == 789);
+    value[0] = 2; value[1] = 0.05; sd[0] = 0.1; sd[1] = 0.1;
+    check(rm_psychro_hum_ratio_from_t_wet_bulb_si_propagate(value, sd, NULL, ov, os, note, grad) == 8);
+    check(ov[0] == 123 && os[0] == 456 && note[0] == 321 && grad[0] == 789);
+    {
+        const rm_measured corner = {1e-7, 2e-8};
+        rm_measured_out out;
+        check(rm_psychro_specific_hum_from_hum_ratio_si_u(corner, &out) == 0);
+        check((out.note & 255) == 1 && out.std_dev > 0);
+    }
 }
 
 static void contracts(void)
@@ -180,6 +208,8 @@ static void contracts(void)
     }
     check(rm_psychro_vap_pres_from_rel_hum_si_propagate(v, sd, corr, &ov, &os, &note, grad) == 0);
     check(os > 0 && grad[0] > 0 && grad[1] > 0);
+    check(fabs(os * os - (grad[0] * grad[0] * sd[0] * sd[0] +
+          grad[1] * grad[1] * sd[1] * sd[1] + grad[0] * grad[1] * sd[0] * sd[1])) < 1e-8);
     {
         const double exact[2] = {0, 0};
         check(rm_psychro_vap_pres_from_rel_hum_si_propagate(v, exact, NULL, &ov, &os, &note, grad) == 0);
@@ -197,7 +227,7 @@ static void *thread_run(void *arg)
 int main(void)
 {
     pthread_t threads[4];
-    replay(); contracts();
+    replay(); contracts(); pointer_contracts();
     for (int i = 0; i < 4; ++i) { check(pthread_create(&threads[i], NULL, thread_run, NULL) == 0); }
     for (int i = 0; i < 4; ++i) { check(pthread_join(threads[i], NULL) == 0); }
     puts("uncertain C ABI: reference replay, errors, warnings and four threads passed");
