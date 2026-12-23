@@ -100,7 +100,7 @@ for name, identifier, shape, args in rows:
     c += [
         f"XLL_EXPORT XLOPER12 *WINAPI xll_{name}_u({signature});",
         f"XLL_EXPORT XLOPER12 *WINAPI xll_{name}_u({signature}) {{",
-        f"    {typ} value[3] = {{"
+        f"    const {typ} value[3] = {{"
         + ", ".join((f"(float)v{i}" if f32 else f"v{i}") for i in range(n))
         + "};",
         f"    {typ} sd[3] = {{0}};",

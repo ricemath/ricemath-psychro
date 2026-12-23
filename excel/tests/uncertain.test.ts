@@ -11,8 +11,10 @@ const wasm = process.env.RICEMATH_PSYCHRO_WASM;
 assert.ok(wasm);
 const psy = await load(readFileSync(wasm));
 setEngine(psy);
-const uncertain = measured as Record<string, (...args: (number | null)[]) => UncertainRows>;
-const existing = plain as Record<string, (...args: number[]) => number | number[][]>;
+const uncertain = measured as Partial<
+  Record<string, (...args: (number | null)[]) => UncertainRows>
+>;
+const existing = plain as Partial<Record<string, (...args: number[]) => number | number[][]>>;
 
 void test("Given the reference table, when every _U variant runs, then values and spreads agree", () => {
   const table = readFileSync(
