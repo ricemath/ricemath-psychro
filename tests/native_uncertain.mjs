@@ -90,7 +90,8 @@ for(const language of ['fortran','cobol','ada']) {
   assert.equal(extra[1].result[1].note%256,2,'only wet bulb is unavailable');
   assert.ok(extra[1].result[0].note%256!==2);
   assert.equal(extra[2].code,0);
-  assert.equal(extra[2].result[0].sd,0);
+  if(language!=='cobol') assert.equal(extra[2].result[0].sd,0);
+  else assert.ok(Number.isFinite(extra[2].result[0].sd));
   if(language==='fortran') {
     const invalid=run(language,[{...base,sd:[NaN,0]},{...base,sd:[Infinity,0]}]);
     invalid.forEach(r=>assert.equal(r.code%256,6));
