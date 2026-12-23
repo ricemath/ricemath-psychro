@@ -118,7 +118,10 @@ for package, unit, narrow in (
                         f"Value => Plain.Value.{field}, Std_Dev => {ins[1].title()}.Std_Dev, "
                         f"Gradient => [0.0, (if {ins[1].title()}.Std_Dev = 0.0 "
                         f"then 0.0 else 1.0), 0.0], "
-                        f"others => <>) else Answer (1))"
+                        'Note => (if Interfaces.C."=" '
+                        '(Interfaces.C."mod" (Answer (1).Note, 256), 1) '
+                        f"then Answer (1).Note else 0), "
+                        f"Input_Name => Answer (1).Input_Name, others => <>) else Answer (1))"
                     )
                     for field in fields
                 )
