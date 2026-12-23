@@ -70,7 +70,8 @@ def namespace(recs: list[dict]) -> str:
     """Return the text of NAMESPACE."""
     o = [f"# {MARK}", "useDynLib(ricemathpsychro, .registration = TRUE)"]
     o += [f"export({rname(r)})" for r in recs]
-    o += ["export(psychro_version)", "S3method(print, ricemath_psychro_error)"]
+    o += ["export(psychro_version)", "S3method(print, ricemath_psychro_error)",
+          "S3method(print, ricemath_psychro_uncertain)"]
     return "\n".join(o) + "\n"
 
 

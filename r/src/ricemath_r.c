@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "replay_table.h"
+#include "uncertain_table.h"
 
 #define N_ENTRIES (sizeof rm_replay_table / sizeof rm_replay_table[0])
 
@@ -63,6 +64,69 @@ SEXP rm_r_call(SEXP name, SEXP unit, SEXP prec, SEXP x)
     return res;
 }
 
+/* Optional propagation gateway; the ordinary gateway above is unchanged. */
+SEXP rm_r_propagate(SEXP name, SEXP unit, SEXP prec, SEXP x, SEXP sd, SEXP corr)
+{
+    const char *nm = text_arg(name, "name");
+    const char *un = text_arg(unit, "unit");
+    const char *pr = text_arg(prec, "precision");
+    const struct rm_uncertain_entry *e = NULL;
+    size_t i;
+    int k;
+    int32_t code, notes[7] = {0};
+    double out[7] = {0}, dev[7] = {0}, grad[21] = {0};
+    float x32[3], sd32[3], corr32[9], out32[7], dev32[7], grad32[21];
+    SEXP res, values, deviations, note, gradient;
+    for (i = 0; i < sizeof rm_uncertain_table / sizeof rm_uncertain_table[0]; i++) {
+        const struct rm_uncertain_entry *entry = &rm_uncertain_table[i];
+        if (!strcmp(entry->name, nm) && !strcmp(entry->unit, un) &&
+            !strcmp(entry->precision, pr)) {
+            e = entry;
+            break;
+        }
+    }
+    if (!e) Rf_error("no such function in the C library");
+    if (TYPEOF(x) != REALSXP || TYPEOF(sd) != REALSXP || TYPEOF(corr) != REALSXP ||
+        XLENGTH(x) != e->n || XLENGTH(sd) != e->n || XLENGTH(corr) != e->n * e->n) {
+        Rf_error("invalid propagation array lengths");
+    }
+    if (e->p) {
+        code = e->p(REAL(x), REAL(sd), REAL(corr), out, dev, notes, grad);
+    } else {
+        for (k = 0; k < e->n; k++) {
+            x32[k] = (float)REAL(x)[k];
+            sd32[k] = (float)REAL(sd)[k];
+        }
+        for (k = 0; k < e->n * e->n; k++) corr32[k] = (float)REAL(corr)[k];
+        code = e->p32(x32, sd32, corr32, out32, dev32, notes, grad32);
+        if (!code) {
+            for (k = 0; k < e->m; k++) {
+                out[k] = (double)out32[k];
+                dev[k] = (double)dev32[k];
+            }
+            for (k = 0; k < e->m * e->n; k++) grad[k] = (double)grad32[k];
+        }
+    }
+    if (code) return Rf_ScalarInteger(code);
+    res = PROTECT(Rf_allocVector(VECSXP, 4));
+    values = PROTECT(Rf_allocVector(REALSXP, e->m));
+    deviations = PROTECT(Rf_allocVector(REALSXP, e->m));
+    note = PROTECT(Rf_allocVector(INTSXP, e->m));
+    gradient = PROTECT(Rf_allocVector(REALSXP, e->m * e->n));
+    for (k = 0; k < e->m; k++) {
+        REAL(values)[k] = out[k];
+        REAL(deviations)[k] = dev[k];
+        INTEGER(note)[k] = notes[k];
+    }
+    for (k = 0; k < e->m * e->n; k++) REAL(gradient)[k] = grad[k];
+    SET_VECTOR_ELT(res, 0, values);
+    SET_VECTOR_ELT(res, 1, deviations);
+    SET_VECTOR_ELT(res, 2, note);
+    SET_VECTOR_ELT(res, 3, gradient);
+    UNPROTECT(5);
+    return res;
+}
+
 SEXP rm_r_error_kind_name(SEXP code)
 {
     if (TYPEOF(code) != INTSXP || XLENGTH(code) != 1) {
@@ -75,6 +139,7 @@ SEXP rm_r_version(void) { return Rf_mkString(rm_psychro_version()); }
 
 static const R_CallMethodDef call_methods[] = {
     {"rm_r_call", (DL_FUNC)&rm_r_call, 4},
+    {"rm_r_propagate", (DL_FUNC)&rm_r_propagate, 6},
     {"rm_r_error_kind_name", (DL_FUNC)&rm_r_error_kind_name, 1},
     {"rm_r_version", (DL_FUNC)&rm_r_version, 0},
     {NULL, NULL, 0},

@@ -1,12 +1,16 @@
 # Hand-written core: the call helper, the error class and the version.
 
 .rm_call <- function(base, unit, prec, args, out_names, in_names) {
-  x <- vapply(args, function(a) {
+  x <- tryCatch(vapply(args, function(a) {
     if (!is.numeric(a) || length(a) != 1L) {
       stop("each input must be one number", call. = FALSE)
     }
     as.double(a)
-  }, numeric(1))
+  }, numeric(1)), error = function(e) {
+    if (any(vapply(args, inherits, logical(1), "uncertain"))) return(NULL)
+    stop(e)
+  })
+  if (is.null(x)) return(.rm_uncertain(base, unit, prec, args, out_names, in_names))
   res <- .Call(rm_r_call, base, unit, prec, unname(x))
   if (is.integer(res)) {
     .rm_stop(res, in_names)
@@ -19,6 +23,8 @@
   kind <- .Call(rm_r_error_kind_name, code)
   idx <- code %/% 256L
   input <- if (idx >= 1L && idx <= length(in_names)) in_names[[idx]] else NA_character_
+  if (code %% 256L == 6L) input <- paste(input, "std_dev")
+  if (code %% 256L == 8L && is.na(input)) input <- "output"
   msg <- if (is.na(input)) {
     sprintf("%s (code %d)", kind, code)
   } else {
