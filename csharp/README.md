@@ -1,0 +1,831 @@
+# psychro, for C# and .NET
+
+**Languages:** [Rust](https://github.com/ricemath/ricemath-psychro/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-psychro/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-psychro/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-psychro/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-psychro/blob/main/docs/c-api.md) | [Ada](https://github.com/ricemath/ricemath-psychro/blob/main/docs/ada.md) | [Excel](https://github.com/ricemath/ricemath-psychro/blob/main/docs/excel.md) | [R](https://github.com/ricemath/ricemath-psychro/blob/main/r/README.md) | [COBOL](https://github.com/ricemath/ricemath-psychro/blob/main/cobol/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-psychro/blob/main/csharp/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#perl) | [Java (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#java) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#matlab) | [PHP (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#vb)
+
+## In plain words
+
+Air always holds some water. This library does the sums about air and the water in it. These sums have the name psychrometrics. You give a few facts, such as the air temperature and the relative humidity. You get other facts, such as the dew point. The .NET assembly `RiceMath.Psychro` gives you the 45 functions of the library as normal static C# methods, in the SI and the IP form. It calls the same C library that the other languages use, so the answers are the same. It works from C#, F# and Visual Basic.
+
+## Install
+
+The assembly targets .NET 10 and has no other package to install. It calls the C library `ricemath_psychro_capi`. Build the assembly with `dotnet build csharp/src/RiceMath.Psychro.csproj` and reference the file `RiceMath.Psychro.dll`.
+
+The library finds the C library in this order:
+
+1. The file that the environment variable `RICEMATH_PSYCHRO_LIB` names (the full path).
+2. The file of the package, in the folder `runtimes/<platform>/native/` next to the assembly.
+3. The system search path.
+
+The file is `libricemath_psychro_capi.so` on Linux, `libricemath_psychro_capi.dylib` on macOS and `ricemath_psychro_capi.dll` on Windows. When none works, the exception says so and names the variable and the file.
+
+## Example
+
+```csharp
+using System;
+using System.Globalization;
+using RiceMath.Psychro;
+
+double kelvin = Psychro.TKelvinFromTCelsiusSi(25.0);
+Console.WriteLine(kelvin.ToString("F2", CultureInfo.InvariantCulture) + " K");
+```
+
+Output:
+
+```text
+298.15 K
+```
+
+Each method has the `double` form. Where the C library also has a single-precision form, a method with the same name takes `float` arguments and returns `float`. Write `25.0` and not `25`: a call with only `int` arguments picks the `float` form.
+
+A function that gives many values returns a `readonly record struct`, for example `CalcFromRelHumResult`. Read a value with its name, such as `result.TWetBulb`.
+
+The same call in F#:
+
+```fsharp
+open RiceMath.Psychro
+
+let kelvin = Psychro.TKelvinFromTCelsiusSi(25.0)
+printfn "%.2f K" kelvin
+```
+
+Output:
+
+```text
+298.15 K
+```
+
+The same call in Visual Basic:
+
+```vb
+Imports RiceMath.Psychro
+
+Module Example
+    Sub Main()
+        Dim kelvin As Double = Psychro.TKelvinFromTCelsiusSi(25.0)
+        Console.WriteLine(kelvin.ToString("F2", Globalization.CultureInfo.InvariantCulture) & " K")
+    End Sub
+End Module
+```
+
+Output:
+
+```text
+298.15 K
+```
+
+## How to read an error
+
+When the C library rejects an input, the method throws `PsychroException`. The program does not stop. The exception has these members: `Kind` (a `PsychroErrorKind`: `OutOfRange`, `InconsistentInputs`, `NoConvergence`, `NonFinite`, `NullOutput` or `Unknown`), `KindName`, `Function`, `InputIndex` and `InputName`. A status code of the C library never goes back to you as a number.
+
+```csharp
+try
+{
+    Psychro.HumRatioFromRelHumSi(20.0, 2.0, 101325.0);
+}
+catch (PsychroException e)
+{
+    Console.WriteLine(e.Message);
+}
+```
+
+Output:
+
+```text
+out_of_range in hum_ratio_from_rel_hum_si: input rel_hum (number 1)
+```
+
+The relative humidity must be from 0 to 1, so 2.0 is out of range. The input number counts from 0.
+
+## Functions the C# assembly does not offer
+
+These two functions of the plain C header have no C# method:
+
+- `rm_psychro_error_kind`: it turns a status code into a kind. The assembly does this by itself and gives you a `PsychroErrorKind`.
+- `rm_psychro_error_kind_name`: it gives the name of a kind. Use `PsychroException.KindName`.
+
+The C function `rm_psychro_version` is the method `Psychro.Version()`. It takes no input and gives the version text of the C library.
+
+The header has no function that takes a slice and none that takes a callback, so no method takes a `ReadOnlySpan` or a delegate. The measured-input functions of the second header, `ricemath_psychro_uncertain.h`, are not in this assembly.
+
+The methods are safe to call from many threads.
+
+## Functions
+
+Each function exists in the SI form (name ends with `Si`) and in the IP form (name ends with `Ip`), except the four temperature-scale functions. SI units are degrees Celsius, pascals, kilograms and metres. IP units are degrees Fahrenheit, psi, pounds and feet.
+
+### `CalcFromRelHum`
+
+**In plain words:** Gives you the whole moist-air state in one call, when you know the temperature, the relative humidity and the pressure. Use it when you need many properties at once.
+
+**Methods:** `CalcFromRelHumIp` and `CalcFromRelHumSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `tDryBulb`: Dry-bulb temperature, in degF (IP) or degC (SI).
+- `relHum`: Relative humidity, fraction, in 1.
+- `pressure`: Total (atmospheric) pressure, in psi (IP) or Pa (SI).
+
+**Result:**
+
+- `HumRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (IP) or kg/kg (SI).
+- `TWetBulb`: Wet-bulb temperature, in degF (IP) or degC (SI).
+- `TDewPoint`: Dew-point temperature, in degF (IP) or degC (SI).
+- `VapPres`: Partial pressure of water vapour in moist air, in psi (IP) or Pa (SI).
+- `MoistAirEnthalpy`: Enthalpy of moist air per mass of dry air, in Btu/lb (IP) or J/kg (SI).
+- `MoistAirVolume`: Specific volume of moist air per mass of dry air, in ft3/lb (IP) or m3/kg (SI).
+- `DegreeOfSaturation`: Degree of saturation, humidity ratio over saturated humidity ratio, in 1.
+
+### `CalcFromTDewPoint`
+
+**In plain words:** Gives you the whole moist-air state in one call, when you know the temperature, the dew point and the pressure. Use it when you need many properties at once.
+
+**Methods:** `CalcFromTDewPointIp` and `CalcFromTDewPointSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `tDryBulb`: Dry-bulb temperature, in degF (IP) or degC (SI).
+- `tDewPoint`: Dew-point temperature, in degF (IP) or degC (SI).
+- `pressure`: Total (atmospheric) pressure, in psi (IP) or Pa (SI).
+
+**Result:**
+
+- `HumRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (IP) or kg/kg (SI).
+- `TWetBulb`: Wet-bulb temperature, in degF (IP) or degC (SI).
+- `RelHum`: Relative humidity, fraction, in 1.
+- `VapPres`: Partial pressure of water vapour in moist air, in psi (IP) or Pa (SI).
+- `MoistAirEnthalpy`: Enthalpy of moist air per mass of dry air, in Btu/lb (IP) or J/kg (SI).
+- `MoistAirVolume`: Specific volume of moist air per mass of dry air, in ft3/lb (IP) or m3/kg (SI).
+- `DegreeOfSaturation`: Degree of saturation, humidity ratio over saturated humidity ratio, in 1.
+
+### `CalcFromTWetBulb`
+
+**In plain words:** Gives you the whole moist-air state in one call, when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you need many properties at once.
+
+**Methods:** `CalcFromTWetBulbIp` and `CalcFromTWetBulbSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `tDryBulb`: Dry-bulb temperature, in degF (IP) or degC (SI).
+- `tWetBulb`: Wet-bulb temperature, in degF (IP) or degC (SI).
+- `pressure`: Total (atmospheric) pressure, in psi (IP) or Pa (SI).
+
+**Result:**
+
+- `HumRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (IP) or kg/kg (SI).
+- `TDewPoint`: Dew-point temperature, in degF (IP) or degC (SI).
+- `RelHum`: Relative humidity, fraction, in 1.
+- `VapPres`: Partial pressure of water vapour in moist air, in psi (IP) or Pa (SI).
+- `MoistAirEnthalpy`: Enthalpy of moist air per mass of dry air, in Btu/lb (IP) or J/kg (SI).
+- `MoistAirVolume`: Specific volume of moist air per mass of dry air, in ft3/lb (IP) or m3/kg (SI).
+- `DegreeOfSaturation`: Degree of saturation, humidity ratio over saturated humidity ratio, in 1.
+
+### `DegreeOfSaturation`
+
+**In plain words:** Tells you how full of water the air is, compared with full air at the same temperature and pressure. The answer is 0 for dry air and 1 for full air.
+
+**Methods:** `DegreeOfSaturationIp` and `DegreeOfSaturationSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `tDryBulb`: Dry-bulb temperature, in degF (IP) or degC (SI).
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (IP) or kg/kg (SI).
+- `pressure`: Total (atmospheric) pressure, in psi (IP) or Pa (SI).
+
+**Result:**
+
+- Degree of saturation, humidity ratio over saturated humidity ratio, in 1.
+
+### `DryAirDensity`
+
+**In plain words:** Tells you the mass of 1 m3 of dry air, at a temperature and a pressure. Use it to turn an air flow in volume into a flow in mass.
+
+**Methods:** `DryAirDensityIp` and `DryAirDensitySi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `tDryBulb`: Dry-bulb temperature, in degF (IP) or degC (SI).
+- `pressure`: Total (atmospheric) pressure, in psi (IP) or Pa (SI).
+
+**Result:**
+
+- Density of dry air, in lb/ft3 (IP) or kg/m3 (SI).
+
+### `DryAirEnthalpy`
+
+**In plain words:** Tells you the heat content of 1 kg of dry air at a temperature. Use it to size heating or cooling.
+
+**Methods:** `DryAirEnthalpyIp` and `DryAirEnthalpySi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `tDryBulb`: Dry-bulb temperature, in degF (IP) or degC (SI).
+
+**Result:**
+
+- Enthalpy of dry air, in Btu/lb (IP) or J/kg (SI).
+
+### `DryAirVolume`
+
+**In plain words:** Tells you how much space 1 kg of dry air takes, at a temperature and a pressure. Use it to size fans and ducts.
+
+**Methods:** `DryAirVolumeIp` and `DryAirVolumeSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `tDryBulb`: Dry-bulb temperature, in degF (IP) or degC (SI).
+- `pressure`: Total (atmospheric) pressure, in psi (IP) or Pa (SI).
+
+**Result:**
+
+- Specific volume of dry air, in ft3/lb (IP) or m3/kg (SI).
+
+### `HumRatioFromEnthalpyAndTDryBulb`
+
+**In plain words:** Tells you the humidity ratio when you know the heat content and the air temperature. Use it to undo a moist-air enthalpy calculation.
+
+**Methods:** `HumRatioFromEnthalpyAndTDryBulbIp` and `HumRatioFromEnthalpyAndTDryBulbSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `enthalpy`: Enthalpy of moist air per mass of dry air, in Btu/lb (IP) or J/kg (SI).
+- `tDryBulb`: Dry-bulb temperature, in degF (IP) or degC (SI).
+
+**Result:**
+
+- Humidity ratio, mass of water per mass of dry air, in lb/lb (IP) or kg/kg (SI).
+
+### `HumRatioFromRelHum`
+
+**In plain words:** Tells you how many kg of water the air holds for each kg of dry air, when you know the temperature, the relative humidity and the pressure. Use it when a sensor gives relative humidity.
+
+**Methods:** `HumRatioFromRelHumIp` and `HumRatioFromRelHumSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `tDryBulb`: Dry-bulb temperature, in degF (IP) or degC (SI).
+- `relHum`: Relative humidity, fraction, in 1.
+- `pressure`: Total (atmospheric) pressure, in psi (IP) or Pa (SI).
+
+**Result:**
+
+- Humidity ratio, mass of water per mass of dry air, in lb/lb (IP) or kg/kg (SI).
+
+### `HumRatioFromSpecificHum`
+
+**In plain words:** Changes a specific humidity into a humidity ratio. Use it when your data counts water per kg of moist air.
+
+**Methods:** `HumRatioFromSpecificHumIp` and `HumRatioFromSpecificHumSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `specificHum`: Specific humidity, mass of water per mass of moist air, in lb/lb (IP) or kg/kg (SI).
+
+**Result:**
+
+- Humidity ratio, mass of water per mass of dry air, in lb/lb (IP) or kg/kg (SI).
+
+### `HumRatioFromTDewPoint`
+
+**In plain words:** Tells you the humidity ratio of the air when you know its dew point and the pressure. Use it when a dew-point sensor is your source.
+
+**Methods:** `HumRatioFromTDewPointIp` and `HumRatioFromTDewPointSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `tDewPoint`: Dew-point temperature, in degF (IP) or degC (SI).
+- `pressure`: Total (atmospheric) pressure, in psi (IP) or Pa (SI).
+
+**Result:**
+
+- Humidity ratio, mass of water per mass of dry air, in lb/lb (IP) or kg/kg (SI).
+
+### `HumRatioFromTWetBulb`
+
+**In plain words:** Tells you the humidity ratio when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you have a wet-bulb thermometer.
+
+**Methods:** `HumRatioFromTWetBulbIp` and `HumRatioFromTWetBulbSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `tDryBulb`: Dry-bulb temperature, in degF (IP) or degC (SI).
+- `tWetBulb`: Wet-bulb temperature, in degF (IP) or degC (SI).
+- `pressure`: Total (atmospheric) pressure, in psi (IP) or Pa (SI).
+
+**Result:**
+
+- Humidity ratio, mass of water per mass of dry air, in lb/lb (IP) or kg/kg (SI).
+
+### `HumRatioFromVapPres`
+
+**In plain words:** Tells you how many kg of water the air holds for each kg of dry air, when you know the vapour pressure. Use it to move from a pressure view to a mass view.
+
+**Methods:** `HumRatioFromVapPresIp` and `HumRatioFromVapPresSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `vapPres`: Partial pressure of water vapour in moist air, in psi (IP) or Pa (SI).
+- `pressure`: Total (atmospheric) pressure, in psi (IP) or Pa (SI).
+
+**Result:**
+
+- Humidity ratio, mass of water per mass of dry air, in lb/lb (IP) or kg/kg (SI).
+
+### `MoistAirDensity`
+
+**In plain words:** Tells you the mass of 1 m3 of moist air, water included. Use it to turn an air flow in volume into a flow in mass.
+
+**Methods:** `MoistAirDensityIp` and `MoistAirDensitySi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `tDryBulb`: Dry-bulb temperature, in degF (IP) or degC (SI).
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (IP) or kg/kg (SI).
+- `pressure`: Total (atmospheric) pressure, in psi (IP) or Pa (SI).
+
+**Result:**
+
+- Density of moist air (mass of dry air plus water per volume), in lb/ft3 (IP) or kg/m3 (SI).
+
+### `MoistAirEnthalpy`
+
+**In plain words:** Tells you the heat content of moist air, for each kg of dry air in it. Use it to size heating, cooling and drying.
+
+**Methods:** `MoistAirEnthalpyIp` and `MoistAirEnthalpySi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `tDryBulb`: Dry-bulb temperature, in degF (IP) or degC (SI).
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (IP) or kg/kg (SI).
+
+**Result:**
+
+- Enthalpy of moist air per mass of dry air, in Btu/lb (IP) or J/kg (SI).
+
+### `MoistAirVolume`
+
+**In plain words:** Tells you how much space moist air takes, for each kg of dry air in it. Use it to size fans and ducts.
+
+**Methods:** `MoistAirVolumeIp` and `MoistAirVolumeSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `tDryBulb`: Dry-bulb temperature, in degF (IP) or degC (SI).
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (IP) or kg/kg (SI).
+- `pressure`: Total (atmospheric) pressure, in psi (IP) or Pa (SI).
+
+**Result:**
+
+- Specific volume of moist air per mass of dry air, in ft3/lb (IP) or m3/kg (SI).
+
+### `RelHumFromHumRatio`
+
+**In plain words:** Tells you the relative humidity when you know how much water the air holds by mass. Use it to show a humidity that people know.
+
+**Methods:** `RelHumFromHumRatioIp` and `RelHumFromHumRatioSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `tDryBulb`: Dry-bulb temperature, in degF (IP) or degC (SI).
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (IP) or kg/kg (SI).
+- `pressure`: Total (atmospheric) pressure, in psi (IP) or Pa (SI).
+
+**Result:**
+
+- Relative humidity, fraction, in 1.
+
+### `RelHumFromTDewPoint`
+
+**In plain words:** Tells you the relative humidity when you know the air temperature and the dew point. Use it to turn a dew-point reading into a humidity that people know.
+
+**Methods:** `RelHumFromTDewPointIp` and `RelHumFromTDewPointSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `tDryBulb`: Dry-bulb temperature, in degF (IP) or degC (SI).
+- `tDewPoint`: Dew-point temperature, in degF (IP) or degC (SI).
+
+**Result:**
+
+- Relative humidity, fraction, in 1.
+
+### `RelHumFromTWetBulb`
+
+**In plain words:** Tells you the relative humidity when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it with a wet-bulb thermometer.
+
+**Methods:** `RelHumFromTWetBulbIp` and `RelHumFromTWetBulbSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `tDryBulb`: Dry-bulb temperature, in degF (IP) or degC (SI).
+- `tWetBulb`: Wet-bulb temperature, in degF (IP) or degC (SI).
+- `pressure`: Total (atmospheric) pressure, in psi (IP) or Pa (SI).
+
+**Result:**
+
+- Relative humidity, fraction, in 1.
+
+### `RelHumFromVapPres`
+
+**In plain words:** Tells you how full of water the air is, as a fraction, when you know the vapour pressure. Use it to show a humidity that people know.
+
+**Methods:** `RelHumFromVapPresIp` and `RelHumFromVapPresSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `tDryBulb`: Dry-bulb temperature, in degF (IP) or degC (SI).
+- `vapPres`: Partial pressure of water vapour in moist air, in psi (IP) or Pa (SI).
+
+**Result:**
+
+- Relative humidity, fraction, in 1.
+
+### `SatAirEnthalpy`
+
+**In plain words:** Tells you the heat content of air that is full of water, at a given temperature and pressure. Use it for cooling-coil and drying work.
+
+**Methods:** `SatAirEnthalpyIp` and `SatAirEnthalpySi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `tDryBulb`: Dry-bulb temperature, in degF (IP) or degC (SI).
+- `pressure`: Total (atmospheric) pressure, in psi (IP) or Pa (SI).
+
+**Result:**
+
+- Enthalpy of saturated air per mass of dry air, in Btu/lb (IP) or J/kg (SI).
+
+### `SatHumRatio`
+
+**In plain words:** Tells you the most water that air can carry, in kg per kg of dry air, at a given temperature and pressure. Use it to know when air is full.
+
+**Methods:** `SatHumRatioIp` and `SatHumRatioSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `tDryBulb`: Dry-bulb temperature, in degF (IP) or degC (SI).
+- `pressure`: Total (atmospheric) pressure, in psi (IP) or Pa (SI).
+
+**Result:**
+
+- Humidity ratio of saturated air, in lb/lb (IP) or kg/kg (SI).
+
+### `SatVapPres`
+
+**In plain words:** Tells you the most water vapour that air can hold at a given temperature, written as a pressure. Use it as the base of most humidity work.
+
+**Methods:** `SatVapPresIp` and `SatVapPresSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `tDryBulb`: Dry-bulb temperature, in degF (IP) or degC (SI).
+
+**Result:**
+
+- Saturation vapour pressure, in psi (IP) or Pa (SI).
+
+### `SeaLevelPressure`
+
+**In plain words:** Tells you what the pressure would be at sea level, when you know the pressure at your height. Use it to compare readings from places at different heights.
+
+**Methods:** `SeaLevelPressureIp` and `SeaLevelPressureSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `stationPressure`: Observed pressure at the station altitude, in psi (IP) or Pa (SI).
+- `altitude`: Altitude above sea level, in ft (IP) or m (SI).
+- `tDryBulb`: Dry-bulb temperature, in degF (IP) or degC (SI).
+
+**Result:**
+
+- Pressure reduced to sea level, in psi (IP) or Pa (SI).
+
+### `SpecificHumFromHumRatio`
+
+**In plain words:** Changes a humidity ratio into a specific humidity. The first counts water per kg of dry air. The second counts water per kg of moist air.
+
+**Methods:** `SpecificHumFromHumRatioIp` and `SpecificHumFromHumRatioSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (IP) or kg/kg (SI).
+
+**Result:**
+
+- Specific humidity, mass of water per mass of moist air, in lb/lb (IP) or kg/kg (SI).
+
+### `StandardAtmPressure`
+
+**In plain words:** Tells you the air pressure of a standard atmosphere at a height above sea level. Use it when you have no barometer reading.
+
+**Methods:** `StandardAtmPressureIp` and `StandardAtmPressureSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `altitude`: Altitude above sea level, in ft (IP) or m (SI).
+
+**Result:**
+
+- Pressure of the standard atmosphere at the altitude, in psi (IP) or Pa (SI).
+
+### `StandardAtmTemperature`
+
+**In plain words:** Tells you the air temperature of a standard atmosphere at a height above sea level. Use it as a default when you have no measured temperature.
+
+**Methods:** `StandardAtmTemperatureIp` and `StandardAtmTemperatureSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `altitude`: Altitude above sea level, in ft (IP) or m (SI).
+
+**Result:**
+
+- Temperature of the standard atmosphere at the altitude, in degF (IP) or degC (SI).
+
+### `StationPressure`
+
+**In plain words:** Tells you the pressure that a barometer shows at your height, when you know the sea-level pressure of a weather report. It is the reverse of `sea_level_pressure`.
+
+**Methods:** `StationPressureIp` and `StationPressureSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `seaLevelPressure`: Pressure reduced to sea level, in psi (IP) or Pa (SI).
+- `altitude`: Altitude above sea level, in ft (IP) or m (SI).
+- `tDryBulb`: Dry-bulb temperature, in degF (IP) or degC (SI).
+
+**Result:**
+
+- Observed pressure at the station altitude, in psi (IP) or Pa (SI).
+
+### `TCelsiusFromTKelvin`
+
+**In plain words:** Changes a temperature from kelvin to degrees Celsius. Use it to show an absolute temperature in a common scale.
+
+**Methods:** `TCelsiusFromTKelvinSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `tKelvin`: Temperature in kelvin, in K.
+
+**Result:**
+
+- Temperature in degrees Celsius, in degC.
+
+### `TDewPointFromHumRatio`
+
+**In plain words:** Tells you the dew point when you know how much water the air holds by mass. Use it when your data is a humidity ratio.
+
+**Methods:** `TDewPointFromHumRatioIp` and `TDewPointFromHumRatioSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `tDryBulb`: Dry-bulb temperature, in degF (IP) or degC (SI).
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (IP) or kg/kg (SI).
+- `pressure`: Total (atmospheric) pressure, in psi (IP) or Pa (SI).
+
+**Result:**
+
+- Dew-point temperature, in degF (IP) or degC (SI).
+
+### `TDewPointFromRelHum`
+
+**In plain words:** Tells you the temperature at which the air starts to drop water, when you know the temperature and the relative humidity. Use it to check if a wall or a pipe will get wet.
+
+**Methods:** `TDewPointFromRelHumIp` and `TDewPointFromRelHumSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `tDryBulb`: Dry-bulb temperature, in degF (IP) or degC (SI).
+- `relHum`: Relative humidity, fraction, in 1.
+
+**Result:**
+
+- Dew-point temperature, in degF (IP) or degC (SI).
+
+### `TDewPointFromTWetBulb`
+
+**In plain words:** Tells you the dew point when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you have a wet-bulb thermometer.
+
+**Methods:** `TDewPointFromTWetBulbIp` and `TDewPointFromTWetBulbSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `tDryBulb`: Dry-bulb temperature, in degF (IP) or degC (SI).
+- `tWetBulb`: Wet-bulb temperature, in degF (IP) or degC (SI).
+- `pressure`: Total (atmospheric) pressure, in psi (IP) or Pa (SI).
+
+**Result:**
+
+- Dew-point temperature, in degF (IP) or degC (SI).
+
+### `TDewPointFromVapPres`
+
+**In plain words:** Tells you the dew point when you know the vapour pressure. Use it when your data is a pressure of water vapour.
+
+**Methods:** `TDewPointFromVapPresIp` and `TDewPointFromVapPresSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `tDryBulb`: Dry-bulb temperature, in degF (IP) or degC (SI).
+- `vapPres`: Partial pressure of water vapour in moist air, in psi (IP) or Pa (SI).
+
+**Result:**
+
+- Dew-point temperature, in degF (IP) or degC (SI).
+
+### `TDryBulbFromEnthalpyAndHumRatio`
+
+**In plain words:** Tells you the air temperature when you know the heat content and the humidity ratio. Use it to undo a moist-air enthalpy calculation.
+
+**Methods:** `TDryBulbFromEnthalpyAndHumRatioIp` and `TDryBulbFromEnthalpyAndHumRatioSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `enthalpy`: Enthalpy of moist air per mass of dry air, in Btu/lb (IP) or J/kg (SI).
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (IP) or kg/kg (SI).
+
+**Result:**
+
+- Dry-bulb temperature, in degF (IP) or degC (SI).
+
+### `TDryBulbFromMoistAirVolumeAndHumRatio`
+
+**In plain words:** Tells you the air temperature when you know the volume of the air and the humidity ratio. Use it to undo a moist-air volume calculation.
+
+**Methods:** `TDryBulbFromMoistAirVolumeAndHumRatioIp` and `TDryBulbFromMoistAirVolumeAndHumRatioSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `volume`: Specific volume of moist air per mass of dry air, in ft3/lb (IP) or m3/kg (SI).
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (IP) or kg/kg (SI).
+- `pressure`: Total (atmospheric) pressure, in psi (IP) or Pa (SI).
+
+**Result:**
+
+- Dry-bulb temperature, in degF (IP) or degC (SI).
+
+### `TFahrenheitFromTRankine`
+
+**In plain words:** Changes a temperature from degrees Rankine to degrees Fahrenheit. Use it to show an absolute IP temperature in a common scale.
+
+**Methods:** `TFahrenheitFromTRankineIp`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `tRankine`: Temperature in degrees Rankine, in degR.
+
+**Result:**
+
+- Temperature in degrees Fahrenheit, in degF.
+
+### `TKelvinFromTCelsius`
+
+**In plain words:** Changes a temperature from degrees Celsius to kelvin. Use it when a formula needs absolute temperature.
+
+**Methods:** `TKelvinFromTCelsiusSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `tCelsius`: Temperature in degrees Celsius, in degC.
+
+**Result:**
+
+- Temperature in kelvin, in K.
+
+### `TRankineFromTFahrenheit`
+
+**In plain words:** Changes a temperature from degrees Fahrenheit to degrees Rankine. Use it for work in inch-pound (IP) units.
+
+**Methods:** `TRankineFromTFahrenheitIp`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `tFahrenheit`: Temperature in degrees Fahrenheit, in degF.
+
+**Result:**
+
+- Temperature in degrees Rankine, in degR.
+
+### `TWetBulbFromHumRatio`
+
+**In plain words:** Tells you what a wet-bulb thermometer would show, when you know how much water the air holds by mass. Use it when your data is a humidity ratio.
+
+**Methods:** `TWetBulbFromHumRatioIp` and `TWetBulbFromHumRatioSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `tDryBulb`: Dry-bulb temperature, in degF (IP) or degC (SI).
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (IP) or kg/kg (SI).
+- `pressure`: Total (atmospheric) pressure, in psi (IP) or Pa (SI).
+
+**Result:**
+
+- Wet-bulb temperature, in degF (IP) or degC (SI).
+
+### `TWetBulbFromRelHum`
+
+**In plain words:** Tells you what a wet-bulb thermometer would show, when you know the temperature, the relative humidity and the pressure. Use it for cooling and heat-stress work.
+
+**Methods:** `TWetBulbFromRelHumIp` and `TWetBulbFromRelHumSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `tDryBulb`: Dry-bulb temperature, in degF (IP) or degC (SI).
+- `relHum`: Relative humidity, fraction, in 1.
+- `pressure`: Total (atmospheric) pressure, in psi (IP) or Pa (SI).
+
+**Result:**
+
+- Wet-bulb temperature, in degF (IP) or degC (SI).
+
+### `TWetBulbFromTDewPoint`
+
+**In plain words:** Tells you what a wet-bulb thermometer would show, when you know the dew point. Use it when a dew-point sensor is your source.
+
+**Methods:** `TWetBulbFromTDewPointIp` and `TWetBulbFromTDewPointSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `tDryBulb`: Dry-bulb temperature, in degF (IP) or degC (SI).
+- `tDewPoint`: Dew-point temperature, in degF (IP) or degC (SI).
+- `pressure`: Total (atmospheric) pressure, in psi (IP) or Pa (SI).
+
+**Result:**
+
+- Wet-bulb temperature, in degF (IP) or degC (SI).
+
+### `VapPresFromHumRatio`
+
+**In plain words:** Tells you the vapour pressure of the air when you know the humidity ratio and the air pressure. Use it to move from a mass view to a pressure view of the water.
+
+**Methods:** `VapPresFromHumRatioIp` and `VapPresFromHumRatioSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (IP) or kg/kg (SI).
+- `pressure`: Total (atmospheric) pressure, in psi (IP) or Pa (SI).
+
+**Result:**
+
+- Partial pressure of water vapour in moist air, in psi (IP) or Pa (SI).
+
+### `VapPresFromRelHum`
+
+**In plain words:** Tells you how much water vapour the air holds, as a pressure, when you know the temperature and the relative humidity. Use it when a sensor gives relative humidity.
+
+**Methods:** `VapPresFromRelHumIp` and `VapPresFromRelHumSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `tDryBulb`: Dry-bulb temperature, in degF (IP) or degC (SI).
+- `relHum`: Relative humidity, fraction, in 1.
+
+**Result:**
+
+- Partial pressure of water vapour in moist air, in psi (IP) or Pa (SI).
+
+### `VapPresFromTDewPoint`
+
+**In plain words:** Tells you how much water vapour the air holds when you know its dew point. Use it when a dew-point sensor is your source.
+
+**Methods:** `VapPresFromTDewPointIp` and `VapPresFromTDewPointSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `tDewPoint`: Dew-point temperature, in degF (IP) or degC (SI).
+
+**Result:**
+
+- Partial pressure of water vapour in moist air, in psi (IP) or Pa (SI).
+
+### `VaporPressureDeficit`
+
+**In plain words:** Tells you how much more water vapour the air could still take. Use it for plants, drying and other work where dryness of the air matters.
+
+**Methods:** `VaporPressureDeficitIp` and `VaporPressureDeficitSi`. Each has a `float` form with the same name.
+
+**Inputs:**
+
+- `tDryBulb`: Dry-bulb temperature, in degF (IP) or degC (SI).
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (IP) or kg/kg (SI).
+- `pressure`: Total (atmospheric) pressure, in psi (IP) or Pa (SI).
+
+**Result:**
+
+- Vapour pressure deficit, in psi (IP) or Pa (SI).
+
+
+## Release notes
+
+- 0.1.2: First C# and .NET assembly. It has every function of the C library as a static method, with `double` and `float` forms, and one exception class for errors.
+
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-psychro/issues). The C# files are at <https://github.com/ricemath/ricemath-psychro/tree/main/csharp>.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-psychro/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-psychro/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
