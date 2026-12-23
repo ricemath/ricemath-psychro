@@ -277,8 +277,6 @@ func single(d dual) outs {
 }
 
 // eval evaluates one function: values and gradients of all its outputs.
-//
-//nolint:gocyclo,funlen // one case for each function, as in the Rust module
 func (s *System) eval(name string, x [3]float64, c *evalCtx) (outs, error) {
 	a, b, p := dvar(x[0], 0), dvar(x[1], 1), dvar(x[2], 2)
 	switch name {
@@ -324,6 +322,13 @@ func (s *System) eval(name string, x [3]float64, c *evalCtx) (outs, error) {
 		return single(s.wbForward(a, b, p, c)), nil
 	case "t_wet_bulb_from_hum_ratio", "t_wet_bulb_from_t_dew_point", "t_wet_bulb_from_rel_hum":
 		return s.wetBulbOutput(name, a, b, p, c)
+	}
+	return s.evalMoist(name, a, b, p, c)
+}
+
+// evalMoist is the second half of eval.
+func (s *System) evalMoist(name string, a, b, p dual, c *evalCtx) (outs, error) {
+	switch name {
 	case "rel_hum_from_t_wet_bulb":
 		w := s.wbForward(a, b, p, c)
 		pw := pwFromW(w, p, c)
