@@ -53,7 +53,10 @@ is
          T_Wet_Bulb           => Answer (2),
          T_Dew_Point          => Answer (3),
          Rel_Hum              =>
-           (Available => True, Value => Plain.Value.Rel_Hum, others => <>),
+           (if Plain.Ok
+            then
+              (Available => True, Value => Plain.Value.Rel_Hum, others => <>)
+            else Answer (1)),
          Vap_Pres             => Answer (4),
          Moist_Air_Enthalpy   => Answer (5),
          Moist_Air_Volume     => Answer (6),
@@ -92,7 +95,12 @@ is
         (Hum_Ratio            => Answer (1),
          T_Wet_Bulb           => Answer (2),
          T_Dew_Point          =>
-           (Available => True, Value => Plain.Value.T_Dew_Point, others => <>),
+           (if Plain.Ok
+            then
+              (Available => True,
+               Value     => Plain.Value.T_Dew_Point,
+               others    => <>)
+            else Answer (1)),
          Rel_Hum              => Answer (3),
          Vap_Pres             => Answer (4),
          Moist_Air_Enthalpy   => Answer (5),
@@ -131,7 +139,12 @@ is
       return
         (Hum_Ratio            => Answer (1),
          T_Wet_Bulb           =>
-           (Available => True, Value => Plain.Value.T_Wet_Bulb, others => <>),
+           (if Plain.Ok
+            then
+              (Available => True,
+               Value     => Plain.Value.T_Wet_Bulb,
+               others    => <>)
+            else Answer (1)),
          T_Dew_Point          => Answer (2),
          Rel_Hum              => Answer (3),
          Vap_Pres             => Answer (4),

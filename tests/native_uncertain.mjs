@@ -79,5 +79,17 @@ for(const language of ['fortran','cobol','ada']) {
     assert.match(e[3].text,/std_dev/);
     assert.match(e[2].result[0].text,/rel_hum/);
   }
+  const extra = run(language,[
+    {name:'hum_ratio_from_t_wet_bulb',unit:'ip',values:[35.6,32.09,14.696],sd:[0.18,0.18,0]},
+    {name:'calc_from_rel_hum',unit:'ip',values:[35.6,0.69,14.696],sd:[0,0,0]},
+  ]);
+  assert.equal(extra[0].code%256,8,'jump must be an error for a scalar');
+  assert.equal(extra[1].code,0);
+  assert.equal(extra[1].result[1].note%256,2,'only wet bulb is unavailable');
+  assert.ok(extra[1].result[0].note%256!==2);
+  if(language==='fortran') {
+    const invalid=run(language,[{...base,sd:[NaN,0]},{...base,sd:[Infinity,0]}]);
+    invalid.forEach(r=>assert.equal(r.code%256,6));
+  }
   console.log(`${language}: ${cases.length} reference rows and uncertainty edge cases passed`);
 }

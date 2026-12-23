@@ -50,3 +50,9 @@ First release of the Rust crate `ricemath-psychro` on crates.io.
 - The formulas and coefficients are those of the ASHRAE Handbook - Fundamentals (2017), chapter 1, as implemented by PsychroLib (MIT). Nobody on the project has read the handbook, so its equation numbers are written "as cited by PsychroLib". The tests check the code against the same published coefficients. The table values and CoolProp give an independent check of the formulas.
 - For a state whose wet bulb would be above the boiling point of the pressure (for example dry bulb 200 degC, humidity ratio 0.2, 101325 Pa), `t_wet_bulb_from_hum_ratio` and the functions that use it give the same result as PsychroLib 2.5.0 (199.99974 degC in that example). The result is not physical there. There is no cap on purpose.
 - This is an alpha release. ASHRAE does not certify, approve or endorse it. It does not replace a check of the result by a qualified person.
+
+## Native calls with uncertainty
+
+Ada and Fortran accept measured inputs under their existing function names.
+COBOL adds generated `-U` paragraphs. Results include gradients, correlation
+support and a note for each output. Plain calls do not change.

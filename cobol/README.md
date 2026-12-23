@@ -92,6 +92,49 @@ Each function has four forms: `rm_psychro_<name>_si`, `rm_psychro_<name>_ip`, an
 
 The C header has no struct and no callback, so no function takes a `PROCEDURE-POINTER`. Every function of the header can be called from COBOL.
 
+## Numbers with uncertainty
+
+Plain calls do not change. A plain call passes each input number by value:
+
+```cobol
+CALL "rm_psychro_sat_vap_pres_si"
+    USING BY VALUE W-T BY REFERENCE W-PW RETURNING W-CODE
+```
+
+For a call with uncertainty, add `COPY RMPSYU` in working storage and
+`COPY RMPSYUC` after your main procedure's `STOP RUN`. Each paragraph name ends
+in `-U`. Supply nominal inputs and standard deviations in the same input order:
+
+```cobol
+MOVE 25 TO RM-INPUT-U(1)
+MOVE 0.1 TO RM-STD-DEV-U(1)
+PERFORM SAT-VAP-PRES-SI-U
+IF RM-STATUS-U = 0
+    MOVE 1 TO RM-NOTE-INDEX-U
+    PERFORM NOTE-TEXT-U
+    DISPLAY RM-NOTE-TEXT-U
+    IF FUNCTION MOD(RM-NOTE-U(1), 256) NOT = 2
+        DISPLAY RM-OUTPUT-U(1) " +/- " RM-OUTPUT-STD-U(1)
+    END-IF
+END-IF
+```
+
+Always read the note of each output after success. `near_limit` names the
+input; the result is complete and status is zero. `unavailable` explains a jump;
+that output contains NaN, while the other outputs remain available. A jump in a
+single-output function gives error kind 8. Error kind 6 means `bad_std_dev` and
+kind 7 means `bad_correlation`. The kind is `FUNCTION MOD(RM-STATUS-U, 256)`;
+`FUNCTION INTEGER(RM-STATUS-U / 256)` gives the input position for input errors.
+Errors leave output arrays unchanged. Negative or nonfinite deviations are errors.
+
+`RM-GRADIENT-U((output - 1) * input_count + input)` holds a partial derivative.
+An exact input has zero standard deviation and zero gradient. A temperature
+standard deviation is a temperature difference. Inputs are independent when
+`RM-CORRELATION-U` is NULL. To link inputs, fill the square, row-major matrix in
+`RM-CORR-U`, then set `RM-CORRELATION-U` to the address of `RM-CORRELATIONS-U`.
+The paragraphs call the C `_propagate` functions with arrays by reference.
+See `cobol/examples/uncertain.cob` for a program that also checks a warning.
+
 <!-- functions-begin -->
 <!-- functions-end -->
 
