@@ -117,15 +117,15 @@ def measured_methods(funcs: Funcs, base: list[str], have: set[str]) -> list[str]
             f'<param name="{p}">Measured input in the plain unit.</param>' for p in ps
         )
         desc = esc(f["desc"])
-        out.extend((
+        out.extend(((
             f"    /// <summary>{desc} Propagates the standard deviations of the inputs."
             f"</summary> {pdoc} "
             "<returns>The propagated result with gradient and warnings.</returns> "
             '<exception cref="PsychroException">'
-            "The C library rejects an input or a standard deviation.</exception>\n",
-            f"    public static {rtype} {mn}({', '.join('Measured ' + p for p in ps)}) =>\n"
+            "The C library rejects an input or a standard deviation.</exception>\n"),
+            (f"    public static {rtype} {mn}({', '.join('Measured ' + p for p in ps)}) =>\n"
             f"        {mn}Propagate([{', '.join(p + '.Value' for p in ps)}], "
-            f"[{', '.join(p + '.StdDev' for p in ps)}]);\n\n"))
+            f"[{', '.join(p + '.StdDev' for p in ps)}]);\n\n")))
         out.append(
             f"    /// <summary>{desc} Propagates arrays with an optional correlation matrix."
             "</summary> "
@@ -210,14 +210,14 @@ def write_source(funcs: Funcs, base: list[str]) -> None:
     o += native_decls(funcs)[:-1] + propagate_decls(base, have) + ["}\n\n"]
     o += measured_records(funcs, base, have)
     o += result_records(funcs, base)
-    o.extend(("/// <summary>Psychrometric functions of air and water vapour, "
-             "called through the C library.</summary>\n",
-             "/// <remarks>Every method has a <c>double</c> form. Where the C library has a "
+    o.extend((("/// <summary>Psychrometric functions of air and water vapour, "
+             "called through the C library.</summary>\n"),
+             ("/// <remarks>Every method has a <c>double</c> form. Where the C library has a "
              "single-precision form, a method with <c>float</c> arguments has the same name. "
              "A call with only <c>int</c> arguments picks the "
              "<c>float</c> form, so write <c>1.0</c> for a double. A bad input throws "
              '<see cref="PsychroException"/>. '
-             "The methods are safe to call from several threads.</remarks>\n",
+             "The methods are safe to call from several threads.</remarks>\n"),
              "public static partial class Psychro\n{\n",
              "    /// <summary>Gets the version text of the C library.</summary>\n",
              "    /// <returns>The version.</returns>\n"))
