@@ -4,7 +4,7 @@
 ! On a non-zero status no output is written. Input is passed by value, output by reference.
 module ricemath_psychro
     use, intrinsic :: iso_c_binding, only: c_double, c_float, c_int32_t, c_char, c_ptr, &
-                                           c_null_char, c_associated, c_f_pointer
+                                           c_null_char, c_associated, c_f_pointer, c_loc, c_null_ptr
     implicit none
     private
     public :: c_double, c_float, c_int32_t
@@ -182,6 +182,545 @@ module ricemath_psychro
     public :: psychro_vapor_pressure_deficit_si_f32
     public :: psychro_vapor_pressure_deficit_ip
     public :: psychro_vapor_pressure_deficit_ip_f32
+    public :: measured, measured32, measured_result, measured_result32, psychro_note_text
+    public :: psychro_uncertain_error_text
+    type :: measured
+        real(c_double) :: value, std_dev
+    end type
+    type :: measured_result
+        real(c_double) :: value = 0, std_dev = 0
+        real(c_double), allocatable :: gradient(:)
+        integer(c_int32_t) :: note = 0
+        character(len=64) :: input = ""
+    end type
+    type :: measured32
+        real(c_float) :: value, std_dev
+    end type
+    type :: measured_result32
+        real(c_float) :: value = 0, std_dev = 0
+        real(c_float), allocatable :: gradient(:)
+        integer(c_int32_t) :: note = 0
+        character(len=64) :: input = ""
+    end type
+    interface psychro_calc_from_rel_hum_si
+        procedure :: plain_3, uncertain_3
+    end interface
+    interface psychro_calc_from_rel_hum_si_f32
+        procedure :: plain_4, uncertain_4
+    end interface
+    interface psychro_calc_from_rel_hum_ip
+        procedure :: plain_5, uncertain_5
+    end interface
+    interface psychro_calc_from_rel_hum_ip_f32
+        procedure :: plain_6, uncertain_6
+    end interface
+    interface psychro_calc_from_t_dew_point_si
+        procedure :: plain_7, uncertain_7
+    end interface
+    interface psychro_calc_from_t_dew_point_si_f32
+        procedure :: plain_8, uncertain_8
+    end interface
+    interface psychro_calc_from_t_dew_point_ip
+        procedure :: plain_9, uncertain_9
+    end interface
+    interface psychro_calc_from_t_dew_point_ip_f32
+        procedure :: plain_10, uncertain_10
+    end interface
+    interface psychro_calc_from_t_wet_bulb_si
+        procedure :: plain_11, uncertain_11
+    end interface
+    interface psychro_calc_from_t_wet_bulb_si_f32
+        procedure :: plain_12, uncertain_12
+    end interface
+    interface psychro_calc_from_t_wet_bulb_ip
+        procedure :: plain_13, uncertain_13
+    end interface
+    interface psychro_calc_from_t_wet_bulb_ip_f32
+        procedure :: plain_14, uncertain_14
+    end interface
+    interface psychro_degree_of_saturation_si
+        procedure :: plain_15, uncertain_15
+    end interface
+    interface psychro_degree_of_saturation_si_f32
+        procedure :: plain_16, uncertain_16
+    end interface
+    interface psychro_degree_of_saturation_ip
+        procedure :: plain_17, uncertain_17
+    end interface
+    interface psychro_degree_of_saturation_ip_f32
+        procedure :: plain_18, uncertain_18
+    end interface
+    interface psychro_dry_air_density_si
+        procedure :: plain_19, uncertain_19
+    end interface
+    interface psychro_dry_air_density_si_f32
+        procedure :: plain_20, uncertain_20
+    end interface
+    interface psychro_dry_air_density_ip
+        procedure :: plain_21, uncertain_21
+    end interface
+    interface psychro_dry_air_density_ip_f32
+        procedure :: plain_22, uncertain_22
+    end interface
+    interface psychro_dry_air_enthalpy_si
+        procedure :: plain_23, uncertain_23
+    end interface
+    interface psychro_dry_air_enthalpy_si_f32
+        procedure :: plain_24, uncertain_24
+    end interface
+    interface psychro_dry_air_enthalpy_ip
+        procedure :: plain_25, uncertain_25
+    end interface
+    interface psychro_dry_air_enthalpy_ip_f32
+        procedure :: plain_26, uncertain_26
+    end interface
+    interface psychro_dry_air_volume_si
+        procedure :: plain_27, uncertain_27
+    end interface
+    interface psychro_dry_air_volume_si_f32
+        procedure :: plain_28, uncertain_28
+    end interface
+    interface psychro_dry_air_volume_ip
+        procedure :: plain_29, uncertain_29
+    end interface
+    interface psychro_dry_air_volume_ip_f32
+        procedure :: plain_30, uncertain_30
+    end interface
+    interface psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si
+        procedure :: plain_31, uncertain_31
+    end interface
+    interface psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_f32
+        procedure :: plain_32, uncertain_32
+    end interface
+    interface psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip
+        procedure :: plain_33, uncertain_33
+    end interface
+    interface psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_f32
+        procedure :: plain_34, uncertain_34
+    end interface
+    interface psychro_hum_ratio_from_rel_hum_si
+        procedure :: plain_35, uncertain_35
+    end interface
+    interface psychro_hum_ratio_from_rel_hum_si_f32
+        procedure :: plain_36, uncertain_36
+    end interface
+    interface psychro_hum_ratio_from_rel_hum_ip
+        procedure :: plain_37, uncertain_37
+    end interface
+    interface psychro_hum_ratio_from_rel_hum_ip_f32
+        procedure :: plain_38, uncertain_38
+    end interface
+    interface psychro_hum_ratio_from_specific_hum_si
+        procedure :: plain_39, uncertain_39
+    end interface
+    interface psychro_hum_ratio_from_specific_hum_si_f32
+        procedure :: plain_40, uncertain_40
+    end interface
+    interface psychro_hum_ratio_from_specific_hum_ip
+        procedure :: plain_41, uncertain_41
+    end interface
+    interface psychro_hum_ratio_from_specific_hum_ip_f32
+        procedure :: plain_42, uncertain_42
+    end interface
+    interface psychro_hum_ratio_from_t_dew_point_si
+        procedure :: plain_43, uncertain_43
+    end interface
+    interface psychro_hum_ratio_from_t_dew_point_si_f32
+        procedure :: plain_44, uncertain_44
+    end interface
+    interface psychro_hum_ratio_from_t_dew_point_ip
+        procedure :: plain_45, uncertain_45
+    end interface
+    interface psychro_hum_ratio_from_t_dew_point_ip_f32
+        procedure :: plain_46, uncertain_46
+    end interface
+    interface psychro_hum_ratio_from_t_wet_bulb_si
+        procedure :: plain_47, uncertain_47
+    end interface
+    interface psychro_hum_ratio_from_t_wet_bulb_si_f32
+        procedure :: plain_48, uncertain_48
+    end interface
+    interface psychro_hum_ratio_from_t_wet_bulb_ip
+        procedure :: plain_49, uncertain_49
+    end interface
+    interface psychro_hum_ratio_from_t_wet_bulb_ip_f32
+        procedure :: plain_50, uncertain_50
+    end interface
+    interface psychro_hum_ratio_from_vap_pres_si
+        procedure :: plain_51, uncertain_51
+    end interface
+    interface psychro_hum_ratio_from_vap_pres_si_f32
+        procedure :: plain_52, uncertain_52
+    end interface
+    interface psychro_hum_ratio_from_vap_pres_ip
+        procedure :: plain_53, uncertain_53
+    end interface
+    interface psychro_hum_ratio_from_vap_pres_ip_f32
+        procedure :: plain_54, uncertain_54
+    end interface
+    interface psychro_moist_air_density_si
+        procedure :: plain_55, uncertain_55
+    end interface
+    interface psychro_moist_air_density_si_f32
+        procedure :: plain_56, uncertain_56
+    end interface
+    interface psychro_moist_air_density_ip
+        procedure :: plain_57, uncertain_57
+    end interface
+    interface psychro_moist_air_density_ip_f32
+        procedure :: plain_58, uncertain_58
+    end interface
+    interface psychro_moist_air_enthalpy_si
+        procedure :: plain_59, uncertain_59
+    end interface
+    interface psychro_moist_air_enthalpy_si_f32
+        procedure :: plain_60, uncertain_60
+    end interface
+    interface psychro_moist_air_enthalpy_ip
+        procedure :: plain_61, uncertain_61
+    end interface
+    interface psychro_moist_air_enthalpy_ip_f32
+        procedure :: plain_62, uncertain_62
+    end interface
+    interface psychro_moist_air_volume_si
+        procedure :: plain_63, uncertain_63
+    end interface
+    interface psychro_moist_air_volume_si_f32
+        procedure :: plain_64, uncertain_64
+    end interface
+    interface psychro_moist_air_volume_ip
+        procedure :: plain_65, uncertain_65
+    end interface
+    interface psychro_moist_air_volume_ip_f32
+        procedure :: plain_66, uncertain_66
+    end interface
+    interface psychro_rel_hum_from_hum_ratio_si
+        procedure :: plain_67, uncertain_67
+    end interface
+    interface psychro_rel_hum_from_hum_ratio_si_f32
+        procedure :: plain_68, uncertain_68
+    end interface
+    interface psychro_rel_hum_from_hum_ratio_ip
+        procedure :: plain_69, uncertain_69
+    end interface
+    interface psychro_rel_hum_from_hum_ratio_ip_f32
+        procedure :: plain_70, uncertain_70
+    end interface
+    interface psychro_rel_hum_from_t_dew_point_si
+        procedure :: plain_71, uncertain_71
+    end interface
+    interface psychro_rel_hum_from_t_dew_point_si_f32
+        procedure :: plain_72, uncertain_72
+    end interface
+    interface psychro_rel_hum_from_t_dew_point_ip
+        procedure :: plain_73, uncertain_73
+    end interface
+    interface psychro_rel_hum_from_t_dew_point_ip_f32
+        procedure :: plain_74, uncertain_74
+    end interface
+    interface psychro_rel_hum_from_t_wet_bulb_si
+        procedure :: plain_75, uncertain_75
+    end interface
+    interface psychro_rel_hum_from_t_wet_bulb_si_f32
+        procedure :: plain_76, uncertain_76
+    end interface
+    interface psychro_rel_hum_from_t_wet_bulb_ip
+        procedure :: plain_77, uncertain_77
+    end interface
+    interface psychro_rel_hum_from_t_wet_bulb_ip_f32
+        procedure :: plain_78, uncertain_78
+    end interface
+    interface psychro_rel_hum_from_vap_pres_si
+        procedure :: plain_79, uncertain_79
+    end interface
+    interface psychro_rel_hum_from_vap_pres_si_f32
+        procedure :: plain_80, uncertain_80
+    end interface
+    interface psychro_rel_hum_from_vap_pres_ip
+        procedure :: plain_81, uncertain_81
+    end interface
+    interface psychro_rel_hum_from_vap_pres_ip_f32
+        procedure :: plain_82, uncertain_82
+    end interface
+    interface psychro_sat_air_enthalpy_si
+        procedure :: plain_83, uncertain_83
+    end interface
+    interface psychro_sat_air_enthalpy_si_f32
+        procedure :: plain_84, uncertain_84
+    end interface
+    interface psychro_sat_air_enthalpy_ip
+        procedure :: plain_85, uncertain_85
+    end interface
+    interface psychro_sat_air_enthalpy_ip_f32
+        procedure :: plain_86, uncertain_86
+    end interface
+    interface psychro_sat_hum_ratio_si
+        procedure :: plain_87, uncertain_87
+    end interface
+    interface psychro_sat_hum_ratio_si_f32
+        procedure :: plain_88, uncertain_88
+    end interface
+    interface psychro_sat_hum_ratio_ip
+        procedure :: plain_89, uncertain_89
+    end interface
+    interface psychro_sat_hum_ratio_ip_f32
+        procedure :: plain_90, uncertain_90
+    end interface
+    interface psychro_sat_vap_pres_si
+        procedure :: plain_91, uncertain_91
+    end interface
+    interface psychro_sat_vap_pres_si_f32
+        procedure :: plain_92, uncertain_92
+    end interface
+    interface psychro_sat_vap_pres_ip
+        procedure :: plain_93, uncertain_93
+    end interface
+    interface psychro_sat_vap_pres_ip_f32
+        procedure :: plain_94, uncertain_94
+    end interface
+    interface psychro_sea_level_pressure_si
+        procedure :: plain_95, uncertain_95
+    end interface
+    interface psychro_sea_level_pressure_si_f32
+        procedure :: plain_96, uncertain_96
+    end interface
+    interface psychro_sea_level_pressure_ip
+        procedure :: plain_97, uncertain_97
+    end interface
+    interface psychro_sea_level_pressure_ip_f32
+        procedure :: plain_98, uncertain_98
+    end interface
+    interface psychro_specific_hum_from_hum_ratio_si
+        procedure :: plain_99, uncertain_99
+    end interface
+    interface psychro_specific_hum_from_hum_ratio_si_f32
+        procedure :: plain_100, uncertain_100
+    end interface
+    interface psychro_specific_hum_from_hum_ratio_ip
+        procedure :: plain_101, uncertain_101
+    end interface
+    interface psychro_specific_hum_from_hum_ratio_ip_f32
+        procedure :: plain_102, uncertain_102
+    end interface
+    interface psychro_standard_atm_pressure_si
+        procedure :: plain_103, uncertain_103
+    end interface
+    interface psychro_standard_atm_pressure_si_f32
+        procedure :: plain_104, uncertain_104
+    end interface
+    interface psychro_standard_atm_pressure_ip
+        procedure :: plain_105, uncertain_105
+    end interface
+    interface psychro_standard_atm_pressure_ip_f32
+        procedure :: plain_106, uncertain_106
+    end interface
+    interface psychro_standard_atm_temperature_si
+        procedure :: plain_107, uncertain_107
+    end interface
+    interface psychro_standard_atm_temperature_si_f32
+        procedure :: plain_108, uncertain_108
+    end interface
+    interface psychro_standard_atm_temperature_ip
+        procedure :: plain_109, uncertain_109
+    end interface
+    interface psychro_standard_atm_temperature_ip_f32
+        procedure :: plain_110, uncertain_110
+    end interface
+    interface psychro_station_pressure_si
+        procedure :: plain_111, uncertain_111
+    end interface
+    interface psychro_station_pressure_si_f32
+        procedure :: plain_112, uncertain_112
+    end interface
+    interface psychro_station_pressure_ip
+        procedure :: plain_113, uncertain_113
+    end interface
+    interface psychro_station_pressure_ip_f32
+        procedure :: plain_114, uncertain_114
+    end interface
+    interface psychro_t_celsius_from_t_kelvin_si
+        procedure :: plain_115, uncertain_115
+    end interface
+    interface psychro_t_celsius_from_t_kelvin_si_f32
+        procedure :: plain_116, uncertain_116
+    end interface
+    interface psychro_t_dew_point_from_hum_ratio_si
+        procedure :: plain_117, uncertain_117
+    end interface
+    interface psychro_t_dew_point_from_hum_ratio_si_f32
+        procedure :: plain_118, uncertain_118
+    end interface
+    interface psychro_t_dew_point_from_hum_ratio_ip
+        procedure :: plain_119, uncertain_119
+    end interface
+    interface psychro_t_dew_point_from_hum_ratio_ip_f32
+        procedure :: plain_120, uncertain_120
+    end interface
+    interface psychro_t_dew_point_from_rel_hum_si
+        procedure :: plain_121, uncertain_121
+    end interface
+    interface psychro_t_dew_point_from_rel_hum_si_f32
+        procedure :: plain_122, uncertain_122
+    end interface
+    interface psychro_t_dew_point_from_rel_hum_ip
+        procedure :: plain_123, uncertain_123
+    end interface
+    interface psychro_t_dew_point_from_rel_hum_ip_f32
+        procedure :: plain_124, uncertain_124
+    end interface
+    interface psychro_t_dew_point_from_t_wet_bulb_si
+        procedure :: plain_125, uncertain_125
+    end interface
+    interface psychro_t_dew_point_from_t_wet_bulb_si_f32
+        procedure :: plain_126, uncertain_126
+    end interface
+    interface psychro_t_dew_point_from_t_wet_bulb_ip
+        procedure :: plain_127, uncertain_127
+    end interface
+    interface psychro_t_dew_point_from_t_wet_bulb_ip_f32
+        procedure :: plain_128, uncertain_128
+    end interface
+    interface psychro_t_dew_point_from_vap_pres_si
+        procedure :: plain_129, uncertain_129
+    end interface
+    interface psychro_t_dew_point_from_vap_pres_si_f32
+        procedure :: plain_130, uncertain_130
+    end interface
+    interface psychro_t_dew_point_from_vap_pres_ip
+        procedure :: plain_131, uncertain_131
+    end interface
+    interface psychro_t_dew_point_from_vap_pres_ip_f32
+        procedure :: plain_132, uncertain_132
+    end interface
+    interface psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si
+        procedure :: plain_133, uncertain_133
+    end interface
+    interface psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32
+        procedure :: plain_134, uncertain_134
+    end interface
+    interface psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip
+        procedure :: plain_135, uncertain_135
+    end interface
+    interface psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32
+        procedure :: plain_136, uncertain_136
+    end interface
+    interface psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si
+        procedure :: plain_137, uncertain_137
+    end interface
+    interface psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_f32
+        procedure :: plain_138, uncertain_138
+    end interface
+    interface psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip
+        procedure :: plain_139, uncertain_139
+    end interface
+    interface psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_f32
+        procedure :: plain_140, uncertain_140
+    end interface
+    interface psychro_t_fahrenheit_from_t_rankine_ip
+        procedure :: plain_141, uncertain_141
+    end interface
+    interface psychro_t_fahrenheit_from_t_rankine_ip_f32
+        procedure :: plain_142, uncertain_142
+    end interface
+    interface psychro_t_kelvin_from_t_celsius_si
+        procedure :: plain_143, uncertain_143
+    end interface
+    interface psychro_t_kelvin_from_t_celsius_si_f32
+        procedure :: plain_144, uncertain_144
+    end interface
+    interface psychro_t_rankine_from_t_fahrenheit_ip
+        procedure :: plain_145, uncertain_145
+    end interface
+    interface psychro_t_rankine_from_t_fahrenheit_ip_f32
+        procedure :: plain_146, uncertain_146
+    end interface
+    interface psychro_t_wet_bulb_from_hum_ratio_si
+        procedure :: plain_147, uncertain_147
+    end interface
+    interface psychro_t_wet_bulb_from_hum_ratio_si_f32
+        procedure :: plain_148, uncertain_148
+    end interface
+    interface psychro_t_wet_bulb_from_hum_ratio_ip
+        procedure :: plain_149, uncertain_149
+    end interface
+    interface psychro_t_wet_bulb_from_hum_ratio_ip_f32
+        procedure :: plain_150, uncertain_150
+    end interface
+    interface psychro_t_wet_bulb_from_rel_hum_si
+        procedure :: plain_151, uncertain_151
+    end interface
+    interface psychro_t_wet_bulb_from_rel_hum_si_f32
+        procedure :: plain_152, uncertain_152
+    end interface
+    interface psychro_t_wet_bulb_from_rel_hum_ip
+        procedure :: plain_153, uncertain_153
+    end interface
+    interface psychro_t_wet_bulb_from_rel_hum_ip_f32
+        procedure :: plain_154, uncertain_154
+    end interface
+    interface psychro_t_wet_bulb_from_t_dew_point_si
+        procedure :: plain_155, uncertain_155
+    end interface
+    interface psychro_t_wet_bulb_from_t_dew_point_si_f32
+        procedure :: plain_156, uncertain_156
+    end interface
+    interface psychro_t_wet_bulb_from_t_dew_point_ip
+        procedure :: plain_157, uncertain_157
+    end interface
+    interface psychro_t_wet_bulb_from_t_dew_point_ip_f32
+        procedure :: plain_158, uncertain_158
+    end interface
+    interface psychro_vap_pres_from_hum_ratio_si
+        procedure :: plain_159, uncertain_159
+    end interface
+    interface psychro_vap_pres_from_hum_ratio_si_f32
+        procedure :: plain_160, uncertain_160
+    end interface
+    interface psychro_vap_pres_from_hum_ratio_ip
+        procedure :: plain_161, uncertain_161
+    end interface
+    interface psychro_vap_pres_from_hum_ratio_ip_f32
+        procedure :: plain_162, uncertain_162
+    end interface
+    interface psychro_vap_pres_from_rel_hum_si
+        procedure :: plain_163, uncertain_163
+    end interface
+    interface psychro_vap_pres_from_rel_hum_si_f32
+        procedure :: plain_164, uncertain_164
+    end interface
+    interface psychro_vap_pres_from_rel_hum_ip
+        procedure :: plain_165, uncertain_165
+    end interface
+    interface psychro_vap_pres_from_rel_hum_ip_f32
+        procedure :: plain_166, uncertain_166
+    end interface
+    interface psychro_vap_pres_from_t_dew_point_si
+        procedure :: plain_167, uncertain_167
+    end interface
+    interface psychro_vap_pres_from_t_dew_point_si_f32
+        procedure :: plain_168, uncertain_168
+    end interface
+    interface psychro_vap_pres_from_t_dew_point_ip
+        procedure :: plain_169, uncertain_169
+    end interface
+    interface psychro_vap_pres_from_t_dew_point_ip_f32
+        procedure :: plain_170, uncertain_170
+    end interface
+    interface psychro_vapor_pressure_deficit_si
+        procedure :: plain_171, uncertain_171
+    end interface
+    interface psychro_vapor_pressure_deficit_si_f32
+        procedure :: plain_172, uncertain_172
+    end interface
+    interface psychro_vapor_pressure_deficit_ip
+        procedure :: plain_173, uncertain_173
+    end interface
+    interface psychro_vapor_pressure_deficit_ip_f32
+        procedure :: plain_174, uncertain_174
+    end interface
+    interface psychro_note_text
+        module procedure result_note, result_note32, raw_note
+    end interface
 
     interface
         function c_error_kind_name(code) bind(C, name="rm_psychro_error_kind_name") result(p)
@@ -198,9 +737,1046 @@ module ricemath_psychro
             integer(c_int32_t), value :: code
             integer(c_int32_t) :: kind
         end function
-        function psychro_calc_from_rel_hum_si(t_dry_bulb, rel_hum, pressure, &
-            out_hum_ratio, out_t_wet_bulb, out_t_dew_point, out_vap_pres, &
-            out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) &
+        function propagate_3(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_calc_from_rel_hum_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_4(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_calc_from_rel_hum_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_5(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_calc_from_rel_hum_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_6(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_calc_from_rel_hum_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_7(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_calc_from_t_dew_point_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_8(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_calc_from_t_dew_point_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_9(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_calc_from_t_dew_point_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_10(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_calc_from_t_dew_point_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_11(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_calc_from_t_wet_bulb_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_12(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_calc_from_t_wet_bulb_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_13(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_calc_from_t_wet_bulb_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_14(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_calc_from_t_wet_bulb_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_15(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_degree_of_saturation_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_16(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_degree_of_saturation_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_17(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_degree_of_saturation_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_18(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_degree_of_saturation_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_19(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_dry_air_density_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_20(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_dry_air_density_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_21(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_dry_air_density_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_22(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_dry_air_density_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_23(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_dry_air_enthalpy_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_24(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_dry_air_enthalpy_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_25(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_dry_air_enthalpy_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_26(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_dry_air_enthalpy_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_27(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_dry_air_volume_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_28(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_dry_air_volume_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_29(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_dry_air_volume_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_30(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_dry_air_volume_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_31(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_32(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_33(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_34(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_35(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_hum_ratio_from_rel_hum_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_36(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_hum_ratio_from_rel_hum_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_37(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_hum_ratio_from_rel_hum_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_38(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_hum_ratio_from_rel_hum_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_39(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_hum_ratio_from_specific_hum_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_40(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_hum_ratio_from_specific_hum_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_41(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_hum_ratio_from_specific_hum_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_42(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_hum_ratio_from_specific_hum_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_43(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_hum_ratio_from_t_dew_point_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_44(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_hum_ratio_from_t_dew_point_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_45(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_hum_ratio_from_t_dew_point_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_46(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_hum_ratio_from_t_dew_point_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_47(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_hum_ratio_from_t_wet_bulb_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_48(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_hum_ratio_from_t_wet_bulb_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_49(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_hum_ratio_from_t_wet_bulb_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_50(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_hum_ratio_from_t_wet_bulb_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_51(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_hum_ratio_from_vap_pres_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_52(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_hum_ratio_from_vap_pres_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_53(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_hum_ratio_from_vap_pres_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_54(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_hum_ratio_from_vap_pres_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_55(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_moist_air_density_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_56(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_moist_air_density_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_57(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_moist_air_density_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_58(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_moist_air_density_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_59(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_moist_air_enthalpy_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_60(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_moist_air_enthalpy_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_61(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_moist_air_enthalpy_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_62(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_moist_air_enthalpy_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_63(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_moist_air_volume_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_64(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_moist_air_volume_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_65(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_moist_air_volume_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_66(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_moist_air_volume_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_67(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_rel_hum_from_hum_ratio_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_68(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_rel_hum_from_hum_ratio_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_69(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_rel_hum_from_hum_ratio_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_70(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_rel_hum_from_hum_ratio_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_71(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_rel_hum_from_t_dew_point_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_72(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_rel_hum_from_t_dew_point_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_73(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_rel_hum_from_t_dew_point_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_74(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_rel_hum_from_t_dew_point_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_75(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_rel_hum_from_t_wet_bulb_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_76(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_rel_hum_from_t_wet_bulb_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_77(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_rel_hum_from_t_wet_bulb_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_78(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_rel_hum_from_t_wet_bulb_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_79(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_rel_hum_from_vap_pres_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_80(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_rel_hum_from_vap_pres_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_81(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_rel_hum_from_vap_pres_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_82(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_rel_hum_from_vap_pres_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_83(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_sat_air_enthalpy_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_84(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_sat_air_enthalpy_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_85(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_sat_air_enthalpy_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_86(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_sat_air_enthalpy_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_87(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_sat_hum_ratio_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_88(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_sat_hum_ratio_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_89(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_sat_hum_ratio_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_90(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_sat_hum_ratio_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_91(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_sat_vap_pres_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_92(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_sat_vap_pres_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_93(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_sat_vap_pres_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_94(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_sat_vap_pres_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_95(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_sea_level_pressure_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_96(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_sea_level_pressure_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_97(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_sea_level_pressure_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_98(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_sea_level_pressure_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_99(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_specific_hum_from_hum_ratio_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_100(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_specific_hum_from_hum_ratio_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_101(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_specific_hum_from_hum_ratio_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_102(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_specific_hum_from_hum_ratio_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_103(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_standard_atm_pressure_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_104(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_standard_atm_pressure_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_105(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_standard_atm_pressure_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_106(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_standard_atm_pressure_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_107(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_standard_atm_temperature_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_108(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_standard_atm_temperature_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_109(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_standard_atm_temperature_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_110(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_standard_atm_temperature_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_111(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_station_pressure_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_112(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_station_pressure_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_113(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_station_pressure_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_114(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_station_pressure_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_115(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_celsius_from_t_kelvin_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_116(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_celsius_from_t_kelvin_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_117(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_dew_point_from_hum_ratio_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_118(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_dew_point_from_hum_ratio_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_119(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_dew_point_from_hum_ratio_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_120(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_dew_point_from_hum_ratio_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_121(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_dew_point_from_rel_hum_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_122(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_dew_point_from_rel_hum_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_123(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_dew_point_from_rel_hum_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_124(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_dew_point_from_rel_hum_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_125(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_dew_point_from_t_wet_bulb_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_126(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_dew_point_from_t_wet_bulb_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_127(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_dew_point_from_t_wet_bulb_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_128(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_dew_point_from_t_wet_bulb_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_129(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_dew_point_from_vap_pres_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_130(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_dew_point_from_vap_pres_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_131(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_dew_point_from_vap_pres_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_132(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_dew_point_from_vap_pres_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_133(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_134(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_135(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_136(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_137(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_138(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_139(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_140(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_141(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_fahrenheit_from_t_rankine_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_142(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_fahrenheit_from_t_rankine_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_143(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_kelvin_from_t_celsius_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_144(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_kelvin_from_t_celsius_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_145(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_rankine_from_t_fahrenheit_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_146(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_rankine_from_t_fahrenheit_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_147(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_wet_bulb_from_hum_ratio_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_148(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_wet_bulb_from_hum_ratio_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_149(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_wet_bulb_from_hum_ratio_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_150(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_wet_bulb_from_hum_ratio_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_151(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_wet_bulb_from_rel_hum_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_152(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_wet_bulb_from_rel_hum_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_153(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_wet_bulb_from_rel_hum_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_154(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_wet_bulb_from_rel_hum_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_155(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_wet_bulb_from_t_dew_point_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_156(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_wet_bulb_from_t_dew_point_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_157(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_wet_bulb_from_t_dew_point_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_158(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_t_wet_bulb_from_t_dew_point_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_159(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_vap_pres_from_hum_ratio_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_160(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_vap_pres_from_hum_ratio_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_161(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_vap_pres_from_hum_ratio_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_162(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_vap_pres_from_hum_ratio_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_163(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_vap_pres_from_rel_hum_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_164(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_vap_pres_from_rel_hum_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_165(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_vap_pres_from_rel_hum_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_166(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_vap_pres_from_rel_hum_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_167(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_vap_pres_from_t_dew_point_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_168(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_vap_pres_from_t_dew_point_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_169(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_vap_pres_from_t_dew_point_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_170(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_vap_pres_from_t_dew_point_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_171(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_vapor_pressure_deficit_si_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_172(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_vapor_pressure_deficit_si_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_173(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_vapor_pressure_deficit_ip_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function propagate_174(v, s, r, ov, os, note, g) &
+            bind(C, name="rm_psychro_vapor_pressure_deficit_ip_f32_propagate") result(code)
+            import :: c_ptr, c_int32_t
+            type(c_ptr), value :: v, s, r, ov, os, note, g
+            integer(c_int32_t) :: code
+        end function
+        function c_note_text(note) bind(C, name="rm_psychro_note_text") result(p)
+            import :: c_ptr, c_int32_t
+            integer(c_int32_t), value :: note
+            type(c_ptr) :: p
+        end function
+        function plain_3(t_dry_bulb, rel_hum, pressure, out_hum_ratio, out_t_wet_bulb, &
+            out_t_dew_point, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, &
+            out_degree_of_saturation) &
             bind(C, name="rm_psychro_calc_from_rel_hum_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -215,9 +1791,9 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_degree_of_saturation
             integer(c_int32_t) :: code
         end function
-        function psychro_calc_from_rel_hum_si_f32(t_dry_bulb, rel_hum, pressure, &
-            out_hum_ratio, out_t_wet_bulb, out_t_dew_point, out_vap_pres, &
-            out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) &
+        function plain_4(t_dry_bulb, rel_hum, pressure, out_hum_ratio, out_t_wet_bulb, &
+            out_t_dew_point, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, &
+            out_degree_of_saturation) &
             bind(C, name="rm_psychro_calc_from_rel_hum_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -232,9 +1808,9 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_degree_of_saturation
             integer(c_int32_t) :: code
         end function
-        function psychro_calc_from_rel_hum_ip(t_dry_bulb, rel_hum, pressure, &
-            out_hum_ratio, out_t_wet_bulb, out_t_dew_point, out_vap_pres, &
-            out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) &
+        function plain_5(t_dry_bulb, rel_hum, pressure, out_hum_ratio, out_t_wet_bulb, &
+            out_t_dew_point, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, &
+            out_degree_of_saturation) &
             bind(C, name="rm_psychro_calc_from_rel_hum_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -249,9 +1825,9 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_degree_of_saturation
             integer(c_int32_t) :: code
         end function
-        function psychro_calc_from_rel_hum_ip_f32(t_dry_bulb, rel_hum, pressure, &
-            out_hum_ratio, out_t_wet_bulb, out_t_dew_point, out_vap_pres, &
-            out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) &
+        function plain_6(t_dry_bulb, rel_hum, pressure, out_hum_ratio, out_t_wet_bulb, &
+            out_t_dew_point, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, &
+            out_degree_of_saturation) &
             bind(C, name="rm_psychro_calc_from_rel_hum_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -266,9 +1842,9 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_degree_of_saturation
             integer(c_int32_t) :: code
         end function
-        function psychro_calc_from_t_dew_point_si(t_dry_bulb, t_dew_point, pressure, &
-            out_hum_ratio, out_t_wet_bulb, out_rel_hum, out_vap_pres, &
-            out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) &
+        function plain_7(t_dry_bulb, t_dew_point, pressure, out_hum_ratio, &
+            out_t_wet_bulb, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, &
+            out_moist_air_volume, out_degree_of_saturation) &
             bind(C, name="rm_psychro_calc_from_t_dew_point_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -283,9 +1859,9 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_degree_of_saturation
             integer(c_int32_t) :: code
         end function
-        function psychro_calc_from_t_dew_point_si_f32(t_dry_bulb, t_dew_point, pressure, &
-            out_hum_ratio, out_t_wet_bulb, out_rel_hum, out_vap_pres, &
-            out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) &
+        function plain_8(t_dry_bulb, t_dew_point, pressure, out_hum_ratio, &
+            out_t_wet_bulb, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, &
+            out_moist_air_volume, out_degree_of_saturation) &
             bind(C, name="rm_psychro_calc_from_t_dew_point_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -300,9 +1876,9 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_degree_of_saturation
             integer(c_int32_t) :: code
         end function
-        function psychro_calc_from_t_dew_point_ip(t_dry_bulb, t_dew_point, pressure, &
-            out_hum_ratio, out_t_wet_bulb, out_rel_hum, out_vap_pres, &
-            out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) &
+        function plain_9(t_dry_bulb, t_dew_point, pressure, out_hum_ratio, &
+            out_t_wet_bulb, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, &
+            out_moist_air_volume, out_degree_of_saturation) &
             bind(C, name="rm_psychro_calc_from_t_dew_point_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -317,9 +1893,9 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_degree_of_saturation
             integer(c_int32_t) :: code
         end function
-        function psychro_calc_from_t_dew_point_ip_f32(t_dry_bulb, t_dew_point, pressure, &
-            out_hum_ratio, out_t_wet_bulb, out_rel_hum, out_vap_pres, &
-            out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) &
+        function plain_10(t_dry_bulb, t_dew_point, pressure, out_hum_ratio, &
+            out_t_wet_bulb, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, &
+            out_moist_air_volume, out_degree_of_saturation) &
             bind(C, name="rm_psychro_calc_from_t_dew_point_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -334,9 +1910,9 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_degree_of_saturation
             integer(c_int32_t) :: code
         end function
-        function psychro_calc_from_t_wet_bulb_si(t_dry_bulb, t_wet_bulb, pressure, &
-            out_hum_ratio, out_t_dew_point, out_rel_hum, out_vap_pres, &
-            out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) &
+        function plain_11(t_dry_bulb, t_wet_bulb, pressure, out_hum_ratio, &
+            out_t_dew_point, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, &
+            out_moist_air_volume, out_degree_of_saturation) &
             bind(C, name="rm_psychro_calc_from_t_wet_bulb_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -351,9 +1927,9 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_degree_of_saturation
             integer(c_int32_t) :: code
         end function
-        function psychro_calc_from_t_wet_bulb_si_f32(t_dry_bulb, t_wet_bulb, pressure, &
-            out_hum_ratio, out_t_dew_point, out_rel_hum, out_vap_pres, &
-            out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) &
+        function plain_12(t_dry_bulb, t_wet_bulb, pressure, out_hum_ratio, &
+            out_t_dew_point, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, &
+            out_moist_air_volume, out_degree_of_saturation) &
             bind(C, name="rm_psychro_calc_from_t_wet_bulb_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -368,9 +1944,9 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_degree_of_saturation
             integer(c_int32_t) :: code
         end function
-        function psychro_calc_from_t_wet_bulb_ip(t_dry_bulb, t_wet_bulb, pressure, &
-            out_hum_ratio, out_t_dew_point, out_rel_hum, out_vap_pres, &
-            out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) &
+        function plain_13(t_dry_bulb, t_wet_bulb, pressure, out_hum_ratio, &
+            out_t_dew_point, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, &
+            out_moist_air_volume, out_degree_of_saturation) &
             bind(C, name="rm_psychro_calc_from_t_wet_bulb_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -385,9 +1961,9 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_degree_of_saturation
             integer(c_int32_t) :: code
         end function
-        function psychro_calc_from_t_wet_bulb_ip_f32(t_dry_bulb, t_wet_bulb, pressure, &
-            out_hum_ratio, out_t_dew_point, out_rel_hum, out_vap_pres, &
-            out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) &
+        function plain_14(t_dry_bulb, t_wet_bulb, pressure, out_hum_ratio, &
+            out_t_dew_point, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, &
+            out_moist_air_volume, out_degree_of_saturation) &
             bind(C, name="rm_psychro_calc_from_t_wet_bulb_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -402,8 +1978,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_degree_of_saturation
             integer(c_int32_t) :: code
         end function
-        function psychro_degree_of_saturation_si(t_dry_bulb, hum_ratio, pressure, &
-            out_degree_of_saturation) &
+        function plain_15(t_dry_bulb, hum_ratio, pressure, out_degree_of_saturation) &
             bind(C, name="rm_psychro_degree_of_saturation_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -412,8 +1987,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_degree_of_saturation
             integer(c_int32_t) :: code
         end function
-        function psychro_degree_of_saturation_si_f32(t_dry_bulb, hum_ratio, pressure, &
-            out_degree_of_saturation) &
+        function plain_16(t_dry_bulb, hum_ratio, pressure, out_degree_of_saturation) &
             bind(C, name="rm_psychro_degree_of_saturation_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -422,8 +1996,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_degree_of_saturation
             integer(c_int32_t) :: code
         end function
-        function psychro_degree_of_saturation_ip(t_dry_bulb, hum_ratio, pressure, &
-            out_degree_of_saturation) &
+        function plain_17(t_dry_bulb, hum_ratio, pressure, out_degree_of_saturation) &
             bind(C, name="rm_psychro_degree_of_saturation_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -432,8 +2005,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_degree_of_saturation
             integer(c_int32_t) :: code
         end function
-        function psychro_degree_of_saturation_ip_f32(t_dry_bulb, hum_ratio, pressure, &
-            out_degree_of_saturation) &
+        function plain_18(t_dry_bulb, hum_ratio, pressure, out_degree_of_saturation) &
             bind(C, name="rm_psychro_degree_of_saturation_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -442,7 +2014,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_degree_of_saturation
             integer(c_int32_t) :: code
         end function
-        function psychro_dry_air_density_si(t_dry_bulb, pressure, out_dry_air_density) &
+        function plain_19(t_dry_bulb, pressure, out_dry_air_density) &
             bind(C, name="rm_psychro_dry_air_density_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -450,8 +2022,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_dry_air_density
             integer(c_int32_t) :: code
         end function
-        function psychro_dry_air_density_si_f32(t_dry_bulb, pressure, &
-            out_dry_air_density) &
+        function plain_20(t_dry_bulb, pressure, out_dry_air_density) &
             bind(C, name="rm_psychro_dry_air_density_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -459,7 +2030,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_dry_air_density
             integer(c_int32_t) :: code
         end function
-        function psychro_dry_air_density_ip(t_dry_bulb, pressure, out_dry_air_density) &
+        function plain_21(t_dry_bulb, pressure, out_dry_air_density) &
             bind(C, name="rm_psychro_dry_air_density_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -467,8 +2038,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_dry_air_density
             integer(c_int32_t) :: code
         end function
-        function psychro_dry_air_density_ip_f32(t_dry_bulb, pressure, &
-            out_dry_air_density) &
+        function plain_22(t_dry_bulb, pressure, out_dry_air_density) &
             bind(C, name="rm_psychro_dry_air_density_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -476,35 +2046,35 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_dry_air_density
             integer(c_int32_t) :: code
         end function
-        function psychro_dry_air_enthalpy_si(t_dry_bulb, out_dry_air_enthalpy) &
+        function plain_23(t_dry_bulb, out_dry_air_enthalpy) &
             bind(C, name="rm_psychro_dry_air_enthalpy_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
             real(c_double), intent(out) :: out_dry_air_enthalpy
             integer(c_int32_t) :: code
         end function
-        function psychro_dry_air_enthalpy_si_f32(t_dry_bulb, out_dry_air_enthalpy) &
+        function plain_24(t_dry_bulb, out_dry_air_enthalpy) &
             bind(C, name="rm_psychro_dry_air_enthalpy_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
             real(c_float), intent(out) :: out_dry_air_enthalpy
             integer(c_int32_t) :: code
         end function
-        function psychro_dry_air_enthalpy_ip(t_dry_bulb, out_dry_air_enthalpy) &
+        function plain_25(t_dry_bulb, out_dry_air_enthalpy) &
             bind(C, name="rm_psychro_dry_air_enthalpy_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
             real(c_double), intent(out) :: out_dry_air_enthalpy
             integer(c_int32_t) :: code
         end function
-        function psychro_dry_air_enthalpy_ip_f32(t_dry_bulb, out_dry_air_enthalpy) &
+        function plain_26(t_dry_bulb, out_dry_air_enthalpy) &
             bind(C, name="rm_psychro_dry_air_enthalpy_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
             real(c_float), intent(out) :: out_dry_air_enthalpy
             integer(c_int32_t) :: code
         end function
-        function psychro_dry_air_volume_si(t_dry_bulb, pressure, out_dry_air_volume) &
+        function plain_27(t_dry_bulb, pressure, out_dry_air_volume) &
             bind(C, name="rm_psychro_dry_air_volume_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -512,7 +2082,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_dry_air_volume
             integer(c_int32_t) :: code
         end function
-        function psychro_dry_air_volume_si_f32(t_dry_bulb, pressure, out_dry_air_volume) &
+        function plain_28(t_dry_bulb, pressure, out_dry_air_volume) &
             bind(C, name="rm_psychro_dry_air_volume_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -520,7 +2090,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_dry_air_volume
             integer(c_int32_t) :: code
         end function
-        function psychro_dry_air_volume_ip(t_dry_bulb, pressure, out_dry_air_volume) &
+        function plain_29(t_dry_bulb, pressure, out_dry_air_volume) &
             bind(C, name="rm_psychro_dry_air_volume_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -528,7 +2098,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_dry_air_volume
             integer(c_int32_t) :: code
         end function
-        function psychro_dry_air_volume_ip_f32(t_dry_bulb, pressure, out_dry_air_volume) &
+        function plain_30(t_dry_bulb, pressure, out_dry_air_volume) &
             bind(C, name="rm_psychro_dry_air_volume_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -536,8 +2106,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_dry_air_volume
             integer(c_int32_t) :: code
         end function
-        function psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si(enthalpy, t_dry_bulb, &
-            out_hum_ratio) &
+        function plain_31(enthalpy, t_dry_bulb, out_hum_ratio) &
             bind(C, name="rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: enthalpy
@@ -545,8 +2114,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_hum_ratio
             integer(c_int32_t) :: code
         end function
-        function psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_f32(enthalpy, &
-            t_dry_bulb, out_hum_ratio) &
+        function plain_32(enthalpy, t_dry_bulb, out_hum_ratio) &
             bind(C, name="rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: enthalpy
@@ -554,8 +2122,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_hum_ratio
             integer(c_int32_t) :: code
         end function
-        function psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip(enthalpy, t_dry_bulb, &
-            out_hum_ratio) &
+        function plain_33(enthalpy, t_dry_bulb, out_hum_ratio) &
             bind(C, name="rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: enthalpy
@@ -563,8 +2130,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_hum_ratio
             integer(c_int32_t) :: code
         end function
-        function psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_f32(enthalpy, &
-            t_dry_bulb, out_hum_ratio) &
+        function plain_34(enthalpy, t_dry_bulb, out_hum_ratio) &
             bind(C, name="rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: enthalpy
@@ -572,8 +2138,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_hum_ratio
             integer(c_int32_t) :: code
         end function
-        function psychro_hum_ratio_from_rel_hum_si(t_dry_bulb, rel_hum, pressure, &
-            out_hum_ratio) &
+        function plain_35(t_dry_bulb, rel_hum, pressure, out_hum_ratio) &
             bind(C, name="rm_psychro_hum_ratio_from_rel_hum_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -582,8 +2147,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_hum_ratio
             integer(c_int32_t) :: code
         end function
-        function psychro_hum_ratio_from_rel_hum_si_f32(t_dry_bulb, rel_hum, pressure, &
-            out_hum_ratio) &
+        function plain_36(t_dry_bulb, rel_hum, pressure, out_hum_ratio) &
             bind(C, name="rm_psychro_hum_ratio_from_rel_hum_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -592,8 +2156,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_hum_ratio
             integer(c_int32_t) :: code
         end function
-        function psychro_hum_ratio_from_rel_hum_ip(t_dry_bulb, rel_hum, pressure, &
-            out_hum_ratio) &
+        function plain_37(t_dry_bulb, rel_hum, pressure, out_hum_ratio) &
             bind(C, name="rm_psychro_hum_ratio_from_rel_hum_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -602,8 +2165,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_hum_ratio
             integer(c_int32_t) :: code
         end function
-        function psychro_hum_ratio_from_rel_hum_ip_f32(t_dry_bulb, rel_hum, pressure, &
-            out_hum_ratio) &
+        function plain_38(t_dry_bulb, rel_hum, pressure, out_hum_ratio) &
             bind(C, name="rm_psychro_hum_ratio_from_rel_hum_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -612,36 +2174,35 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_hum_ratio
             integer(c_int32_t) :: code
         end function
-        function psychro_hum_ratio_from_specific_hum_si(specific_hum, out_hum_ratio) &
+        function plain_39(specific_hum, out_hum_ratio) &
             bind(C, name="rm_psychro_hum_ratio_from_specific_hum_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: specific_hum
             real(c_double), intent(out) :: out_hum_ratio
             integer(c_int32_t) :: code
         end function
-        function psychro_hum_ratio_from_specific_hum_si_f32(specific_hum, out_hum_ratio) &
+        function plain_40(specific_hum, out_hum_ratio) &
             bind(C, name="rm_psychro_hum_ratio_from_specific_hum_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: specific_hum
             real(c_float), intent(out) :: out_hum_ratio
             integer(c_int32_t) :: code
         end function
-        function psychro_hum_ratio_from_specific_hum_ip(specific_hum, out_hum_ratio) &
+        function plain_41(specific_hum, out_hum_ratio) &
             bind(C, name="rm_psychro_hum_ratio_from_specific_hum_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: specific_hum
             real(c_double), intent(out) :: out_hum_ratio
             integer(c_int32_t) :: code
         end function
-        function psychro_hum_ratio_from_specific_hum_ip_f32(specific_hum, out_hum_ratio) &
+        function plain_42(specific_hum, out_hum_ratio) &
             bind(C, name="rm_psychro_hum_ratio_from_specific_hum_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: specific_hum
             real(c_float), intent(out) :: out_hum_ratio
             integer(c_int32_t) :: code
         end function
-        function psychro_hum_ratio_from_t_dew_point_si(t_dew_point, pressure, &
-            out_hum_ratio) &
+        function plain_43(t_dew_point, pressure, out_hum_ratio) &
             bind(C, name="rm_psychro_hum_ratio_from_t_dew_point_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dew_point
@@ -649,8 +2210,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_hum_ratio
             integer(c_int32_t) :: code
         end function
-        function psychro_hum_ratio_from_t_dew_point_si_f32(t_dew_point, pressure, &
-            out_hum_ratio) &
+        function plain_44(t_dew_point, pressure, out_hum_ratio) &
             bind(C, name="rm_psychro_hum_ratio_from_t_dew_point_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dew_point
@@ -658,8 +2218,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_hum_ratio
             integer(c_int32_t) :: code
         end function
-        function psychro_hum_ratio_from_t_dew_point_ip(t_dew_point, pressure, &
-            out_hum_ratio) &
+        function plain_45(t_dew_point, pressure, out_hum_ratio) &
             bind(C, name="rm_psychro_hum_ratio_from_t_dew_point_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dew_point
@@ -667,8 +2226,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_hum_ratio
             integer(c_int32_t) :: code
         end function
-        function psychro_hum_ratio_from_t_dew_point_ip_f32(t_dew_point, pressure, &
-            out_hum_ratio) &
+        function plain_46(t_dew_point, pressure, out_hum_ratio) &
             bind(C, name="rm_psychro_hum_ratio_from_t_dew_point_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dew_point
@@ -676,8 +2234,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_hum_ratio
             integer(c_int32_t) :: code
         end function
-        function psychro_hum_ratio_from_t_wet_bulb_si(t_dry_bulb, t_wet_bulb, pressure, &
-            out_hum_ratio) &
+        function plain_47(t_dry_bulb, t_wet_bulb, pressure, out_hum_ratio) &
             bind(C, name="rm_psychro_hum_ratio_from_t_wet_bulb_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -686,8 +2243,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_hum_ratio
             integer(c_int32_t) :: code
         end function
-        function psychro_hum_ratio_from_t_wet_bulb_si_f32(t_dry_bulb, t_wet_bulb, &
-            pressure, out_hum_ratio) &
+        function plain_48(t_dry_bulb, t_wet_bulb, pressure, out_hum_ratio) &
             bind(C, name="rm_psychro_hum_ratio_from_t_wet_bulb_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -696,8 +2252,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_hum_ratio
             integer(c_int32_t) :: code
         end function
-        function psychro_hum_ratio_from_t_wet_bulb_ip(t_dry_bulb, t_wet_bulb, pressure, &
-            out_hum_ratio) &
+        function plain_49(t_dry_bulb, t_wet_bulb, pressure, out_hum_ratio) &
             bind(C, name="rm_psychro_hum_ratio_from_t_wet_bulb_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -706,8 +2261,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_hum_ratio
             integer(c_int32_t) :: code
         end function
-        function psychro_hum_ratio_from_t_wet_bulb_ip_f32(t_dry_bulb, t_wet_bulb, &
-            pressure, out_hum_ratio) &
+        function plain_50(t_dry_bulb, t_wet_bulb, pressure, out_hum_ratio) &
             bind(C, name="rm_psychro_hum_ratio_from_t_wet_bulb_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -716,7 +2270,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_hum_ratio
             integer(c_int32_t) :: code
         end function
-        function psychro_hum_ratio_from_vap_pres_si(vap_pres, pressure, out_hum_ratio) &
+        function plain_51(vap_pres, pressure, out_hum_ratio) &
             bind(C, name="rm_psychro_hum_ratio_from_vap_pres_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: vap_pres
@@ -724,8 +2278,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_hum_ratio
             integer(c_int32_t) :: code
         end function
-        function psychro_hum_ratio_from_vap_pres_si_f32(vap_pres, pressure, &
-            out_hum_ratio) &
+        function plain_52(vap_pres, pressure, out_hum_ratio) &
             bind(C, name="rm_psychro_hum_ratio_from_vap_pres_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: vap_pres
@@ -733,7 +2286,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_hum_ratio
             integer(c_int32_t) :: code
         end function
-        function psychro_hum_ratio_from_vap_pres_ip(vap_pres, pressure, out_hum_ratio) &
+        function plain_53(vap_pres, pressure, out_hum_ratio) &
             bind(C, name="rm_psychro_hum_ratio_from_vap_pres_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: vap_pres
@@ -741,8 +2294,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_hum_ratio
             integer(c_int32_t) :: code
         end function
-        function psychro_hum_ratio_from_vap_pres_ip_f32(vap_pres, pressure, &
-            out_hum_ratio) &
+        function plain_54(vap_pres, pressure, out_hum_ratio) &
             bind(C, name="rm_psychro_hum_ratio_from_vap_pres_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: vap_pres
@@ -750,8 +2302,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_hum_ratio
             integer(c_int32_t) :: code
         end function
-        function psychro_moist_air_density_si(t_dry_bulb, hum_ratio, pressure, &
-            out_moist_air_density) &
+        function plain_55(t_dry_bulb, hum_ratio, pressure, out_moist_air_density) &
             bind(C, name="rm_psychro_moist_air_density_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -760,8 +2311,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_moist_air_density
             integer(c_int32_t) :: code
         end function
-        function psychro_moist_air_density_si_f32(t_dry_bulb, hum_ratio, pressure, &
-            out_moist_air_density) &
+        function plain_56(t_dry_bulb, hum_ratio, pressure, out_moist_air_density) &
             bind(C, name="rm_psychro_moist_air_density_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -770,8 +2320,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_moist_air_density
             integer(c_int32_t) :: code
         end function
-        function psychro_moist_air_density_ip(t_dry_bulb, hum_ratio, pressure, &
-            out_moist_air_density) &
+        function plain_57(t_dry_bulb, hum_ratio, pressure, out_moist_air_density) &
             bind(C, name="rm_psychro_moist_air_density_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -780,8 +2329,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_moist_air_density
             integer(c_int32_t) :: code
         end function
-        function psychro_moist_air_density_ip_f32(t_dry_bulb, hum_ratio, pressure, &
-            out_moist_air_density) &
+        function plain_58(t_dry_bulb, hum_ratio, pressure, out_moist_air_density) &
             bind(C, name="rm_psychro_moist_air_density_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -790,8 +2338,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_moist_air_density
             integer(c_int32_t) :: code
         end function
-        function psychro_moist_air_enthalpy_si(t_dry_bulb, hum_ratio, &
-            out_moist_air_enthalpy) &
+        function plain_59(t_dry_bulb, hum_ratio, out_moist_air_enthalpy) &
             bind(C, name="rm_psychro_moist_air_enthalpy_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -799,8 +2346,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_moist_air_enthalpy
             integer(c_int32_t) :: code
         end function
-        function psychro_moist_air_enthalpy_si_f32(t_dry_bulb, hum_ratio, &
-            out_moist_air_enthalpy) &
+        function plain_60(t_dry_bulb, hum_ratio, out_moist_air_enthalpy) &
             bind(C, name="rm_psychro_moist_air_enthalpy_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -808,8 +2354,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_moist_air_enthalpy
             integer(c_int32_t) :: code
         end function
-        function psychro_moist_air_enthalpy_ip(t_dry_bulb, hum_ratio, &
-            out_moist_air_enthalpy) &
+        function plain_61(t_dry_bulb, hum_ratio, out_moist_air_enthalpy) &
             bind(C, name="rm_psychro_moist_air_enthalpy_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -817,8 +2362,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_moist_air_enthalpy
             integer(c_int32_t) :: code
         end function
-        function psychro_moist_air_enthalpy_ip_f32(t_dry_bulb, hum_ratio, &
-            out_moist_air_enthalpy) &
+        function plain_62(t_dry_bulb, hum_ratio, out_moist_air_enthalpy) &
             bind(C, name="rm_psychro_moist_air_enthalpy_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -826,8 +2370,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_moist_air_enthalpy
             integer(c_int32_t) :: code
         end function
-        function psychro_moist_air_volume_si(t_dry_bulb, hum_ratio, pressure, &
-            out_moist_air_volume) &
+        function plain_63(t_dry_bulb, hum_ratio, pressure, out_moist_air_volume) &
             bind(C, name="rm_psychro_moist_air_volume_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -836,8 +2379,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_moist_air_volume
             integer(c_int32_t) :: code
         end function
-        function psychro_moist_air_volume_si_f32(t_dry_bulb, hum_ratio, pressure, &
-            out_moist_air_volume) &
+        function plain_64(t_dry_bulb, hum_ratio, pressure, out_moist_air_volume) &
             bind(C, name="rm_psychro_moist_air_volume_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -846,8 +2388,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_moist_air_volume
             integer(c_int32_t) :: code
         end function
-        function psychro_moist_air_volume_ip(t_dry_bulb, hum_ratio, pressure, &
-            out_moist_air_volume) &
+        function plain_65(t_dry_bulb, hum_ratio, pressure, out_moist_air_volume) &
             bind(C, name="rm_psychro_moist_air_volume_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -856,8 +2397,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_moist_air_volume
             integer(c_int32_t) :: code
         end function
-        function psychro_moist_air_volume_ip_f32(t_dry_bulb, hum_ratio, pressure, &
-            out_moist_air_volume) &
+        function plain_66(t_dry_bulb, hum_ratio, pressure, out_moist_air_volume) &
             bind(C, name="rm_psychro_moist_air_volume_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -866,8 +2406,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_moist_air_volume
             integer(c_int32_t) :: code
         end function
-        function psychro_rel_hum_from_hum_ratio_si(t_dry_bulb, hum_ratio, pressure, &
-            out_rel_hum) &
+        function plain_67(t_dry_bulb, hum_ratio, pressure, out_rel_hum) &
             bind(C, name="rm_psychro_rel_hum_from_hum_ratio_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -876,8 +2415,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_rel_hum
             integer(c_int32_t) :: code
         end function
-        function psychro_rel_hum_from_hum_ratio_si_f32(t_dry_bulb, hum_ratio, pressure, &
-            out_rel_hum) &
+        function plain_68(t_dry_bulb, hum_ratio, pressure, out_rel_hum) &
             bind(C, name="rm_psychro_rel_hum_from_hum_ratio_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -886,8 +2424,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_rel_hum
             integer(c_int32_t) :: code
         end function
-        function psychro_rel_hum_from_hum_ratio_ip(t_dry_bulb, hum_ratio, pressure, &
-            out_rel_hum) &
+        function plain_69(t_dry_bulb, hum_ratio, pressure, out_rel_hum) &
             bind(C, name="rm_psychro_rel_hum_from_hum_ratio_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -896,8 +2433,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_rel_hum
             integer(c_int32_t) :: code
         end function
-        function psychro_rel_hum_from_hum_ratio_ip_f32(t_dry_bulb, hum_ratio, pressure, &
-            out_rel_hum) &
+        function plain_70(t_dry_bulb, hum_ratio, pressure, out_rel_hum) &
             bind(C, name="rm_psychro_rel_hum_from_hum_ratio_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -906,8 +2442,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_rel_hum
             integer(c_int32_t) :: code
         end function
-        function psychro_rel_hum_from_t_dew_point_si(t_dry_bulb, t_dew_point, &
-            out_rel_hum) &
+        function plain_71(t_dry_bulb, t_dew_point, out_rel_hum) &
             bind(C, name="rm_psychro_rel_hum_from_t_dew_point_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -915,8 +2450,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_rel_hum
             integer(c_int32_t) :: code
         end function
-        function psychro_rel_hum_from_t_dew_point_si_f32(t_dry_bulb, t_dew_point, &
-            out_rel_hum) &
+        function plain_72(t_dry_bulb, t_dew_point, out_rel_hum) &
             bind(C, name="rm_psychro_rel_hum_from_t_dew_point_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -924,8 +2458,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_rel_hum
             integer(c_int32_t) :: code
         end function
-        function psychro_rel_hum_from_t_dew_point_ip(t_dry_bulb, t_dew_point, &
-            out_rel_hum) &
+        function plain_73(t_dry_bulb, t_dew_point, out_rel_hum) &
             bind(C, name="rm_psychro_rel_hum_from_t_dew_point_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -933,8 +2466,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_rel_hum
             integer(c_int32_t) :: code
         end function
-        function psychro_rel_hum_from_t_dew_point_ip_f32(t_dry_bulb, t_dew_point, &
-            out_rel_hum) &
+        function plain_74(t_dry_bulb, t_dew_point, out_rel_hum) &
             bind(C, name="rm_psychro_rel_hum_from_t_dew_point_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -942,8 +2474,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_rel_hum
             integer(c_int32_t) :: code
         end function
-        function psychro_rel_hum_from_t_wet_bulb_si(t_dry_bulb, t_wet_bulb, pressure, &
-            out_rel_hum) &
+        function plain_75(t_dry_bulb, t_wet_bulb, pressure, out_rel_hum) &
             bind(C, name="rm_psychro_rel_hum_from_t_wet_bulb_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -952,8 +2483,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_rel_hum
             integer(c_int32_t) :: code
         end function
-        function psychro_rel_hum_from_t_wet_bulb_si_f32(t_dry_bulb, t_wet_bulb, &
-            pressure, out_rel_hum) &
+        function plain_76(t_dry_bulb, t_wet_bulb, pressure, out_rel_hum) &
             bind(C, name="rm_psychro_rel_hum_from_t_wet_bulb_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -962,8 +2492,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_rel_hum
             integer(c_int32_t) :: code
         end function
-        function psychro_rel_hum_from_t_wet_bulb_ip(t_dry_bulb, t_wet_bulb, pressure, &
-            out_rel_hum) &
+        function plain_77(t_dry_bulb, t_wet_bulb, pressure, out_rel_hum) &
             bind(C, name="rm_psychro_rel_hum_from_t_wet_bulb_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -972,8 +2501,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_rel_hum
             integer(c_int32_t) :: code
         end function
-        function psychro_rel_hum_from_t_wet_bulb_ip_f32(t_dry_bulb, t_wet_bulb, &
-            pressure, out_rel_hum) &
+        function plain_78(t_dry_bulb, t_wet_bulb, pressure, out_rel_hum) &
             bind(C, name="rm_psychro_rel_hum_from_t_wet_bulb_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -982,7 +2510,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_rel_hum
             integer(c_int32_t) :: code
         end function
-        function psychro_rel_hum_from_vap_pres_si(t_dry_bulb, vap_pres, out_rel_hum) &
+        function plain_79(t_dry_bulb, vap_pres, out_rel_hum) &
             bind(C, name="rm_psychro_rel_hum_from_vap_pres_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -990,7 +2518,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_rel_hum
             integer(c_int32_t) :: code
         end function
-        function psychro_rel_hum_from_vap_pres_si_f32(t_dry_bulb, vap_pres, out_rel_hum) &
+        function plain_80(t_dry_bulb, vap_pres, out_rel_hum) &
             bind(C, name="rm_psychro_rel_hum_from_vap_pres_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -998,7 +2526,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_rel_hum
             integer(c_int32_t) :: code
         end function
-        function psychro_rel_hum_from_vap_pres_ip(t_dry_bulb, vap_pres, out_rel_hum) &
+        function plain_81(t_dry_bulb, vap_pres, out_rel_hum) &
             bind(C, name="rm_psychro_rel_hum_from_vap_pres_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -1006,7 +2534,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_rel_hum
             integer(c_int32_t) :: code
         end function
-        function psychro_rel_hum_from_vap_pres_ip_f32(t_dry_bulb, vap_pres, out_rel_hum) &
+        function plain_82(t_dry_bulb, vap_pres, out_rel_hum) &
             bind(C, name="rm_psychro_rel_hum_from_vap_pres_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -1014,7 +2542,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_rel_hum
             integer(c_int32_t) :: code
         end function
-        function psychro_sat_air_enthalpy_si(t_dry_bulb, pressure, out_sat_air_enthalpy) &
+        function plain_83(t_dry_bulb, pressure, out_sat_air_enthalpy) &
             bind(C, name="rm_psychro_sat_air_enthalpy_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -1022,8 +2550,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_sat_air_enthalpy
             integer(c_int32_t) :: code
         end function
-        function psychro_sat_air_enthalpy_si_f32(t_dry_bulb, pressure, &
-            out_sat_air_enthalpy) &
+        function plain_84(t_dry_bulb, pressure, out_sat_air_enthalpy) &
             bind(C, name="rm_psychro_sat_air_enthalpy_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -1031,7 +2558,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_sat_air_enthalpy
             integer(c_int32_t) :: code
         end function
-        function psychro_sat_air_enthalpy_ip(t_dry_bulb, pressure, out_sat_air_enthalpy) &
+        function plain_85(t_dry_bulb, pressure, out_sat_air_enthalpy) &
             bind(C, name="rm_psychro_sat_air_enthalpy_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -1039,8 +2566,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_sat_air_enthalpy
             integer(c_int32_t) :: code
         end function
-        function psychro_sat_air_enthalpy_ip_f32(t_dry_bulb, pressure, &
-            out_sat_air_enthalpy) &
+        function plain_86(t_dry_bulb, pressure, out_sat_air_enthalpy) &
             bind(C, name="rm_psychro_sat_air_enthalpy_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -1048,7 +2574,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_sat_air_enthalpy
             integer(c_int32_t) :: code
         end function
-        function psychro_sat_hum_ratio_si(t_dry_bulb, pressure, out_sat_hum_ratio) &
+        function plain_87(t_dry_bulb, pressure, out_sat_hum_ratio) &
             bind(C, name="rm_psychro_sat_hum_ratio_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -1056,7 +2582,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_sat_hum_ratio
             integer(c_int32_t) :: code
         end function
-        function psychro_sat_hum_ratio_si_f32(t_dry_bulb, pressure, out_sat_hum_ratio) &
+        function plain_88(t_dry_bulb, pressure, out_sat_hum_ratio) &
             bind(C, name="rm_psychro_sat_hum_ratio_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -1064,7 +2590,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_sat_hum_ratio
             integer(c_int32_t) :: code
         end function
-        function psychro_sat_hum_ratio_ip(t_dry_bulb, pressure, out_sat_hum_ratio) &
+        function plain_89(t_dry_bulb, pressure, out_sat_hum_ratio) &
             bind(C, name="rm_psychro_sat_hum_ratio_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -1072,7 +2598,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_sat_hum_ratio
             integer(c_int32_t) :: code
         end function
-        function psychro_sat_hum_ratio_ip_f32(t_dry_bulb, pressure, out_sat_hum_ratio) &
+        function plain_90(t_dry_bulb, pressure, out_sat_hum_ratio) &
             bind(C, name="rm_psychro_sat_hum_ratio_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -1080,36 +2606,35 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_sat_hum_ratio
             integer(c_int32_t) :: code
         end function
-        function psychro_sat_vap_pres_si(t_dry_bulb, out_sat_vap_pres) &
+        function plain_91(t_dry_bulb, out_sat_vap_pres) &
             bind(C, name="rm_psychro_sat_vap_pres_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
             real(c_double), intent(out) :: out_sat_vap_pres
             integer(c_int32_t) :: code
         end function
-        function psychro_sat_vap_pres_si_f32(t_dry_bulb, out_sat_vap_pres) &
+        function plain_92(t_dry_bulb, out_sat_vap_pres) &
             bind(C, name="rm_psychro_sat_vap_pres_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
             real(c_float), intent(out) :: out_sat_vap_pres
             integer(c_int32_t) :: code
         end function
-        function psychro_sat_vap_pres_ip(t_dry_bulb, out_sat_vap_pres) &
+        function plain_93(t_dry_bulb, out_sat_vap_pres) &
             bind(C, name="rm_psychro_sat_vap_pres_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
             real(c_double), intent(out) :: out_sat_vap_pres
             integer(c_int32_t) :: code
         end function
-        function psychro_sat_vap_pres_ip_f32(t_dry_bulb, out_sat_vap_pres) &
+        function plain_94(t_dry_bulb, out_sat_vap_pres) &
             bind(C, name="rm_psychro_sat_vap_pres_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
             real(c_float), intent(out) :: out_sat_vap_pres
             integer(c_int32_t) :: code
         end function
-        function psychro_sea_level_pressure_si(station_pressure, altitude, t_dry_bulb, &
-            out_sea_level_pressure) &
+        function plain_95(station_pressure, altitude, t_dry_bulb, out_sea_level_pressure) &
             bind(C, name="rm_psychro_sea_level_pressure_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: station_pressure
@@ -1118,8 +2643,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_sea_level_pressure
             integer(c_int32_t) :: code
         end function
-        function psychro_sea_level_pressure_si_f32(station_pressure, altitude, &
-            t_dry_bulb, out_sea_level_pressure) &
+        function plain_96(station_pressure, altitude, t_dry_bulb, out_sea_level_pressure) &
             bind(C, name="rm_psychro_sea_level_pressure_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: station_pressure
@@ -1128,8 +2652,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_sea_level_pressure
             integer(c_int32_t) :: code
         end function
-        function psychro_sea_level_pressure_ip(station_pressure, altitude, t_dry_bulb, &
-            out_sea_level_pressure) &
+        function plain_97(station_pressure, altitude, t_dry_bulb, out_sea_level_pressure) &
             bind(C, name="rm_psychro_sea_level_pressure_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: station_pressure
@@ -1138,8 +2661,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_sea_level_pressure
             integer(c_int32_t) :: code
         end function
-        function psychro_sea_level_pressure_ip_f32(station_pressure, altitude, &
-            t_dry_bulb, out_sea_level_pressure) &
+        function plain_98(station_pressure, altitude, t_dry_bulb, out_sea_level_pressure) &
             bind(C, name="rm_psychro_sea_level_pressure_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: station_pressure
@@ -1148,97 +2670,91 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_sea_level_pressure
             integer(c_int32_t) :: code
         end function
-        function psychro_specific_hum_from_hum_ratio_si(hum_ratio, out_specific_hum) &
+        function plain_99(hum_ratio, out_specific_hum) &
             bind(C, name="rm_psychro_specific_hum_from_hum_ratio_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: hum_ratio
             real(c_double), intent(out) :: out_specific_hum
             integer(c_int32_t) :: code
         end function
-        function psychro_specific_hum_from_hum_ratio_si_f32(hum_ratio, out_specific_hum) &
+        function plain_100(hum_ratio, out_specific_hum) &
             bind(C, name="rm_psychro_specific_hum_from_hum_ratio_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: hum_ratio
             real(c_float), intent(out) :: out_specific_hum
             integer(c_int32_t) :: code
         end function
-        function psychro_specific_hum_from_hum_ratio_ip(hum_ratio, out_specific_hum) &
+        function plain_101(hum_ratio, out_specific_hum) &
             bind(C, name="rm_psychro_specific_hum_from_hum_ratio_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: hum_ratio
             real(c_double), intent(out) :: out_specific_hum
             integer(c_int32_t) :: code
         end function
-        function psychro_specific_hum_from_hum_ratio_ip_f32(hum_ratio, out_specific_hum) &
+        function plain_102(hum_ratio, out_specific_hum) &
             bind(C, name="rm_psychro_specific_hum_from_hum_ratio_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: hum_ratio
             real(c_float), intent(out) :: out_specific_hum
             integer(c_int32_t) :: code
         end function
-        function psychro_standard_atm_pressure_si(altitude, out_standard_atm_pressure) &
+        function plain_103(altitude, out_standard_atm_pressure) &
             bind(C, name="rm_psychro_standard_atm_pressure_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: altitude
             real(c_double), intent(out) :: out_standard_atm_pressure
             integer(c_int32_t) :: code
         end function
-        function psychro_standard_atm_pressure_si_f32(altitude, &
-            out_standard_atm_pressure) &
+        function plain_104(altitude, out_standard_atm_pressure) &
             bind(C, name="rm_psychro_standard_atm_pressure_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: altitude
             real(c_float), intent(out) :: out_standard_atm_pressure
             integer(c_int32_t) :: code
         end function
-        function psychro_standard_atm_pressure_ip(altitude, out_standard_atm_pressure) &
+        function plain_105(altitude, out_standard_atm_pressure) &
             bind(C, name="rm_psychro_standard_atm_pressure_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: altitude
             real(c_double), intent(out) :: out_standard_atm_pressure
             integer(c_int32_t) :: code
         end function
-        function psychro_standard_atm_pressure_ip_f32(altitude, &
-            out_standard_atm_pressure) &
+        function plain_106(altitude, out_standard_atm_pressure) &
             bind(C, name="rm_psychro_standard_atm_pressure_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: altitude
             real(c_float), intent(out) :: out_standard_atm_pressure
             integer(c_int32_t) :: code
         end function
-        function psychro_standard_atm_temperature_si(altitude, &
-            out_standard_atm_temperature) &
+        function plain_107(altitude, out_standard_atm_temperature) &
             bind(C, name="rm_psychro_standard_atm_temperature_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: altitude
             real(c_double), intent(out) :: out_standard_atm_temperature
             integer(c_int32_t) :: code
         end function
-        function psychro_standard_atm_temperature_si_f32(altitude, &
-            out_standard_atm_temperature) &
+        function plain_108(altitude, out_standard_atm_temperature) &
             bind(C, name="rm_psychro_standard_atm_temperature_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: altitude
             real(c_float), intent(out) :: out_standard_atm_temperature
             integer(c_int32_t) :: code
         end function
-        function psychro_standard_atm_temperature_ip(altitude, &
-            out_standard_atm_temperature) &
+        function plain_109(altitude, out_standard_atm_temperature) &
             bind(C, name="rm_psychro_standard_atm_temperature_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: altitude
             real(c_double), intent(out) :: out_standard_atm_temperature
             integer(c_int32_t) :: code
         end function
-        function psychro_standard_atm_temperature_ip_f32(altitude, &
-            out_standard_atm_temperature) &
+        function plain_110(altitude, out_standard_atm_temperature) &
             bind(C, name="rm_psychro_standard_atm_temperature_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: altitude
             real(c_float), intent(out) :: out_standard_atm_temperature
             integer(c_int32_t) :: code
         end function
-        function psychro_station_pressure_si(sea_level_pressure, altitude, t_dry_bulb, &
+        function plain_111(sea_level_pressure, altitude, t_dry_bulb, &
             out_station_pressure) &
             bind(C, name="rm_psychro_station_pressure_si") result(code)
             import :: c_double, c_int32_t
@@ -1248,8 +2764,8 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_station_pressure
             integer(c_int32_t) :: code
         end function
-        function psychro_station_pressure_si_f32(sea_level_pressure, altitude, &
-            t_dry_bulb, out_station_pressure) &
+        function plain_112(sea_level_pressure, altitude, t_dry_bulb, &
+            out_station_pressure) &
             bind(C, name="rm_psychro_station_pressure_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: sea_level_pressure
@@ -1258,7 +2774,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_station_pressure
             integer(c_int32_t) :: code
         end function
-        function psychro_station_pressure_ip(sea_level_pressure, altitude, t_dry_bulb, &
+        function plain_113(sea_level_pressure, altitude, t_dry_bulb, &
             out_station_pressure) &
             bind(C, name="rm_psychro_station_pressure_ip") result(code)
             import :: c_double, c_int32_t
@@ -1268,8 +2784,8 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_station_pressure
             integer(c_int32_t) :: code
         end function
-        function psychro_station_pressure_ip_f32(sea_level_pressure, altitude, &
-            t_dry_bulb, out_station_pressure) &
+        function plain_114(sea_level_pressure, altitude, t_dry_bulb, &
+            out_station_pressure) &
             bind(C, name="rm_psychro_station_pressure_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: sea_level_pressure
@@ -1278,22 +2794,21 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_station_pressure
             integer(c_int32_t) :: code
         end function
-        function psychro_t_celsius_from_t_kelvin_si(t_kelvin, out_t_celsius) &
+        function plain_115(t_kelvin, out_t_celsius) &
             bind(C, name="rm_psychro_t_celsius_from_t_kelvin_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_kelvin
             real(c_double), intent(out) :: out_t_celsius
             integer(c_int32_t) :: code
         end function
-        function psychro_t_celsius_from_t_kelvin_si_f32(t_kelvin, out_t_celsius) &
+        function plain_116(t_kelvin, out_t_celsius) &
             bind(C, name="rm_psychro_t_celsius_from_t_kelvin_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_kelvin
             real(c_float), intent(out) :: out_t_celsius
             integer(c_int32_t) :: code
         end function
-        function psychro_t_dew_point_from_hum_ratio_si(t_dry_bulb, hum_ratio, pressure, &
-            out_t_dew_point) &
+        function plain_117(t_dry_bulb, hum_ratio, pressure, out_t_dew_point) &
             bind(C, name="rm_psychro_t_dew_point_from_hum_ratio_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -1302,8 +2817,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_t_dew_point
             integer(c_int32_t) :: code
         end function
-        function psychro_t_dew_point_from_hum_ratio_si_f32(t_dry_bulb, hum_ratio, &
-            pressure, out_t_dew_point) &
+        function plain_118(t_dry_bulb, hum_ratio, pressure, out_t_dew_point) &
             bind(C, name="rm_psychro_t_dew_point_from_hum_ratio_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -1312,8 +2826,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_t_dew_point
             integer(c_int32_t) :: code
         end function
-        function psychro_t_dew_point_from_hum_ratio_ip(t_dry_bulb, hum_ratio, pressure, &
-            out_t_dew_point) &
+        function plain_119(t_dry_bulb, hum_ratio, pressure, out_t_dew_point) &
             bind(C, name="rm_psychro_t_dew_point_from_hum_ratio_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -1322,8 +2835,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_t_dew_point
             integer(c_int32_t) :: code
         end function
-        function psychro_t_dew_point_from_hum_ratio_ip_f32(t_dry_bulb, hum_ratio, &
-            pressure, out_t_dew_point) &
+        function plain_120(t_dry_bulb, hum_ratio, pressure, out_t_dew_point) &
             bind(C, name="rm_psychro_t_dew_point_from_hum_ratio_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -1332,8 +2844,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_t_dew_point
             integer(c_int32_t) :: code
         end function
-        function psychro_t_dew_point_from_rel_hum_si(t_dry_bulb, rel_hum, &
-            out_t_dew_point) &
+        function plain_121(t_dry_bulb, rel_hum, out_t_dew_point) &
             bind(C, name="rm_psychro_t_dew_point_from_rel_hum_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -1341,8 +2852,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_t_dew_point
             integer(c_int32_t) :: code
         end function
-        function psychro_t_dew_point_from_rel_hum_si_f32(t_dry_bulb, rel_hum, &
-            out_t_dew_point) &
+        function plain_122(t_dry_bulb, rel_hum, out_t_dew_point) &
             bind(C, name="rm_psychro_t_dew_point_from_rel_hum_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -1350,8 +2860,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_t_dew_point
             integer(c_int32_t) :: code
         end function
-        function psychro_t_dew_point_from_rel_hum_ip(t_dry_bulb, rel_hum, &
-            out_t_dew_point) &
+        function plain_123(t_dry_bulb, rel_hum, out_t_dew_point) &
             bind(C, name="rm_psychro_t_dew_point_from_rel_hum_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -1359,8 +2868,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_t_dew_point
             integer(c_int32_t) :: code
         end function
-        function psychro_t_dew_point_from_rel_hum_ip_f32(t_dry_bulb, rel_hum, &
-            out_t_dew_point) &
+        function plain_124(t_dry_bulb, rel_hum, out_t_dew_point) &
             bind(C, name="rm_psychro_t_dew_point_from_rel_hum_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -1368,8 +2876,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_t_dew_point
             integer(c_int32_t) :: code
         end function
-        function psychro_t_dew_point_from_t_wet_bulb_si(t_dry_bulb, t_wet_bulb, &
-            pressure, out_t_dew_point) &
+        function plain_125(t_dry_bulb, t_wet_bulb, pressure, out_t_dew_point) &
             bind(C, name="rm_psychro_t_dew_point_from_t_wet_bulb_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -1378,8 +2885,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_t_dew_point
             integer(c_int32_t) :: code
         end function
-        function psychro_t_dew_point_from_t_wet_bulb_si_f32(t_dry_bulb, t_wet_bulb, &
-            pressure, out_t_dew_point) &
+        function plain_126(t_dry_bulb, t_wet_bulb, pressure, out_t_dew_point) &
             bind(C, name="rm_psychro_t_dew_point_from_t_wet_bulb_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -1388,8 +2894,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_t_dew_point
             integer(c_int32_t) :: code
         end function
-        function psychro_t_dew_point_from_t_wet_bulb_ip(t_dry_bulb, t_wet_bulb, &
-            pressure, out_t_dew_point) &
+        function plain_127(t_dry_bulb, t_wet_bulb, pressure, out_t_dew_point) &
             bind(C, name="rm_psychro_t_dew_point_from_t_wet_bulb_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -1398,8 +2903,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_t_dew_point
             integer(c_int32_t) :: code
         end function
-        function psychro_t_dew_point_from_t_wet_bulb_ip_f32(t_dry_bulb, t_wet_bulb, &
-            pressure, out_t_dew_point) &
+        function plain_128(t_dry_bulb, t_wet_bulb, pressure, out_t_dew_point) &
             bind(C, name="rm_psychro_t_dew_point_from_t_wet_bulb_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -1408,8 +2912,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_t_dew_point
             integer(c_int32_t) :: code
         end function
-        function psychro_t_dew_point_from_vap_pres_si(t_dry_bulb, vap_pres, &
-            out_t_dew_point) &
+        function plain_129(t_dry_bulb, vap_pres, out_t_dew_point) &
             bind(C, name="rm_psychro_t_dew_point_from_vap_pres_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -1417,8 +2920,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_t_dew_point
             integer(c_int32_t) :: code
         end function
-        function psychro_t_dew_point_from_vap_pres_si_f32(t_dry_bulb, vap_pres, &
-            out_t_dew_point) &
+        function plain_130(t_dry_bulb, vap_pres, out_t_dew_point) &
             bind(C, name="rm_psychro_t_dew_point_from_vap_pres_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -1426,8 +2928,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_t_dew_point
             integer(c_int32_t) :: code
         end function
-        function psychro_t_dew_point_from_vap_pres_ip(t_dry_bulb, vap_pres, &
-            out_t_dew_point) &
+        function plain_131(t_dry_bulb, vap_pres, out_t_dew_point) &
             bind(C, name="rm_psychro_t_dew_point_from_vap_pres_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -1435,8 +2936,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_t_dew_point
             integer(c_int32_t) :: code
         end function
-        function psychro_t_dew_point_from_vap_pres_ip_f32(t_dry_bulb, vap_pres, &
-            out_t_dew_point) &
+        function plain_132(t_dry_bulb, vap_pres, out_t_dew_point) &
             bind(C, name="rm_psychro_t_dew_point_from_vap_pres_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -1444,8 +2944,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_t_dew_point
             integer(c_int32_t) :: code
         end function
-        function psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si(enthalpy, hum_ratio, &
-            out_t_dry_bulb) &
+        function plain_133(enthalpy, hum_ratio, out_t_dry_bulb) &
             bind(C, name="rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: enthalpy
@@ -1453,8 +2952,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_t_dry_bulb
             integer(c_int32_t) :: code
         end function
-        function psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32(enthalpy, &
-            hum_ratio, out_t_dry_bulb) &
+        function plain_134(enthalpy, hum_ratio, out_t_dry_bulb) &
             bind(C, name="rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: enthalpy
@@ -1462,8 +2960,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_t_dry_bulb
             integer(c_int32_t) :: code
         end function
-        function psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip(enthalpy, hum_ratio, &
-            out_t_dry_bulb) &
+        function plain_135(enthalpy, hum_ratio, out_t_dry_bulb) &
             bind(C, name="rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: enthalpy
@@ -1471,8 +2968,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_t_dry_bulb
             integer(c_int32_t) :: code
         end function
-        function psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32(enthalpy, &
-            hum_ratio, out_t_dry_bulb) &
+        function plain_136(enthalpy, hum_ratio, out_t_dry_bulb) &
             bind(C, name="rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: enthalpy
@@ -1480,8 +2976,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_t_dry_bulb
             integer(c_int32_t) :: code
         end function
-        function psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si(volume, &
-            hum_ratio, pressure, out_t_dry_bulb) &
+        function plain_137(volume, hum_ratio, pressure, out_t_dry_bulb) &
             bind(C, name="rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: volume
@@ -1490,8 +2985,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_t_dry_bulb
             integer(c_int32_t) :: code
         end function
-        function psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_f32(volume, &
-            hum_ratio, pressure, out_t_dry_bulb) &
+        function plain_138(volume, hum_ratio, pressure, out_t_dry_bulb) &
             bind(C, name="rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: volume
@@ -1500,8 +2994,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_t_dry_bulb
             integer(c_int32_t) :: code
         end function
-        function psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip(volume, &
-            hum_ratio, pressure, out_t_dry_bulb) &
+        function plain_139(volume, hum_ratio, pressure, out_t_dry_bulb) &
             bind(C, name="rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: volume
@@ -1510,8 +3003,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_t_dry_bulb
             integer(c_int32_t) :: code
         end function
-        function psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_f32(volume, &
-            hum_ratio, pressure, out_t_dry_bulb) &
+        function plain_140(volume, hum_ratio, pressure, out_t_dry_bulb) &
             bind(C, name="rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: volume
@@ -1520,50 +3012,49 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_t_dry_bulb
             integer(c_int32_t) :: code
         end function
-        function psychro_t_fahrenheit_from_t_rankine_ip(t_rankine, out_t_fahrenheit) &
+        function plain_141(t_rankine, out_t_fahrenheit) &
             bind(C, name="rm_psychro_t_fahrenheit_from_t_rankine_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_rankine
             real(c_double), intent(out) :: out_t_fahrenheit
             integer(c_int32_t) :: code
         end function
-        function psychro_t_fahrenheit_from_t_rankine_ip_f32(t_rankine, out_t_fahrenheit) &
+        function plain_142(t_rankine, out_t_fahrenheit) &
             bind(C, name="rm_psychro_t_fahrenheit_from_t_rankine_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_rankine
             real(c_float), intent(out) :: out_t_fahrenheit
             integer(c_int32_t) :: code
         end function
-        function psychro_t_kelvin_from_t_celsius_si(t_celsius, out_t_kelvin) &
+        function plain_143(t_celsius, out_t_kelvin) &
             bind(C, name="rm_psychro_t_kelvin_from_t_celsius_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_celsius
             real(c_double), intent(out) :: out_t_kelvin
             integer(c_int32_t) :: code
         end function
-        function psychro_t_kelvin_from_t_celsius_si_f32(t_celsius, out_t_kelvin) &
+        function plain_144(t_celsius, out_t_kelvin) &
             bind(C, name="rm_psychro_t_kelvin_from_t_celsius_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_celsius
             real(c_float), intent(out) :: out_t_kelvin
             integer(c_int32_t) :: code
         end function
-        function psychro_t_rankine_from_t_fahrenheit_ip(t_fahrenheit, out_t_rankine) &
+        function plain_145(t_fahrenheit, out_t_rankine) &
             bind(C, name="rm_psychro_t_rankine_from_t_fahrenheit_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_fahrenheit
             real(c_double), intent(out) :: out_t_rankine
             integer(c_int32_t) :: code
         end function
-        function psychro_t_rankine_from_t_fahrenheit_ip_f32(t_fahrenheit, out_t_rankine) &
+        function plain_146(t_fahrenheit, out_t_rankine) &
             bind(C, name="rm_psychro_t_rankine_from_t_fahrenheit_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_fahrenheit
             real(c_float), intent(out) :: out_t_rankine
             integer(c_int32_t) :: code
         end function
-        function psychro_t_wet_bulb_from_hum_ratio_si(t_dry_bulb, hum_ratio, pressure, &
-            out_t_wet_bulb) &
+        function plain_147(t_dry_bulb, hum_ratio, pressure, out_t_wet_bulb) &
             bind(C, name="rm_psychro_t_wet_bulb_from_hum_ratio_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -1572,8 +3063,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_t_wet_bulb
             integer(c_int32_t) :: code
         end function
-        function psychro_t_wet_bulb_from_hum_ratio_si_f32(t_dry_bulb, hum_ratio, &
-            pressure, out_t_wet_bulb) &
+        function plain_148(t_dry_bulb, hum_ratio, pressure, out_t_wet_bulb) &
             bind(C, name="rm_psychro_t_wet_bulb_from_hum_ratio_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -1582,8 +3072,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_t_wet_bulb
             integer(c_int32_t) :: code
         end function
-        function psychro_t_wet_bulb_from_hum_ratio_ip(t_dry_bulb, hum_ratio, pressure, &
-            out_t_wet_bulb) &
+        function plain_149(t_dry_bulb, hum_ratio, pressure, out_t_wet_bulb) &
             bind(C, name="rm_psychro_t_wet_bulb_from_hum_ratio_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -1592,8 +3081,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_t_wet_bulb
             integer(c_int32_t) :: code
         end function
-        function psychro_t_wet_bulb_from_hum_ratio_ip_f32(t_dry_bulb, hum_ratio, &
-            pressure, out_t_wet_bulb) &
+        function plain_150(t_dry_bulb, hum_ratio, pressure, out_t_wet_bulb) &
             bind(C, name="rm_psychro_t_wet_bulb_from_hum_ratio_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -1602,8 +3090,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_t_wet_bulb
             integer(c_int32_t) :: code
         end function
-        function psychro_t_wet_bulb_from_rel_hum_si(t_dry_bulb, rel_hum, pressure, &
-            out_t_wet_bulb) &
+        function plain_151(t_dry_bulb, rel_hum, pressure, out_t_wet_bulb) &
             bind(C, name="rm_psychro_t_wet_bulb_from_rel_hum_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -1612,8 +3099,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_t_wet_bulb
             integer(c_int32_t) :: code
         end function
-        function psychro_t_wet_bulb_from_rel_hum_si_f32(t_dry_bulb, rel_hum, pressure, &
-            out_t_wet_bulb) &
+        function plain_152(t_dry_bulb, rel_hum, pressure, out_t_wet_bulb) &
             bind(C, name="rm_psychro_t_wet_bulb_from_rel_hum_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -1622,8 +3108,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_t_wet_bulb
             integer(c_int32_t) :: code
         end function
-        function psychro_t_wet_bulb_from_rel_hum_ip(t_dry_bulb, rel_hum, pressure, &
-            out_t_wet_bulb) &
+        function plain_153(t_dry_bulb, rel_hum, pressure, out_t_wet_bulb) &
             bind(C, name="rm_psychro_t_wet_bulb_from_rel_hum_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -1632,8 +3117,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_t_wet_bulb
             integer(c_int32_t) :: code
         end function
-        function psychro_t_wet_bulb_from_rel_hum_ip_f32(t_dry_bulb, rel_hum, pressure, &
-            out_t_wet_bulb) &
+        function plain_154(t_dry_bulb, rel_hum, pressure, out_t_wet_bulb) &
             bind(C, name="rm_psychro_t_wet_bulb_from_rel_hum_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -1642,8 +3126,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_t_wet_bulb
             integer(c_int32_t) :: code
         end function
-        function psychro_t_wet_bulb_from_t_dew_point_si(t_dry_bulb, t_dew_point, &
-            pressure, out_t_wet_bulb) &
+        function plain_155(t_dry_bulb, t_dew_point, pressure, out_t_wet_bulb) &
             bind(C, name="rm_psychro_t_wet_bulb_from_t_dew_point_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -1652,8 +3135,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_t_wet_bulb
             integer(c_int32_t) :: code
         end function
-        function psychro_t_wet_bulb_from_t_dew_point_si_f32(t_dry_bulb, t_dew_point, &
-            pressure, out_t_wet_bulb) &
+        function plain_156(t_dry_bulb, t_dew_point, pressure, out_t_wet_bulb) &
             bind(C, name="rm_psychro_t_wet_bulb_from_t_dew_point_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -1662,8 +3144,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_t_wet_bulb
             integer(c_int32_t) :: code
         end function
-        function psychro_t_wet_bulb_from_t_dew_point_ip(t_dry_bulb, t_dew_point, &
-            pressure, out_t_wet_bulb) &
+        function plain_157(t_dry_bulb, t_dew_point, pressure, out_t_wet_bulb) &
             bind(C, name="rm_psychro_t_wet_bulb_from_t_dew_point_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -1672,8 +3153,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_t_wet_bulb
             integer(c_int32_t) :: code
         end function
-        function psychro_t_wet_bulb_from_t_dew_point_ip_f32(t_dry_bulb, t_dew_point, &
-            pressure, out_t_wet_bulb) &
+        function plain_158(t_dry_bulb, t_dew_point, pressure, out_t_wet_bulb) &
             bind(C, name="rm_psychro_t_wet_bulb_from_t_dew_point_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -1682,7 +3162,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_t_wet_bulb
             integer(c_int32_t) :: code
         end function
-        function psychro_vap_pres_from_hum_ratio_si(hum_ratio, pressure, out_vap_pres) &
+        function plain_159(hum_ratio, pressure, out_vap_pres) &
             bind(C, name="rm_psychro_vap_pres_from_hum_ratio_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: hum_ratio
@@ -1690,8 +3170,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_vap_pres
             integer(c_int32_t) :: code
         end function
-        function psychro_vap_pres_from_hum_ratio_si_f32(hum_ratio, pressure, &
-            out_vap_pres) &
+        function plain_160(hum_ratio, pressure, out_vap_pres) &
             bind(C, name="rm_psychro_vap_pres_from_hum_ratio_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: hum_ratio
@@ -1699,7 +3178,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_vap_pres
             integer(c_int32_t) :: code
         end function
-        function psychro_vap_pres_from_hum_ratio_ip(hum_ratio, pressure, out_vap_pres) &
+        function plain_161(hum_ratio, pressure, out_vap_pres) &
             bind(C, name="rm_psychro_vap_pres_from_hum_ratio_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: hum_ratio
@@ -1707,8 +3186,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_vap_pres
             integer(c_int32_t) :: code
         end function
-        function psychro_vap_pres_from_hum_ratio_ip_f32(hum_ratio, pressure, &
-            out_vap_pres) &
+        function plain_162(hum_ratio, pressure, out_vap_pres) &
             bind(C, name="rm_psychro_vap_pres_from_hum_ratio_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: hum_ratio
@@ -1716,7 +3194,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_vap_pres
             integer(c_int32_t) :: code
         end function
-        function psychro_vap_pres_from_rel_hum_si(t_dry_bulb, rel_hum, out_vap_pres) &
+        function plain_163(t_dry_bulb, rel_hum, out_vap_pres) &
             bind(C, name="rm_psychro_vap_pres_from_rel_hum_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -1724,7 +3202,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_vap_pres
             integer(c_int32_t) :: code
         end function
-        function psychro_vap_pres_from_rel_hum_si_f32(t_dry_bulb, rel_hum, out_vap_pres) &
+        function plain_164(t_dry_bulb, rel_hum, out_vap_pres) &
             bind(C, name="rm_psychro_vap_pres_from_rel_hum_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -1732,7 +3210,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_vap_pres
             integer(c_int32_t) :: code
         end function
-        function psychro_vap_pres_from_rel_hum_ip(t_dry_bulb, rel_hum, out_vap_pres) &
+        function plain_165(t_dry_bulb, rel_hum, out_vap_pres) &
             bind(C, name="rm_psychro_vap_pres_from_rel_hum_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -1740,7 +3218,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_vap_pres
             integer(c_int32_t) :: code
         end function
-        function psychro_vap_pres_from_rel_hum_ip_f32(t_dry_bulb, rel_hum, out_vap_pres) &
+        function plain_166(t_dry_bulb, rel_hum, out_vap_pres) &
             bind(C, name="rm_psychro_vap_pres_from_rel_hum_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -1748,36 +3226,35 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_vap_pres
             integer(c_int32_t) :: code
         end function
-        function psychro_vap_pres_from_t_dew_point_si(t_dew_point, out_vap_pres) &
+        function plain_167(t_dew_point, out_vap_pres) &
             bind(C, name="rm_psychro_vap_pres_from_t_dew_point_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dew_point
             real(c_double), intent(out) :: out_vap_pres
             integer(c_int32_t) :: code
         end function
-        function psychro_vap_pres_from_t_dew_point_si_f32(t_dew_point, out_vap_pres) &
+        function plain_168(t_dew_point, out_vap_pres) &
             bind(C, name="rm_psychro_vap_pres_from_t_dew_point_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dew_point
             real(c_float), intent(out) :: out_vap_pres
             integer(c_int32_t) :: code
         end function
-        function psychro_vap_pres_from_t_dew_point_ip(t_dew_point, out_vap_pres) &
+        function plain_169(t_dew_point, out_vap_pres) &
             bind(C, name="rm_psychro_vap_pres_from_t_dew_point_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dew_point
             real(c_double), intent(out) :: out_vap_pres
             integer(c_int32_t) :: code
         end function
-        function psychro_vap_pres_from_t_dew_point_ip_f32(t_dew_point, out_vap_pres) &
+        function plain_170(t_dew_point, out_vap_pres) &
             bind(C, name="rm_psychro_vap_pres_from_t_dew_point_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dew_point
             real(c_float), intent(out) :: out_vap_pres
             integer(c_int32_t) :: code
         end function
-        function psychro_vapor_pressure_deficit_si(t_dry_bulb, hum_ratio, pressure, &
-            out_vapor_pressure_deficit) &
+        function plain_171(t_dry_bulb, hum_ratio, pressure, out_vapor_pressure_deficit) &
             bind(C, name="rm_psychro_vapor_pressure_deficit_si") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -1786,8 +3263,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_vapor_pressure_deficit
             integer(c_int32_t) :: code
         end function
-        function psychro_vapor_pressure_deficit_si_f32(t_dry_bulb, hum_ratio, pressure, &
-            out_vapor_pressure_deficit) &
+        function plain_172(t_dry_bulb, hum_ratio, pressure, out_vapor_pressure_deficit) &
             bind(C, name="rm_psychro_vapor_pressure_deficit_si_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -1796,8 +3272,7 @@ module ricemath_psychro
             real(c_float), intent(out) :: out_vapor_pressure_deficit
             integer(c_int32_t) :: code
         end function
-        function psychro_vapor_pressure_deficit_ip(t_dry_bulb, hum_ratio, pressure, &
-            out_vapor_pressure_deficit) &
+        function plain_173(t_dry_bulb, hum_ratio, pressure, out_vapor_pressure_deficit) &
             bind(C, name="rm_psychro_vapor_pressure_deficit_ip") result(code)
             import :: c_double, c_int32_t
             real(c_double), value :: t_dry_bulb
@@ -1806,8 +3281,7 @@ module ricemath_psychro
             real(c_double), intent(out) :: out_vapor_pressure_deficit
             integer(c_int32_t) :: code
         end function
-        function psychro_vapor_pressure_deficit_ip_f32(t_dry_bulb, hum_ratio, pressure, &
-            out_vapor_pressure_deficit) &
+        function plain_174(t_dry_bulb, hum_ratio, pressure, out_vapor_pressure_deficit) &
             bind(C, name="rm_psychro_vapor_pressure_deficit_ip_f32") result(code)
             import :: c_float, c_int32_t
             real(c_float), value :: t_dry_bulb
@@ -1852,5 +3326,6667 @@ contains
         character(len=:), allocatable :: s
         s = from_c(c_error_kind_name(code))
     end function psychro_error_text
+
+    function uncertain_3(t_dry_bulb, rel_hum, pressure, out_hum_ratio, out_t_wet_bulb, &
+        out_t_dew_point, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, &
+        out_degree_of_saturation, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, rel_hum, pressure
+        type(measured_result), intent(inout) :: out_hum_ratio, out_t_wet_bulb, &
+            out_t_dew_point, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, &
+            out_degree_of_saturation
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
+        integer(c_int32_t), target :: note(7)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, rel_hum%value, pressure%value]
+        s = [t_dry_bulb%std_dev, rel_hum%std_dev, pressure%std_dev]
+        code = propagate_3(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "t_dry_bulb"
+        case (2)
+            out_hum_ratio%input = "rel_hum"
+        case (3)
+            out_hum_ratio%input = "pressure"
+        end select
+        out_t_wet_bulb%value = ov(2); out_t_wet_bulb%std_dev = os(2)
+        out_t_wet_bulb%gradient = g(:,2); out_t_wet_bulb%note = note(2)
+        out_t_wet_bulb%input = ""
+        select case (note(2) / 256)
+        case (1)
+            out_t_wet_bulb%input = "t_dry_bulb"
+        case (2)
+            out_t_wet_bulb%input = "rel_hum"
+        case (3)
+            out_t_wet_bulb%input = "pressure"
+        end select
+        out_t_dew_point%value = ov(3); out_t_dew_point%std_dev = os(3)
+        out_t_dew_point%gradient = g(:,3); out_t_dew_point%note = note(3)
+        out_t_dew_point%input = ""
+        select case (note(3) / 256)
+        case (1)
+            out_t_dew_point%input = "t_dry_bulb"
+        case (2)
+            out_t_dew_point%input = "rel_hum"
+        case (3)
+            out_t_dew_point%input = "pressure"
+        end select
+        out_vap_pres%value = ov(4); out_vap_pres%std_dev = os(4)
+        out_vap_pres%gradient = g(:,4); out_vap_pres%note = note(4)
+        out_vap_pres%input = ""
+        select case (note(4) / 256)
+        case (1)
+            out_vap_pres%input = "t_dry_bulb"
+        case (2)
+            out_vap_pres%input = "rel_hum"
+        case (3)
+            out_vap_pres%input = "pressure"
+        end select
+        out_moist_air_enthalpy%value = ov(5); out_moist_air_enthalpy%std_dev = os(5)
+        out_moist_air_enthalpy%gradient = g(:,5); out_moist_air_enthalpy%note = note(5)
+        out_moist_air_enthalpy%input = ""
+        select case (note(5) / 256)
+        case (1)
+            out_moist_air_enthalpy%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_enthalpy%input = "rel_hum"
+        case (3)
+            out_moist_air_enthalpy%input = "pressure"
+        end select
+        out_moist_air_volume%value = ov(6); out_moist_air_volume%std_dev = os(6)
+        out_moist_air_volume%gradient = g(:,6); out_moist_air_volume%note = note(6)
+        out_moist_air_volume%input = ""
+        select case (note(6) / 256)
+        case (1)
+            out_moist_air_volume%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_volume%input = "rel_hum"
+        case (3)
+            out_moist_air_volume%input = "pressure"
+        end select
+        out_degree_of_saturation%value = ov(7); out_degree_of_saturation%std_dev = os(7)
+        out_degree_of_saturation%gradient = g(:,7); out_degree_of_saturation%note = note(7)
+        out_degree_of_saturation%input = ""
+        select case (note(7) / 256)
+        case (1)
+            out_degree_of_saturation%input = "t_dry_bulb"
+        case (2)
+            out_degree_of_saturation%input = "rel_hum"
+        case (3)
+            out_degree_of_saturation%input = "pressure"
+        end select
+    end function uncertain_3
+
+    function uncertain_4(t_dry_bulb, rel_hum, pressure, out_hum_ratio, out_t_wet_bulb, &
+        out_t_dew_point, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, &
+        out_degree_of_saturation, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, rel_hum, pressure
+        type(measured_result32), intent(inout) :: out_hum_ratio, out_t_wet_bulb, &
+            out_t_dew_point, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, &
+            out_degree_of_saturation
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
+        integer(c_int32_t), target :: note(7)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, rel_hum%value, pressure%value]
+        s = [t_dry_bulb%std_dev, rel_hum%std_dev, pressure%std_dev]
+        code = propagate_4(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "t_dry_bulb"
+        case (2)
+            out_hum_ratio%input = "rel_hum"
+        case (3)
+            out_hum_ratio%input = "pressure"
+        end select
+        out_t_wet_bulb%value = ov(2); out_t_wet_bulb%std_dev = os(2)
+        out_t_wet_bulb%gradient = g(:,2); out_t_wet_bulb%note = note(2)
+        out_t_wet_bulb%input = ""
+        select case (note(2) / 256)
+        case (1)
+            out_t_wet_bulb%input = "t_dry_bulb"
+        case (2)
+            out_t_wet_bulb%input = "rel_hum"
+        case (3)
+            out_t_wet_bulb%input = "pressure"
+        end select
+        out_t_dew_point%value = ov(3); out_t_dew_point%std_dev = os(3)
+        out_t_dew_point%gradient = g(:,3); out_t_dew_point%note = note(3)
+        out_t_dew_point%input = ""
+        select case (note(3) / 256)
+        case (1)
+            out_t_dew_point%input = "t_dry_bulb"
+        case (2)
+            out_t_dew_point%input = "rel_hum"
+        case (3)
+            out_t_dew_point%input = "pressure"
+        end select
+        out_vap_pres%value = ov(4); out_vap_pres%std_dev = os(4)
+        out_vap_pres%gradient = g(:,4); out_vap_pres%note = note(4)
+        out_vap_pres%input = ""
+        select case (note(4) / 256)
+        case (1)
+            out_vap_pres%input = "t_dry_bulb"
+        case (2)
+            out_vap_pres%input = "rel_hum"
+        case (3)
+            out_vap_pres%input = "pressure"
+        end select
+        out_moist_air_enthalpy%value = ov(5); out_moist_air_enthalpy%std_dev = os(5)
+        out_moist_air_enthalpy%gradient = g(:,5); out_moist_air_enthalpy%note = note(5)
+        out_moist_air_enthalpy%input = ""
+        select case (note(5) / 256)
+        case (1)
+            out_moist_air_enthalpy%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_enthalpy%input = "rel_hum"
+        case (3)
+            out_moist_air_enthalpy%input = "pressure"
+        end select
+        out_moist_air_volume%value = ov(6); out_moist_air_volume%std_dev = os(6)
+        out_moist_air_volume%gradient = g(:,6); out_moist_air_volume%note = note(6)
+        out_moist_air_volume%input = ""
+        select case (note(6) / 256)
+        case (1)
+            out_moist_air_volume%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_volume%input = "rel_hum"
+        case (3)
+            out_moist_air_volume%input = "pressure"
+        end select
+        out_degree_of_saturation%value = ov(7); out_degree_of_saturation%std_dev = os(7)
+        out_degree_of_saturation%gradient = g(:,7); out_degree_of_saturation%note = note(7)
+        out_degree_of_saturation%input = ""
+        select case (note(7) / 256)
+        case (1)
+            out_degree_of_saturation%input = "t_dry_bulb"
+        case (2)
+            out_degree_of_saturation%input = "rel_hum"
+        case (3)
+            out_degree_of_saturation%input = "pressure"
+        end select
+    end function uncertain_4
+
+    function uncertain_5(t_dry_bulb, rel_hum, pressure, out_hum_ratio, out_t_wet_bulb, &
+        out_t_dew_point, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, &
+        out_degree_of_saturation, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, rel_hum, pressure
+        type(measured_result), intent(inout) :: out_hum_ratio, out_t_wet_bulb, &
+            out_t_dew_point, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, &
+            out_degree_of_saturation
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
+        integer(c_int32_t), target :: note(7)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, rel_hum%value, pressure%value]
+        s = [t_dry_bulb%std_dev, rel_hum%std_dev, pressure%std_dev]
+        code = propagate_5(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "t_dry_bulb"
+        case (2)
+            out_hum_ratio%input = "rel_hum"
+        case (3)
+            out_hum_ratio%input = "pressure"
+        end select
+        out_t_wet_bulb%value = ov(2); out_t_wet_bulb%std_dev = os(2)
+        out_t_wet_bulb%gradient = g(:,2); out_t_wet_bulb%note = note(2)
+        out_t_wet_bulb%input = ""
+        select case (note(2) / 256)
+        case (1)
+            out_t_wet_bulb%input = "t_dry_bulb"
+        case (2)
+            out_t_wet_bulb%input = "rel_hum"
+        case (3)
+            out_t_wet_bulb%input = "pressure"
+        end select
+        out_t_dew_point%value = ov(3); out_t_dew_point%std_dev = os(3)
+        out_t_dew_point%gradient = g(:,3); out_t_dew_point%note = note(3)
+        out_t_dew_point%input = ""
+        select case (note(3) / 256)
+        case (1)
+            out_t_dew_point%input = "t_dry_bulb"
+        case (2)
+            out_t_dew_point%input = "rel_hum"
+        case (3)
+            out_t_dew_point%input = "pressure"
+        end select
+        out_vap_pres%value = ov(4); out_vap_pres%std_dev = os(4)
+        out_vap_pres%gradient = g(:,4); out_vap_pres%note = note(4)
+        out_vap_pres%input = ""
+        select case (note(4) / 256)
+        case (1)
+            out_vap_pres%input = "t_dry_bulb"
+        case (2)
+            out_vap_pres%input = "rel_hum"
+        case (3)
+            out_vap_pres%input = "pressure"
+        end select
+        out_moist_air_enthalpy%value = ov(5); out_moist_air_enthalpy%std_dev = os(5)
+        out_moist_air_enthalpy%gradient = g(:,5); out_moist_air_enthalpy%note = note(5)
+        out_moist_air_enthalpy%input = ""
+        select case (note(5) / 256)
+        case (1)
+            out_moist_air_enthalpy%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_enthalpy%input = "rel_hum"
+        case (3)
+            out_moist_air_enthalpy%input = "pressure"
+        end select
+        out_moist_air_volume%value = ov(6); out_moist_air_volume%std_dev = os(6)
+        out_moist_air_volume%gradient = g(:,6); out_moist_air_volume%note = note(6)
+        out_moist_air_volume%input = ""
+        select case (note(6) / 256)
+        case (1)
+            out_moist_air_volume%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_volume%input = "rel_hum"
+        case (3)
+            out_moist_air_volume%input = "pressure"
+        end select
+        out_degree_of_saturation%value = ov(7); out_degree_of_saturation%std_dev = os(7)
+        out_degree_of_saturation%gradient = g(:,7); out_degree_of_saturation%note = note(7)
+        out_degree_of_saturation%input = ""
+        select case (note(7) / 256)
+        case (1)
+            out_degree_of_saturation%input = "t_dry_bulb"
+        case (2)
+            out_degree_of_saturation%input = "rel_hum"
+        case (3)
+            out_degree_of_saturation%input = "pressure"
+        end select
+    end function uncertain_5
+
+    function uncertain_6(t_dry_bulb, rel_hum, pressure, out_hum_ratio, out_t_wet_bulb, &
+        out_t_dew_point, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, &
+        out_degree_of_saturation, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, rel_hum, pressure
+        type(measured_result32), intent(inout) :: out_hum_ratio, out_t_wet_bulb, &
+            out_t_dew_point, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, &
+            out_degree_of_saturation
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
+        integer(c_int32_t), target :: note(7)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, rel_hum%value, pressure%value]
+        s = [t_dry_bulb%std_dev, rel_hum%std_dev, pressure%std_dev]
+        code = propagate_6(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "t_dry_bulb"
+        case (2)
+            out_hum_ratio%input = "rel_hum"
+        case (3)
+            out_hum_ratio%input = "pressure"
+        end select
+        out_t_wet_bulb%value = ov(2); out_t_wet_bulb%std_dev = os(2)
+        out_t_wet_bulb%gradient = g(:,2); out_t_wet_bulb%note = note(2)
+        out_t_wet_bulb%input = ""
+        select case (note(2) / 256)
+        case (1)
+            out_t_wet_bulb%input = "t_dry_bulb"
+        case (2)
+            out_t_wet_bulb%input = "rel_hum"
+        case (3)
+            out_t_wet_bulb%input = "pressure"
+        end select
+        out_t_dew_point%value = ov(3); out_t_dew_point%std_dev = os(3)
+        out_t_dew_point%gradient = g(:,3); out_t_dew_point%note = note(3)
+        out_t_dew_point%input = ""
+        select case (note(3) / 256)
+        case (1)
+            out_t_dew_point%input = "t_dry_bulb"
+        case (2)
+            out_t_dew_point%input = "rel_hum"
+        case (3)
+            out_t_dew_point%input = "pressure"
+        end select
+        out_vap_pres%value = ov(4); out_vap_pres%std_dev = os(4)
+        out_vap_pres%gradient = g(:,4); out_vap_pres%note = note(4)
+        out_vap_pres%input = ""
+        select case (note(4) / 256)
+        case (1)
+            out_vap_pres%input = "t_dry_bulb"
+        case (2)
+            out_vap_pres%input = "rel_hum"
+        case (3)
+            out_vap_pres%input = "pressure"
+        end select
+        out_moist_air_enthalpy%value = ov(5); out_moist_air_enthalpy%std_dev = os(5)
+        out_moist_air_enthalpy%gradient = g(:,5); out_moist_air_enthalpy%note = note(5)
+        out_moist_air_enthalpy%input = ""
+        select case (note(5) / 256)
+        case (1)
+            out_moist_air_enthalpy%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_enthalpy%input = "rel_hum"
+        case (3)
+            out_moist_air_enthalpy%input = "pressure"
+        end select
+        out_moist_air_volume%value = ov(6); out_moist_air_volume%std_dev = os(6)
+        out_moist_air_volume%gradient = g(:,6); out_moist_air_volume%note = note(6)
+        out_moist_air_volume%input = ""
+        select case (note(6) / 256)
+        case (1)
+            out_moist_air_volume%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_volume%input = "rel_hum"
+        case (3)
+            out_moist_air_volume%input = "pressure"
+        end select
+        out_degree_of_saturation%value = ov(7); out_degree_of_saturation%std_dev = os(7)
+        out_degree_of_saturation%gradient = g(:,7); out_degree_of_saturation%note = note(7)
+        out_degree_of_saturation%input = ""
+        select case (note(7) / 256)
+        case (1)
+            out_degree_of_saturation%input = "t_dry_bulb"
+        case (2)
+            out_degree_of_saturation%input = "rel_hum"
+        case (3)
+            out_degree_of_saturation%input = "pressure"
+        end select
+    end function uncertain_6
+
+    function uncertain_7(t_dry_bulb, t_dew_point, pressure, out_hum_ratio, &
+        out_t_wet_bulb, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, &
+        out_moist_air_volume, out_degree_of_saturation, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, t_dew_point, pressure
+        type(measured_result), intent(inout) :: out_hum_ratio, out_t_wet_bulb, &
+            out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, &
+            out_degree_of_saturation
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
+        integer(c_int32_t), target :: note(7)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, t_dew_point%value, pressure%value]
+        s = [t_dry_bulb%std_dev, t_dew_point%std_dev, pressure%std_dev]
+        code = propagate_7(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "t_dry_bulb"
+        case (2)
+            out_hum_ratio%input = "t_dew_point"
+        case (3)
+            out_hum_ratio%input = "pressure"
+        end select
+        out_t_wet_bulb%value = ov(2); out_t_wet_bulb%std_dev = os(2)
+        out_t_wet_bulb%gradient = g(:,2); out_t_wet_bulb%note = note(2)
+        out_t_wet_bulb%input = ""
+        select case (note(2) / 256)
+        case (1)
+            out_t_wet_bulb%input = "t_dry_bulb"
+        case (2)
+            out_t_wet_bulb%input = "t_dew_point"
+        case (3)
+            out_t_wet_bulb%input = "pressure"
+        end select
+        out_rel_hum%value = ov(3); out_rel_hum%std_dev = os(3)
+        out_rel_hum%gradient = g(:,3); out_rel_hum%note = note(3)
+        out_rel_hum%input = ""
+        select case (note(3) / 256)
+        case (1)
+            out_rel_hum%input = "t_dry_bulb"
+        case (2)
+            out_rel_hum%input = "t_dew_point"
+        case (3)
+            out_rel_hum%input = "pressure"
+        end select
+        out_vap_pres%value = ov(4); out_vap_pres%std_dev = os(4)
+        out_vap_pres%gradient = g(:,4); out_vap_pres%note = note(4)
+        out_vap_pres%input = ""
+        select case (note(4) / 256)
+        case (1)
+            out_vap_pres%input = "t_dry_bulb"
+        case (2)
+            out_vap_pres%input = "t_dew_point"
+        case (3)
+            out_vap_pres%input = "pressure"
+        end select
+        out_moist_air_enthalpy%value = ov(5); out_moist_air_enthalpy%std_dev = os(5)
+        out_moist_air_enthalpy%gradient = g(:,5); out_moist_air_enthalpy%note = note(5)
+        out_moist_air_enthalpy%input = ""
+        select case (note(5) / 256)
+        case (1)
+            out_moist_air_enthalpy%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_enthalpy%input = "t_dew_point"
+        case (3)
+            out_moist_air_enthalpy%input = "pressure"
+        end select
+        out_moist_air_volume%value = ov(6); out_moist_air_volume%std_dev = os(6)
+        out_moist_air_volume%gradient = g(:,6); out_moist_air_volume%note = note(6)
+        out_moist_air_volume%input = ""
+        select case (note(6) / 256)
+        case (1)
+            out_moist_air_volume%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_volume%input = "t_dew_point"
+        case (3)
+            out_moist_air_volume%input = "pressure"
+        end select
+        out_degree_of_saturation%value = ov(7); out_degree_of_saturation%std_dev = os(7)
+        out_degree_of_saturation%gradient = g(:,7); out_degree_of_saturation%note = note(7)
+        out_degree_of_saturation%input = ""
+        select case (note(7) / 256)
+        case (1)
+            out_degree_of_saturation%input = "t_dry_bulb"
+        case (2)
+            out_degree_of_saturation%input = "t_dew_point"
+        case (3)
+            out_degree_of_saturation%input = "pressure"
+        end select
+    end function uncertain_7
+
+    function uncertain_8(t_dry_bulb, t_dew_point, pressure, out_hum_ratio, &
+        out_t_wet_bulb, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, &
+        out_moist_air_volume, out_degree_of_saturation, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, t_dew_point, pressure
+        type(measured_result32), intent(inout) :: out_hum_ratio, out_t_wet_bulb, &
+            out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, &
+            out_degree_of_saturation
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
+        integer(c_int32_t), target :: note(7)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, t_dew_point%value, pressure%value]
+        s = [t_dry_bulb%std_dev, t_dew_point%std_dev, pressure%std_dev]
+        code = propagate_8(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "t_dry_bulb"
+        case (2)
+            out_hum_ratio%input = "t_dew_point"
+        case (3)
+            out_hum_ratio%input = "pressure"
+        end select
+        out_t_wet_bulb%value = ov(2); out_t_wet_bulb%std_dev = os(2)
+        out_t_wet_bulb%gradient = g(:,2); out_t_wet_bulb%note = note(2)
+        out_t_wet_bulb%input = ""
+        select case (note(2) / 256)
+        case (1)
+            out_t_wet_bulb%input = "t_dry_bulb"
+        case (2)
+            out_t_wet_bulb%input = "t_dew_point"
+        case (3)
+            out_t_wet_bulb%input = "pressure"
+        end select
+        out_rel_hum%value = ov(3); out_rel_hum%std_dev = os(3)
+        out_rel_hum%gradient = g(:,3); out_rel_hum%note = note(3)
+        out_rel_hum%input = ""
+        select case (note(3) / 256)
+        case (1)
+            out_rel_hum%input = "t_dry_bulb"
+        case (2)
+            out_rel_hum%input = "t_dew_point"
+        case (3)
+            out_rel_hum%input = "pressure"
+        end select
+        out_vap_pres%value = ov(4); out_vap_pres%std_dev = os(4)
+        out_vap_pres%gradient = g(:,4); out_vap_pres%note = note(4)
+        out_vap_pres%input = ""
+        select case (note(4) / 256)
+        case (1)
+            out_vap_pres%input = "t_dry_bulb"
+        case (2)
+            out_vap_pres%input = "t_dew_point"
+        case (3)
+            out_vap_pres%input = "pressure"
+        end select
+        out_moist_air_enthalpy%value = ov(5); out_moist_air_enthalpy%std_dev = os(5)
+        out_moist_air_enthalpy%gradient = g(:,5); out_moist_air_enthalpy%note = note(5)
+        out_moist_air_enthalpy%input = ""
+        select case (note(5) / 256)
+        case (1)
+            out_moist_air_enthalpy%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_enthalpy%input = "t_dew_point"
+        case (3)
+            out_moist_air_enthalpy%input = "pressure"
+        end select
+        out_moist_air_volume%value = ov(6); out_moist_air_volume%std_dev = os(6)
+        out_moist_air_volume%gradient = g(:,6); out_moist_air_volume%note = note(6)
+        out_moist_air_volume%input = ""
+        select case (note(6) / 256)
+        case (1)
+            out_moist_air_volume%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_volume%input = "t_dew_point"
+        case (3)
+            out_moist_air_volume%input = "pressure"
+        end select
+        out_degree_of_saturation%value = ov(7); out_degree_of_saturation%std_dev = os(7)
+        out_degree_of_saturation%gradient = g(:,7); out_degree_of_saturation%note = note(7)
+        out_degree_of_saturation%input = ""
+        select case (note(7) / 256)
+        case (1)
+            out_degree_of_saturation%input = "t_dry_bulb"
+        case (2)
+            out_degree_of_saturation%input = "t_dew_point"
+        case (3)
+            out_degree_of_saturation%input = "pressure"
+        end select
+    end function uncertain_8
+
+    function uncertain_9(t_dry_bulb, t_dew_point, pressure, out_hum_ratio, &
+        out_t_wet_bulb, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, &
+        out_moist_air_volume, out_degree_of_saturation, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, t_dew_point, pressure
+        type(measured_result), intent(inout) :: out_hum_ratio, out_t_wet_bulb, &
+            out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, &
+            out_degree_of_saturation
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
+        integer(c_int32_t), target :: note(7)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, t_dew_point%value, pressure%value]
+        s = [t_dry_bulb%std_dev, t_dew_point%std_dev, pressure%std_dev]
+        code = propagate_9(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "t_dry_bulb"
+        case (2)
+            out_hum_ratio%input = "t_dew_point"
+        case (3)
+            out_hum_ratio%input = "pressure"
+        end select
+        out_t_wet_bulb%value = ov(2); out_t_wet_bulb%std_dev = os(2)
+        out_t_wet_bulb%gradient = g(:,2); out_t_wet_bulb%note = note(2)
+        out_t_wet_bulb%input = ""
+        select case (note(2) / 256)
+        case (1)
+            out_t_wet_bulb%input = "t_dry_bulb"
+        case (2)
+            out_t_wet_bulb%input = "t_dew_point"
+        case (3)
+            out_t_wet_bulb%input = "pressure"
+        end select
+        out_rel_hum%value = ov(3); out_rel_hum%std_dev = os(3)
+        out_rel_hum%gradient = g(:,3); out_rel_hum%note = note(3)
+        out_rel_hum%input = ""
+        select case (note(3) / 256)
+        case (1)
+            out_rel_hum%input = "t_dry_bulb"
+        case (2)
+            out_rel_hum%input = "t_dew_point"
+        case (3)
+            out_rel_hum%input = "pressure"
+        end select
+        out_vap_pres%value = ov(4); out_vap_pres%std_dev = os(4)
+        out_vap_pres%gradient = g(:,4); out_vap_pres%note = note(4)
+        out_vap_pres%input = ""
+        select case (note(4) / 256)
+        case (1)
+            out_vap_pres%input = "t_dry_bulb"
+        case (2)
+            out_vap_pres%input = "t_dew_point"
+        case (3)
+            out_vap_pres%input = "pressure"
+        end select
+        out_moist_air_enthalpy%value = ov(5); out_moist_air_enthalpy%std_dev = os(5)
+        out_moist_air_enthalpy%gradient = g(:,5); out_moist_air_enthalpy%note = note(5)
+        out_moist_air_enthalpy%input = ""
+        select case (note(5) / 256)
+        case (1)
+            out_moist_air_enthalpy%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_enthalpy%input = "t_dew_point"
+        case (3)
+            out_moist_air_enthalpy%input = "pressure"
+        end select
+        out_moist_air_volume%value = ov(6); out_moist_air_volume%std_dev = os(6)
+        out_moist_air_volume%gradient = g(:,6); out_moist_air_volume%note = note(6)
+        out_moist_air_volume%input = ""
+        select case (note(6) / 256)
+        case (1)
+            out_moist_air_volume%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_volume%input = "t_dew_point"
+        case (3)
+            out_moist_air_volume%input = "pressure"
+        end select
+        out_degree_of_saturation%value = ov(7); out_degree_of_saturation%std_dev = os(7)
+        out_degree_of_saturation%gradient = g(:,7); out_degree_of_saturation%note = note(7)
+        out_degree_of_saturation%input = ""
+        select case (note(7) / 256)
+        case (1)
+            out_degree_of_saturation%input = "t_dry_bulb"
+        case (2)
+            out_degree_of_saturation%input = "t_dew_point"
+        case (3)
+            out_degree_of_saturation%input = "pressure"
+        end select
+    end function uncertain_9
+
+    function uncertain_10(t_dry_bulb, t_dew_point, pressure, out_hum_ratio, &
+        out_t_wet_bulb, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, &
+        out_moist_air_volume, out_degree_of_saturation, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, t_dew_point, pressure
+        type(measured_result32), intent(inout) :: out_hum_ratio, out_t_wet_bulb, &
+            out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, &
+            out_degree_of_saturation
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
+        integer(c_int32_t), target :: note(7)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, t_dew_point%value, pressure%value]
+        s = [t_dry_bulb%std_dev, t_dew_point%std_dev, pressure%std_dev]
+        code = propagate_10(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "t_dry_bulb"
+        case (2)
+            out_hum_ratio%input = "t_dew_point"
+        case (3)
+            out_hum_ratio%input = "pressure"
+        end select
+        out_t_wet_bulb%value = ov(2); out_t_wet_bulb%std_dev = os(2)
+        out_t_wet_bulb%gradient = g(:,2); out_t_wet_bulb%note = note(2)
+        out_t_wet_bulb%input = ""
+        select case (note(2) / 256)
+        case (1)
+            out_t_wet_bulb%input = "t_dry_bulb"
+        case (2)
+            out_t_wet_bulb%input = "t_dew_point"
+        case (3)
+            out_t_wet_bulb%input = "pressure"
+        end select
+        out_rel_hum%value = ov(3); out_rel_hum%std_dev = os(3)
+        out_rel_hum%gradient = g(:,3); out_rel_hum%note = note(3)
+        out_rel_hum%input = ""
+        select case (note(3) / 256)
+        case (1)
+            out_rel_hum%input = "t_dry_bulb"
+        case (2)
+            out_rel_hum%input = "t_dew_point"
+        case (3)
+            out_rel_hum%input = "pressure"
+        end select
+        out_vap_pres%value = ov(4); out_vap_pres%std_dev = os(4)
+        out_vap_pres%gradient = g(:,4); out_vap_pres%note = note(4)
+        out_vap_pres%input = ""
+        select case (note(4) / 256)
+        case (1)
+            out_vap_pres%input = "t_dry_bulb"
+        case (2)
+            out_vap_pres%input = "t_dew_point"
+        case (3)
+            out_vap_pres%input = "pressure"
+        end select
+        out_moist_air_enthalpy%value = ov(5); out_moist_air_enthalpy%std_dev = os(5)
+        out_moist_air_enthalpy%gradient = g(:,5); out_moist_air_enthalpy%note = note(5)
+        out_moist_air_enthalpy%input = ""
+        select case (note(5) / 256)
+        case (1)
+            out_moist_air_enthalpy%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_enthalpy%input = "t_dew_point"
+        case (3)
+            out_moist_air_enthalpy%input = "pressure"
+        end select
+        out_moist_air_volume%value = ov(6); out_moist_air_volume%std_dev = os(6)
+        out_moist_air_volume%gradient = g(:,6); out_moist_air_volume%note = note(6)
+        out_moist_air_volume%input = ""
+        select case (note(6) / 256)
+        case (1)
+            out_moist_air_volume%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_volume%input = "t_dew_point"
+        case (3)
+            out_moist_air_volume%input = "pressure"
+        end select
+        out_degree_of_saturation%value = ov(7); out_degree_of_saturation%std_dev = os(7)
+        out_degree_of_saturation%gradient = g(:,7); out_degree_of_saturation%note = note(7)
+        out_degree_of_saturation%input = ""
+        select case (note(7) / 256)
+        case (1)
+            out_degree_of_saturation%input = "t_dry_bulb"
+        case (2)
+            out_degree_of_saturation%input = "t_dew_point"
+        case (3)
+            out_degree_of_saturation%input = "pressure"
+        end select
+    end function uncertain_10
+
+    function uncertain_11(t_dry_bulb, t_wet_bulb, pressure, out_hum_ratio, &
+        out_t_dew_point, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, &
+        out_moist_air_volume, out_degree_of_saturation, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, t_wet_bulb, pressure
+        type(measured_result), intent(inout) :: out_hum_ratio, out_t_dew_point, &
+            out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, &
+            out_degree_of_saturation
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
+        integer(c_int32_t), target :: note(7)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, t_wet_bulb%value, pressure%value]
+        s = [t_dry_bulb%std_dev, t_wet_bulb%std_dev, pressure%std_dev]
+        code = propagate_11(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "t_dry_bulb"
+        case (2)
+            out_hum_ratio%input = "t_wet_bulb"
+        case (3)
+            out_hum_ratio%input = "pressure"
+        end select
+        out_t_dew_point%value = ov(2); out_t_dew_point%std_dev = os(2)
+        out_t_dew_point%gradient = g(:,2); out_t_dew_point%note = note(2)
+        out_t_dew_point%input = ""
+        select case (note(2) / 256)
+        case (1)
+            out_t_dew_point%input = "t_dry_bulb"
+        case (2)
+            out_t_dew_point%input = "t_wet_bulb"
+        case (3)
+            out_t_dew_point%input = "pressure"
+        end select
+        out_rel_hum%value = ov(3); out_rel_hum%std_dev = os(3)
+        out_rel_hum%gradient = g(:,3); out_rel_hum%note = note(3)
+        out_rel_hum%input = ""
+        select case (note(3) / 256)
+        case (1)
+            out_rel_hum%input = "t_dry_bulb"
+        case (2)
+            out_rel_hum%input = "t_wet_bulb"
+        case (3)
+            out_rel_hum%input = "pressure"
+        end select
+        out_vap_pres%value = ov(4); out_vap_pres%std_dev = os(4)
+        out_vap_pres%gradient = g(:,4); out_vap_pres%note = note(4)
+        out_vap_pres%input = ""
+        select case (note(4) / 256)
+        case (1)
+            out_vap_pres%input = "t_dry_bulb"
+        case (2)
+            out_vap_pres%input = "t_wet_bulb"
+        case (3)
+            out_vap_pres%input = "pressure"
+        end select
+        out_moist_air_enthalpy%value = ov(5); out_moist_air_enthalpy%std_dev = os(5)
+        out_moist_air_enthalpy%gradient = g(:,5); out_moist_air_enthalpy%note = note(5)
+        out_moist_air_enthalpy%input = ""
+        select case (note(5) / 256)
+        case (1)
+            out_moist_air_enthalpy%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_enthalpy%input = "t_wet_bulb"
+        case (3)
+            out_moist_air_enthalpy%input = "pressure"
+        end select
+        out_moist_air_volume%value = ov(6); out_moist_air_volume%std_dev = os(6)
+        out_moist_air_volume%gradient = g(:,6); out_moist_air_volume%note = note(6)
+        out_moist_air_volume%input = ""
+        select case (note(6) / 256)
+        case (1)
+            out_moist_air_volume%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_volume%input = "t_wet_bulb"
+        case (3)
+            out_moist_air_volume%input = "pressure"
+        end select
+        out_degree_of_saturation%value = ov(7); out_degree_of_saturation%std_dev = os(7)
+        out_degree_of_saturation%gradient = g(:,7); out_degree_of_saturation%note = note(7)
+        out_degree_of_saturation%input = ""
+        select case (note(7) / 256)
+        case (1)
+            out_degree_of_saturation%input = "t_dry_bulb"
+        case (2)
+            out_degree_of_saturation%input = "t_wet_bulb"
+        case (3)
+            out_degree_of_saturation%input = "pressure"
+        end select
+    end function uncertain_11
+
+    function uncertain_12(t_dry_bulb, t_wet_bulb, pressure, out_hum_ratio, &
+        out_t_dew_point, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, &
+        out_moist_air_volume, out_degree_of_saturation, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, t_wet_bulb, pressure
+        type(measured_result32), intent(inout) :: out_hum_ratio, out_t_dew_point, &
+            out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, &
+            out_degree_of_saturation
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
+        integer(c_int32_t), target :: note(7)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, t_wet_bulb%value, pressure%value]
+        s = [t_dry_bulb%std_dev, t_wet_bulb%std_dev, pressure%std_dev]
+        code = propagate_12(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "t_dry_bulb"
+        case (2)
+            out_hum_ratio%input = "t_wet_bulb"
+        case (3)
+            out_hum_ratio%input = "pressure"
+        end select
+        out_t_dew_point%value = ov(2); out_t_dew_point%std_dev = os(2)
+        out_t_dew_point%gradient = g(:,2); out_t_dew_point%note = note(2)
+        out_t_dew_point%input = ""
+        select case (note(2) / 256)
+        case (1)
+            out_t_dew_point%input = "t_dry_bulb"
+        case (2)
+            out_t_dew_point%input = "t_wet_bulb"
+        case (3)
+            out_t_dew_point%input = "pressure"
+        end select
+        out_rel_hum%value = ov(3); out_rel_hum%std_dev = os(3)
+        out_rel_hum%gradient = g(:,3); out_rel_hum%note = note(3)
+        out_rel_hum%input = ""
+        select case (note(3) / 256)
+        case (1)
+            out_rel_hum%input = "t_dry_bulb"
+        case (2)
+            out_rel_hum%input = "t_wet_bulb"
+        case (3)
+            out_rel_hum%input = "pressure"
+        end select
+        out_vap_pres%value = ov(4); out_vap_pres%std_dev = os(4)
+        out_vap_pres%gradient = g(:,4); out_vap_pres%note = note(4)
+        out_vap_pres%input = ""
+        select case (note(4) / 256)
+        case (1)
+            out_vap_pres%input = "t_dry_bulb"
+        case (2)
+            out_vap_pres%input = "t_wet_bulb"
+        case (3)
+            out_vap_pres%input = "pressure"
+        end select
+        out_moist_air_enthalpy%value = ov(5); out_moist_air_enthalpy%std_dev = os(5)
+        out_moist_air_enthalpy%gradient = g(:,5); out_moist_air_enthalpy%note = note(5)
+        out_moist_air_enthalpy%input = ""
+        select case (note(5) / 256)
+        case (1)
+            out_moist_air_enthalpy%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_enthalpy%input = "t_wet_bulb"
+        case (3)
+            out_moist_air_enthalpy%input = "pressure"
+        end select
+        out_moist_air_volume%value = ov(6); out_moist_air_volume%std_dev = os(6)
+        out_moist_air_volume%gradient = g(:,6); out_moist_air_volume%note = note(6)
+        out_moist_air_volume%input = ""
+        select case (note(6) / 256)
+        case (1)
+            out_moist_air_volume%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_volume%input = "t_wet_bulb"
+        case (3)
+            out_moist_air_volume%input = "pressure"
+        end select
+        out_degree_of_saturation%value = ov(7); out_degree_of_saturation%std_dev = os(7)
+        out_degree_of_saturation%gradient = g(:,7); out_degree_of_saturation%note = note(7)
+        out_degree_of_saturation%input = ""
+        select case (note(7) / 256)
+        case (1)
+            out_degree_of_saturation%input = "t_dry_bulb"
+        case (2)
+            out_degree_of_saturation%input = "t_wet_bulb"
+        case (3)
+            out_degree_of_saturation%input = "pressure"
+        end select
+    end function uncertain_12
+
+    function uncertain_13(t_dry_bulb, t_wet_bulb, pressure, out_hum_ratio, &
+        out_t_dew_point, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, &
+        out_moist_air_volume, out_degree_of_saturation, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, t_wet_bulb, pressure
+        type(measured_result), intent(inout) :: out_hum_ratio, out_t_dew_point, &
+            out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, &
+            out_degree_of_saturation
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
+        integer(c_int32_t), target :: note(7)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, t_wet_bulb%value, pressure%value]
+        s = [t_dry_bulb%std_dev, t_wet_bulb%std_dev, pressure%std_dev]
+        code = propagate_13(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "t_dry_bulb"
+        case (2)
+            out_hum_ratio%input = "t_wet_bulb"
+        case (3)
+            out_hum_ratio%input = "pressure"
+        end select
+        out_t_dew_point%value = ov(2); out_t_dew_point%std_dev = os(2)
+        out_t_dew_point%gradient = g(:,2); out_t_dew_point%note = note(2)
+        out_t_dew_point%input = ""
+        select case (note(2) / 256)
+        case (1)
+            out_t_dew_point%input = "t_dry_bulb"
+        case (2)
+            out_t_dew_point%input = "t_wet_bulb"
+        case (3)
+            out_t_dew_point%input = "pressure"
+        end select
+        out_rel_hum%value = ov(3); out_rel_hum%std_dev = os(3)
+        out_rel_hum%gradient = g(:,3); out_rel_hum%note = note(3)
+        out_rel_hum%input = ""
+        select case (note(3) / 256)
+        case (1)
+            out_rel_hum%input = "t_dry_bulb"
+        case (2)
+            out_rel_hum%input = "t_wet_bulb"
+        case (3)
+            out_rel_hum%input = "pressure"
+        end select
+        out_vap_pres%value = ov(4); out_vap_pres%std_dev = os(4)
+        out_vap_pres%gradient = g(:,4); out_vap_pres%note = note(4)
+        out_vap_pres%input = ""
+        select case (note(4) / 256)
+        case (1)
+            out_vap_pres%input = "t_dry_bulb"
+        case (2)
+            out_vap_pres%input = "t_wet_bulb"
+        case (3)
+            out_vap_pres%input = "pressure"
+        end select
+        out_moist_air_enthalpy%value = ov(5); out_moist_air_enthalpy%std_dev = os(5)
+        out_moist_air_enthalpy%gradient = g(:,5); out_moist_air_enthalpy%note = note(5)
+        out_moist_air_enthalpy%input = ""
+        select case (note(5) / 256)
+        case (1)
+            out_moist_air_enthalpy%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_enthalpy%input = "t_wet_bulb"
+        case (3)
+            out_moist_air_enthalpy%input = "pressure"
+        end select
+        out_moist_air_volume%value = ov(6); out_moist_air_volume%std_dev = os(6)
+        out_moist_air_volume%gradient = g(:,6); out_moist_air_volume%note = note(6)
+        out_moist_air_volume%input = ""
+        select case (note(6) / 256)
+        case (1)
+            out_moist_air_volume%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_volume%input = "t_wet_bulb"
+        case (3)
+            out_moist_air_volume%input = "pressure"
+        end select
+        out_degree_of_saturation%value = ov(7); out_degree_of_saturation%std_dev = os(7)
+        out_degree_of_saturation%gradient = g(:,7); out_degree_of_saturation%note = note(7)
+        out_degree_of_saturation%input = ""
+        select case (note(7) / 256)
+        case (1)
+            out_degree_of_saturation%input = "t_dry_bulb"
+        case (2)
+            out_degree_of_saturation%input = "t_wet_bulb"
+        case (3)
+            out_degree_of_saturation%input = "pressure"
+        end select
+    end function uncertain_13
+
+    function uncertain_14(t_dry_bulb, t_wet_bulb, pressure, out_hum_ratio, &
+        out_t_dew_point, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, &
+        out_moist_air_volume, out_degree_of_saturation, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, t_wet_bulb, pressure
+        type(measured_result32), intent(inout) :: out_hum_ratio, out_t_dew_point, &
+            out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, &
+            out_degree_of_saturation
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(7), os(7), g(3,7)
+        integer(c_int32_t), target :: note(7)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, t_wet_bulb%value, pressure%value]
+        s = [t_dry_bulb%std_dev, t_wet_bulb%std_dev, pressure%std_dev]
+        code = propagate_14(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "t_dry_bulb"
+        case (2)
+            out_hum_ratio%input = "t_wet_bulb"
+        case (3)
+            out_hum_ratio%input = "pressure"
+        end select
+        out_t_dew_point%value = ov(2); out_t_dew_point%std_dev = os(2)
+        out_t_dew_point%gradient = g(:,2); out_t_dew_point%note = note(2)
+        out_t_dew_point%input = ""
+        select case (note(2) / 256)
+        case (1)
+            out_t_dew_point%input = "t_dry_bulb"
+        case (2)
+            out_t_dew_point%input = "t_wet_bulb"
+        case (3)
+            out_t_dew_point%input = "pressure"
+        end select
+        out_rel_hum%value = ov(3); out_rel_hum%std_dev = os(3)
+        out_rel_hum%gradient = g(:,3); out_rel_hum%note = note(3)
+        out_rel_hum%input = ""
+        select case (note(3) / 256)
+        case (1)
+            out_rel_hum%input = "t_dry_bulb"
+        case (2)
+            out_rel_hum%input = "t_wet_bulb"
+        case (3)
+            out_rel_hum%input = "pressure"
+        end select
+        out_vap_pres%value = ov(4); out_vap_pres%std_dev = os(4)
+        out_vap_pres%gradient = g(:,4); out_vap_pres%note = note(4)
+        out_vap_pres%input = ""
+        select case (note(4) / 256)
+        case (1)
+            out_vap_pres%input = "t_dry_bulb"
+        case (2)
+            out_vap_pres%input = "t_wet_bulb"
+        case (3)
+            out_vap_pres%input = "pressure"
+        end select
+        out_moist_air_enthalpy%value = ov(5); out_moist_air_enthalpy%std_dev = os(5)
+        out_moist_air_enthalpy%gradient = g(:,5); out_moist_air_enthalpy%note = note(5)
+        out_moist_air_enthalpy%input = ""
+        select case (note(5) / 256)
+        case (1)
+            out_moist_air_enthalpy%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_enthalpy%input = "t_wet_bulb"
+        case (3)
+            out_moist_air_enthalpy%input = "pressure"
+        end select
+        out_moist_air_volume%value = ov(6); out_moist_air_volume%std_dev = os(6)
+        out_moist_air_volume%gradient = g(:,6); out_moist_air_volume%note = note(6)
+        out_moist_air_volume%input = ""
+        select case (note(6) / 256)
+        case (1)
+            out_moist_air_volume%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_volume%input = "t_wet_bulb"
+        case (3)
+            out_moist_air_volume%input = "pressure"
+        end select
+        out_degree_of_saturation%value = ov(7); out_degree_of_saturation%std_dev = os(7)
+        out_degree_of_saturation%gradient = g(:,7); out_degree_of_saturation%note = note(7)
+        out_degree_of_saturation%input = ""
+        select case (note(7) / 256)
+        case (1)
+            out_degree_of_saturation%input = "t_dry_bulb"
+        case (2)
+            out_degree_of_saturation%input = "t_wet_bulb"
+        case (3)
+            out_degree_of_saturation%input = "pressure"
+        end select
+    end function uncertain_14
+
+    function uncertain_15(t_dry_bulb, hum_ratio, pressure, out_degree_of_saturation, &
+        correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, hum_ratio, pressure
+        type(measured_result), intent(inout) :: out_degree_of_saturation
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
+        s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_15(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_degree_of_saturation%value = ov(1); out_degree_of_saturation%std_dev = os(1)
+        out_degree_of_saturation%gradient = g(:,1); out_degree_of_saturation%note = note(1)
+        out_degree_of_saturation%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_degree_of_saturation%input = "t_dry_bulb"
+        case (2)
+            out_degree_of_saturation%input = "hum_ratio"
+        case (3)
+            out_degree_of_saturation%input = "pressure"
+        end select
+    end function uncertain_15
+
+    function uncertain_16(t_dry_bulb, hum_ratio, pressure, out_degree_of_saturation, &
+        correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, hum_ratio, pressure
+        type(measured_result32), intent(inout) :: out_degree_of_saturation
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
+        s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_16(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_degree_of_saturation%value = ov(1); out_degree_of_saturation%std_dev = os(1)
+        out_degree_of_saturation%gradient = g(:,1); out_degree_of_saturation%note = note(1)
+        out_degree_of_saturation%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_degree_of_saturation%input = "t_dry_bulb"
+        case (2)
+            out_degree_of_saturation%input = "hum_ratio"
+        case (3)
+            out_degree_of_saturation%input = "pressure"
+        end select
+    end function uncertain_16
+
+    function uncertain_17(t_dry_bulb, hum_ratio, pressure, out_degree_of_saturation, &
+        correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, hum_ratio, pressure
+        type(measured_result), intent(inout) :: out_degree_of_saturation
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
+        s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_17(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_degree_of_saturation%value = ov(1); out_degree_of_saturation%std_dev = os(1)
+        out_degree_of_saturation%gradient = g(:,1); out_degree_of_saturation%note = note(1)
+        out_degree_of_saturation%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_degree_of_saturation%input = "t_dry_bulb"
+        case (2)
+            out_degree_of_saturation%input = "hum_ratio"
+        case (3)
+            out_degree_of_saturation%input = "pressure"
+        end select
+    end function uncertain_17
+
+    function uncertain_18(t_dry_bulb, hum_ratio, pressure, out_degree_of_saturation, &
+        correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, hum_ratio, pressure
+        type(measured_result32), intent(inout) :: out_degree_of_saturation
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
+        s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_18(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_degree_of_saturation%value = ov(1); out_degree_of_saturation%std_dev = os(1)
+        out_degree_of_saturation%gradient = g(:,1); out_degree_of_saturation%note = note(1)
+        out_degree_of_saturation%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_degree_of_saturation%input = "t_dry_bulb"
+        case (2)
+            out_degree_of_saturation%input = "hum_ratio"
+        case (3)
+            out_degree_of_saturation%input = "pressure"
+        end select
+    end function uncertain_18
+
+    function uncertain_19(t_dry_bulb, pressure, out_dry_air_density, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, pressure
+        type(measured_result), intent(inout) :: out_dry_air_density
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, pressure%value]
+        s = [t_dry_bulb%std_dev, pressure%std_dev]
+        code = propagate_19(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_dry_air_density%value = ov(1); out_dry_air_density%std_dev = os(1)
+        out_dry_air_density%gradient = g(:,1); out_dry_air_density%note = note(1)
+        out_dry_air_density%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_dry_air_density%input = "t_dry_bulb"
+        case (2)
+            out_dry_air_density%input = "pressure"
+        end select
+    end function uncertain_19
+
+    function uncertain_20(t_dry_bulb, pressure, out_dry_air_density, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, pressure
+        type(measured_result32), intent(inout) :: out_dry_air_density
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, pressure%value]
+        s = [t_dry_bulb%std_dev, pressure%std_dev]
+        code = propagate_20(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_dry_air_density%value = ov(1); out_dry_air_density%std_dev = os(1)
+        out_dry_air_density%gradient = g(:,1); out_dry_air_density%note = note(1)
+        out_dry_air_density%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_dry_air_density%input = "t_dry_bulb"
+        case (2)
+            out_dry_air_density%input = "pressure"
+        end select
+    end function uncertain_20
+
+    function uncertain_21(t_dry_bulb, pressure, out_dry_air_density, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, pressure
+        type(measured_result), intent(inout) :: out_dry_air_density
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, pressure%value]
+        s = [t_dry_bulb%std_dev, pressure%std_dev]
+        code = propagate_21(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_dry_air_density%value = ov(1); out_dry_air_density%std_dev = os(1)
+        out_dry_air_density%gradient = g(:,1); out_dry_air_density%note = note(1)
+        out_dry_air_density%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_dry_air_density%input = "t_dry_bulb"
+        case (2)
+            out_dry_air_density%input = "pressure"
+        end select
+    end function uncertain_21
+
+    function uncertain_22(t_dry_bulb, pressure, out_dry_air_density, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, pressure
+        type(measured_result32), intent(inout) :: out_dry_air_density
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, pressure%value]
+        s = [t_dry_bulb%std_dev, pressure%std_dev]
+        code = propagate_22(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_dry_air_density%value = ov(1); out_dry_air_density%std_dev = os(1)
+        out_dry_air_density%gradient = g(:,1); out_dry_air_density%note = note(1)
+        out_dry_air_density%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_dry_air_density%input = "t_dry_bulb"
+        case (2)
+            out_dry_air_density%input = "pressure"
+        end select
+    end function uncertain_22
+
+    function uncertain_23(t_dry_bulb, out_dry_air_enthalpy, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb
+        type(measured_result), intent(inout) :: out_dry_air_enthalpy
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value]
+        s = [t_dry_bulb%std_dev]
+        code = propagate_23(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_dry_air_enthalpy%value = ov(1); out_dry_air_enthalpy%std_dev = os(1)
+        out_dry_air_enthalpy%gradient = g(:,1); out_dry_air_enthalpy%note = note(1)
+        out_dry_air_enthalpy%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_dry_air_enthalpy%input = "t_dry_bulb"
+        end select
+    end function uncertain_23
+
+    function uncertain_24(t_dry_bulb, out_dry_air_enthalpy, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb
+        type(measured_result32), intent(inout) :: out_dry_air_enthalpy
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value]
+        s = [t_dry_bulb%std_dev]
+        code = propagate_24(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_dry_air_enthalpy%value = ov(1); out_dry_air_enthalpy%std_dev = os(1)
+        out_dry_air_enthalpy%gradient = g(:,1); out_dry_air_enthalpy%note = note(1)
+        out_dry_air_enthalpy%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_dry_air_enthalpy%input = "t_dry_bulb"
+        end select
+    end function uncertain_24
+
+    function uncertain_25(t_dry_bulb, out_dry_air_enthalpy, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb
+        type(measured_result), intent(inout) :: out_dry_air_enthalpy
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value]
+        s = [t_dry_bulb%std_dev]
+        code = propagate_25(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_dry_air_enthalpy%value = ov(1); out_dry_air_enthalpy%std_dev = os(1)
+        out_dry_air_enthalpy%gradient = g(:,1); out_dry_air_enthalpy%note = note(1)
+        out_dry_air_enthalpy%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_dry_air_enthalpy%input = "t_dry_bulb"
+        end select
+    end function uncertain_25
+
+    function uncertain_26(t_dry_bulb, out_dry_air_enthalpy, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb
+        type(measured_result32), intent(inout) :: out_dry_air_enthalpy
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value]
+        s = [t_dry_bulb%std_dev]
+        code = propagate_26(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_dry_air_enthalpy%value = ov(1); out_dry_air_enthalpy%std_dev = os(1)
+        out_dry_air_enthalpy%gradient = g(:,1); out_dry_air_enthalpy%note = note(1)
+        out_dry_air_enthalpy%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_dry_air_enthalpy%input = "t_dry_bulb"
+        end select
+    end function uncertain_26
+
+    function uncertain_27(t_dry_bulb, pressure, out_dry_air_volume, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, pressure
+        type(measured_result), intent(inout) :: out_dry_air_volume
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, pressure%value]
+        s = [t_dry_bulb%std_dev, pressure%std_dev]
+        code = propagate_27(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_dry_air_volume%value = ov(1); out_dry_air_volume%std_dev = os(1)
+        out_dry_air_volume%gradient = g(:,1); out_dry_air_volume%note = note(1)
+        out_dry_air_volume%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_dry_air_volume%input = "t_dry_bulb"
+        case (2)
+            out_dry_air_volume%input = "pressure"
+        end select
+    end function uncertain_27
+
+    function uncertain_28(t_dry_bulb, pressure, out_dry_air_volume, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, pressure
+        type(measured_result32), intent(inout) :: out_dry_air_volume
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, pressure%value]
+        s = [t_dry_bulb%std_dev, pressure%std_dev]
+        code = propagate_28(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_dry_air_volume%value = ov(1); out_dry_air_volume%std_dev = os(1)
+        out_dry_air_volume%gradient = g(:,1); out_dry_air_volume%note = note(1)
+        out_dry_air_volume%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_dry_air_volume%input = "t_dry_bulb"
+        case (2)
+            out_dry_air_volume%input = "pressure"
+        end select
+    end function uncertain_28
+
+    function uncertain_29(t_dry_bulb, pressure, out_dry_air_volume, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, pressure
+        type(measured_result), intent(inout) :: out_dry_air_volume
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, pressure%value]
+        s = [t_dry_bulb%std_dev, pressure%std_dev]
+        code = propagate_29(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_dry_air_volume%value = ov(1); out_dry_air_volume%std_dev = os(1)
+        out_dry_air_volume%gradient = g(:,1); out_dry_air_volume%note = note(1)
+        out_dry_air_volume%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_dry_air_volume%input = "t_dry_bulb"
+        case (2)
+            out_dry_air_volume%input = "pressure"
+        end select
+    end function uncertain_29
+
+    function uncertain_30(t_dry_bulb, pressure, out_dry_air_volume, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, pressure
+        type(measured_result32), intent(inout) :: out_dry_air_volume
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, pressure%value]
+        s = [t_dry_bulb%std_dev, pressure%std_dev]
+        code = propagate_30(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_dry_air_volume%value = ov(1); out_dry_air_volume%std_dev = os(1)
+        out_dry_air_volume%gradient = g(:,1); out_dry_air_volume%note = note(1)
+        out_dry_air_volume%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_dry_air_volume%input = "t_dry_bulb"
+        case (2)
+            out_dry_air_volume%input = "pressure"
+        end select
+    end function uncertain_30
+
+    function uncertain_31(enthalpy, t_dry_bulb, out_hum_ratio, correlation) result(code)
+        type(measured), intent(in) :: enthalpy, t_dry_bulb
+        type(measured_result), intent(inout) :: out_hum_ratio
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [enthalpy%value, t_dry_bulb%value]
+        s = [enthalpy%std_dev, t_dry_bulb%std_dev]
+        code = propagate_31(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "enthalpy"
+        case (2)
+            out_hum_ratio%input = "t_dry_bulb"
+        end select
+    end function uncertain_31
+
+    function uncertain_32(enthalpy, t_dry_bulb, out_hum_ratio, correlation) result(code)
+        type(measured32), intent(in) :: enthalpy, t_dry_bulb
+        type(measured_result32), intent(inout) :: out_hum_ratio
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [enthalpy%value, t_dry_bulb%value]
+        s = [enthalpy%std_dev, t_dry_bulb%std_dev]
+        code = propagate_32(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "enthalpy"
+        case (2)
+            out_hum_ratio%input = "t_dry_bulb"
+        end select
+    end function uncertain_32
+
+    function uncertain_33(enthalpy, t_dry_bulb, out_hum_ratio, correlation) result(code)
+        type(measured), intent(in) :: enthalpy, t_dry_bulb
+        type(measured_result), intent(inout) :: out_hum_ratio
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [enthalpy%value, t_dry_bulb%value]
+        s = [enthalpy%std_dev, t_dry_bulb%std_dev]
+        code = propagate_33(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "enthalpy"
+        case (2)
+            out_hum_ratio%input = "t_dry_bulb"
+        end select
+    end function uncertain_33
+
+    function uncertain_34(enthalpy, t_dry_bulb, out_hum_ratio, correlation) result(code)
+        type(measured32), intent(in) :: enthalpy, t_dry_bulb
+        type(measured_result32), intent(inout) :: out_hum_ratio
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [enthalpy%value, t_dry_bulb%value]
+        s = [enthalpy%std_dev, t_dry_bulb%std_dev]
+        code = propagate_34(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "enthalpy"
+        case (2)
+            out_hum_ratio%input = "t_dry_bulb"
+        end select
+    end function uncertain_34
+
+    function uncertain_35(t_dry_bulb, rel_hum, pressure, out_hum_ratio, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, rel_hum, pressure
+        type(measured_result), intent(inout) :: out_hum_ratio
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, rel_hum%value, pressure%value]
+        s = [t_dry_bulb%std_dev, rel_hum%std_dev, pressure%std_dev]
+        code = propagate_35(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "t_dry_bulb"
+        case (2)
+            out_hum_ratio%input = "rel_hum"
+        case (3)
+            out_hum_ratio%input = "pressure"
+        end select
+    end function uncertain_35
+
+    function uncertain_36(t_dry_bulb, rel_hum, pressure, out_hum_ratio, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, rel_hum, pressure
+        type(measured_result32), intent(inout) :: out_hum_ratio
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, rel_hum%value, pressure%value]
+        s = [t_dry_bulb%std_dev, rel_hum%std_dev, pressure%std_dev]
+        code = propagate_36(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "t_dry_bulb"
+        case (2)
+            out_hum_ratio%input = "rel_hum"
+        case (3)
+            out_hum_ratio%input = "pressure"
+        end select
+    end function uncertain_36
+
+    function uncertain_37(t_dry_bulb, rel_hum, pressure, out_hum_ratio, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, rel_hum, pressure
+        type(measured_result), intent(inout) :: out_hum_ratio
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, rel_hum%value, pressure%value]
+        s = [t_dry_bulb%std_dev, rel_hum%std_dev, pressure%std_dev]
+        code = propagate_37(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "t_dry_bulb"
+        case (2)
+            out_hum_ratio%input = "rel_hum"
+        case (3)
+            out_hum_ratio%input = "pressure"
+        end select
+    end function uncertain_37
+
+    function uncertain_38(t_dry_bulb, rel_hum, pressure, out_hum_ratio, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, rel_hum, pressure
+        type(measured_result32), intent(inout) :: out_hum_ratio
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, rel_hum%value, pressure%value]
+        s = [t_dry_bulb%std_dev, rel_hum%std_dev, pressure%std_dev]
+        code = propagate_38(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "t_dry_bulb"
+        case (2)
+            out_hum_ratio%input = "rel_hum"
+        case (3)
+            out_hum_ratio%input = "pressure"
+        end select
+    end function uncertain_38
+
+    function uncertain_39(specific_hum, out_hum_ratio, correlation) result(code)
+        type(measured), intent(in) :: specific_hum
+        type(measured_result), intent(inout) :: out_hum_ratio
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [specific_hum%value]
+        s = [specific_hum%std_dev]
+        code = propagate_39(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "specific_hum"
+        end select
+    end function uncertain_39
+
+    function uncertain_40(specific_hum, out_hum_ratio, correlation) result(code)
+        type(measured32), intent(in) :: specific_hum
+        type(measured_result32), intent(inout) :: out_hum_ratio
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [specific_hum%value]
+        s = [specific_hum%std_dev]
+        code = propagate_40(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "specific_hum"
+        end select
+    end function uncertain_40
+
+    function uncertain_41(specific_hum, out_hum_ratio, correlation) result(code)
+        type(measured), intent(in) :: specific_hum
+        type(measured_result), intent(inout) :: out_hum_ratio
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [specific_hum%value]
+        s = [specific_hum%std_dev]
+        code = propagate_41(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "specific_hum"
+        end select
+    end function uncertain_41
+
+    function uncertain_42(specific_hum, out_hum_ratio, correlation) result(code)
+        type(measured32), intent(in) :: specific_hum
+        type(measured_result32), intent(inout) :: out_hum_ratio
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [specific_hum%value]
+        s = [specific_hum%std_dev]
+        code = propagate_42(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "specific_hum"
+        end select
+    end function uncertain_42
+
+    function uncertain_43(t_dew_point, pressure, out_hum_ratio, correlation) result(code)
+        type(measured), intent(in) :: t_dew_point, pressure
+        type(measured_result), intent(inout) :: out_hum_ratio
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dew_point%value, pressure%value]
+        s = [t_dew_point%std_dev, pressure%std_dev]
+        code = propagate_43(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "t_dew_point"
+        case (2)
+            out_hum_ratio%input = "pressure"
+        end select
+    end function uncertain_43
+
+    function uncertain_44(t_dew_point, pressure, out_hum_ratio, correlation) result(code)
+        type(measured32), intent(in) :: t_dew_point, pressure
+        type(measured_result32), intent(inout) :: out_hum_ratio
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dew_point%value, pressure%value]
+        s = [t_dew_point%std_dev, pressure%std_dev]
+        code = propagate_44(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "t_dew_point"
+        case (2)
+            out_hum_ratio%input = "pressure"
+        end select
+    end function uncertain_44
+
+    function uncertain_45(t_dew_point, pressure, out_hum_ratio, correlation) result(code)
+        type(measured), intent(in) :: t_dew_point, pressure
+        type(measured_result), intent(inout) :: out_hum_ratio
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dew_point%value, pressure%value]
+        s = [t_dew_point%std_dev, pressure%std_dev]
+        code = propagate_45(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "t_dew_point"
+        case (2)
+            out_hum_ratio%input = "pressure"
+        end select
+    end function uncertain_45
+
+    function uncertain_46(t_dew_point, pressure, out_hum_ratio, correlation) result(code)
+        type(measured32), intent(in) :: t_dew_point, pressure
+        type(measured_result32), intent(inout) :: out_hum_ratio
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dew_point%value, pressure%value]
+        s = [t_dew_point%std_dev, pressure%std_dev]
+        code = propagate_46(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "t_dew_point"
+        case (2)
+            out_hum_ratio%input = "pressure"
+        end select
+    end function uncertain_46
+
+    function uncertain_47(t_dry_bulb, t_wet_bulb, pressure, out_hum_ratio, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, t_wet_bulb, pressure
+        type(measured_result), intent(inout) :: out_hum_ratio
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, t_wet_bulb%value, pressure%value]
+        s = [t_dry_bulb%std_dev, t_wet_bulb%std_dev, pressure%std_dev]
+        code = propagate_47(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "t_dry_bulb"
+        case (2)
+            out_hum_ratio%input = "t_wet_bulb"
+        case (3)
+            out_hum_ratio%input = "pressure"
+        end select
+    end function uncertain_47
+
+    function uncertain_48(t_dry_bulb, t_wet_bulb, pressure, out_hum_ratio, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, t_wet_bulb, pressure
+        type(measured_result32), intent(inout) :: out_hum_ratio
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, t_wet_bulb%value, pressure%value]
+        s = [t_dry_bulb%std_dev, t_wet_bulb%std_dev, pressure%std_dev]
+        code = propagate_48(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "t_dry_bulb"
+        case (2)
+            out_hum_ratio%input = "t_wet_bulb"
+        case (3)
+            out_hum_ratio%input = "pressure"
+        end select
+    end function uncertain_48
+
+    function uncertain_49(t_dry_bulb, t_wet_bulb, pressure, out_hum_ratio, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, t_wet_bulb, pressure
+        type(measured_result), intent(inout) :: out_hum_ratio
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, t_wet_bulb%value, pressure%value]
+        s = [t_dry_bulb%std_dev, t_wet_bulb%std_dev, pressure%std_dev]
+        code = propagate_49(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "t_dry_bulb"
+        case (2)
+            out_hum_ratio%input = "t_wet_bulb"
+        case (3)
+            out_hum_ratio%input = "pressure"
+        end select
+    end function uncertain_49
+
+    function uncertain_50(t_dry_bulb, t_wet_bulb, pressure, out_hum_ratio, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, t_wet_bulb, pressure
+        type(measured_result32), intent(inout) :: out_hum_ratio
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, t_wet_bulb%value, pressure%value]
+        s = [t_dry_bulb%std_dev, t_wet_bulb%std_dev, pressure%std_dev]
+        code = propagate_50(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "t_dry_bulb"
+        case (2)
+            out_hum_ratio%input = "t_wet_bulb"
+        case (3)
+            out_hum_ratio%input = "pressure"
+        end select
+    end function uncertain_50
+
+    function uncertain_51(vap_pres, pressure, out_hum_ratio, correlation) result(code)
+        type(measured), intent(in) :: vap_pres, pressure
+        type(measured_result), intent(inout) :: out_hum_ratio
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [vap_pres%value, pressure%value]
+        s = [vap_pres%std_dev, pressure%std_dev]
+        code = propagate_51(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "vap_pres"
+        case (2)
+            out_hum_ratio%input = "pressure"
+        end select
+    end function uncertain_51
+
+    function uncertain_52(vap_pres, pressure, out_hum_ratio, correlation) result(code)
+        type(measured32), intent(in) :: vap_pres, pressure
+        type(measured_result32), intent(inout) :: out_hum_ratio
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [vap_pres%value, pressure%value]
+        s = [vap_pres%std_dev, pressure%std_dev]
+        code = propagate_52(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "vap_pres"
+        case (2)
+            out_hum_ratio%input = "pressure"
+        end select
+    end function uncertain_52
+
+    function uncertain_53(vap_pres, pressure, out_hum_ratio, correlation) result(code)
+        type(measured), intent(in) :: vap_pres, pressure
+        type(measured_result), intent(inout) :: out_hum_ratio
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [vap_pres%value, pressure%value]
+        s = [vap_pres%std_dev, pressure%std_dev]
+        code = propagate_53(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "vap_pres"
+        case (2)
+            out_hum_ratio%input = "pressure"
+        end select
+    end function uncertain_53
+
+    function uncertain_54(vap_pres, pressure, out_hum_ratio, correlation) result(code)
+        type(measured32), intent(in) :: vap_pres, pressure
+        type(measured_result32), intent(inout) :: out_hum_ratio
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [vap_pres%value, pressure%value]
+        s = [vap_pres%std_dev, pressure%std_dev]
+        code = propagate_54(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_hum_ratio%value = ov(1); out_hum_ratio%std_dev = os(1)
+        out_hum_ratio%gradient = g(:,1); out_hum_ratio%note = note(1)
+        out_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_hum_ratio%input = "vap_pres"
+        case (2)
+            out_hum_ratio%input = "pressure"
+        end select
+    end function uncertain_54
+
+    function uncertain_55(t_dry_bulb, hum_ratio, pressure, out_moist_air_density, &
+        correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, hum_ratio, pressure
+        type(measured_result), intent(inout) :: out_moist_air_density
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
+        s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_55(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_moist_air_density%value = ov(1); out_moist_air_density%std_dev = os(1)
+        out_moist_air_density%gradient = g(:,1); out_moist_air_density%note = note(1)
+        out_moist_air_density%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_moist_air_density%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_density%input = "hum_ratio"
+        case (3)
+            out_moist_air_density%input = "pressure"
+        end select
+    end function uncertain_55
+
+    function uncertain_56(t_dry_bulb, hum_ratio, pressure, out_moist_air_density, &
+        correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, hum_ratio, pressure
+        type(measured_result32), intent(inout) :: out_moist_air_density
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
+        s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_56(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_moist_air_density%value = ov(1); out_moist_air_density%std_dev = os(1)
+        out_moist_air_density%gradient = g(:,1); out_moist_air_density%note = note(1)
+        out_moist_air_density%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_moist_air_density%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_density%input = "hum_ratio"
+        case (3)
+            out_moist_air_density%input = "pressure"
+        end select
+    end function uncertain_56
+
+    function uncertain_57(t_dry_bulb, hum_ratio, pressure, out_moist_air_density, &
+        correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, hum_ratio, pressure
+        type(measured_result), intent(inout) :: out_moist_air_density
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
+        s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_57(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_moist_air_density%value = ov(1); out_moist_air_density%std_dev = os(1)
+        out_moist_air_density%gradient = g(:,1); out_moist_air_density%note = note(1)
+        out_moist_air_density%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_moist_air_density%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_density%input = "hum_ratio"
+        case (3)
+            out_moist_air_density%input = "pressure"
+        end select
+    end function uncertain_57
+
+    function uncertain_58(t_dry_bulb, hum_ratio, pressure, out_moist_air_density, &
+        correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, hum_ratio, pressure
+        type(measured_result32), intent(inout) :: out_moist_air_density
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
+        s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_58(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_moist_air_density%value = ov(1); out_moist_air_density%std_dev = os(1)
+        out_moist_air_density%gradient = g(:,1); out_moist_air_density%note = note(1)
+        out_moist_air_density%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_moist_air_density%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_density%input = "hum_ratio"
+        case (3)
+            out_moist_air_density%input = "pressure"
+        end select
+    end function uncertain_58
+
+    function uncertain_59(t_dry_bulb, hum_ratio, out_moist_air_enthalpy, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, hum_ratio
+        type(measured_result), intent(inout) :: out_moist_air_enthalpy
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, hum_ratio%value]
+        s = [t_dry_bulb%std_dev, hum_ratio%std_dev]
+        code = propagate_59(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_moist_air_enthalpy%value = ov(1); out_moist_air_enthalpy%std_dev = os(1)
+        out_moist_air_enthalpy%gradient = g(:,1); out_moist_air_enthalpy%note = note(1)
+        out_moist_air_enthalpy%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_moist_air_enthalpy%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_enthalpy%input = "hum_ratio"
+        end select
+    end function uncertain_59
+
+    function uncertain_60(t_dry_bulb, hum_ratio, out_moist_air_enthalpy, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, hum_ratio
+        type(measured_result32), intent(inout) :: out_moist_air_enthalpy
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, hum_ratio%value]
+        s = [t_dry_bulb%std_dev, hum_ratio%std_dev]
+        code = propagate_60(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_moist_air_enthalpy%value = ov(1); out_moist_air_enthalpy%std_dev = os(1)
+        out_moist_air_enthalpy%gradient = g(:,1); out_moist_air_enthalpy%note = note(1)
+        out_moist_air_enthalpy%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_moist_air_enthalpy%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_enthalpy%input = "hum_ratio"
+        end select
+    end function uncertain_60
+
+    function uncertain_61(t_dry_bulb, hum_ratio, out_moist_air_enthalpy, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, hum_ratio
+        type(measured_result), intent(inout) :: out_moist_air_enthalpy
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, hum_ratio%value]
+        s = [t_dry_bulb%std_dev, hum_ratio%std_dev]
+        code = propagate_61(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_moist_air_enthalpy%value = ov(1); out_moist_air_enthalpy%std_dev = os(1)
+        out_moist_air_enthalpy%gradient = g(:,1); out_moist_air_enthalpy%note = note(1)
+        out_moist_air_enthalpy%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_moist_air_enthalpy%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_enthalpy%input = "hum_ratio"
+        end select
+    end function uncertain_61
+
+    function uncertain_62(t_dry_bulb, hum_ratio, out_moist_air_enthalpy, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, hum_ratio
+        type(measured_result32), intent(inout) :: out_moist_air_enthalpy
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, hum_ratio%value]
+        s = [t_dry_bulb%std_dev, hum_ratio%std_dev]
+        code = propagate_62(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_moist_air_enthalpy%value = ov(1); out_moist_air_enthalpy%std_dev = os(1)
+        out_moist_air_enthalpy%gradient = g(:,1); out_moist_air_enthalpy%note = note(1)
+        out_moist_air_enthalpy%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_moist_air_enthalpy%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_enthalpy%input = "hum_ratio"
+        end select
+    end function uncertain_62
+
+    function uncertain_63(t_dry_bulb, hum_ratio, pressure, out_moist_air_volume, &
+        correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, hum_ratio, pressure
+        type(measured_result), intent(inout) :: out_moist_air_volume
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
+        s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_63(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_moist_air_volume%value = ov(1); out_moist_air_volume%std_dev = os(1)
+        out_moist_air_volume%gradient = g(:,1); out_moist_air_volume%note = note(1)
+        out_moist_air_volume%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_moist_air_volume%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_volume%input = "hum_ratio"
+        case (3)
+            out_moist_air_volume%input = "pressure"
+        end select
+    end function uncertain_63
+
+    function uncertain_64(t_dry_bulb, hum_ratio, pressure, out_moist_air_volume, &
+        correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, hum_ratio, pressure
+        type(measured_result32), intent(inout) :: out_moist_air_volume
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
+        s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_64(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_moist_air_volume%value = ov(1); out_moist_air_volume%std_dev = os(1)
+        out_moist_air_volume%gradient = g(:,1); out_moist_air_volume%note = note(1)
+        out_moist_air_volume%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_moist_air_volume%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_volume%input = "hum_ratio"
+        case (3)
+            out_moist_air_volume%input = "pressure"
+        end select
+    end function uncertain_64
+
+    function uncertain_65(t_dry_bulb, hum_ratio, pressure, out_moist_air_volume, &
+        correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, hum_ratio, pressure
+        type(measured_result), intent(inout) :: out_moist_air_volume
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
+        s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_65(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_moist_air_volume%value = ov(1); out_moist_air_volume%std_dev = os(1)
+        out_moist_air_volume%gradient = g(:,1); out_moist_air_volume%note = note(1)
+        out_moist_air_volume%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_moist_air_volume%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_volume%input = "hum_ratio"
+        case (3)
+            out_moist_air_volume%input = "pressure"
+        end select
+    end function uncertain_65
+
+    function uncertain_66(t_dry_bulb, hum_ratio, pressure, out_moist_air_volume, &
+        correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, hum_ratio, pressure
+        type(measured_result32), intent(inout) :: out_moist_air_volume
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
+        s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_66(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_moist_air_volume%value = ov(1); out_moist_air_volume%std_dev = os(1)
+        out_moist_air_volume%gradient = g(:,1); out_moist_air_volume%note = note(1)
+        out_moist_air_volume%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_moist_air_volume%input = "t_dry_bulb"
+        case (2)
+            out_moist_air_volume%input = "hum_ratio"
+        case (3)
+            out_moist_air_volume%input = "pressure"
+        end select
+    end function uncertain_66
+
+    function uncertain_67(t_dry_bulb, hum_ratio, pressure, out_rel_hum, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, hum_ratio, pressure
+        type(measured_result), intent(inout) :: out_rel_hum
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
+        s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_67(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_rel_hum%value = ov(1); out_rel_hum%std_dev = os(1)
+        out_rel_hum%gradient = g(:,1); out_rel_hum%note = note(1)
+        out_rel_hum%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_rel_hum%input = "t_dry_bulb"
+        case (2)
+            out_rel_hum%input = "hum_ratio"
+        case (3)
+            out_rel_hum%input = "pressure"
+        end select
+    end function uncertain_67
+
+    function uncertain_68(t_dry_bulb, hum_ratio, pressure, out_rel_hum, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, hum_ratio, pressure
+        type(measured_result32), intent(inout) :: out_rel_hum
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
+        s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_68(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_rel_hum%value = ov(1); out_rel_hum%std_dev = os(1)
+        out_rel_hum%gradient = g(:,1); out_rel_hum%note = note(1)
+        out_rel_hum%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_rel_hum%input = "t_dry_bulb"
+        case (2)
+            out_rel_hum%input = "hum_ratio"
+        case (3)
+            out_rel_hum%input = "pressure"
+        end select
+    end function uncertain_68
+
+    function uncertain_69(t_dry_bulb, hum_ratio, pressure, out_rel_hum, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, hum_ratio, pressure
+        type(measured_result), intent(inout) :: out_rel_hum
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
+        s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_69(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_rel_hum%value = ov(1); out_rel_hum%std_dev = os(1)
+        out_rel_hum%gradient = g(:,1); out_rel_hum%note = note(1)
+        out_rel_hum%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_rel_hum%input = "t_dry_bulb"
+        case (2)
+            out_rel_hum%input = "hum_ratio"
+        case (3)
+            out_rel_hum%input = "pressure"
+        end select
+    end function uncertain_69
+
+    function uncertain_70(t_dry_bulb, hum_ratio, pressure, out_rel_hum, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, hum_ratio, pressure
+        type(measured_result32), intent(inout) :: out_rel_hum
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
+        s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_70(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_rel_hum%value = ov(1); out_rel_hum%std_dev = os(1)
+        out_rel_hum%gradient = g(:,1); out_rel_hum%note = note(1)
+        out_rel_hum%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_rel_hum%input = "t_dry_bulb"
+        case (2)
+            out_rel_hum%input = "hum_ratio"
+        case (3)
+            out_rel_hum%input = "pressure"
+        end select
+    end function uncertain_70
+
+    function uncertain_71(t_dry_bulb, t_dew_point, out_rel_hum, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, t_dew_point
+        type(measured_result), intent(inout) :: out_rel_hum
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, t_dew_point%value]
+        s = [t_dry_bulb%std_dev, t_dew_point%std_dev]
+        code = propagate_71(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_rel_hum%value = ov(1); out_rel_hum%std_dev = os(1)
+        out_rel_hum%gradient = g(:,1); out_rel_hum%note = note(1)
+        out_rel_hum%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_rel_hum%input = "t_dry_bulb"
+        case (2)
+            out_rel_hum%input = "t_dew_point"
+        end select
+    end function uncertain_71
+
+    function uncertain_72(t_dry_bulb, t_dew_point, out_rel_hum, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, t_dew_point
+        type(measured_result32), intent(inout) :: out_rel_hum
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, t_dew_point%value]
+        s = [t_dry_bulb%std_dev, t_dew_point%std_dev]
+        code = propagate_72(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_rel_hum%value = ov(1); out_rel_hum%std_dev = os(1)
+        out_rel_hum%gradient = g(:,1); out_rel_hum%note = note(1)
+        out_rel_hum%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_rel_hum%input = "t_dry_bulb"
+        case (2)
+            out_rel_hum%input = "t_dew_point"
+        end select
+    end function uncertain_72
+
+    function uncertain_73(t_dry_bulb, t_dew_point, out_rel_hum, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, t_dew_point
+        type(measured_result), intent(inout) :: out_rel_hum
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, t_dew_point%value]
+        s = [t_dry_bulb%std_dev, t_dew_point%std_dev]
+        code = propagate_73(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_rel_hum%value = ov(1); out_rel_hum%std_dev = os(1)
+        out_rel_hum%gradient = g(:,1); out_rel_hum%note = note(1)
+        out_rel_hum%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_rel_hum%input = "t_dry_bulb"
+        case (2)
+            out_rel_hum%input = "t_dew_point"
+        end select
+    end function uncertain_73
+
+    function uncertain_74(t_dry_bulb, t_dew_point, out_rel_hum, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, t_dew_point
+        type(measured_result32), intent(inout) :: out_rel_hum
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, t_dew_point%value]
+        s = [t_dry_bulb%std_dev, t_dew_point%std_dev]
+        code = propagate_74(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_rel_hum%value = ov(1); out_rel_hum%std_dev = os(1)
+        out_rel_hum%gradient = g(:,1); out_rel_hum%note = note(1)
+        out_rel_hum%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_rel_hum%input = "t_dry_bulb"
+        case (2)
+            out_rel_hum%input = "t_dew_point"
+        end select
+    end function uncertain_74
+
+    function uncertain_75(t_dry_bulb, t_wet_bulb, pressure, out_rel_hum, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, t_wet_bulb, pressure
+        type(measured_result), intent(inout) :: out_rel_hum
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, t_wet_bulb%value, pressure%value]
+        s = [t_dry_bulb%std_dev, t_wet_bulb%std_dev, pressure%std_dev]
+        code = propagate_75(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_rel_hum%value = ov(1); out_rel_hum%std_dev = os(1)
+        out_rel_hum%gradient = g(:,1); out_rel_hum%note = note(1)
+        out_rel_hum%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_rel_hum%input = "t_dry_bulb"
+        case (2)
+            out_rel_hum%input = "t_wet_bulb"
+        case (3)
+            out_rel_hum%input = "pressure"
+        end select
+    end function uncertain_75
+
+    function uncertain_76(t_dry_bulb, t_wet_bulb, pressure, out_rel_hum, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, t_wet_bulb, pressure
+        type(measured_result32), intent(inout) :: out_rel_hum
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, t_wet_bulb%value, pressure%value]
+        s = [t_dry_bulb%std_dev, t_wet_bulb%std_dev, pressure%std_dev]
+        code = propagate_76(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_rel_hum%value = ov(1); out_rel_hum%std_dev = os(1)
+        out_rel_hum%gradient = g(:,1); out_rel_hum%note = note(1)
+        out_rel_hum%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_rel_hum%input = "t_dry_bulb"
+        case (2)
+            out_rel_hum%input = "t_wet_bulb"
+        case (3)
+            out_rel_hum%input = "pressure"
+        end select
+    end function uncertain_76
+
+    function uncertain_77(t_dry_bulb, t_wet_bulb, pressure, out_rel_hum, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, t_wet_bulb, pressure
+        type(measured_result), intent(inout) :: out_rel_hum
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, t_wet_bulb%value, pressure%value]
+        s = [t_dry_bulb%std_dev, t_wet_bulb%std_dev, pressure%std_dev]
+        code = propagate_77(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_rel_hum%value = ov(1); out_rel_hum%std_dev = os(1)
+        out_rel_hum%gradient = g(:,1); out_rel_hum%note = note(1)
+        out_rel_hum%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_rel_hum%input = "t_dry_bulb"
+        case (2)
+            out_rel_hum%input = "t_wet_bulb"
+        case (3)
+            out_rel_hum%input = "pressure"
+        end select
+    end function uncertain_77
+
+    function uncertain_78(t_dry_bulb, t_wet_bulb, pressure, out_rel_hum, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, t_wet_bulb, pressure
+        type(measured_result32), intent(inout) :: out_rel_hum
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, t_wet_bulb%value, pressure%value]
+        s = [t_dry_bulb%std_dev, t_wet_bulb%std_dev, pressure%std_dev]
+        code = propagate_78(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_rel_hum%value = ov(1); out_rel_hum%std_dev = os(1)
+        out_rel_hum%gradient = g(:,1); out_rel_hum%note = note(1)
+        out_rel_hum%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_rel_hum%input = "t_dry_bulb"
+        case (2)
+            out_rel_hum%input = "t_wet_bulb"
+        case (3)
+            out_rel_hum%input = "pressure"
+        end select
+    end function uncertain_78
+
+    function uncertain_79(t_dry_bulb, vap_pres, out_rel_hum, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, vap_pres
+        type(measured_result), intent(inout) :: out_rel_hum
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, vap_pres%value]
+        s = [t_dry_bulb%std_dev, vap_pres%std_dev]
+        code = propagate_79(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_rel_hum%value = ov(1); out_rel_hum%std_dev = os(1)
+        out_rel_hum%gradient = g(:,1); out_rel_hum%note = note(1)
+        out_rel_hum%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_rel_hum%input = "t_dry_bulb"
+        case (2)
+            out_rel_hum%input = "vap_pres"
+        end select
+    end function uncertain_79
+
+    function uncertain_80(t_dry_bulb, vap_pres, out_rel_hum, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, vap_pres
+        type(measured_result32), intent(inout) :: out_rel_hum
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, vap_pres%value]
+        s = [t_dry_bulb%std_dev, vap_pres%std_dev]
+        code = propagate_80(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_rel_hum%value = ov(1); out_rel_hum%std_dev = os(1)
+        out_rel_hum%gradient = g(:,1); out_rel_hum%note = note(1)
+        out_rel_hum%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_rel_hum%input = "t_dry_bulb"
+        case (2)
+            out_rel_hum%input = "vap_pres"
+        end select
+    end function uncertain_80
+
+    function uncertain_81(t_dry_bulb, vap_pres, out_rel_hum, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, vap_pres
+        type(measured_result), intent(inout) :: out_rel_hum
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, vap_pres%value]
+        s = [t_dry_bulb%std_dev, vap_pres%std_dev]
+        code = propagate_81(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_rel_hum%value = ov(1); out_rel_hum%std_dev = os(1)
+        out_rel_hum%gradient = g(:,1); out_rel_hum%note = note(1)
+        out_rel_hum%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_rel_hum%input = "t_dry_bulb"
+        case (2)
+            out_rel_hum%input = "vap_pres"
+        end select
+    end function uncertain_81
+
+    function uncertain_82(t_dry_bulb, vap_pres, out_rel_hum, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, vap_pres
+        type(measured_result32), intent(inout) :: out_rel_hum
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, vap_pres%value]
+        s = [t_dry_bulb%std_dev, vap_pres%std_dev]
+        code = propagate_82(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_rel_hum%value = ov(1); out_rel_hum%std_dev = os(1)
+        out_rel_hum%gradient = g(:,1); out_rel_hum%note = note(1)
+        out_rel_hum%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_rel_hum%input = "t_dry_bulb"
+        case (2)
+            out_rel_hum%input = "vap_pres"
+        end select
+    end function uncertain_82
+
+    function uncertain_83(t_dry_bulb, pressure, out_sat_air_enthalpy, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, pressure
+        type(measured_result), intent(inout) :: out_sat_air_enthalpy
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, pressure%value]
+        s = [t_dry_bulb%std_dev, pressure%std_dev]
+        code = propagate_83(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_sat_air_enthalpy%value = ov(1); out_sat_air_enthalpy%std_dev = os(1)
+        out_sat_air_enthalpy%gradient = g(:,1); out_sat_air_enthalpy%note = note(1)
+        out_sat_air_enthalpy%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_sat_air_enthalpy%input = "t_dry_bulb"
+        case (2)
+            out_sat_air_enthalpy%input = "pressure"
+        end select
+    end function uncertain_83
+
+    function uncertain_84(t_dry_bulb, pressure, out_sat_air_enthalpy, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, pressure
+        type(measured_result32), intent(inout) :: out_sat_air_enthalpy
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, pressure%value]
+        s = [t_dry_bulb%std_dev, pressure%std_dev]
+        code = propagate_84(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_sat_air_enthalpy%value = ov(1); out_sat_air_enthalpy%std_dev = os(1)
+        out_sat_air_enthalpy%gradient = g(:,1); out_sat_air_enthalpy%note = note(1)
+        out_sat_air_enthalpy%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_sat_air_enthalpy%input = "t_dry_bulb"
+        case (2)
+            out_sat_air_enthalpy%input = "pressure"
+        end select
+    end function uncertain_84
+
+    function uncertain_85(t_dry_bulb, pressure, out_sat_air_enthalpy, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, pressure
+        type(measured_result), intent(inout) :: out_sat_air_enthalpy
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, pressure%value]
+        s = [t_dry_bulb%std_dev, pressure%std_dev]
+        code = propagate_85(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_sat_air_enthalpy%value = ov(1); out_sat_air_enthalpy%std_dev = os(1)
+        out_sat_air_enthalpy%gradient = g(:,1); out_sat_air_enthalpy%note = note(1)
+        out_sat_air_enthalpy%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_sat_air_enthalpy%input = "t_dry_bulb"
+        case (2)
+            out_sat_air_enthalpy%input = "pressure"
+        end select
+    end function uncertain_85
+
+    function uncertain_86(t_dry_bulb, pressure, out_sat_air_enthalpy, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, pressure
+        type(measured_result32), intent(inout) :: out_sat_air_enthalpy
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, pressure%value]
+        s = [t_dry_bulb%std_dev, pressure%std_dev]
+        code = propagate_86(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_sat_air_enthalpy%value = ov(1); out_sat_air_enthalpy%std_dev = os(1)
+        out_sat_air_enthalpy%gradient = g(:,1); out_sat_air_enthalpy%note = note(1)
+        out_sat_air_enthalpy%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_sat_air_enthalpy%input = "t_dry_bulb"
+        case (2)
+            out_sat_air_enthalpy%input = "pressure"
+        end select
+    end function uncertain_86
+
+    function uncertain_87(t_dry_bulb, pressure, out_sat_hum_ratio, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, pressure
+        type(measured_result), intent(inout) :: out_sat_hum_ratio
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, pressure%value]
+        s = [t_dry_bulb%std_dev, pressure%std_dev]
+        code = propagate_87(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_sat_hum_ratio%value = ov(1); out_sat_hum_ratio%std_dev = os(1)
+        out_sat_hum_ratio%gradient = g(:,1); out_sat_hum_ratio%note = note(1)
+        out_sat_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_sat_hum_ratio%input = "t_dry_bulb"
+        case (2)
+            out_sat_hum_ratio%input = "pressure"
+        end select
+    end function uncertain_87
+
+    function uncertain_88(t_dry_bulb, pressure, out_sat_hum_ratio, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, pressure
+        type(measured_result32), intent(inout) :: out_sat_hum_ratio
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, pressure%value]
+        s = [t_dry_bulb%std_dev, pressure%std_dev]
+        code = propagate_88(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_sat_hum_ratio%value = ov(1); out_sat_hum_ratio%std_dev = os(1)
+        out_sat_hum_ratio%gradient = g(:,1); out_sat_hum_ratio%note = note(1)
+        out_sat_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_sat_hum_ratio%input = "t_dry_bulb"
+        case (2)
+            out_sat_hum_ratio%input = "pressure"
+        end select
+    end function uncertain_88
+
+    function uncertain_89(t_dry_bulb, pressure, out_sat_hum_ratio, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, pressure
+        type(measured_result), intent(inout) :: out_sat_hum_ratio
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, pressure%value]
+        s = [t_dry_bulb%std_dev, pressure%std_dev]
+        code = propagate_89(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_sat_hum_ratio%value = ov(1); out_sat_hum_ratio%std_dev = os(1)
+        out_sat_hum_ratio%gradient = g(:,1); out_sat_hum_ratio%note = note(1)
+        out_sat_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_sat_hum_ratio%input = "t_dry_bulb"
+        case (2)
+            out_sat_hum_ratio%input = "pressure"
+        end select
+    end function uncertain_89
+
+    function uncertain_90(t_dry_bulb, pressure, out_sat_hum_ratio, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, pressure
+        type(measured_result32), intent(inout) :: out_sat_hum_ratio
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, pressure%value]
+        s = [t_dry_bulb%std_dev, pressure%std_dev]
+        code = propagate_90(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_sat_hum_ratio%value = ov(1); out_sat_hum_ratio%std_dev = os(1)
+        out_sat_hum_ratio%gradient = g(:,1); out_sat_hum_ratio%note = note(1)
+        out_sat_hum_ratio%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_sat_hum_ratio%input = "t_dry_bulb"
+        case (2)
+            out_sat_hum_ratio%input = "pressure"
+        end select
+    end function uncertain_90
+
+    function uncertain_91(t_dry_bulb, out_sat_vap_pres, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb
+        type(measured_result), intent(inout) :: out_sat_vap_pres
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value]
+        s = [t_dry_bulb%std_dev]
+        code = propagate_91(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_sat_vap_pres%value = ov(1); out_sat_vap_pres%std_dev = os(1)
+        out_sat_vap_pres%gradient = g(:,1); out_sat_vap_pres%note = note(1)
+        out_sat_vap_pres%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_sat_vap_pres%input = "t_dry_bulb"
+        end select
+    end function uncertain_91
+
+    function uncertain_92(t_dry_bulb, out_sat_vap_pres, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb
+        type(measured_result32), intent(inout) :: out_sat_vap_pres
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value]
+        s = [t_dry_bulb%std_dev]
+        code = propagate_92(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_sat_vap_pres%value = ov(1); out_sat_vap_pres%std_dev = os(1)
+        out_sat_vap_pres%gradient = g(:,1); out_sat_vap_pres%note = note(1)
+        out_sat_vap_pres%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_sat_vap_pres%input = "t_dry_bulb"
+        end select
+    end function uncertain_92
+
+    function uncertain_93(t_dry_bulb, out_sat_vap_pres, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb
+        type(measured_result), intent(inout) :: out_sat_vap_pres
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value]
+        s = [t_dry_bulb%std_dev]
+        code = propagate_93(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_sat_vap_pres%value = ov(1); out_sat_vap_pres%std_dev = os(1)
+        out_sat_vap_pres%gradient = g(:,1); out_sat_vap_pres%note = note(1)
+        out_sat_vap_pres%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_sat_vap_pres%input = "t_dry_bulb"
+        end select
+    end function uncertain_93
+
+    function uncertain_94(t_dry_bulb, out_sat_vap_pres, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb
+        type(measured_result32), intent(inout) :: out_sat_vap_pres
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value]
+        s = [t_dry_bulb%std_dev]
+        code = propagate_94(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_sat_vap_pres%value = ov(1); out_sat_vap_pres%std_dev = os(1)
+        out_sat_vap_pres%gradient = g(:,1); out_sat_vap_pres%note = note(1)
+        out_sat_vap_pres%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_sat_vap_pres%input = "t_dry_bulb"
+        end select
+    end function uncertain_94
+
+    function uncertain_95(station_pressure, altitude, t_dry_bulb, &
+        out_sea_level_pressure, correlation) result(code)
+        type(measured), intent(in) :: station_pressure, altitude, t_dry_bulb
+        type(measured_result), intent(inout) :: out_sea_level_pressure
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [station_pressure%value, altitude%value, t_dry_bulb%value]
+        s = [station_pressure%std_dev, altitude%std_dev, t_dry_bulb%std_dev]
+        code = propagate_95(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_sea_level_pressure%value = ov(1); out_sea_level_pressure%std_dev = os(1)
+        out_sea_level_pressure%gradient = g(:,1); out_sea_level_pressure%note = note(1)
+        out_sea_level_pressure%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_sea_level_pressure%input = "station_pressure"
+        case (2)
+            out_sea_level_pressure%input = "altitude"
+        case (3)
+            out_sea_level_pressure%input = "t_dry_bulb"
+        end select
+    end function uncertain_95
+
+    function uncertain_96(station_pressure, altitude, t_dry_bulb, &
+        out_sea_level_pressure, correlation) result(code)
+        type(measured32), intent(in) :: station_pressure, altitude, t_dry_bulb
+        type(measured_result32), intent(inout) :: out_sea_level_pressure
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [station_pressure%value, altitude%value, t_dry_bulb%value]
+        s = [station_pressure%std_dev, altitude%std_dev, t_dry_bulb%std_dev]
+        code = propagate_96(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_sea_level_pressure%value = ov(1); out_sea_level_pressure%std_dev = os(1)
+        out_sea_level_pressure%gradient = g(:,1); out_sea_level_pressure%note = note(1)
+        out_sea_level_pressure%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_sea_level_pressure%input = "station_pressure"
+        case (2)
+            out_sea_level_pressure%input = "altitude"
+        case (3)
+            out_sea_level_pressure%input = "t_dry_bulb"
+        end select
+    end function uncertain_96
+
+    function uncertain_97(station_pressure, altitude, t_dry_bulb, &
+        out_sea_level_pressure, correlation) result(code)
+        type(measured), intent(in) :: station_pressure, altitude, t_dry_bulb
+        type(measured_result), intent(inout) :: out_sea_level_pressure
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [station_pressure%value, altitude%value, t_dry_bulb%value]
+        s = [station_pressure%std_dev, altitude%std_dev, t_dry_bulb%std_dev]
+        code = propagate_97(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_sea_level_pressure%value = ov(1); out_sea_level_pressure%std_dev = os(1)
+        out_sea_level_pressure%gradient = g(:,1); out_sea_level_pressure%note = note(1)
+        out_sea_level_pressure%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_sea_level_pressure%input = "station_pressure"
+        case (2)
+            out_sea_level_pressure%input = "altitude"
+        case (3)
+            out_sea_level_pressure%input = "t_dry_bulb"
+        end select
+    end function uncertain_97
+
+    function uncertain_98(station_pressure, altitude, t_dry_bulb, &
+        out_sea_level_pressure, correlation) result(code)
+        type(measured32), intent(in) :: station_pressure, altitude, t_dry_bulb
+        type(measured_result32), intent(inout) :: out_sea_level_pressure
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [station_pressure%value, altitude%value, t_dry_bulb%value]
+        s = [station_pressure%std_dev, altitude%std_dev, t_dry_bulb%std_dev]
+        code = propagate_98(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_sea_level_pressure%value = ov(1); out_sea_level_pressure%std_dev = os(1)
+        out_sea_level_pressure%gradient = g(:,1); out_sea_level_pressure%note = note(1)
+        out_sea_level_pressure%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_sea_level_pressure%input = "station_pressure"
+        case (2)
+            out_sea_level_pressure%input = "altitude"
+        case (3)
+            out_sea_level_pressure%input = "t_dry_bulb"
+        end select
+    end function uncertain_98
+
+    function uncertain_99(hum_ratio, out_specific_hum, correlation) result(code)
+        type(measured), intent(in) :: hum_ratio
+        type(measured_result), intent(inout) :: out_specific_hum
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [hum_ratio%value]
+        s = [hum_ratio%std_dev]
+        code = propagate_99(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_specific_hum%value = ov(1); out_specific_hum%std_dev = os(1)
+        out_specific_hum%gradient = g(:,1); out_specific_hum%note = note(1)
+        out_specific_hum%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_specific_hum%input = "hum_ratio"
+        end select
+    end function uncertain_99
+
+    function uncertain_100(hum_ratio, out_specific_hum, correlation) result(code)
+        type(measured32), intent(in) :: hum_ratio
+        type(measured_result32), intent(inout) :: out_specific_hum
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [hum_ratio%value]
+        s = [hum_ratio%std_dev]
+        code = propagate_100(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_specific_hum%value = ov(1); out_specific_hum%std_dev = os(1)
+        out_specific_hum%gradient = g(:,1); out_specific_hum%note = note(1)
+        out_specific_hum%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_specific_hum%input = "hum_ratio"
+        end select
+    end function uncertain_100
+
+    function uncertain_101(hum_ratio, out_specific_hum, correlation) result(code)
+        type(measured), intent(in) :: hum_ratio
+        type(measured_result), intent(inout) :: out_specific_hum
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [hum_ratio%value]
+        s = [hum_ratio%std_dev]
+        code = propagate_101(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_specific_hum%value = ov(1); out_specific_hum%std_dev = os(1)
+        out_specific_hum%gradient = g(:,1); out_specific_hum%note = note(1)
+        out_specific_hum%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_specific_hum%input = "hum_ratio"
+        end select
+    end function uncertain_101
+
+    function uncertain_102(hum_ratio, out_specific_hum, correlation) result(code)
+        type(measured32), intent(in) :: hum_ratio
+        type(measured_result32), intent(inout) :: out_specific_hum
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [hum_ratio%value]
+        s = [hum_ratio%std_dev]
+        code = propagate_102(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_specific_hum%value = ov(1); out_specific_hum%std_dev = os(1)
+        out_specific_hum%gradient = g(:,1); out_specific_hum%note = note(1)
+        out_specific_hum%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_specific_hum%input = "hum_ratio"
+        end select
+    end function uncertain_102
+
+    function uncertain_103(altitude, out_standard_atm_pressure, correlation) result(code)
+        type(measured), intent(in) :: altitude
+        type(measured_result), intent(inout) :: out_standard_atm_pressure
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [altitude%value]
+        s = [altitude%std_dev]
+        code = propagate_103(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_standard_atm_pressure%value = ov(1); out_standard_atm_pressure%std_dev = os(1)
+        out_standard_atm_pressure%gradient = g(:,1); out_standard_atm_pressure%note = note(1)
+        out_standard_atm_pressure%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_standard_atm_pressure%input = "altitude"
+        end select
+    end function uncertain_103
+
+    function uncertain_104(altitude, out_standard_atm_pressure, correlation) result(code)
+        type(measured32), intent(in) :: altitude
+        type(measured_result32), intent(inout) :: out_standard_atm_pressure
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [altitude%value]
+        s = [altitude%std_dev]
+        code = propagate_104(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_standard_atm_pressure%value = ov(1); out_standard_atm_pressure%std_dev = os(1)
+        out_standard_atm_pressure%gradient = g(:,1); out_standard_atm_pressure%note = note(1)
+        out_standard_atm_pressure%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_standard_atm_pressure%input = "altitude"
+        end select
+    end function uncertain_104
+
+    function uncertain_105(altitude, out_standard_atm_pressure, correlation) result(code)
+        type(measured), intent(in) :: altitude
+        type(measured_result), intent(inout) :: out_standard_atm_pressure
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [altitude%value]
+        s = [altitude%std_dev]
+        code = propagate_105(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_standard_atm_pressure%value = ov(1); out_standard_atm_pressure%std_dev = os(1)
+        out_standard_atm_pressure%gradient = g(:,1); out_standard_atm_pressure%note = note(1)
+        out_standard_atm_pressure%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_standard_atm_pressure%input = "altitude"
+        end select
+    end function uncertain_105
+
+    function uncertain_106(altitude, out_standard_atm_pressure, correlation) result(code)
+        type(measured32), intent(in) :: altitude
+        type(measured_result32), intent(inout) :: out_standard_atm_pressure
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [altitude%value]
+        s = [altitude%std_dev]
+        code = propagate_106(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_standard_atm_pressure%value = ov(1); out_standard_atm_pressure%std_dev = os(1)
+        out_standard_atm_pressure%gradient = g(:,1); out_standard_atm_pressure%note = note(1)
+        out_standard_atm_pressure%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_standard_atm_pressure%input = "altitude"
+        end select
+    end function uncertain_106
+
+    function uncertain_107(altitude, out_standard_atm_temperature, correlation) result(code)
+        type(measured), intent(in) :: altitude
+        type(measured_result), intent(inout) :: out_standard_atm_temperature
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [altitude%value]
+        s = [altitude%std_dev]
+        code = propagate_107(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_standard_atm_temperature%value = ov(1); out_standard_atm_temperature%std_dev = os(1)
+        out_standard_atm_temperature%gradient = g(:,1); out_standard_atm_temperature%note = note(1)
+        out_standard_atm_temperature%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_standard_atm_temperature%input = "altitude"
+        end select
+    end function uncertain_107
+
+    function uncertain_108(altitude, out_standard_atm_temperature, correlation) result(code)
+        type(measured32), intent(in) :: altitude
+        type(measured_result32), intent(inout) :: out_standard_atm_temperature
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [altitude%value]
+        s = [altitude%std_dev]
+        code = propagate_108(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_standard_atm_temperature%value = ov(1); out_standard_atm_temperature%std_dev = os(1)
+        out_standard_atm_temperature%gradient = g(:,1); out_standard_atm_temperature%note = note(1)
+        out_standard_atm_temperature%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_standard_atm_temperature%input = "altitude"
+        end select
+    end function uncertain_108
+
+    function uncertain_109(altitude, out_standard_atm_temperature, correlation) result(code)
+        type(measured), intent(in) :: altitude
+        type(measured_result), intent(inout) :: out_standard_atm_temperature
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [altitude%value]
+        s = [altitude%std_dev]
+        code = propagate_109(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_standard_atm_temperature%value = ov(1); out_standard_atm_temperature%std_dev = os(1)
+        out_standard_atm_temperature%gradient = g(:,1); out_standard_atm_temperature%note = note(1)
+        out_standard_atm_temperature%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_standard_atm_temperature%input = "altitude"
+        end select
+    end function uncertain_109
+
+    function uncertain_110(altitude, out_standard_atm_temperature, correlation) result(code)
+        type(measured32), intent(in) :: altitude
+        type(measured_result32), intent(inout) :: out_standard_atm_temperature
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [altitude%value]
+        s = [altitude%std_dev]
+        code = propagate_110(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_standard_atm_temperature%value = ov(1); out_standard_atm_temperature%std_dev = os(1)
+        out_standard_atm_temperature%gradient = g(:,1); out_standard_atm_temperature%note = note(1)
+        out_standard_atm_temperature%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_standard_atm_temperature%input = "altitude"
+        end select
+    end function uncertain_110
+
+    function uncertain_111(sea_level_pressure, altitude, t_dry_bulb, &
+        out_station_pressure, correlation) result(code)
+        type(measured), intent(in) :: sea_level_pressure, altitude, t_dry_bulb
+        type(measured_result), intent(inout) :: out_station_pressure
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [sea_level_pressure%value, altitude%value, t_dry_bulb%value]
+        s = [sea_level_pressure%std_dev, altitude%std_dev, t_dry_bulb%std_dev]
+        code = propagate_111(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_station_pressure%value = ov(1); out_station_pressure%std_dev = os(1)
+        out_station_pressure%gradient = g(:,1); out_station_pressure%note = note(1)
+        out_station_pressure%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_station_pressure%input = "sea_level_pressure"
+        case (2)
+            out_station_pressure%input = "altitude"
+        case (3)
+            out_station_pressure%input = "t_dry_bulb"
+        end select
+    end function uncertain_111
+
+    function uncertain_112(sea_level_pressure, altitude, t_dry_bulb, &
+        out_station_pressure, correlation) result(code)
+        type(measured32), intent(in) :: sea_level_pressure, altitude, t_dry_bulb
+        type(measured_result32), intent(inout) :: out_station_pressure
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [sea_level_pressure%value, altitude%value, t_dry_bulb%value]
+        s = [sea_level_pressure%std_dev, altitude%std_dev, t_dry_bulb%std_dev]
+        code = propagate_112(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_station_pressure%value = ov(1); out_station_pressure%std_dev = os(1)
+        out_station_pressure%gradient = g(:,1); out_station_pressure%note = note(1)
+        out_station_pressure%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_station_pressure%input = "sea_level_pressure"
+        case (2)
+            out_station_pressure%input = "altitude"
+        case (3)
+            out_station_pressure%input = "t_dry_bulb"
+        end select
+    end function uncertain_112
+
+    function uncertain_113(sea_level_pressure, altitude, t_dry_bulb, &
+        out_station_pressure, correlation) result(code)
+        type(measured), intent(in) :: sea_level_pressure, altitude, t_dry_bulb
+        type(measured_result), intent(inout) :: out_station_pressure
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [sea_level_pressure%value, altitude%value, t_dry_bulb%value]
+        s = [sea_level_pressure%std_dev, altitude%std_dev, t_dry_bulb%std_dev]
+        code = propagate_113(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_station_pressure%value = ov(1); out_station_pressure%std_dev = os(1)
+        out_station_pressure%gradient = g(:,1); out_station_pressure%note = note(1)
+        out_station_pressure%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_station_pressure%input = "sea_level_pressure"
+        case (2)
+            out_station_pressure%input = "altitude"
+        case (3)
+            out_station_pressure%input = "t_dry_bulb"
+        end select
+    end function uncertain_113
+
+    function uncertain_114(sea_level_pressure, altitude, t_dry_bulb, &
+        out_station_pressure, correlation) result(code)
+        type(measured32), intent(in) :: sea_level_pressure, altitude, t_dry_bulb
+        type(measured_result32), intent(inout) :: out_station_pressure
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [sea_level_pressure%value, altitude%value, t_dry_bulb%value]
+        s = [sea_level_pressure%std_dev, altitude%std_dev, t_dry_bulb%std_dev]
+        code = propagate_114(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_station_pressure%value = ov(1); out_station_pressure%std_dev = os(1)
+        out_station_pressure%gradient = g(:,1); out_station_pressure%note = note(1)
+        out_station_pressure%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_station_pressure%input = "sea_level_pressure"
+        case (2)
+            out_station_pressure%input = "altitude"
+        case (3)
+            out_station_pressure%input = "t_dry_bulb"
+        end select
+    end function uncertain_114
+
+    function uncertain_115(t_kelvin, out_t_celsius, correlation) result(code)
+        type(measured), intent(in) :: t_kelvin
+        type(measured_result), intent(inout) :: out_t_celsius
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_kelvin%value]
+        s = [t_kelvin%std_dev]
+        code = propagate_115(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_celsius%value = ov(1); out_t_celsius%std_dev = os(1)
+        out_t_celsius%gradient = g(:,1); out_t_celsius%note = note(1)
+        out_t_celsius%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_celsius%input = "t_kelvin"
+        end select
+    end function uncertain_115
+
+    function uncertain_116(t_kelvin, out_t_celsius, correlation) result(code)
+        type(measured32), intent(in) :: t_kelvin
+        type(measured_result32), intent(inout) :: out_t_celsius
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_kelvin%value]
+        s = [t_kelvin%std_dev]
+        code = propagate_116(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_celsius%value = ov(1); out_t_celsius%std_dev = os(1)
+        out_t_celsius%gradient = g(:,1); out_t_celsius%note = note(1)
+        out_t_celsius%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_celsius%input = "t_kelvin"
+        end select
+    end function uncertain_116
+
+    function uncertain_117(t_dry_bulb, hum_ratio, pressure, out_t_dew_point, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, hum_ratio, pressure
+        type(measured_result), intent(inout) :: out_t_dew_point
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
+        s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_117(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_dew_point%value = ov(1); out_t_dew_point%std_dev = os(1)
+        out_t_dew_point%gradient = g(:,1); out_t_dew_point%note = note(1)
+        out_t_dew_point%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_dew_point%input = "t_dry_bulb"
+        case (2)
+            out_t_dew_point%input = "hum_ratio"
+        case (3)
+            out_t_dew_point%input = "pressure"
+        end select
+    end function uncertain_117
+
+    function uncertain_118(t_dry_bulb, hum_ratio, pressure, out_t_dew_point, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, hum_ratio, pressure
+        type(measured_result32), intent(inout) :: out_t_dew_point
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
+        s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_118(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_dew_point%value = ov(1); out_t_dew_point%std_dev = os(1)
+        out_t_dew_point%gradient = g(:,1); out_t_dew_point%note = note(1)
+        out_t_dew_point%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_dew_point%input = "t_dry_bulb"
+        case (2)
+            out_t_dew_point%input = "hum_ratio"
+        case (3)
+            out_t_dew_point%input = "pressure"
+        end select
+    end function uncertain_118
+
+    function uncertain_119(t_dry_bulb, hum_ratio, pressure, out_t_dew_point, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, hum_ratio, pressure
+        type(measured_result), intent(inout) :: out_t_dew_point
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
+        s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_119(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_dew_point%value = ov(1); out_t_dew_point%std_dev = os(1)
+        out_t_dew_point%gradient = g(:,1); out_t_dew_point%note = note(1)
+        out_t_dew_point%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_dew_point%input = "t_dry_bulb"
+        case (2)
+            out_t_dew_point%input = "hum_ratio"
+        case (3)
+            out_t_dew_point%input = "pressure"
+        end select
+    end function uncertain_119
+
+    function uncertain_120(t_dry_bulb, hum_ratio, pressure, out_t_dew_point, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, hum_ratio, pressure
+        type(measured_result32), intent(inout) :: out_t_dew_point
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
+        s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_120(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_dew_point%value = ov(1); out_t_dew_point%std_dev = os(1)
+        out_t_dew_point%gradient = g(:,1); out_t_dew_point%note = note(1)
+        out_t_dew_point%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_dew_point%input = "t_dry_bulb"
+        case (2)
+            out_t_dew_point%input = "hum_ratio"
+        case (3)
+            out_t_dew_point%input = "pressure"
+        end select
+    end function uncertain_120
+
+    function uncertain_121(t_dry_bulb, rel_hum, out_t_dew_point, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, rel_hum
+        type(measured_result), intent(inout) :: out_t_dew_point
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, rel_hum%value]
+        s = [t_dry_bulb%std_dev, rel_hum%std_dev]
+        code = propagate_121(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_dew_point%value = ov(1); out_t_dew_point%std_dev = os(1)
+        out_t_dew_point%gradient = g(:,1); out_t_dew_point%note = note(1)
+        out_t_dew_point%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_dew_point%input = "t_dry_bulb"
+        case (2)
+            out_t_dew_point%input = "rel_hum"
+        end select
+    end function uncertain_121
+
+    function uncertain_122(t_dry_bulb, rel_hum, out_t_dew_point, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, rel_hum
+        type(measured_result32), intent(inout) :: out_t_dew_point
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, rel_hum%value]
+        s = [t_dry_bulb%std_dev, rel_hum%std_dev]
+        code = propagate_122(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_dew_point%value = ov(1); out_t_dew_point%std_dev = os(1)
+        out_t_dew_point%gradient = g(:,1); out_t_dew_point%note = note(1)
+        out_t_dew_point%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_dew_point%input = "t_dry_bulb"
+        case (2)
+            out_t_dew_point%input = "rel_hum"
+        end select
+    end function uncertain_122
+
+    function uncertain_123(t_dry_bulb, rel_hum, out_t_dew_point, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, rel_hum
+        type(measured_result), intent(inout) :: out_t_dew_point
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, rel_hum%value]
+        s = [t_dry_bulb%std_dev, rel_hum%std_dev]
+        code = propagate_123(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_dew_point%value = ov(1); out_t_dew_point%std_dev = os(1)
+        out_t_dew_point%gradient = g(:,1); out_t_dew_point%note = note(1)
+        out_t_dew_point%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_dew_point%input = "t_dry_bulb"
+        case (2)
+            out_t_dew_point%input = "rel_hum"
+        end select
+    end function uncertain_123
+
+    function uncertain_124(t_dry_bulb, rel_hum, out_t_dew_point, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, rel_hum
+        type(measured_result32), intent(inout) :: out_t_dew_point
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, rel_hum%value]
+        s = [t_dry_bulb%std_dev, rel_hum%std_dev]
+        code = propagate_124(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_dew_point%value = ov(1); out_t_dew_point%std_dev = os(1)
+        out_t_dew_point%gradient = g(:,1); out_t_dew_point%note = note(1)
+        out_t_dew_point%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_dew_point%input = "t_dry_bulb"
+        case (2)
+            out_t_dew_point%input = "rel_hum"
+        end select
+    end function uncertain_124
+
+    function uncertain_125(t_dry_bulb, t_wet_bulb, pressure, out_t_dew_point, &
+        correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, t_wet_bulb, pressure
+        type(measured_result), intent(inout) :: out_t_dew_point
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, t_wet_bulb%value, pressure%value]
+        s = [t_dry_bulb%std_dev, t_wet_bulb%std_dev, pressure%std_dev]
+        code = propagate_125(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_dew_point%value = ov(1); out_t_dew_point%std_dev = os(1)
+        out_t_dew_point%gradient = g(:,1); out_t_dew_point%note = note(1)
+        out_t_dew_point%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_dew_point%input = "t_dry_bulb"
+        case (2)
+            out_t_dew_point%input = "t_wet_bulb"
+        case (3)
+            out_t_dew_point%input = "pressure"
+        end select
+    end function uncertain_125
+
+    function uncertain_126(t_dry_bulb, t_wet_bulb, pressure, out_t_dew_point, &
+        correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, t_wet_bulb, pressure
+        type(measured_result32), intent(inout) :: out_t_dew_point
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, t_wet_bulb%value, pressure%value]
+        s = [t_dry_bulb%std_dev, t_wet_bulb%std_dev, pressure%std_dev]
+        code = propagate_126(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_dew_point%value = ov(1); out_t_dew_point%std_dev = os(1)
+        out_t_dew_point%gradient = g(:,1); out_t_dew_point%note = note(1)
+        out_t_dew_point%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_dew_point%input = "t_dry_bulb"
+        case (2)
+            out_t_dew_point%input = "t_wet_bulb"
+        case (3)
+            out_t_dew_point%input = "pressure"
+        end select
+    end function uncertain_126
+
+    function uncertain_127(t_dry_bulb, t_wet_bulb, pressure, out_t_dew_point, &
+        correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, t_wet_bulb, pressure
+        type(measured_result), intent(inout) :: out_t_dew_point
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, t_wet_bulb%value, pressure%value]
+        s = [t_dry_bulb%std_dev, t_wet_bulb%std_dev, pressure%std_dev]
+        code = propagate_127(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_dew_point%value = ov(1); out_t_dew_point%std_dev = os(1)
+        out_t_dew_point%gradient = g(:,1); out_t_dew_point%note = note(1)
+        out_t_dew_point%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_dew_point%input = "t_dry_bulb"
+        case (2)
+            out_t_dew_point%input = "t_wet_bulb"
+        case (3)
+            out_t_dew_point%input = "pressure"
+        end select
+    end function uncertain_127
+
+    function uncertain_128(t_dry_bulb, t_wet_bulb, pressure, out_t_dew_point, &
+        correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, t_wet_bulb, pressure
+        type(measured_result32), intent(inout) :: out_t_dew_point
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, t_wet_bulb%value, pressure%value]
+        s = [t_dry_bulb%std_dev, t_wet_bulb%std_dev, pressure%std_dev]
+        code = propagate_128(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_dew_point%value = ov(1); out_t_dew_point%std_dev = os(1)
+        out_t_dew_point%gradient = g(:,1); out_t_dew_point%note = note(1)
+        out_t_dew_point%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_dew_point%input = "t_dry_bulb"
+        case (2)
+            out_t_dew_point%input = "t_wet_bulb"
+        case (3)
+            out_t_dew_point%input = "pressure"
+        end select
+    end function uncertain_128
+
+    function uncertain_129(t_dry_bulb, vap_pres, out_t_dew_point, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, vap_pres
+        type(measured_result), intent(inout) :: out_t_dew_point
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, vap_pres%value]
+        s = [t_dry_bulb%std_dev, vap_pres%std_dev]
+        code = propagate_129(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_dew_point%value = ov(1); out_t_dew_point%std_dev = os(1)
+        out_t_dew_point%gradient = g(:,1); out_t_dew_point%note = note(1)
+        out_t_dew_point%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_dew_point%input = "t_dry_bulb"
+        case (2)
+            out_t_dew_point%input = "vap_pres"
+        end select
+    end function uncertain_129
+
+    function uncertain_130(t_dry_bulb, vap_pres, out_t_dew_point, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, vap_pres
+        type(measured_result32), intent(inout) :: out_t_dew_point
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, vap_pres%value]
+        s = [t_dry_bulb%std_dev, vap_pres%std_dev]
+        code = propagate_130(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_dew_point%value = ov(1); out_t_dew_point%std_dev = os(1)
+        out_t_dew_point%gradient = g(:,1); out_t_dew_point%note = note(1)
+        out_t_dew_point%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_dew_point%input = "t_dry_bulb"
+        case (2)
+            out_t_dew_point%input = "vap_pres"
+        end select
+    end function uncertain_130
+
+    function uncertain_131(t_dry_bulb, vap_pres, out_t_dew_point, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, vap_pres
+        type(measured_result), intent(inout) :: out_t_dew_point
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, vap_pres%value]
+        s = [t_dry_bulb%std_dev, vap_pres%std_dev]
+        code = propagate_131(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_dew_point%value = ov(1); out_t_dew_point%std_dev = os(1)
+        out_t_dew_point%gradient = g(:,1); out_t_dew_point%note = note(1)
+        out_t_dew_point%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_dew_point%input = "t_dry_bulb"
+        case (2)
+            out_t_dew_point%input = "vap_pres"
+        end select
+    end function uncertain_131
+
+    function uncertain_132(t_dry_bulb, vap_pres, out_t_dew_point, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, vap_pres
+        type(measured_result32), intent(inout) :: out_t_dew_point
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, vap_pres%value]
+        s = [t_dry_bulb%std_dev, vap_pres%std_dev]
+        code = propagate_132(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_dew_point%value = ov(1); out_t_dew_point%std_dev = os(1)
+        out_t_dew_point%gradient = g(:,1); out_t_dew_point%note = note(1)
+        out_t_dew_point%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_dew_point%input = "t_dry_bulb"
+        case (2)
+            out_t_dew_point%input = "vap_pres"
+        end select
+    end function uncertain_132
+
+    function uncertain_133(enthalpy, hum_ratio, out_t_dry_bulb, correlation) result(code)
+        type(measured), intent(in) :: enthalpy, hum_ratio
+        type(measured_result), intent(inout) :: out_t_dry_bulb
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [enthalpy%value, hum_ratio%value]
+        s = [enthalpy%std_dev, hum_ratio%std_dev]
+        code = propagate_133(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_dry_bulb%value = ov(1); out_t_dry_bulb%std_dev = os(1)
+        out_t_dry_bulb%gradient = g(:,1); out_t_dry_bulb%note = note(1)
+        out_t_dry_bulb%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_dry_bulb%input = "enthalpy"
+        case (2)
+            out_t_dry_bulb%input = "hum_ratio"
+        end select
+    end function uncertain_133
+
+    function uncertain_134(enthalpy, hum_ratio, out_t_dry_bulb, correlation) result(code)
+        type(measured32), intent(in) :: enthalpy, hum_ratio
+        type(measured_result32), intent(inout) :: out_t_dry_bulb
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [enthalpy%value, hum_ratio%value]
+        s = [enthalpy%std_dev, hum_ratio%std_dev]
+        code = propagate_134(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_dry_bulb%value = ov(1); out_t_dry_bulb%std_dev = os(1)
+        out_t_dry_bulb%gradient = g(:,1); out_t_dry_bulb%note = note(1)
+        out_t_dry_bulb%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_dry_bulb%input = "enthalpy"
+        case (2)
+            out_t_dry_bulb%input = "hum_ratio"
+        end select
+    end function uncertain_134
+
+    function uncertain_135(enthalpy, hum_ratio, out_t_dry_bulb, correlation) result(code)
+        type(measured), intent(in) :: enthalpy, hum_ratio
+        type(measured_result), intent(inout) :: out_t_dry_bulb
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [enthalpy%value, hum_ratio%value]
+        s = [enthalpy%std_dev, hum_ratio%std_dev]
+        code = propagate_135(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_dry_bulb%value = ov(1); out_t_dry_bulb%std_dev = os(1)
+        out_t_dry_bulb%gradient = g(:,1); out_t_dry_bulb%note = note(1)
+        out_t_dry_bulb%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_dry_bulb%input = "enthalpy"
+        case (2)
+            out_t_dry_bulb%input = "hum_ratio"
+        end select
+    end function uncertain_135
+
+    function uncertain_136(enthalpy, hum_ratio, out_t_dry_bulb, correlation) result(code)
+        type(measured32), intent(in) :: enthalpy, hum_ratio
+        type(measured_result32), intent(inout) :: out_t_dry_bulb
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [enthalpy%value, hum_ratio%value]
+        s = [enthalpy%std_dev, hum_ratio%std_dev]
+        code = propagate_136(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_dry_bulb%value = ov(1); out_t_dry_bulb%std_dev = os(1)
+        out_t_dry_bulb%gradient = g(:,1); out_t_dry_bulb%note = note(1)
+        out_t_dry_bulb%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_dry_bulb%input = "enthalpy"
+        case (2)
+            out_t_dry_bulb%input = "hum_ratio"
+        end select
+    end function uncertain_136
+
+    function uncertain_137(volume, hum_ratio, pressure, out_t_dry_bulb, correlation) result(code)
+        type(measured), intent(in) :: volume, hum_ratio, pressure
+        type(measured_result), intent(inout) :: out_t_dry_bulb
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [volume%value, hum_ratio%value, pressure%value]
+        s = [volume%std_dev, hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_137(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_dry_bulb%value = ov(1); out_t_dry_bulb%std_dev = os(1)
+        out_t_dry_bulb%gradient = g(:,1); out_t_dry_bulb%note = note(1)
+        out_t_dry_bulb%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_dry_bulb%input = "volume"
+        case (2)
+            out_t_dry_bulb%input = "hum_ratio"
+        case (3)
+            out_t_dry_bulb%input = "pressure"
+        end select
+    end function uncertain_137
+
+    function uncertain_138(volume, hum_ratio, pressure, out_t_dry_bulb, correlation) result(code)
+        type(measured32), intent(in) :: volume, hum_ratio, pressure
+        type(measured_result32), intent(inout) :: out_t_dry_bulb
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [volume%value, hum_ratio%value, pressure%value]
+        s = [volume%std_dev, hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_138(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_dry_bulb%value = ov(1); out_t_dry_bulb%std_dev = os(1)
+        out_t_dry_bulb%gradient = g(:,1); out_t_dry_bulb%note = note(1)
+        out_t_dry_bulb%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_dry_bulb%input = "volume"
+        case (2)
+            out_t_dry_bulb%input = "hum_ratio"
+        case (3)
+            out_t_dry_bulb%input = "pressure"
+        end select
+    end function uncertain_138
+
+    function uncertain_139(volume, hum_ratio, pressure, out_t_dry_bulb, correlation) result(code)
+        type(measured), intent(in) :: volume, hum_ratio, pressure
+        type(measured_result), intent(inout) :: out_t_dry_bulb
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [volume%value, hum_ratio%value, pressure%value]
+        s = [volume%std_dev, hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_139(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_dry_bulb%value = ov(1); out_t_dry_bulb%std_dev = os(1)
+        out_t_dry_bulb%gradient = g(:,1); out_t_dry_bulb%note = note(1)
+        out_t_dry_bulb%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_dry_bulb%input = "volume"
+        case (2)
+            out_t_dry_bulb%input = "hum_ratio"
+        case (3)
+            out_t_dry_bulb%input = "pressure"
+        end select
+    end function uncertain_139
+
+    function uncertain_140(volume, hum_ratio, pressure, out_t_dry_bulb, correlation) result(code)
+        type(measured32), intent(in) :: volume, hum_ratio, pressure
+        type(measured_result32), intent(inout) :: out_t_dry_bulb
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [volume%value, hum_ratio%value, pressure%value]
+        s = [volume%std_dev, hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_140(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_dry_bulb%value = ov(1); out_t_dry_bulb%std_dev = os(1)
+        out_t_dry_bulb%gradient = g(:,1); out_t_dry_bulb%note = note(1)
+        out_t_dry_bulb%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_dry_bulb%input = "volume"
+        case (2)
+            out_t_dry_bulb%input = "hum_ratio"
+        case (3)
+            out_t_dry_bulb%input = "pressure"
+        end select
+    end function uncertain_140
+
+    function uncertain_141(t_rankine, out_t_fahrenheit, correlation) result(code)
+        type(measured), intent(in) :: t_rankine
+        type(measured_result), intent(inout) :: out_t_fahrenheit
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_rankine%value]
+        s = [t_rankine%std_dev]
+        code = propagate_141(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_fahrenheit%value = ov(1); out_t_fahrenheit%std_dev = os(1)
+        out_t_fahrenheit%gradient = g(:,1); out_t_fahrenheit%note = note(1)
+        out_t_fahrenheit%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_fahrenheit%input = "t_rankine"
+        end select
+    end function uncertain_141
+
+    function uncertain_142(t_rankine, out_t_fahrenheit, correlation) result(code)
+        type(measured32), intent(in) :: t_rankine
+        type(measured_result32), intent(inout) :: out_t_fahrenheit
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_rankine%value]
+        s = [t_rankine%std_dev]
+        code = propagate_142(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_fahrenheit%value = ov(1); out_t_fahrenheit%std_dev = os(1)
+        out_t_fahrenheit%gradient = g(:,1); out_t_fahrenheit%note = note(1)
+        out_t_fahrenheit%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_fahrenheit%input = "t_rankine"
+        end select
+    end function uncertain_142
+
+    function uncertain_143(t_celsius, out_t_kelvin, correlation) result(code)
+        type(measured), intent(in) :: t_celsius
+        type(measured_result), intent(inout) :: out_t_kelvin
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_celsius%value]
+        s = [t_celsius%std_dev]
+        code = propagate_143(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_kelvin%value = ov(1); out_t_kelvin%std_dev = os(1)
+        out_t_kelvin%gradient = g(:,1); out_t_kelvin%note = note(1)
+        out_t_kelvin%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_kelvin%input = "t_celsius"
+        end select
+    end function uncertain_143
+
+    function uncertain_144(t_celsius, out_t_kelvin, correlation) result(code)
+        type(measured32), intent(in) :: t_celsius
+        type(measured_result32), intent(inout) :: out_t_kelvin
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_celsius%value]
+        s = [t_celsius%std_dev]
+        code = propagate_144(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_kelvin%value = ov(1); out_t_kelvin%std_dev = os(1)
+        out_t_kelvin%gradient = g(:,1); out_t_kelvin%note = note(1)
+        out_t_kelvin%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_kelvin%input = "t_celsius"
+        end select
+    end function uncertain_144
+
+    function uncertain_145(t_fahrenheit, out_t_rankine, correlation) result(code)
+        type(measured), intent(in) :: t_fahrenheit
+        type(measured_result), intent(inout) :: out_t_rankine
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_fahrenheit%value]
+        s = [t_fahrenheit%std_dev]
+        code = propagate_145(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_rankine%value = ov(1); out_t_rankine%std_dev = os(1)
+        out_t_rankine%gradient = g(:,1); out_t_rankine%note = note(1)
+        out_t_rankine%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_rankine%input = "t_fahrenheit"
+        end select
+    end function uncertain_145
+
+    function uncertain_146(t_fahrenheit, out_t_rankine, correlation) result(code)
+        type(measured32), intent(in) :: t_fahrenheit
+        type(measured_result32), intent(inout) :: out_t_rankine
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_fahrenheit%value]
+        s = [t_fahrenheit%std_dev]
+        code = propagate_146(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_rankine%value = ov(1); out_t_rankine%std_dev = os(1)
+        out_t_rankine%gradient = g(:,1); out_t_rankine%note = note(1)
+        out_t_rankine%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_rankine%input = "t_fahrenheit"
+        end select
+    end function uncertain_146
+
+    function uncertain_147(t_dry_bulb, hum_ratio, pressure, out_t_wet_bulb, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, hum_ratio, pressure
+        type(measured_result), intent(inout) :: out_t_wet_bulb
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
+        s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_147(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_wet_bulb%value = ov(1); out_t_wet_bulb%std_dev = os(1)
+        out_t_wet_bulb%gradient = g(:,1); out_t_wet_bulb%note = note(1)
+        out_t_wet_bulb%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_wet_bulb%input = "t_dry_bulb"
+        case (2)
+            out_t_wet_bulb%input = "hum_ratio"
+        case (3)
+            out_t_wet_bulb%input = "pressure"
+        end select
+    end function uncertain_147
+
+    function uncertain_148(t_dry_bulb, hum_ratio, pressure, out_t_wet_bulb, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, hum_ratio, pressure
+        type(measured_result32), intent(inout) :: out_t_wet_bulb
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
+        s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_148(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_wet_bulb%value = ov(1); out_t_wet_bulb%std_dev = os(1)
+        out_t_wet_bulb%gradient = g(:,1); out_t_wet_bulb%note = note(1)
+        out_t_wet_bulb%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_wet_bulb%input = "t_dry_bulb"
+        case (2)
+            out_t_wet_bulb%input = "hum_ratio"
+        case (3)
+            out_t_wet_bulb%input = "pressure"
+        end select
+    end function uncertain_148
+
+    function uncertain_149(t_dry_bulb, hum_ratio, pressure, out_t_wet_bulb, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, hum_ratio, pressure
+        type(measured_result), intent(inout) :: out_t_wet_bulb
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
+        s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_149(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_wet_bulb%value = ov(1); out_t_wet_bulb%std_dev = os(1)
+        out_t_wet_bulb%gradient = g(:,1); out_t_wet_bulb%note = note(1)
+        out_t_wet_bulb%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_wet_bulb%input = "t_dry_bulb"
+        case (2)
+            out_t_wet_bulb%input = "hum_ratio"
+        case (3)
+            out_t_wet_bulb%input = "pressure"
+        end select
+    end function uncertain_149
+
+    function uncertain_150(t_dry_bulb, hum_ratio, pressure, out_t_wet_bulb, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, hum_ratio, pressure
+        type(measured_result32), intent(inout) :: out_t_wet_bulb
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
+        s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_150(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_wet_bulb%value = ov(1); out_t_wet_bulb%std_dev = os(1)
+        out_t_wet_bulb%gradient = g(:,1); out_t_wet_bulb%note = note(1)
+        out_t_wet_bulb%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_wet_bulb%input = "t_dry_bulb"
+        case (2)
+            out_t_wet_bulb%input = "hum_ratio"
+        case (3)
+            out_t_wet_bulb%input = "pressure"
+        end select
+    end function uncertain_150
+
+    function uncertain_151(t_dry_bulb, rel_hum, pressure, out_t_wet_bulb, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, rel_hum, pressure
+        type(measured_result), intent(inout) :: out_t_wet_bulb
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, rel_hum%value, pressure%value]
+        s = [t_dry_bulb%std_dev, rel_hum%std_dev, pressure%std_dev]
+        code = propagate_151(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_wet_bulb%value = ov(1); out_t_wet_bulb%std_dev = os(1)
+        out_t_wet_bulb%gradient = g(:,1); out_t_wet_bulb%note = note(1)
+        out_t_wet_bulb%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_wet_bulb%input = "t_dry_bulb"
+        case (2)
+            out_t_wet_bulb%input = "rel_hum"
+        case (3)
+            out_t_wet_bulb%input = "pressure"
+        end select
+    end function uncertain_151
+
+    function uncertain_152(t_dry_bulb, rel_hum, pressure, out_t_wet_bulb, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, rel_hum, pressure
+        type(measured_result32), intent(inout) :: out_t_wet_bulb
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, rel_hum%value, pressure%value]
+        s = [t_dry_bulb%std_dev, rel_hum%std_dev, pressure%std_dev]
+        code = propagate_152(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_wet_bulb%value = ov(1); out_t_wet_bulb%std_dev = os(1)
+        out_t_wet_bulb%gradient = g(:,1); out_t_wet_bulb%note = note(1)
+        out_t_wet_bulb%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_wet_bulb%input = "t_dry_bulb"
+        case (2)
+            out_t_wet_bulb%input = "rel_hum"
+        case (3)
+            out_t_wet_bulb%input = "pressure"
+        end select
+    end function uncertain_152
+
+    function uncertain_153(t_dry_bulb, rel_hum, pressure, out_t_wet_bulb, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, rel_hum, pressure
+        type(measured_result), intent(inout) :: out_t_wet_bulb
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, rel_hum%value, pressure%value]
+        s = [t_dry_bulb%std_dev, rel_hum%std_dev, pressure%std_dev]
+        code = propagate_153(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_wet_bulb%value = ov(1); out_t_wet_bulb%std_dev = os(1)
+        out_t_wet_bulb%gradient = g(:,1); out_t_wet_bulb%note = note(1)
+        out_t_wet_bulb%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_wet_bulb%input = "t_dry_bulb"
+        case (2)
+            out_t_wet_bulb%input = "rel_hum"
+        case (3)
+            out_t_wet_bulb%input = "pressure"
+        end select
+    end function uncertain_153
+
+    function uncertain_154(t_dry_bulb, rel_hum, pressure, out_t_wet_bulb, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, rel_hum, pressure
+        type(measured_result32), intent(inout) :: out_t_wet_bulb
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, rel_hum%value, pressure%value]
+        s = [t_dry_bulb%std_dev, rel_hum%std_dev, pressure%std_dev]
+        code = propagate_154(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_wet_bulb%value = ov(1); out_t_wet_bulb%std_dev = os(1)
+        out_t_wet_bulb%gradient = g(:,1); out_t_wet_bulb%note = note(1)
+        out_t_wet_bulb%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_wet_bulb%input = "t_dry_bulb"
+        case (2)
+            out_t_wet_bulb%input = "rel_hum"
+        case (3)
+            out_t_wet_bulb%input = "pressure"
+        end select
+    end function uncertain_154
+
+    function uncertain_155(t_dry_bulb, t_dew_point, pressure, out_t_wet_bulb, &
+        correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, t_dew_point, pressure
+        type(measured_result), intent(inout) :: out_t_wet_bulb
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, t_dew_point%value, pressure%value]
+        s = [t_dry_bulb%std_dev, t_dew_point%std_dev, pressure%std_dev]
+        code = propagate_155(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_wet_bulb%value = ov(1); out_t_wet_bulb%std_dev = os(1)
+        out_t_wet_bulb%gradient = g(:,1); out_t_wet_bulb%note = note(1)
+        out_t_wet_bulb%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_wet_bulb%input = "t_dry_bulb"
+        case (2)
+            out_t_wet_bulb%input = "t_dew_point"
+        case (3)
+            out_t_wet_bulb%input = "pressure"
+        end select
+    end function uncertain_155
+
+    function uncertain_156(t_dry_bulb, t_dew_point, pressure, out_t_wet_bulb, &
+        correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, t_dew_point, pressure
+        type(measured_result32), intent(inout) :: out_t_wet_bulb
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, t_dew_point%value, pressure%value]
+        s = [t_dry_bulb%std_dev, t_dew_point%std_dev, pressure%std_dev]
+        code = propagate_156(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_wet_bulb%value = ov(1); out_t_wet_bulb%std_dev = os(1)
+        out_t_wet_bulb%gradient = g(:,1); out_t_wet_bulb%note = note(1)
+        out_t_wet_bulb%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_wet_bulb%input = "t_dry_bulb"
+        case (2)
+            out_t_wet_bulb%input = "t_dew_point"
+        case (3)
+            out_t_wet_bulb%input = "pressure"
+        end select
+    end function uncertain_156
+
+    function uncertain_157(t_dry_bulb, t_dew_point, pressure, out_t_wet_bulb, &
+        correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, t_dew_point, pressure
+        type(measured_result), intent(inout) :: out_t_wet_bulb
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, t_dew_point%value, pressure%value]
+        s = [t_dry_bulb%std_dev, t_dew_point%std_dev, pressure%std_dev]
+        code = propagate_157(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_wet_bulb%value = ov(1); out_t_wet_bulb%std_dev = os(1)
+        out_t_wet_bulb%gradient = g(:,1); out_t_wet_bulb%note = note(1)
+        out_t_wet_bulb%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_wet_bulb%input = "t_dry_bulb"
+        case (2)
+            out_t_wet_bulb%input = "t_dew_point"
+        case (3)
+            out_t_wet_bulb%input = "pressure"
+        end select
+    end function uncertain_157
+
+    function uncertain_158(t_dry_bulb, t_dew_point, pressure, out_t_wet_bulb, &
+        correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, t_dew_point, pressure
+        type(measured_result32), intent(inout) :: out_t_wet_bulb
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, t_dew_point%value, pressure%value]
+        s = [t_dry_bulb%std_dev, t_dew_point%std_dev, pressure%std_dev]
+        code = propagate_158(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_t_wet_bulb%value = ov(1); out_t_wet_bulb%std_dev = os(1)
+        out_t_wet_bulb%gradient = g(:,1); out_t_wet_bulb%note = note(1)
+        out_t_wet_bulb%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_t_wet_bulb%input = "t_dry_bulb"
+        case (2)
+            out_t_wet_bulb%input = "t_dew_point"
+        case (3)
+            out_t_wet_bulb%input = "pressure"
+        end select
+    end function uncertain_158
+
+    function uncertain_159(hum_ratio, pressure, out_vap_pres, correlation) result(code)
+        type(measured), intent(in) :: hum_ratio, pressure
+        type(measured_result), intent(inout) :: out_vap_pres
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [hum_ratio%value, pressure%value]
+        s = [hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_159(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_vap_pres%value = ov(1); out_vap_pres%std_dev = os(1)
+        out_vap_pres%gradient = g(:,1); out_vap_pres%note = note(1)
+        out_vap_pres%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_vap_pres%input = "hum_ratio"
+        case (2)
+            out_vap_pres%input = "pressure"
+        end select
+    end function uncertain_159
+
+    function uncertain_160(hum_ratio, pressure, out_vap_pres, correlation) result(code)
+        type(measured32), intent(in) :: hum_ratio, pressure
+        type(measured_result32), intent(inout) :: out_vap_pres
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [hum_ratio%value, pressure%value]
+        s = [hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_160(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_vap_pres%value = ov(1); out_vap_pres%std_dev = os(1)
+        out_vap_pres%gradient = g(:,1); out_vap_pres%note = note(1)
+        out_vap_pres%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_vap_pres%input = "hum_ratio"
+        case (2)
+            out_vap_pres%input = "pressure"
+        end select
+    end function uncertain_160
+
+    function uncertain_161(hum_ratio, pressure, out_vap_pres, correlation) result(code)
+        type(measured), intent(in) :: hum_ratio, pressure
+        type(measured_result), intent(inout) :: out_vap_pres
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [hum_ratio%value, pressure%value]
+        s = [hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_161(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_vap_pres%value = ov(1); out_vap_pres%std_dev = os(1)
+        out_vap_pres%gradient = g(:,1); out_vap_pres%note = note(1)
+        out_vap_pres%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_vap_pres%input = "hum_ratio"
+        case (2)
+            out_vap_pres%input = "pressure"
+        end select
+    end function uncertain_161
+
+    function uncertain_162(hum_ratio, pressure, out_vap_pres, correlation) result(code)
+        type(measured32), intent(in) :: hum_ratio, pressure
+        type(measured_result32), intent(inout) :: out_vap_pres
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [hum_ratio%value, pressure%value]
+        s = [hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_162(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_vap_pres%value = ov(1); out_vap_pres%std_dev = os(1)
+        out_vap_pres%gradient = g(:,1); out_vap_pres%note = note(1)
+        out_vap_pres%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_vap_pres%input = "hum_ratio"
+        case (2)
+            out_vap_pres%input = "pressure"
+        end select
+    end function uncertain_162
+
+    function uncertain_163(t_dry_bulb, rel_hum, out_vap_pres, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, rel_hum
+        type(measured_result), intent(inout) :: out_vap_pres
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, rel_hum%value]
+        s = [t_dry_bulb%std_dev, rel_hum%std_dev]
+        code = propagate_163(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_vap_pres%value = ov(1); out_vap_pres%std_dev = os(1)
+        out_vap_pres%gradient = g(:,1); out_vap_pres%note = note(1)
+        out_vap_pres%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_vap_pres%input = "t_dry_bulb"
+        case (2)
+            out_vap_pres%input = "rel_hum"
+        end select
+    end function uncertain_163
+
+    function uncertain_164(t_dry_bulb, rel_hum, out_vap_pres, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, rel_hum
+        type(measured_result32), intent(inout) :: out_vap_pres
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, rel_hum%value]
+        s = [t_dry_bulb%std_dev, rel_hum%std_dev]
+        code = propagate_164(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_vap_pres%value = ov(1); out_vap_pres%std_dev = os(1)
+        out_vap_pres%gradient = g(:,1); out_vap_pres%note = note(1)
+        out_vap_pres%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_vap_pres%input = "t_dry_bulb"
+        case (2)
+            out_vap_pres%input = "rel_hum"
+        end select
+    end function uncertain_164
+
+    function uncertain_165(t_dry_bulb, rel_hum, out_vap_pres, correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, rel_hum
+        type(measured_result), intent(inout) :: out_vap_pres
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, rel_hum%value]
+        s = [t_dry_bulb%std_dev, rel_hum%std_dev]
+        code = propagate_165(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_vap_pres%value = ov(1); out_vap_pres%std_dev = os(1)
+        out_vap_pres%gradient = g(:,1); out_vap_pres%note = note(1)
+        out_vap_pres%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_vap_pres%input = "t_dry_bulb"
+        case (2)
+            out_vap_pres%input = "rel_hum"
+        end select
+    end function uncertain_165
+
+    function uncertain_166(t_dry_bulb, rel_hum, out_vap_pres, correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, rel_hum
+        type(measured_result32), intent(inout) :: out_vap_pres
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(2), s(2), r(2,2), ov(1), os(1), g(2,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [2, 2])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, rel_hum%value]
+        s = [t_dry_bulb%std_dev, rel_hum%std_dev]
+        code = propagate_166(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_vap_pres%value = ov(1); out_vap_pres%std_dev = os(1)
+        out_vap_pres%gradient = g(:,1); out_vap_pres%note = note(1)
+        out_vap_pres%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_vap_pres%input = "t_dry_bulb"
+        case (2)
+            out_vap_pres%input = "rel_hum"
+        end select
+    end function uncertain_166
+
+    function uncertain_167(t_dew_point, out_vap_pres, correlation) result(code)
+        type(measured), intent(in) :: t_dew_point
+        type(measured_result), intent(inout) :: out_vap_pres
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dew_point%value]
+        s = [t_dew_point%std_dev]
+        code = propagate_167(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_vap_pres%value = ov(1); out_vap_pres%std_dev = os(1)
+        out_vap_pres%gradient = g(:,1); out_vap_pres%note = note(1)
+        out_vap_pres%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_vap_pres%input = "t_dew_point"
+        end select
+    end function uncertain_167
+
+    function uncertain_168(t_dew_point, out_vap_pres, correlation) result(code)
+        type(measured32), intent(in) :: t_dew_point
+        type(measured_result32), intent(inout) :: out_vap_pres
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dew_point%value]
+        s = [t_dew_point%std_dev]
+        code = propagate_168(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_vap_pres%value = ov(1); out_vap_pres%std_dev = os(1)
+        out_vap_pres%gradient = g(:,1); out_vap_pres%note = note(1)
+        out_vap_pres%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_vap_pres%input = "t_dew_point"
+        end select
+    end function uncertain_168
+
+    function uncertain_169(t_dew_point, out_vap_pres, correlation) result(code)
+        type(measured), intent(in) :: t_dew_point
+        type(measured_result), intent(inout) :: out_vap_pres
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dew_point%value]
+        s = [t_dew_point%std_dev]
+        code = propagate_169(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_vap_pres%value = ov(1); out_vap_pres%std_dev = os(1)
+        out_vap_pres%gradient = g(:,1); out_vap_pres%note = note(1)
+        out_vap_pres%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_vap_pres%input = "t_dew_point"
+        end select
+    end function uncertain_169
+
+    function uncertain_170(t_dew_point, out_vap_pres, correlation) result(code)
+        type(measured32), intent(in) :: t_dew_point
+        type(measured_result32), intent(inout) :: out_vap_pres
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(1), s(1), r(1,1), ov(1), os(1), g(1,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [1, 1])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dew_point%value]
+        s = [t_dew_point%std_dev]
+        code = propagate_170(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_vap_pres%value = ov(1); out_vap_pres%std_dev = os(1)
+        out_vap_pres%gradient = g(:,1); out_vap_pres%note = note(1)
+        out_vap_pres%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_vap_pres%input = "t_dew_point"
+        end select
+    end function uncertain_170
+
+    function uncertain_171(t_dry_bulb, hum_ratio, pressure, out_vapor_pressure_deficit, &
+        correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, hum_ratio, pressure
+        type(measured_result), intent(inout) :: out_vapor_pressure_deficit
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
+        s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_171(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_vapor_pressure_deficit%value = ov(1); out_vapor_pressure_deficit%std_dev = os(1)
+        out_vapor_pressure_deficit%gradient = g(:,1); out_vapor_pressure_deficit%note = note(1)
+        out_vapor_pressure_deficit%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_vapor_pressure_deficit%input = "t_dry_bulb"
+        case (2)
+            out_vapor_pressure_deficit%input = "hum_ratio"
+        case (3)
+            out_vapor_pressure_deficit%input = "pressure"
+        end select
+    end function uncertain_171
+
+    function uncertain_172(t_dry_bulb, hum_ratio, pressure, out_vapor_pressure_deficit, &
+        correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, hum_ratio, pressure
+        type(measured_result32), intent(inout) :: out_vapor_pressure_deficit
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
+        s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_172(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_vapor_pressure_deficit%value = ov(1); out_vapor_pressure_deficit%std_dev = os(1)
+        out_vapor_pressure_deficit%gradient = g(:,1); out_vapor_pressure_deficit%note = note(1)
+        out_vapor_pressure_deficit%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_vapor_pressure_deficit%input = "t_dry_bulb"
+        case (2)
+            out_vapor_pressure_deficit%input = "hum_ratio"
+        case (3)
+            out_vapor_pressure_deficit%input = "pressure"
+        end select
+    end function uncertain_172
+
+    function uncertain_173(t_dry_bulb, hum_ratio, pressure, out_vapor_pressure_deficit, &
+        correlation) result(code)
+        type(measured), intent(in) :: t_dry_bulb, hum_ratio, pressure
+        type(measured_result), intent(inout) :: out_vapor_pressure_deficit
+        real(c_double), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_double), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
+        s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_173(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_vapor_pressure_deficit%value = ov(1); out_vapor_pressure_deficit%std_dev = os(1)
+        out_vapor_pressure_deficit%gradient = g(:,1); out_vapor_pressure_deficit%note = note(1)
+        out_vapor_pressure_deficit%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_vapor_pressure_deficit%input = "t_dry_bulb"
+        case (2)
+            out_vapor_pressure_deficit%input = "hum_ratio"
+        case (3)
+            out_vapor_pressure_deficit%input = "pressure"
+        end select
+    end function uncertain_173
+
+    function uncertain_174(t_dry_bulb, hum_ratio, pressure, out_vapor_pressure_deficit, &
+        correlation) result(code)
+        type(measured32), intent(in) :: t_dry_bulb, hum_ratio, pressure
+        type(measured_result32), intent(inout) :: out_vapor_pressure_deficit
+        real(c_float), optional, intent(in) :: correlation(:,:)
+        integer(c_int32_t) :: code
+        real(c_float), target :: v(3), s(3), r(3,3), ov(1), os(1), g(3,1)
+        integer(c_int32_t), target :: note(1)
+        type(c_ptr) :: rp
+        integer :: j
+        rp = c_null_ptr
+        if (present(correlation)) then
+            if (any(shape(correlation) /= [3, 3])) then
+                code = 7
+                return
+            end if
+            r = transpose(correlation)
+            rp = c_loc(r)
+        end if
+        v = [t_dry_bulb%value, hum_ratio%value, pressure%value]
+        s = [t_dry_bulb%std_dev, hum_ratio%std_dev, pressure%std_dev]
+        code = propagate_174(c_loc(v), c_loc(s), rp, c_loc(ov), c_loc(os), c_loc(note), c_loc(g))
+        if (code /= 0) return
+        out_vapor_pressure_deficit%value = ov(1); out_vapor_pressure_deficit%std_dev = os(1)
+        out_vapor_pressure_deficit%gradient = g(:,1); out_vapor_pressure_deficit%note = note(1)
+        out_vapor_pressure_deficit%input = ""
+        select case (note(1) / 256)
+        case (1)
+            out_vapor_pressure_deficit%input = "t_dry_bulb"
+        case (2)
+            out_vapor_pressure_deficit%input = "hum_ratio"
+        case (3)
+            out_vapor_pressure_deficit%input = "pressure"
+        end select
+    end function uncertain_174
+
+    function result_note(output) result(s)
+        type(measured_result), intent(in) :: output
+        character(len=:), allocatable :: s
+        s = raw_note(output%note)
+        if (mod(output%note, 256) == 1 .and. len_trim(output%input) > 0) &
+            s = "near_limit: " // trim(output%input)
+    end function result_note
+    function result_note32(output) result(s)
+        type(measured_result32), intent(in) :: output
+        character(len=:), allocatable :: s
+        s = raw_note(output%note)
+        if (mod(output%note, 256) == 1 .and. len_trim(output%input) > 0) &
+            s = "near_limit: " // trim(output%input)
+    end function result_note32
+    function raw_note(note) result(s)
+        integer(c_int32_t), intent(in) :: note
+        character(len=:), allocatable :: s
+        s = from_c(c_note_text(note))
+    end function raw_note
+    function psychro_uncertain_error_text(code) result(s)
+        integer(c_int32_t), intent(in) :: code
+        character(len=:), allocatable :: s
+        select case (mod(code, 256))
+        case (6)
+            s = "bad_std_dev"
+        case (7)
+            s = "bad_correlation"
+        case (8)
+            s = "unavailable: jump at formula seam"
+        case default
+            s = psychro_error_text(psychro_error_kind(code))
+        end select
+    end function psychro_uncertain_error_text
 
 end module ricemath_psychro
