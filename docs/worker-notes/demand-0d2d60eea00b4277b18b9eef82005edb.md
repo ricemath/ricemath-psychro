@@ -18,3 +18,4 @@ Full gate stopped in Go staticcheck because its default cache is read-only. Reru
 The full gate rerun is active with writable tool caches. Targeted Python checks have passed; waiting for the unchanged cross-language gate.
 The gate rerun continues after host uncertainty validation; keeping the writable-cache environment and waiting for binding checks and the final result.
 The full gate is still running core property and uncertainty checks without reported failures. No further source changes; next step remains completion of binding and packaging validation.
+The gate has passed SIMD dispatch tests and reached doctests. Continuing the full rerun with writable caches; the implementation and targeted tests are complete.
