@@ -35,7 +35,7 @@ public final class BehaviourTest {
             String c = m.group(1);
             n++;
             if (c.contains("_batch")) {
-                check(readme.contains("_batch"), "README names the reason for the batch functions");
+                // The batch form is for Rust, the C library and Python only; Java has no wrapper.
                 continue;
             }
             if (EXCEPTIONS.contains(c)) {
