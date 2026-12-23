@@ -38,8 +38,7 @@ export function uncertain(
   const notes = new Int32Array(memory.buffer, invoke("psy_u_note_ptr"), 8);
   return info.outputs.map((_, k) => {
     const text = readText(invoke("psy_u_text", k), invoke("psy_u_text_len", k));
-    if (notes[k] === 2)
-      return [excelError("#N/A", text), excelError("#N/A", text), text];
+    if (notes[k] === 2) return [excelError("#N/A", text), excelError("#N/A", text), text];
     const value = output[k] ?? NaN;
     const uncertainty = sd[k] ?? NaN;
     return [

@@ -20,7 +20,13 @@ export function calc_from_rel_hum_u(
   rel_hum_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("calc_from_rel_hum", "ip", [t_dry_bulb, rel_hum, pressure], [t_dry_bulb_std_dev, rel_hum_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "calc_from_rel_hum",
+    "ip",
+    [t_dry_bulb, rel_hum, pressure],
+    [t_dry_bulb_std_dev, rel_hum_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -42,7 +48,13 @@ export function calc_from_t_dew_point_u(
   t_dew_point_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("calc_from_t_dew_point", "ip", [t_dry_bulb, t_dew_point, pressure], [t_dry_bulb_std_dev, t_dew_point_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "calc_from_t_dew_point",
+    "ip",
+    [t_dry_bulb, t_dew_point, pressure],
+    [t_dry_bulb_std_dev, t_dew_point_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -64,7 +76,13 @@ export function calc_from_t_wet_bulb_u(
   t_wet_bulb_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("calc_from_t_wet_bulb", "ip", [t_dry_bulb, t_wet_bulb, pressure], [t_dry_bulb_std_dev, t_wet_bulb_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "calc_from_t_wet_bulb",
+    "ip",
+    [t_dry_bulb, t_wet_bulb, pressure],
+    [t_dry_bulb_std_dev, t_wet_bulb_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -86,7 +104,13 @@ export function degree_of_saturation_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("degree_of_saturation", "ip", [t_dry_bulb, hum_ratio, pressure], [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "degree_of_saturation",
+    "ip",
+    [t_dry_bulb, hum_ratio, pressure],
+    [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -104,7 +128,13 @@ export function dry_air_density_u(
   t_dry_bulb_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("dry_air_density", "ip", [t_dry_bulb, pressure], [t_dry_bulb_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "dry_air_density",
+    "ip",
+    [t_dry_bulb, pressure],
+    [t_dry_bulb_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -136,7 +166,13 @@ export function dry_air_volume_u(
   t_dry_bulb_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("dry_air_volume", "ip", [t_dry_bulb, pressure], [t_dry_bulb_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "dry_air_volume",
+    "ip",
+    [t_dry_bulb, pressure],
+    [t_dry_bulb_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -154,7 +190,13 @@ export function hum_ratio_from_enthalpy_and_t_dry_bulb_u(
   enthalpy_std_dev?: number | null,
   t_dry_bulb_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("hum_ratio_from_enthalpy_and_t_dry_bulb", "ip", [enthalpy, t_dry_bulb], [enthalpy_std_dev, t_dry_bulb_std_dev], false);
+  return uncertain(
+    "hum_ratio_from_enthalpy_and_t_dry_bulb",
+    "ip",
+    [enthalpy, t_dry_bulb],
+    [enthalpy_std_dev, t_dry_bulb_std_dev],
+    false,
+  );
 }
 
 /**
@@ -176,7 +218,13 @@ export function hum_ratio_from_rel_hum_u(
   rel_hum_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("hum_ratio_from_rel_hum", "ip", [t_dry_bulb, rel_hum, pressure], [t_dry_bulb_std_dev, rel_hum_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "hum_ratio_from_rel_hum",
+    "ip",
+    [t_dry_bulb, rel_hum, pressure],
+    [t_dry_bulb_std_dev, rel_hum_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -190,7 +238,13 @@ export function hum_ratio_from_specific_hum_u(
   specific_hum: number,
   specific_hum_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("hum_ratio_from_specific_hum", "ip", [specific_hum], [specific_hum_std_dev], false);
+  return uncertain(
+    "hum_ratio_from_specific_hum",
+    "ip",
+    [specific_hum],
+    [specific_hum_std_dev],
+    false,
+  );
 }
 
 /**
@@ -208,7 +262,13 @@ export function hum_ratio_from_t_dew_point_u(
   t_dew_point_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("hum_ratio_from_t_dew_point", "ip", [t_dew_point, pressure], [t_dew_point_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "hum_ratio_from_t_dew_point",
+    "ip",
+    [t_dew_point, pressure],
+    [t_dew_point_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -230,7 +290,13 @@ export function hum_ratio_from_t_wet_bulb_u(
   t_wet_bulb_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("hum_ratio_from_t_wet_bulb", "ip", [t_dry_bulb, t_wet_bulb, pressure], [t_dry_bulb_std_dev, t_wet_bulb_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "hum_ratio_from_t_wet_bulb",
+    "ip",
+    [t_dry_bulb, t_wet_bulb, pressure],
+    [t_dry_bulb_std_dev, t_wet_bulb_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -248,7 +314,13 @@ export function hum_ratio_from_vap_pres_u(
   vap_pres_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("hum_ratio_from_vap_pres", "ip", [vap_pres, pressure], [vap_pres_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "hum_ratio_from_vap_pres",
+    "ip",
+    [vap_pres, pressure],
+    [vap_pres_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -270,7 +342,13 @@ export function moist_air_density_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("moist_air_density", "ip", [t_dry_bulb, hum_ratio, pressure], [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "moist_air_density",
+    "ip",
+    [t_dry_bulb, hum_ratio, pressure],
+    [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -288,7 +366,13 @@ export function moist_air_enthalpy_u(
   t_dry_bulb_std_dev?: number | null,
   hum_ratio_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("moist_air_enthalpy", "ip", [t_dry_bulb, hum_ratio], [t_dry_bulb_std_dev, hum_ratio_std_dev], false);
+  return uncertain(
+    "moist_air_enthalpy",
+    "ip",
+    [t_dry_bulb, hum_ratio],
+    [t_dry_bulb_std_dev, hum_ratio_std_dev],
+    false,
+  );
 }
 
 /**
@@ -310,7 +394,13 @@ export function moist_air_volume_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("moist_air_volume", "ip", [t_dry_bulb, hum_ratio, pressure], [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "moist_air_volume",
+    "ip",
+    [t_dry_bulb, hum_ratio, pressure],
+    [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -332,7 +422,13 @@ export function rel_hum_from_hum_ratio_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("rel_hum_from_hum_ratio", "ip", [t_dry_bulb, hum_ratio, pressure], [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "rel_hum_from_hum_ratio",
+    "ip",
+    [t_dry_bulb, hum_ratio, pressure],
+    [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -350,7 +446,13 @@ export function rel_hum_from_t_dew_point_u(
   t_dry_bulb_std_dev?: number | null,
   t_dew_point_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("rel_hum_from_t_dew_point", "ip", [t_dry_bulb, t_dew_point], [t_dry_bulb_std_dev, t_dew_point_std_dev], false);
+  return uncertain(
+    "rel_hum_from_t_dew_point",
+    "ip",
+    [t_dry_bulb, t_dew_point],
+    [t_dry_bulb_std_dev, t_dew_point_std_dev],
+    false,
+  );
 }
 
 /**
@@ -372,7 +474,13 @@ export function rel_hum_from_t_wet_bulb_u(
   t_wet_bulb_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("rel_hum_from_t_wet_bulb", "ip", [t_dry_bulb, t_wet_bulb, pressure], [t_dry_bulb_std_dev, t_wet_bulb_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "rel_hum_from_t_wet_bulb",
+    "ip",
+    [t_dry_bulb, t_wet_bulb, pressure],
+    [t_dry_bulb_std_dev, t_wet_bulb_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -390,7 +498,13 @@ export function rel_hum_from_vap_pres_u(
   t_dry_bulb_std_dev?: number | null,
   vap_pres_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("rel_hum_from_vap_pres", "ip", [t_dry_bulb, vap_pres], [t_dry_bulb_std_dev, vap_pres_std_dev], false);
+  return uncertain(
+    "rel_hum_from_vap_pres",
+    "ip",
+    [t_dry_bulb, vap_pres],
+    [t_dry_bulb_std_dev, vap_pres_std_dev],
+    false,
+  );
 }
 
 /**
@@ -408,7 +522,13 @@ export function sat_air_enthalpy_u(
   t_dry_bulb_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("sat_air_enthalpy", "ip", [t_dry_bulb, pressure], [t_dry_bulb_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "sat_air_enthalpy",
+    "ip",
+    [t_dry_bulb, pressure],
+    [t_dry_bulb_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -426,7 +546,13 @@ export function sat_hum_ratio_u(
   t_dry_bulb_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("sat_hum_ratio", "ip", [t_dry_bulb, pressure], [t_dry_bulb_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "sat_hum_ratio",
+    "ip",
+    [t_dry_bulb, pressure],
+    [t_dry_bulb_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -462,7 +588,13 @@ export function sea_level_pressure_u(
   altitude_std_dev?: number | null,
   t_dry_bulb_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("sea_level_pressure", "ip", [station_pressure, altitude, t_dry_bulb], [station_pressure_std_dev, altitude_std_dev, t_dry_bulb_std_dev], false);
+  return uncertain(
+    "sea_level_pressure",
+    "ip",
+    [station_pressure, altitude, t_dry_bulb],
+    [station_pressure_std_dev, altitude_std_dev, t_dry_bulb_std_dev],
+    false,
+  );
 }
 
 /**
@@ -526,7 +658,13 @@ export function station_pressure_u(
   altitude_std_dev?: number | null,
   t_dry_bulb_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("station_pressure", "ip", [sea_level_pressure, altitude, t_dry_bulb], [sea_level_pressure_std_dev, altitude_std_dev, t_dry_bulb_std_dev], false);
+  return uncertain(
+    "station_pressure",
+    "ip",
+    [sea_level_pressure, altitude, t_dry_bulb],
+    [sea_level_pressure_std_dev, altitude_std_dev, t_dry_bulb_std_dev],
+    false,
+  );
 }
 
 /**
@@ -548,7 +686,13 @@ export function t_dew_point_from_hum_ratio_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_dew_point_from_hum_ratio", "ip", [t_dry_bulb, hum_ratio, pressure], [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "t_dew_point_from_hum_ratio",
+    "ip",
+    [t_dry_bulb, hum_ratio, pressure],
+    [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -566,7 +710,13 @@ export function t_dew_point_from_rel_hum_u(
   t_dry_bulb_std_dev?: number | null,
   rel_hum_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_dew_point_from_rel_hum", "ip", [t_dry_bulb, rel_hum], [t_dry_bulb_std_dev, rel_hum_std_dev], false);
+  return uncertain(
+    "t_dew_point_from_rel_hum",
+    "ip",
+    [t_dry_bulb, rel_hum],
+    [t_dry_bulb_std_dev, rel_hum_std_dev],
+    false,
+  );
 }
 
 /**
@@ -588,7 +738,13 @@ export function t_dew_point_from_t_wet_bulb_u(
   t_wet_bulb_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_dew_point_from_t_wet_bulb", "ip", [t_dry_bulb, t_wet_bulb, pressure], [t_dry_bulb_std_dev, t_wet_bulb_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "t_dew_point_from_t_wet_bulb",
+    "ip",
+    [t_dry_bulb, t_wet_bulb, pressure],
+    [t_dry_bulb_std_dev, t_wet_bulb_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -606,7 +762,13 @@ export function t_dew_point_from_vap_pres_u(
   t_dry_bulb_std_dev?: number | null,
   vap_pres_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_dew_point_from_vap_pres", "ip", [t_dry_bulb, vap_pres], [t_dry_bulb_std_dev, vap_pres_std_dev], false);
+  return uncertain(
+    "t_dew_point_from_vap_pres",
+    "ip",
+    [t_dry_bulb, vap_pres],
+    [t_dry_bulb_std_dev, vap_pres_std_dev],
+    false,
+  );
 }
 
 /**
@@ -624,7 +786,13 @@ export function t_dry_bulb_from_enthalpy_and_hum_ratio_u(
   enthalpy_std_dev?: number | null,
   hum_ratio_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_dry_bulb_from_enthalpy_and_hum_ratio", "ip", [enthalpy, hum_ratio], [enthalpy_std_dev, hum_ratio_std_dev], false);
+  return uncertain(
+    "t_dry_bulb_from_enthalpy_and_hum_ratio",
+    "ip",
+    [enthalpy, hum_ratio],
+    [enthalpy_std_dev, hum_ratio_std_dev],
+    false,
+  );
 }
 
 /**
@@ -646,7 +814,13 @@ export function t_dry_bulb_from_moist_air_volume_and_hum_ratio_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_dry_bulb_from_moist_air_volume_and_hum_ratio", "ip", [volume, hum_ratio, pressure], [volume_std_dev, hum_ratio_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "t_dry_bulb_from_moist_air_volume_and_hum_ratio",
+    "ip",
+    [volume, hum_ratio, pressure],
+    [volume_std_dev, hum_ratio_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -674,7 +848,13 @@ export function t_rankine_from_t_fahrenheit_u(
   t_fahrenheit: number,
   t_fahrenheit_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_rankine_from_t_fahrenheit", "ip", [t_fahrenheit], [t_fahrenheit_std_dev], false);
+  return uncertain(
+    "t_rankine_from_t_fahrenheit",
+    "ip",
+    [t_fahrenheit],
+    [t_fahrenheit_std_dev],
+    false,
+  );
 }
 
 /**
@@ -696,7 +876,13 @@ export function t_wet_bulb_from_hum_ratio_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_wet_bulb_from_hum_ratio", "ip", [t_dry_bulb, hum_ratio, pressure], [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "t_wet_bulb_from_hum_ratio",
+    "ip",
+    [t_dry_bulb, hum_ratio, pressure],
+    [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -718,7 +904,13 @@ export function t_wet_bulb_from_rel_hum_u(
   rel_hum_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_wet_bulb_from_rel_hum", "ip", [t_dry_bulb, rel_hum, pressure], [t_dry_bulb_std_dev, rel_hum_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "t_wet_bulb_from_rel_hum",
+    "ip",
+    [t_dry_bulb, rel_hum, pressure],
+    [t_dry_bulb_std_dev, rel_hum_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -740,7 +932,13 @@ export function t_wet_bulb_from_t_dew_point_u(
   t_dew_point_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_wet_bulb_from_t_dew_point", "ip", [t_dry_bulb, t_dew_point, pressure], [t_dry_bulb_std_dev, t_dew_point_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "t_wet_bulb_from_t_dew_point",
+    "ip",
+    [t_dry_bulb, t_dew_point, pressure],
+    [t_dry_bulb_std_dev, t_dew_point_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -758,7 +956,13 @@ export function vap_pres_from_hum_ratio_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("vap_pres_from_hum_ratio", "ip", [hum_ratio, pressure], [hum_ratio_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "vap_pres_from_hum_ratio",
+    "ip",
+    [hum_ratio, pressure],
+    [hum_ratio_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -776,7 +980,13 @@ export function vap_pres_from_rel_hum_u(
   t_dry_bulb_std_dev?: number | null,
   rel_hum_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("vap_pres_from_rel_hum", "ip", [t_dry_bulb, rel_hum], [t_dry_bulb_std_dev, rel_hum_std_dev], false);
+  return uncertain(
+    "vap_pres_from_rel_hum",
+    "ip",
+    [t_dry_bulb, rel_hum],
+    [t_dry_bulb_std_dev, rel_hum_std_dev],
+    false,
+  );
 }
 
 /**
@@ -812,7 +1022,13 @@ export function vapor_pressure_deficit_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("vapor_pressure_deficit", "ip", [t_dry_bulb, hum_ratio, pressure], [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "vapor_pressure_deficit",
+    "ip",
+    [t_dry_bulb, hum_ratio, pressure],
+    [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -834,7 +1050,13 @@ export function si_calc_from_rel_hum_u(
   rel_hum_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("calc_from_rel_hum", "si", [t_dry_bulb, rel_hum, pressure], [t_dry_bulb_std_dev, rel_hum_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "calc_from_rel_hum",
+    "si",
+    [t_dry_bulb, rel_hum, pressure],
+    [t_dry_bulb_std_dev, rel_hum_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -856,7 +1078,13 @@ export function si_calc_from_t_dew_point_u(
   t_dew_point_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("calc_from_t_dew_point", "si", [t_dry_bulb, t_dew_point, pressure], [t_dry_bulb_std_dev, t_dew_point_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "calc_from_t_dew_point",
+    "si",
+    [t_dry_bulb, t_dew_point, pressure],
+    [t_dry_bulb_std_dev, t_dew_point_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -878,7 +1106,13 @@ export function si_calc_from_t_wet_bulb_u(
   t_wet_bulb_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("calc_from_t_wet_bulb", "si", [t_dry_bulb, t_wet_bulb, pressure], [t_dry_bulb_std_dev, t_wet_bulb_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "calc_from_t_wet_bulb",
+    "si",
+    [t_dry_bulb, t_wet_bulb, pressure],
+    [t_dry_bulb_std_dev, t_wet_bulb_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -900,7 +1134,13 @@ export function si_degree_of_saturation_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("degree_of_saturation", "si", [t_dry_bulb, hum_ratio, pressure], [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "degree_of_saturation",
+    "si",
+    [t_dry_bulb, hum_ratio, pressure],
+    [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -918,7 +1158,13 @@ export function si_dry_air_density_u(
   t_dry_bulb_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("dry_air_density", "si", [t_dry_bulb, pressure], [t_dry_bulb_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "dry_air_density",
+    "si",
+    [t_dry_bulb, pressure],
+    [t_dry_bulb_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -950,7 +1196,13 @@ export function si_dry_air_volume_u(
   t_dry_bulb_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("dry_air_volume", "si", [t_dry_bulb, pressure], [t_dry_bulb_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "dry_air_volume",
+    "si",
+    [t_dry_bulb, pressure],
+    [t_dry_bulb_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -968,7 +1220,13 @@ export function si_hum_ratio_from_enthalpy_and_t_dry_bulb_u(
   enthalpy_std_dev?: number | null,
   t_dry_bulb_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("hum_ratio_from_enthalpy_and_t_dry_bulb", "si", [enthalpy, t_dry_bulb], [enthalpy_std_dev, t_dry_bulb_std_dev], false);
+  return uncertain(
+    "hum_ratio_from_enthalpy_and_t_dry_bulb",
+    "si",
+    [enthalpy, t_dry_bulb],
+    [enthalpy_std_dev, t_dry_bulb_std_dev],
+    false,
+  );
 }
 
 /**
@@ -990,7 +1248,13 @@ export function si_hum_ratio_from_rel_hum_u(
   rel_hum_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("hum_ratio_from_rel_hum", "si", [t_dry_bulb, rel_hum, pressure], [t_dry_bulb_std_dev, rel_hum_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "hum_ratio_from_rel_hum",
+    "si",
+    [t_dry_bulb, rel_hum, pressure],
+    [t_dry_bulb_std_dev, rel_hum_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -1004,7 +1268,13 @@ export function si_hum_ratio_from_specific_hum_u(
   specific_hum: number,
   specific_hum_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("hum_ratio_from_specific_hum", "si", [specific_hum], [specific_hum_std_dev], false);
+  return uncertain(
+    "hum_ratio_from_specific_hum",
+    "si",
+    [specific_hum],
+    [specific_hum_std_dev],
+    false,
+  );
 }
 
 /**
@@ -1022,7 +1292,13 @@ export function si_hum_ratio_from_t_dew_point_u(
   t_dew_point_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("hum_ratio_from_t_dew_point", "si", [t_dew_point, pressure], [t_dew_point_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "hum_ratio_from_t_dew_point",
+    "si",
+    [t_dew_point, pressure],
+    [t_dew_point_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -1044,7 +1320,13 @@ export function si_hum_ratio_from_t_wet_bulb_u(
   t_wet_bulb_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("hum_ratio_from_t_wet_bulb", "si", [t_dry_bulb, t_wet_bulb, pressure], [t_dry_bulb_std_dev, t_wet_bulb_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "hum_ratio_from_t_wet_bulb",
+    "si",
+    [t_dry_bulb, t_wet_bulb, pressure],
+    [t_dry_bulb_std_dev, t_wet_bulb_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -1062,7 +1344,13 @@ export function si_hum_ratio_from_vap_pres_u(
   vap_pres_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("hum_ratio_from_vap_pres", "si", [vap_pres, pressure], [vap_pres_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "hum_ratio_from_vap_pres",
+    "si",
+    [vap_pres, pressure],
+    [vap_pres_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -1084,7 +1372,13 @@ export function si_moist_air_density_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("moist_air_density", "si", [t_dry_bulb, hum_ratio, pressure], [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "moist_air_density",
+    "si",
+    [t_dry_bulb, hum_ratio, pressure],
+    [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -1102,7 +1396,13 @@ export function si_moist_air_enthalpy_u(
   t_dry_bulb_std_dev?: number | null,
   hum_ratio_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("moist_air_enthalpy", "si", [t_dry_bulb, hum_ratio], [t_dry_bulb_std_dev, hum_ratio_std_dev], false);
+  return uncertain(
+    "moist_air_enthalpy",
+    "si",
+    [t_dry_bulb, hum_ratio],
+    [t_dry_bulb_std_dev, hum_ratio_std_dev],
+    false,
+  );
 }
 
 /**
@@ -1124,7 +1424,13 @@ export function si_moist_air_volume_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("moist_air_volume", "si", [t_dry_bulb, hum_ratio, pressure], [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "moist_air_volume",
+    "si",
+    [t_dry_bulb, hum_ratio, pressure],
+    [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -1146,7 +1452,13 @@ export function si_rel_hum_from_hum_ratio_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("rel_hum_from_hum_ratio", "si", [t_dry_bulb, hum_ratio, pressure], [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "rel_hum_from_hum_ratio",
+    "si",
+    [t_dry_bulb, hum_ratio, pressure],
+    [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -1164,7 +1476,13 @@ export function si_rel_hum_from_t_dew_point_u(
   t_dry_bulb_std_dev?: number | null,
   t_dew_point_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("rel_hum_from_t_dew_point", "si", [t_dry_bulb, t_dew_point], [t_dry_bulb_std_dev, t_dew_point_std_dev], false);
+  return uncertain(
+    "rel_hum_from_t_dew_point",
+    "si",
+    [t_dry_bulb, t_dew_point],
+    [t_dry_bulb_std_dev, t_dew_point_std_dev],
+    false,
+  );
 }
 
 /**
@@ -1186,7 +1504,13 @@ export function si_rel_hum_from_t_wet_bulb_u(
   t_wet_bulb_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("rel_hum_from_t_wet_bulb", "si", [t_dry_bulb, t_wet_bulb, pressure], [t_dry_bulb_std_dev, t_wet_bulb_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "rel_hum_from_t_wet_bulb",
+    "si",
+    [t_dry_bulb, t_wet_bulb, pressure],
+    [t_dry_bulb_std_dev, t_wet_bulb_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -1204,7 +1528,13 @@ export function si_rel_hum_from_vap_pres_u(
   t_dry_bulb_std_dev?: number | null,
   vap_pres_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("rel_hum_from_vap_pres", "si", [t_dry_bulb, vap_pres], [t_dry_bulb_std_dev, vap_pres_std_dev], false);
+  return uncertain(
+    "rel_hum_from_vap_pres",
+    "si",
+    [t_dry_bulb, vap_pres],
+    [t_dry_bulb_std_dev, vap_pres_std_dev],
+    false,
+  );
 }
 
 /**
@@ -1222,7 +1552,13 @@ export function si_sat_air_enthalpy_u(
   t_dry_bulb_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("sat_air_enthalpy", "si", [t_dry_bulb, pressure], [t_dry_bulb_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "sat_air_enthalpy",
+    "si",
+    [t_dry_bulb, pressure],
+    [t_dry_bulb_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -1240,7 +1576,13 @@ export function si_sat_hum_ratio_u(
   t_dry_bulb_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("sat_hum_ratio", "si", [t_dry_bulb, pressure], [t_dry_bulb_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "sat_hum_ratio",
+    "si",
+    [t_dry_bulb, pressure],
+    [t_dry_bulb_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -1276,7 +1618,13 @@ export function si_sea_level_pressure_u(
   altitude_std_dev?: number | null,
   t_dry_bulb_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("sea_level_pressure", "si", [station_pressure, altitude, t_dry_bulb], [station_pressure_std_dev, altitude_std_dev, t_dry_bulb_std_dev], false);
+  return uncertain(
+    "sea_level_pressure",
+    "si",
+    [station_pressure, altitude, t_dry_bulb],
+    [station_pressure_std_dev, altitude_std_dev, t_dry_bulb_std_dev],
+    false,
+  );
 }
 
 /**
@@ -1340,7 +1688,13 @@ export function si_station_pressure_u(
   altitude_std_dev?: number | null,
   t_dry_bulb_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("station_pressure", "si", [sea_level_pressure, altitude, t_dry_bulb], [sea_level_pressure_std_dev, altitude_std_dev, t_dry_bulb_std_dev], false);
+  return uncertain(
+    "station_pressure",
+    "si",
+    [sea_level_pressure, altitude, t_dry_bulb],
+    [sea_level_pressure_std_dev, altitude_std_dev, t_dry_bulb_std_dev],
+    false,
+  );
 }
 
 /**
@@ -1376,7 +1730,13 @@ export function si_t_dew_point_from_hum_ratio_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_dew_point_from_hum_ratio", "si", [t_dry_bulb, hum_ratio, pressure], [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "t_dew_point_from_hum_ratio",
+    "si",
+    [t_dry_bulb, hum_ratio, pressure],
+    [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -1394,7 +1754,13 @@ export function si_t_dew_point_from_rel_hum_u(
   t_dry_bulb_std_dev?: number | null,
   rel_hum_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_dew_point_from_rel_hum", "si", [t_dry_bulb, rel_hum], [t_dry_bulb_std_dev, rel_hum_std_dev], false);
+  return uncertain(
+    "t_dew_point_from_rel_hum",
+    "si",
+    [t_dry_bulb, rel_hum],
+    [t_dry_bulb_std_dev, rel_hum_std_dev],
+    false,
+  );
 }
 
 /**
@@ -1416,7 +1782,13 @@ export function si_t_dew_point_from_t_wet_bulb_u(
   t_wet_bulb_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_dew_point_from_t_wet_bulb", "si", [t_dry_bulb, t_wet_bulb, pressure], [t_dry_bulb_std_dev, t_wet_bulb_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "t_dew_point_from_t_wet_bulb",
+    "si",
+    [t_dry_bulb, t_wet_bulb, pressure],
+    [t_dry_bulb_std_dev, t_wet_bulb_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -1434,7 +1806,13 @@ export function si_t_dew_point_from_vap_pres_u(
   t_dry_bulb_std_dev?: number | null,
   vap_pres_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_dew_point_from_vap_pres", "si", [t_dry_bulb, vap_pres], [t_dry_bulb_std_dev, vap_pres_std_dev], false);
+  return uncertain(
+    "t_dew_point_from_vap_pres",
+    "si",
+    [t_dry_bulb, vap_pres],
+    [t_dry_bulb_std_dev, vap_pres_std_dev],
+    false,
+  );
 }
 
 /**
@@ -1452,7 +1830,13 @@ export function si_t_dry_bulb_from_enthalpy_and_hum_ratio_u(
   enthalpy_std_dev?: number | null,
   hum_ratio_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_dry_bulb_from_enthalpy_and_hum_ratio", "si", [enthalpy, hum_ratio], [enthalpy_std_dev, hum_ratio_std_dev], false);
+  return uncertain(
+    "t_dry_bulb_from_enthalpy_and_hum_ratio",
+    "si",
+    [enthalpy, hum_ratio],
+    [enthalpy_std_dev, hum_ratio_std_dev],
+    false,
+  );
 }
 
 /**
@@ -1474,7 +1858,13 @@ export function si_t_dry_bulb_from_moist_air_volume_and_hum_ratio_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_dry_bulb_from_moist_air_volume_and_hum_ratio", "si", [volume, hum_ratio, pressure], [volume_std_dev, hum_ratio_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "t_dry_bulb_from_moist_air_volume_and_hum_ratio",
+    "si",
+    [volume, hum_ratio, pressure],
+    [volume_std_dev, hum_ratio_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -1510,7 +1900,13 @@ export function si_t_wet_bulb_from_hum_ratio_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_wet_bulb_from_hum_ratio", "si", [t_dry_bulb, hum_ratio, pressure], [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "t_wet_bulb_from_hum_ratio",
+    "si",
+    [t_dry_bulb, hum_ratio, pressure],
+    [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -1532,7 +1928,13 @@ export function si_t_wet_bulb_from_rel_hum_u(
   rel_hum_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_wet_bulb_from_rel_hum", "si", [t_dry_bulb, rel_hum, pressure], [t_dry_bulb_std_dev, rel_hum_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "t_wet_bulb_from_rel_hum",
+    "si",
+    [t_dry_bulb, rel_hum, pressure],
+    [t_dry_bulb_std_dev, rel_hum_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -1554,7 +1956,13 @@ export function si_t_wet_bulb_from_t_dew_point_u(
   t_dew_point_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_wet_bulb_from_t_dew_point", "si", [t_dry_bulb, t_dew_point, pressure], [t_dry_bulb_std_dev, t_dew_point_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "t_wet_bulb_from_t_dew_point",
+    "si",
+    [t_dry_bulb, t_dew_point, pressure],
+    [t_dry_bulb_std_dev, t_dew_point_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -1572,7 +1980,13 @@ export function si_vap_pres_from_hum_ratio_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("vap_pres_from_hum_ratio", "si", [hum_ratio, pressure], [hum_ratio_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "vap_pres_from_hum_ratio",
+    "si",
+    [hum_ratio, pressure],
+    [hum_ratio_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -1590,7 +2004,13 @@ export function si_vap_pres_from_rel_hum_u(
   t_dry_bulb_std_dev?: number | null,
   rel_hum_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("vap_pres_from_rel_hum", "si", [t_dry_bulb, rel_hum], [t_dry_bulb_std_dev, rel_hum_std_dev], false);
+  return uncertain(
+    "vap_pres_from_rel_hum",
+    "si",
+    [t_dry_bulb, rel_hum],
+    [t_dry_bulb_std_dev, rel_hum_std_dev],
+    false,
+  );
 }
 
 /**
@@ -1626,7 +2046,13 @@ export function si_vapor_pressure_deficit_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("vapor_pressure_deficit", "si", [t_dry_bulb, hum_ratio, pressure], [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev], false);
+  return uncertain(
+    "vapor_pressure_deficit",
+    "si",
+    [t_dry_bulb, hum_ratio, pressure],
+    [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev],
+    false,
+  );
 }
 
 /**
@@ -1648,7 +2074,13 @@ export function ip32_calc_from_rel_hum_u(
   rel_hum_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("calc_from_rel_hum", "ip", [t_dry_bulb, rel_hum, pressure], [t_dry_bulb_std_dev, rel_hum_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "calc_from_rel_hum",
+    "ip",
+    [t_dry_bulb, rel_hum, pressure],
+    [t_dry_bulb_std_dev, rel_hum_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -1670,7 +2102,13 @@ export function ip32_calc_from_t_dew_point_u(
   t_dew_point_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("calc_from_t_dew_point", "ip", [t_dry_bulb, t_dew_point, pressure], [t_dry_bulb_std_dev, t_dew_point_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "calc_from_t_dew_point",
+    "ip",
+    [t_dry_bulb, t_dew_point, pressure],
+    [t_dry_bulb_std_dev, t_dew_point_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -1692,7 +2130,13 @@ export function ip32_calc_from_t_wet_bulb_u(
   t_wet_bulb_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("calc_from_t_wet_bulb", "ip", [t_dry_bulb, t_wet_bulb, pressure], [t_dry_bulb_std_dev, t_wet_bulb_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "calc_from_t_wet_bulb",
+    "ip",
+    [t_dry_bulb, t_wet_bulb, pressure],
+    [t_dry_bulb_std_dev, t_wet_bulb_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -1714,7 +2158,13 @@ export function ip32_degree_of_saturation_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("degree_of_saturation", "ip", [t_dry_bulb, hum_ratio, pressure], [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "degree_of_saturation",
+    "ip",
+    [t_dry_bulb, hum_ratio, pressure],
+    [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -1732,7 +2182,13 @@ export function ip32_dry_air_density_u(
   t_dry_bulb_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("dry_air_density", "ip", [t_dry_bulb, pressure], [t_dry_bulb_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "dry_air_density",
+    "ip",
+    [t_dry_bulb, pressure],
+    [t_dry_bulb_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -1764,7 +2220,13 @@ export function ip32_dry_air_volume_u(
   t_dry_bulb_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("dry_air_volume", "ip", [t_dry_bulb, pressure], [t_dry_bulb_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "dry_air_volume",
+    "ip",
+    [t_dry_bulb, pressure],
+    [t_dry_bulb_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -1782,7 +2244,13 @@ export function ip32_hum_ratio_from_enthalpy_and_t_dry_bulb_u(
   enthalpy_std_dev?: number | null,
   t_dry_bulb_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("hum_ratio_from_enthalpy_and_t_dry_bulb", "ip", [enthalpy, t_dry_bulb], [enthalpy_std_dev, t_dry_bulb_std_dev], true);
+  return uncertain(
+    "hum_ratio_from_enthalpy_and_t_dry_bulb",
+    "ip",
+    [enthalpy, t_dry_bulb],
+    [enthalpy_std_dev, t_dry_bulb_std_dev],
+    true,
+  );
 }
 
 /**
@@ -1804,7 +2272,13 @@ export function ip32_hum_ratio_from_rel_hum_u(
   rel_hum_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("hum_ratio_from_rel_hum", "ip", [t_dry_bulb, rel_hum, pressure], [t_dry_bulb_std_dev, rel_hum_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "hum_ratio_from_rel_hum",
+    "ip",
+    [t_dry_bulb, rel_hum, pressure],
+    [t_dry_bulb_std_dev, rel_hum_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -1818,7 +2292,13 @@ export function ip32_hum_ratio_from_specific_hum_u(
   specific_hum: number,
   specific_hum_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("hum_ratio_from_specific_hum", "ip", [specific_hum], [specific_hum_std_dev], true);
+  return uncertain(
+    "hum_ratio_from_specific_hum",
+    "ip",
+    [specific_hum],
+    [specific_hum_std_dev],
+    true,
+  );
 }
 
 /**
@@ -1836,7 +2316,13 @@ export function ip32_hum_ratio_from_t_dew_point_u(
   t_dew_point_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("hum_ratio_from_t_dew_point", "ip", [t_dew_point, pressure], [t_dew_point_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "hum_ratio_from_t_dew_point",
+    "ip",
+    [t_dew_point, pressure],
+    [t_dew_point_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -1858,7 +2344,13 @@ export function ip32_hum_ratio_from_t_wet_bulb_u(
   t_wet_bulb_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("hum_ratio_from_t_wet_bulb", "ip", [t_dry_bulb, t_wet_bulb, pressure], [t_dry_bulb_std_dev, t_wet_bulb_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "hum_ratio_from_t_wet_bulb",
+    "ip",
+    [t_dry_bulb, t_wet_bulb, pressure],
+    [t_dry_bulb_std_dev, t_wet_bulb_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -1876,7 +2368,13 @@ export function ip32_hum_ratio_from_vap_pres_u(
   vap_pres_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("hum_ratio_from_vap_pres", "ip", [vap_pres, pressure], [vap_pres_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "hum_ratio_from_vap_pres",
+    "ip",
+    [vap_pres, pressure],
+    [vap_pres_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -1898,7 +2396,13 @@ export function ip32_moist_air_density_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("moist_air_density", "ip", [t_dry_bulb, hum_ratio, pressure], [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "moist_air_density",
+    "ip",
+    [t_dry_bulb, hum_ratio, pressure],
+    [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -1916,7 +2420,13 @@ export function ip32_moist_air_enthalpy_u(
   t_dry_bulb_std_dev?: number | null,
   hum_ratio_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("moist_air_enthalpy", "ip", [t_dry_bulb, hum_ratio], [t_dry_bulb_std_dev, hum_ratio_std_dev], true);
+  return uncertain(
+    "moist_air_enthalpy",
+    "ip",
+    [t_dry_bulb, hum_ratio],
+    [t_dry_bulb_std_dev, hum_ratio_std_dev],
+    true,
+  );
 }
 
 /**
@@ -1938,7 +2448,13 @@ export function ip32_moist_air_volume_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("moist_air_volume", "ip", [t_dry_bulb, hum_ratio, pressure], [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "moist_air_volume",
+    "ip",
+    [t_dry_bulb, hum_ratio, pressure],
+    [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -1960,7 +2476,13 @@ export function ip32_rel_hum_from_hum_ratio_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("rel_hum_from_hum_ratio", "ip", [t_dry_bulb, hum_ratio, pressure], [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "rel_hum_from_hum_ratio",
+    "ip",
+    [t_dry_bulb, hum_ratio, pressure],
+    [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -1978,7 +2500,13 @@ export function ip32_rel_hum_from_t_dew_point_u(
   t_dry_bulb_std_dev?: number | null,
   t_dew_point_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("rel_hum_from_t_dew_point", "ip", [t_dry_bulb, t_dew_point], [t_dry_bulb_std_dev, t_dew_point_std_dev], true);
+  return uncertain(
+    "rel_hum_from_t_dew_point",
+    "ip",
+    [t_dry_bulb, t_dew_point],
+    [t_dry_bulb_std_dev, t_dew_point_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2000,7 +2528,13 @@ export function ip32_rel_hum_from_t_wet_bulb_u(
   t_wet_bulb_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("rel_hum_from_t_wet_bulb", "ip", [t_dry_bulb, t_wet_bulb, pressure], [t_dry_bulb_std_dev, t_wet_bulb_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "rel_hum_from_t_wet_bulb",
+    "ip",
+    [t_dry_bulb, t_wet_bulb, pressure],
+    [t_dry_bulb_std_dev, t_wet_bulb_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2018,7 +2552,13 @@ export function ip32_rel_hum_from_vap_pres_u(
   t_dry_bulb_std_dev?: number | null,
   vap_pres_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("rel_hum_from_vap_pres", "ip", [t_dry_bulb, vap_pres], [t_dry_bulb_std_dev, vap_pres_std_dev], true);
+  return uncertain(
+    "rel_hum_from_vap_pres",
+    "ip",
+    [t_dry_bulb, vap_pres],
+    [t_dry_bulb_std_dev, vap_pres_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2036,7 +2576,13 @@ export function ip32_sat_air_enthalpy_u(
   t_dry_bulb_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("sat_air_enthalpy", "ip", [t_dry_bulb, pressure], [t_dry_bulb_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "sat_air_enthalpy",
+    "ip",
+    [t_dry_bulb, pressure],
+    [t_dry_bulb_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2054,7 +2600,13 @@ export function ip32_sat_hum_ratio_u(
   t_dry_bulb_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("sat_hum_ratio", "ip", [t_dry_bulb, pressure], [t_dry_bulb_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "sat_hum_ratio",
+    "ip",
+    [t_dry_bulb, pressure],
+    [t_dry_bulb_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2090,7 +2642,13 @@ export function ip32_sea_level_pressure_u(
   altitude_std_dev?: number | null,
   t_dry_bulb_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("sea_level_pressure", "ip", [station_pressure, altitude, t_dry_bulb], [station_pressure_std_dev, altitude_std_dev, t_dry_bulb_std_dev], true);
+  return uncertain(
+    "sea_level_pressure",
+    "ip",
+    [station_pressure, altitude, t_dry_bulb],
+    [station_pressure_std_dev, altitude_std_dev, t_dry_bulb_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2154,7 +2712,13 @@ export function ip32_station_pressure_u(
   altitude_std_dev?: number | null,
   t_dry_bulb_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("station_pressure", "ip", [sea_level_pressure, altitude, t_dry_bulb], [sea_level_pressure_std_dev, altitude_std_dev, t_dry_bulb_std_dev], true);
+  return uncertain(
+    "station_pressure",
+    "ip",
+    [sea_level_pressure, altitude, t_dry_bulb],
+    [sea_level_pressure_std_dev, altitude_std_dev, t_dry_bulb_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2176,7 +2740,13 @@ export function ip32_t_dew_point_from_hum_ratio_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_dew_point_from_hum_ratio", "ip", [t_dry_bulb, hum_ratio, pressure], [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "t_dew_point_from_hum_ratio",
+    "ip",
+    [t_dry_bulb, hum_ratio, pressure],
+    [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2194,7 +2764,13 @@ export function ip32_t_dew_point_from_rel_hum_u(
   t_dry_bulb_std_dev?: number | null,
   rel_hum_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_dew_point_from_rel_hum", "ip", [t_dry_bulb, rel_hum], [t_dry_bulb_std_dev, rel_hum_std_dev], true);
+  return uncertain(
+    "t_dew_point_from_rel_hum",
+    "ip",
+    [t_dry_bulb, rel_hum],
+    [t_dry_bulb_std_dev, rel_hum_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2216,7 +2792,13 @@ export function ip32_t_dew_point_from_t_wet_bulb_u(
   t_wet_bulb_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_dew_point_from_t_wet_bulb", "ip", [t_dry_bulb, t_wet_bulb, pressure], [t_dry_bulb_std_dev, t_wet_bulb_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "t_dew_point_from_t_wet_bulb",
+    "ip",
+    [t_dry_bulb, t_wet_bulb, pressure],
+    [t_dry_bulb_std_dev, t_wet_bulb_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2234,7 +2816,13 @@ export function ip32_t_dew_point_from_vap_pres_u(
   t_dry_bulb_std_dev?: number | null,
   vap_pres_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_dew_point_from_vap_pres", "ip", [t_dry_bulb, vap_pres], [t_dry_bulb_std_dev, vap_pres_std_dev], true);
+  return uncertain(
+    "t_dew_point_from_vap_pres",
+    "ip",
+    [t_dry_bulb, vap_pres],
+    [t_dry_bulb_std_dev, vap_pres_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2252,7 +2840,13 @@ export function ip32_t_dry_bulb_from_enthalpy_and_hum_ratio_u(
   enthalpy_std_dev?: number | null,
   hum_ratio_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_dry_bulb_from_enthalpy_and_hum_ratio", "ip", [enthalpy, hum_ratio], [enthalpy_std_dev, hum_ratio_std_dev], true);
+  return uncertain(
+    "t_dry_bulb_from_enthalpy_and_hum_ratio",
+    "ip",
+    [enthalpy, hum_ratio],
+    [enthalpy_std_dev, hum_ratio_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2274,7 +2868,13 @@ export function ip32_t_dry_bulb_from_moist_air_volume_and_hum_ratio_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_dry_bulb_from_moist_air_volume_and_hum_ratio", "ip", [volume, hum_ratio, pressure], [volume_std_dev, hum_ratio_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "t_dry_bulb_from_moist_air_volume_and_hum_ratio",
+    "ip",
+    [volume, hum_ratio, pressure],
+    [volume_std_dev, hum_ratio_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2302,7 +2902,13 @@ export function ip32_t_rankine_from_t_fahrenheit_u(
   t_fahrenheit: number,
   t_fahrenheit_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_rankine_from_t_fahrenheit", "ip", [t_fahrenheit], [t_fahrenheit_std_dev], true);
+  return uncertain(
+    "t_rankine_from_t_fahrenheit",
+    "ip",
+    [t_fahrenheit],
+    [t_fahrenheit_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2324,7 +2930,13 @@ export function ip32_t_wet_bulb_from_hum_ratio_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_wet_bulb_from_hum_ratio", "ip", [t_dry_bulb, hum_ratio, pressure], [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "t_wet_bulb_from_hum_ratio",
+    "ip",
+    [t_dry_bulb, hum_ratio, pressure],
+    [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2346,7 +2958,13 @@ export function ip32_t_wet_bulb_from_rel_hum_u(
   rel_hum_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_wet_bulb_from_rel_hum", "ip", [t_dry_bulb, rel_hum, pressure], [t_dry_bulb_std_dev, rel_hum_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "t_wet_bulb_from_rel_hum",
+    "ip",
+    [t_dry_bulb, rel_hum, pressure],
+    [t_dry_bulb_std_dev, rel_hum_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2368,7 +2986,13 @@ export function ip32_t_wet_bulb_from_t_dew_point_u(
   t_dew_point_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_wet_bulb_from_t_dew_point", "ip", [t_dry_bulb, t_dew_point, pressure], [t_dry_bulb_std_dev, t_dew_point_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "t_wet_bulb_from_t_dew_point",
+    "ip",
+    [t_dry_bulb, t_dew_point, pressure],
+    [t_dry_bulb_std_dev, t_dew_point_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2386,7 +3010,13 @@ export function ip32_vap_pres_from_hum_ratio_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("vap_pres_from_hum_ratio", "ip", [hum_ratio, pressure], [hum_ratio_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "vap_pres_from_hum_ratio",
+    "ip",
+    [hum_ratio, pressure],
+    [hum_ratio_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2404,7 +3034,13 @@ export function ip32_vap_pres_from_rel_hum_u(
   t_dry_bulb_std_dev?: number | null,
   rel_hum_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("vap_pres_from_rel_hum", "ip", [t_dry_bulb, rel_hum], [t_dry_bulb_std_dev, rel_hum_std_dev], true);
+  return uncertain(
+    "vap_pres_from_rel_hum",
+    "ip",
+    [t_dry_bulb, rel_hum],
+    [t_dry_bulb_std_dev, rel_hum_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2440,7 +3076,13 @@ export function ip32_vapor_pressure_deficit_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("vapor_pressure_deficit", "ip", [t_dry_bulb, hum_ratio, pressure], [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "vapor_pressure_deficit",
+    "ip",
+    [t_dry_bulb, hum_ratio, pressure],
+    [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2462,7 +3104,13 @@ export function si32_calc_from_rel_hum_u(
   rel_hum_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("calc_from_rel_hum", "si", [t_dry_bulb, rel_hum, pressure], [t_dry_bulb_std_dev, rel_hum_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "calc_from_rel_hum",
+    "si",
+    [t_dry_bulb, rel_hum, pressure],
+    [t_dry_bulb_std_dev, rel_hum_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2484,7 +3132,13 @@ export function si32_calc_from_t_dew_point_u(
   t_dew_point_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("calc_from_t_dew_point", "si", [t_dry_bulb, t_dew_point, pressure], [t_dry_bulb_std_dev, t_dew_point_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "calc_from_t_dew_point",
+    "si",
+    [t_dry_bulb, t_dew_point, pressure],
+    [t_dry_bulb_std_dev, t_dew_point_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2506,7 +3160,13 @@ export function si32_calc_from_t_wet_bulb_u(
   t_wet_bulb_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("calc_from_t_wet_bulb", "si", [t_dry_bulb, t_wet_bulb, pressure], [t_dry_bulb_std_dev, t_wet_bulb_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "calc_from_t_wet_bulb",
+    "si",
+    [t_dry_bulb, t_wet_bulb, pressure],
+    [t_dry_bulb_std_dev, t_wet_bulb_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2528,7 +3188,13 @@ export function si32_degree_of_saturation_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("degree_of_saturation", "si", [t_dry_bulb, hum_ratio, pressure], [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "degree_of_saturation",
+    "si",
+    [t_dry_bulb, hum_ratio, pressure],
+    [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2546,7 +3212,13 @@ export function si32_dry_air_density_u(
   t_dry_bulb_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("dry_air_density", "si", [t_dry_bulb, pressure], [t_dry_bulb_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "dry_air_density",
+    "si",
+    [t_dry_bulb, pressure],
+    [t_dry_bulb_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2578,7 +3250,13 @@ export function si32_dry_air_volume_u(
   t_dry_bulb_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("dry_air_volume", "si", [t_dry_bulb, pressure], [t_dry_bulb_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "dry_air_volume",
+    "si",
+    [t_dry_bulb, pressure],
+    [t_dry_bulb_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2596,7 +3274,13 @@ export function si32_hum_ratio_from_enthalpy_and_t_dry_bulb_u(
   enthalpy_std_dev?: number | null,
   t_dry_bulb_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("hum_ratio_from_enthalpy_and_t_dry_bulb", "si", [enthalpy, t_dry_bulb], [enthalpy_std_dev, t_dry_bulb_std_dev], true);
+  return uncertain(
+    "hum_ratio_from_enthalpy_and_t_dry_bulb",
+    "si",
+    [enthalpy, t_dry_bulb],
+    [enthalpy_std_dev, t_dry_bulb_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2618,7 +3302,13 @@ export function si32_hum_ratio_from_rel_hum_u(
   rel_hum_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("hum_ratio_from_rel_hum", "si", [t_dry_bulb, rel_hum, pressure], [t_dry_bulb_std_dev, rel_hum_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "hum_ratio_from_rel_hum",
+    "si",
+    [t_dry_bulb, rel_hum, pressure],
+    [t_dry_bulb_std_dev, rel_hum_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2632,7 +3322,13 @@ export function si32_hum_ratio_from_specific_hum_u(
   specific_hum: number,
   specific_hum_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("hum_ratio_from_specific_hum", "si", [specific_hum], [specific_hum_std_dev], true);
+  return uncertain(
+    "hum_ratio_from_specific_hum",
+    "si",
+    [specific_hum],
+    [specific_hum_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2650,7 +3346,13 @@ export function si32_hum_ratio_from_t_dew_point_u(
   t_dew_point_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("hum_ratio_from_t_dew_point", "si", [t_dew_point, pressure], [t_dew_point_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "hum_ratio_from_t_dew_point",
+    "si",
+    [t_dew_point, pressure],
+    [t_dew_point_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2672,7 +3374,13 @@ export function si32_hum_ratio_from_t_wet_bulb_u(
   t_wet_bulb_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("hum_ratio_from_t_wet_bulb", "si", [t_dry_bulb, t_wet_bulb, pressure], [t_dry_bulb_std_dev, t_wet_bulb_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "hum_ratio_from_t_wet_bulb",
+    "si",
+    [t_dry_bulb, t_wet_bulb, pressure],
+    [t_dry_bulb_std_dev, t_wet_bulb_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2690,7 +3398,13 @@ export function si32_hum_ratio_from_vap_pres_u(
   vap_pres_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("hum_ratio_from_vap_pres", "si", [vap_pres, pressure], [vap_pres_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "hum_ratio_from_vap_pres",
+    "si",
+    [vap_pres, pressure],
+    [vap_pres_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2712,7 +3426,13 @@ export function si32_moist_air_density_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("moist_air_density", "si", [t_dry_bulb, hum_ratio, pressure], [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "moist_air_density",
+    "si",
+    [t_dry_bulb, hum_ratio, pressure],
+    [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2730,7 +3450,13 @@ export function si32_moist_air_enthalpy_u(
   t_dry_bulb_std_dev?: number | null,
   hum_ratio_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("moist_air_enthalpy", "si", [t_dry_bulb, hum_ratio], [t_dry_bulb_std_dev, hum_ratio_std_dev], true);
+  return uncertain(
+    "moist_air_enthalpy",
+    "si",
+    [t_dry_bulb, hum_ratio],
+    [t_dry_bulb_std_dev, hum_ratio_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2752,7 +3478,13 @@ export function si32_moist_air_volume_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("moist_air_volume", "si", [t_dry_bulb, hum_ratio, pressure], [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "moist_air_volume",
+    "si",
+    [t_dry_bulb, hum_ratio, pressure],
+    [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2774,7 +3506,13 @@ export function si32_rel_hum_from_hum_ratio_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("rel_hum_from_hum_ratio", "si", [t_dry_bulb, hum_ratio, pressure], [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "rel_hum_from_hum_ratio",
+    "si",
+    [t_dry_bulb, hum_ratio, pressure],
+    [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2792,7 +3530,13 @@ export function si32_rel_hum_from_t_dew_point_u(
   t_dry_bulb_std_dev?: number | null,
   t_dew_point_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("rel_hum_from_t_dew_point", "si", [t_dry_bulb, t_dew_point], [t_dry_bulb_std_dev, t_dew_point_std_dev], true);
+  return uncertain(
+    "rel_hum_from_t_dew_point",
+    "si",
+    [t_dry_bulb, t_dew_point],
+    [t_dry_bulb_std_dev, t_dew_point_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2814,7 +3558,13 @@ export function si32_rel_hum_from_t_wet_bulb_u(
   t_wet_bulb_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("rel_hum_from_t_wet_bulb", "si", [t_dry_bulb, t_wet_bulb, pressure], [t_dry_bulb_std_dev, t_wet_bulb_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "rel_hum_from_t_wet_bulb",
+    "si",
+    [t_dry_bulb, t_wet_bulb, pressure],
+    [t_dry_bulb_std_dev, t_wet_bulb_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2832,7 +3582,13 @@ export function si32_rel_hum_from_vap_pres_u(
   t_dry_bulb_std_dev?: number | null,
   vap_pres_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("rel_hum_from_vap_pres", "si", [t_dry_bulb, vap_pres], [t_dry_bulb_std_dev, vap_pres_std_dev], true);
+  return uncertain(
+    "rel_hum_from_vap_pres",
+    "si",
+    [t_dry_bulb, vap_pres],
+    [t_dry_bulb_std_dev, vap_pres_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2850,7 +3606,13 @@ export function si32_sat_air_enthalpy_u(
   t_dry_bulb_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("sat_air_enthalpy", "si", [t_dry_bulb, pressure], [t_dry_bulb_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "sat_air_enthalpy",
+    "si",
+    [t_dry_bulb, pressure],
+    [t_dry_bulb_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2868,7 +3630,13 @@ export function si32_sat_hum_ratio_u(
   t_dry_bulb_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("sat_hum_ratio", "si", [t_dry_bulb, pressure], [t_dry_bulb_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "sat_hum_ratio",
+    "si",
+    [t_dry_bulb, pressure],
+    [t_dry_bulb_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2904,7 +3672,13 @@ export function si32_sea_level_pressure_u(
   altitude_std_dev?: number | null,
   t_dry_bulb_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("sea_level_pressure", "si", [station_pressure, altitude, t_dry_bulb], [station_pressure_std_dev, altitude_std_dev, t_dry_bulb_std_dev], true);
+  return uncertain(
+    "sea_level_pressure",
+    "si",
+    [station_pressure, altitude, t_dry_bulb],
+    [station_pressure_std_dev, altitude_std_dev, t_dry_bulb_std_dev],
+    true,
+  );
 }
 
 /**
@@ -2968,7 +3742,13 @@ export function si32_station_pressure_u(
   altitude_std_dev?: number | null,
   t_dry_bulb_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("station_pressure", "si", [sea_level_pressure, altitude, t_dry_bulb], [sea_level_pressure_std_dev, altitude_std_dev, t_dry_bulb_std_dev], true);
+  return uncertain(
+    "station_pressure",
+    "si",
+    [sea_level_pressure, altitude, t_dry_bulb],
+    [sea_level_pressure_std_dev, altitude_std_dev, t_dry_bulb_std_dev],
+    true,
+  );
 }
 
 /**
@@ -3004,7 +3784,13 @@ export function si32_t_dew_point_from_hum_ratio_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_dew_point_from_hum_ratio", "si", [t_dry_bulb, hum_ratio, pressure], [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "t_dew_point_from_hum_ratio",
+    "si",
+    [t_dry_bulb, hum_ratio, pressure],
+    [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -3022,7 +3808,13 @@ export function si32_t_dew_point_from_rel_hum_u(
   t_dry_bulb_std_dev?: number | null,
   rel_hum_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_dew_point_from_rel_hum", "si", [t_dry_bulb, rel_hum], [t_dry_bulb_std_dev, rel_hum_std_dev], true);
+  return uncertain(
+    "t_dew_point_from_rel_hum",
+    "si",
+    [t_dry_bulb, rel_hum],
+    [t_dry_bulb_std_dev, rel_hum_std_dev],
+    true,
+  );
 }
 
 /**
@@ -3044,7 +3836,13 @@ export function si32_t_dew_point_from_t_wet_bulb_u(
   t_wet_bulb_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_dew_point_from_t_wet_bulb", "si", [t_dry_bulb, t_wet_bulb, pressure], [t_dry_bulb_std_dev, t_wet_bulb_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "t_dew_point_from_t_wet_bulb",
+    "si",
+    [t_dry_bulb, t_wet_bulb, pressure],
+    [t_dry_bulb_std_dev, t_wet_bulb_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -3062,7 +3860,13 @@ export function si32_t_dew_point_from_vap_pres_u(
   t_dry_bulb_std_dev?: number | null,
   vap_pres_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_dew_point_from_vap_pres", "si", [t_dry_bulb, vap_pres], [t_dry_bulb_std_dev, vap_pres_std_dev], true);
+  return uncertain(
+    "t_dew_point_from_vap_pres",
+    "si",
+    [t_dry_bulb, vap_pres],
+    [t_dry_bulb_std_dev, vap_pres_std_dev],
+    true,
+  );
 }
 
 /**
@@ -3080,7 +3884,13 @@ export function si32_t_dry_bulb_from_enthalpy_and_hum_ratio_u(
   enthalpy_std_dev?: number | null,
   hum_ratio_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_dry_bulb_from_enthalpy_and_hum_ratio", "si", [enthalpy, hum_ratio], [enthalpy_std_dev, hum_ratio_std_dev], true);
+  return uncertain(
+    "t_dry_bulb_from_enthalpy_and_hum_ratio",
+    "si",
+    [enthalpy, hum_ratio],
+    [enthalpy_std_dev, hum_ratio_std_dev],
+    true,
+  );
 }
 
 /**
@@ -3102,7 +3912,13 @@ export function si32_t_dry_bulb_from_moist_air_volume_and_hum_ratio_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_dry_bulb_from_moist_air_volume_and_hum_ratio", "si", [volume, hum_ratio, pressure], [volume_std_dev, hum_ratio_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "t_dry_bulb_from_moist_air_volume_and_hum_ratio",
+    "si",
+    [volume, hum_ratio, pressure],
+    [volume_std_dev, hum_ratio_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -3138,7 +3954,13 @@ export function si32_t_wet_bulb_from_hum_ratio_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_wet_bulb_from_hum_ratio", "si", [t_dry_bulb, hum_ratio, pressure], [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "t_wet_bulb_from_hum_ratio",
+    "si",
+    [t_dry_bulb, hum_ratio, pressure],
+    [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -3160,7 +3982,13 @@ export function si32_t_wet_bulb_from_rel_hum_u(
   rel_hum_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_wet_bulb_from_rel_hum", "si", [t_dry_bulb, rel_hum, pressure], [t_dry_bulb_std_dev, rel_hum_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "t_wet_bulb_from_rel_hum",
+    "si",
+    [t_dry_bulb, rel_hum, pressure],
+    [t_dry_bulb_std_dev, rel_hum_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -3182,7 +4010,13 @@ export function si32_t_wet_bulb_from_t_dew_point_u(
   t_dew_point_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("t_wet_bulb_from_t_dew_point", "si", [t_dry_bulb, t_dew_point, pressure], [t_dry_bulb_std_dev, t_dew_point_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "t_wet_bulb_from_t_dew_point",
+    "si",
+    [t_dry_bulb, t_dew_point, pressure],
+    [t_dry_bulb_std_dev, t_dew_point_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -3200,7 +4034,13 @@ export function si32_vap_pres_from_hum_ratio_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("vap_pres_from_hum_ratio", "si", [hum_ratio, pressure], [hum_ratio_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "vap_pres_from_hum_ratio",
+    "si",
+    [hum_ratio, pressure],
+    [hum_ratio_std_dev, pressure_std_dev],
+    true,
+  );
 }
 
 /**
@@ -3218,7 +4058,13 @@ export function si32_vap_pres_from_rel_hum_u(
   t_dry_bulb_std_dev?: number | null,
   rel_hum_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("vap_pres_from_rel_hum", "si", [t_dry_bulb, rel_hum], [t_dry_bulb_std_dev, rel_hum_std_dev], true);
+  return uncertain(
+    "vap_pres_from_rel_hum",
+    "si",
+    [t_dry_bulb, rel_hum],
+    [t_dry_bulb_std_dev, rel_hum_std_dev],
+    true,
+  );
 }
 
 /**
@@ -3254,5 +4100,11 @@ export function si32_vapor_pressure_deficit_u(
   hum_ratio_std_dev?: number | null,
   pressure_std_dev?: number | null,
 ): UncertainRows {
-  return uncertain("vapor_pressure_deficit", "si", [t_dry_bulb, hum_ratio, pressure], [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev], true);
+  return uncertain(
+    "vapor_pressure_deficit",
+    "si",
+    [t_dry_bulb, hum_ratio, pressure],
+    [t_dry_bulb_std_dev, hum_ratio_std_dev, pressure_std_dev],
+    true,
+  );
 }

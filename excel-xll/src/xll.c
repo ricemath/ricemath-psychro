@@ -10,7 +10,7 @@
 #define XLL_EXPORT __declspec(dllexport)
 #define ARRAY_LEN(a) (sizeof(a) / sizeof((a)[0]))
 #define TEXT_MAX 255 /* the most characters of a counted string here */
-#define ARGS_MAX 3
+#define ARGS_MAX 6
 #define REGISTER_COUNT (10 + ARGS_MAX)
 
 XLL_EXPORT int WINAPI xlAutoOpen(void);
@@ -151,6 +151,8 @@ static XLOPER12 *helper_f7(rm_f7 fn, double a, double b, double c) {
 #define DEFINE_UDF(name, id, shape, args, help, h1, h2, h3) DEFINE_##shape(name)
 XLL_UDF_LIST(DEFINE_UDF)
 
+#include "uncertain.h"
+
 /* The arguments of xlfRegister. TYPE_ is Q, one B per input, and $ (thread safe).
  * NULL: the module name (the first), the function type (the sixth), else no value. */
 #define UDF_ROW(name, id, shape, args, help, h1, h2, h3)                    \
@@ -204,6 +206,9 @@ XLL_EXPORT int WINAPI xlAutoOpen(void) {
     int registered = 1;
     for (size_t i = 0; i < ARRAY_LEN(udfs); ++i) {
         registered &= register_udf(&module, udfs[i]);
+    }
+    for (size_t i = 0; i < ARRAY_LEN(uncertain_udfs); ++i) {
+        registered &= register_udf(&module, uncertain_udfs[i]);
     }
     XLOPER12 *pointers[1] = {&module};
     (void)excel12v(xlFree, 1, pointers, NULL);

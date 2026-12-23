@@ -65,7 +65,13 @@ export function parseFunctions(sources) {
         const words = line.split(" ");
         const note = words.slice(1).join(" ");
         if (words[0] !== name || !note) die(`${fn}: @param ${name} has no text`);
-        return { name, description: note, type: "number", dimensionality: "scalar", ...(fn.endsWith("_u") && index >= names.length / 2 ? { optional: true } : {}) };
+        return {
+          name,
+          description: note,
+          type: "number",
+          dimensionality: "scalar",
+          ...(fn.endsWith("_u") && index >= names.length / 2 ? { optional: true } : {}),
+        };
       });
       if (documented.length !== names.length) die(`${fn}: @param count differs from the signature`);
       const matrix = returnType.trim() === "number[][]" || returnType.trim() === "UncertainRows";
@@ -74,7 +80,10 @@ export function parseFunctions(sources) {
         name: id,
         description,
         parameters,
-        result: { type: fn.endsWith("_u") ? "any" : "number", dimensionality: matrix ? "matrix" : "scalar" },
+        result: {
+          type: fn.endsWith("_u") ? "any" : "number",
+          dimensionality: matrix ? "matrix" : "scalar",
+        },
       });
     }
   }
