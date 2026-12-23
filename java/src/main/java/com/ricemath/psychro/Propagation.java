@@ -85,7 +85,8 @@ final class Propagation {
                     .invokeExact(v, s, c, ov, os, note, grad);
             if (status != 0) {
                 if ((status & 255) == 8) {
-                    throw bad(function, ErrorKind.UNAVAILABLE, String.join(", ", outputs) + ": " + JUMP);
+                    throw new PsychroException(ErrorKind.UNAVAILABLE,
+                            function + ", output " + String.join(", ", outputs) + ": " + JUMP, -1, null);
                 }
                 throw PsychroException.of(function, status, inputs);
             }

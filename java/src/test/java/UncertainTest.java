@@ -114,6 +114,40 @@ public final class UncertainTest {
         System.out.println("uncertain reference: " + rows + " rows, " + covered.size() + " methods");
     }
 
+    // These four methods have no rows in the committed reference table.
+    private static void additionalMethods() throws Exception {
+        String[] names = {"tDewPointFromVapPresSi", "tDewPointFromVapPresIp",
+                "tWetBulbFromHumRatioSi", "tWetBulbFromHumRatioIp"};
+        double[][] values = {{25, 1000}, {77, 0.145}, {25, 0.008, 101325}, {77, 0.008, 14.7}};
+        for (int k = 0; k < names.length; k++) {
+            double[] v = values[k];
+            Object[] plain = Arrays.stream(v).boxed().toArray();
+            Class<?>[] types = new Class<?>[v.length];
+            Arrays.fill(types, double.class);
+            Method method = Psychro.class.getMethod(names[k], types);
+            double[] sd = Arrays.stream(v).map(x -> Math.abs(x) * 1e-4).toArray();
+            MeasuredResult r = (MeasuredResult) Psychro.class.getMethod(names[k] + "Propagate",
+                    double[].class, double[].class, double[][].class).invoke(null, v, sd, null);
+            bits(r.value(), (double) method.invoke(null, plain));
+            for (int i = 0; i < v.length; i++) {
+                double step = Math.abs(v[i]) * 1e-4;
+                plain[i] = v[i] + step;
+                double hi = (double) method.invoke(null, plain);
+                plain[i] = v[i] - step;
+                double lo = (double) method.invoke(null, plain);
+                plain[i] = v[i];
+                double numerical = (hi - lo) / (2 * step);
+                check(Math.abs(r.gradient()[i] - numerical) <= Math.abs(numerical) * 1e-4 + 1e-10,
+                        names[k] + " finite difference " + i);
+            }
+            Object[] measured = Arrays.stream(v).mapToObj(Measured::exact).toArray();
+            Arrays.fill(types, Measured.class);
+            MeasuredResult exact = (MeasuredResult) Psychro.class.getMethod(names[k], types).invoke(null, measured);
+            bits(exact.value(), r.value());
+            bits(exact.stdDev(), 0);
+        }
+    }
+
     // Given linked or exact inputs, when propagated, then covariance and defensive storage agree.
     private static void correlation() {
         double[] v = {25.0, 0.5};
@@ -214,6 +248,7 @@ public final class UncertainTest {
     public static void main(String[] args) throws Exception {
         plainCalls();
         reference(Path.of(args[0]));
+        additionalMethods();
         correlation();
         errors();
         warnings();
