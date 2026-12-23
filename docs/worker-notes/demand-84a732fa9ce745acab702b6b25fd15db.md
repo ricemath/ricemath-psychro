@@ -10,3 +10,4 @@ Plan: revert java/README.md to base, fix Java generator exception for new *_batc
 - 2026-12-23T11:38:16Z launcher: no commit for 60 s; 657 s elapsed. Files changed so far: docs/worker-notes/demand-84a732fa9ce745acab702b6b25fd15db.md, java/README.md.
 - 2026-12-23T11:39:17Z launcher: no commit for 60 s; 717 s elapsed. Files changed so far: docs/worker-notes/demand-84a732fa9ce745acab702b6b25fd15db.md, java/README.md.
 - 2026-12-23T11:40:21Z launcher: no commit for 61 s; 782 s elapsed. Files changed so far: docs/worker-notes/demand-84a732fa9ce745acab702b6b25fd15db.md, java/README.md.
+Reverted java/README.md; BehaviourTest skips _batch without README check; full gate running in background (>10min), output /tmp/gate2.out
