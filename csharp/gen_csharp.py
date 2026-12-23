@@ -6,14 +6,13 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-HEADER = ROOT / "capi/generated/ricemath_psychro.h"
-FUNCS_MD = ROOT / "docs/pages/functions.md"
 OUT = ROOT / "csharp/src/Psychro.g.cs"
 README = ROOT / "csharp/README.md"
 SKIP = {"rm_psychro_error_kind", "rm_psychro_error_kind_name", "rm_psychro_version"}
 PREFIX = "rm_psychro_"
 
 _spec = importlib.util.spec_from_file_location("gen_java", ROOT / "java/gen_java.py")
+assert _spec is not None and _spec.loader is not None
 _java = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_java)
 esc, parse, plain_words = _java.esc, _java.parse, _java.plain_words
@@ -36,8 +35,8 @@ def native_decls(funcs):
         f = funcs[name]
         t = "float" if name.endswith("_f32") else "double"
         ps = [f"{t} {camel(a)}" for a in f["args"]] + [f"out {t} o{k}" for k in range(len(f["outn"]))]
-        out.append(f'    [LibraryImport(Library, EntryPoint = "{name}")]\n')
-        out.append(f"    internal static partial int {pascal(name[len(PREFIX):])}({', '.join(ps)});\n\n")
+        out.append(f'    [LibraryImport(Library, EntryPoint = "{name}")] '
+                   f"internal static partial int {pascal(name[len(PREFIX):])}({', '.join(ps)});\n")
     out.append("}\n\n")
     return out
 
@@ -66,27 +65,21 @@ def method(name, cname, prec, f):
     n = len(f["outn"])
     rtype = pascal(rb) + "Result" + ("" if prec == "f64" else "32") if n > 1 else t
     ps = [camel(a) for a in f["args"]]
-    out = [f"    /// <summary>{esc(f['desc'])} Precision {prec}.</summary>\n"]
-    for a, p in zip(f["args"], ps):
-        d = f["ins"].get(a, (a, "?"))
-        out.append(f'    /// <param name="{p}">{esc(d[0])}, in {esc(d[1])}.</param>\n')
+    ds = " ".join(f'<param name="{p}">{esc(f["ins"].get(a, (a, "?"))[0])}, in {esc(f["ins"].get(a, (a, "?"))[1])}.</param>'
+                  for a, p in zip(f["args"], ps))
     if n > 1:
-        out.append("    /// <returns>The properties as a record.</returns>\n")
+        ret = "The properties as a record."
     else:
         d = f["outs"][f["outn"][0]]
-        out.append(f"    /// <returns>{esc(d[0])}, in {esc(d[1])}.</returns>\n")
-    out.append('    /// <exception cref="PsychroException">The C library rejects an input.</exception>\n')
-    out.append(f"    public static {rtype} {pascal(short)}({', '.join(f'{t} {p}' for p in ps)})\n    {{\n")
+        ret = f"{esc(d[0])}, in {esc(d[1])}."
+    out = [f"    /// <summary>{esc(f['desc'])} Precision {prec}.</summary> {ds} <returns>{ret}</returns> "
+           '<exception cref="PsychroException">The C library rejects an input.</exception>\n']
     call = ", ".join(ps + [f"out {t} o{k}" for k in range(n)])
-    out.append(f"        int code = Native.{pascal(cname[len(PREFIX):])}({call});\n")
     names = ", ".join(f'"{a}"' for a in f["args"])
-    out.append(f'        if (code != 0)\n        {{\n            throw PsychroException.FromCode("{short}", code, '
-               f"[{names}]);\n        }}\n\n")
-    if n > 1:
-        out.append(f"        return new {rtype}({', '.join(f'o{k}' for k in range(n))});\n")
-    else:
-        out.append("        return o0;\n")
-    out.append("    }\n\n")
+    val = f"new {rtype}({', '.join(f'o{k}' for k in range(n))})" if n > 1 else "o0"
+    out.append(f"    public static {rtype} {pascal(short)}({', '.join(f'{t} {p}' for p in ps)}) {{ "
+               f"int code = Native.{pascal(cname[len(PREFIX):])}({call}); "
+               f'return code == 0 ? {val} : throw PsychroException.FromCode("{short}", code, [{names}]); }}\n')
     return out
 
 
