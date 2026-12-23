@@ -144,9 +144,9 @@ def write_readme(funcs, base, words):
     for name in base:
         groups.setdefault(re.sub(r"_(si|ip)$", "", name[len(PREFIX):]), []).append(name)
     md = ["## Functions\n",
-          "Each function exists in the SI form (name ends with `Si`) and in the IP form (name ends with `Ip`), "
+          ("Each function exists in the SI form (name ends with `Si`) and in the IP form (name ends with `Ip`), "
           "except the four temperature-scale functions. SI units are degrees Celsius, pascals, kilograms and "
-          "metres. IP units are degrees Fahrenheit, psi, pounds and feet.\n"]
+          "metres. IP units are degrees Fahrenheit, psi, pounds and feet.\n")]
     for key, names in sorted(groups.items()):
         md += group_md(key, names, funcs, words)
     text = README.read_text()
