@@ -46,3 +46,5 @@ Full gate and direct binding checks continue. The Python guide now indexes every
 Full gate and direct binding checks continue. The Python guide now indexes every exported type; the functional reference and edge-case tests pass.
 Full gate and direct binding checks continue. The Python guide now indexes every exported type; the functional reference and edge-case tests pass.
 Full gate and direct binding checks continue. The Python guide now indexes every exported type; the functional reference and edge-case tests pass.
+Full gate and direct binding checks continue. The Python guide now indexes every exported type; the functional reference and edge-case tests pass.
+Both complete Python runs and compiled wheel tests pass. The direct tail run stopped after SVERIF because its standalone shell lacked require_tool; the real full gate defines it and continues. Running the expanded R suite directly now.
