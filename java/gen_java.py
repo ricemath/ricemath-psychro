@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Writes Psychro.java and java/FUNCTIONS.part.md from capi/generated/ricemath_psychro.h.
 
 Run from the repository root: python3 -I java/gen_java.py
@@ -16,20 +15,25 @@ SKIP = {"rm_psychro_error_kind", "rm_psychro_error_kind_name", "rm_psychro_versi
 PREFIX = "rm_psychro_"
 
 
-def camel(s):
+def camel(s: str) -> str:
+    """Return the lowerCamel form of a snake_case name."""
     p = s.split("_")
     return p[0] + "".join(x.capitalize() for x in p[1:])
 
 
-def pascal(s):
+def pascal(s: str) -> str:
+    """Return the UpperCamel form of a snake_case name."""
     return "".join(x.capitalize() for x in s.split("_"))
 
 
-def parse():
+def parse() -> dict:
+    """Read the function table from the C header."""
     text = HEADER.read_text()
     funcs = {}
     pat = re.compile(
-        r"/\*\n((?: \*[^\n]*\n)+?) \*/\n(?:int32_t|const char \*)\s*(rm_psychro_\w+)\(([^)]*)\);")
+        r"/\*\n((?: \*[^\n]*\n)+?) \*/\n(?:int32_t|const char \*)\s*"
+        r"(rm_psychro_\w+)\(([^)]*)\);",
+    )
     for m in pat.finditer(text):
         doc, name, params = m.groups()
         lines = [ln[3:] if ln.startswith(" * ") else ln[2:] for ln in doc.splitlines()]
@@ -37,15 +41,17 @@ def parse():
         for ln in lines:
             mi = re.match(r"(Input|Output) (\w+): ([^;]*); unit ([^.]*)\.", ln)
             if mi:
-                (ins if mi.group(1) == "Input" else outs)[mi.group(2)] = (mi.group(3), mi.group(4))
+                target = ins if mi.group(1) == "Input" else outs
+                target[mi.group(2)] = (mi.group(3), mi.group(4))
         ps = [p.strip() for p in params.split(",") if p.strip() and p.strip() != "void"]
         args = [p.split()[-1] for p in ps if "*" not in p]
         outn = [p.split("*")[-1].strip() for p in ps if "*" in p]
-        funcs[name] = dict(desc=lines[0], ins=ins, outs=outs, args=args, outn=outn)
+        funcs[name] = {"desc": lines[0], "ins": ins, "outs": outs, "args": args, "outn": outn}
     return funcs
 
 
-def plain_words():
+def plain_words() -> dict:
+    """Read the plain-words text of each function from the docs page."""
     words = {}
     cur = None
     for ln in FUNCS_MD.read_text().splitlines():
@@ -56,7 +62,8 @@ def plain_words():
     return words
 
 
-def esc(s):
+def esc(s: str) -> str:
+    """Escape text for a Javadoc comment."""
     return html.escape(s, quote=False)
 
 
@@ -123,7 +130,7 @@ public final class Psychro {
 
 
 
-def measured_methods(funcs, base):
+def measured_methods(funcs: dict, base: list) -> str:
     """Generate optional measured overloads without changing the plain bodies."""
     out = []
     for rb in sorted({re.sub(r"_(si|ip)$", "", n[len(PREFIX):]) for n in base
@@ -173,12 +180,8 @@ def measured_methods(funcs, base):
     return "".join(out)
 
 
-def main():
-    funcs = parse()
-    words = plain_words()
-    base = sorted(n for n in funcs if n not in SKIP and not n.endswith("_f32"))
-    out = [HEAD]
-    w = out.append
+def record_section(base: list, funcs: dict, w: callable) -> None:
+    """Write the result records of the multi-output functions."""
     records = {}
     for name in base:
         f = funcs[name]
@@ -188,58 +191,59 @@ def main():
         for suffix, jt, prec in (("", "double", "f64"), ("32", "float", "f32")):
             comps = [camel(o[4:]) for o in f["outn"]]
             w(f"    /**\n     * Result of {esc(f['desc'].rstrip('.'))} ({prec}).\n     *\n")
-            for o, c in zip(f["outn"], comps):
+            for o, c in zip(f["outn"], comps, strict=False):
                 w(f"     * @param {c} {esc(f['outs'][o][0])}\n")
             w("     */\n")
-            w(f"    public record {pascal(rb)}{suffix}(" + ", ".join(f"{jt} {c}" for c in comps) + ") {\n    }\n\n")
-    for name in base:
-        f = funcs[name]
-        short = name[len(PREFIX):]
-        jn = camel(short)
-        rb = re.sub(r"_(si|ip)$", "", short)
-        for prec in ("f64", "f32"):
-            cname = name if prec == "f64" else name + "_f32"
-            if cname not in funcs:
-                continue
-            jt = "double" if prec == "f64" else "float"
-            lay = "D" if prec == "f64" else "F"
-            multi = len(f["outn"]) > 1
-            rtype = (pascal(rb) + ("" if prec == "f64" else "32")) if multi else jt
-            ps = [camel(a) for a in f["args"]]
-            hn = "H_" + short.upper() + ("_F32" if prec == "f32" else "")
-            fd = ", ".join([lay] * len(ps) + ["A"] * len(f["outn"]))
-            w(f'    private static final MethodHandle {hn} = handle("{cname}",\n'
-              f"            FunctionDescriptor.of(I, {fd}));\n\n")
-            w(f"    /**\n     * {esc(f['desc'])} Precision {prec}.\n     *\n")
-            for a, p in zip(f["args"], ps):
-                d = f["ins"].get(a, (a, "?"))
-                w(f"     * @param {p} {esc(d[0])}, in {esc(d[1])}\n")
-            if multi:
-                w("     * @return the properties as a record\n")
-            else:
-                d = f["outs"][f["outn"][0]]
-                w(f"     * @return {esc(d[0])}, in {esc(d[1])}\n")
-            w("     * @throws PsychroException when the C library rejects an input\n     */\n")
-            sig = ", ".join(f"{jt} {p}" for p in ps)
-            w(f"    public static {rtype} {jn}({sig}) {{\n")
-            w("        try (Arena arena = Arena.ofConfined()) {\n")
-            for k in range(len(f["outn"])):
-                w(f"            MemorySegment o{k} = arena.allocate({lay});\n")
-            call = ", ".join(ps + [f"o{k}" for k in range(len(f["outn"]))])
-            w(f"            int code = (int) {hn}.invokeExact({call});\n")
-            names = ", ".join(f'"{a}"' for a in f["args"])
-            w(f'            if (code != 0) {{\n                throw PsychroException.of("{short}", code,'
-              f" new String[] {{{names}}});\n            }}\n")
-            gets = [f"o{k}.get({lay}, 0)" for k in range(len(f["outn"]))]
-            if multi:
-                w(f"            return new {rtype}({', '.join(gets)});\n")
-            else:
-                w(f"            return {gets[0]};\n")
-            w("        } catch (Throwable t) {\n            throw fail(t);\n        }\n    }\n\n")
-    w(measured_methods(funcs, base))
-    w("}\n")
-    OUT.write_text("".join(out))
+            fields = ", ".join(f"{jt} {c}" for c in comps)
+            w(f"    public record {pascal(rb)}{suffix}({fields}) {{\n    }}\n\n")
 
+
+def method_section(name: str, funcs: dict, prec: str, w: callable) -> None:
+    """Write the handle and the method of one function and one precision."""
+    f = funcs[name]
+    short = name[len(PREFIX):]
+    jn = camel(short)
+    rb = re.sub(r"_(si|ip)$", "", short)
+    cname = name if prec == "f64" else name + "_f32"
+    jt = "double" if prec == "f64" else "float"
+    lay = "D" if prec == "f64" else "F"
+    multi = len(f["outn"]) > 1
+    rtype = (pascal(rb) + ("" if prec == "f64" else "32")) if multi else jt
+    ps = [camel(a) for a in f["args"]]
+    hn = "H_" + short.upper() + ("_F32" if prec == "f32" else "")
+    fd = ", ".join([lay] * len(ps) + ["A"] * len(f["outn"]))
+    w(f'    private static final MethodHandle {hn} = handle("{cname}",\n'
+      f"            FunctionDescriptor.of(I, {fd}));\n\n")
+    w(f"    /**\n     * {esc(f['desc'])} Precision {prec}.\n     *\n")
+    for a, p in zip(f["args"], ps, strict=False):
+        d = f["ins"].get(a, (a, "?"))
+        w(f"     * @param {p} {esc(d[0])}, in {esc(d[1])}\n")
+    if multi:
+        w("     * @return the properties as a record\n")
+    else:
+        d = f["outs"][f["outn"][0]]
+        w(f"     * @return {esc(d[0])}, in {esc(d[1])}\n")
+    w("     * @throws PsychroException when the C library rejects an input\n     */\n")
+    sig = ", ".join(f"{jt} {p}" for p in ps)
+    w(f"    public static {rtype} {jn}({sig}) {{\n")
+    w("        try (Arena arena = Arena.ofConfined()) {\n")
+    for k in range(len(f["outn"])):
+        w(f"            MemorySegment o{k} = arena.allocate({lay});\n")
+    call = ", ".join(ps + [f"o{k}" for k in range(len(f["outn"]))])
+    w(f"            int code = (int) {hn}.invokeExact({call});\n")
+    names = ", ".join(f'"{a}"' for a in f["args"])
+    w(f'            if (code != 0) {{\n                throw PsychroException.of("{short}", code,'
+      f" new String[] {{{names}}});\n            }}\n")
+    gets = [f"o{k}.get({lay}, 0)" for k in range(len(f["outn"]))]
+    if multi:
+        w(f"            return new {rtype}({', '.join(gets)});\n")
+    else:
+        w(f"            return {gets[0]};\n")
+    w("        } catch (Throwable t) {\n            throw fail(t);\n        }\n    }\n\n")
+
+
+def markdown_part(base: list, funcs: dict, words: dict) -> str:
+    """Return the text of java/FUNCTIONS.part.md."""
     md = []
     groups = {}
     for name in base:
@@ -260,7 +264,25 @@ def main():
             one = len(f["outn"]) == 1
             md.append(f"- {d[0]}, in {d[1]}." if one else f"- `{camel(o[4:])}`: {d[0]}, in {d[1]}.")
         md.append("")
-    PART.write_text("\n".join(md) + "\n")
+    return "\n".join(md) + "\n"
+
+
+def main() -> None:
+    """Write Psychro.java and the functions part of the docs."""
+    funcs = parse()
+    words = plain_words()
+    base = sorted(n for n in funcs if n not in SKIP and not n.endswith("_f32"))
+    out = [HEAD]
+    w = out.append
+    record_section(base, funcs, w)
+    for name in base:
+        for prec in ("f64", "f32"):
+            if (name if prec == "f64" else name + "_f32") in funcs:
+                method_section(name, funcs, prec, w)
+    w(measured_methods(funcs, base))
+    w("}\n")
+    OUT.write_text("".join(out))
+    PART.write_text(markdown_part(base, funcs, words))
     print(len(base), "functions")
 
 
