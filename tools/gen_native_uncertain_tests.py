@@ -53,7 +53,7 @@ def main() -> None:
         "01 token-in pic x(80).",
         "procedure division.",
         "main.",
-        "    perform until 1 = 2",
+        "    perform until function-name = 'DONE'",
         "        accept line-in",
         "        if line-in = spaces stop run end-if",
         "        unstring line-in delimited by all space into",
