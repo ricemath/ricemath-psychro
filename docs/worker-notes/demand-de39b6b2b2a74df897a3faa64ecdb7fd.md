@@ -35,3 +35,4 @@ The full gate passed native C uncertainty replay/layout checks and both host/ARM
 Gate stopped at Go staticcheck because its default cache is outside writable roots. Retrying the full gate with XDG_CACHE_HOME under /tmp; no product-source change is needed.
 Checking Go lint directly with the writable cache while the full gate retries, so any remaining environment issue is identified early.
 The gate retry is progressing with caches redirected into writable temporary storage; implementation and generated outputs are unchanged.
+Direct Go staticcheck and golangci-lint both pass with the writable cache (0 issues). Full-gate retry remains in progress.
