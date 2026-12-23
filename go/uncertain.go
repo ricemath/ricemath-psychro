@@ -172,11 +172,14 @@ func (s *System) calcP(name string, values, stdDevs []float64, corr [][]float64)
 	var plain MoistAir
 	switch name {
 	case "calc_from_rel_hum":
-		plain, _ = s.CalcFromRelHum(values[0], values[1], values[2])
+		plain, err = s.CalcFromRelHum(values[0], values[1], values[2])
 	case "calc_from_t_dew_point":
-		plain, _ = s.CalcFromTDewPoint(values[0], values[1], values[2])
+		plain, err = s.CalcFromTDewPoint(values[0], values[1], values[2])
 	default:
-		plain, _ = s.CalcFromTWetBulb(values[0], values[1], values[2])
+		plain, err = s.CalcFromTWetBulb(values[0], values[1], values[2])
+	}
+	if err != nil {
+		return MoistAirU{}, err
 	}
 	return MoistAirU{
 		HumRatio: a.result(0, plain.HumRatio, 3), TWetBulb: a.result(1, plain.TWetBulb, 3),

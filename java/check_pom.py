@@ -14,7 +14,7 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from typing import NoReturn
+from typing import NoReturn, cast
 
 NS = {"m": "http://maven.apache.org/POM/4.0.0"}
 
@@ -34,7 +34,11 @@ def text(root: ET.Element, path: str) -> str:
 def check_pom(pom: str, cargo: str) -> None:
     """Check the POM metadata, attached jars and version against Cargo.toml."""
     try:
-        root = ET.parse(pom).getroot()
+        parser = ET.XMLPullParser()
+        parser.feed(Path(pom).read_bytes())
+        parser.close()
+        events = cast("list[tuple[str, ET.Element]]", list(parser.read_events()))
+        root = events[-1][1]
     except ET.ParseError as error:
         fail("pom-well-formed", str(error))
     check_fields(root)
