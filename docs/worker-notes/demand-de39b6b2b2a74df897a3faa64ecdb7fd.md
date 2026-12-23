@@ -11,3 +11,4 @@ The full gate stopped at Go staticcheck because its default cache is read-only i
 The gate rerun with writable cache passed linting and continues through Rust tests. No additional source changes were made.
 The rerun remains green through no_std uncertainty reference and contract checks; waiting for platform and binding validation to finish.
 SIMD uncertainty contract tests passed on the rerun. The only change remains the three tuple substitutions; generated files and plain ABI are unchanged.
+AArch64 tests and all 554 doctests passed on the rerun; gate now compares host/ARM output bits and error contracts.
