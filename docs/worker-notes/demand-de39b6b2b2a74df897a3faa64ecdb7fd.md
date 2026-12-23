@@ -6,3 +6,5 @@ Replaced all three reported list loop operands with tuples; Refurb, Ruff and gen
 The full gate has passed lint checks and continues through the existing Rust suite; no failure has appeared. No generated source or public declaration needed changes.
 The gate passed the Rust uncertainty reference replay and all 14 uncertainty contract tests, including linked-input corners and partial-output jumps; it continues through platform checks.
 Default, no_std and SIMD Rust suites and doctests passed; gate is exercising the AArch64 target under QEMU. Focused generator and C ABI checks remain green.
+AArch64 tests and native C fixture replays passed (10,404 rows per precision, zero failures), as did native C threading. The gate continues through remaining language bindings.
+The full gate stopped at Go staticcheck because its default cache is read-only in this sandbox. This is an environment failure; rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under /tmp.
