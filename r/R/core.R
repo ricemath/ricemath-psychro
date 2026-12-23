@@ -19,12 +19,12 @@
 }
 
 # Code = kind + 256 * (input index + 1); code 5 is a null output pointer.
-.rm_stop <- function(code, in_names) {
+.rm_stop <- function(code, in_names, out_names = character()) {
   kind <- .Call(rm_r_error_kind_name, code)
   idx <- code %/% 256L
   input <- if (idx >= 1L && idx <= length(in_names)) in_names[[idx]] else NA_character_
   if (code %% 256L == 6L) input <- paste(input, "std_dev")
-  if (code %% 256L == 8L && is.na(input)) input <- "output"
+  if (code %% 256L == 8L && is.na(input)) input <- paste(out_names, collapse = ", ")
   msg <- if (is.na(input)) {
     sprintf("%s (code %d)", kind, code)
   } else {

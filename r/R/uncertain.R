@@ -34,7 +34,7 @@
     if (!is.null(covariance)) corr[i, j] <- covariance(args[[i]], args[[j]]) / (sd[i] * sd[j])
   }
   native <- .Call(rm_r_propagate, base, unit, prec, values, sd, as.double(t(corr)))
-  if (is.integer(native)) .rm_stop(native, in_names)
+  if (is.integer(native)) .rm_stop(native, in_names, out_names)
   result <- vector("list", length(out_names))
   names(result) <- out_names
   unavailable <- list()

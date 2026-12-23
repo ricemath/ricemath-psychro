@@ -7,3 +7,4 @@ Added optional Python propagation with caller arithmetic; numeric paths retain n
 Added R propagation gateway and S3 arithmetic path; generated namespace registers printing of unavailable fields. Preparing shared-reference tests.
 Python reference and correlation tests run; added R source-aware test class, reference replay, warnings and unavailable-field tests. Checking failures next.
 Both focused binding suites pass (Python 11 tests, R reference replay and edge cases). Fixed compiled fallback cast; added overloads and user examples. Starting full gate.
+Expanded tests to partial bundles/states, mixed exact inputs, correlated corners and numeric attribute isolation. Full gate running; R unavailable errors now name the output.

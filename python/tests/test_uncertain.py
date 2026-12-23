@@ -134,3 +134,61 @@ def test_batch_rejects_measured() -> None:
             {"vap_pres": array("d", [0])},
             array("i", [0]),
         )
+
+
+@pytest.mark.parametrize("invoke", [psy.call, _call.call, psy.call32, _call.call32])
+def test_correlated_corner(invoke: object) -> None:
+    """Given linked branch inputs, when propagated, then the full covariance is used."""
+    x = Measured(20, 0.2)
+    with pytest.warns(psy.NearLimitWarning):
+        result = invoke("rel_hum_from_t_dew_point", "si", {"t_dry_bulb": x, "t_dew_point": x})
+    assert result["rel_hum"].std_dev == pytest.approx(0, abs=1e-12)
+    assert result["rel_hum"].nominal == 1
+
+
+@pytest.mark.parametrize(
+    "invoke", [psy.moist_air, psy.moist_air32, _state.moist_air, _state.moist_air32]
+)
+def test_partial_state(invoke: object) -> None:
+    """Given a jump in one field, when a state runs, then others and reasons survive."""
+    inputs = {"t_dry_bulb": Measured(2, 0.05), "rel_hum": Measured(0.69, 0.01), "pressure": 101325}
+    result = invoke("calc_from_rel_hum", "si", inputs)
+    assert result.t_wet_bulb is None
+    assert "jump" in result.unavailable["t_wet_bulb"]
+    assert isinstance(result.hum_ratio, Measured)
+    assert isinstance(result.rel_hum, Measured)
+    assert "jump" in repr(result)
+
+
+def test_partial_mapping_and_mixed_inputs() -> None:
+    """Given mixed inputs, when a bundle jumps, then available fields keep source links."""
+    inputs = {"t_dry_bulb": Measured(2, 0.05), "rel_hum": 0.69, "pressure": 101325}
+    result = psy.call("calc_from_rel_hum", "si", inputs)
+    assert result["t_wet_bulb"] is None
+    assert "jump" in repr(result)
+    assert result["rel_hum"].std_dev == 0
+    assert result["rel_hum"].nominal == 0.69
+
+
+def test_numeric_conversion_does_not_probe_attributes() -> None:
+    """Given a numeric input, when called, then optional attributes are never inspected."""
+
+    class Number:
+        """A float-convertible object whose optional attributes must stay untouched."""
+
+        def __float__(self) -> float:
+            """Provide the existing numeric conversion."""
+            return 25.0
+
+        @property
+        def nominal(self) -> float:
+            """Fail if the ordinary path probes measured attributes."""
+            pytest.fail("plain numeric path inspected nominal")
+
+        std_dev = nominal
+
+    inputs = {"t_dry_bulb": Number()}
+    assert psy.call("sat_vap_pres", "si", inputs) == psy.call(
+        "sat_vap_pres", "si", {"t_dry_bulb": 25}
+    )
+    assert "pyrmathuncertain" not in sys.modules
