@@ -16,8 +16,17 @@ static void check(int condition)
 static void replay_row(const struct rm_uncertain_entry *entry, const char *field,
                        const double *value, const double *reference)
 {
-    double sd[3], v[7], s[7], g[21], plain[7];
-    float vf[3], sf[3], ov[7], os[7], og[21], pf[7];
+    double sd[3];
+    double v[7];
+    double s[7];
+    double g[21];
+    double plain[7];
+    float vf[3];
+    float sf[3];
+    float ov[7];
+    float os[7];
+    float og[21];
+    float pf[7];
     int32_t notes[7];
     rm_measured in[3];
     rm_measured_f32 in32[3];
@@ -82,8 +91,14 @@ static void replay(void)
     size_t rows = 0;
     check(file != NULL);
     while (fgets(line, sizeof(line), file) != NULL) {
-        char *unit, *name, *field, *values, *gradients, *cursor;
-        double value[3] = {0}, reference[3] = {0};
+        char *unit;
+        char *name;
+        char *field;
+        char *values;
+        char *gradients;
+        char *cursor;
+        double value[3] = {0};
+        double reference[3] = {0};
         if (line[0] == '#') { continue; }
         unit = line;
         name = strchr(unit, '\t'); check(name != NULL); *name++ = '\0';
@@ -113,11 +128,19 @@ static void replay(void)
 
 static void contracts(void)
 {
-    rm_measured_out out = {123, 456, 789}, before = out, fields[7];
-    const rm_measured t = {25, 0.2}, rh = {0.99, 0.02}, p = {101325, 0};
+    rm_measured_out out = {123, 456, 789};
+    rm_measured_out before = out;
+    rm_measured_out fields[7];
+    const rm_measured t = {25, 0.2};
+    const rm_measured rh = {0.99, 0.02};
+    const rm_measured p = {101325, 0};
     const rm_measured bad[] = {{0.5, -1}, {0.5, INFINITY}, {0.5, NAN}, {1.5, 0}};
-    const double v[2] = {25, 0.5}, sd[2] = {0.2, 0.02}, corr[4] = {1, 0.5, 0.5, 1};
-    double ov = 123, os = 456, grad[2]; int32_t note = 789;
+    const double v[2] = {25, 0.5};
+    const double sd[2] = {0.2, 0.02};
+    const double corr[4] = {1, 0.5, 0.5, 1};
+    double ov = 123;
+    double os = 456;
+    double grad[2]; int32_t note = 789;
     for (size_t i = 0; i < sizeof(bad) / sizeof(bad[0]); ++i) {
         const int32_t status = rm_psychro_vap_pres_from_rel_hum_si_u(t, bad[i], &out);
         check(status == (i == 3 ? 513 : 518));
@@ -128,12 +151,14 @@ static void contracts(void)
     check(rm_psychro_vap_pres_from_rel_hum_si_u(t, rh, &out) == 0 && out.note == 513);
     check(strstr(rm_psychro_note_text(out.note), "input 2") != NULL);
     {
-        const rm_measured a = {2, 0.1}, b = {0.05, 0.1};
+        const rm_measured a = {2, 0.1};
+        const rm_measured b = {0.05, 0.1};
         check(rm_psychro_hum_ratio_from_t_wet_bulb_si_u(a, b, p, &before) == 8);
         check(before.value == 123 && before.std_dev == 456 && before.note == 789);
     }
     {
-        const rm_measured a = {2, 0.05}, b = {0.69, 0.01};
+        const rm_measured a = {2, 0.05};
+        const rm_measured b = {0.69, 0.01};
         check(rm_psychro_calc_from_rel_hum_si_u(a, b, p, &fields[0], &fields[1], &fields[2], &fields[3], &fields[4], &fields[5], &fields[6]) == 0);
         check(fields[1].note == 2 && isnan(fields[1].value) && isnan(fields[1].std_dev));
         check(isfinite(fields[0].value) && fields[0].note != 2);
