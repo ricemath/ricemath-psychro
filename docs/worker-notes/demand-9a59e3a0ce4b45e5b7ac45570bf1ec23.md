@@ -12,3 +12,4 @@ The full gate is still running; the workspace test results received so far pass.
 Workspace tests passed and the gate progressed into no-std checks. The checker is under java/; the gate and regression script reference its new path, and release checks validate Maven secrets without a broad exemption.
 The offline gate continues through the remaining checks; no failure has been reported. Waiting for its exit status and final marker.
 The offline gate continues through the remaining checks; no failure has been reported. Waiting for its exit status and final marker.
+The offline gate continues through the remaining checks; no failure has been reported. Waiting for its exit status and final marker.
