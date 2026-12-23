@@ -13,6 +13,34 @@ static void check(int condition)
     assert(condition);
 }
 
+static void plain64(const struct rm_uncertain_entry *entry,
+                    const double *input, const double *output)
+{
+    double result[7];
+    const size_t count = sizeof(rm_replay_table) / sizeof(rm_replay_table[0]);
+        for (size_t i = 0; i < count; ++i) {
+            const struct rm_replay_entry *p = &rm_replay_table[i];
+            if (strcmp(p->name, entry->name) == 0 && strcmp(p->unit, entry->unit) == 0 && p->f64 != NULL) {
+                check(p->f64(input, result) == 0);
+                check(memcmp(result, output, (size_t)entry->m * sizeof(double)) == 0);
+            }
+        }
+}
+
+static void plain32(const struct rm_uncertain_entry *entry,
+                    const float *input, const float *output)
+{
+    float result[7];
+    const size_t count = sizeof(rm_replay_table) / sizeof(rm_replay_table[0]);
+        for (size_t i = 0; i < count; ++i) {
+            const struct rm_replay_entry *p = &rm_replay_table[i];
+            if (strcmp(p->name, entry->name) == 0 && strcmp(p->unit, entry->unit) == 0 && p->f32 != NULL) {
+                check(p->f32(input, result) == 0);
+                check(memcmp(result, output, (size_t)entry->m * sizeof(float)) == 0);
+            }
+        }
+}
+
 static void replay_row(const struct rm_uncertain_entry *entry, const char *field,
                        const double *value, const double *reference)
 {
@@ -34,7 +62,6 @@ static void replay_row(const struct rm_uncertain_entry *entry, const char *field
     rm_measured_out_f32 out32[7];
     int k = 0;
     double expected = 0;
-    const size_t count = sizeof(rm_replay_table) / sizeof(rm_replay_table[0]);
     for (int i = 0; i < entry->n; ++i) {
         sd[i] = value[i] == 0 ? 1e-4 : 1e-4 * fabs(value[i]);
         in[i].value = value[i]; in[i].std_dev = sd[i];
@@ -48,13 +75,7 @@ static void replay_row(const struct rm_uncertain_entry *entry, const char *field
     if (entry->p != NULL) {
         check(entry->p(value, sd, NULL, v, s, notes, g) == 0);
         check(entry->u(in, out) == 0);
-        for (size_t i = 0; i < count; ++i) {
-            const struct rm_replay_entry *p = &rm_replay_table[i];
-            if (strcmp(p->name, entry->name) == 0 && strcmp(p->unit, entry->unit) == 0 && p->f64 != NULL) {
-                check(p->f64(value, plain) == 0);
-                check(memcmp(plain, v, (size_t)entry->m * sizeof(double)) == 0);
-            }
-        }
+        plain64(entry, value, v);
         check(fabs(s[k] - expected) <= 1e-9 * fmax(expected, 1e-300));
         for (int i = 0; i < entry->n; ++i) {
             const double share = fabs(reference[i] * sd[i]) / fmax(expected, 1e-300);
@@ -63,24 +84,26 @@ static void replay_row(const struct rm_uncertain_entry *entry, const char *field
             check(err <= 1e-9);
         }
         for (int i = 0; i < entry->m; ++i) {
-            check(memcmp(&out[i].value, &v[i], sizeof(double)) == 0);
+            check(memcmp((const void *)&out[i].value, (const void *)&v[i], sizeof(double)) == 0);
             check(out[i].std_dev == s[i] && out[i].note == notes[i]);
         }
     } else {
         check(entry->p32(vf, sf, NULL, ov, os, notes, og) == 0);
         check(entry->u32(in32, out32) == 0);
-        for (size_t i = 0; i < count; ++i) {
-            const struct rm_replay_entry *p = &rm_replay_table[i];
-            if (strcmp(p->name, entry->name) == 0 && strcmp(p->unit, entry->unit) == 0 && p->f32 != NULL) {
-                check(p->f32(vf, pf) == 0);
-                check(memcmp(pf, ov, (size_t)entry->m * sizeof(float)) == 0);
-            }
-        }
+        plain32(entry, vf, ov);
         check(fabs((double)os[k] - expected) <= 1e-4 * fmax(expected, 1e-300));
         for (int i = 0; i < entry->m; ++i) {
-            check(memcmp(&out32[i].value, &ov[i], sizeof(float)) == 0);
+            check(memcmp((const void *)&out32[i].value, (const void *)&ov[i], sizeof(float)) == 0);
             check(out32[i].std_dev == os[i] && out32[i].note == notes[i]);
         }
+    }
+}
+
+static void parse_values(char *cursor, double *value)
+{
+    for (int i = 0; i < 3 && cursor != NULL; ++i) {
+        value[i] = strtod(cursor, NULL); cursor = strchr(cursor, ',');
+        if (cursor != NULL) { ++cursor; }
     }
 }
 
@@ -105,16 +128,8 @@ static void replay(void)
         field = strchr(name, '\t'); check(field != NULL); *field++ = '\0';
         values = strchr(field, '\t'); check(values != NULL); *values++ = '\0';
         gradients = strchr(values, '\t'); check(gradients != NULL); *gradients++ = '\0';
-        cursor = values;
-        for (int i = 0; i < 3 && cursor != NULL; ++i) {
-            value[i] = strtod(cursor, NULL); cursor = strchr(cursor, ',');
-            if (cursor != NULL) { ++cursor; }
-        }
-        cursor = gradients;
-        for (int i = 0; i < 3 && cursor != NULL; ++i) {
-            reference[i] = strtod(cursor, NULL); cursor = strchr(cursor, ',');
-            if (cursor != NULL) { ++cursor; }
-        }
+        parse_values(values, value);
+        parse_values(gradients, reference);
         for (size_t i = 0; i < sizeof(rm_uncertain_table) / sizeof(rm_uncertain_table[0]); ++i) {
             const struct rm_uncertain_entry *entry = &rm_uncertain_table[i];
             if (strcmp(unit, entry->unit) == 0 && strcmp(name, entry->name) == 0) {
@@ -144,7 +159,7 @@ static void contracts(void)
     for (size_t i = 0; i < sizeof(bad) / sizeof(bad[0]); ++i) {
         const int32_t status = rm_psychro_vap_pres_from_rel_hum_si_u(t, bad[i], &out);
         check(status == (i == 3 ? 513 : 518));
-        check(memcmp(&out, &before, sizeof(out)) == 0);
+        check(memcmp((const void *)&out, (const void *)&before, sizeof(out)) == 0);
     }
     check(strcmp(rm_psychro_error_kind_name(518), "bad_std_dev") == 0);
     check(rm_psychro_vap_pres_from_rel_hum_si_u(t, rh, NULL) == 5);

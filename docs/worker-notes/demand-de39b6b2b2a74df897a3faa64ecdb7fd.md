@@ -7,3 +7,4 @@ Added frozen measured layouts and error/note conversions, plus C reference repla
 Added the later C documentation section, release archive staging, both-header symbol checks, and focused gate commands. The plain header has no edits.
 Focused replay passed through both precisions; the exact-input test caught nonzero core gradient entries, so the ABI now zeros those entries explicitly without changing the core. Addressing lint findings and running the full gate.
 The focused C test passes, including four threads. Finishing strict Python/C lint and extending null-pointer coverage before the final gate rerun.
+Split plain-result and fixture parsing helpers to keep test complexity within the C lint policy; Rust clippy now passes.
