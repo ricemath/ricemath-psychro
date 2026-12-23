@@ -16,3 +16,5 @@ Confirmed the plain header is byte-for-byte identical to dependency head db3831a
 Correction: the plain header matches the dependency blob after Git checkout line-ending conversion; git diff reports no change. Removed duplicated gradient-comparison logic to meet C cognitive-complexity limits.
 The byte comparison used git-show output truncated by the workspace command wrapper (12,288 bytes); it is not reliable. The direct git diff --exit-code against the dependency is empty and succeeds, confirming no plain-header changes.
 The latest gate is past Rust and lint checks. Running the requested real-browser checkout-page smoke check while the full gate continues.
+The browser smoke attempt could not import Playwright in the default Python environment; no served page changed in this task. The full gate has passed language lint and is running workspace tests.
+All new focused checks remain green; waiting for workspace compilation in the full gate. No core formulas, fixtures, specifications, or plain ABI declarations were changed.
