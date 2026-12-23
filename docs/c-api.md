@@ -3061,3 +3061,84 @@ field of the Cortex-M library is `arm`.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-psychro/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-psychro/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Numbers with an uncertainty
+
+Include `ricemath_psychro_uncertain.h` when you want standard deviations with
+results. Each input is a measured number in the same order as the plain call.
+A standard deviation uses the input unit; for temperature it is a difference.
+An exact input has standard deviation zero.
+
+| Plain call | Call with an uncertainty |
+|---|---|
+| `rm_psychro_vap_pres_from_rel_hum_si(25, 0.5, &plain)` | `rm_psychro_vap_pres_from_rel_hum_si_u(t, rh, &out)` |
+
+```c
+#include "ricemath_psychro_uncertain.h"
+#include <stdio.h>
+
+int main(void)
+{
+    double plain;
+    rm_measured t = {25, 0.2}, rh = {0.5, 0.02};
+    rm_measured_out out;
+    int32_t status = rm_psychro_vap_pres_from_rel_hum_si(25, 0.5, &plain);
+    if (status != 0) { return 1; }
+    status = rm_psychro_vap_pres_from_rel_hum_si_u(t, rh, &out);
+    if (status != 0) {
+        puts(rm_psychro_error_kind_name(status));
+        return 1;
+    }
+    printf("%g +/- %g\n", out.value, out.std_dev);
+    /* Always read note, even when status is zero. */
+    if (out.note != 0) { puts(rm_psychro_note_text(out.note)); }
+    return 0;
+}
+```
+
+The nominal value has the same bits as the plain result. The `_f32_u` calls
+use `rm_measured_f32` and `rm_measured_out_f32`. These shared C layouts are
+frozen and guarded separately, so another ricemath library can use the same
+measured input.
+
+Always read each output's `note`. Zero means nothing to report. Otherwise the
+low byte is the kind, and `note / 256` is the input position, counting from one.
+Position zero means a formula seam without a named input. Kind 1 (`near_limit`)
+means the result is available, but an input's nominal value plus or minus two
+standard deviations leaves its range, or the formula has a nearby corner.
+Kind 2 (`unavailable`) means a nearby jump prevents that output from having a
+usable uncertainty; its value and standard deviation are NaN. Other bundle
+outputs remain available. `rm_psychro_note_text` returns static text describing
+the note and, for an input limit, its position in the declaration.
+
+Warnings and partially unavailable bundles return status zero. A jump of the
+only output returns error kind 8 (`unavailable`). Error kind 6 (`bad_std_dev`)
+names an input whose standard deviation is negative, infinite or NaN; kind 7
+is `bad_correlation`. Existing error kinds keep their meanings. An error writes
+nothing to output memory. Every output pointer is required.
+
+At a corner, propagation compares the complete gradients on all nearby sides.
+It uses the largest standard deviation plus the calculated step, scaling that
+side's gradient to agree. A larger step makes the affected output unavailable.
+
+### Linked inputs and gradients
+
+The lower-level `_propagate` and `_f32_propagate` calls take arrays:
+
+```c
+const double value[2] = {25, 0.5};
+const double std_dev[2] = {0.2, 0.02};
+const double corr[4] = {1, 0.5, 0.5, 1};
+double out_value, out_std_dev, out_grad[2];
+int32_t out_note;
+int32_t status = rm_psychro_vap_pres_from_rel_hum_si_propagate(
+    value, std_dev, corr, &out_value, &out_std_dev, &out_note, out_grad);
+```
+
+Inputs follow the plain function's order. The correlation matrix has `n * n`
+entries in row-major order; use `NULL` for independent inputs. Output arrays
+follow the plain C function's output order. The optional gradient has
+`outputs * inputs` entries in row-major order; use `NULL` to omit it. Exact
+inputs have zero gradient entries. All other pointers are required, aligned,
+and valid for their documented lengths. Outputs must be writable. The output
+variance is the sum of `g[i] * g[j] * std_dev[i] * std_dev[j] * corr[i,j]`.
