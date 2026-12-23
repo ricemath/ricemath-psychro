@@ -58,12 +58,27 @@ func uncertainRow(t *testing.T, cols []string, x, sd []float64) (float64, []floa
 		st, err = sys.calcP(cols[1], x, sd, nil)
 		r = fieldOf(st, cols[2])
 	case strings.HasPrefix(cols[1], "t_") && uncertainSpecs[cols[1]].plain == nil:
-		return sd[0], []float64{1} // A shift of the temperature scale: the gradient is 1.
+		conversions := map[string]func(Measured) (Result, error){
+			"t_celsius_from_t_kelvin": TCelsiusFromTKelvinU,
+			"t_kelvin_from_t_celsius": TKelvinFromTCelsiusU,
+			"t_fahrenheit_from_t_rankine": TFahrenheitFromTRankineU,
+			"t_rankine_from_t_fahrenheit": TRankineFromTFahrenheitU,
+		}
+		r, err = conversions[cols[1]](Measured{Value: x[0], StdDev: sd[0]})
 	default:
 		r, err = sys.scalarP(cols[1], x, sd, nil)
 	}
 	if err != nil || r.Err != nil {
 		t.Fatalf("%v: %v %v", cols, err, r.Err)
+	}
+	plain, plainErr := calls[cols[1]].call(sys, x)
+	if plainErr != nil {
+		t.Fatal(plainErr)
+	}
+	for i, name := range calls[cols[1]].outputs {
+		if name == cols[2] && math.Float64bits(r.Value) != math.Float64bits(plain[i]) {
+			t.Fatalf("%s/%s: value bits differ from plain call", cols[1], name)
+		}
 	}
 	return r.StdDev, r.Grad
 }
@@ -113,10 +128,10 @@ func TestUncertainReplayMatchesTheReference(t *testing.T) {
 
 func TestUncertainReferenceCopyEqualsRepositoryTable(t *testing.T) {
 	a, errA := os.ReadFile("testdata/uncertain_reference.tsv")
-	b, errB := os.ReadFile("../tests/data/uncertain_reference.tsv")
-	if errA != nil || errB != nil {
-		t.Fatal(errA, errB)
+	if errA != nil {
+		t.Fatal(errA)
 	}
+	b := repoFile(t, "tests/data/uncertain_reference.tsv")
 	if !bytes.Equal(a, b) {
 		t.Fatal("go/testdata/uncertain_reference.tsv differs from tests/data/uncertain_reference.tsv")
 	}
