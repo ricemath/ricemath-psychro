@@ -4,3 +4,5 @@ I will run focused checks and tools/gate.sh offline, and record any remaining bl
 Fixed the terminating helper annotation and immutable loop sequences; running packaging and lint checks before the full gate.
 Pyright reports zero errors; Refurb and all seven packaging cases pass. The full offline gate is running.
 The full gate has passed Rust clippy and the previously failing lint-standard baseline check; C lint is in progress. The obsolete tools/check_java_pom.py is absent and the gate uses java/check_pom.py.
+The gate continues beyond the retained review failure; no additional source changes are needed so far.
+Rust workspace tests and workflow action-pin tests passed; the gate is replaying the no-default-features suite.
