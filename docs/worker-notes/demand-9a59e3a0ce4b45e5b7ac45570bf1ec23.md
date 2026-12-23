@@ -19,3 +19,4 @@ Writable cache configuration resolved the environment failure: Go staticcheck an
 Go and Python binding checks passed, including the compiled wheel. The gate is checking documentation examples and remaining language bindings.
 Documentation checker self-tests passed; executable documentation examples are still running, with no new failures.
 All 540 executable documentation examples and independent cross-binding comparisons passed. Perl checks are running.
+Perl, Ada and Excel gate stages passed; MATLAB checks are running before the final XLL/R/Java stages.
