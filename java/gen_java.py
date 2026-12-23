@@ -142,12 +142,14 @@ def measured_methods(funcs: dict, base: list) -> str:
         components = [camel(o[4:]) for o in f["outn"]]
         out.append("    /** Measured bundle outputs.\n")
         out.extend(f"     * @param {c} propagated output\n" for c in components)
-        out.append("     */\n    public record " + pascal(rb) + "Measured("
-                   + ", ".join("MeasuredResult " + c for c in components) + ") {\n")
-        out.append("        /** Collects warnings.\n         * @return all near_limit warnings */\n"
-                   "        public java.util.List<String> warnings() {\n"
-                   "            return java.util.stream.Stream.of(" + ", ".join(components)
-                   + ").flatMap(r -> r.warnings().stream()).toList();\n        }\n    }\n\n")
+        out.extend((
+            "     */\n    public record " + pascal(rb) + "Measured("
+            + ", ".join("MeasuredResult " + c for c in components) + ") {\n",
+            "        /** Collects warnings.\n         * @return all near_limit warnings */\n"
+            "        public java.util.List<String> warnings() {\n"
+            "            return java.util.stream.Stream.of(" + ", ".join(components)
+            + ").flatMap(r -> r.warnings().stream()).toList();\n        }\n    }\n\n",
+        ))
     for name in base:
         f = funcs[name]
         short = name[len(PREFIX):]
