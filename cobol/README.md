@@ -139,6 +139,978 @@ results in the same working-storage output fields.
 See `cobol/examples/uncertain.cob` for a program that also checks a warning.
 
 <!-- functions-begin -->
+
+### `calc_from_rel_hum`
+
+**In plain words:** Gives you the whole moist-air state in one call, when you know the temperature, the relative humidity and the pressure. Use it when you need many properties at once.
+
+**Call:** `CALL "rm_psychro_calc_from_rel_hum_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_calc_from_rel_hum_ip"` (IP, COMP-2); `CALL "rm_psychro_calc_from_rel_hum_si_f32"` (SI, COMP-1); `CALL "rm_psychro_calc_from_rel_hum_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `t_dry_bulb` | `COMP-2` | degC | degF | Dry-bulb temperature |
+| `rel_hum` | `COMP-2` | 1 | 1 | Relative humidity, fraction |
+| `pressure` | `COMP-2` | Pa | psi | Total (atmospheric) pressure |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_hum_ratio` | `COMP-2` | kg/kg | lb/lb | Humidity ratio, mass of water per mass of dry air |
+| `out_t_wet_bulb` | `COMP-2` | degC | degF | Wet-bulb temperature |
+| `out_t_dew_point` | `COMP-2` | degC | degF | Dew-point temperature |
+| `out_vap_pres` | `COMP-2` | Pa | psi | Partial pressure of water vapour in moist air |
+| `out_moist_air_enthalpy` | `COMP-2` | J/kg | Btu/lb | Enthalpy of moist air per mass of dry air |
+| `out_moist_air_volume` | `COMP-2` | m3/kg | ft3/lb | Specific volume of moist air per mass of dry air |
+| `out_degree_of_saturation` | `COMP-2` | 1 | 1 | Degree of saturation, humidity ratio over saturated humidity ratio |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `calc_from_t_dew_point`
+
+**In plain words:** Gives you the whole moist-air state in one call, when you know the temperature, the dew point and the pressure. Use it when you need many properties at once.
+
+**Call:** `CALL "rm_psychro_calc_from_t_dew_point_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_calc_from_t_dew_point_ip"` (IP, COMP-2); `CALL "rm_psychro_calc_from_t_dew_point_si_f32"` (SI, COMP-1); `CALL "rm_psychro_calc_from_t_dew_point_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `t_dry_bulb` | `COMP-2` | degC | degF | Dry-bulb temperature |
+| `t_dew_point` | `COMP-2` | degC | degF | Dew-point temperature |
+| `pressure` | `COMP-2` | Pa | psi | Total (atmospheric) pressure |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_hum_ratio` | `COMP-2` | kg/kg | lb/lb | Humidity ratio, mass of water per mass of dry air |
+| `out_t_wet_bulb` | `COMP-2` | degC | degF | Wet-bulb temperature |
+| `out_rel_hum` | `COMP-2` | 1 | 1 | Relative humidity, fraction |
+| `out_vap_pres` | `COMP-2` | Pa | psi | Partial pressure of water vapour in moist air |
+| `out_moist_air_enthalpy` | `COMP-2` | J/kg | Btu/lb | Enthalpy of moist air per mass of dry air |
+| `out_moist_air_volume` | `COMP-2` | m3/kg | ft3/lb | Specific volume of moist air per mass of dry air |
+| `out_degree_of_saturation` | `COMP-2` | 1 | 1 | Degree of saturation, humidity ratio over saturated humidity ratio |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `calc_from_t_wet_bulb`
+
+**In plain words:** Gives you the whole moist-air state in one call, when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you need many properties at once.
+
+**Call:** `CALL "rm_psychro_calc_from_t_wet_bulb_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_calc_from_t_wet_bulb_ip"` (IP, COMP-2); `CALL "rm_psychro_calc_from_t_wet_bulb_si_f32"` (SI, COMP-1); `CALL "rm_psychro_calc_from_t_wet_bulb_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `t_dry_bulb` | `COMP-2` | degC | degF | Dry-bulb temperature |
+| `t_wet_bulb` | `COMP-2` | degC | degF | Wet-bulb temperature |
+| `pressure` | `COMP-2` | Pa | psi | Total (atmospheric) pressure |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_hum_ratio` | `COMP-2` | kg/kg | lb/lb | Humidity ratio, mass of water per mass of dry air |
+| `out_t_dew_point` | `COMP-2` | degC | degF | Dew-point temperature |
+| `out_rel_hum` | `COMP-2` | 1 | 1 | Relative humidity, fraction |
+| `out_vap_pres` | `COMP-2` | Pa | psi | Partial pressure of water vapour in moist air |
+| `out_moist_air_enthalpy` | `COMP-2` | J/kg | Btu/lb | Enthalpy of moist air per mass of dry air |
+| `out_moist_air_volume` | `COMP-2` | m3/kg | ft3/lb | Specific volume of moist air per mass of dry air |
+| `out_degree_of_saturation` | `COMP-2` | 1 | 1 | Degree of saturation, humidity ratio over saturated humidity ratio |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `degree_of_saturation`
+
+**In plain words:** Tells you how full of water the air is, compared with full air at the same temperature and pressure. The answer is 0 for dry air and 1 for full air.
+
+**Call:** `CALL "rm_psychro_degree_of_saturation_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_degree_of_saturation_ip"` (IP, COMP-2); `CALL "rm_psychro_degree_of_saturation_si_f32"` (SI, COMP-1); `CALL "rm_psychro_degree_of_saturation_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `t_dry_bulb` | `COMP-2` | degC | degF | Dry-bulb temperature |
+| `hum_ratio` | `COMP-2` | kg/kg | lb/lb | Humidity ratio, mass of water per mass of dry air |
+| `pressure` | `COMP-2` | Pa | psi | Total (atmospheric) pressure |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_degree_of_saturation` | `COMP-2` | 1 | 1 | Degree of saturation, humidity ratio over saturated humidity ratio |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `dry_air_density`
+
+**In plain words:** Tells you the mass of 1 m3 of dry air, at a temperature and a pressure. Use it to turn an air flow in volume into a flow in mass.
+
+**Call:** `CALL "rm_psychro_dry_air_density_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_dry_air_density_ip"` (IP, COMP-2); `CALL "rm_psychro_dry_air_density_si_f32"` (SI, COMP-1); `CALL "rm_psychro_dry_air_density_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `t_dry_bulb` | `COMP-2` | degC | degF | Dry-bulb temperature |
+| `pressure` | `COMP-2` | Pa | psi | Total (atmospheric) pressure |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_dry_air_density` | `COMP-2` | kg/m3 | lb/ft3 | Density of dry air |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `dry_air_enthalpy`
+
+**In plain words:** Tells you the heat content of 1 kg of dry air at a temperature. Use it to size heating or cooling.
+
+**Call:** `CALL "rm_psychro_dry_air_enthalpy_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_dry_air_enthalpy_ip"` (IP, COMP-2); `CALL "rm_psychro_dry_air_enthalpy_si_f32"` (SI, COMP-1); `CALL "rm_psychro_dry_air_enthalpy_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `t_dry_bulb` | `COMP-2` | degC | degF | Dry-bulb temperature |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_dry_air_enthalpy` | `COMP-2` | J/kg | Btu/lb | Enthalpy of dry air |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `dry_air_volume`
+
+**In plain words:** Tells you how much space 1 kg of dry air takes, at a temperature and a pressure. Use it to size fans and ducts.
+
+**Call:** `CALL "rm_psychro_dry_air_volume_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_dry_air_volume_ip"` (IP, COMP-2); `CALL "rm_psychro_dry_air_volume_si_f32"` (SI, COMP-1); `CALL "rm_psychro_dry_air_volume_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `t_dry_bulb` | `COMP-2` | degC | degF | Dry-bulb temperature |
+| `pressure` | `COMP-2` | Pa | psi | Total (atmospheric) pressure |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_dry_air_volume` | `COMP-2` | m3/kg | ft3/lb | Specific volume of dry air |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `hum_ratio_from_enthalpy_and_t_dry_bulb`
+
+**In plain words:** Tells you the humidity ratio when you know the heat content and the air temperature. Use it to undo a moist-air enthalpy calculation.
+
+**Call:** `CALL "rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip"` (IP, COMP-2); `CALL "rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_f32"` (SI, COMP-1); `CALL "rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `enthalpy` | `COMP-2` | J/kg | Btu/lb | Enthalpy of moist air per mass of dry air |
+| `t_dry_bulb` | `COMP-2` | degC | degF | Dry-bulb temperature |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_hum_ratio` | `COMP-2` | kg/kg | lb/lb | Humidity ratio, mass of water per mass of dry air |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `hum_ratio_from_rel_hum`
+
+**In plain words:** Tells you how many kg of water the air holds for each kg of dry air, when you know the temperature, the relative humidity and the pressure. Use it when a sensor gives relative humidity.
+
+**Call:** `CALL "rm_psychro_hum_ratio_from_rel_hum_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_hum_ratio_from_rel_hum_ip"` (IP, COMP-2); `CALL "rm_psychro_hum_ratio_from_rel_hum_si_f32"` (SI, COMP-1); `CALL "rm_psychro_hum_ratio_from_rel_hum_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `t_dry_bulb` | `COMP-2` | degC | degF | Dry-bulb temperature |
+| `rel_hum` | `COMP-2` | 1 | 1 | Relative humidity, fraction |
+| `pressure` | `COMP-2` | Pa | psi | Total (atmospheric) pressure |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_hum_ratio` | `COMP-2` | kg/kg | lb/lb | Humidity ratio, mass of water per mass of dry air |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `hum_ratio_from_specific_hum`
+
+**In plain words:** Changes a specific humidity into a humidity ratio. Use it when your data counts water per kg of moist air.
+
+**Call:** `CALL "rm_psychro_hum_ratio_from_specific_hum_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_hum_ratio_from_specific_hum_ip"` (IP, COMP-2); `CALL "rm_psychro_hum_ratio_from_specific_hum_si_f32"` (SI, COMP-1); `CALL "rm_psychro_hum_ratio_from_specific_hum_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `specific_hum` | `COMP-2` | kg/kg | lb/lb | Specific humidity, mass of water per mass of moist air |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_hum_ratio` | `COMP-2` | kg/kg | lb/lb | Humidity ratio, mass of water per mass of dry air |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `hum_ratio_from_t_dew_point`
+
+**In plain words:** Tells you the humidity ratio of the air when you know its dew point and the pressure. Use it when a dew-point sensor is your source.
+
+**Call:** `CALL "rm_psychro_hum_ratio_from_t_dew_point_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_hum_ratio_from_t_dew_point_ip"` (IP, COMP-2); `CALL "rm_psychro_hum_ratio_from_t_dew_point_si_f32"` (SI, COMP-1); `CALL "rm_psychro_hum_ratio_from_t_dew_point_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `t_dew_point` | `COMP-2` | degC | degF | Dew-point temperature |
+| `pressure` | `COMP-2` | Pa | psi | Total (atmospheric) pressure |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_hum_ratio` | `COMP-2` | kg/kg | lb/lb | Humidity ratio, mass of water per mass of dry air |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `hum_ratio_from_t_wet_bulb`
+
+**In plain words:** Tells you the humidity ratio when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you have a wet-bulb thermometer.
+
+**Call:** `CALL "rm_psychro_hum_ratio_from_t_wet_bulb_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_hum_ratio_from_t_wet_bulb_ip"` (IP, COMP-2); `CALL "rm_psychro_hum_ratio_from_t_wet_bulb_si_f32"` (SI, COMP-1); `CALL "rm_psychro_hum_ratio_from_t_wet_bulb_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `t_dry_bulb` | `COMP-2` | degC | degF | Dry-bulb temperature |
+| `t_wet_bulb` | `COMP-2` | degC | degF | Wet-bulb temperature |
+| `pressure` | `COMP-2` | Pa | psi | Total (atmospheric) pressure |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_hum_ratio` | `COMP-2` | kg/kg | lb/lb | Humidity ratio, mass of water per mass of dry air |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `hum_ratio_from_vap_pres`
+
+**In plain words:** Tells you how many kg of water the air holds for each kg of dry air, when you know the vapour pressure. Use it to move from a pressure view to a mass view.
+
+**Call:** `CALL "rm_psychro_hum_ratio_from_vap_pres_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_hum_ratio_from_vap_pres_ip"` (IP, COMP-2); `CALL "rm_psychro_hum_ratio_from_vap_pres_si_f32"` (SI, COMP-1); `CALL "rm_psychro_hum_ratio_from_vap_pres_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `vap_pres` | `COMP-2` | Pa | psi | Partial pressure of water vapour in moist air |
+| `pressure` | `COMP-2` | Pa | psi | Total (atmospheric) pressure |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_hum_ratio` | `COMP-2` | kg/kg | lb/lb | Humidity ratio, mass of water per mass of dry air |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `moist_air_density`
+
+**In plain words:** Tells you the mass of 1 m3 of moist air, water included. Use it to turn an air flow in volume into a flow in mass.
+
+**Call:** `CALL "rm_psychro_moist_air_density_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_moist_air_density_ip"` (IP, COMP-2); `CALL "rm_psychro_moist_air_density_si_f32"` (SI, COMP-1); `CALL "rm_psychro_moist_air_density_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `t_dry_bulb` | `COMP-2` | degC | degF | Dry-bulb temperature |
+| `hum_ratio` | `COMP-2` | kg/kg | lb/lb | Humidity ratio, mass of water per mass of dry air |
+| `pressure` | `COMP-2` | Pa | psi | Total (atmospheric) pressure |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_moist_air_density` | `COMP-2` | kg/m3 | lb/ft3 | Density of moist air (mass of dry air plus water per volume) |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `moist_air_enthalpy`
+
+**In plain words:** Tells you the heat content of moist air, for each kg of dry air in it. Use it to size heating, cooling and drying.
+
+**Call:** `CALL "rm_psychro_moist_air_enthalpy_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_moist_air_enthalpy_ip"` (IP, COMP-2); `CALL "rm_psychro_moist_air_enthalpy_si_f32"` (SI, COMP-1); `CALL "rm_psychro_moist_air_enthalpy_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `t_dry_bulb` | `COMP-2` | degC | degF | Dry-bulb temperature |
+| `hum_ratio` | `COMP-2` | kg/kg | lb/lb | Humidity ratio, mass of water per mass of dry air |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_moist_air_enthalpy` | `COMP-2` | J/kg | Btu/lb | Enthalpy of moist air per mass of dry air |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `moist_air_volume`
+
+**In plain words:** Tells you how much space moist air takes, for each kg of dry air in it. Use it to size fans and ducts.
+
+**Call:** `CALL "rm_psychro_moist_air_volume_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_moist_air_volume_ip"` (IP, COMP-2); `CALL "rm_psychro_moist_air_volume_si_f32"` (SI, COMP-1); `CALL "rm_psychro_moist_air_volume_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `t_dry_bulb` | `COMP-2` | degC | degF | Dry-bulb temperature |
+| `hum_ratio` | `COMP-2` | kg/kg | lb/lb | Humidity ratio, mass of water per mass of dry air |
+| `pressure` | `COMP-2` | Pa | psi | Total (atmospheric) pressure |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_moist_air_volume` | `COMP-2` | m3/kg | ft3/lb | Specific volume of moist air per mass of dry air |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `rel_hum_from_hum_ratio`
+
+**In plain words:** Tells you the relative humidity when you know how much water the air holds by mass. Use it to show a humidity that people know.
+
+**Call:** `CALL "rm_psychro_rel_hum_from_hum_ratio_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_rel_hum_from_hum_ratio_ip"` (IP, COMP-2); `CALL "rm_psychro_rel_hum_from_hum_ratio_si_f32"` (SI, COMP-1); `CALL "rm_psychro_rel_hum_from_hum_ratio_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `t_dry_bulb` | `COMP-2` | degC | degF | Dry-bulb temperature |
+| `hum_ratio` | `COMP-2` | kg/kg | lb/lb | Humidity ratio, mass of water per mass of dry air |
+| `pressure` | `COMP-2` | Pa | psi | Total (atmospheric) pressure |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_rel_hum` | `COMP-2` | 1 | 1 | Relative humidity, fraction |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `rel_hum_from_t_dew_point`
+
+**In plain words:** Tells you the relative humidity when you know the air temperature and the dew point. Use it to turn a dew-point reading into a humidity that people know.
+
+**Call:** `CALL "rm_psychro_rel_hum_from_t_dew_point_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_rel_hum_from_t_dew_point_ip"` (IP, COMP-2); `CALL "rm_psychro_rel_hum_from_t_dew_point_si_f32"` (SI, COMP-1); `CALL "rm_psychro_rel_hum_from_t_dew_point_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `t_dry_bulb` | `COMP-2` | degC | degF | Dry-bulb temperature |
+| `t_dew_point` | `COMP-2` | degC | degF | Dew-point temperature |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_rel_hum` | `COMP-2` | 1 | 1 | Relative humidity, fraction |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `rel_hum_from_t_wet_bulb`
+
+**In plain words:** Tells you the relative humidity when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it with a wet-bulb thermometer.
+
+**Call:** `CALL "rm_psychro_rel_hum_from_t_wet_bulb_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_rel_hum_from_t_wet_bulb_ip"` (IP, COMP-2); `CALL "rm_psychro_rel_hum_from_t_wet_bulb_si_f32"` (SI, COMP-1); `CALL "rm_psychro_rel_hum_from_t_wet_bulb_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `t_dry_bulb` | `COMP-2` | degC | degF | Dry-bulb temperature |
+| `t_wet_bulb` | `COMP-2` | degC | degF | Wet-bulb temperature |
+| `pressure` | `COMP-2` | Pa | psi | Total (atmospheric) pressure |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_rel_hum` | `COMP-2` | 1 | 1 | Relative humidity, fraction |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `rel_hum_from_vap_pres`
+
+**In plain words:** Tells you how full of water the air is, as a fraction, when you know the vapour pressure. Use it to show a humidity that people know.
+
+**Call:** `CALL "rm_psychro_rel_hum_from_vap_pres_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_rel_hum_from_vap_pres_ip"` (IP, COMP-2); `CALL "rm_psychro_rel_hum_from_vap_pres_si_f32"` (SI, COMP-1); `CALL "rm_psychro_rel_hum_from_vap_pres_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `t_dry_bulb` | `COMP-2` | degC | degF | Dry-bulb temperature |
+| `vap_pres` | `COMP-2` | Pa | psi | Partial pressure of water vapour in moist air |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_rel_hum` | `COMP-2` | 1 | 1 | Relative humidity, fraction |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `sat_air_enthalpy`
+
+**In plain words:** Tells you the heat content of air that is full of water, at a given temperature and pressure. Use it for cooling-coil and drying work.
+
+**Call:** `CALL "rm_psychro_sat_air_enthalpy_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_sat_air_enthalpy_ip"` (IP, COMP-2); `CALL "rm_psychro_sat_air_enthalpy_si_f32"` (SI, COMP-1); `CALL "rm_psychro_sat_air_enthalpy_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `t_dry_bulb` | `COMP-2` | degC | degF | Dry-bulb temperature |
+| `pressure` | `COMP-2` | Pa | psi | Total (atmospheric) pressure |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_sat_air_enthalpy` | `COMP-2` | J/kg | Btu/lb | Enthalpy of saturated air per mass of dry air |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `sat_hum_ratio`
+
+**In plain words:** Tells you the most water that air can carry, in kg per kg of dry air, at a given temperature and pressure. Use it to know when air is full.
+
+**Call:** `CALL "rm_psychro_sat_hum_ratio_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_sat_hum_ratio_ip"` (IP, COMP-2); `CALL "rm_psychro_sat_hum_ratio_si_f32"` (SI, COMP-1); `CALL "rm_psychro_sat_hum_ratio_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `t_dry_bulb` | `COMP-2` | degC | degF | Dry-bulb temperature |
+| `pressure` | `COMP-2` | Pa | psi | Total (atmospheric) pressure |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_sat_hum_ratio` | `COMP-2` | kg/kg | lb/lb | Humidity ratio of saturated air |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `sat_vap_pres`
+
+**In plain words:** Tells you the most water vapour that air can hold at a given temperature, written as a pressure. Use it as the base of most humidity work.
+
+**Call:** `CALL "rm_psychro_sat_vap_pres_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_sat_vap_pres_ip"` (IP, COMP-2); `CALL "rm_psychro_sat_vap_pres_si_f32"` (SI, COMP-1); `CALL "rm_psychro_sat_vap_pres_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `t_dry_bulb` | `COMP-2` | degC | degF | Dry-bulb temperature |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_sat_vap_pres` | `COMP-2` | Pa | psi | Saturation vapour pressure |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `sea_level_pressure`
+
+**In plain words:** Tells you what the pressure would be at sea level, when you know the pressure at your height. Use it to compare readings from places at different heights.
+
+**Call:** `CALL "rm_psychro_sea_level_pressure_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_sea_level_pressure_ip"` (IP, COMP-2); `CALL "rm_psychro_sea_level_pressure_si_f32"` (SI, COMP-1); `CALL "rm_psychro_sea_level_pressure_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `station_pressure` | `COMP-2` | Pa | psi | Observed pressure at the station altitude |
+| `altitude` | `COMP-2` | m | ft | Altitude above sea level |
+| `t_dry_bulb` | `COMP-2` | degC | degF | Dry-bulb temperature |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_sea_level_pressure` | `COMP-2` | Pa | psi | Pressure reduced to sea level |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `specific_hum_from_hum_ratio`
+
+**In plain words:** Changes a humidity ratio into a specific humidity. The first counts water per kg of dry air. The second counts water per kg of moist air.
+
+**Call:** `CALL "rm_psychro_specific_hum_from_hum_ratio_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_specific_hum_from_hum_ratio_ip"` (IP, COMP-2); `CALL "rm_psychro_specific_hum_from_hum_ratio_si_f32"` (SI, COMP-1); `CALL "rm_psychro_specific_hum_from_hum_ratio_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `hum_ratio` | `COMP-2` | kg/kg | lb/lb | Humidity ratio, mass of water per mass of dry air |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_specific_hum` | `COMP-2` | kg/kg | lb/lb | Specific humidity, mass of water per mass of moist air |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `standard_atm_pressure`
+
+**In plain words:** Tells you the air pressure of a standard atmosphere at a height above sea level. Use it when you have no barometer reading.
+
+**Call:** `CALL "rm_psychro_standard_atm_pressure_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_standard_atm_pressure_ip"` (IP, COMP-2); `CALL "rm_psychro_standard_atm_pressure_si_f32"` (SI, COMP-1); `CALL "rm_psychro_standard_atm_pressure_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `altitude` | `COMP-2` | m | ft | Altitude above sea level |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_standard_atm_pressure` | `COMP-2` | Pa | psi | Pressure of the standard atmosphere at the altitude |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `standard_atm_temperature`
+
+**In plain words:** Tells you the air temperature of a standard atmosphere at a height above sea level. Use it as a default when you have no measured temperature.
+
+**Call:** `CALL "rm_psychro_standard_atm_temperature_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_standard_atm_temperature_ip"` (IP, COMP-2); `CALL "rm_psychro_standard_atm_temperature_si_f32"` (SI, COMP-1); `CALL "rm_psychro_standard_atm_temperature_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `altitude` | `COMP-2` | m | ft | Altitude above sea level |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_standard_atm_temperature` | `COMP-2` | degC | degF | Temperature of the standard atmosphere at the altitude |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `station_pressure`
+
+**In plain words:** Tells you the pressure that a barometer shows at your height, when you know the sea-level pressure of a weather report. It is the reverse of `sea_level_pressure`.
+
+**Call:** `CALL "rm_psychro_station_pressure_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_station_pressure_ip"` (IP, COMP-2); `CALL "rm_psychro_station_pressure_si_f32"` (SI, COMP-1); `CALL "rm_psychro_station_pressure_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `sea_level_pressure` | `COMP-2` | Pa | psi | Pressure reduced to sea level |
+| `altitude` | `COMP-2` | m | ft | Altitude above sea level |
+| `t_dry_bulb` | `COMP-2` | degC | degF | Dry-bulb temperature |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_station_pressure` | `COMP-2` | Pa | psi | Observed pressure at the station altitude |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `t_celsius_from_t_kelvin`
+
+**In plain words:** Changes a temperature from kelvin to degrees Celsius. Use it to show an absolute temperature in a common scale.
+
+**Call:** `CALL "rm_psychro_t_celsius_from_t_kelvin_si_f32"` (SI, COMP-1); `CALL "rm_psychro_t_celsius_from_t_kelvin_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `t_kelvin` | `COMP-2` | K | -- | Temperature in kelvin |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_t_celsius` | `COMP-2` | degC | -- | Temperature in degrees Celsius |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `t_dew_point_from_hum_ratio`
+
+**In plain words:** Tells you the dew point when you know how much water the air holds by mass. Use it when your data is a humidity ratio.
+
+**Call:** `CALL "rm_psychro_t_dew_point_from_hum_ratio_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_t_dew_point_from_hum_ratio_ip"` (IP, COMP-2); `CALL "rm_psychro_t_dew_point_from_hum_ratio_si_f32"` (SI, COMP-1); `CALL "rm_psychro_t_dew_point_from_hum_ratio_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `t_dry_bulb` | `COMP-2` | degC | degF | Dry-bulb temperature |
+| `hum_ratio` | `COMP-2` | kg/kg | lb/lb | Humidity ratio, mass of water per mass of dry air |
+| `pressure` | `COMP-2` | Pa | psi | Total (atmospheric) pressure |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_t_dew_point` | `COMP-2` | degC | degF | Dew-point temperature |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `t_dew_point_from_rel_hum`
+
+**In plain words:** Tells you the temperature at which the air starts to drop water, when you know the temperature and the relative humidity. Use it to check if a wall or a pipe will get wet.
+
+**Call:** `CALL "rm_psychro_t_dew_point_from_rel_hum_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_t_dew_point_from_rel_hum_ip"` (IP, COMP-2); `CALL "rm_psychro_t_dew_point_from_rel_hum_si_f32"` (SI, COMP-1); `CALL "rm_psychro_t_dew_point_from_rel_hum_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `t_dry_bulb` | `COMP-2` | degC | degF | Dry-bulb temperature |
+| `rel_hum` | `COMP-2` | 1 | 1 | Relative humidity, fraction |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_t_dew_point` | `COMP-2` | degC | degF | Dew-point temperature |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `t_dew_point_from_t_wet_bulb`
+
+**In plain words:** Tells you the dew point when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you have a wet-bulb thermometer.
+
+**Call:** `CALL "rm_psychro_t_dew_point_from_t_wet_bulb_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_t_dew_point_from_t_wet_bulb_ip"` (IP, COMP-2); `CALL "rm_psychro_t_dew_point_from_t_wet_bulb_si_f32"` (SI, COMP-1); `CALL "rm_psychro_t_dew_point_from_t_wet_bulb_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `t_dry_bulb` | `COMP-2` | degC | degF | Dry-bulb temperature |
+| `t_wet_bulb` | `COMP-2` | degC | degF | Wet-bulb temperature |
+| `pressure` | `COMP-2` | Pa | psi | Total (atmospheric) pressure |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_t_dew_point` | `COMP-2` | degC | degF | Dew-point temperature |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `t_dew_point_from_vap_pres`
+
+**In plain words:** Tells you the dew point when you know the vapour pressure. Use it when your data is a pressure of water vapour.
+
+**Call:** `CALL "rm_psychro_t_dew_point_from_vap_pres_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_t_dew_point_from_vap_pres_ip"` (IP, COMP-2); `CALL "rm_psychro_t_dew_point_from_vap_pres_si_f32"` (SI, COMP-1); `CALL "rm_psychro_t_dew_point_from_vap_pres_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `t_dry_bulb` | `COMP-2` | degC | degF | Dry-bulb temperature |
+| `vap_pres` | `COMP-2` | Pa | psi | Partial pressure of water vapour in moist air |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_t_dew_point` | `COMP-2` | degC | degF | Dew-point temperature |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `t_dry_bulb_from_enthalpy_and_hum_ratio`
+
+**In plain words:** Tells you the air temperature when you know the heat content and the humidity ratio. Use it to undo a moist-air enthalpy calculation.
+
+**Call:** `CALL "rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip"` (IP, COMP-2); `CALL "rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32"` (SI, COMP-1); `CALL "rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `enthalpy` | `COMP-2` | J/kg | Btu/lb | Enthalpy of moist air per mass of dry air |
+| `hum_ratio` | `COMP-2` | kg/kg | lb/lb | Humidity ratio, mass of water per mass of dry air |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_t_dry_bulb` | `COMP-2` | degC | degF | Dry-bulb temperature |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `t_dry_bulb_from_moist_air_volume_and_hum_ratio`
+
+**In plain words:** Tells you the air temperature when you know the volume of the air and the humidity ratio. Use it to undo a moist-air volume calculation.
+
+**Call:** `CALL "rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip"` (IP, COMP-2); `CALL "rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_f32"` (SI, COMP-1); `CALL "rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `volume` | `COMP-2` | m3/kg | ft3/lb | Specific volume of moist air per mass of dry air |
+| `hum_ratio` | `COMP-2` | kg/kg | lb/lb | Humidity ratio, mass of water per mass of dry air |
+| `pressure` | `COMP-2` | Pa | psi | Total (atmospheric) pressure |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_t_dry_bulb` | `COMP-2` | degC | degF | Dry-bulb temperature |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `t_fahrenheit_from_t_rankine`
+
+**In plain words:** Changes a temperature from degrees Rankine to degrees Fahrenheit. Use it to show an absolute IP temperature in a common scale.
+
+**Call:** `CALL "rm_psychro_t_fahrenheit_from_t_rankine_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_t_fahrenheit_from_t_rankine_ip"` (IP, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `t_rankine` | `COMP-2` | -- | degR | Temperature in degrees Rankine |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_t_fahrenheit` | `COMP-2` | -- | degF | Temperature in degrees Fahrenheit |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `t_kelvin_from_t_celsius`
+
+**In plain words:** Changes a temperature from degrees Celsius to kelvin. Use it when a formula needs absolute temperature.
+
+**Call:** `CALL "rm_psychro_t_kelvin_from_t_celsius_si_f32"` (SI, COMP-1); `CALL "rm_psychro_t_kelvin_from_t_celsius_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `t_celsius` | `COMP-2` | degC | -- | Temperature in degrees Celsius |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_t_kelvin` | `COMP-2` | K | -- | Temperature in kelvin |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `t_rankine_from_t_fahrenheit`
+
+**In plain words:** Changes a temperature from degrees Fahrenheit to degrees Rankine. Use it for work in inch-pound (IP) units.
+
+**Call:** `CALL "rm_psychro_t_rankine_from_t_fahrenheit_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_t_rankine_from_t_fahrenheit_ip"` (IP, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `t_fahrenheit` | `COMP-2` | -- | degF | Temperature in degrees Fahrenheit |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_t_rankine` | `COMP-2` | -- | degR | Temperature in degrees Rankine |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `t_wet_bulb_from_hum_ratio`
+
+**In plain words:** Tells you what a wet-bulb thermometer would show, when you know how much water the air holds by mass. Use it when your data is a humidity ratio.
+
+**Call:** `CALL "rm_psychro_t_wet_bulb_from_hum_ratio_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_t_wet_bulb_from_hum_ratio_ip"` (IP, COMP-2); `CALL "rm_psychro_t_wet_bulb_from_hum_ratio_si_f32"` (SI, COMP-1); `CALL "rm_psychro_t_wet_bulb_from_hum_ratio_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `t_dry_bulb` | `COMP-2` | degC | degF | Dry-bulb temperature |
+| `hum_ratio` | `COMP-2` | kg/kg | lb/lb | Humidity ratio, mass of water per mass of dry air |
+| `pressure` | `COMP-2` | Pa | psi | Total (atmospheric) pressure |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_t_wet_bulb` | `COMP-2` | degC | degF | Wet-bulb temperature |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `t_wet_bulb_from_rel_hum`
+
+**In plain words:** Tells you what a wet-bulb thermometer would show, when you know the temperature, the relative humidity and the pressure. Use it for cooling and heat-stress work.
+
+**Call:** `CALL "rm_psychro_t_wet_bulb_from_rel_hum_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_t_wet_bulb_from_rel_hum_ip"` (IP, COMP-2); `CALL "rm_psychro_t_wet_bulb_from_rel_hum_si_f32"` (SI, COMP-1); `CALL "rm_psychro_t_wet_bulb_from_rel_hum_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `t_dry_bulb` | `COMP-2` | degC | degF | Dry-bulb temperature |
+| `rel_hum` | `COMP-2` | 1 | 1 | Relative humidity, fraction |
+| `pressure` | `COMP-2` | Pa | psi | Total (atmospheric) pressure |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_t_wet_bulb` | `COMP-2` | degC | degF | Wet-bulb temperature |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `t_wet_bulb_from_t_dew_point`
+
+**In plain words:** Tells you what a wet-bulb thermometer would show, when you know the dew point. Use it when a dew-point sensor is your source.
+
+**Call:** `CALL "rm_psychro_t_wet_bulb_from_t_dew_point_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_t_wet_bulb_from_t_dew_point_ip"` (IP, COMP-2); `CALL "rm_psychro_t_wet_bulb_from_t_dew_point_si_f32"` (SI, COMP-1); `CALL "rm_psychro_t_wet_bulb_from_t_dew_point_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `t_dry_bulb` | `COMP-2` | degC | degF | Dry-bulb temperature |
+| `t_dew_point` | `COMP-2` | degC | degF | Dew-point temperature |
+| `pressure` | `COMP-2` | Pa | psi | Total (atmospheric) pressure |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_t_wet_bulb` | `COMP-2` | degC | degF | Wet-bulb temperature |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `vap_pres_from_hum_ratio`
+
+**In plain words:** Tells you the vapour pressure of the air when you know the humidity ratio and the air pressure. Use it to move from a mass view to a pressure view of the water.
+
+**Call:** `CALL "rm_psychro_vap_pres_from_hum_ratio_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_vap_pres_from_hum_ratio_ip"` (IP, COMP-2); `CALL "rm_psychro_vap_pres_from_hum_ratio_si_f32"` (SI, COMP-1); `CALL "rm_psychro_vap_pres_from_hum_ratio_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `hum_ratio` | `COMP-2` | kg/kg | lb/lb | Humidity ratio, mass of water per mass of dry air |
+| `pressure` | `COMP-2` | Pa | psi | Total (atmospheric) pressure |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_vap_pres` | `COMP-2` | Pa | psi | Partial pressure of water vapour in moist air |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `vap_pres_from_rel_hum`
+
+**In plain words:** Tells you how much water vapour the air holds, as a pressure, when you know the temperature and the relative humidity. Use it when a sensor gives relative humidity.
+
+**Call:** `CALL "rm_psychro_vap_pres_from_rel_hum_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_vap_pres_from_rel_hum_ip"` (IP, COMP-2); `CALL "rm_psychro_vap_pres_from_rel_hum_si_f32"` (SI, COMP-1); `CALL "rm_psychro_vap_pres_from_rel_hum_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `t_dry_bulb` | `COMP-2` | degC | degF | Dry-bulb temperature |
+| `rel_hum` | `COMP-2` | 1 | 1 | Relative humidity, fraction |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_vap_pres` | `COMP-2` | Pa | psi | Partial pressure of water vapour in moist air |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `vap_pres_from_t_dew_point`
+
+**In plain words:** Tells you how much water vapour the air holds when you know its dew point. Use it when a dew-point sensor is your source.
+
+**Call:** `CALL "rm_psychro_vap_pres_from_t_dew_point_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_vap_pres_from_t_dew_point_ip"` (IP, COMP-2); `CALL "rm_psychro_vap_pres_from_t_dew_point_si_f32"` (SI, COMP-1); `CALL "rm_psychro_vap_pres_from_t_dew_point_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `t_dew_point` | `COMP-2` | degC | degF | Dew-point temperature |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_vap_pres` | `COMP-2` | Pa | psi | Partial pressure of water vapour in moist air |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
+### `vapor_pressure_deficit`
+
+**In plain words:** Tells you how much more water vapour the air could still take. Use it for plants, drying and other work where dryness of the air matters.
+
+**Call:** `CALL "rm_psychro_vapor_pressure_deficit_ip_f32"` (IP, COMP-1); `CALL "rm_psychro_vapor_pressure_deficit_ip"` (IP, COMP-2); `CALL "rm_psychro_vapor_pressure_deficit_si_f32"` (SI, COMP-1); `CALL "rm_psychro_vapor_pressure_deficit_si"` (SI, COMP-2).
+
+**Inputs** (each `BY VALUE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `t_dry_bulb` | `COMP-2` | degC | degF | Dry-bulb temperature |
+| `hum_ratio` | `COMP-2` | kg/kg | lb/lb | Humidity ratio, mass of water per mass of dry air |
+| `pressure` | `COMP-2` | Pa | psi | Total (atmospheric) pressure |
+
+**Outputs** (each `BY REFERENCE`):
+
+| Name | Type | SI unit | IP unit | Meaning |
+|---|---|---|---|---|
+| `out_vapor_pressure_deficit` | `COMP-2` | Pa | psi | Vapour pressure deficit |
+
+**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
+
 <!-- functions-end -->
 
 ## Release notes
