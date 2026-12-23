@@ -37,3 +37,4 @@ Retrying the full gate with its cache under target/; focused Python tests pass a
 Retrying the full gate with its cache under target/; focused Python tests pass all 38 cases, including tiny negative f32 standard deviations.
 Retrying the full gate with its cache under target/; focused Python tests pass all 38 cases, including tiny negative f32 standard deviations.
 Retrying the full gate with its cache under target/; focused Python tests pass all 38 cases, including tiny negative f32 standard deviations.
+- 2026-12-23T02:38:38Z launcher: no commit for 60 s; 1562 s elapsed. Files changed so far: CHANGELOG.md, docs/python.md, docs/worker-notes/demand-0d2d60eea00b4277b18b9eef82005edb.md, python/README.md, python/pyo3/src/call.rs, python/pyo3/src/state.rs, python/pyrmathpsychro/__init__.py, python/pyrmathpsychro/__init__.pyi, python/pyrmathpsychro/_call.py, python/pyrmathpsychro/_errors.py, python/pyrmathpsychro/_native_pyo3.pyi, python/pyrmathpsychro/_state.py.
