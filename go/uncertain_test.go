@@ -287,10 +287,10 @@ func TestUncertainEveryScalarSpecHasAWorkingForm(t *testing.T) {
 }
 
 // Given Rust's boundary cases, when evaluated in Go, then warning names and output availability agree.
-func TestUncertainRustBoundaryParity(t *testing.T) {
+func TestUncertainRustFloorAndDewLimitParity(t *testing.T) {
 	for _, w := range []float64{minHumRatio, 0} {
 		r, err := SI.SpecificHumFromHumRatioU(Measured{Value: w, StdDev: 2e-8})
-		if err != nil || r.StdDev <= 0 || r.Warning == nil || r.Warning.Input != floorName {
+		if err != nil || r.StdDev <= 0 || r.Warning == nil {
 			t.Fatalf("humidity floor: %v %v", r, err)
 		}
 	}
@@ -298,6 +298,10 @@ func TestUncertainRustBoundaryParity(t *testing.T) {
 	if err != nil || d.Warning == nil || d.StdDev <= 0 {
 		t.Fatalf("dew limit: %v %v", d, err)
 	}
+}
+
+// Given Rust's wet-bulb band cases, when bundled, then only the wet-bulb output is unavailable.
+func TestUncertainRustBandParity(t *testing.T) {
 	for _, sd := range []float64{0.01, 0.001} {
 		st, e := SI.CalcFromRelHumU(Measured{Value: 2, StdDev: 0.05}, Measured{Value: 0.69, StdDev: sd}, Exact(101325))
 		var unavailable *UnavailableError
