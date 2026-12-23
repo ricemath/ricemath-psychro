@@ -12,3 +12,4 @@ The gate rerun with writable cache passed linting and continues through Rust tes
 The rerun remains green through no_std uncertainty reference and contract checks; waiting for platform and binding validation to finish.
 SIMD uncertainty contract tests passed on the rerun. The only change remains the three tuple substitutions; generated files and plain ABI are unchanged.
 AArch64 tests and all 554 doctests passed on the rerun; gate now compares host/ARM output bits and error contracts.
+Host/ARM matched all 173 records; specs, generated files and native C replays passed. The rerun is approaching Go lint with its writable cache.
