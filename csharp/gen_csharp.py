@@ -41,6 +41,79 @@ def native_decls(funcs):
     return out
 
 
+UNCERTAIN = ROOT / "capi/generated/ricemath_psychro_uncertain.h"
+
+
+def propagate_names():
+    """Names of the base C functions that have a _propagate form (double precision)."""
+    found = re.findall(r"rm_psychro_(\w+?)_propagate\(", UNCERTAIN.read_text())
+    return {PREFIX + n for n in found if not n.endswith("_f32")}
+
+
+def propagate_decls(funcs, base, have):
+    sig = ("ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr, "
+           "Span<double> outValue, Span<double> outStdDev, Span<int> outNote, Span<double> outGrad);\n")
+    return [f'    [LibraryImport(Library, EntryPoint = "{name}_propagate")] '
+            f"internal static partial int {pascal(name[len(PREFIX):])}Propagate({sig}"
+            for name in base if name in have]
+
+
+def measured_records(funcs, base, have):
+    out = []
+    seen = set()
+    for name in base:
+        rb = re.sub(r"_(si|ip)$", "", name[len(PREFIX):])
+        f = funcs[name]
+        if name in have and len(f["outn"]) > 1 and rb not in seen:
+            seen.add(rb)
+            out.append(f"/// <summary>Propagated outputs of {esc(f['desc'].rstrip('.'))}.</summary>\n")
+            for o in f["outn"]:
+                out.append(f'/// <param name="{pascal(o[4:])}">{esc(f["outs"][o][0])}</param>\n')
+            comps = ", ".join(f"MeasuredResult {pascal(o[4:])}" for o in f["outn"])
+            allw = ", ".join(pascal(o[4:]) for o in f["outn"])
+            out.append(f"public readonly record struct {pascal(rb)}Measured({comps})\n{{\n"
+                       "    /// <summary>Gets the near_limit warnings of all outputs.</summary>\n"
+                       "    public IReadOnlyList<string> Warnings => "
+                       f"new MeasuredResult[] {{ {allw} }}.SelectMany(r => r.Warnings).ToArray();\n}}\n\n")
+    return out
+
+
+def measured_methods(funcs, base, have):
+    out = []
+    for name in base:
+        if name not in have:
+            continue
+        f = funcs[name]
+        short = name[len(PREFIX):]
+        rb = re.sub(r"_(si|ip)$", "", short)
+        n = len(f["outn"])
+        rtype = pascal(rb) + "Measured" if n > 1 else "MeasuredResult"
+        ps = [camel(a) for a in f["args"]]
+        mn = pascal(short)
+        ins = ", ".join(f'"{a}"' for a in f["args"])
+        outs = ", ".join(f'"{o[4:]}"' for o in f["outn"])
+        picks = ", ".join(f"r[{k}]" for k in range(n))
+        ret = f"new {rtype}({picks})" if n > 1 else "r[0]"
+        pdoc = " ".join(f'<param name="{p}">Measured input in the plain unit.</param>' for p in ps)
+        out.append(f"    /// <summary>{esc(f['desc'])} Propagates the standard deviations of the inputs.</summary> "
+                   f'{pdoc} <returns>The propagated result with gradient and warnings.</returns> '
+                   '<exception cref="PsychroException">The C library rejects an input or a standard deviation.</exception>\n')
+        out.append(f"    public static {rtype} {mn}({', '.join('Measured ' + p for p in ps)}) =>\n"
+                   f"        {mn}Propagate([{', '.join(p + '.Value' for p in ps)}], "
+                   f"[{', '.join(p + '.StdDev' for p in ps)}]);\n\n")
+        out.append(f"    /// <summary>{esc(f['desc'])} Propagates arrays with an optional correlation matrix.</summary> "
+                   '<param name="value">Nominal inputs in the plain order.</param> '
+                   '<param name="stdDev">Standard deviations in the units of the inputs.</param> '
+                   '<param name="correlation">Row-major correlation matrix of n by n numbers, or empty for independent inputs.</param> '
+                   '<returns>The propagated result with gradient and warnings.</returns> '
+                   '<exception cref="PsychroException">An array, an input or a standard deviation is not valid.</exception>\n')
+        out.append(f"    public static {rtype} {mn}Propagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, "
+                   "ReadOnlySpan<double> correlation = default)\n    {\n"
+                   f"        MeasuredResult[] r = Propagation.Call(Native.{mn}Propagate, \"{short}\", value, stdDev, correlation, "
+                   f"[{ins}], [{outs}]);\n        return {ret};\n    }}\n\n")
+    return out
+
+
 def result_records(funcs, base):
     out = []
     records = {}
@@ -72,8 +145,8 @@ def method(name, cname, prec, f):
     else:
         d = f["outs"][f["outn"][0]]
         ret = f"{esc(d[0])}, in {esc(d[1])}."
-    out = [f"    /// <summary>{esc(f['desc'])} Precision {prec}.</summary> {ds} <returns>{ret}</returns> "
-           '<exception cref="PsychroException">The C library rejects an input.</exception>\n']
+    out = [(f"    /// <summary>{esc(f['desc'])} Precision {prec}.</summary> {ds} <returns>{ret}</returns> "
+            '<exception cref="PsychroException">The C library rejects an input.</exception>\n')]
     call = ", ".join(ps + [f"out {t} o{k}" for k in range(n)])
     names = ", ".join(f'"{a}"' for a in f["args"])
     val = f"new {rtype}({', '.join(f'o{k}' for k in range(n))})" if n > 1 else "o0"
@@ -84,9 +157,12 @@ def method(name, cname, prec, f):
 
 
 def write_source(funcs, base):
+    have = propagate_names()
     o = ["// Generated by csharp/gen_csharp.py from capi/generated/ricemath_psychro.h. Do not edit by hand.\n",
-         "using System;\nusing System.Runtime.InteropServices;\n\nnamespace RiceMath.Psychro;\n\n"]
-    o += native_decls(funcs)
+         ("using System;\nusing System.Collections.Generic;\nusing System.Linq;\n"
+          "using System.Runtime.InteropServices;\n\nnamespace RiceMath.Psychro;\n\n")]
+    o += native_decls(funcs)[:-1] + propagate_decls(funcs, base, have) + ["}\n\n"]
+    o += measured_records(funcs, base, have)
     o += result_records(funcs, base)
     o.append("/// <summary>Psychrometric functions of air and water vapour, called through the C library.</summary>\n")
     o.append("/// <remarks>Every method has a <c>double</c> form. Where the C library has a single-precision form, "
@@ -103,6 +179,7 @@ def write_source(funcs, base):
             cname = name if prec == "f64" else name + "_f32"
             if cname in funcs:
                 o += method(name, cname, prec, f)
+    o += measured_methods(funcs, base, have)
     o.append("}\n")
     OUT.write_text("".join(o).replace("\n\n}\n", "\n}\n"))
 
