@@ -1,1 +1,0 @@
-- fixed ISC004 and FURB138 in gen_csharp.py; output unchanged
