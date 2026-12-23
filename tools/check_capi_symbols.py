@@ -3,7 +3,7 @@ r"""Header declarations against the exported symbols of C static libraries.
 
 Usage: python3 -I tools/check_capi_symbols.py <header> <archive.a> [<archive.a> ...]
 
-The header must declare exactly 175 names (3 helpers and 172 functions), each
+The header must declare exactly 520 names across the plain and optional headers, each
 matching ``^(?:int32_t |const char \*)(rm_psychro_\w+)\(`` at the start of a
 line, with no repeated name. Each archive is GNU ar (``!<arch>\n``). The
 symbol index is the first member, named ``/`` (32-bit big-endian count and
@@ -22,8 +22,8 @@ import sys
 from pathlib import Path
 from typing import NoReturn
 
-# 3 helpers (error kind, error kind name, version) and 172 generated functions.
-EXPECTED = 175
+# 4 helpers, 172 plain functions and 344 optional uncertainty functions.
+EXPECTED = 520
 HEADER_DECL = re.compile(r"^(?:int32_t |const char \*)(rm_psychro_\w+)\(", re.MULTILINE)
 AR_MAGIC = b"!<arch>\n"
 HEADER_LEN = 60
@@ -42,6 +42,8 @@ def header_names(path: str) -> tuple[list[str], bool]:
         text = Path(path).read_text(encoding="utf-8")
     except OSError as exc:
         die(f"{path}: {exc.strerror}")
+    optional = Path(path).with_name("ricemath_psychro_uncertain.h")
+    text += optional.read_text(encoding="utf-8")
     names = HEADER_DECL.findall(text)
     seen: set[str] = set()
     repeats: list[str] = []

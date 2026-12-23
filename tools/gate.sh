@@ -62,7 +62,7 @@ step "lint standard v1"
 python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
-C_INC="-I capi/generated"; C_HEADERS="capi/generated/ricemath_psychro.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort)
+C_INC="-I capi/generated"; C_HEADERS="capi/generated/ricemath_psychro.h capi/generated/ricemath_psychro_uncertain.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort)
 [ -n "$C_FILES" ] || fail "C lint: no C files found"
 W="-Wall -Wextra -Wpedantic -Werror"
 cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -243,6 +243,13 @@ step "native C API C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/generated capi/tests/smoke.c \
   target/release/libricemath_psychro_capi.a -ldl -lpthread -lm -o target/gate/capi-smoke
 target/gate/capi-smoke
+
+step "native C uncertainty: reference replay, pointer contracts, warnings, threads and shared layouts"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -pthread -I capi/generated capi/tests/uncertain.c \
+  target/release/libricemath_psychro_capi.a -ldl -lm -o target/gate/capi-uncertain
+target/gate/capi-uncertain
+cc -std=c99 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/generated capi/tests/uncertain_headers.c
+c++ -std=c++11 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/generated -x c++ capi/tests/uncertain_headers.c
 
 step "native C API header is valid C++11"
 printf '#include "ricemath_psychro.h"\n' | \

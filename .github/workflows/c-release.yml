@@ -78,7 +78,7 @@ jobs:
           package="${LIB_CAPI_PACKAGE}-${version}-${TARGET}"
           echo "PACKAGE=$package" >> "$GITHUB_ENV"
           mkdir -p "$package/include" "$package/lib" dist
-          cp capi/generated/"$LIB_HEADER" "$package/include/"
+          cp capi/generated/"$LIB_HEADER" capi/generated/ricemath_psychro_uncertain.h "$package/include/"
           cp LICENSE-MIT LICENSE-APACHE NOTICE "$package/"
           cp "target/$TARGET/release/$SHARED" "$package/lib/"
           if [[ "$RUNNER_OS" != Windows || -f "target/$TARGET/release/$STATIC" ]]; then
@@ -154,6 +154,7 @@ jobs:
               *) tar -tzf "$f" > listing.txt ;;
             esac
             grep -q "include/$LIB_HEADER" listing.txt
+            grep -q "include/ricemath_psychro_uncertain.h" listing.txt
             grep -q "LICENSE" listing.txt
             grep -q "lib/" listing.txt
             rm -f listing.txt
