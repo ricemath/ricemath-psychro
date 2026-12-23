@@ -43,3 +43,5 @@ All 554 Rust documentation tests passed. Full gate advanced to host/ARM bit and 
 The full retry reached Go lint with the verified writable-cache environment; native C uncertainty checks passed again in this run.
 Go lint, race tests, C interop tests and benchmarks passed. Gate is running Go cross-builds and then the remaining language checks.
 Go cross-builds passed. Full gate is building and testing Python compiled/ctypes bindings and the wheel.
+Python wheel build and compiled/ctypes tests passed so far; full gate is moving through the remaining binding checks.
+Python tests completed (33 wheel checks and 252 package tests). MATLAB generation check and whitespace check pass; plain header still has no diff from the dependency head.
