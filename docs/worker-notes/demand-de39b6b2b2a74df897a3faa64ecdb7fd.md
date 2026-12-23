@@ -23,3 +23,4 @@ AddressSanitizer/UBSan replay and thread checks pass. Full gate is compiling wor
 Waiting for the full gate workspace build; no further source changes are needed while checks run.
 The full gate reached workspace tests and found older error-helper tests treating new kind 6 as unknown. Updating these inventories for new uncertainty kinds 6–8 while preserving every existing kind number.
 Updated legacy error-kind tests for the new named kinds, including signed high-bit decoding. Running all C-ABI Rust tests before the final full-gate retry.
+All C-ABI Rust tests passed. The full gate retry is running with the corrected legacy expectations.
