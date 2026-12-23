@@ -68,8 +68,12 @@ macro_rules! calls {
             let py = inputs.py();
             let entry = find(py, name, variant)?;
             check_keys(inputs, entry.inputs, "inputs")?;
-            let values: Vec<$scalar> = entry.inputs.iter()
-                .map(|key| inputs.get_item(key)?.extract()).collect::<PyResult<_>>()?;
+            let values: Vec<$scalar> = match entry.inputs.iter()
+                .map(|key| inputs.get_item(key)?.extract()).collect::<PyResult<_>>() {
+                Ok(values) => values,
+                Err(_) => return py.import("pyrmathpsychro._call")?
+                    .getattr(stringify!($name))?.call1((name, variant, inputs))?.cast_into::<PyDict>(),
+            };
             let run = if variant == "si" { entry.$si } else { entry.$ip };
             let (values, count) = run
                 .ok_or_else(|| PyTypeError::new_err("unavailable entry"))?(&values)

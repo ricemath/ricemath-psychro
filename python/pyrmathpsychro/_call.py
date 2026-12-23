@@ -144,8 +144,14 @@ def _call(
     # The C function gives no output for the humidity property that the caller supplies.
     supplied = STATE_INPUTS.get(name)
     outputs = {key: scalar() for key in info.outputs if key != supplied}
+    try:
+        values = [scalar(float(inputs[key])) for key in info.inputs]
+    except (TypeError, ValueError):
+        from ._uncertain import propagate  # noqa: PLC0415 -- optional measured inputs
+
+        return propagate(name, variant, inputs, single=bool(suffix))
     status = getattr(LIB, f"rm_psychro_{name}_{variant}{suffix}")(
-        *(scalar(float(inputs[key])) for key in info.inputs),
+        *values,
         *(ctypes.byref(out) for out in outputs.values()),
     )
     if status:

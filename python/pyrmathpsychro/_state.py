@@ -45,10 +45,23 @@ def _check_name(name: str, variant: str) -> None:
 def moist_air(name: str, variant: str, inputs: Mapping[str, SupportsFloat]) -> MoistAir:
     """Evaluate a state function and return its eight properties."""
     _check_name(name, variant)
-    return MoistAir(**call(name, variant, inputs))
+    result = call(name, variant, inputs)
+    if hasattr(result, "unavailable"):
+        return UncertainMoistAir(**result, unavailable=result.unavailable)
+    return MoistAir(**result)
 
 
 def moist_air32(name: str, variant: str, inputs: Mapping[str, SupportsFloat]) -> MoistAir32:
     """Evaluate a binary32 state, including its rounded supplied property."""
     _check_name(name, variant)
-    return MoistAir32(**call32(name, variant, inputs))
+    result = call32(name, variant, inputs)
+    if hasattr(result, "unavailable"):
+        return UncertainMoistAir(**result, unavailable=result.unavailable)
+    return MoistAir32(**result)
+
+
+@dataclass(frozen=True)
+class UncertainMoistAir(MoistAir):
+    """Measured state fields and reasons for unavailable fields."""
+
+    unavailable: dict[str, str]
