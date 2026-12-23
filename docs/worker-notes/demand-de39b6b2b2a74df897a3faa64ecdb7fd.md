@@ -28,3 +28,4 @@ Full-gate workspace tests are passing, including existing uncertainty seam and c
 Workspace suite completed; no_std test suite is progressing without new failures. Keeping the implementation stable during the full validation run.
 The Cortex-M no_std static library builds and its 520 exports match both headers. The focused C test also satisfies the under-one-minute runtime limit.
 Full gate continues through SIMD build/test coverage; host and ARM C ABI symbol checks and focused runtime checks are green.
+SIMD uncertainty tests are passing, including corner and jump cases. No additional edits made during validation.
