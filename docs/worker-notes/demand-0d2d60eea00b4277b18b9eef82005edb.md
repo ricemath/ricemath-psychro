@@ -14,3 +14,4 @@ R focused suite passes including signed zero. Replaced broad R conversion error 
 Corrected an incomplete error-helper replacement exposed by the focused run; rerunning checks before the full gate. Browser smoke test is blocked because Python lacks Playwright; no HTML was changed.
 Shared the binding error mapping from its defining module to satisfy strict lint rules. Focused Python tests now cover 25 cases; starting another full gate with lint corrections applied.
 All 25 focused Python cases pass in under one second. Removed exception handling from the ordinary R path; only S3 objects need an uncertainty class check. One full gate remains running.
+Full gate remains active in the wider build/test suite; focused Python and R uncertainty tests pass. No further feature edits planned.
