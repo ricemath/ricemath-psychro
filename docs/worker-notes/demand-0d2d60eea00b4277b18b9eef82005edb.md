@@ -50,3 +50,4 @@ Full gate and direct binding checks continue. The Python guide now indexes every
 Both complete Python runs and compiled wheel tests pass. The direct tail run stopped after SVERIF because its standalone shell lacked require_tool; the real full gate defines it and continues. Running the expanded R suite directly now.
 All Python modes pass, including installed-wheel correlation and partial-result tests. Full gate is in the remaining language/example checks; expanded R fixture replay is also running directly.
 About five minutes remain. Implementation, stubs and documentation are complete; final gate and R validation are being collected.
+All Python modes pass, including installed-wheel correlation and partial-result tests. Full gate is in the remaining language/example checks; expanded R fixture replay is also running directly.
