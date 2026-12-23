@@ -48,7 +48,7 @@ void test("Given the reference table, when every _U variant runs, then values an
       assert.ok(typeof row[1] === "number");
       assert.ok(
         Math.abs(row[1] - expected) <= (f32 ? 1e-4 : 1e-9) * Math.max(expected, 1e-300),
-        `${key}: ${row[1]} != ${expected}`,
+        `${key}: ${String(row[1])} != ${String(expected)}`,
       );
       rows++;
     }
