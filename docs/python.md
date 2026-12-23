@@ -92,6 +92,9 @@ string), `function` and `variant`. Its subclasses are `OutOfRangeError`,
 `OSError` raised during import if the selected library cannot be found; it does not
 carry the computation error attributes.
 
+Optional measured results use `UncertainResult` and `UncertainMoistAir`;
+`NearLimitWarning` reports a nearby limit. See [Uncertainty](#uncertainty).
+
 ## Units and precision
 
 Use `"si"` for degC, Pa, J/kg and m³/kg, or `"ip"` for degF, psi, Btu/lb and ft³/lb.
@@ -231,3 +234,33 @@ ip degree_of_saturation=0.49205636794
 f32 si sat_vap_pres=3169.21655
 kind=out_of_range input=t_dry_bulb status=257
 ```
+
+## Uncertainty
+
+Plain calls do not change. To include measurement uncertainty, replace one input
+number with an object that has numeric `nominal` and `std_dev` attributes and
+supports arithmetic. Other inputs can stay plain numbers. The package does not
+import or require `pyrmathuncertain`.
+
+```python
+import pyrmathpsychro as psy
+from pyrmathuncertain import Uncertain  # optional, supplied by your application
+
+plain = psy.call("sat_vap_pres", "si", {"t_dry_bulb": 25.0})
+measured = psy.call("sat_vap_pres", "si", {"t_dry_bulb": Uncertain(25.0, 0.1)})
+```
+
+Each measured output uses the input objects' arithmetic, so reusing a measurement
+in later calls keeps its correlation. A `covariance(other)` method, or a
+`covariance(x, y)` function in the type's module, supplies correlations to the
+calculation near formula seams. Standard deviations use the input's unit;
+for temperature they are temperature differences. Zero means an exact input.
+Negative or non-finite standard deviations raise `PsychroError` naming `std_dev`.
+
+An input limit or a continuous formula corner within two standard deviations emits
+`NearLimitWarning` with the input name and returns the full result. A jump makes
+that field `None`; the result's `unavailable` mapping explains why, and its printed
+form shows the reasons. A single unavailable output raises `PsychroError`.
+`moist_air` and `moist_air32` expose the same mapping on measured states.
+Batch calls accept numeric buffers only; measured numbers raise `TypeError`.
+

@@ -52,3 +52,11 @@ class LengthMismatchError(PsychroError, ValueError):
         super().__init__(102, "length_mismatch", "", name, variant)
         self.argument, self.expected, self.found = argument, expected, found
         self.args = (f"length of `{argument}` is {found}, expected {expected}",)
+
+
+ERROR_TYPES = {
+    "out_of_range": OutOfRangeError,
+    "inconsistent_inputs": InconsistentInputsError,
+    "no_convergence": NoConvergenceError,
+    "non_finite": NonFiniteError,
+}

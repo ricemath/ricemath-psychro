@@ -7,6 +7,7 @@ Before version 1.0, a change of the minor number can change the API.
 
 ## Unreleased
 
+- Python and R calls accept optional measured numbers under the same names, preserve shared measurement correlations, and report nearby limits and unavailable outputs. Plain calls do not change.
 - Java methods accept `Measured` inputs under the same names, with gradients, optional correlations, visible warnings and per-output availability. Plain calls keep their signatures and results.
 
 - The fast batch calculations can use SIMD (several numbers in one CPU step). This is an opt-in feature named `simd`. The default build does not use it, and the crate still has no unsafe code in the default build.

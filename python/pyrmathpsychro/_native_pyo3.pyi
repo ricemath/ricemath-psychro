@@ -1,10 +1,11 @@
 # Copyright (c) 2026 ricemath contributors
 
 from collections.abc import Mapping
-from typing import SupportsFloat
+from typing import SupportsFloat, overload
 
 from typing_extensions import Buffer
 
+from . import _U, UncertainMoistAir, UncertainResult
 from ._errors import InconsistentInputsError as InconsistentInputsError
 from ._errors import LengthMismatchError as LengthMismatchError
 from ._errors import NoConvergenceError as NoConvergenceError
@@ -27,10 +28,38 @@ functions: Mapping[str, FunctionInfo]
 __version__: str
 
 def has(name: str, variant: str) -> bool: ...
+@overload
 def call(name: str, variant: str, inputs: Mapping[str, SupportsFloat]) -> dict[str, float]: ...
+@overload
+def call(
+    name: str,
+    variant: str,
+    inputs: Mapping[str, SupportsFloat | _U],
+) -> dict[str, float] | UncertainResult[_U]: ...
+@overload
 def call32(name: str, variant: str, inputs: Mapping[str, SupportsFloat]) -> dict[str, float]: ...
+@overload
+def call32(
+    name: str,
+    variant: str,
+    inputs: Mapping[str, SupportsFloat | _U],
+) -> dict[str, float] | UncertainResult[_U]: ...
+@overload
 def moist_air(name: str, variant: str, inputs: Mapping[str, SupportsFloat]) -> MoistAir: ...
+@overload
+def moist_air(
+    name: str,
+    variant: str,
+    inputs: Mapping[str, SupportsFloat | _U],
+) -> MoistAir | UncertainMoistAir[_U]: ...
+@overload
 def moist_air32(name: str, variant: str, inputs: Mapping[str, SupportsFloat]) -> MoistAir32: ...
+@overload
+def moist_air32(
+    name: str,
+    variant: str,
+    inputs: Mapping[str, SupportsFloat | _U],
+) -> MoistAir32 | UncertainMoistAir[_U]: ...
 def batch_kernel() -> str: ...
 def call_batch(
     name: str,

@@ -1,12 +1,17 @@
 # Copyright (c) 2026 ricemath contributors
 """Complete, immutable moist-air states from the three native state functions."""
 
-from collections.abc import Mapping
+from __future__ import annotations
+
 from dataclasses import dataclass
-from typing import SupportsFloat
+from typing import TYPE_CHECKING, SupportsFloat
 
 from ._call import STATE_INPUTS, call, call32
 from ._errors import UnknownFunctionError
+from ._uncertain import UncertainResult
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 
 @dataclass(frozen=True)
@@ -42,13 +47,42 @@ def _check_name(name: str, variant: str) -> None:
         raise UnknownFunctionError(100, "unknown_function", "", name, variant)
 
 
-def moist_air(name: str, variant: str, inputs: Mapping[str, SupportsFloat]) -> MoistAir:
+def moist_air(
+    name: str,
+    variant: str,
+    inputs: Mapping[str, SupportsFloat],
+) -> MoistAir | UncertainMoistAir:
     """Evaluate a state function and return its eight properties."""
     _check_name(name, variant)
-    return MoistAir(**call(name, variant, inputs))
+    result = call(name, variant, inputs)
+    if isinstance(result, UncertainResult):
+        return UncertainMoistAir(**result, unavailable=result.unavailable)
+    return MoistAir(**result)
 
 
-def moist_air32(name: str, variant: str, inputs: Mapping[str, SupportsFloat]) -> MoistAir32:
+def moist_air32(
+    name: str,
+    variant: str,
+    inputs: Mapping[str, SupportsFloat],
+) -> MoistAir32 | UncertainMoistAir:
     """Evaluate a binary32 state, including its rounded supplied property."""
     _check_name(name, variant)
-    return MoistAir32(**call32(name, variant, inputs))
+    result = call32(name, variant, inputs)
+    if isinstance(result, UncertainResult):
+        return UncertainMoistAir(**result, unavailable=result.unavailable)
+    return MoistAir32(**result)
+
+
+@dataclass(frozen=True)
+class UncertainMoistAir:
+    """Measured state fields and reasons for unavailable fields."""
+
+    hum_ratio: object
+    t_wet_bulb: object
+    t_dew_point: object
+    rel_hum: object
+    vap_pres: object
+    moist_air_enthalpy: object
+    moist_air_volume: object
+    degree_of_saturation: object
+    unavailable: dict[str, str]

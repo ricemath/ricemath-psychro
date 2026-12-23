@@ -11,15 +11,13 @@ from types import MappingProxyType
 from typing import SupportsFloat
 
 from ._errors import (
-    InconsistentInputsError,
+    ERROR_TYPES,
     LibraryNotFoundError,
-    NoConvergenceError,
-    NonFiniteError,
-    OutOfRangeError,
     PsychroError,
     UnknownFunctionError,
     UnknownVariantError,
 )
+from ._uncertain import propagate
 from .generated.table import FUNCTIONS
 
 STATE_FIELDS = (
@@ -37,12 +35,6 @@ STATE_INPUTS = {
     "calc_from_rel_hum": "rel_hum",
     "calc_from_t_dew_point": "t_dew_point",
     "calc_from_t_wet_bulb": "t_wet_bulb",
-}
-_ERRORS = {
-    "out_of_range": OutOfRangeError,
-    "inconsistent_inputs": InconsistentInputsError,
-    "no_convergence": NoConvergenceError,
-    "non_finite": NonFiniteError,
 }
 
 
@@ -144,15 +136,19 @@ def _call(
     # The C function gives no output for the humidity property that the caller supplies.
     supplied = STATE_INPUTS.get(name)
     outputs = {key: scalar() for key in info.outputs if key != supplied}
+    try:
+        values = [scalar(float(inputs[key])) for key in info.inputs]
+    except (TypeError, ValueError):
+        return propagate(name, variant, inputs, single=bool(suffix))
     status = getattr(LIB, f"rm_psychro_{name}_{variant}{suffix}")(
-        *(scalar(float(inputs[key])) for key in info.inputs),
+        *values,
         *(ctypes.byref(out) for out in outputs.values()),
     )
     if status:
         kind = LIB.rm_psychro_error_kind_name(status).decode("utf-8")
         index = status // 256 - 1
         input_name = info.inputs[index] if 0 <= index < len(info.inputs) else ""
-        raise _ERRORS.get(kind, PsychroError)(status, kind, input_name, name, variant)
+        raise ERROR_TYPES.get(kind, PsychroError)(status, kind, input_name, name, variant)
     if supplied is not None:
         outputs[supplied] = scalar(float(inputs[supplied]))
     return {key: outputs[key].value for key in info.outputs}

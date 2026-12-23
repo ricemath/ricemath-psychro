@@ -16,7 +16,8 @@ from ._errors import (
     UnknownFunctionError,
     UnknownVariantError,
 )
-from ._state import MoistAir, MoistAir32
+from ._state import MoistAir, MoistAir32, UncertainMoistAir
+from ._uncertain import NearLimitWarning, UncertainResult
 
 try:
     _native_pyo3 = importlib.import_module(f"{__name__}._native_pyo3")
@@ -39,10 +40,13 @@ __all__ = (
     "LibraryNotFoundError",
     "MoistAir",
     "MoistAir32",
+    "NearLimitWarning",
     "NoConvergenceError",
     "NonFiniteError",
     "OutOfRangeError",
     "PsychroError",
+    "UncertainMoistAir",
+    "UncertainResult",
     "UnknownFunctionError",
     "UnknownVariantError",
     "__version__",

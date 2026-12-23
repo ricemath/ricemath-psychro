@@ -966,6 +966,31 @@ First release of `ricemathpsychro`.
 - All functions of the library in SI and in inch-pound units, in 64-bit and in 32-bit (`_f32`) numbers.
 - Errors are R errors with a kind and the name of the bad input.
 
+## Uncertainty
+
+Plain calls do not change. With an optional S3 class `uncertain`, replace an input
+number with a measured number in the same position:
+
+```r
+plain <- sat_vap_pres_si(25)
+measured <- sat_vap_pres_si(uncertain(25, 0.1))
+```
+
+The application supplies the `uncertain` class and its arithmetic operators.
+The package adds no import. It reads `nominal` and `std_dev` fields, attributes,
+or accessors with those names. Accessors and an optional `covariance(x, y)`
+function can live with the class's `Ops.uncertain` method. Correlations in later
+calculations stay intact through the class's operators. Standard deviations use
+the input unit; a temperature standard deviation is a difference. Zero is exact.
+A negative, infinite or NaN `std_dev` raises `ricemath_psychro_error` naming it.
+
+Near an input limit or a continuous formula corner, a warning of class
+`ricemath_psychro_near_limit` names the input and the call returns its result.
+A jump makes the affected field `NA`; other fields remain available.
+A measured result with several fields is a named list with an `unavailable`
+mapping of field names to reasons. Printing it shows those reasons.
+A single unavailable output raises `ricemath_psychro_error`.
+
 ## Source
 
 The source folder of this package is at [github.com/ricemath/ricemath-psychro/tree/main/r](https://github.com/ricemath/ricemath-psychro/tree/main/r).
