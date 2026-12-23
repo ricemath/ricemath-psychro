@@ -8,7 +8,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using RiceMath.Psychro;
 
-// Usage: RiceMath.Psychro.Tests <replay table> <C header> <README>
+// Usage: RiceMath.Psychro.Tests <replay table> <C header> <README> <uncertain table>
 // Exit code 0 when every test passes, 1 when one fails.
 internal static class Program
 {
@@ -16,9 +16,9 @@ internal static class Program
 
     private static int Main(string[] args)
     {
-        if (args.Length != 3)
+        if (args.Length != 4)
         {
-            Console.Error.WriteLine("usage: RiceMath.Psychro.Tests <replay table> <C header> <README>");
+            Console.Error.WriteLine("usage: RiceMath.Psychro.Tests <replay table> <C header> <README> <uncertain table>");
             return 2;
         }
 
@@ -28,6 +28,10 @@ internal static class Program
         Run("loader message", LoaderMessage);
         Run("four threads", Threads);
         Run("README page", () => Page(args[2]));
+        Run("uncertain replay", () => Uncertain.Replay(args[3], Failures));
+        Run("plain calls", () => Uncertain.PlainCalls(Failures));
+        Run("uncertain errors", () => Uncertain.Errors(Failures));
+        Run("uncertain README", () => Uncertain.Readme(args[2], Failures));
 
         foreach (string f in Failures)
         {
