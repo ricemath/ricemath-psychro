@@ -14,8 +14,10 @@ static const XLOPER12 *call_uncertain(HMODULE xll, const char *key, int n, const
     union uncertain_fn const fn = {.generic = GetProcAddress(xll, key)};
     static const XLOPER12 absent = {.xltype = xltypeMissing};
     
-    if (n == 1 && fn.one != NULL) return fn.one(v[0], &s[0]);
-    if (n == 2 && fn.two != NULL) return fn.two(v[0], v[1], &s[0], &s[1]);
+    if (n == 1 && fn.one != NULL) { return fn.one(v[0], &s[0]);
+}
+    if (n == 2 && fn.two != NULL) { return fn.two(v[0], v[1], &s[0], &s[1]);
+}
     if (n == 3 && fn.three != NULL) {
         return fn.three(v[0], v[1], v[2], &s[0], &s[1], &s[2]);
     }
@@ -28,21 +30,25 @@ static int parse_csv(const char *text, double out[3]) {
     while (*cursor != '\0' && n < 3) {
         char *end = NULL;
         out[n++] = strtod(cursor, &end);
-        if (end == cursor || *end != ',') break;
+        if (end == cursor || *end != ',') { break;
+}
         cursor = end + 1;
     }
     return n;
 }
 
 static int output_index(const char *fn, const char *field) {
-    if (strncmp(fn, "calc_from_", 10) != 0) return 0;
+    if (strncmp(fn, "calc_from_", 10) != 0) { return 0;
+}
     const char *const fields[] = {"hum_ratio", "t_wet_bulb", "t_dew_point", "rel_hum",
         "vap_pres", "moist_air_enthalpy", "moist_air_volume", "degree_of_saturation"};
     int index = 0;
     const int skip = echoed_slot(fn);
     for (int i = 0; i < 8; ++i) {
-        if (i == skip) continue;
-        if (strcmp(fields[i], field) == 0) return index;
+        if (i == skip) { continue;
+}
+        if (strcmp(fields[i], field) == 0) { return index;
+}
         ++index;
     }
     return -1;
@@ -50,7 +56,8 @@ static int output_index(const char *fn, const char *field) {
 
 static void uncertain_reference_row(HMODULE xll, const char *unit, const char *fn,
                                     const char *field, const char *inputs, const char *grad) {
-    double v[3] = {0}, g[3] = {0};
+    double v[3] = {0};
+    double g[3] = {0};
     int const n = parse_csv(inputs, v);
     (void)parse_csv(grad, g);
     XLOPER12 s[3] = {0};
@@ -73,7 +80,8 @@ static void uncertain_reference_row(HMODULE xll, const char *unit, const char *f
         (void)snprintf(key, sizeof key, "xll_%s_%s%s_u", fn, unit, f32 ? "_f32" : "");
         const XLOPER12 *out = call_uncertain(xll, key, n, v, s);
         check(out->xltype == xltypeMulti && out->val.array.columns == 3, "uncertain row", key);
-        if (out->xltype != xltypeMulti) continue;
+        if (out->xltype != xltypeMulti) { continue;
+}
         const XLOPER12 *cell = &out->val.array.lparray[(size_t)index * 3];
         check(cell[0].xltype == xltypeNum && bits(cell[0].val.num) == bits(nominal), "nominal bits", key);
         double const tolerance = f32 ? 1e-4 : 1e-9;
@@ -84,14 +92,22 @@ static void uncertain_reference_row(HMODULE xll, const char *unit, const char *f
 static void check_uncertain_reference(HMODULE xll) {
     FILE *file = fopen("tests/data/uncertain_reference.tsv", "r");
     check(file != NULL, "reference opens", "uncertainty");
-    if (file == NULL) return;
-    char line[2048], unit[8], fn[128], field[64], inputs[256], grad[512];
+    if (file == NULL) { return;
+}
+    char line[2048];
+    char unit[8];
+    char fn[128];
+    char field[64];
+    char inputs[256];
+    char grad[512];
     unsigned rows = 0;
     while (fgets(line, sizeof line, file) != NULL) {
-        if (line[0] == '#') continue;
+        if (line[0] == '#') { continue;
+}
         int const count = sscanf(line, "%7s %127s %63s %255s %511s", unit, fn, field, inputs, grad);
         check(count == 5, "reference parses", "uncertainty");
-        if (count != 5) continue;
+        if (count != 5) { continue;
+}
         uncertain_reference_row(xll, unit, fn, field, inputs, grad);
         ++rows;
     }
