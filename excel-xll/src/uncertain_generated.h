@@ -3559,7 +3559,7 @@ XLL_EXPORT XLOPER12 *WINAPI xll_vapor_pressure_deficit_si_f32_u(double v0, doubl
     return uncertain_answer(status, v, u, notes, 1, "t_dry_bulb,hum_ratio,pressure");
 }
 
-static const char *const uncertain_udfs[][REGISTER_COUNT] = {
+static const char *const uncertain_udfs[][REGISTER_MAX] = {
     {NULL, "calc_from_rel_hum_ip_u", "QBBBQQQ$", "CALC_FROM_REL_HUM_U", "t_dry_bulb,rel_hum,pressure,t_dry_bulb_std_dev,rel_hum_std_dev,pressure_std_dev", NULL, "ricemath psychro", NULL, NULL, "Rows: value, std_dev, note. Empty standard deviation means exact."},
     {NULL, "calc_from_t_dew_point_ip_u", "QBBBQQQ$", "CALC_FROM_T_DEW_POINT_U", "t_dry_bulb,t_dew_point,pressure,t_dry_bulb_std_dev,t_dew_point_std_dev,pressure_std_dev", NULL, "ricemath psychro", NULL, NULL, "Rows: value, std_dev, note. Empty standard deviation means exact."},
     {NULL, "calc_from_t_wet_bulb_ip_u", "QBBBQQQ$", "CALC_FROM_T_WET_BULB_U", "t_dry_bulb,t_wet_bulb,pressure,t_dry_bulb_std_dev,t_wet_bulb_std_dev,pressure_std_dev", NULL, "ricemath psychro", NULL, NULL, "Rows: value, std_dev, note. Empty standard deviation means exact."},

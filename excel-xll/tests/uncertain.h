@@ -122,6 +122,9 @@ static void check_uncertain_cells(HMODULE xll) {
     const char *key = "xll_t_kelvin_from_t_celsius_si_u";
     const XLOPER12 *out = call_uncertain(xll, key, 1, v, s);
     check(out->xltype == xltypeMulti && out->val.array.lparray[1].val.num == 0, "empty means exact", key);
+    s[0].xltype = xltypeMissing;
+    out = call_uncertain(xll, key, 1, v, s);
+    check(out->xltype == xltypeMulti && out->val.array.lparray[1].val.num == 0, "missing means exact", key);
     double const bad[] = {-1, INFINITY, NAN};
     for (size_t i = 0; i < ARRAY_LEN(bad); ++i) {
         s[0] = (XLOPER12){.val = {.num = bad[i]}, .xltype = xltypeNum};
@@ -133,6 +136,9 @@ static void check_uncertain_cells(HMODULE xll) {
     s[1] = (XLOPER12){.val = {.num = 0.01}, .xltype = xltypeNum};
     out = call_uncertain(xll, "xll_calc_from_rel_hum_si_u", 3, nearby, s);
     check(out->xltype == xltypeMulti && out->val.array.lparray[2].val.str[0] > 0, "near_limit note", key);
+    char warning[NAME_MAX_LEN];
+    plain(&out->val.array.lparray[2], warning);
+    check(strstr(warning, "rel_hum") != NULL, "warning names input", key);
     double const jump[3] = {2, 0.69, 101325};
     s[0].val.num = 0.05;
     out = call_uncertain(xll, "xll_calc_from_rel_hum_si_u", 3, jump, s);

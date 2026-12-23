@@ -137,6 +137,6 @@ for name, identifier, shape, args in rows:
         'NULL, "ricemath psychro", NULL, NULL, '
         '"Rows: value, std_dev, note. Empty standard deviation means exact."},'
     )
-c += ["static const char *const uncertain_udfs[][REGISTER_COUNT] = {", *registrations, "};", ""]
+c += ["static const char *const uncertain_udfs[][REGISTER_MAX] = {", *registrations, "};", ""]
 emit("excel-xll/src/uncertain_generated.h", "\n".join(c))
 print(f"Generated {len(rows)} XLL uncertainty functions")

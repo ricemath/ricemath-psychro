@@ -84,3 +84,16 @@ void test("Given a seam jump, when a bundle runs, then only unavailable outputs 
   );
   assert.ok(rows.some((r) => typeof r[0] === "number"));
 });
+
+void test("Given a corner, when _U runs, then a full result has a seam warning", () => {
+  const rows = measured.si_sat_vap_pres_u(0.01, 0.01);
+  assert.ok(typeof rows[0]?.[0] === "number" && Number(rows[0][1]) > 0);
+  assert.match(String(rows[0]?.[2]), /near_limit/);
+});
+
+void test("Given a scalar jump, when _U runs, then NUM explains the refusal", () => {
+  assert.throws(() => measured.si_hum_ratio_from_t_wet_bulb_u(2, 0.05, 101325, 0.1, 0.1, 0), {
+    code: "#NUM!",
+    message: /unavailable/,
+  });
+});
