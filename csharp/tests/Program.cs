@@ -93,9 +93,10 @@ internal static class Program
 
         foreach (string n in names)
         {
-            if (n.EndsWith("_batch", StringComparison.Ordinal))
+            if (n.Contains("_batch", StringComparison.Ordinal))
             {
-                continue; // The batch entry points take arrays and are outside this binding.
+                // The batch form is for Rust, the C library and Python only; C# has no wrapper.
+                continue;
             }
 
             bool f32 = n.EndsWith("_f32", StringComparison.Ordinal);
