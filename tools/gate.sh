@@ -747,6 +747,6 @@ dotnet format csharp/src/RiceMath.Psychro.csproj --verify-no-changes --no-restor
 dotnet format csharp/tests/RiceMath.Psychro.Tests.csproj --verify-no-changes --no-restore
 RICEMATH_PSYCHRO_LIB="$PWD/target/release/libricemath_psychro_capi.so" \
   dotnet target/csharp/bin/RiceMath.Psychro.Tests/Debug/net10.0/RiceMath.Psychro.Tests.dll \
-  target/gate/capi-replay-table.txt capi/generated/ricemath_psychro.h csharp/README.md
+  target/gate/capi-replay-table.txt capi/generated/ricemath_psychro.h csharp/README.md tests/data/uncertain_reference.tsv
 
 printf '\nGATE GREEN\n'
