@@ -176,7 +176,7 @@ def measured_methods(funcs, base):
 def main():
     funcs = parse()
     words = plain_words()
-    base = sorted(n for n in funcs if n not in SKIP and not n.endswith("_f32"))
+    base = sorted(n for n in funcs if n not in SKIP and not n.endswith("_f32") and not n.endswith("_batch"))
     out = [HEAD]
     w = out.append
     records = {}

@@ -34,6 +34,10 @@ public final class BehaviourTest {
         while (m.find()) {
             String c = m.group(1);
             n++;
+            if (c.contains("_batch")) {
+                check(readme.contains("_batch"), "README names the reason for the batch functions");
+                continue;
+            }
             if (EXCEPTIONS.contains(c)) {
                 check(readme.contains(c), "README names the reason for " + c);
                 continue;
