@@ -31,3 +31,4 @@ The full gate rerun with writable caches continues; waiting for its final status
 The full gate rerun with writable caches continues; waiting for its final status. No additional source change has been needed.
 The full gate rerun with writable caches continues; waiting for its final status. No additional source change has been needed.
 The full gate rerun with writable caches continues; waiting for its final status. No additional source change has been needed.
+Completed: full offline tools/gate.sh passed with writable cache environment, exit 0 and last line GATE GREEN. Jar replay passed 8324 value rows and 928 error rows; loader diagnostic and all seven packaging regression cases passed. Playwright smoke passed. The checker resides in java/ and the old tools path is absent; no generated STATUS.md change is retained.
