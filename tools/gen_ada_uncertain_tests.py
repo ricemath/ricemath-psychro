@@ -102,9 +102,9 @@ for package, unit, narrow in [
 ]:
     s = (
         ROOT
-        / f"ada/src/ricemath_psychro-{dict(Si='si_units', Ip='inch_pound', Si32='si_units_32', Ip32='inch_pound_32')[package]}.ads"
+        / f"ada/src/ricemath_psychro-{ {'Si': 'si_units', 'Ip': 'inch_pound', 'Si32': 'si_units_32', 'Ip32': 'inch_pound_32'}[package] }.ads"
     ).read_text()
-    for name, ret, args in protos:
+    for name, _ret, args in protos:
         m = re.fullmatch(r"rm_psychro_(\w+)_(si|ip)(_f32)?", name)
         if not m or m[2] != unit or bool(m[3]) != narrow or f"function {m[1].title()}" not in s:
             continue
@@ -139,7 +139,7 @@ for package, unit, narrow in [
                 "                  declare",
                 f"                     Out_Value : constant {package}.{'Measured_State' if len(outs) > 1 else 'Measured_Result'} :=",
                 f"                       {package}.{fn.title()} ("
-                + ", ".join(actual + [link])
+                + ", ".join([*actual, link])
                 + ");",
                 "                  begin",
             ]

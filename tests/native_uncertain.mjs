@@ -22,7 +22,7 @@ function run(language, cases) {
     return [`psychro_${c.name}_${c.unit}${c.width===32?'_f32':''} ${e.n} ${e.m} ${c.width??64} ${c.corr?1:0}`,
       pad(c.values,3),pad(c.sd??c.values.map(()=>0.01),3),corr.join(' ')].join('\n');
   }).join('\n')+'\n\n';
-  const lines = execFileSync(`target/native-uncertain/${language}`, {input, encoding:'utf8', maxBuffer:16*1024*1024})
+  const lines = execFileSync(`target/native-uncertain/${language==='ada'?'ada-driver':language}`, {input, encoding:'utf8', maxBuffer:16*1024*1024})
     .replaceAll('\0','').trim().split('\n');
   let pos = 0;
   return cases.map(c => {
