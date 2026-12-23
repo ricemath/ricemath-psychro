@@ -204,7 +204,7 @@ RUN-ENTRY.
     PERFORM CALL-ENTRY.
 
 CALL-ENTRY.
-    CALL "CALLENTRY" USING WS-K WS-IN-D WS-OUT-D WS-CODE.
+    CALL "CALLENTRY" USING WS-K WS-IN-D (1) WS-OUT-D (1) WS-CODE.
 
 *> The checks use the error rule of tools/wasm-replay/replay.js:
 *> e = |got - want| / (a |want| + s), or |got - want| when the divisor is 0; pass when e <= tol.
