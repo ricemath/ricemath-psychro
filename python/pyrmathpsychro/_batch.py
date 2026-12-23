@@ -15,10 +15,16 @@ if TYPE_CHECKING:
 
     from typing_extensions import Buffer
 
-PILOT = frozenset({
-    "moist_air_enthalpy", "t_dry_bulb_from_enthalpy_and_hum_ratio",
-    "moist_air_volume", "moist_air_density", "dry_air_density", "hum_ratio_from_vap_pres",
-})
+PILOT = frozenset(
+    {
+        "moist_air_enthalpy",
+        "t_dry_bulb_from_enthalpy_and_hum_ratio",
+        "moist_air_volume",
+        "moist_air_density",
+        "dry_air_density",
+        "hum_ratio_from_vap_pres",
+    }
+)
 
 FORMATS = {"d": ("d", 8), "f": ("f", 4), "i": ("il", 4)}
 
@@ -62,7 +68,11 @@ def _batch(
         pointer = ctypes.POINTER(scalar)
         suffix = "" if code == "d" else "_f32"
         fn = getattr(LIB, f"rm_psychro_{target[0]}_{target[1]}{suffix}_batch")
-        fn.argtypes = [ctypes.c_size_t, *([pointer] * (len(ins) + 1)), ctypes.POINTER(ctypes.c_int32)]
+        fn.argtypes = [
+            ctypes.c_size_t,
+            *([pointer] * (len(ins) + 1)),
+            ctypes.POINTER(ctypes.c_int32),
+        ]
         fn.restype = ctypes.c_int32
         # Snapshot inputs to support read-only buffers and overlapping columns.
         vectors = [(scalar * count)(*view) for view in ins.values()]

@@ -3,29 +3,31 @@ use ricemath_psychro_capi::*;
 
 macro_rules! compare {
     ($scalar:ident, $batch:ident, $typ:ty, $($input:expr),+) => {{
-        let inputs: Vec<Vec<$typ>> = vec![$($input.to_vec()),+];
+        fn verify(inputs: Vec<Vec<$typ>>) {
         let n = inputs[0].len();
         let mut values = vec![0.0; n];
         let mut status = vec![-1; n];
         let mut columns = inputs.iter();
         // SAFETY: all columns are aligned, disjoint and valid for n elements.
-        let result = unsafe { $batch(n, $( { let _ = $input; columns.next().unwrap().as_ptr() }, )+ values.as_mut_ptr(), status.as_mut_ptr()) };
+        let result = unsafe { $batch(n, $( { let _ = stringify!($input); columns.next().unwrap().as_ptr() }, )+ values.as_mut_ptr(), status.as_mut_ptr()) };
         assert_eq!(result, 0);
         for lane in 0..n {
             let mut value = 0.0;
             let mut columns = inputs.iter();
             // SAFETY: value is a valid writable scalar.
-            let code = unsafe { $scalar($( { let _ = $input; columns.next().unwrap()[lane] }, )+ &mut value) };
+            let code = unsafe { $scalar($( { let _ = stringify!($input); columns.next().unwrap()[lane] }, )+ &mut value) };
             assert_eq!(status[lane], code, "{} lane {lane}", stringify!($batch));
             if code == 0 { assert_eq!(values[lane].to_bits(), value.to_bits()); }
             else { assert!(values[lane].is_nan()); }
         }
         // SAFETY: count zero requires no storage.
-        assert_eq!(unsafe { $batch(0, $({let _ = $input; core::ptr::null()},)+ core::ptr::null_mut(), core::ptr::null_mut()) }, 0);
+        assert_eq!(unsafe { $batch(0, $({let _ = stringify!($input); core::ptr::null()},)+ core::ptr::null_mut(), core::ptr::null_mut()) }, 0);
         values.fill(99.0);
         // SAFETY: null input is rejected before reading any column or writing outputs.
-        assert_eq!(unsafe { $batch(n, $({let _ = $input; core::ptr::null()},)+ values.as_mut_ptr(), status.as_mut_ptr()) }, 5);
-        assert!(values.iter().all(|v| *v == 99.0));
+        assert_eq!(unsafe { $batch(n, $({let _ = stringify!($input); core::ptr::null()},)+ values.as_mut_ptr(), status.as_mut_ptr()) }, 5);
+        assert!(values.iter().all(|v| v.to_bits() == (99.0 as $typ).to_bits()));
+        }
+        verify(vec![$($input.to_vec()),+]);
     }};
 }
 
@@ -57,9 +59,15 @@ fn pilot_c_columns_match_scalar() {
         rm_psychro_dry_air_density_ip, rm_psychro_dry_air_density_ip_batch, f64;
         rm_psychro_hum_ratio_from_vap_pres_ip, rm_psychro_hum_ratio_from_vap_pres_ip_batch, f64;
     );
-    let a: Vec<f32> = a.iter().map(|&v| v as f32).collect();
-    let b: Vec<f32> = b.iter().map(|&v| v as f32).collect();
-    let p: Vec<f32> = p.iter().map(|&v| v as f32).collect();
+    let a: Vec<f32> = (0..129)
+        .map(|i| [20.0, 0.0, -300.0, f32::NAN, f32::MAX][i % 5])
+        .collect();
+    let b: Vec<f32> = (0..129)
+        .map(|i| [0.01, -1.0, 0.0, f32::INFINITY, 100.0][i % 5])
+        .collect();
+    let p: Vec<f32> = (0..129)
+        .map(|i| [101_325.0, 0.0, -1.0, f32::NAN, 1.0][i % 5])
+        .collect();
     run!(a, b;
         rm_psychro_moist_air_enthalpy_si_f32, rm_psychro_moist_air_enthalpy_si_f32_batch, f32;
         rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32, rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32_batch, f32;
