@@ -45,3 +45,4 @@ Direct binding checks caught a missing API index entry for the new exported resu
 Full gate and direct binding checks continue. The Python guide now indexes every exported type; the functional reference and edge-case tests pass.
 Full gate and direct binding checks continue. The Python guide now indexes every exported type; the functional reference and edge-case tests pass.
 Full gate and direct binding checks continue. The Python guide now indexes every exported type; the functional reference and edge-case tests pass.
+Full gate and direct binding checks continue. The Python guide now indexes every exported type; the functional reference and edge-case tests pass.
