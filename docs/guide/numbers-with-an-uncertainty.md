@@ -147,8 +147,8 @@ func main() {
 3169.216 +/- 18.893 Pa; 0.009881 +/- 0.000209 kg/kg
 ```
 
-Read `Warning` on the result and `Err` on the state for each unavailable field.
-A warning says `near_limit` and names the input; an unavailable field has a reason.
+Read `Warning` and `Err` on each result, including each field of a state.
+A warning says `near_limit` and names the input or seam; an unavailable field has a reason.
 
 ## C
 
