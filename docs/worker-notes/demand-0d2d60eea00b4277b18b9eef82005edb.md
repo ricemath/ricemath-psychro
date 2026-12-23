@@ -42,3 +42,4 @@ The gate reached Python strict lint and found assert statements disallowed by --
 Strict lint passes with an executable test script, named status constants and keyword check expectations. The final full gate is starting with the writable cache.
 Strict Python lint is green. Full gate and direct binding-stage validation are running with writable caches; checking the installed wheel and R propagation paths next.
 Direct binding checks caught a missing API index entry for the new exported result and warning classes (289 other Python tests passed). Added the guide entries and rerunning the binding stages ahead of the full gate.
+Full gate and direct binding checks continue. The Python guide now indexes every exported type; the functional reference and edge-case tests pass.
