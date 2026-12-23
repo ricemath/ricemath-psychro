@@ -10,7 +10,7 @@ import warnings
 from math import copysign
 from typing import TYPE_CHECKING
 
-from ._errors import PsychroError
+from ._errors import ERROR_TYPES, PsychroError
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -127,7 +127,8 @@ def propagate(name: str, variant: str, inputs: Mapping, *, single: bool = False)
 
 def _failure(status: int, name: str, variant: str, inputs: tuple, keys: list) -> None:
     """Translate native propagation errors to the binding's exception class."""
-    from ._call import LIB  # noqa: PLC0415 -- shared binding errors
+    binding = importlib.import_module(f"{__package__}._call")
+    LIB = binding.LIB
 
     kind = LIB.rm_psychro_error_kind_name(status).decode("utf-8")
     index = status // 256 - 1
@@ -136,7 +137,7 @@ def _failure(status: int, name: str, variant: str, inputs: tuple, keys: list) ->
         input_name += " std_dev"
     if status % 256 == 8:
         input_name = ", ".join(keys)
-    raise errors.get(kind, PsychroError)(status, kind, input_name, name, variant)
+    raise ERROR_TYPES.get(kind, PsychroError)(status, kind, input_name, name, variant)
 
 
 def _compose(value: float, slopes: list[float], measured: list) -> object:

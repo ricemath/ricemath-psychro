@@ -11,3 +11,5 @@ Expanded tests to partial bundles/states, mixed exact inputs, correlated corners
 Added signed-zero preservation and tests, plus partial-result and correlated-corner coverage. Reviewing the full gate and rebuilding the installed R package.
 Gate found forbidden noqa comments; removed them using lazy module lookup. Corrected the linked-input test: equal dry/dew temperatures are smooth for relative humidity, so no warning is expected.
 R focused suite passes including signed zero. Replaced broad R conversion error handling with a private measured-input condition, preserving ordinary missing-argument errors without extra warnings.
+Corrected an incomplete error-helper replacement exposed by the focused run; rerunning checks before the full gate. Browser smoke test is blocked because Python lacks Playwright; no HTML was changed.
+Shared the binding error mapping from its defining module to satisfy strict lint rules. Focused Python tests now cover 25 cases; starting another full gate with lint corrections applied.
