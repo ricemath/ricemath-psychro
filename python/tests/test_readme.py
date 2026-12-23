@@ -2,8 +2,10 @@
 # Copyright (c) 2026 ricemath contributors
 """Check the PyPI readme of the Python package: example output, links and text rules."""
 
+import importlib.util
 import re
 import subprocess
+import sys
 import tomllib
 from pathlib import Path
 
@@ -24,12 +26,11 @@ def example_pairs(document: str) -> list[tuple[str, str]]:
 
 def test_readme_example_output() -> None:
     """Given the readme, when each example runs, then it prints the documented output."""
-    probe = ["/usr/bin/env", "python3", "-c", "import pandas"]
-    has_pandas = subprocess.run(probe, capture_output=True, check=False).returncode == 0
+    has_pandas = importlib.util.find_spec("pandas") is not None
     for code, expected in example_pairs(README.read_text(encoding="utf-8")):
         if "import pandas" in code and not has_pandas:
             compile(code, str(README), "exec")
-            print("SKIP the pandas example: pandas is not installed")
+            sys.stderr.write("SKIP the pandas example: pandas is not installed\n")
             continue
         result = subprocess.run(
             ["/usr/bin/env", "python3", "-"],
