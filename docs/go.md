@@ -134,3 +134,25 @@ enthalpy 50321.9588 J/kg, volume 0.8580432639 m3/kg
 out of range: true
 kind out_of_range, input rel_hum
 ```
+
+## Numbers with an uncertainty
+
+Plain calls do not change: same signature, same result bits, no new argument. A caller who does not want uncertainty needs nothing from this section.
+
+For a measured input, use the function with `U` at the end of its name. Each input is one `Measured` (value and standard deviation), in the order of the plain function. The result holds the value (the same bits as the plain call), the standard deviation and the gradient.
+
+```go
+plain, _ := psychro.SI.VapPresFromRelHum(25, 0.5)
+measured, err := psychro.SI.VapPresFromRelHumU(
+	psychro.Measured{Value: 25, StdDev: 0.2},
+	psychro.Measured{Value: 0.5, StdDev: 0.02},
+)
+if err != nil {
+	panic(err)
+}
+fmt.Println(plain, measured.Value, measured.StdDev)
+```
+
+The ending `Propagate` takes slices of values and standard deviations and a correlation matrix (nil means no link between inputs). The variance of a result is the sum over i and j of g[i] g[j] u[i] u[j] r[i][j]. A standard deviation of 0 is an exact input. A negative, infinite or NaN standard deviation gives a `*StdDevError`, and a bad matrix gives a `*CorrelationError`.
+
+When nominal +/- 2 standard deviations of an input leaves its range, or the point is near a place where the formula changes, `err` is nil and the `Warning` field names the input; `String` shows it. An output that is not available (a jump, for example the wet bulb near freezing in `CalcFromRelHumU`) has NaN and an `Err` field (`*UnavailableError`). A function with one output returns that error.
