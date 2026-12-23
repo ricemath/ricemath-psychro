@@ -42,7 +42,6 @@ fn uncertain_error_code(error: UncertainError, inputs: &[&str]) -> i32 {
         UncertainError::Plain(e) => super::error_code(e, inputs),
         UncertainError::BadStdDev { input } => 6 + position(input, inputs),
         UncertainError::BadCorrelation { .. } => 7,
-        UncertainError::Unavailable(_) => 8,
         _ => 8,
     }
 }
