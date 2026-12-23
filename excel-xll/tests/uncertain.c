@@ -13,10 +13,13 @@ static const XLOPER12 *call_uncertain(HMODULE xll, const char *key, int n, const
                                     const XLOPER12 *s) {
     union uncertain_fn const fn = {.generic = GetProcAddress(xll, key)};
     static const XLOPER12 absent = {.xltype = xltypeMissing};
-    if (fn.generic == NULL) return &absent;
-    if (n == 1) return fn.one(v[0], &s[0]);
-    if (n == 2) return fn.two(v[0], v[1], &s[0], &s[1]);
-    return fn.three(v[0], v[1], v[2], &s[0], &s[1], &s[2]);
+    
+    if (n == 1 && fn.one != NULL) return fn.one(v[0], &s[0]);
+    if (n == 2 && fn.two != NULL) return fn.two(v[0], v[1], &s[0], &s[1]);
+    if (n == 3 && fn.three != NULL) {
+        return fn.three(v[0], v[1], v[2], &s[0], &s[1], &s[2]);
+    }
+    return &absent;
 }
 
 static int parse_csv(const char *text, double out[3]) {
@@ -59,7 +62,7 @@ static void uncertain_reference_row(HMODULE xll, const char *unit, const char *f
     }
     double const expected = sqrt(variance);
     for (int f32 = 0; f32 < 2; ++f32) {
-        char key[128];
+        char key[256];
         (void)snprintf(key, sizeof key, "xll_%s_%s%s", fn, unit, f32 ? "_f32" : "");
         union udf_fn const plain_fn = {.generic = GetProcAddress(xll, key)};
         const XLOPER12 *plain_value = call_udf(plain_fn, n, v);

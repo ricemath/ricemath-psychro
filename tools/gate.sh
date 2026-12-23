@@ -559,6 +559,8 @@ fi
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 excel_start=$SECONDS
+step "Excel: generated uncertainty wrappers match the plain inventories"
+python3 -I tools/gen_excel_uncertain.py --check
 step "Excel: functions.json matches the JSDoc"
 require_tool node
 if [ -f excel/tools/addin.mjs ]; then

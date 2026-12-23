@@ -55,7 +55,10 @@ for _doc, name, signature, _body in blocks:
         lines += [f" * @param {param} Nominal {param}, as in {name.upper()}."]
     for param in params:
         lines += [
-            f" * @param {param}_std_dev Standard deviation of {param}, in the same unit; empty means exact."
+            (
+                f" * @param {param}_std_dev Standard deviation of {param}, "
+                "in the same unit; empty means exact."
+            )
         ]
     lines += [
         " * @returns One row per output: value, std_dev, note.",
@@ -66,7 +69,10 @@ for _doc, name, signature, _body in blocks:
     lines += [f"  {p}_std_dev?: number | null," for p in params]
     lines += [
         "): UncertainRows {",
-        f'  return uncertain("{fn}", "{unit}", [{", ".join(params)}], [{", ".join(p + "_std_dev" for p in params)}], {str(f32).lower()});',
+        (
+            f'  return uncertain("{fn}", "{unit}", [{", ".join(params)}], '
+            f"[{', '.join(p + '_std_dev' for p in params)}], {str(f32).lower()});"
+        ),
         "}",
         "",
     ]
@@ -102,7 +108,10 @@ for name, identifier, shape, args in rows:
             f"    sd[{i}] = " + (f"(float)spread{i};" if f32 else f"spread{i};"),
         ]
     c += [
-        f"    int32_t const status = rm_psychro_{name}_propagate(value, sd, NULL, out, uncertainty, notes, NULL);",
+        (
+            f"    int32_t const status = rm_psychro_{name}_propagate("
+            "value, sd, NULL, out, uncertainty, notes, NULL);"
+        ),
         "    double v[7] = {0};",
         "    double u[7] = {0};",
         f"    for (int i = 0; i < {m}; ++i) {{ v[i] = "
@@ -117,7 +126,9 @@ for name, identifier, shape, args in rows:
     all_args = args + "," + ",".join(p + "_std_dev" for p in args.split(","))
     typecode = "Q" + "B" * n + "Q" * n + "$"
     registrations.append(
-        f'    {{NULL, "{name}_u", "{typecode}", "{identifier}_U", "{all_args}", NULL, "ricemath psychro", NULL, NULL, "Rows: value, std_dev, note. Empty standard deviation means exact."}},'
+        f'    {{NULL, "{name}_u", "{typecode}", "{identifier}_U", "{all_args}", '
+        'NULL, "ricemath psychro", NULL, NULL, '
+        '"Rows: value, std_dev, note. Empty standard deviation means exact."}},'
     )
 c += ["static const char *const uncertain_udfs[][REGISTER_COUNT] = {", *registrations, "};", ""]
 emit("excel-xll/src/uncertain_generated.h", "\n".join(c))

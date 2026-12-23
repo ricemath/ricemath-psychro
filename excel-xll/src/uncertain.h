@@ -1,5 +1,5 @@
 /* Worksheet rows over the C propagation ABI; storage is local to the calling thread. */
-#include <math.h>
+#include <float.h>
 #include <string.h>
 #include "ricemath_psychro_uncertain.h"
 
@@ -17,7 +17,29 @@ static int std_cell(const XLOPER12 *cell, double *out) {
     } else {
         return 0;
     }
-    return isfinite(*out) && *out >= 0;
+    return *out >= 0 && *out <= DBL_MAX;
+}
+
+static XLOPER12 uncertain_note(XCHAR buffer[TEXT_MAX + 1], int32_t note,
+                                const char *inputs) {
+    int const unavailable = (note & 255) == 2;
+        const char *message = note == 0 ? "" : rm_psychro_note_text(note);
+        int position = note / 256;
+        const char *input = inputs;
+        while (position > 1 && input != NULL) {
+            input = strchr(input, ',');
+            if (input != NULL) { ++input; }
+            --position;
+        }
+        if (note / 256 > 0 && input != NULL) {
+            char name[64] = {0};
+            size_t length = strcspn(input, ",");
+            if (length >= sizeof name) { length = sizeof name - 1; }
+            memcpy(name, input, length);
+            return text(buffer, unavailable ? "unavailable: " : "near_limit: ", name);
+        } else {
+            return text(buffer, "", message);
+        }
 }
 
 static XLOPER12 *uncertain_answer(int32_t status, const double *value, const double *sd,
@@ -34,23 +56,7 @@ static XLOPER12 *uncertain_answer(int32_t status, const double *value, const dou
                              : (XLOPER12){.val = {.num = value[i]}, .xltype = xltypeNum};
         row[1] = unavailable ? row[0]
                              : (XLOPER12){.val = {.num = sd[i]}, .xltype = xltypeNum};
-        const char *message = notes[i] == 0 ? "" : rm_psychro_note_text(notes[i]);
-        int position = notes[i] / 256;
-        const char *input = inputs;
-        while (position > 1 && input != NULL) {
-            input = strchr(input, ',');
-            if (input != NULL) { ++input; }
-            --position;
-        }
-        if (notes[i] / 256 > 0 && input != NULL) {
-            char name[64] = {0};
-            size_t length = strcspn(input, ",");
-            if (length >= sizeof name) { length = sizeof name - 1; }
-            memcpy(name, input, length);
-            row[2] = text(texts[i], unavailable ? "unavailable: " : "near_limit: ", name);
-        } else {
-            row[2] = text(texts[i], "", message);
-        }
+        row[2] = uncertain_note(texts[i], notes[i], inputs);
     }
     result = (XLOPER12){.val = {.array = {.lparray = cells, .rows = count, .columns = 3}},
                        .xltype = xltypeMulti};
