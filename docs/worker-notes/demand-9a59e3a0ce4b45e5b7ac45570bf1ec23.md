@@ -20,3 +20,6 @@ Go and Python binding checks passed, including the compiled wheel. The gate is c
 Documentation checker self-tests passed; executable documentation examples are still running, with no new failures.
 All 540 executable documentation examples and independent cross-binding comparisons passed. Perl checks are running.
 Perl, Ada and Excel gate stages passed; MATLAB checks are running before the final XLL/R/Java stages.
+MATLAB replay passed all 21,516 rows with zero differences. XLL cross-build checks are running.
+The full gate passed XLL, R and Java binding tests and reached the bundled-jar replay; final gate result is being collected.
+Finished: full tools/gate.sh exited 0 with final line GATE GREEN using writable task-local caches. Pyright reports zero errors, Refurb passes, all packaging and loader tests pass; STATUS.md is unchanged.
