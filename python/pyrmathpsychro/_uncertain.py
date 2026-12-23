@@ -12,6 +12,10 @@ from typing import TYPE_CHECKING
 
 from ._errors import ERROR_TYPES, PsychroError
 
+NOTE_UNAVAILABLE = 2
+BAD_STD_DEV = 6
+ERROR_UNAVAILABLE = 8
+
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
@@ -92,7 +96,7 @@ def propagate(name: str, variant: str, inputs: Mapping, *, single: bool = False)
     keys = [key for key in info.outputs if key != supplied]
     for index, deviation in enumerate(deviations):
         if deviation < 0 or not isfinite(deviation):
-            _failure(6 + 256 * (index + 1), name, variant, info.inputs, keys)
+            _failure(BAD_STD_DEV + 256 * (index + 1), name, variant, info.inputs, keys)
     scalar = ctypes.c_float if single else ctypes.c_double
     n, m = len(values), len(keys)
     vector, output = scalar * n, scalar * m
@@ -109,7 +113,7 @@ def propagate(name: str, variant: str, inputs: Mapping, *, single: bool = False)
     result = UncertainResult()
     for k, key in enumerate(keys):
         note = notes[k]
-        if note % 256 == 2:
+        if note % 256 == NOTE_UNAVAILABLE:
             result[key] = None
             result.unavailable[key] = "jump at a formula seam within 2 standard deviations"
             continue
@@ -136,9 +140,9 @@ def _failure(status: int, name: str, variant: str, inputs: tuple, keys: list) ->
     kind = lib.rm_psychro_error_kind_name(status).decode("utf-8")
     index = status // 256 - 1
     input_name = inputs[index] if 0 <= index < len(inputs) else ""
-    if status % 256 == 6:
+    if status % 256 == BAD_STD_DEV:
         input_name += " std_dev"
-    if status % 256 == 8:
+    if status % 256 == ERROR_UNAVAILABLE:
         input_name = ", ".join(keys)
     raise ERROR_TYPES.get(kind, PsychroError)(status, kind, input_name, name, variant)
 
