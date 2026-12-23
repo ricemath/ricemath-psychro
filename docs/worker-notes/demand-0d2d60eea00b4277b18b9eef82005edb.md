@@ -21,3 +21,4 @@ The full gate is still running core property and uncertainty checks without repo
 The gate has passed SIMD dispatch tests and reached doctests. Continuing the full rerun with writable caches; the implementation and targeted tests are complete.
 Go staticcheck and golangci-lint now pass with 0 issues using the writable cache. The gate continues through tests and bindings; the earlier failure was environmental.
 The gate built the Python wheel and all 33 compiled-binding tests passed. It is replaying the Python suite against the installed wheel before the remaining language gates.
+All 291 Python tests also passed against the installed wheel (10.87 s), including the new overload regression. The gate is checking runnable documentation and the remaining bindings.
