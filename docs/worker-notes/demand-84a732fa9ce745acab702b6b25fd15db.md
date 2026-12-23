@@ -3,3 +3,4 @@ Plan: revert java/README.md to base, fix Java generator exception for new *_batc
 - 2026-12-23T11:30:56Z launcher: no commit for 60 s; 217 s elapsed. Files changed so far: docs/worker-notes/demand-84a732fa9ce745acab702b6b25fd15db.md, java/README.md.
 - 2026-12-23T11:31:57Z launcher: no commit for 60 s; 278 s elapsed. Files changed so far: docs/worker-notes/demand-84a732fa9ce745acab702b6b25fd15db.md, java/README.md.
 - 2026-12-23T11:33:00Z launcher: no commit for 60 s; 340 s elapsed. Files changed so far: docs/worker-notes/demand-84a732fa9ce745acab702b6b25fd15db.md, java/README.md.
+- 2026-12-23T11:34:02Z launcher: no commit for 61 s; 403 s elapsed. Files changed so far: docs/worker-notes/demand-84a732fa9ce745acab702b6b25fd15db.md, java/README.md.
