@@ -23,3 +23,4 @@ Go staticcheck and golangci-lint now pass with 0 issues using the writable cache
 The gate built the Python wheel and all 33 compiled-binding tests passed. It is replaying the Python suite against the installed wheel before the remaining language gates.
 All 291 Python tests also passed against the installed wheel (10.87 s), including the new overload regression. The gate is checking runnable documentation and the remaining bindings.
 Documentation examples passed, and the gate reached Perl source and distribution checks. Waiting for the remaining language checks; no additional source edits are planned.
+The gate passed Perl, Ada, and Excel stages and reached MATLAB/Octave tests. Remaining stages include XLL, R, and Java; targeted Python verification is complete.
