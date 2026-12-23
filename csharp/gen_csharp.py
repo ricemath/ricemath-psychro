@@ -126,8 +126,8 @@ def measured_methods(funcs: Funcs, base: list[str], have: set[str]) -> list[str]
             (f"    public static {rtype} {mn}({', '.join('Measured ' + p for p in ps)}) =>\n"
             f"        {mn}Propagate([{', '.join(p + '.Value' for p in ps)}], "
             f"[{', '.join(p + '.StdDev' for p in ps)}]);\n\n")))
-        out.append(
-            f"    /// <summary>{desc} Propagates arrays with an optional correlation matrix."
+        out.extend((
+            (f"    /// <summary>{desc} Propagates arrays with an optional correlation matrix."
             "</summary> "
             '<param name="value">Nominal inputs in the plain order.</param> '
             '<param name="stdDev">Standard deviations in the units of the inputs.</param> '
@@ -135,14 +135,13 @@ def measured_methods(funcs: Funcs, base: list[str], have: set[str]) -> list[str]
             "or empty for independent inputs.</param> "
             "<returns>The propagated result with gradient and warnings.</returns> "
             '<exception cref="PsychroException">'
-            "An array, an input or a standard deviation is not valid.</exception>\n")
-        out.append(
-            f"    public static {rtype} {mn}Propagate(ReadOnlySpan<double> value, "
+            "An array, an input or a standard deviation is not valid.</exception>\n"),
+            (f"    public static {rtype} {mn}Propagate(ReadOnlySpan<double> value, "
             "ReadOnlySpan<double> stdDev, "
             "ReadOnlySpan<double> correlation = default)\n    {\n"
             f'        MeasuredResult[] r = Propagation.Call(Native.{mn}Propagate, "{short}", '
             f"value, stdDev, correlation, [{ins}], [{outs}]);\n"
-            f"        return {ret};\n    }}\n\n")
+            f"        return {ret};\n    }}\n\n")))
     return out
 
 
