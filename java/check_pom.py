@@ -33,7 +33,7 @@ def text(root: ET.Element, path: str) -> str:
 def check_pom(pom: str, cargo: str) -> None:
     """Check the POM metadata, attached jars and version against Cargo.toml."""
     try:
-        root = ET.parse(pom).getroot()  # noqa: S314 -- Only the repository's POM is parsed.
+        root = ET.parse(pom).getroot()
     except ET.ParseError as error:
         fail("pom-well-formed", str(error))
     check_fields(root)

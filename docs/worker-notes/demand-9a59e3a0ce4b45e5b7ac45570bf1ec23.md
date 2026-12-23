@@ -2,3 +2,5 @@ I will inspect the retained Java packaging changes and the two review findings.
 I will keep fixes inside the permitted task paths and preserve the existing acceptance criteria.
 I will run focused checks, then the offline project gate, and record the observed results.
 The retained POM checker introduces 12 Ruff violations and breaks the exact lint baseline; I will move it into java/ and make it lint clean without weakening the baseline.
+The POM checker now passes Ruff and the lint baseline matches. A focused release check exposed another gate failure: the workflow allowlist did not account for Maven credentials; I added a narrowly scoped validator and negative self-checks.
+The full gate caught a prohibited noqa marker from an intermediate edit; it is removed and the gate is running again. The release validator now passes its positive and negative checks without changing the lint baseline.
