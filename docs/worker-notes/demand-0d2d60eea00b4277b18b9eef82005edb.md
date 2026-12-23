@@ -2,3 +2,4 @@ Implement Python and R uncertainty dispatch using the existing C propagation ABI
 Keep plain calls and their public signatures unchanged; preserve caller correlations.
 Inspect generators before editing generated bindings and add offline binding tests.
 Validate focused tests and tools/gate.sh, without publishing or changing the plan.
+- 2026-12-23T02:14:06Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-0d2d60eea00b4277b18b9eef82005edb.md.
