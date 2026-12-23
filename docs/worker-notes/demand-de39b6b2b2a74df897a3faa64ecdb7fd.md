@@ -49,3 +49,4 @@ Full gate is validating runnable site examples after successful Python validatio
 Site example validation is taking longer than earlier checks; inspecting its active command while retaining the full gate run.
 - 2026-12-23T00:33:23Z launcher: no commit for 60 s; 1900 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/generated/ricemath_psychro_uncertain.h, capi/generated/uncertain.rs, capi/generated/uncertain_table.h, capi/src/lib.rs, capi/src/uncertain.rs, capi/tests/doc_examples.mjs, capi/tests/mutants_11_error_code.rs, capi/tests/mutants_1_error_code.rs, capi/tests/mutants_20_error_code.rs, capi/tests/mutants_21_error_code.rs, capi/tests/mutants_6_error_code.rs.
 All 540 runnable site-example blocks passed. Full gate is checking fresh independent reference values and reachable errors through the bindings.
+Fresh cross-binding reference/error checks passed. Perl distribution tests are running successfully; waiting for the final binding stages.
