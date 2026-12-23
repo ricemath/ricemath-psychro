@@ -8,7 +8,7 @@ import sys
 from array import array
 from collections.abc import Callable, Mapping
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, assert_type, cast
 
 import pyrmathpsychro as psy
 import pytest
@@ -211,3 +211,37 @@ def test_signed_zero(invoke: Callable[[str, str, Mapping[str, Any]], Any]) -> No
     plain = invoke("dry_air_enthalpy", "si", {"t_dry_bulb": -0.0})["dry_air_enthalpy"]
     result = invoke("dry_air_enthalpy", "si", {"t_dry_bulb": Measured(-0.0, 0.1)})
     check(bits(result["dry_air_enthalpy"].nominal), bits(plain))
+
+
+def test_overload_types() -> None:
+    """Given plain and mixed mappings, when typed, then the plain overload stays precise."""
+    plain = {"t_dry_bulb": 25.0}
+    measured = {"t_dry_bulb": Measured(25, 0.1)}
+    assert_type(psy.call("dry_air_enthalpy", "si", plain), dict[str, float])
+    assert_type(psy.call32("dry_air_enthalpy", "si", plain), dict[str, float])
+    result = assert_type(
+        psy.call("dry_air_enthalpy", "si", measured),
+        dict[str, float] | psy.UncertainResult[Measured],
+    )
+    assert isinstance(result, psy.UncertainResult)
+    assert_type(
+        psy.call32("dry_air_enthalpy", "si", measured),
+        dict[str, float] | psy.UncertainResult[Measured],
+    )
+    plain_state = {"t_dry_bulb": 25.0, "rel_hum": 0.5, "pressure": 101325.0}
+    mixed_state: dict[str, float | Measured] = {
+        "t_dry_bulb": Measured(25, 0.1),
+        "rel_hum": 0.5,
+        "pressure": 101325.0,
+    }
+    assert_type(psy.moist_air("calc_from_rel_hum", "si", plain_state), psy.MoistAir)
+    assert_type(psy.moist_air32("calc_from_rel_hum", "si", plain_state), psy.MoistAir32)
+    state = assert_type(
+        psy.moist_air("calc_from_rel_hum", "si", mixed_state),
+        "psy.MoistAir | psy.UncertainMoistAir[Measured]",
+    )
+    assert isinstance(state, psy.UncertainMoistAir)
+    assert_type(
+        psy.moist_air32("calc_from_rel_hum", "si", mixed_state),
+        "psy.MoistAir32 | psy.UncertainMoistAir[Measured]",
+    )

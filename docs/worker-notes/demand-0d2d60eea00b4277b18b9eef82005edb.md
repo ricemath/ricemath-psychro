@@ -4,3 +4,5 @@ I will run the declared project gate and report its actual outcome without chang
 Corrected overlapping stub returns, state narrowing, covariance conversion types, and test arithmetic/callable annotations; next run static checks and uncertainty tests.
 Focused uncertainty runtime tests pass: 38 tests in 0.25 s. Static-check results are being reviewed; the remaining ruff type-only import has been corrected.
 The broad Python scan also reports existing findings in batch, generated compatibility code, and older tests. Targeted checks isolate the requested fixes; made protocol operator parameters positional-only to accept callers with different parameter names.
+Targeted Pyright reports zero errors/warnings and targeted Refurb passes. Added a regression covering precise plain overloads and mixed-input mapping/state types for f64 and f32; full gate continues.
+The new type regression exposed runtime evaluation of a stub-only generic; quoted those expected types and explicitly annotated the mixed mapping. Rechecking before the gate reaches Python.
