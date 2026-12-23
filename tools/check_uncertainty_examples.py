@@ -113,16 +113,19 @@ def main() -> None:
     for i, match in enumerate(pattern.finditer(text)):
         tag, code, expected = match.groups()
         if tag not in runner["NATIVE"] | {"ada", "fortran", "java", "r", "cobol"}:
-            raise ValueError(f"no native runner for {tag}")
+            msg = f"no native runner for {tag}"
+            raise ValueError(msg)
         blocks.append(
             runner["Block"](
                 path, tag, tag, "Guide", text.count("\n", 0, match.start()) + 1, code, expected, i
             )
         )
     if len(blocks) != len(re.findall(r"^```\w+ run$", text, re.MULTILINE)):
-        raise ValueError("every run block needs an immediately following text output block")
+        msg = "every run block needs an immediately following text output block"
+        raise ValueError(msg)
     if not blocks:
-        raise ValueError("guide has no executable examples")
+        msg = "guide has no executable examples"
+        raise ValueError(msg)
     runner["WORK"].mkdir(parents=True, exist_ok=True)
     runner["run_native"]([b for b in blocks if b.tag in runner["NATIVE"]])
     for block in blocks:

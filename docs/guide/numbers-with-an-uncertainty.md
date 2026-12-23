@@ -410,6 +410,177 @@ end Guide_Example;
 3169.216 +/- 18.893 Pa; 0.009881 +/- 0.000209 kg/kg
 ```
 
+## R
+
+Use the same function name. Your application supplies an S3 `uncertain` class
+with `nominal`, `std_dev` and arithmetic. This example defines a small class
+that keeps shared sources. A `covariance(x, y)` function supplies correlations.
+A warning of class `ricemath_psychro_near_limit` says `near_limit: t_dry_bulb`.
+A jump makes the field `NA`; the result's `unavailable` mapping explains why.
+A single unavailable output raises `ricemath_psychro_error`.
+
+Plain:
+
+```r run
+library(ricemathpsychro)
+p <- sat_vap_pres_si(25)
+s <- calc_from_rel_hum_si(25, 0.5, 101325)
+cat(sprintf("%.3f Pa; %.6f kg/kg\n", p, s$hum_ratio))
+```
+```text output
+3169.216 Pa; 0.009881 kg/kg
+```
+
+With an uncertainty:
+
+```r run
+library(ricemathpsychro)
+next_source <- 0L
+reading <- function(nominal, std_dev, slopes = NULL) {
+  if (is.null(slopes)) {
+    next_source <<- next_source + 1L
+    slopes <- setNames(std_dev, as.character(next_source))
+  }
+  structure(list(nominal = nominal, std_dev = std_dev, slopes = slopes), class = "uncertain")
+}
+Ops.uncertain <- function(e1, e2) {
+  if (!inherits(e1, "uncertain")) e1 <- reading(e1, 0, numeric())
+  if (!inherits(e2, "uncertain")) e2 <- reading(e2, 0, numeric())
+  if (.Generic == "*") {
+    if (length(e1$slopes) == 0) return(e2 * e1$nominal)
+    return(reading(e1$nominal * e2$nominal, e1$std_dev * abs(e2$nominal), e1$slopes * e2$nominal))
+  }
+  sign <- if (.Generic == "-") -1 else 1
+  keys <- union(names(e1$slopes), names(e2$slopes))
+  a <- e1$slopes[keys]; a[is.na(a)] <- 0
+  b <- e2$slopes[keys]; b[is.na(b)] <- 0
+  slopes <- setNames(a + sign * b, keys)
+  reading(e1$nominal + sign * e2$nominal, sqrt(sum(slopes^2)), slopes)
+}
+covariance <- function(x, y) {
+  keys <- intersect(names(x$slopes), names(y$slopes))
+  sum(x$slopes[keys] * y$slopes[keys])
+}
+
+t <- reading(25, 0.1)
+p <- sat_vap_pres_si(t)
+s <- calc_from_rel_hum_si(t, reading(0.5, 0.01), reading(101325, 0))
+h <- s$hum_ratio
+cat(sprintf("%.3f +/- %.3f Pa; %.6f +/- %.6f kg/kg\n", p$nominal, p$std_dev, h$nominal, h$std_dev))
+```
+```text output
+3169.216 +/- 18.893 Pa; 0.009881 +/- 0.000209 kg/kg
+```
+
+## COBOL
+
+The plain C calls pass input numbers by value. For measured inputs, use the
+`-U` paragraphs and put values and standard deviations in the arrays in input
+order. Output order follows the plain function. Read each note even on success.
+`NOTE-TEXT-U` gives `near_limit: t_dry_bulb` or an unavailable reason.
+A note kind of 2 means unavailable. A single-output jump gives error kind 8.
+The copybook also supports a row-major correlation matrix; see the
+[COBOL page](../../cobol/README.md#numbers-with-uncertainty).
+
+Plain:
+
+```cobol run
+identification division.
+program-id. guide-example.
+data division.
+working-storage section.
+01 p usage comp-2.
+01 h usage comp-2.
+01 wet usage comp-2.
+01 dew usage comp-2.
+01 vap usage comp-2.
+01 enthalpy usage comp-2.
+01 volume usage comp-2.
+01 degree usage comp-2.
+01 code binary-long.
+01 shown-p pic 9(4).999.
+01 shown-h pic 9.999999.
+procedure division.
+    call "rm_psychro_sat_vap_pres_si" using by value
+        25.0 as float-long by reference p returning code
+    if code not = 0 move 1 to return-code stop run end-if
+    call "rm_psychro_calc_from_rel_hum_si" using by value
+        25.0 as float-long 0.5 as float-long 101325.0 as float-long
+        by reference h wet dew vap enthalpy volume degree returning code
+    if code not = 0 move 1 to return-code stop run end-if
+    move p to shown-p
+    move h to shown-h
+    display shown-p " Pa; " shown-h " kg/kg"
+    stop run.
+end program guide-example.
+```
+```text output
+3169.216 Pa; 0.009881 kg/kg
+```
+
+With an uncertainty:
+
+```cobol run
+identification division.
+program-id. guide-example.
+data division.
+working-storage section.
+copy RMPSYU.
+01 p usage comp-2.
+01 p-sd usage comp-2.
+01 shown-p pic 9(4).999.
+01 shown-p-sd pic 99.999.
+01 shown-h pic 9.999999.
+01 shown-h-sd pic 9.999999.
+procedure division.
+    move 25 to RM-INPUT-U(1)
+    move 0.1 to RM-STD-DEV-U(1)
+    perform SAT-VAP-PRES-SI-U
+    if RM-STATUS-U not = 0 move 1 to return-code stop run end-if
+    move RM-OUTPUT-U(1) to p
+    move RM-OUTPUT-STD-U(1) to p-sd
+    move 0.5 to RM-INPUT-U(2)
+    move 0.01 to RM-STD-DEV-U(2)
+    move 101325 to RM-INPUT-U(3)
+    move 0 to RM-STD-DEV-U(3)
+    perform CALC-FROM-REL-HUM-SI-U
+    if RM-STATUS-U not = 0 move 1 to return-code stop run end-if
+    move p to shown-p
+    move p-sd to shown-p-sd
+    move RM-OUTPUT-U(1) to shown-h
+    move RM-OUTPUT-STD-U(1) to shown-h-sd
+    display shown-p " +/- " shown-p-sd " Pa; " shown-h " +/- " shown-h-sd " kg/kg"
+    stop run.
+copy RMPSYUC.
+end program guide-example.
+```
+```text output
+3169.216 +/- 18.893 Pa; 0.009881 +/- 0.000209 kg/kg
+```
+
+## Excel and Excel XLL
+
+The inputs count as independent. Put values first in plain input order, then
+standard deviations in the same order. A blank deviation is exact.
+
+| Plain | With an uncertainty |
+|---|---|
+| `=PSYCHRO.SI_SAT_VAP_PRES(25)` | `=PSYCHRO.SI_SAT_VAP_PRES_U(25,0.1)` |
+| `=PSYCHRO.SI_CALC_FROM_REL_HUM(25,0.5,101325)` | `=PSYCHRO.SI_CALC_FROM_REL_HUM_U(25,0.5,101325,0.1,0.01,0)` |
+
+Use your locale's decimal and argument separators. Each measured output spills
+three columns: value, std_dev, note. Read the note column: `near_limit: …`
+names an input or seam. An unavailable output has `#N/A` in its first two cells
+and a reason in the third. Other rows remain available. No available output gives
+`#NUM!`. See [Excel](../excel.md#uncertainty) and [XLL](../excel-xll.md#uncertainty).
+
+## Perl and MATLAB
+
+These interfaces currently take plain numbers only. Their measured-input forms
+come later. The measured forms are intended to count inputs as independent.
+Use a language above when you need a standard deviation now. See the
+[Perl page](../perl.md) and [MATLAB page](../matlab.md) for plain calls.
+
 ## Warnings, corners and unavailable outputs
 
 A `near_limit` warning means that nominal +/- 2 standard deviations reaches
