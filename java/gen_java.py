@@ -282,7 +282,10 @@ def main() -> None:
     """Write Psychro.java and the functions part of the docs."""
     funcs = parse()
     words = plain_words()
-    base = sorted(n for n in funcs if n not in SKIP and not n.endswith("_f32") and not n.endswith("_batch"))
+    base = sorted(
+        n for n in funcs
+        if n not in SKIP and not n.endswith("_f32") and not n.endswith("_batch")
+    )
     out = [HEAD]
     w = out.append
     record_section(base, funcs, w)
