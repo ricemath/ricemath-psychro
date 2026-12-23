@@ -704,6 +704,7 @@ javac --release 22 -Xlint:all -Werror -cp target/java/classes -d target/java/tes
 java_run() { java --enable-native-access=ALL-UNNAMED -Dricemath.psychro.lib="$PWD/target/release/libricemath_psychro_capi.so" -cp target/java/classes:target/java/test "$@"; }
 java_run ReplayTest target/gate/capi-replay-table.txt
 java_run BehaviourTest capi/generated/ricemath_psychro.h java/README.md
+java_run UncertainTest tests/data/uncertain_reference.tsv
 javadoc -Xdoclint:all -Werror --release 22 -quiet -d target/java/doc $(find java/src/main/java -name '*.java' | sort)
 
 printf '\nGATE GREEN\n'
