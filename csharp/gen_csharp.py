@@ -117,16 +117,15 @@ def measured_methods(funcs: Funcs, base: list[str], have: set[str]) -> list[str]
             f'<param name="{p}">Measured input in the plain unit.</param>' for p in ps
         )
         desc = esc(f["desc"])
-        out.append(
+        out.extend((
             f"    /// <summary>{desc} Propagates the standard deviations of the inputs."
             f"</summary> {pdoc} "
             "<returns>The propagated result with gradient and warnings.</returns> "
             '<exception cref="PsychroException">'
-            "The C library rejects an input or a standard deviation.</exception>\n")
-        out.append(
+            "The C library rejects an input or a standard deviation.</exception>\n",
             f"    public static {rtype} {mn}({', '.join('Measured ' + p for p in ps)}) =>\n"
             f"        {mn}Propagate([{', '.join(p + '.Value' for p in ps)}], "
-            f"[{', '.join(p + '.StdDev' for p in ps)}]);\n\n")
+            f"[{', '.join(p + '.StdDev' for p in ps)}]);\n\n"))
         out.append(
             f"    /// <summary>{desc} Propagates arrays with an optional correlation matrix."
             "</summary> "
@@ -211,17 +210,17 @@ def write_source(funcs: Funcs, base: list[str]) -> None:
     o += native_decls(funcs)[:-1] + propagate_decls(base, have) + ["}\n\n"]
     o += measured_records(funcs, base, have)
     o += result_records(funcs, base)
-    o.append("/// <summary>Psychrometric functions of air and water vapour, "
-             "called through the C library.</summary>\n")
-    o.append("/// <remarks>Every method has a <c>double</c> form. Where the C library has a "
+    o.extend(("/// <summary>Psychrometric functions of air and water vapour, "
+             "called through the C library.</summary>\n",
+             "/// <remarks>Every method has a <c>double</c> form. Where the C library has a "
              "single-precision form, a method with <c>float</c> arguments has the same name. "
              "A call with only <c>int</c> arguments picks the "
              "<c>float</c> form, so write <c>1.0</c> for a double. A bad input throws "
              '<see cref="PsychroException"/>. '
-             "The methods are safe to call from several threads.</remarks>\n")
-    o.append("public static partial class Psychro\n{\n")
-    o.append("    /// <summary>Gets the version text of the C library.</summary>\n")
-    o.append("    /// <returns>The version.</returns>\n")
+             "The methods are safe to call from several threads.</remarks>\n",
+             "public static partial class Psychro\n{\n",
+             "    /// <summary>Gets the version text of the C library.</summary>\n",
+             "    /// <returns>The version.</returns>\n"))
     o.append("    public static string Version() => "
              "Marshal.PtrToStringUTF8(Native.Version()) ?? string.Empty;\n\n")
     for name in base:
@@ -247,8 +246,8 @@ def group_md(key: str, names: list[str], funcs: Funcs, words: dict[str, str]) ->
     f = funcs[names[0]]
     md = [f"### `{pascal(key)}`\n", f"**In plain words:** {words.get(key, f['desc'])}\n"]
     calls = " and ".join(f"`{pascal(n[len(PREFIX):])}`" for n in names)
-    md.append(f"**Methods:** {calls}. Each has a `float` form with the same name.\n")
-    md.append("**Inputs:**\n")
+    md.extend((f"**Methods:** {calls}. Each has a `float` form with the same name.\n",
+               "**Inputs:**\n"))
     for a in f["args"]:
         d = f["ins"].get(a, (a, "?"))
         u = unit_text([funcs[n]["ins"].get(a, ("", "?"))[1] for n in names], names)
