@@ -597,8 +597,9 @@ outside an input's range. The full result is returned. A nominal value outside
 the range is an error, just as in the plain call. Always show the warning to the
 person who uses the result.
 
-A seam is a place where the formula changes. Near a corner, the larger +/- is
-given, with a `near_limit` warning. The calculation compares the full gradient
+A seam is a place where the formula changes. It is near when the quantity
+that selects the formula is within two of its own standard deviations of the seam.
+Near a corner, the larger +/- is given, with a `near_limit` warning. The calculation compares the full gradient
 on each side, including every combination when several seams are near.
 It never mixes slopes from different sides. It calculates the step `s` across
 the seam at run time. If `s` is at most 0.01 times the largest standard deviation
