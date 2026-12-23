@@ -3,3 +3,4 @@ Preserve the plain C header and existing ABI; add generated wrappers, focused C 
 Run focused checks followed by tools/gate.sh; record results and any blockers here.
 - 2026-12-23T00:03:43Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-de39b6b2b2a74df897a3faa64ecdb7fd.md.
 The generator now defines the optional header, measured wrappers, propagation wrappers, and a C replay dispatch table; plain generation remains unchanged.
+Added frozen measured layouts and error/note conversions, plus C reference replay for both precisions and both call forms, error preservation, jumps, limits, and thread checks.
