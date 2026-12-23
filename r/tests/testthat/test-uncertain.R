@@ -94,3 +94,8 @@ test_that("Given correlated inputs, When combined, Then covariance reaches the s
   result <- suppressWarnings(rel_hum_from_t_dew_point_si(x, x))
   expect_equal(result$std_dev, 0, tolerance = 1e-12)
 })
+
+test_that("Given negative zero, When measured, Then the nominal sign bit survives", {
+  expect_identical(writeBin(dry_air_enthalpy_si(measured(-0, 0.1))$nominal, raw()),
+                   writeBin(dry_air_enthalpy_si(-0), raw()))
+})

@@ -56,7 +56,8 @@
     for (i in which(measured)) {
       delta <- delta + native[[4]][(k - 1L) * n + i] * (args[[i]] - values[i])
     }
-    result[[k]] <- native[[1]][k] + delta
+    value <- native[[1]][k]
+    result[[k]] <- if (value == 0 && 1 / value < 0) -1 * (0 + -1 * delta) else value + delta
   }
   if (length(result) == 1L) return(result[[1]])
   result$unavailable <- unavailable

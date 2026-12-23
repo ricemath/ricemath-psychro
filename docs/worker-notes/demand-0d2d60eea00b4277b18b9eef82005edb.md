@@ -8,3 +8,4 @@ Added R propagation gateway and S3 arithmetic path; generated namespace register
 Python reference and correlation tests run; added R source-aware test class, reference replay, warnings and unavailable-field tests. Checking failures next.
 Both focused binding suites pass (Python 11 tests, R reference replay and edge cases). Fixed compiled fallback cast; added overloads and user examples. Starting full gate.
 Expanded tests to partial bundles/states, mixed exact inputs, correlated corners and numeric attribute isolation. Full gate running; R unavailable errors now name the output.
+Added signed-zero preservation and tests, plus partial-result and correlated-corner coverage. Reviewing the full gate and rebuilding the installed R package.

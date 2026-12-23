@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pyrmathpsychro as psy
 import pytest
-from pyrmathpsychro import _call
+from pyrmathpsychro import _call, _state
 
 
 class Measured:
@@ -192,3 +192,11 @@ def test_numeric_conversion_does_not_probe_attributes() -> None:
         "sat_vap_pres", "si", {"t_dry_bulb": 25}
     )
     assert "pyrmathuncertain" not in sys.modules
+
+
+@pytest.mark.parametrize("invoke", [psy.call, psy.call32, _call.call, _call.call32])
+def test_signed_zero(invoke: object) -> None:
+    """Given a negative zero nominal, when measured, then even its sign bit survives."""
+    plain = invoke("dry_air_enthalpy", "si", {"t_dry_bulb": -0.0})["dry_air_enthalpy"]
+    result = invoke("dry_air_enthalpy", "si", {"t_dry_bulb": Measured(-0.0, 0.1)})
+    assert bits(result["dry_air_enthalpy"].nominal) == bits(plain)

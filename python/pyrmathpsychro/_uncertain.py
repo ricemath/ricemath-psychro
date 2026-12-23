@@ -6,6 +6,7 @@ from __future__ import annotations
 import ctypes
 import sys
 import warnings
+from math import copysign
 from typing import TYPE_CHECKING
 
 from ._errors import PsychroError
@@ -139,4 +140,6 @@ def _failure(status: int, name: str, variant: str, inputs: tuple, keys: list) ->
 def _compose(value: float, slopes: list[float], measured: list) -> object:
     """Retain all caller source identities, including exact measured inputs."""
     delta = sum(g * (x - x.nominal) for g, x in zip(slopes, measured, strict=True) if x is not None)
+    if value == 0 and copysign(1, value) < 0:
+        return -1 * (0 + -1 * delta)
     return value + delta
