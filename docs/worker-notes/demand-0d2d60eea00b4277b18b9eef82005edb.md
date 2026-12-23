@@ -41,3 +41,4 @@ Retrying the full gate with its cache under target/; focused Python tests pass a
 The gate reached Python strict lint and found assert statements disallowed by --select ALL. Converted new checks to the existing helper and fixed strict style findings; focused suite remains green.
 Strict lint passes with an executable test script, named status constants and keyword check expectations. The final full gate is starting with the writable cache.
 Strict Python lint is green. Full gate and direct binding-stage validation are running with writable caches; checking the installed wheel and R propagation paths next.
+Direct binding checks caught a missing API index entry for the new exported result and warning classes (289 other Python tests passed). Added the guide entries and rerunning the binding stages ahead of the full gate.

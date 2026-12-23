@@ -92,6 +92,9 @@ string), `function` and `variant`. Its subclasses are `OutOfRangeError`,
 `OSError` raised during import if the selected library cannot be found; it does not
 carry the computation error attributes.
 
+Optional measured results use `UncertainResult` and `UncertainMoistAir`;
+`NearLimitWarning` reports a nearby limit. See [Uncertainty](#uncertainty).
+
 ## Units and precision
 
 Use `"si"` for degC, Pa, J/kg and m³/kg, or `"ip"` for degF, psi, Btu/lb and ft³/lb.
