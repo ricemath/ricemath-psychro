@@ -20,3 +20,4 @@ The gate rerun continues after host uncertainty validation; keeping the writable
 The full gate is still running core property and uncertainty checks without reported failures. No further source changes; next step remains completion of binding and packaging validation.
 The gate has passed SIMD dispatch tests and reached doctests. Continuing the full rerun with writable caches; the implementation and targeted tests are complete.
 Go staticcheck and golangci-lint now pass with 0 issues using the writable cache. The gate continues through tests and bindings; the earlier failure was environmental.
+The gate built the Python wheel and all 33 compiled-binding tests passed. It is replaying the Python suite against the installed wheel before the remaining language gates.
