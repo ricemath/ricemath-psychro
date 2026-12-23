@@ -46,7 +46,7 @@ class LengthMismatchError(PsychroError, ValueError):
 
 class NearLimitWarning(UserWarning): ...
 
-class UncertainNumber(Protocol):
+class _UncertainNumber(Protocol):
     @property
     def nominal(self) -> float: ...
     @property
@@ -55,7 +55,7 @@ class UncertainNumber(Protocol):
     def __rmul__(self, other: float) -> Self: ...
     def __radd__(self, other: float) -> Self: ...
 
-_U = TypeVar("_U", bound=UncertainNumber)
+_U = TypeVar("_U", bound=_UncertainNumber)
 
 class UncertainResult(dict[str, _U | None]):
     unavailable: dict[str, str]

@@ -17,3 +17,4 @@ All 25 focused Python cases pass in under one second. Removed exception handling
 Full gate remains active in the wider build/test suite; focused Python and R uncertainty tests pass. No further feature edits planned.
 Full gate remains active in the wider build/test suite; focused Python and R uncertainty tests pass. No further feature edits planned.
 Full gate remains active in the wider build/test suite; focused Python and R uncertainty tests pass. No further feature edits planned.
+Core tests and 554 doctests pass in the full gate. Exported measured result types to match their stubs; strengthened covariance coverage with distinct expressions of the same source.
