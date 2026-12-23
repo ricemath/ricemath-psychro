@@ -170,7 +170,6 @@ def test_partial_state(invoke: Callable[[str, str, Mapping[str, Any]], Any]) -> 
     check("jump" in repr(result), expected=True)
 
 
-
 @pytest.mark.parametrize(
     ("invoke", "evaluate"),
     [
