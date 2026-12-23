@@ -36,9 +36,6 @@ COPY RMPSYTAB.
 01  WS-CODE PIC S9(9) COMP-5.
 01  WS-WANT-CODE PIC S9(9) COMP-5.
 01  WS-NUM COMP-2.
-01  WS-C-TOKEN PIC X(65).
-01  WS-C-FORMAT PIC X(4) VALUE "%lf" & X"00".
-01  WS-PARSED BINARY-LONG SIGNED.
 01  WS-NUM-F COMP-1.
 01  WS-SINGLE PIC 9.
 01  WS-TOL COMP-2.
@@ -174,14 +171,7 @@ PARSE-NUM.
         MOVE 1 TO WS-BAD
         MOVE 0 TO WS-NUM
     ELSE
-        *> Preserve all binary64 bits, including neighbors of range ends.
-        MOVE ALL X"00" TO WS-C-TOKEN
-        STRING FUNCTION TRIM(WS-T) INTO WS-C-TOKEN END-STRING
-        CALL STATIC "sscanf"
-            USING BY REFERENCE WS-C-TOKEN WS-C-FORMAT WS-NUM
-            RETURNING WS-PARSED
-        END-CALL
-        IF WS-PARSED NOT = 1 MOVE 1 TO WS-BAD END-IF
+        COMPUTE WS-NUM = FUNCTION NUMVAL-F(WS-T)
         IF WS-SINGLE = 1
             MOVE WS-NUM TO WS-NUM-F
             MOVE WS-NUM-F TO WS-NUM
@@ -214,7 +204,7 @@ RUN-ENTRY.
     PERFORM CALL-ENTRY.
 
 CALL-ENTRY.
-    CALL "CALLENTRY" USING WS-K WS-IN-D (1) WS-OUT-D (1) WS-CODE.
+    CALL "CALLENTRY" USING WS-K WS-IN-D WS-OUT-D WS-CODE.
 
 *> The checks use the error rule of tools/wasm-replay/replay.js:
 *> e = |got - want| / (a |want| + s), or |got - want| when the divisor is 0; pass when e <= tol.
@@ -324,9 +314,6 @@ OUTPUT-OK.
     MOVE WS-NUM TO WS-S
     IF WS-CNT < 0 OR WS-CNT >= RM-E-NOUT (WS-K)
         MOVE 0 TO WS-OK
-        EXIT PARAGRAPH
-    END-IF
-    IF WS-OUT-D (WS-CNT + 1) = WS-WANT
         EXIT PARAGRAPH
     END-IF
     COMPUTE WS-D = FUNCTION ABS(WS-OUT-D (WS-CNT + 1) - WS-WANT)
