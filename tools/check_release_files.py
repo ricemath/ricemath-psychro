@@ -87,11 +87,36 @@ def cpan_problems(text: str) -> list[str]:
     return out
 
 
+def maven_problems(text: str) -> list[str]:
+    """Allow only the four Maven credentials in the tag-only publish job."""
+    names = (
+        "MAVEN_CENTRAL_USERNAME", "MAVEN_CENTRAL_PASSWORD",
+        "MAVEN_GPG_PRIVATE_KEY", "MAVEN_GPG_PASSPHRASE",
+    )
+    expected = {name: "${{ secrets." + name + " }}" for name in names}
+    publish = yaml.safe_load(text).get("jobs", {}).get("publish", {})
+    out = []
+    if sorted(re.findall(r"secrets\.[A-Za-z_]+", text)) != sorted(
+        f"secrets.{name}" for name in names
+    ) or publish.get("env") != expected:
+        out.append("maven.yml: only the four Maven secrets may occur, in publish.env")
+    if publish.get("environment") != "maven-central":
+        out.append("maven.yml: publish needs environment maven-central")
+    if publish.get("if") != (
+        "github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')"
+    ):
+        out.append("maven.yml: publish must require a v* tag push")
+    return out
+
+
 for wf in sorted((ROOT / ".github/workflows").glob("*.yml")):
     text = wf.read_text()
     yaml.safe_load(text)
     if wf.name == "cpan.yml":
         problems += cpan_problems(text)
+        continue
+    if wf.name == "maven.yml":
+        problems += maven_problems(text)
         continue
     secret_words = re.search(r"(password|api[_-]?token|secrets\.)", text, re.IGNORECASE)
     if secret_words and "CARGO_REGISTRY_TOKEN" not in text:
@@ -119,6 +144,18 @@ _cpan_third = _cpan.replace(
 for _name, _bad in (("job level", _cpan_job), ("third secret", _cpan_third)):
     if _bad == _cpan or not cpan_problems(_bad):
         problems.append(f"cpan check self-test: the {_name} copy is not rejected")
+
+# Negative self-tests: Maven credentials and publication stay confined to the publish job.
+_maven = (ROOT / ".github/workflows/maven.yml").read_text()
+for _old, _new in (
+    ("secrets.MAVEN_CENTRAL_USERNAME", "secrets.OTHER_TOKEN"),
+    ("environment: maven-central", "environment: other"),
+    ("github.event_name == 'push' && ", ""),
+    ("    env:\n      MAVEN_CENTRAL_USERNAME:", "    other:\n      MAVEN_CENTRAL_USERNAME:"),
+):
+    _bad = _maven.replace(_old, _new)
+    if _bad == _maven or not maven_problems(_bad):
+        problems.append(f"maven check self-test: change to {_old} is not rejected")
 
 
 def release_problems(rel: str) -> list[str]:

@@ -40,6 +40,66 @@ final class Library {
         }
     }
 
+    /** Gives the operating system name of the jar folder: linux, macos or windows. */
+    static String platformOs(String osName) {
+        String n = osName.toLowerCase(java.util.Locale.ROOT);
+        if (n.contains("linux")) {
+            return "linux";
+        }
+        if (n.contains("mac") || n.contains("darwin")) {
+            return "macos";
+        }
+        if (n.contains("win")) {
+            return "windows";
+        }
+        return n.replace(' ', '_');
+    }
+
+    /** Gives the architecture name of the jar folder: x86_64 or aarch64. */
+    static String platformArch(String osArch) {
+        String n = osArch.toLowerCase(java.util.Locale.ROOT);
+        if (n.equals("amd64") || n.equals("x86_64") || n.equals("x64")) {
+            return "x86_64";
+        }
+        if (n.equals("aarch64") || n.equals("arm64")) {
+            return "aarch64";
+        }
+        return n;
+    }
+
+    /** Gives the jar path of the library of one platform. */
+    static String resourcePath(String os, String arch, String file) {
+        return "/native/" + os + "-" + arch + "/" + file;
+    }
+
+    /**
+     * Copies the library of the platform from the jar to a private temporary folder and loads it.
+     * Gives null when the class path holds no native folder at all (a plain class folder).
+     * Throws when the jar holds native files but none for this platform.
+     */
+    @SuppressWarnings("restricted")
+    static SymbolLookup fromJar(String os, String arch, String file) {
+        String resource = resourcePath(os, arch, file);
+        try (InputStream in = Library.class.getResourceAsStream(resource)) {
+            if (in == null) {
+                if (Library.class.getResource("/native/") == null) {
+                    return null;
+                }
+                throw new UnsatisfiedLinkError("the jar holds no C library for the platform " + os + "-" + arch
+                        + " (expected " + resource + "). Set the system property " + PROPERTY
+                        + " or the environment variable " + ENVIRONMENT + " to the path of " + file);
+            }
+            Path dir = Files.createTempDirectory("ricemath-psychro-");
+            Path tmp = dir.resolve(file);
+            tmp.toFile().deleteOnExit();
+            dir.toFile().deleteOnExit();
+            Files.copy(in, tmp, StandardCopyOption.REPLACE_EXISTING);
+            return SymbolLookup.libraryLookup(tmp, Arena.global());
+        } catch (IOException e) {
+            throw new UnsatisfiedLinkError("cannot unpack " + file + " from the jar: " + e.getMessage());
+        }
+    }
+
     @SuppressWarnings("restricted")
     private static SymbolLookup open() {
         String file = System.mapLibraryName(NAME);
@@ -51,15 +111,10 @@ final class Library {
         if (path != null && !path.isEmpty()) {
             return named(Path.of(path), file);
         }
-        try (InputStream in = Library.class.getResourceAsStream("native/" + file)) {
-            if (in != null) {
-                Path tmp = Files.createTempFile("ricemath-psychro-", "-" + file);
-                tmp.toFile().deleteOnExit();
-                Files.copy(in, tmp, StandardCopyOption.REPLACE_EXISTING);
-                return SymbolLookup.libraryLookup(tmp, Arena.global());
-            }
-        } catch (IOException e) {
-            throw new UnsatisfiedLinkError("cannot unpack " + file + " from the jar: " + e.getMessage());
+        SymbolLookup packed = fromJar(platformOs(System.getProperty("os.name")),
+                platformArch(System.getProperty("os.arch")), file);
+        if (packed != null) {
+            return packed;
         }
         try {
             return SymbolLookup.libraryLookup(file, Arena.global());
