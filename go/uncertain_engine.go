@@ -267,7 +267,7 @@ func (s *System) scaleHeightD(z, t dual) dual {
 	return div(mul(kc(s.scaleHeightR), inner), kc(s.scaleHeightG))
 }
 
-func one(d dual) outs {
+func single(d dual) outs {
 	var o outs
 	for i := range o {
 		o[i] = res{reason: notAnOutput}
@@ -283,68 +283,68 @@ func (s *System) eval(name string, x [3]float64, c *evalCtx) (outs, error) {
 	a, b, p := dvar(x[0], 0), dvar(x[1], 1), dvar(x[2], 2)
 	switch name {
 	case "sat_vap_pres", "vap_pres_from_t_dew_point":
-		return one(s.pwsD(a, c)), nil
+		return single(s.pwsD(a, c)), nil
 	case "vap_pres_from_rel_hum":
-		return one(mul(b, s.pwsD(a, c))), nil
+		return single(mul(b, s.pwsD(a, c))), nil
 	case "rel_hum_from_vap_pres":
-		return one(div(b, s.pwsD(a, c))), nil
+		return single(div(b, s.pwsD(a, c))), nil
 	case "t_dew_point_from_vap_pres":
 		d, err := s.dewLimited(a, b, c)
-		return one(d), err
+		return single(d), err
 	case "rel_hum_from_t_dew_point":
 		pt := s.pwsD(a, c)
-		return one(div(s.pwsD(b, c), pt)), nil
+		return single(div(s.pwsD(b, c), pt)), nil
 	case "t_dew_point_from_rel_hum":
 		pt := s.pwsD(a, c)
 		d, err := s.dewLimited(a, mul(b, pt), c)
-		return one(d), err
+		return single(d), err
 	case "hum_ratio_from_vap_pres":
-		return one(wFromPw(a, b, c)), nil
+		return single(wFromPw(a, b, c)), nil
 	case "vap_pres_from_hum_ratio":
-		return one(pwFromW(a, b, c)), nil
+		return single(pwFromW(a, b, c)), nil
 	case "hum_ratio_from_rel_hum":
 		pt := s.pwsD(a, c)
-		return one(wFromPw(mul(b, pt), p, c)), nil
+		return single(wFromPw(mul(b, pt), p, c)), nil
 	case "rel_hum_from_hum_ratio":
 		pw := pwFromW(b, p, c)
-		return one(div(pw, s.pwsD(a, c))), nil
+		return single(div(pw, s.pwsD(a, c))), nil
 	case "hum_ratio_from_t_dew_point", "sat_hum_ratio":
 		pd := s.pwsD(a, c)
-		return one(wFromPw(pd, b, c)), nil
+		return single(wFromPw(pd, b, c)), nil
 	case "t_dew_point_from_hum_ratio":
 		pw := pwFromW(b, p, c)
 		d, err := s.dewLimited(a, pw, c)
-		return one(d), err
+		return single(d), err
 	case "specific_hum_from_hum_ratio":
 		w := floorD(a, c)
-		return one(div(w, add(kc(1.0), w))), nil
+		return single(div(w, add(kc(1.0), w))), nil
 	case "hum_ratio_from_specific_hum":
-		return one(floorD(div(a, sub(kc(1.0), a)), c)), nil
+		return single(floorD(div(a, sub(kc(1.0), a)), c)), nil
 	case "hum_ratio_from_t_wet_bulb":
-		return one(s.wbForward(a, b, p, c)), nil
+		return single(s.wbForward(a, b, p, c)), nil
 	case "t_wet_bulb_from_hum_ratio", "t_wet_bulb_from_t_dew_point", "t_wet_bulb_from_rel_hum":
 		return s.wetBulbOutput(name, a, b, p, c)
 	case "rel_hum_from_t_wet_bulb":
 		w := s.wbForward(a, b, p, c)
 		pw := pwFromW(w, p, c)
-		return one(div(pw, s.pwsD(a, c))), nil
+		return single(div(pw, s.pwsD(a, c))), nil
 	case "t_dew_point_from_t_wet_bulb":
 		w := s.wbForward(a, b, p, c)
 		pw := pwFromW(w, p, c)
 		d, err := s.dewLimited(a, pw, c)
-		return one(d), err
+		return single(d), err
 	case "sat_air_enthalpy":
 		pt := s.pwsD(a, c)
 		ws := wFromPw(pt, b, c)
-		return one(s.enthalpyD(a, ws)), nil
+		return single(s.enthalpyD(a, ws)), nil
 	case "degree_of_saturation":
 		pt := s.pwsD(a, c)
 		ws := wFromPw(pt, p, c)
-		return one(div(floorD(b, c), ws)), nil
+		return single(div(floorD(b, c), ws)), nil
 	case "vapor_pressure_deficit":
 		pt := s.pwsD(a, c)
 		pw := pwFromW(b, p, c)
-		return one(mul(pt, sub(kc(1.0), div(pw, pt)))), nil
+		return single(mul(pt, sub(kc(1.0), div(pw, pt)))), nil
 	}
 	return s.evalThermal(name, a, b, p, c)
 }
@@ -359,7 +359,7 @@ func (s *System) wetBulbOutput(name string, a, b, p dual, c *evalCtx) (outs, err
 		pt := s.pwsD(a, c)
 		w = wFromPw(mul(b, pt), p, c)
 	}
-	o := one(kc(0))
+	o := single(kc(0))
 	r, err := s.wbInverse(a, w, p, c)
 	o[0] = r
 	return o, err
@@ -371,41 +371,41 @@ func (s *System) wetBulbOutput(name string, a, b, p dual, c *evalCtx) (outs, err
 func (s *System) evalThermal(name string, a, b, p dual, c *evalCtx) (outs, error) {
 	switch name {
 	case "dry_air_enthalpy":
-		return one(mul(kc(s.enthalpyScale*s.cpAir), a)), nil
+		return single(mul(kc(s.enthalpyScale*s.cpAir), a)), nil
 	case "dry_air_volume":
-		return one(div(mul(kc(s.rDa), add(a, kc(s.zeroOffset))), mul(kc(s.pressureFactor), b))), nil
+		return single(div(mul(kc(s.rDa), add(a, kc(s.zeroOffset))), mul(kc(s.pressureFactor), b))), nil
 	case "dry_air_density":
-		return one(div(mul(kc(s.pressureFactor), b), mul(kc(s.rDa), add(a, kc(s.zeroOffset))))), nil
+		return single(div(mul(kc(s.pressureFactor), b), mul(kc(s.rDa), add(a, kc(s.zeroOffset))))), nil
 	case "moist_air_enthalpy":
-		return one(s.enthalpyD(a, floorD(b, c))), nil
+		return single(s.enthalpyD(a, floorD(b, c))), nil
 	case "t_dry_bulb_from_enthalpy_and_hum_ratio":
 		w := floorD(b, c)
 		num := sub(div(a, kc(s.enthalpyScale)), mul(kc(s.latentHeat), w))
-		return one(div(num, add(kc(s.cpAir), mul(kc(s.cpVapour), w)))), nil
+		return single(div(num, add(kc(s.cpAir), mul(kc(s.cpVapour), w)))), nil
 	case "hum_ratio_from_enthalpy_and_t_dry_bulb":
 		num := sub(div(a, kc(s.enthalpyScale)), mul(kc(s.cpAir), b))
-		return one(floorD(div(num, add(kc(s.latentHeat), mul(kc(s.cpVapour), b))), c)), nil
+		return single(floorD(div(num, add(kc(s.latentHeat), mul(kc(s.cpVapour), b))), c)), nil
 	case "moist_air_volume":
-		return one(s.volumeD(a, floorD(b, c), p)), nil
+		return single(s.volumeD(a, floorD(b, c), p)), nil
 	case "t_dry_bulb_from_moist_air_volume_and_hum_ratio":
 		w := floorD(b, c)
 		num := mul(mul(a, kc(s.pressureFactor)), p)
-		return one(sub(div(num, mul(kc(s.rDa), add(kc(1.0), mul(kc(volumeFactor), w)))), kc(s.zeroOffset))), nil
+		return single(sub(div(num, mul(kc(s.rDa), add(kc(1.0), mul(kc(volumeFactor), w)))), kc(s.zeroOffset))), nil
 	case "moist_air_density":
 		w := floorD(b, c)
-		return one(div(add(kc(1.0), w), s.volumeD(a, w, p))), nil
+		return single(div(add(kc(1.0), w), s.volumeD(a, w, p))), nil
 	case "standard_atm_pressure":
-		return one(mul(kc(s.stdPressure0), sub(kc(1.0), mul(kc(s.stdPressureK), a)).pow(5.2559))), nil
+		return single(mul(kc(s.stdPressure0), sub(kc(1.0), mul(kc(s.stdPressureK), a)).pow(5.2559))), nil
 	case "standard_atm_temperature":
-		return one(sub(kc(s.stdTemperature0), mul(kc(s.stdTemperatureK), a))), nil
+		return single(sub(kc(s.stdTemperature0), mul(kc(s.stdTemperatureK), a))), nil
 	case "sea_level_pressure":
-		return one(mul(a, div(b, s.scaleHeightD(b, p)).exp())), nil
+		return single(mul(a, div(b, s.scaleHeightD(b, p)).exp())), nil
 	case "station_pressure":
-		return one(div(a, div(b, s.scaleHeightD(b, p)).exp())), nil
+		return single(div(a, div(b, s.scaleHeightD(b, p)).exp())), nil
 	case "t_kelvin_from_t_celsius", "t_rankine_from_t_fahrenheit":
-		return one(add(a, kc(s.zeroOffset))), nil
+		return single(add(a, kc(s.zeroOffset))), nil
 	case "t_celsius_from_t_kelvin", "t_fahrenheit_from_t_rankine":
-		return one(sub(a, kc(s.zeroOffset))), nil
+		return single(sub(a, kc(s.zeroOffset))), nil
 	case "calc_from_rel_hum", "calc_from_t_dew_point", "calc_from_t_wet_bulb":
 		return s.calcD(name, a, b, p, c)
 	}
