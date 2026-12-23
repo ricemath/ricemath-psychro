@@ -116,9 +116,9 @@ import (
     psy "ricemath.com/psychro"
 )
 func main() {
-    p, err := psy.SatVapPresSI(25)
+    p, err := psy.SI.SatVapPres(25)
     if err != nil { panic(err) }
-    s, err := psy.CalcFromRelHumSI(25, 0.5, 101325)
+    s, err := psy.SI.CalcFromRelHum(25, 0.5, 101325)
     if err != nil { panic(err) }
     fmt.Printf("%.3f Pa; %.6f kg/kg\n", p, s.HumRatio)
 }
@@ -136,9 +136,9 @@ import (
 func main() {
     t := psy.Measured{Value:25, StdDev:0.1}
     rh := psy.Measured{Value:0.5, StdDev:0.01}
-    p, err := psy.SatVapPresSIU(t)
+    p, err := psy.SI.SatVapPresU(t)
     if err != nil { panic(err) }
-    s, err := psy.CalcFromRelHumSIU(t, rh, psy.Measured{Value:101325})
+    s, err := psy.SI.CalcFromRelHumU(t, rh, psy.Measured{Value:101325})
     if err != nil { panic(err) }
     fmt.Printf("%.3f +/- %.3f Pa; %.6f +/- %.6f kg/kg\n", p.Value, p.StdDev, s.HumRatio.Value, s.HumRatio.StdDev)
 }
@@ -188,7 +188,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 ```text output
-NearLimit: t_dry_bulb
+NearLimit: ice/water saturation pressure at the triple point
 humidity available: true; wet bulb unavailable: true
 ```
 
