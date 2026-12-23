@@ -20,6 +20,8 @@ const WASM = "ricemath_psychro_wasm.wasm";
 export const BUILD_FILES = [
   "excel/src/functions.js",
   "excel/src/engine.js",
+  "excel/src/uncertain.js",
+  "excel/src/uncertain-engine.js",
   "excel/src/register.js",
   "excel/src/functions.html",
   "excel/generated/functions.json",
@@ -55,7 +57,7 @@ export function parseFunctions(sources) {
       if (id !== fn.toUpperCase()) die(`${fn}: @customfunction ${id} does not match the name`);
       const names = signature
         .split(",")
-        .map((p) => p.split(":")[0].trim())
+        .map((p) => p.split(":")[0].trim().replace(/\?$/, ""))
         .filter(Boolean);
       const documented = parts.filter((p) => p.tag === "param").map(text);
       const parameters = names.map((name, index) => {
@@ -63,16 +65,16 @@ export function parseFunctions(sources) {
         const words = line.split(" ");
         const note = words.slice(1).join(" ");
         if (words[0] !== name || !note) die(`${fn}: @param ${name} has no text`);
-        return { name, description: note, type: "number", dimensionality: "scalar" };
+        return { name, description: note, type: "number", dimensionality: "scalar", ...(fn.endsWith("_u") && index >= names.length / 2 ? { optional: true } : {}) };
       });
       if (documented.length !== names.length) die(`${fn}: @param count differs from the signature`);
-      const matrix = returnType.trim() === "number[][]";
+      const matrix = returnType.trim() === "number[][]" || returnType.trim() === "UncertainRows";
       found.push({
         id,
         name: id,
         description,
         parameters,
-        result: { type: "number", dimensionality: matrix ? "matrix" : "scalar" },
+        result: { type: fn.endsWith("_u") ? "any" : "number", dimensionality: matrix ? "matrix" : "scalar" },
       });
     }
   }
