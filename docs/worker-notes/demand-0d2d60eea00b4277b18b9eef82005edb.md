@@ -24,3 +24,4 @@ The gate built the Python wheel and all 33 compiled-binding tests passed. It is 
 All 291 Python tests also passed against the installed wheel (10.87 s), including the new overload regression. The gate is checking runnable documentation and the remaining bindings.
 Documentation examples passed, and the gate reached Perl source and distribution checks. Waiting for the remaining language checks; no additional source edits are planned.
 The gate passed Perl, Ada, and Excel stages and reached MATLAB/Octave tests. Remaining stages include XLL, R, and Java; targeted Python verification is complete.
+MATLAB/Octave replay passed all 21,516 reference rows with zero differences. The gate has entered the XLL stage before R and Java validation.
