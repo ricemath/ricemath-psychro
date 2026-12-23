@@ -15,6 +15,7 @@ ricemath-psychro = { path = "..", default-features = false }
 [features]
 default = ["std"]
 std = ["ricemath-psychro/std"]
+simd = ["ricemath-psychro/simd"]
 
 # The fixture table example reads the fixture and spec files (the readers of tests/common).
 [dev-dependencies]

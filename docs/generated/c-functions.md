@@ -29,9 +29,13 @@ return an `int32_t` code (0 for success).
 | `rm_psychro_degree_of_saturation_ip` | IP | double | t_dry_bulb (degF), hum_ratio (lb/lb), pressure (psi) | out_degree_of_saturation (1) |
 | `rm_psychro_degree_of_saturation_ip_f32` | IP | float | t_dry_bulb (degF), hum_ratio (lb/lb), pressure (psi) | out_degree_of_saturation (1) |
 | `rm_psychro_dry_air_density_si` | SI | double | t_dry_bulb (degC), pressure (Pa) | out_dry_air_density (kg/m3) |
+| `rm_psychro_dry_air_density_si_batch` | SI | double | count, t_dry_bulb, pressure (scalar units per lane) | out (scalar unit), status (code) |
 | `rm_psychro_dry_air_density_si_f32` | SI | float | t_dry_bulb (degC), pressure (Pa) | out_dry_air_density (kg/m3) |
+| `rm_psychro_dry_air_density_si_f32_batch` | SI | float | count, t_dry_bulb, pressure (scalar units per lane) | out (scalar unit), status (code) |
 | `rm_psychro_dry_air_density_ip` | IP | double | t_dry_bulb (degF), pressure (psi) | out_dry_air_density (lb/ft3) |
+| `rm_psychro_dry_air_density_ip_batch` | IP | double | count, t_dry_bulb, pressure (scalar units per lane) | out (scalar unit), status (code) |
 | `rm_psychro_dry_air_density_ip_f32` | IP | float | t_dry_bulb (degF), pressure (psi) | out_dry_air_density (lb/ft3) |
+| `rm_psychro_dry_air_density_ip_f32_batch` | IP | float | count, t_dry_bulb, pressure (scalar units per lane) | out (scalar unit), status (code) |
 | `rm_psychro_dry_air_enthalpy_si` | SI | double | t_dry_bulb (degC) | out_dry_air_enthalpy (J/kg) |
 | `rm_psychro_dry_air_enthalpy_si_f32` | SI | float | t_dry_bulb (degC) | out_dry_air_enthalpy (J/kg) |
 | `rm_psychro_dry_air_enthalpy_ip` | IP | double | t_dry_bulb (degF) | out_dry_air_enthalpy (Btu/lb) |
@@ -61,21 +65,37 @@ return an `int32_t` code (0 for success).
 | `rm_psychro_hum_ratio_from_t_wet_bulb_ip` | IP | double | t_dry_bulb (degF), t_wet_bulb (degF), pressure (psi) | out_hum_ratio (lb/lb) |
 | `rm_psychro_hum_ratio_from_t_wet_bulb_ip_f32` | IP | float | t_dry_bulb (degF), t_wet_bulb (degF), pressure (psi) | out_hum_ratio (lb/lb) |
 | `rm_psychro_hum_ratio_from_vap_pres_si` | SI | double | vap_pres (Pa), pressure (Pa) | out_hum_ratio (kg/kg) |
+| `rm_psychro_hum_ratio_from_vap_pres_si_batch` | SI | double | count, vap_pres, pressure (scalar units per lane) | out (scalar unit), status (code) |
 | `rm_psychro_hum_ratio_from_vap_pres_si_f32` | SI | float | vap_pres (Pa), pressure (Pa) | out_hum_ratio (kg/kg) |
+| `rm_psychro_hum_ratio_from_vap_pres_si_f32_batch` | SI | float | count, vap_pres, pressure (scalar units per lane) | out (scalar unit), status (code) |
 | `rm_psychro_hum_ratio_from_vap_pres_ip` | IP | double | vap_pres (psi), pressure (psi) | out_hum_ratio (lb/lb) |
+| `rm_psychro_hum_ratio_from_vap_pres_ip_batch` | IP | double | count, vap_pres, pressure (scalar units per lane) | out (scalar unit), status (code) |
 | `rm_psychro_hum_ratio_from_vap_pres_ip_f32` | IP | float | vap_pres (psi), pressure (psi) | out_hum_ratio (lb/lb) |
+| `rm_psychro_hum_ratio_from_vap_pres_ip_f32_batch` | IP | float | count, vap_pres, pressure (scalar units per lane) | out (scalar unit), status (code) |
 | `rm_psychro_moist_air_density_si` | SI | double | t_dry_bulb (degC), hum_ratio (kg/kg), pressure (Pa) | out_moist_air_density (kg/m3) |
+| `rm_psychro_moist_air_density_si_batch` | SI | double | count, t_dry_bulb, hum_ratio, pressure (scalar units per lane) | out (scalar unit), status (code) |
 | `rm_psychro_moist_air_density_si_f32` | SI | float | t_dry_bulb (degC), hum_ratio (kg/kg), pressure (Pa) | out_moist_air_density (kg/m3) |
+| `rm_psychro_moist_air_density_si_f32_batch` | SI | float | count, t_dry_bulb, hum_ratio, pressure (scalar units per lane) | out (scalar unit), status (code) |
 | `rm_psychro_moist_air_density_ip` | IP | double | t_dry_bulb (degF), hum_ratio (lb/lb), pressure (psi) | out_moist_air_density (lb/ft3) |
+| `rm_psychro_moist_air_density_ip_batch` | IP | double | count, t_dry_bulb, hum_ratio, pressure (scalar units per lane) | out (scalar unit), status (code) |
 | `rm_psychro_moist_air_density_ip_f32` | IP | float | t_dry_bulb (degF), hum_ratio (lb/lb), pressure (psi) | out_moist_air_density (lb/ft3) |
+| `rm_psychro_moist_air_density_ip_f32_batch` | IP | float | count, t_dry_bulb, hum_ratio, pressure (scalar units per lane) | out (scalar unit), status (code) |
 | `rm_psychro_moist_air_enthalpy_si` | SI | double | t_dry_bulb (degC), hum_ratio (kg/kg) | out_moist_air_enthalpy (J/kg) |
+| `rm_psychro_moist_air_enthalpy_si_batch` | SI | double | count, t_dry_bulb, hum_ratio (scalar units per lane) | out (scalar unit), status (code) |
 | `rm_psychro_moist_air_enthalpy_si_f32` | SI | float | t_dry_bulb (degC), hum_ratio (kg/kg) | out_moist_air_enthalpy (J/kg) |
+| `rm_psychro_moist_air_enthalpy_si_f32_batch` | SI | float | count, t_dry_bulb, hum_ratio (scalar units per lane) | out (scalar unit), status (code) |
 | `rm_psychro_moist_air_enthalpy_ip` | IP | double | t_dry_bulb (degF), hum_ratio (lb/lb) | out_moist_air_enthalpy (Btu/lb) |
+| `rm_psychro_moist_air_enthalpy_ip_batch` | IP | double | count, t_dry_bulb, hum_ratio (scalar units per lane) | out (scalar unit), status (code) |
 | `rm_psychro_moist_air_enthalpy_ip_f32` | IP | float | t_dry_bulb (degF), hum_ratio (lb/lb) | out_moist_air_enthalpy (Btu/lb) |
+| `rm_psychro_moist_air_enthalpy_ip_f32_batch` | IP | float | count, t_dry_bulb, hum_ratio (scalar units per lane) | out (scalar unit), status (code) |
 | `rm_psychro_moist_air_volume_si` | SI | double | t_dry_bulb (degC), hum_ratio (kg/kg), pressure (Pa) | out_moist_air_volume (m3/kg) |
+| `rm_psychro_moist_air_volume_si_batch` | SI | double | count, t_dry_bulb, hum_ratio, pressure (scalar units per lane) | out (scalar unit), status (code) |
 | `rm_psychro_moist_air_volume_si_f32` | SI | float | t_dry_bulb (degC), hum_ratio (kg/kg), pressure (Pa) | out_moist_air_volume (m3/kg) |
+| `rm_psychro_moist_air_volume_si_f32_batch` | SI | float | count, t_dry_bulb, hum_ratio, pressure (scalar units per lane) | out (scalar unit), status (code) |
 | `rm_psychro_moist_air_volume_ip` | IP | double | t_dry_bulb (degF), hum_ratio (lb/lb), pressure (psi) | out_moist_air_volume (ft3/lb) |
+| `rm_psychro_moist_air_volume_ip_batch` | IP | double | count, t_dry_bulb, hum_ratio, pressure (scalar units per lane) | out (scalar unit), status (code) |
 | `rm_psychro_moist_air_volume_ip_f32` | IP | float | t_dry_bulb (degF), hum_ratio (lb/lb), pressure (psi) | out_moist_air_volume (ft3/lb) |
+| `rm_psychro_moist_air_volume_ip_f32_batch` | IP | float | count, t_dry_bulb, hum_ratio, pressure (scalar units per lane) | out (scalar unit), status (code) |
 | `rm_psychro_rel_hum_from_hum_ratio_si` | SI | double | t_dry_bulb (degC), hum_ratio (kg/kg), pressure (Pa) | out_rel_hum (1) |
 | `rm_psychro_rel_hum_from_hum_ratio_si_f32` | SI | float | t_dry_bulb (degC), hum_ratio (kg/kg), pressure (Pa) | out_rel_hum (1) |
 | `rm_psychro_rel_hum_from_hum_ratio_ip` | IP | double | t_dry_bulb (degF), hum_ratio (lb/lb), pressure (psi) | out_rel_hum (1) |
@@ -143,9 +163,13 @@ return an `int32_t` code (0 for success).
 | `rm_psychro_t_dew_point_from_vap_pres_ip` | IP | double | t_dry_bulb (degF), vap_pres (psi) | out_t_dew_point (degF) |
 | `rm_psychro_t_dew_point_from_vap_pres_ip_f32` | IP | float | t_dry_bulb (degF), vap_pres (psi) | out_t_dew_point (degF) |
 | `rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si` | SI | double | enthalpy (J/kg), hum_ratio (kg/kg) | out_t_dry_bulb (degC) |
+| `rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_batch` | SI | double | count, enthalpy, hum_ratio (scalar units per lane) | out (scalar unit), status (code) |
 | `rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32` | SI | float | enthalpy (J/kg), hum_ratio (kg/kg) | out_t_dry_bulb (degC) |
+| `rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32_batch` | SI | float | count, enthalpy, hum_ratio (scalar units per lane) | out (scalar unit), status (code) |
 | `rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip` | IP | double | enthalpy (Btu/lb), hum_ratio (lb/lb) | out_t_dry_bulb (degF) |
+| `rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_batch` | IP | double | count, enthalpy, hum_ratio (scalar units per lane) | out (scalar unit), status (code) |
 | `rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32` | IP | float | enthalpy (Btu/lb), hum_ratio (lb/lb) | out_t_dry_bulb (degF) |
+| `rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32_batch` | IP | float | count, enthalpy, hum_ratio (scalar units per lane) | out (scalar unit), status (code) |
 | `rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si` | SI | double | volume (m3/kg), hum_ratio (kg/kg), pressure (Pa) | out_t_dry_bulb (degC) |
 | `rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_f32` | SI | float | volume (m3/kg), hum_ratio (kg/kg), pressure (Pa) | out_t_dry_bulb (degC) |
 | `rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip` | IP | double | volume (ft3/lb), hum_ratio (lb/lb), pressure (psi) | out_t_dry_bulb (degF) |
