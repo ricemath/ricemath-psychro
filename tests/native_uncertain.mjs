@@ -13,7 +13,7 @@ const close = (a,b,t=1e-9) => assert.ok(Math.abs(a-b) <= t*Math.max(Math.abs(b),
 function run(language, cases) {
   const input = cases.map(c => {
     const e = inventory.get(c.name);
-    const pad = (a,n) => [...a,...Array(n-a.length).fill(0)].join(' ');
+    const pad = (a,n) => [...a,...Array(n-a.length).fill(0)].map(v=>language==='cobol'?v.toFixed(20):String(v)).join(' ');
     let corr = c.corr ?? [1,0,0,0,1,0,0,0,1];
     if(language==='fortran' && c.corr) {
       corr=Array(9).fill(0);
