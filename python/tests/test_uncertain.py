@@ -21,7 +21,10 @@ class Measured:
     """A linear measured number whose arithmetic retains shared source identities."""
 
     def __init__(
-        self, nominal: float, std_dev: float, slopes: dict[object, float] | None = None
+        self,
+        nominal: float,
+        std_dev: float,
+        slopes: dict[object, float] | None = None,
     ) -> None:
         """Create an independent source, or a derived linear value."""
         self.nominal, self.std_dev = nominal, std_dev
@@ -175,7 +178,8 @@ def test_partial_mapping_and_mixed_inputs() -> None:
     check(result["t_wet_bulb"] is None, expected=True)
     check("jump" in repr(result), expected=True)
     rel_hum = result["rel_hum"]
-    assert isinstance(rel_hum, Measured)
+    if not isinstance(rel_hum, Measured):
+        pytest.fail("mixed-input field lost its measured type")
     check(rel_hum.std_dev, 0)
     check(rel_hum.nominal, 0.69)
 
@@ -223,7 +227,8 @@ def test_overload_types() -> None:
         psy.call("dry_air_enthalpy", "si", measured),
         dict[str, float] | psy.UncertainResult[Measured],
     )
-    assert isinstance(result, psy.UncertainResult)
+    if not isinstance(result, psy.UncertainResult):
+        pytest.fail("measured mapping lost its result type")
     assert_type(
         psy.call32("dry_air_enthalpy", "si", measured),
         dict[str, float] | psy.UncertainResult[Measured],
@@ -240,7 +245,8 @@ def test_overload_types() -> None:
         psy.moist_air("calc_from_rel_hum", "si", mixed_state),
         "psy.MoistAir | psy.UncertainMoistAir[Measured]",
     )
-    assert isinstance(state, psy.UncertainMoistAir)
+    if not isinstance(state, psy.UncertainMoistAir):
+        pytest.fail("mixed-input state lost its result type")
     assert_type(
         psy.moist_air32("calc_from_rel_hum", "si", mixed_state),
         "psy.MoistAir32 | psy.UncertainMoistAir[Measured]",

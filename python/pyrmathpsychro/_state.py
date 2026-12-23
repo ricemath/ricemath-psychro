@@ -48,7 +48,9 @@ def _check_name(name: str, variant: str) -> None:
 
 
 def moist_air(
-    name: str, variant: str, inputs: Mapping[str, SupportsFloat]
+    name: str,
+    variant: str,
+    inputs: Mapping[str, SupportsFloat],
 ) -> MoistAir | UncertainMoistAir:
     """Evaluate a state function and return its eight properties."""
     _check_name(name, variant)
@@ -59,7 +61,9 @@ def moist_air(
 
 
 def moist_air32(
-    name: str, variant: str, inputs: Mapping[str, SupportsFloat]
+    name: str,
+    variant: str,
+    inputs: Mapping[str, SupportsFloat],
 ) -> MoistAir32 | UncertainMoistAir:
     """Evaluate a binary32 state, including its rounded supplied property."""
     _check_name(name, variant)

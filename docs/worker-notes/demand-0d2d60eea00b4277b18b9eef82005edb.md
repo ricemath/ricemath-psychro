@@ -8,3 +8,4 @@ Targeted Pyright reports zero errors/warnings and targeted Refurb passes. Added 
 The new type regression exposed runtime evaluation of a stub-only generic; quoted those expected types and explicitly annotated the mixed mapping. Rechecking before the gate reaches Python.
 All 39 uncertainty tests now pass in 0.19 s, targeted Pyright is clean, and Ruff is clean. The full gate is still running Rust accuracy tests; browser smoke is being verified.
 The browser smoke cannot start because this offline environment has no playwright module. No HTML changed in this attempt; continuing the required project gate and Python runtime checks.
+The complete Python test suite passes: 291 tests in 11.59 s. The gate has passed the core uncertainty checks and continues; no further implementation changes are planned.
