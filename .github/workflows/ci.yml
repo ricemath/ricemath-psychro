@@ -10,7 +10,7 @@ jobs:
       - name: Install gate prerequisites
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang-tidy cppcheck gcc-aarch64-linux-gnu libc6-dev-arm64-cross qemu-user python3-dev python3-venv
+          sudo apt-get install -y clang-tidy cppcheck gfortran gnucobol gnat gprbuild gcc-aarch64-linux-gnu libc6-dev-arm64-cross qemu-user python3-dev python3-venv
           rustup toolchain install stable --profile minimal --component clippy,rustfmt
           rustup default stable
           rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown aarch64-unknown-linux-gnu

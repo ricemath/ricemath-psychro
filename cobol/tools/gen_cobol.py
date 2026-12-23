@@ -137,26 +137,29 @@ def readme_functions(ents: list) -> str:
     names = sorted(by, key=lambda x: x)
     for n in names:
         forms = by[n]
-        cname, args, doc = forms[("si", "f64")]
-        ipdoc = forms[("ip", "f64")][2]
+        cname, args, doc = forms.get(("si", "f64"), forms.get(("ip", "f64")))
+        ipdoc = forms.get(("ip", "f64"), forms.get(("si", "f64")))[2]
         out.append(f"### `{n}`\n")
         out.append(ref[check_pages.norm(n)] + "\n")
-        out.append(f'**Call:** `CALL "rm_psychro_{n}_si"` in SI units and '
-                   f'`CALL "rm_psychro_{n}_ip"` in IP units, with `COMP-2` items. The '
-                   f"single-precision forms are `rm_psychro_{n}_si_f32` and "
-                   f"`rm_psychro_{n}_ip_f32`, with `COMP-1` items.\n")
+        calls = [f'`CALL "{c}"` ({u.upper()}, {"COMP-1" if p == "f32" else "COMP-2"})'
+                 for (u, p), (c, _a, _d) in sorted(forms.items())]
+        out.append("**Call:** " + "; ".join(calls) + ".\n")
         ins = [a for a in args if not a[1]]
         outs = [a for a in args if a[1]]
         out.append("**Inputs** (each `BY VALUE`):\n")
         out.append("| Name | Type | SI unit | IP unit | Meaning |\n|---|---|---|---|---|")
         for _t, _p, a in ins:
             _kind, meaning, unit = doc[a]
-            out.append(f"| `{a}` | `COMP-2` | {unit} | {ipdoc[a][2]} | {meaning} |")
+            si_unit = unit if ("si", "f64") in forms else "--"
+            ip_unit = ipdoc[a][2] if ("ip", "f64") in forms else "--"
+            out.append(f"| `{a}` | `COMP-2` | {si_unit} | {ip_unit} | {meaning} |")
         out.append("\n**Outputs** (each `BY REFERENCE`):\n")
         out.append("| Name | Type | SI unit | IP unit | Meaning |\n|---|---|---|---|---|")
         for _t, _p, a in outs:
             _kind, meaning, unit = doc[a]
-            out.append(f"| `{a}` | `COMP-2` | {unit} | {ipdoc[a][2]} | {meaning} |")
+            si_unit = unit if ("si", "f64") in forms else "--"
+            ip_unit = ipdoc[a][2] if ("ip", "f64") in forms else "--"
+            out.append(f"| `{a}` | `COMP-2` | {si_unit} | {ip_unit} | {meaning} |")
         out.append("\n**Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. "
                    "On any other status no output item is changed.\n")
     missing = sorted(known - {check_pages.norm(n) for n in by})

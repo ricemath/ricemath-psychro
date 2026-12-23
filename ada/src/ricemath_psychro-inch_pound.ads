@@ -1,3 +1,5 @@
+with Interfaces.C;
+with Ricemath_Psychro.Uncertainty;
 --  The IP functions: degF, psi, lb, ft, Btu. Port of src/ip.rs and of the part
 --  of src/system.rs that it calls. Each function returns a Value: a number or
 --  an Error, never an exception. Float arithmetic is outside the proofs.
@@ -169,4 +171,169 @@ package Ricemath_Psychro.Inch_Pound with SPARK_Mode => Off is
    function T_Wet_Bulb_From_Rel_Hum (Dry, Rh, P : Real) return Value;
    --  degF = inverse W(wet); errors F,R,I,C.
    function T_Wet_Bulb_From_T_Dew_Point (Dry, Dew, P : Real) return Value;
+   --  BEGIN GENERATED UNCERTAINTY
+   package U is new Uncertainty (Real, Interfaces.C.double, Ip);
+   subtype Measured is U.Measured;
+   subtype Measured_Result is U.Result;
+   subtype Correlation is U.Correlation;
+   function Image (Output : Measured_Result) return String renames U.Image;
+   type Measured_State is record
+      Hum_Ratio            : Measured_Result;
+      T_Wet_Bulb           : Measured_Result;
+      T_Dew_Point          : Measured_Result;
+      Rel_Hum              : Measured_Result;
+      Vap_Pres             : Measured_Result;
+      Moist_Air_Enthalpy   : Measured_Result;
+      Moist_Air_Volume     : Measured_Result;
+      Degree_Of_Saturation : Measured_Result;
+   end record;
+   function Calc_From_Rel_Hum
+     (T_Dry_Bulb, Rel_Hum, Pressure : Measured;
+      Links                         : Correlation := U.Independent)
+      return Measured_State;
+   function Calc_From_T_Dew_Point
+     (T_Dry_Bulb, T_Dew_Point, Pressure : Measured;
+      Links                             : Correlation := U.Independent)
+      return Measured_State;
+   function Calc_From_T_Wet_Bulb
+     (T_Dry_Bulb, T_Wet_Bulb, Pressure : Measured;
+      Links                            : Correlation := U.Independent)
+      return Measured_State;
+   function Degree_Of_Saturation
+     (T_Dry_Bulb, Hum_Ratio, Pressure : Measured;
+      Links                           : Correlation := U.Independent)
+      return Measured_Result;
+   function Dry_Air_Density
+     (T_Dry_Bulb, Pressure : Measured; Links : Correlation := U.Independent)
+      return Measured_Result;
+   function Dry_Air_Enthalpy
+     (T_Dry_Bulb : Measured; Links : Correlation := U.Independent)
+      return Measured_Result;
+   function Dry_Air_Volume
+     (T_Dry_Bulb, Pressure : Measured; Links : Correlation := U.Independent)
+      return Measured_Result;
+   function Hum_Ratio_From_Enthalpy_And_T_Dry_Bulb
+     (Enthalpy, T_Dry_Bulb : Measured; Links : Correlation := U.Independent)
+      return Measured_Result;
+   function Hum_Ratio_From_Rel_Hum
+     (T_Dry_Bulb, Rel_Hum, Pressure : Measured;
+      Links                         : Correlation := U.Independent)
+      return Measured_Result;
+   function Hum_Ratio_From_Specific_Hum
+     (Specific_Hum : Measured; Links : Correlation := U.Independent)
+      return Measured_Result;
+   function Hum_Ratio_From_T_Dew_Point
+     (T_Dew_Point, Pressure : Measured; Links : Correlation := U.Independent)
+      return Measured_Result;
+   function Hum_Ratio_From_T_Wet_Bulb
+     (T_Dry_Bulb, T_Wet_Bulb, Pressure : Measured;
+      Links                            : Correlation := U.Independent)
+      return Measured_Result;
+   function Hum_Ratio_From_Vap_Pres
+     (Vap_Pres, Pressure : Measured; Links : Correlation := U.Independent)
+      return Measured_Result;
+   function Moist_Air_Density
+     (T_Dry_Bulb, Hum_Ratio, Pressure : Measured;
+      Links                           : Correlation := U.Independent)
+      return Measured_Result;
+   function Moist_Air_Enthalpy
+     (T_Dry_Bulb, Hum_Ratio : Measured; Links : Correlation := U.Independent)
+      return Measured_Result;
+   function Moist_Air_Volume
+     (T_Dry_Bulb, Hum_Ratio, Pressure : Measured;
+      Links                           : Correlation := U.Independent)
+      return Measured_Result;
+   function Rel_Hum_From_Hum_Ratio
+     (T_Dry_Bulb, Hum_Ratio, Pressure : Measured;
+      Links                           : Correlation := U.Independent)
+      return Measured_Result;
+   function Rel_Hum_From_T_Dew_Point
+     (T_Dry_Bulb, T_Dew_Point : Measured; Links : Correlation := U.Independent)
+      return Measured_Result;
+   function Rel_Hum_From_T_Wet_Bulb
+     (T_Dry_Bulb, T_Wet_Bulb, Pressure : Measured;
+      Links                            : Correlation := U.Independent)
+      return Measured_Result;
+   function Rel_Hum_From_Vap_Pres
+     (T_Dry_Bulb, Vap_Pres : Measured; Links : Correlation := U.Independent)
+      return Measured_Result;
+   function Sat_Air_Enthalpy
+     (T_Dry_Bulb, Pressure : Measured; Links : Correlation := U.Independent)
+      return Measured_Result;
+   function Sat_Hum_Ratio
+     (T_Dry_Bulb, Pressure : Measured; Links : Correlation := U.Independent)
+      return Measured_Result;
+   function Sat_Vap_Pres
+     (T_Dry_Bulb : Measured; Links : Correlation := U.Independent)
+      return Measured_Result;
+   function Sea_Level_Pressure
+     (Station_Pressure, Altitude, T_Dry_Bulb : Measured;
+      Links                                  : Correlation := U.Independent)
+      return Measured_Result;
+   function Specific_Hum_From_Hum_Ratio
+     (Hum_Ratio : Measured; Links : Correlation := U.Independent)
+      return Measured_Result;
+   function Standard_Atm_Pressure
+     (Altitude : Measured; Links : Correlation := U.Independent)
+      return Measured_Result;
+   function Standard_Atm_Temperature
+     (Altitude : Measured; Links : Correlation := U.Independent)
+      return Measured_Result;
+   function Station_Pressure
+     (Sea_Level_Pressure, Altitude, T_Dry_Bulb : Measured;
+      Links                                    : Correlation := U.Independent)
+      return Measured_Result;
+   function T_Dew_Point_From_Hum_Ratio
+     (T_Dry_Bulb, Hum_Ratio, Pressure : Measured;
+      Links                           : Correlation := U.Independent)
+      return Measured_Result;
+   function T_Dew_Point_From_Rel_Hum
+     (T_Dry_Bulb, Rel_Hum : Measured; Links : Correlation := U.Independent)
+      return Measured_Result;
+   function T_Dew_Point_From_T_Wet_Bulb
+     (T_Dry_Bulb, T_Wet_Bulb, Pressure : Measured;
+      Links                            : Correlation := U.Independent)
+      return Measured_Result;
+   function T_Dew_Point_From_Vap_Pres
+     (T_Dry_Bulb, Vap_Pres : Measured; Links : Correlation := U.Independent)
+      return Measured_Result;
+   function T_Dry_Bulb_From_Enthalpy_And_Hum_Ratio
+     (Enthalpy, Hum_Ratio : Measured; Links : Correlation := U.Independent)
+      return Measured_Result;
+   function T_Dry_Bulb_From_Moist_Air_Volume_And_Hum_Ratio
+     (Volume, Hum_Ratio, Pressure : Measured;
+      Links                       : Correlation := U.Independent)
+      return Measured_Result;
+   function T_Fahrenheit_From_T_Rankine
+     (T_Rankine : Measured; Links : Correlation := U.Independent)
+      return Measured_Result;
+   function T_Rankine_From_T_Fahrenheit
+     (T_Fahrenheit : Measured; Links : Correlation := U.Independent)
+      return Measured_Result;
+   function T_Wet_Bulb_From_Hum_Ratio
+     (T_Dry_Bulb, Hum_Ratio, Pressure : Measured;
+      Links                           : Correlation := U.Independent)
+      return Measured_Result;
+   function T_Wet_Bulb_From_Rel_Hum
+     (T_Dry_Bulb, Rel_Hum, Pressure : Measured;
+      Links                         : Correlation := U.Independent)
+      return Measured_Result;
+   function T_Wet_Bulb_From_T_Dew_Point
+     (T_Dry_Bulb, T_Dew_Point, Pressure : Measured;
+      Links                             : Correlation := U.Independent)
+      return Measured_Result;
+   function Vap_Pres_From_Hum_Ratio
+     (Hum_Ratio, Pressure : Measured; Links : Correlation := U.Independent)
+      return Measured_Result;
+   function Vap_Pres_From_Rel_Hum
+     (T_Dry_Bulb, Rel_Hum : Measured; Links : Correlation := U.Independent)
+      return Measured_Result;
+   function Vap_Pres_From_T_Dew_Point
+     (T_Dew_Point : Measured; Links : Correlation := U.Independent)
+      return Measured_Result;
+   function Vapor_Pressure_Deficit
+     (T_Dry_Bulb, Hum_Ratio, Pressure : Measured;
+      Links                           : Correlation := U.Independent)
+      return Measured_Result;
+   --  END GENERATED UNCERTAINTY
 end Ricemath_Psychro.Inch_Pound;

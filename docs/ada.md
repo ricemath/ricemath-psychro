@@ -78,6 +78,38 @@ humidity ratio 0.009881 kg/kg
 error: input `rel_hum` is out of range
 ```
 
+## Numbers with uncertainty
+
+Plain calls do not change. Plain numeric literals still work without a qualified
+expression. The same name also accepts a `Measured` record for each input:
+
+```ada
+Plain : constant Si.Value := Si.Sat_Vap_Pres (25.0);
+Measured_Pressure : constant Si.Measured_Result :=
+  Si.Sat_Vap_Pres (Si.Measured'(25.0, 0.1));
+--  Read the note even when the result is available.
+--  Si.Image (Measured_Pressure) gives its text.
+--  When Available is True, Value and Std_Dev hold the result.
+```
+
+`Measured` has `Value` and `Std_Dev` components. `Gradient` gives partial
+derivatives in input order; exact inputs have zero deviation and zero gradient.
+Temperature deviations are temperature differences. An optional `Links` matrix
+specifies input correlations; without it the inputs are independent.
+
+Read `Image (Output)` and `Output.Note` after each call. A `near_limit` warning
+names the input and gives the full result with status zero. An unavailable
+output has `Available = False` and a reason in `Image`. Reading its `Value`
+raises `Constraint_Error`; check `Available` first. Other outputs of a
+`Measured_State` remain available. A jump in a single-output call is an error.
+Errors are returned as values: `Status` is nonzero and `Image` names the reason,
+including `std_dev` for a negative or nonfinite deviation.
+
+Measured calls link the C library. When linking its static archive, include it
+between `-Wl,--whole-archive` and `-Wl,--no-whole-archive`. Plain-only programs
+keep their existing link command. The generic packages retain their existing
+numeric types; the `_32` packages use the single-precision C interface.
+
 ## Functions
 
 Each section holds the plain words, the Ada call, the inputs with units and limits, the result, the errors and an example. The example call uses IP numbers.

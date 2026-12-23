@@ -271,6 +271,9 @@ step "native C API: every fixture row replayed in C99 at f32 and f64, bits equal
 RICEMATH_SVERIF_C_REPLAY=1 cargo test --offline --locked $J -p ricemath-psychro \
   --test sverif c_replay_compares_every_fixture_row_at_f32 -- --nocapture
 
+step "Ada, Fortran and COBOL: measured calls and unchanged plain programs"
+bash tools/test_native_uncertain.sh
+
 step "native C API: thread test (4 threads, 3 functions, results bit-equal to one thread)"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -pthread -I capi/generated capi/tests/threads.c \
   target/release/libricemath_psychro_capi.a -ldl -lm -o target/gate/capi-threads
