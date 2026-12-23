@@ -31,8 +31,8 @@ def main() -> None:
                 b = text
         if "with Ricemath_Psychro.Uncertainty;" not in s:
             s = "with Interfaces.C;\nwith Ricemath_Psychro.Uncertainty;\n" + s
-        if "with System;" not in b:
-            b = "with System;\n" + b
+        if "with Ricemath_Psychro.C_Propagation;" not in b:
+            b = "with Ricemath_Psychro.C_Propagation;\n" + b
         ctype = "Interfaces.C.C_float" if narrow else "Interfaces.C.double"
         declarations = [
             f"   package U is new Uncertainty (Real, {ctype}, {unit.title()});",
@@ -61,7 +61,7 @@ def main() -> None:
                 r"function\s+(\w+)\s*\(([^)]+)\)\s*return\s+(?:Value|State_Result)", s
             )
         }
-        for name, ret, args in protos:
+        for index, (name, ret, args) in enumerate(protos):
             match = re.fullmatch(r"rm_psychro_(\w+)_(si|ip)(_f32)?", name)
             if ret != "int32_t" or not match or match[2] != unit or bool(match[3]) != narrow:
                 continue
@@ -82,12 +82,7 @@ def main() -> None:
             declarations += signature[:-1] + [signature[-1] + ";"]
             definitions += signature + [
                 "   is",
-                "      function C_Call",
-                "        (V, S, R, Ov, Os, Notes, G : System.Address) return Interfaces.C.int",
-                "        with Import, Convention => C,",
-                f'        External_Name => "{name}_propagate";',
-                "      pragma Weak_External (C_Call);",
-                "      Callback : constant U.Handler := C_Call'Unrestricted_Access;",
+                f"      Callback : constant U.Handler := C_Propagation.Call_{index}'Access;",
                 "      Plain : constant " + ("State_Result" if m > 1 else "Value") + " :=",
                 f"        {ada_fn} (" + ", ".join(x.title() + ".Value" for x in ins) + ");",
                 f"      Nominal : U.Vector (1 .. {m}) := [others => 0.0];",
@@ -128,6 +123,7 @@ def main() -> None:
                 ]
             definitions += [f"   end {ada_fn};"]
         text = "\n".join(definitions)
+        b = b.replace("with System;\n", "")
         pos = s.rfind("end Ricemath_Psychro.")
         spec.write_text(s[:pos] + start + "\n".join(declarations) + "\n" + end + s[pos:])
         pos = b.rfind("end Ricemath_Psychro.")

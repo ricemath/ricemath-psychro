@@ -2,18 +2,17 @@ with Ada.Numerics.Long_Elementary_Functions;
 with Ada.Strings.Fixed;
 with Interfaces.C.Strings;
 with Ricemath_Psychro.Differentials;
+with Ricemath_Psychro.C_Propagation;
 
 package body Ricemath_Psychro.Uncertainty is
    use type Interfaces.C.int;
    package D is new Differentials (Long_Float, Unit_System);
    function Note_Text
      (Note : Interfaces.C.int) return Interfaces.C.Strings.chars_ptr
-   with Import, Convention => C, External_Name => "rm_psychro_note_text";
-   pragma Weak_External (Note_Text);
+   renames C_Propagation.Note_Text;
    function Kind_Text
      (Kind : Interfaces.C.int) return Interfaces.C.Strings.chars_ptr
-   with Import, Convention => C, External_Name => "rm_psychro_error_kind_name";
-   pragma Weak_External (Kind_Text);
+   renames C_Propagation.Kind_Text;
    function Input_Name (Name : String; Position : Natural) return String is
       First : Positive := Name'First;
       Last  : Natural;
