@@ -92,7 +92,7 @@ Each function has four forms: `rm_psychro_<name>_si`, `rm_psychro_<name>_ip`, an
 
 The C header has no struct and no callback, so no function takes a `PROCEDURE-POINTER`. Every function of the header can be called from COBOL.
 
-## Numbers with uncertainty
+## Numbers with an uncertainty
 
 Plain calls do not change. A plain call passes each input number by value:
 
@@ -1112,6 +1112,9 @@ See `cobol/examples/uncertain.cob` for a program that also checks a warning.
 **Result:** a `PIC S9(9) COMP-5` status (`RETURNING`). 0 is success. On any other status no output item is changed.
 
 <!-- functions-end -->
+
+The method is first order. Near a corner, the larger +/- is given with a `near_limit` warning.
+See [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md) for the same terms and worked examples in each language.
 
 ## Release notes
 

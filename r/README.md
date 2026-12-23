@@ -966,7 +966,7 @@ First release of `ricemathpsychro`.
 - All functions of the library in SI and in inch-pound units, in 64-bit and in 32-bit (`_f32`) numbers.
 - Errors are R errors with a kind and the name of the bad input.
 
-## Uncertainty
+## Numbers with an uncertainty
 
 Plain calls do not change. With an optional S3 class `uncertain`, replace an input
 number with a measured number in the same position:
@@ -990,6 +990,9 @@ A jump makes the affected field `NA`; other fields remain available.
 A measured result with several fields is a named list with an `unavailable`
 mapping of field names to reasons. Printing it shows those reasons.
 A single unavailable output raises `ricemath_psychro_error`.
+
+The method is first order. Near a corner, the larger +/- is given with a `near_limit` warning.
+See [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md) for the same terms and worked examples in each language.
 
 ## Source
 

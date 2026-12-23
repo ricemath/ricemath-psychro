@@ -78,7 +78,7 @@ humidity ratio 0.009881 kg/kg
 error: input `rel_hum` is out of range
 ```
 
-## Numbers with uncertainty
+## Numbers with an uncertainty
 
 Plain calls do not change. Plain numeric literals still work without a qualified
 expression. The same name also accepts a `Measured` record for each input:
@@ -109,6 +109,9 @@ Measured calls link the C library. When linking its static archive, include it
 between `-Wl,--whole-archive` and `-Wl,--no-whole-archive`. Plain-only programs
 keep their existing link command. The generic packages retain their existing
 numeric types; the `_32` packages use the single-precision C interface.
+
+The method is first order. Near a corner, the larger +/- is given with a `near_limit` warning.
+See [numbers with an uncertainty](guide/numbers-with-an-uncertainty.md) for the same terms and worked examples in each language.
 
 ## Functions
 

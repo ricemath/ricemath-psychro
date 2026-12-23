@@ -2209,7 +2209,7 @@ no_such_function (si): unknown_function
 - All forms give Python `float` values. An f32 value becomes a Python `float` with exactly the same value.
 - An f32 result has about 7 correct digits. An f64 result has about 15.
 
-## Uncertainty
+## Numbers with an uncertainty
 
 Plain calls do not change. To include measurement uncertainty, replace one input
 number with an object that has numeric `nominal` and `std_dev` attributes and
@@ -2237,6 +2237,9 @@ that field `None`; the result's `unavailable` mapping explains why, and its prin
 form shows the reasons. A single unavailable output raises `PsychroError`.
 `moist_air` and `moist_air32` expose the same mapping on measured states.
 Batch calls accept numeric buffers only; measured numbers raise `TypeError`.
+
+The method is first order. Near a corner, the larger +/- is given with a `near_limit` warning.
+See [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md) for the same terms and worked examples in each language.
 
 ## Accuracy
 

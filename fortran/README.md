@@ -14,7 +14,7 @@ Build the module with a Fortran 2008 compiler and link the C library of this
 repository. The `_si` functions use SI units; `_ip` functions use IP units.
 The `_f32` forms accept `real(c_float)` numbers.
 
-## Numbers with uncertainty
+## Numbers with an uncertainty
 
 Plain calls do not change. Replace each input number with `measured(value, std_dev)`
 and each output with `measured_result`. The function name stays the same:
@@ -48,3 +48,6 @@ its numeric fields contain NaN. Other outputs remain available. A function with
 only one output returns an error for a jump. Errors leave outputs unchanged.
 A negative or nonfinite standard deviation returns `bad_std_dev`; the status
 also encodes the input position as `code / 256`.
+
+The method is first order. Near a corner, the larger +/- is given with a `near_limit` warning.
+See [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md) for the same terms and worked examples in each language.

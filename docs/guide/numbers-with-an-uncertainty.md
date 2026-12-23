@@ -208,7 +208,7 @@ Plain:
 
 ```python run
 import pyrmathpsychro as psy
-p = psy.call("sat_vap_pres", "si", {"t_dry_bulb": 25.0})["vap_pres"]
+p = psy.call("sat_vap_pres", "si", {"t_dry_bulb": 25.0})["sat_vap_pres"]
 s = psy.call("calc_from_rel_hum", "si", {"t_dry_bulb": 25.0, "rel_hum": 0.5, "pressure": 101325.0})
 print(f"{p:.3f} Pa; {s['hum_ratio']:.6f} kg/kg")
 ```
@@ -247,7 +247,7 @@ class Reading:
 import pyrmathpsychro as psy
 t = Reading(25.0, 0.1)
 rh = Reading(0.5, 0.01)
-p = psy.call("sat_vap_pres", "si", {"t_dry_bulb": t})["vap_pres"]
+p = psy.call("sat_vap_pres", "si", {"t_dry_bulb": t})["sat_vap_pres"]
 s = psy.call("calc_from_rel_hum", "si", {"t_dry_bulb": t, "rel_hum": rh, "pressure": Reading(101325.0, 0)})
 h = s["hum_ratio"]
 print(f"{p.nominal:.3f} +/- {p.std_dev:.3f} Pa; {h.nominal:.6f} +/- {h.std_dev:.6f} kg/kg")
@@ -497,17 +497,20 @@ working-storage section.
 01 enthalpy usage comp-2.
 01 volume usage comp-2.
 01 degree usage comp-2.
-01 code binary-long.
+01 w-status binary-long.
+01 w-t usage comp-2 value 25.
+01 w-rh usage comp-2 value 0.5.
+01 w-p usage comp-2 value 101325.
 01 shown-p pic 9(4).999.
 01 shown-h pic 9.999999.
 procedure division.
     call "rm_psychro_sat_vap_pres_si" using by value
-        25.0 as float-long by reference p returning code
-    if code not = 0 move 1 to return-code stop run end-if
+        w-t by reference p returning w-status
+    if w-status not = 0 move 1 to return-code stop run end-if
     call "rm_psychro_calc_from_rel_hum_si" using by value
-        25.0 as float-long 0.5 as float-long 101325.0 as float-long
-        by reference h wet dew vap enthalpy volume degree returning code
-    if code not = 0 move 1 to return-code stop run end-if
+        w-t w-rh w-p
+        by reference h wet dew vap enthalpy volume degree returning w-status
+    if w-status not = 0 move 1 to return-code stop run end-if
     move p to shown-p
     move h to shown-h
     display shown-p " Pa; " shown-h " kg/kg"

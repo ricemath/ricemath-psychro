@@ -193,7 +193,7 @@ The ranges in the table are those of the JSDoc of `excel/src/functions.ts`. The 
 | `PSYCHRO.SI32_VAPOR_PRESSURE_DEFICIT` | `t_dry_bulb`: Dry bulb in degC; -100 to 200.<br>`hum_ratio`: Humidity ratio in kg/kg, 0 or more; floored at 1e-7.<br>`pressure`: Total pressure in Pa, above 0. | `ricemath_psychro::si32::vapor_pressure_deficit` |
 
 
-## Uncertainty
+## Numbers with an uncertainty
 
 Existing formulas do not change. Each existing function has a companion with `_U` at the end.
 The same name cannot work because a cell holds one number.
@@ -394,6 +394,9 @@ Available companions:
 - `PSYCHRO.SI32_VAP_PRES_FROM_REL_HUM_U`
 - `PSYCHRO.SI32_VAP_PRES_FROM_T_DEW_POINT_U`
 - `PSYCHRO.SI32_VAPOR_PRESSURE_DEFICIT_U`
+
+The method is first order. Near a corner, the larger +/- is given with a `near_limit` warning.
+See [numbers with an uncertainty](guide/numbers-with-an-uncertainty.md) for the same terms and worked examples in each language.
 
 ## Errors
 

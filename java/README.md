@@ -835,6 +835,9 @@ The additional error kinds are `BAD_STD_DEV`, `BAD_CORRELATION` and `UNAVAILABLE
 A bad standard deviation names `std_dev`; a bad nominal input keeps the plain
 error kind and input name. No extra package is needed.
 
+The method is first order. Near a corner, the larger +/- is given with a `near_limit` warning.
+See [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md) for the same terms and worked examples in each language.
+
 ## Release notes
 
 - 0.1.2: First Java package. It has every function of the C library as a static method, with double and float forms, and one exception class for errors.

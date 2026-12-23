@@ -2130,7 +2130,7 @@ t_kelvin = 293.15
 **Method:** It adds 273.15 to the input.
 
 
-## Uncertainty
+## Numbers with an uncertainty
 
 Existing formulas do not change. Each existing function has a companion with `_U` at the end.
 The same name cannot work because a cell holds one number.
@@ -2156,6 +2156,9 @@ numeric error cell; Excel's C error values cannot carry a custom message.
 All 45 functions in the Rust API already have Excel equivalents. No additional function is in scope.
 The prefixes and precision of the plain call also apply to `_U`; f32 calls round inputs and results
 in the same way as their plain companions.
+
+The method is first order. Near a corner, the larger +/- is given with a `near_limit` warning.
+See [numbers with an uncertainty](guide/numbers-with-an-uncertainty.md) for the same terms and worked examples in each language.
 
 ## Errors
 

@@ -156,3 +156,6 @@ fmt.Println(plain, measured.Value, measured.StdDev)
 The ending `Propagate` takes slices of values and standard deviations and a correlation matrix (nil means no link between inputs). The variance of a result is the sum over i and j of g[i] g[j] u[i] u[j] r[i][j]. A standard deviation of 0 is an exact input. A negative, infinite or NaN standard deviation gives a `*StdDevError`, and a bad matrix gives a `*CorrelationError`.
 
 When nominal +/- 2 standard deviations of an input leaves its range, or the point is near a place where the formula changes, `err` is nil and the `Warning` field names the input; `String` shows it. An output that is not available (a jump, for example the wet bulb near freezing in `CalcFromRelHumU`) has NaN and an `Err` field (`*UnavailableError`). A function with one output returns that error.
+
+The method is first order. Near a corner, the larger +/- is given with a `near_limit` warning.
+See [numbers with an uncertainty](guide/numbers-with-an-uncertainty.md) for the same terms and worked examples in each language.

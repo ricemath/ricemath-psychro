@@ -92,8 +92,6 @@ string), `function` and `variant`. Its subclasses are `OutOfRangeError`,
 `OSError` raised during import if the selected library cannot be found; it does not
 carry the computation error attributes.
 
-Optional measured results use `UncertainResult` and `UncertainMoistAir`;
-`NearLimitWarning` reports a nearby limit. See [Uncertainty](#uncertainty).
 
 ## Units and precision
 
@@ -235,7 +233,7 @@ f32 si sat_vap_pres=3169.21655
 kind=out_of_range input=t_dry_bulb status=257
 ```
 
-## Uncertainty
+## Numbers with an uncertainty
 
 Plain calls do not change. To include measurement uncertainty, replace one input
 number with an object that has numeric `nominal` and `std_dev` attributes and
@@ -264,3 +262,6 @@ form shows the reasons. A single unavailable output raises `PsychroError`.
 `moist_air` and `moist_air32` expose the same mapping on measured states.
 Batch calls accept numeric buffers only; measured numbers raise `TypeError`.
 
+
+The method is first order. Near a corner, the larger +/- is given with a `near_limit` warning.
+See [numbers with an uncertainty](guide/numbers-with-an-uncertainty.md) for the same terms and worked examples in each language.
