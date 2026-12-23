@@ -12,3 +12,4 @@ Expanded propagation checks to every required pointer, invalid correlations, err
 The gate self-test hit a race copying the transient codegraph index; excluded that index beside existing build/VCS exclusions. Added compilation and execution of the new documentation example.
 Focused C replay and strict GCC checks pass. Resolving cppcheck scope/nullability observations in the test harness; no runtime wrapper behavior changed.
 Added f32 gradient-reference comparisons, required-pointer checks, and bad-standard-deviation preservation. Documentation examples compile and execute in the Node test.
+Confirmed the plain header is byte-for-byte identical to dependency head db3831a. Initialized replay storage explicitly for GCC analyzer paths; the latest full gate is running.
