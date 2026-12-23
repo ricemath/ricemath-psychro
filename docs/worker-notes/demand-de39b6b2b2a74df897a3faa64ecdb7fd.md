@@ -14,3 +14,4 @@ SIMD uncertainty contract tests passed on the rerun. The only change remains the
 AArch64 tests and all 554 doctests passed on the rerun; gate now compares host/ARM output bits and error contracts.
 Host/ARM matched all 173 records; specs, generated files and native C replays passed. The rerun is approaching Go lint with its writable cache.
 Writable cache resolved the environment failure: Go lint reports zero issues; Go race tests and cross builds passed. Gate continues with Python bindings.
+Python ctypes tests (252), compiled binding checks and installed wheel tests passed. The gate is checking documentation examples next.
