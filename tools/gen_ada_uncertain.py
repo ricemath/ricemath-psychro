@@ -70,7 +70,7 @@ def main() -> None:
                 continue
             ins = [a[2] for a in args if not a[1]]
             outs = [a[2].removeprefix("out_") for a in args if a[1]]
-            n, m = len(ins), len(outs)
+            m = len(outs)
             ada_fn = fn.title()
             formal = ", ".join(x.title() for x in ins) + " : Measured;"
             signature = [
@@ -86,14 +86,8 @@ def main() -> None:
                 "        (V, S, R, Ov, Os, Notes, G : System.Address) return Interfaces.C.int",
                 "        with Import, Convention => C,",
                 f'        External_Name => "{name}_propagate";',
-                "      type Local_Handler is access function",
-                "        (V, S, R, Ov, Os, Notes, G : System.Address) return Interfaces.C.int",
-                "        with Convention => C;",
-                "      function Invoke",
-                "        (V, S, R, Ov, Os, Notes, G : System.Address) return Interfaces.C.int",
-                "      is (C_Call (V, S, R, Ov, Os, Notes, G));",
-                "      --  The callback is used only during Apply; it never escapes.",
-                "      Callback : constant U.Handler := Invoke'Unrestricted_Access;",
+                "      pragma Weak_External (C_Call);",
+                "      Callback : constant U.Handler := C_Call'Unrestricted_Access;",
                 "      Plain : constant " + ("State_Result" if m > 1 else "Value") + " :=",
                 f"        {ada_fn} (" + ", ".join(x.title() + ".Value" for x in ins) + ");",
                 f"      Nominal : U.Vector (1 .. {m}) := [others => 0.0];",
@@ -133,16 +127,7 @@ def main() -> None:
                     + ");"
                 ]
             definitions += [f"   end {ada_fn};"]
-        # The external callback has C convention; GNAT accepts access to the import directly.
         text = "\n".join(definitions)
-        # Drop the unused local access type and use the imported function address.
-        text = re.sub(
-            r"      type Local_Handler.*?with Convention => C;\n", "", text, flags=re.DOTALL
-        )
-        text = re.sub(r"      function Invoke.*?never escapes\.\n", "", text, flags=re.DOTALL)
-        text = text.replace("Invoke'Unrestricted_Access", "C_Call'Unrestricted_Access")
-        # Remove the orphan signature of the removed local type.
-        text = text.replace("      type Local_Handler is access function\n", "")
         pos = s.rfind("end Ricemath_Psychro.")
         spec.write_text(s[:pos] + start + "\n".join(declarations) + "\n" + end + s[pos:])
         pos = b.rfind("end Ricemath_Psychro.")

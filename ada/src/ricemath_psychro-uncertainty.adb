@@ -9,9 +9,11 @@ package body Ricemath_Psychro.Uncertainty is
    function Note_Text
      (Note : Interfaces.C.int) return Interfaces.C.Strings.chars_ptr
    with Import, Convention => C, External_Name => "rm_psychro_note_text";
+   pragma Weak_External (Note_Text);
    function Kind_Text
      (Kind : Interfaces.C.int) return Interfaces.C.Strings.chars_ptr
    with Import, Convention => C, External_Name => "rm_psychro_error_kind_name";
+   pragma Weak_External (Kind_Text);
    function Input_Name (Name : String; Position : Natural) return String is
       First : Positive := Name'First;
       Last  : Natural;
@@ -72,6 +74,11 @@ package body Ricemath_Psychro.Uncertainty is
          end loop;
       end Fail;
    begin
+      if Call = null then
+         Code := 5;
+         Fail ("uncertainty C library is not linked");
+         return Answer;
+      end if;
       if Links'Length (1) /= 0 then
          if Links'Length (1) /= N or else Links'Length (2) /= N then
             Code := 7;
