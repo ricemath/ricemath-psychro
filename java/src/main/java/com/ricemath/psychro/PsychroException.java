@@ -25,6 +25,11 @@ public final class PsychroException extends RuntimeException {
     static PsychroException of(String function, int code, String[] inputs) {
         int index = code >= 256 ? code / 256 - 1 : -1;
         String name = index >= 0 && index < inputs.length ? inputs[index] : null;
+        if ((code & 0xff) == 6) {
+            name = name == null ? "std_dev" : name + ".std_dev";
+        } else if ((code & 0xff) == 7) {
+            name = "correlation";
+        }
         return new PsychroException(ErrorKind.fromCode(code), function, name == null ? -1 : index, name);
     }
 
