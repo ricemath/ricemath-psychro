@@ -27,3 +27,4 @@ All C-ABI Rust tests passed. The full gate retry is running with the corrected l
 Full-gate workspace tests are passing, including existing uncertainty seam and covariance tests; continuing through embedded and binding checks.
 Workspace suite completed; no_std test suite is progressing without new failures. Keeping the implementation stable during the full validation run.
 The Cortex-M no_std static library builds and its 520 exports match both headers. The focused C test also satisfies the under-one-minute runtime limit.
+Full gate continues through SIMD build/test coverage; host and ARM C ABI symbol checks and focused runtime checks are green.
