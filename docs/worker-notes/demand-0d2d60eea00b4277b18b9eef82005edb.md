@@ -11,3 +11,4 @@ The browser smoke cannot start because this offline environment has no playwrigh
 The complete Python test suite passes: 291 tests in 11.59 s. The gate has passed the core uncertainty checks and continues; no further implementation changes are planned.
 Matched the exact gate Ruff options: --select ALL re-enables assertions and trailing-comma rules, so replaced test assertions with narrowing pytest.fail branches and formatted trailing commas. No numerical behavior changed.
 Exact gate Ruff checks and formatting now pass, targeted Pyright still has zero findings, and all 39 uncertainty tests pass after the lint adjustment. Waiting for the full gate, currently in Rust uncertainty tests.
+The full gate has reached aarch64 SIMD testing under qemu after passing the host uncertainty tests. No new source changes are needed; continuing validation.
