@@ -22,7 +22,10 @@ fn kind_three_has_the_no_convergence_name_at_any_position() {
 fn neighbour_kinds_and_unknown_codes() {
     assert_eq!(name(2), "inconsistent_inputs");
     assert_eq!(name(4), "non_finite");
-    assert_eq!(name(6), "unknown");
+    assert_eq!(name(6), "bad_std_dev");
+    assert_eq!(name(7), "bad_correlation");
+    assert_eq!(name(8), "unavailable");
+    assert_eq!(name(9), "unknown");
     assert_eq!(name(255), "unknown");
     assert_eq!(name(256), "ok");
     assert_eq!(capi::rm_psychro_error_kind(256 + 3), 3);

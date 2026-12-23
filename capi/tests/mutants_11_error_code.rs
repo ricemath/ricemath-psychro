@@ -15,7 +15,10 @@ fn every_kind_ignores_signed_input_bits() {
         (3, c"no_convergence"),
         (4, c"non_finite"),
         (5, c"null_pointer"),
-        (6, c"unknown"),
+        (6, c"bad_std_dev"),
+        (7, c"bad_correlation"),
+        (8, c"unavailable"),
+        (9, c"unknown"),
         (255, c"unknown"),
     ] {
         for input_bits in [0, 256, 512, 768, i32::MIN, -256] {

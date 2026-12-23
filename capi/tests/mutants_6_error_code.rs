@@ -43,7 +43,10 @@ fn every_kind_name_matches_its_low_byte_and_ends_with_nul() {
         (3, c"no_convergence"),
         (4, c"non_finite"),
         (5, c"null_pointer"),
-        (6, c"unknown"),
+        (6, c"bad_std_dev"),
+        (7, c"bad_correlation"),
+        (8, c"unavailable"),
+        (9, c"unknown"),
         (255, c"unknown"),
     ] {
         for high in [0, 256, 512, 768] {

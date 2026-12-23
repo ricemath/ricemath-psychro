@@ -20,3 +20,5 @@ The browser smoke attempt could not import Playwright in the default Python envi
 All new focused checks remain green; waiting for workspace compilation in the full gate. No core formulas, fixtures, specifications, or plain ABI declarations were changed.
 The requested Playwright package is absent from both installed Python and Node environments, so browser smoke cannot run offline. No HTML or served-page behavior changed; C and Node documentation validation passed.
 AddressSanitizer/UBSan replay and thread checks pass. Full gate is compiling workspace test targets; strict C lint, Python lint, generated-file checks and targeted documentation checks are green.
+Waiting for the full gate workspace build; no further source changes are needed while checks run.
+The full gate reached workspace tests and found older error-helper tests treating new kind 6 as unknown. Updating these inventories for new uncertainty kinds 6–8 while preserving every existing kind number.
