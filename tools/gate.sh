@@ -20,7 +20,7 @@ require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool '$1' is 
 step "required tools and Rust targets"
 for tool in python3 cargo rustup gcc g++ cc c++ clang-tidy cppcheck node tsc ruff \
             go gofumpt goimports staticcheck golangci-lint maturin nm \
-            Rscript R find sort grep awk diff javac java javadoc; do
+            Rscript R find sort grep awk diff javac java javadoc dotnet; do
   require_tool "$tool"
 done
 installed_targets=$(rustup target list --installed) || fail "cannot list installed Rust targets"
@@ -171,7 +171,7 @@ for need in spec/psychro/sat_vap_pres.yaml src/si.rs Cargo.toml README.md LICENS
 done
 while IFS= read -r listed; do
     case "$listed" in
-        tools/*|site/*|python/*|go/*|perl/*|ada/*|matlab/*|capi/*|java/*|wasm/*)
+        tools/*|site/*|python/*|go/*|perl/*|ada/*|matlab/*|capi/*|java/*|csharp/*|wasm/*)
             echo "cargo package --list holds a path that must stay out of the crate: $listed" >&2
             exit 1 ;;
     esac
@@ -734,5 +734,19 @@ env -u RICEMATH_PSYCHRO_LIB -u LD_LIBRARY_PATH java --enable-native-access=ALL-U
   -cp target/java/ricemath-psychro.jar:target/java/jar-test com.ricemath.psychro.LoaderTest
 python3 -I java/check_pom.py java/pom.xml Cargo.toml .github/workflows/maven.yml
 node java/test_packaging.mjs
+
+step "C#: generated source is current, build with warnings as errors (no package source), dotnet format, tests over the C library (csharp/)"
+cargo build --offline --locked $J --release -p ricemath-psychro-capi
+python3 -I csharp/gen_csharp.py
+git diff --quiet -- csharp/src/Psychro.g.cs csharp/README.md || fail "csharp/src/Psychro.g.cs or csharp/README.md is not current: commit the output of python3 -I csharp/gen_csharp.py"
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+mkdir -p target/csharp/nosource
+dotnet restore csharp/tests/RiceMath.Psychro.Tests.csproj --source "$PWD/target/csharp/nosource"
+dotnet build csharp/tests/RiceMath.Psychro.Tests.csproj --no-restore -warnaserror
+dotnet format csharp/src/RiceMath.Psychro.csproj --verify-no-changes --no-restore
+dotnet format csharp/tests/RiceMath.Psychro.Tests.csproj --verify-no-changes --no-restore
+RICEMATH_PSYCHRO_LIB="$PWD/target/release/libricemath_psychro_capi.so" \
+  dotnet target/csharp/bin/RiceMath.Psychro.Tests/Debug/net10.0/RiceMath.Psychro.Tests.dll \
+  target/gate/capi-replay-table.txt capi/generated/ricemath_psychro.h csharp/README.md
 
 printf '\nGATE GREEN\n'
