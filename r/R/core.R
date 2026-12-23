@@ -1,17 +1,18 @@
 # Hand-written core: the call helper, the error class and the version.
 
 .rm_call <- function(base, unit, prec, args, out_names, in_names) {
-  x <- tryCatch(vapply(args, function(a) {
-    if (inherits(a, "uncertain")) {
-      stop(structure(list(message = "measured input", call = NULL),
-                     class = c("ricemath_measured_input", "error", "condition")))
+  measured <- FALSE
+  x <- vapply(args, function(a) {
+    if (is.object(a) && inherits(a, "uncertain")) {
+      measured <<- TRUE
+      return(0)
     }
     if (!is.numeric(a) || length(a) != 1L) {
       stop("each input must be one number", call. = FALSE)
     }
     as.double(a)
-  }, numeric(1)), ricemath_measured_input = function(e) NULL)
-  if (is.null(x)) return(.rm_uncertain(base, unit, prec, args, out_names, in_names))
+  }, numeric(1))
+  if (measured) return(.rm_uncertain(base, unit, prec, args, out_names, in_names))
   res <- .Call(rm_r_call, base, unit, prec, unname(x))
   if (is.integer(res)) {
     .rm_stop(res, in_names)

@@ -13,3 +13,4 @@ Gate found forbidden noqa comments; removed them using lazy module lookup. Corre
 R focused suite passes including signed zero. Replaced broad R conversion error handling with a private measured-input condition, preserving ordinary missing-argument errors without extra warnings.
 Corrected an incomplete error-helper replacement exposed by the focused run; rerunning checks before the full gate. Browser smoke test is blocked because Python lacks Playwright; no HTML was changed.
 Shared the binding error mapping from its defining module to satisfy strict lint rules. Focused Python tests now cover 25 cases; starting another full gate with lint corrections applied.
+All 25 focused Python cases pass in under one second. Removed exception handling from the ordinary R path; only S3 objects need an uncertainty class check. One full gate remains running.
