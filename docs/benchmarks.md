@@ -14,7 +14,7 @@ cargo bench --offline --locked --bench batch -- --write docs/benchmarks.md --not
 
 SIMD timings require `--features simd`; without it, both batch columns use scalar kernels.
 
-Measures all six SI batch functions with a scalar loop, old Result outputs and new value/status outputs. Both batch forms run with plain scalar kernels and with SIMD kernels.
+Measures all six SI batch functions with a scalar loop, old Result outputs and new value/status outputs. Both batch forms run with plain scalar kernels and with SIMD kernels. Old means the current Result compatibility API, which calls the new value/status path; it is not a historical binary.
 
 Lane k of n uses t_dry_bulb = -20 + 60 * k / n degC, hum_ratio = 0.001 + 0.02 * k / n, pressure = 101325 Pa, and vap_pres = 100 + 3000 * k / n Pa, with separate multiplies and adds. Inputs and output storage are allocated before timing. Each way checks every lane against the scalar loop bit for bit before timing. Batch kernels run in separate child processes because selection happens once per process.
 
