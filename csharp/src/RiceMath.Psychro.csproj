@@ -11,4 +11,8 @@
     <RootNamespace>RiceMath.Psychro</RootNamespace>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Compile Remove="obj/**;bin/**" />
+  </ItemGroup>
+
 </Project>
