@@ -17,3 +17,4 @@ The gate passed ARM emulation and WebAssembly/Node checks and is progressing thr
 Full gate stopped in Go staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME in target/gate-cache so tools can write their caches.
 The full gate rerun is active with writable tool caches. Targeted Python checks have passed; waiting for the unchanged cross-language gate.
 The gate rerun continues after host uncertainty validation; keeping the writable-cache environment and waiting for binding checks and the final result.
+The full gate is still running core property and uncertainty checks without reported failures. No further source changes; next step remains completion of binding and packaging validation.
