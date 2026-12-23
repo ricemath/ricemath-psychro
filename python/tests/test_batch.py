@@ -3,11 +3,15 @@
 """Compare the batch functions of the public package with its scalar calls."""
 
 import math
+import runpy
 import struct
 from array import array
+from pathlib import Path
+from types import SimpleNamespace
 
 import pyrmathpsychro as psy
 import pytest
+from pyrmathpsychro import _batch
 from test_call import check
 from test_replay import decode, parse, read_lines
 
@@ -96,10 +100,6 @@ def test_pilot_one_c_call_with_overlapping_readonly_input(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Given overlapping columns, when a pilot runs, then one C call preserves every lane."""
-    from types import SimpleNamespace
-
-    from pyrmathpsychro import _batch
-
     suffix = "" if code == "d" else "_f32"
     symbol = f"rm_psychro_moist_air_enthalpy_si{suffix}_batch"
     native = getattr(_batch.LIB, symbol)
@@ -137,14 +137,13 @@ def test_pilot_one_c_call_with_overlapping_readonly_input(
             check(struct.pack(code, out["moist_air_enthalpy"][lane]), struct.pack(code, expected))
 
 
-def test_documented_pilot_example(capsys: pytest.CaptureFixture[str]) -> None:
+def test_documented_pilot_example(capsys: pytest.CaptureFixture[str], tmp_path: Path) -> None:
     """Given the Python guide example, when run, then its output equals the printed block."""
-    from pathlib import Path
-
     document = (Path(__file__).resolve().parents[2] / "docs/python.md").read_text()
     example = document.split("For `moist_air_enthalpy`,", 1)[1]
     program = example.split("```python\n", 1)[1].split("```", 1)[0]
-    # The program is a committed example from this repository.
-    exec(compile(program, "docs/python.md", "exec"), {})
+    path = tmp_path / "example.py"
+    path.write_text(program, encoding="utf-8")
+    runpy.run_path(str(path))
     expected = example.split("```text\n", 1)[1].split("```", 1)[0]
     check(capsys.readouterr().out, expected)

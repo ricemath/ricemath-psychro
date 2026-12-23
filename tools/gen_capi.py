@@ -253,8 +253,8 @@ def batch_symbol(fn: Fn, kind: tuple[str, str, str, str]) -> dict[str, list[str]
             f"int32_t {symbol}({', '.join(cargs)});", "",
         ],
         "funcs": [
-            f"| `{symbol}` | {fn.variant.upper()} | {ctyp} | count, {params} "
-            "(scalar units per lane) | out (scalar unit), status (code) |",
+            (f"| `{symbol}` | {fn.variant.upper()} | {ctyp} | count, {params} "
+             "(scalar units per lane) | out (scalar unit), status (code) |"),
         ],
     }
 
