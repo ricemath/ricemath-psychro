@@ -4,6 +4,7 @@ Run: python3 -I fortran/tools/gen_fortran.py [output-root]
 Reads capi/generated/ricemath_psychro.h. Writes fortran/src/ricemath_psychro.f90 and
 fortran/test/replay_table.f90 under the output root (default: the repository).
 """
+import importlib.util
 import re
 import sys
 from pathlib import Path
@@ -122,8 +123,12 @@ end module ricemath_psychro
 
 def module_text(protos: list) -> str:
     """Return the source of the module."""
+    spec = importlib.util.spec_from_file_location("uncertain", REPO / "tools/gen_native_uncertain.py")
+    uncertain = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(uncertain)
+    declarations, imports, bodies = uncertain.fortran_parts(protos, wrap)
     pub, ifc = [], []
-    for name, ret, args in protos:
+    for i, (name, ret, args) in enumerate(protos):
         if ret != "int32_t" or name == "rm_psychro_error_kind":
             continue
         fname = name[3:]  # Fortran names have 63 characters at most: drop the "rm_"
@@ -132,7 +137,7 @@ def module_text(protos: list) -> str:
         pub.append(fname)
         names = [a[2] for a in args]
         kinds = sorted({KIND[a[0]] for a in args} | {"c_int32_t"})
-        ifc.append(wrap(f"        function {fname}(", names,
+        ifc.append(wrap(f"        function plain_{i}(", names,
                         f') &\n            bind(C, name="{name}") result(code)', "            "))
         ifc.append(f"            import :: {', '.join(kinds)}")
         for t, ptr, a in args:
@@ -147,7 +152,9 @@ def module_text(protos: list) -> str:
     text = TEMPLATE_HEAD
     for n in pub:
         text += f"    public :: {n}\n"
-    return text + TEMPLATE_MID + "\n".join(ifc) + "\n" + TEMPLATE_TAIL
+    tail = TEMPLATE_TAIL.replace("end module ricemath_psychro", bodies + "\nend module ricemath_psychro")
+    text = text.replace("c_null_char, c_associated, c_f_pointer", "c_null_char, c_associated, c_f_pointer, c_loc, c_null_ptr")
+    return text + declarations + TEMPLATE_MID + imports + "\n".join(ifc) + "\n" + tail
 
 
 def table_text(protos: list) -> str:
