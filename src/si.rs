@@ -13,6 +13,9 @@ use crate::system::{MoistAir, SI as SYSTEM};
 
 /// All main properties from dry-bulb temperature, relative humidity and pressure.
 ///
+/// Gives you the whole moist-air state in one call, when you know the temperature, the relative
+/// humidity and the pressure. Use it when you need many properties at once.
+///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
 /// Calculated dew-point and wet-bulb temperatures meet a solver tolerance of 1e-9 K.
@@ -79,6 +82,13 @@ use crate::system::{MoistAir, SI as SYSTEM};
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It calls [`hum_ratio_from_rel_hum`], [`t_wet_bulb_from_hum_ratio`],
+/// [`t_dew_point_from_hum_ratio`], [`moist_air_enthalpy`], [`moist_air_volume`] and
+/// [`degree_of_saturation`]. The other two entry points are [`calc_from_t_dew_point`] and
+/// [`calc_from_t_wet_bulb`].
+///
 /// # See also
 ///
 /// * [`calc_from_t_dew_point`]: the same state from a dew point.
@@ -99,6 +109,9 @@ pub fn calc_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> Result
 }
 
 /// All main properties from dry-bulb temperature, dew-point temperature and pressure.
+///
+/// Gives you the whole moist-air state in one call, when you know the temperature, the dew point
+/// and the pressure. Use it when you need many properties at once.
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
@@ -167,6 +180,11 @@ pub fn calc_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> Result
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It calls [`hum_ratio_from_t_dew_point`] and then the same steps as [`calc_from_rel_hum`]. The
+/// third entry point is [`calc_from_t_wet_bulb`].
+///
 /// # See also
 ///
 /// * [`calc_from_rel_hum`]: the same state from a relative humidity.
@@ -191,6 +209,9 @@ pub fn calc_from_t_dew_point(
 }
 
 /// All main properties from dry-bulb temperature, wet-bulb temperature and pressure.
+///
+/// Gives you the whole moist-air state in one call, when you know the dry-bulb and wet-bulb
+/// temperatures and the pressure. Use it when you need many properties at once.
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
@@ -260,6 +281,11 @@ pub fn calc_from_t_dew_point(
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It calls [`hum_ratio_from_t_wet_bulb`] and then the same steps as [`calc_from_rel_hum`]. The
+/// other entry points are [`calc_from_t_dew_point`] and [`calc_from_rel_hum`].
+///
 /// # See also
 ///
 /// * [`calc_from_rel_hum`]: the same state from a relative humidity.
@@ -284,6 +310,9 @@ pub fn calc_from_t_wet_bulb(
 }
 
 /// Degree of saturation: humidity ratio over the humidity ratio of saturated air at the same temperature and pressure.
+///
+/// Tells you how full of water the air is, compared with full air at the same temperature and
+/// pressure. The answer is 0 for dry air and 1 for full air.
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
@@ -337,6 +366,13 @@ pub fn calc_from_t_wet_bulb(
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It divides by [`sat_hum_ratio`]. Compare it with [`rel_hum_from_hum_ratio`], which uses
+/// pressures. [`calc_from_rel_hum`] and its siblings return it in the `MoistAir` state. For the
+/// idea behind the method, read about the [relative
+/// humidity](https://en.wikipedia.org/wiki/Relative_humidity) (Wikipedia).
+///
 /// # See also
 ///
 /// * [`rel_hum_from_hum_ratio`]: the ratio of vapour pressures instead.
@@ -358,6 +394,9 @@ pub fn degree_of_saturation(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> R
 }
 
 /// Density of dry air from dry-bulb temperature and pressure.
+///
+/// Tells you the mass of 1 m3 of dry air, at a temperature and a pressure. Use it to turn an air
+/// flow in volume into a flow in mass.
 ///
 /// # Arguments
 ///
@@ -407,6 +446,12 @@ pub fn degree_of_saturation(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> R
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It is the inverse of [`dry_air_volume`]. For humid air use [`moist_air_density`]. For the idea
+/// behind the method, read about the [ideal gas law](https://en.wikipedia.org/wiki/Ideal_gas_law)
+/// (Wikipedia).
+///
 /// # See also
 ///
 /// * [`dry_air_volume`]: the inverse quantity, volume per mass.
@@ -429,6 +474,9 @@ pub fn dry_air_density(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
 }
 
 /// Enthalpy of dry air from dry-bulb temperature.
+///
+/// Tells you the heat content of 1 kg of dry air at a temperature. Use it to size heating or
+/// cooling.
 ///
 /// # Arguments
 ///
@@ -474,6 +522,12 @@ pub fn dry_air_density(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// Add the water to get the full value with [`moist_air_enthalpy`]. Dry air has no water, so the
+/// humidity ratio is 0. For the idea behind the method, read about the
+/// [Enthalpy](https://en.wikipedia.org/wiki/Enthalpy) (Wikipedia).
+///
 /// # See also
 ///
 /// * [`moist_air_enthalpy`]: includes the water vapour.
@@ -495,6 +549,9 @@ pub fn dry_air_enthalpy(t_dry_bulb: f64) -> Result<f64, Error> {
 }
 
 /// Specific volume of dry air from dry-bulb temperature and pressure.
+///
+/// Tells you how much space 1 kg of dry air takes, at a temperature and a pressure. Use it to
+/// size fans and ducts.
 ///
 /// # Arguments
 ///
@@ -543,6 +600,12 @@ pub fn dry_air_enthalpy(t_dry_bulb: f64) -> Result<f64, Error> {
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// Its inverse is [`dry_air_density`]. For humid air use [`moist_air_volume`], which adds the
+/// effect of the water. For the idea behind the method, read about the [ideal gas
+/// law](https://en.wikipedia.org/wiki/Ideal_gas_law) (Wikipedia).
+///
 /// # See also
 ///
 /// * [`dry_air_density`]: the inverse quantity, mass per volume.
@@ -564,6 +627,9 @@ pub fn dry_air_volume(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
 }
 
 /// Humidity ratio from moist-air enthalpy and dry-bulb temperature.
+///
+/// Tells you the humidity ratio when you know the heat content and the air temperature. Use it to
+/// undo a moist-air enthalpy calculation.
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
@@ -615,6 +681,11 @@ pub fn dry_air_volume(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It is the reverse of [`moist_air_enthalpy`] for the humidity ratio. The sibling
+/// [`t_dry_bulb_from_enthalpy_and_hum_ratio`] solves for the temperature.
+///
 /// # See also
 ///
 /// * [`moist_air_enthalpy`]: the inverse in the humidity ratio.
@@ -639,6 +710,10 @@ pub fn hum_ratio_from_enthalpy_and_t_dry_bulb(
 }
 
 /// Humidity ratio from dry-bulb temperature, relative humidity and pressure.
+///
+/// Tells you how many kg of water the air holds for each kg of dry air, when you know the
+/// temperature, the relative humidity and the pressure. Use it when a sensor gives relative
+/// humidity.
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
@@ -694,6 +769,12 @@ pub fn hum_ratio_from_enthalpy_and_t_dry_bulb(
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It chains [`vap_pres_from_rel_hum`] and [`hum_ratio_from_vap_pres`]. Reverse it with
+/// [`rel_hum_from_hum_ratio`]. The result feeds [`moist_air_enthalpy`], [`moist_air_volume`] and
+/// [`t_wet_bulb_from_hum_ratio`].
+///
 /// # See also
 ///
 /// * [`rel_hum_from_hum_ratio`]: the inverse.
@@ -716,6 +797,9 @@ pub fn hum_ratio_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> R
 }
 
 /// Humidity ratio from specific humidity.
+///
+/// Changes a specific humidity into a humidity ratio. Use it when your data counts water per kg
+/// of moist air.
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
@@ -763,6 +847,12 @@ pub fn hum_ratio_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> R
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It is the reverse of [`specific_hum_from_hum_ratio`]. Its result feeds functions such as
+/// [`moist_air_enthalpy`] and [`t_wet_bulb_from_hum_ratio`]. For the idea behind the method, read
+/// about the [specific humidity](https://en.wikipedia.org/wiki/Specific_humidity) (Wikipedia).
+///
 /// # See also
 ///
 /// * [`specific_hum_from_hum_ratio`]: the inverse.
@@ -784,6 +874,9 @@ pub fn hum_ratio_from_specific_hum(specific_hum: f64) -> Result<f64, Error> {
 }
 
 /// Humidity ratio from dew-point temperature and pressure.
+///
+/// Tells you the humidity ratio of the air when you know its dew point and the pressure. Use it
+/// when a dew-point sensor is your source.
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
@@ -837,6 +930,12 @@ pub fn hum_ratio_from_specific_hum(specific_hum: f64) -> Result<f64, Error> {
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It chains [`vap_pres_from_t_dew_point`] and [`hum_ratio_from_vap_pres`]. The reverse is
+/// [`t_dew_point_from_hum_ratio`]. For the idea behind the method, read about the [dew
+/// point](https://en.wikipedia.org/wiki/Dew_point) (Wikipedia).
+///
 /// # See also
 ///
 /// * [`t_dew_point_from_hum_ratio`]: the inverse.
@@ -859,6 +958,9 @@ pub fn hum_ratio_from_t_dew_point(t_dew_point: f64, pressure: f64) -> Result<f64
 }
 
 /// Humidity ratio from dry-bulb and wet-bulb temperatures and pressure.
+///
+/// Tells you the humidity ratio when you know the dry-bulb and wet-bulb temperatures and the
+/// pressure. Use it when you have a wet-bulb thermometer.
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
@@ -914,6 +1016,14 @@ pub fn hum_ratio_from_t_dew_point(t_dew_point: f64, pressure: f64) -> Result<f64
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// This is the direct way from a wet bulb to a humidity ratio. The reverse needs a search: see
+/// [`t_wet_bulb_from_hum_ratio`]. It uses [`sat_vap_pres`] at the wet bulb.
+/// [`calc_from_t_wet_bulb`] gives the full state from the same inputs. For the idea behind the
+/// method, read about the [wet-bulb
+/// thermometer](https://en.wikipedia.org/wiki/Wet-bulb_temperature) (Wikipedia).
+///
 /// # See also
 ///
 /// * [`t_wet_bulb_from_hum_ratio`]: the inverse (a solver).
@@ -940,6 +1050,9 @@ pub fn hum_ratio_from_t_wet_bulb(
 }
 
 /// Humidity ratio from vapour pressure and total pressure.
+///
+/// Tells you how many kg of water the air holds for each kg of dry air, when you know the vapour
+/// pressure. Use it to move from a pressure view to a mass view.
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
@@ -993,6 +1106,13 @@ pub fn hum_ratio_from_t_wet_bulb(
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It is the reverse of [`vap_pres_from_hum_ratio`]. The humidity functions that start from a
+/// temperature, such as [`hum_ratio_from_rel_hum`] and [`hum_ratio_from_t_dew_point`], call this
+/// step. For the idea behind the method, read about the [humidity
+/// ratio](https://en.wikipedia.org/wiki/Mixing_ratio) (Wikipedia).
+///
 /// # See also
 ///
 /// * [`vap_pres_from_hum_ratio`]: the inverse.
@@ -1015,6 +1135,9 @@ pub fn hum_ratio_from_vap_pres(vap_pres: f64, pressure: f64) -> Result<f64, Erro
 }
 
 /// Density of moist air: mass of dry air plus water per volume.
+///
+/// Tells you the mass of 1 m3 of moist air, water included. Use it to turn an air flow in volume
+/// into a flow in mass.
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
@@ -1070,6 +1193,10 @@ pub fn hum_ratio_from_vap_pres(vap_pres: f64, pressure: f64) -> Result<f64, Erro
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It builds on [`moist_air_volume`]. For dry air use [`dry_air_density`].
+///
 /// # See also
 ///
 /// * [`moist_air_volume`]: volume per mass of dry air.
@@ -1092,6 +1219,9 @@ pub fn moist_air_density(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Resu
 }
 
 /// Enthalpy of moist air per mass of dry air.
+///
+/// Tells you the heat content of moist air, for each kg of dry air in it. Use it to size heating,
+/// cooling and drying.
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
@@ -1142,6 +1272,14 @@ pub fn moist_air_density(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Resu
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It builds on [`dry_air_enthalpy`]. Solve it for temperature with
+/// [`t_dry_bulb_from_enthalpy_and_hum_ratio`], or for the humidity ratio with
+/// [`hum_ratio_from_enthalpy_and_t_dry_bulb`]. For full air use [`sat_air_enthalpy`]. For the
+/// idea behind the method, read about the [Enthalpy](https://en.wikipedia.org/wiki/Enthalpy)
+/// (Wikipedia).
+///
 /// # See also
 ///
 /// * [`t_dry_bulb_from_enthalpy_and_hum_ratio`]: the inverse in temperature.
@@ -1164,6 +1302,9 @@ pub fn moist_air_enthalpy(t_dry_bulb: f64, hum_ratio: f64) -> Result<f64, Error>
 }
 
 /// Specific volume of moist air per mass of dry air.
+///
+/// Tells you how much space moist air takes, for each kg of dry air in it. Use it to size fans
+/// and ducts.
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
@@ -1208,6 +1349,13 @@ pub fn moist_air_enthalpy(t_dry_bulb: f64, hum_ratio: f64) -> Result<f64, Error>
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It extends [`dry_air_volume`]. The mass of the moist air is (1 + W), so [`moist_air_density`]
+/// divides by this volume. Reverse it for the temperature with
+/// [`t_dry_bulb_from_moist_air_volume_and_hum_ratio`]. For the idea behind the method, read about
+/// the [ideal gas law](https://en.wikipedia.org/wiki/Ideal_gas_law) (Wikipedia).
+///
 /// # See also
 ///
 /// * [`dry_air_volume`]: the same quantity for dry air.
@@ -1230,6 +1378,9 @@ pub fn moist_air_volume(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Resul
 }
 
 /// Relative humidity from dry-bulb temperature, humidity ratio and pressure.
+///
+/// Tells you the relative humidity when you know how much water the air holds by mass. Use it to
+/// show a humidity that people know.
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
@@ -1274,6 +1425,11 @@ pub fn moist_air_volume(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Resul
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It is the reverse of [`hum_ratio_from_rel_hum`]. It uses [`vap_pres_from_hum_ratio`] and
+/// [`sat_vap_pres`]. The function [`vapor_pressure_deficit`] builds on it.
+///
 /// # See also
 ///
 /// * [`hum_ratio_from_rel_hum`]: the inverse.
@@ -1300,6 +1456,9 @@ pub fn rel_hum_from_hum_ratio(
 }
 
 /// Relative humidity from dry-bulb and dew-point temperatures.
+///
+/// Tells you the relative humidity when you know the air temperature and the dew point. Use it to
+/// turn a dew-point reading into a humidity that people know.
 ///
 /// # Arguments
 ///
@@ -1338,6 +1497,12 @@ pub fn rel_hum_from_hum_ratio(
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// The reverse is [`t_dew_point_from_rel_hum`]. It uses [`sat_vap_pres`] twice. For a state from
+/// a wet bulb, use [`rel_hum_from_t_wet_bulb`]. For the idea behind the method, read about the
+/// [dew point](https://en.wikipedia.org/wiki/Dew_point) (Wikipedia).
+///
 /// # See also
 ///
 /// * [`t_dew_point_from_rel_hum`]: the inverse.
@@ -1360,6 +1525,9 @@ pub fn rel_hum_from_t_dew_point(t_dry_bulb: f64, t_dew_point: f64) -> Result<f64
 }
 
 /// Relative humidity from dry-bulb and wet-bulb temperatures and pressure.
+///
+/// Tells you the relative humidity when you know the dry-bulb and wet-bulb temperatures and the
+/// pressure. Use it with a wet-bulb thermometer.
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
@@ -1405,6 +1573,12 @@ pub fn rel_hum_from_t_dew_point(t_dry_bulb: f64, t_dew_point: f64) -> Result<f64
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It chains [`hum_ratio_from_t_wet_bulb`] and [`rel_hum_from_hum_ratio`]. The reverse is
+/// [`t_wet_bulb_from_rel_hum`]. For the idea behind the method, read about the
+/// [wet-bulb](https://en.wikipedia.org/wiki/Wet-bulb_temperature) (Wikipedia).
+///
 /// # See also
 ///
 /// * [`t_wet_bulb_from_rel_hum`]: the inverse.
@@ -1431,6 +1605,9 @@ pub fn rel_hum_from_t_wet_bulb(
 }
 
 /// Relative humidity from dry-bulb temperature and vapour pressure.
+///
+/// Tells you how full of water the air is, as a fraction, when you know the vapour pressure. Use
+/// it to show a humidity that people know.
 ///
 /// # Arguments
 ///
@@ -1470,6 +1647,13 @@ pub fn rel_hum_from_t_wet_bulb(
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It is the reverse of [`vap_pres_from_rel_hum`] and divides by [`sat_vap_pres`]. If you know
+/// the humidity ratio instead of the vapour pressure, use [`rel_hum_from_hum_ratio`]. For the
+/// idea behind the method, read about the [relative
+/// humidity](https://en.wikipedia.org/wiki/Relative_humidity) (Wikipedia).
+///
 /// # See also
 ///
 /// * [`vap_pres_from_rel_hum`]: the inverse.
@@ -1492,6 +1676,9 @@ pub fn rel_hum_from_vap_pres(t_dry_bulb: f64, vap_pres: f64) -> Result<f64, Erro
 }
 
 /// Enthalpy of saturated air from dry-bulb temperature and pressure.
+///
+/// Tells you the heat content of air that is full of water, at a given temperature and pressure.
+/// Use it for cooling-coil and drying work.
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
@@ -1533,6 +1720,12 @@ pub fn rel_hum_from_vap_pres(t_dry_bulb: f64, vap_pres: f64) -> Result<f64, Erro
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It chains [`sat_hum_ratio`] and [`moist_air_enthalpy`]. Compare it with the enthalpy of your
+/// air, to see how far the air is from full. For the idea behind the method, read about the
+/// [enthalpy](https://en.wikipedia.org/wiki/Enthalpy) (Wikipedia).
+///
 /// # See also
 ///
 /// * [`moist_air_enthalpy`]: any humidity ratio.
@@ -1555,6 +1748,9 @@ pub fn sat_air_enthalpy(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
 }
 
 /// Humidity ratio of saturated air from dry-bulb temperature and pressure.
+///
+/// Tells you the most water that air can carry, in kg per kg of dry air, at a given temperature
+/// and pressure. Use it to know when air is full.
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
@@ -1597,6 +1793,11 @@ pub fn sat_air_enthalpy(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It chains [`sat_vap_pres`] and [`hum_ratio_from_vap_pres`]. [`degree_of_saturation`] divides a
+/// humidity ratio by it. [`sat_air_enthalpy`] uses it.
+///
 /// # See also
 ///
 /// * [`hum_ratio_from_rel_hum`]: any relative humidity.
@@ -1619,6 +1820,9 @@ pub fn sat_hum_ratio(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
 }
 
 /// Saturation vapour pressure of water over ice or liquid water, from dry-bulb temperature.
+///
+/// Tells you the most water vapour that air can hold at a given temperature, written as a
+/// pressure. Use it as the base of most humidity work.
 ///
 /// The saturation pressure switches from the ice equation to the liquid-water equation at the
 /// triple point; the two do not meet exactly (a step of about 6e-9 relative in SI).
@@ -1658,6 +1862,13 @@ pub fn sat_hum_ratio(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It is the base of the humidity functions. [`vap_pres_from_rel_hum`] multiplies it by the
+/// relative humidity. [`rel_hum_from_vap_pres`] divides by it. [`sat_hum_ratio`] turns it into a
+/// humidity ratio. For the idea behind the method, read about the [partial
+/// pressure](https://en.wikipedia.org/wiki/Partial_pressure) (Wikipedia).
+///
 /// # See also
 ///
 /// * [`vap_pres_from_rel_hum`]: this value times the relative humidity.
@@ -1680,6 +1891,9 @@ pub fn sat_vap_pres(t_dry_bulb: f64) -> Result<f64, Error> {
 }
 
 /// Sea-level pressure from station pressure, altitude and dry-bulb temperature.
+///
+/// Tells you what the pressure would be at sea level, when you know the pressure at your height.
+/// Use it to compare readings from places at different heights.
 ///
 /// # Arguments
 ///
@@ -1722,6 +1936,13 @@ pub fn sat_vap_pres(t_dry_bulb: f64) -> Result<f64, Error> {
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It is the reverse of [`station_pressure`]. Do not use its result for humidity work at the
+/// station. For that, use the station pressure itself as the `pressure` input. For the idea
+/// behind the method, read about the [hypsometric
+/// equation](https://en.wikipedia.org/wiki/Hypsometric_equation) (Wikipedia).
+///
 /// # See also
 ///
 /// * [`station_pressure`]: the inverse.
@@ -1748,6 +1969,9 @@ pub fn sea_level_pressure(
 }
 
 /// Specific humidity (water per mass of moist air) from humidity ratio.
+///
+/// Changes a humidity ratio into a specific humidity. The first counts water per kg of dry air.
+/// The second counts water per kg of moist air.
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
@@ -1787,6 +2011,13 @@ pub fn sea_level_pressure(
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It is the reverse of [`hum_ratio_from_specific_hum`]. Most other functions of this library
+/// take the humidity ratio, so convert a specific humidity first. For the idea behind the method,
+/// read about the [specific humidity](https://en.wikipedia.org/wiki/Specific_humidity)
+/// (Wikipedia).
+///
 /// # See also
 ///
 /// * [`hum_ratio_from_specific_hum`]: the inverse.
@@ -1808,6 +2039,9 @@ pub fn specific_hum_from_hum_ratio(hum_ratio: f64) -> Result<f64, Error> {
 }
 
 /// Pressure of the standard atmosphere at an altitude.
+///
+/// Tells you the air pressure of a standard atmosphere at a height above sea level. Use it when
+/// you have no barometer reading.
 ///
 /// # Arguments
 ///
@@ -1846,6 +2080,13 @@ pub fn specific_hum_from_hum_ratio(hum_ratio: f64) -> Result<f64, Error> {
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`station_pressure`] instead if you know the sea-level pressure of the day. The result is
+/// the `pressure` input of most other functions. The matching temperature is
+/// [`standard_atm_temperature`]. For the idea behind the method, read about the [standard
+/// atmosphere](https://en.wikipedia.org/wiki/International_Standard_Atmosphere) (Wikipedia).
+///
 /// # See also
 ///
 /// * [`standard_atm_temperature`]: temperature of the same atmosphere.
@@ -1867,6 +2108,9 @@ pub fn standard_atm_pressure(altitude: f64) -> Result<f64, Error> {
 }
 
 /// Temperature of the standard atmosphere at an altitude.
+///
+/// Tells you the air temperature of a standard atmosphere at a height above sea level. Use it as
+/// a default when you have no measured temperature.
 ///
 /// # Arguments
 ///
@@ -1902,6 +2146,12 @@ pub fn standard_atm_pressure(altitude: f64) -> Result<f64, Error> {
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It pairs with [`standard_atm_pressure`]. Both describe the same model atmosphere. For the idea
+/// behind the method, read about the [standard
+/// atmosphere](https://en.wikipedia.org/wiki/International_Standard_Atmosphere) (Wikipedia).
+///
 /// # See also
 ///
 /// * [`standard_atm_pressure`]: pressure of the same atmosphere.
@@ -1923,6 +2173,9 @@ pub fn standard_atm_temperature(altitude: f64) -> Result<f64, Error> {
 }
 
 /// Station pressure from sea-level pressure, altitude and dry-bulb temperature (inverse of `sea_level_pressure`).
+///
+/// Tells you the pressure that a barometer shows at your height, when you know the sea-level
+/// pressure of a weather report. It is the reverse of `sea_level_pressure`.
 ///
 /// # Arguments
 ///
@@ -1965,6 +2218,13 @@ pub fn standard_atm_temperature(altitude: f64) -> Result<f64, Error> {
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It is the reverse of [`sea_level_pressure`]. Use its result as the `pressure` input of the
+/// humidity functions at your site. With no reading, use [`standard_atm_pressure`]. For the idea
+/// behind the method, read about the [hypsometric
+/// equation](https://en.wikipedia.org/wiki/Hypsometric_equation) (Wikipedia).
+///
 /// # See also
 ///
 /// * [`sea_level_pressure`]: the inverse.
@@ -1991,6 +2251,9 @@ pub fn station_pressure(
 }
 
 /// Convert a temperature from kelvin to degrees Celsius.
+///
+/// Changes a temperature from kelvin to degrees Celsius. Use it to show an absolute temperature
+/// in a common scale.
 ///
 /// # Arguments
 ///
@@ -2025,6 +2288,13 @@ pub fn station_pressure(
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It undoes [`t_kelvin_from_t_celsius`]. Use it to show a kelvin value, for example from a
+/// gas-law step, in degrees Celsius. The air functions, such as [`sat_vap_pres`], take degrees
+/// Celsius. For the idea behind the method, read about the
+/// [kelvin](https://en.wikipedia.org/wiki/Kelvin) (Wikipedia).
+///
 /// # See also
 ///
 /// * [`t_kelvin_from_t_celsius`]: the inverse.
@@ -2045,6 +2315,9 @@ pub fn t_celsius_from_t_kelvin(t_kelvin: f64) -> Result<f64, Error> {
 }
 
 /// Dew-point temperature from dry-bulb temperature, humidity ratio and pressure.
+///
+/// Tells you the dew point when you know how much water the air holds by mass. Use it when your
+/// data is a humidity ratio.
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
@@ -2096,6 +2369,12 @@ pub fn t_celsius_from_t_kelvin(t_kelvin: f64) -> Result<f64, Error> {
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It chains [`vap_pres_from_hum_ratio`] and [`t_dew_point_from_vap_pres`]. The reverse is
+/// [`hum_ratio_from_t_dew_point`]. For the idea behind the method, read about the [dew
+/// point](https://en.wikipedia.org/wiki/Dew_point) (Wikipedia).
+///
 /// # See also
 ///
 /// * [`hum_ratio_from_t_dew_point`]: the inverse.
@@ -2122,6 +2401,9 @@ pub fn t_dew_point_from_hum_ratio(
 }
 
 /// Dew-point temperature from dry-bulb temperature and relative humidity.
+///
+/// Tells you the temperature at which the air starts to drop water, when you know the temperature
+/// and the relative humidity. Use it to check if a wall or a pipe will get wet.
 ///
 /// Calculated dew-point and wet-bulb temperatures meet a solver tolerance of 1e-9 K.
 /// The calculation always terminates.
@@ -2162,6 +2444,13 @@ pub fn t_dew_point_from_hum_ratio(
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It chains [`vap_pres_from_rel_hum`] and [`t_dew_point_from_vap_pres`]. The reverse is
+/// [`rel_hum_from_t_dew_point`]. [`calc_from_rel_hum`] returns it with other values. For the idea
+/// behind the method, read about the [dew point](https://en.wikipedia.org/wiki/Dew_point)
+/// (Wikipedia).
+///
 /// # See also
 ///
 /// * [`rel_hum_from_t_dew_point`]: the inverse.
@@ -2184,6 +2473,9 @@ pub fn t_dew_point_from_rel_hum(t_dry_bulb: f64, rel_hum: f64) -> Result<f64, Er
 }
 
 /// Dew-point temperature from dry-bulb and wet-bulb temperatures and pressure.
+///
+/// Tells you the dew point when you know the dry-bulb and wet-bulb temperatures and the pressure.
+/// Use it when you have a wet-bulb thermometer.
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
@@ -2236,6 +2528,12 @@ pub fn t_dew_point_from_rel_hum(t_dry_bulb: f64, rel_hum: f64) -> Result<f64, Er
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It chains [`hum_ratio_from_t_wet_bulb`] and [`t_dew_point_from_hum_ratio`]. The reverse is
+/// [`t_wet_bulb_from_t_dew_point`]. For the idea behind the method, read about the
+/// [wet-bulb](https://en.wikipedia.org/wiki/Wet-bulb_temperature) (Wikipedia).
+///
 /// # See also
 ///
 /// * [`t_wet_bulb_from_t_dew_point`]: the inverse.
@@ -2262,6 +2560,9 @@ pub fn t_dew_point_from_t_wet_bulb(
 }
 
 /// Dew-point temperature from vapour pressure, by inverting `PsychroLib` `GetSatVapPres`.
+///
+/// Tells you the dew point when you know the vapour pressure. Use it when your data is a pressure
+/// of water vapour.
 ///
 /// Calculated dew-point and wet-bulb temperatures meet a solver tolerance of 1e-9 K.
 /// The calculation always terminates.
@@ -2304,6 +2605,13 @@ pub fn t_dew_point_from_t_wet_bulb(
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It is the reverse of [`vap_pres_from_t_dew_point`]. Other dew-point functions, such as
+/// [`t_dew_point_from_rel_hum`] and [`t_dew_point_from_hum_ratio`], end with this search. For the
+/// idea behind the method, read about the [dew point](https://en.wikipedia.org/wiki/Dew_point)
+/// (Wikipedia).
+///
 /// # See also
 ///
 /// * [`vap_pres_from_t_dew_point`]: the inverse.
@@ -2326,6 +2634,9 @@ pub fn t_dew_point_from_vap_pres(t_dry_bulb: f64, vap_pres: f64) -> Result<f64, 
 }
 
 /// Dry-bulb temperature from moist-air enthalpy and humidity ratio.
+///
+/// Tells you the air temperature when you know the heat content and the humidity ratio. Use it to
+/// undo a moist-air enthalpy calculation.
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
@@ -2366,6 +2677,11 @@ pub fn t_dew_point_from_vap_pres(t_dry_bulb: f64, vap_pres: f64) -> Result<f64, 
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It is the reverse of [`moist_air_enthalpy`] for the temperature. The sibling
+/// [`hum_ratio_from_enthalpy_and_t_dry_bulb`] solves for the humidity ratio instead.
+///
 /// # See also
 ///
 /// * [`moist_air_enthalpy`]: the inverse.
@@ -2388,6 +2704,9 @@ pub fn t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy: f64, hum_ratio: f64) -> 
 }
 
 /// Dry-bulb temperature from moist-air specific volume, humidity ratio and pressure.
+///
+/// Tells you the air temperature when you know the volume of the air and the humidity ratio. Use
+/// it to undo a moist-air volume calculation.
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
@@ -2432,6 +2751,10 @@ pub fn t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy: f64, hum_ratio: f64) -> 
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It is the reverse of [`moist_air_volume`] for the temperature.
+///
 /// # See also
 ///
 /// * [`moist_air_volume`]: the inverse.
@@ -2457,6 +2780,9 @@ pub fn t_dry_bulb_from_moist_air_volume_and_hum_ratio(
 }
 
 /// Convert a temperature from degrees Celsius to kelvin.
+///
+/// Changes a temperature from degrees Celsius to kelvin. Use it when a formula needs absolute
+/// temperature.
 ///
 /// # Usage
 ///
@@ -2490,6 +2816,13 @@ pub fn t_dry_bulb_from_moist_air_volume_and_hum_ratio(
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// Reverse it with [`t_celsius_from_t_kelvin`]. For the inch-pound system use
+/// `t_rankine_from_t_fahrenheit`. The air functions below take degrees Celsius, so you rarely
+/// call this function before them. For the idea behind the method, read about the
+/// [kelvin](https://en.wikipedia.org/wiki/Kelvin) (Wikipedia).
+///
 /// # See also
 ///
 /// * [`t_celsius_from_t_kelvin`]: the inverse.
@@ -2510,6 +2843,9 @@ pub fn t_kelvin_from_t_celsius(t_celsius: f64) -> Result<f64, Error> {
 }
 
 /// Wet-bulb temperature from dry-bulb temperature, humidity ratio and pressure, by solving `PsychroLib` `GetHumRatioFromTWetBulb`.
+///
+/// Tells you what a wet-bulb thermometer would show, when you know how much water the air holds
+/// by mass. Use it when your data is a humidity ratio.
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
@@ -2559,6 +2895,13 @@ pub fn t_kelvin_from_t_celsius(t_celsius: f64) -> Result<f64, Error> {
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It is the reverse of [`hum_ratio_from_t_wet_bulb`]. The other wet-bulb functions,
+/// [`t_wet_bulb_from_rel_hum`] and [`t_wet_bulb_from_t_dew_point`], call it. For the idea behind
+/// the method, read about the [bisection method](https://en.wikipedia.org/wiki/Bisection_method)
+/// (Wikipedia).
+///
 /// # See also
 ///
 /// * [`hum_ratio_from_t_wet_bulb`]: the inverse.
@@ -2585,6 +2928,9 @@ pub fn t_wet_bulb_from_hum_ratio(
 }
 
 /// Wet-bulb temperature from dry-bulb temperature, relative humidity and pressure.
+///
+/// Tells you what a wet-bulb thermometer would show, when you know the temperature, the relative
+/// humidity and the pressure. Use it for cooling and heat-stress work.
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
@@ -2634,6 +2980,12 @@ pub fn t_wet_bulb_from_hum_ratio(
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It chains [`hum_ratio_from_rel_hum`] and [`t_wet_bulb_from_hum_ratio`]. The reverse is
+/// [`rel_hum_from_t_wet_bulb`]. For the idea behind the method, read about the [wet-bulb
+/// thermometer](https://en.wikipedia.org/wiki/Wet-bulb_temperature) (Wikipedia).
+///
 /// # See also
 ///
 /// * [`rel_hum_from_t_wet_bulb`]: the inverse.
@@ -2656,6 +3008,9 @@ pub fn t_wet_bulb_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> 
 }
 
 /// Wet-bulb temperature from dry-bulb and dew-point temperatures and pressure.
+///
+/// Tells you what a wet-bulb thermometer would show, when you know the dew point. Use it when a
+/// dew-point sensor is your source.
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
@@ -2708,6 +3063,12 @@ pub fn t_wet_bulb_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> 
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It chains [`hum_ratio_from_t_dew_point`] and [`t_wet_bulb_from_hum_ratio`]. The reverse is
+/// [`t_dew_point_from_t_wet_bulb`]. For the idea behind the method, read about the
+/// [wet-bulb](https://en.wikipedia.org/wiki/Wet-bulb_temperature) (Wikipedia).
+///
 /// # See also
 ///
 /// * [`t_dew_point_from_t_wet_bulb`]: the inverse.
@@ -2734,6 +3095,9 @@ pub fn t_wet_bulb_from_t_dew_point(
 }
 
 /// Vapour pressure from humidity ratio and total pressure.
+///
+/// Tells you the vapour pressure of the air when you know the humidity ratio and the air
+/// pressure. Use it to move from a mass view to a pressure view of the water.
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
@@ -2775,6 +3139,12 @@ pub fn t_wet_bulb_from_t_dew_point(
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It is the reverse of [`hum_ratio_from_vap_pres`]. The result feeds [`rel_hum_from_vap_pres`]
+/// and [`t_dew_point_from_vap_pres`]. For the idea behind the method, read about the [humidity
+/// ratio](https://en.wikipedia.org/wiki/Mixing_ratio) (Wikipedia).
+///
 /// # See also
 ///
 /// * [`hum_ratio_from_vap_pres`]: the inverse.
@@ -2797,6 +3167,9 @@ pub fn vap_pres_from_hum_ratio(hum_ratio: f64, pressure: f64) -> Result<f64, Err
 }
 
 /// Partial pressure of water vapour from dry-bulb temperature and relative humidity.
+///
+/// Tells you how much water vapour the air holds, as a pressure, when you know the temperature
+/// and the relative humidity. Use it when a sensor gives relative humidity.
 ///
 /// # Usage
 ///
@@ -2833,6 +3206,13 @@ pub fn vap_pres_from_hum_ratio(hum_ratio: f64, pressure: f64) -> Result<f64, Err
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It calls the saturation step of [`sat_vap_pres`]. Reverse it with [`rel_hum_from_vap_pres`].
+/// To get the dew point from the result, call [`t_dew_point_from_vap_pres`]. To get a mass of
+/// water, call [`hum_ratio_from_vap_pres`]. For the idea behind the method, read about the
+/// [Relative humidity](https://en.wikipedia.org/wiki/Relative_humidity) (Wikipedia).
+///
 /// # See also
 ///
 /// * [`rel_hum_from_vap_pres`]: the inverse.
@@ -2855,6 +3235,9 @@ pub fn vap_pres_from_rel_hum(t_dry_bulb: f64, rel_hum: f64) -> Result<f64, Error
 }
 
 /// Vapour pressure from dew-point temperature (the saturation pressure at the dew point).
+///
+/// Tells you how much water vapour the air holds when you know its dew point. Use it when a
+/// dew-point sensor is your source.
 ///
 /// # Usage
 ///
@@ -2889,6 +3272,13 @@ pub fn vap_pres_from_rel_hum(t_dry_bulb: f64, rel_hum: f64) -> Result<f64, Error
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It reuses the formula of [`sat_vap_pres`] at the dew point. The reverse step is
+/// [`t_dew_point_from_vap_pres`]. To get a humidity ratio at once, call
+/// [`hum_ratio_from_t_dew_point`]. For the idea behind the method, read about the [dew
+/// point](https://en.wikipedia.org/wiki/Dew_point) (Wikipedia).
+///
 /// # See also
 ///
 /// * [`t_dew_point_from_vap_pres`]: the inverse.
@@ -2911,6 +3301,9 @@ pub fn vap_pres_from_t_dew_point(t_dew_point: f64) -> Result<f64, Error> {
 }
 
 /// Vapour pressure deficit: saturation pressure minus actual vapour pressure.
+///
+/// Tells you how much more water vapour the air could still take. Use it for plants, drying and
+/// other work where dryness of the air matters.
 ///
 /// The humidity ratio is floored at 1e-7: a smaller value is raised to it, not rejected.
 ///
@@ -2953,6 +3346,13 @@ pub fn vap_pres_from_t_dew_point(t_dew_point: f64) -> Result<f64, Error> {
 /// assert!((deficit - expected).abs() <= 1e-9 * expected);
 /// # Ok::<(), ricemath_psychro::Error>(())
 /// ```
+///
+/// # How it fits
+///
+/// It combines [`sat_vap_pres`] and [`rel_hum_from_hum_ratio`]. If you have a sensor of relative
+/// humidity, find the humidity ratio first with [`hum_ratio_from_rel_hum`]. For the idea behind
+/// the method, read about the [vapour-pressure
+/// deficit](https://en.wikipedia.org/wiki/Vapour-pressure_deficit) (Wikipedia).
 ///
 /// # See also
 ///

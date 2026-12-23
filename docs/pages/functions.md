@@ -4,28 +4,67 @@
 
 ## In plain words
 
-Air always holds some water. `ricemath-psychro` is a library that does the sums about air and the water in it. These sums have the name psychrometrics. You give the library a few facts, such as the air temperature and the relative humidity. It gives you other facts, such as the temperature at which water starts to drop out of the air. People who design heating and cooling systems use it, and so do people who work on weather, greenhouses and drying rooms. For example, a room is at 25 degrees Celsius with 50 % relative humidity. Water starts to drop on any surface in that room that is colder than 13.9 degrees Celsius, so you know if a cold pipe will get wet.
+Air always holds some water, and `ricemath-psychro` does the sums about it. These sums are called [psychrometrics](https://en.wikipedia.org/wiki/Psychrometrics): you give a few facts about the air, and the library gives you the others.
+
+**What you can do with it:**
+
+- Find the [dew point](https://en.wikipedia.org/wiki/Dew_point), the temperature at which water starts to drop out of the air: [t_dew_point_from_rel_hum](#t_dew_point_from_rel_hum).
+- Turn a humidity reading into another form, such as a pressure or a mass of water: [vap_pres_from_rel_hum](#vap_pres_from_rel_hum), [hum_ratio_from_rel_hum](#hum_ratio_from_rel_hum).
+- Turn a [wet-bulb](https://en.wikipedia.org/wiki/Wet-bulb_temperature) and dry-bulb reading into a [relative humidity](https://en.wikipedia.org/wiki/Relative_humidity): [rel_hum_from_t_wet_bulb](#rel_hum_from_t_wet_bulb).
+- Find the heat content ([enthalpy](https://en.wikipedia.org/wiki/Enthalpy)), volume or density of moist air: [moist_air_enthalpy](#moist_air_enthalpy), [moist_air_volume](#moist_air_volume), [moist_air_density](#moist_air_density).
+- Get the whole state of one air sample in one call: [calc_from_rel_hum](#calc_from_rel_hum).
+- Change a pressure reading between a station and sea level: [sea_level_pressure](#sea_level_pressure), [station_pressure](#station_pressure).
+- Get the pressure of a <abbr title="A fixed model of air pressure and temperature at each height above sea level">standard atmosphere</abbr> at a given height: [standard_atm_pressure](#standard_atm_pressure).
+
+**Who uses it:**
+
+- Engineers who design heating and cooling systems (an <abbr title="Heating, ventilation and air conditioning">HVAC</abbr> job). They check whether a cold pipe or duct will get wet.
+- Weather and climate workers. They compare pressure readings from places at different heights.
+- Greenhouse and farm staff. They keep the [vapour-pressure deficit](https://en.wikipedia.org/wiki/Vapour-pressure_deficit) ([vapor_pressure_deficit](#vapor_pressure_deficit)) of the air in the right range for plants.
+- People who run drying rooms, dehumidifiers or storage rooms. They size the equipment from the heat and the water in the air.
+
+**Main topics:**
+
+- [Relative humidity](https://en.wikipedia.org/wiki/Relative_humidity): how full the air is, as a fraction of the most water it can hold at that temperature.
+- [Dew point](https://en.wikipedia.org/wiki/Dew_point): the temperature at which the air is full of water and starts to drop it.
+- [Wet-bulb temperature](https://en.wikipedia.org/wiki/Wet-bulb_temperature): what a thermometer shows when a wet cloth covers its tip.
+- [Humidity ratio](https://en.wikipedia.org/wiki/Mixing_ratio): the mass of water for each unit of mass of dry air.
+- [Vapour pressure](https://en.wikipedia.org/wiki/Vapor_pressure): the part of the air pressure that the water vapour makes.
+- [Enthalpy](https://en.wikipedia.org/wiki/Enthalpy): the heat content of the air.
+- [Ideal gas law](https://en.wikipedia.org/wiki/Ideal_gas_law): the link between pressure, temperature and volume that gives the volume and density of air.
+- [Standard atmosphere](https://en.wikipedia.org/wiki/International_Standard_Atmosphere) and the [hypsometric equation](https://en.wikipedia.org/wiki/Hypsometric_equation): how pressure changes with height.
+- [Bisection method](https://en.wikipedia.org/wiki/Bisection_method): the search that finds a dew point or a wet bulb when no direct formula exists.
+
+**A small example.** A room is at 25 degC with a relative humidity of 0.5, at 101325 Pa. `calc_from_rel_hum(25.0, 0.5, 101325.0)` gives a humidity ratio of 0.009881 kg/kg, a wet bulb of 17.89 degC and a dew point of 13.86 degC. Water starts to drop on any surface in that room that is colder than 13.9 degC, so you know if a cold pipe will get wet.
+
+![Saturation vapour pressure against temperature, with the room of the example marked: 25 degC, 50 % relative humidity, dew point 13.9 degC](../images/sat-vap-pres-curve.svg)
+
+The curve is the saturation vapour pressure from [sat_vap_pres](#sat_vap_pres). The air of the example holds half of the pressure that it could hold at 25 degC. Cool the air at that pressure, and it reaches the curve at 13.9 degC. That is the dew point.
 
 ## Words to know
 
-- **Dry-bulb temperature**: the air temperature that an ordinary thermometer shows.
-- **Wet-bulb temperature**: the temperature that a thermometer shows when a wet cloth covers its tip. Water that dries off the cloth cools it. Dry air gives a lower wet-bulb temperature.
-- **Dew point**: the temperature at which air is full of water. Below this temperature, water drops out of the air as dew or fog.
-- **Relative humidity**: how much water the air holds, compared with the most it can hold at that temperature. The library gives it as a fraction: 0.5 means 50 %.
-- **Humidity ratio**: the mass of water in the air, for each unit of mass of dry air. The unit is kg of water per kg of dry air.
-- **Specific humidity**: the mass of water in the air, for each unit of mass of moist air (dry air and water together).
-- **Vapour pressure**: the part of the air pressure that the water vapour makes.
-- **Saturation**: the state of air that holds all the water it can hold. Relative humidity is then 1.
-- **Enthalpy**: the heat content of the air. The library gives it for each kg of dry air.
+- **[Dry-bulb temperature](https://en.wikipedia.org/wiki/Dry-bulb_temperature)**: the air temperature that an ordinary thermometer shows.
+- **[Wet-bulb temperature](https://en.wikipedia.org/wiki/Wet-bulb_temperature)**: the temperature that a thermometer shows when a wet cloth covers its tip. Water that dries off the cloth cools it. Dry air gives a lower wet-bulb temperature.
+- **[Dew point](https://en.wikipedia.org/wiki/Dew_point)**: the temperature at which air is full of water. Below this temperature, water drops out of the air as dew or fog.
+- **[Relative humidity](https://en.wikipedia.org/wiki/Relative_humidity)**: how much water the air holds, compared with the most it can hold at that temperature. The library gives it as a fraction: 0.5 means 50 %.
+- **[Humidity ratio](https://en.wikipedia.org/wiki/Mixing_ratio)** (also called the mixing ratio): the mass of water in the air, for each unit of mass of dry air. The unit is kg of water per kg of dry air.
+- **[Specific humidity](https://en.wikipedia.org/wiki/Specific_humidity)**: the mass of water in the air, for each unit of mass of moist air (dry air and water together).
+- **[Vapour pressure](https://en.wikipedia.org/wiki/Vapor_pressure)**: the part of the air pressure that the water vapour makes. Physicists call this the [partial pressure](https://en.wikipedia.org/wiki/Partial_pressure) of the vapour.
+- **Saturation**: the state of air that holds all the water it can hold. Relative humidity is then 1. The [saturation vapour pressure](https://en.wikipedia.org/wiki/Vapor_pressure) is the vapour pressure of air in that state.
+- **[Enthalpy](https://en.wikipedia.org/wiki/Enthalpy)**: the heat content of the air. The library gives it for each kg of dry air.
 - **Degree of saturation**: the humidity ratio of the air, divided by the humidity ratio of full air at the same temperature and pressure.
 - **Station pressure**: the pressure that a barometer shows at its own height.
-- **Sea-level pressure**: the station pressure, changed to what it would be at sea level. Weather reports use it.
-- **Standard atmosphere**: a fixed model of air pressure and temperature at each height above sea level.
-- **SI and IP units**: SI units are degrees Celsius, pascals, kilograms and metres. IP units are degrees Fahrenheit, pounds per square inch, pounds and feet. Each function exists in both unit systems.
+- **[Sea-level pressure](https://en.wikipedia.org/wiki/Atmospheric_pressure#Mean_sea-level_pressure)**: the station pressure, changed to what it would be at sea level. Weather reports use it.
+- **[Standard atmosphere](https://en.wikipedia.org/wiki/International_Standard_Atmosphere)**: a fixed model of air pressure and temperature at each height above sea level.
+- **SI and IP units**: [SI units](https://en.wikipedia.org/wiki/International_System_of_Units) are degrees Celsius, pascals, kilograms and metres. IP units are the inch-pound units: degrees Fahrenheit, <abbr title="pounds of force per square inch, a unit of pressure">psi</abbr>, pounds and feet. Each function exists in both unit systems.
 - **Moist-air state**: all the main properties of one sample of air. The library collects them in a `MoistAir` value.
 - **Error**: the answer of a function when it cannot give a result. It has a kind and the name of the bad input. No function stops the program.
-- **NaN**: "not a number". It is a value that a computer gives for a sum that has no answer.
-- **Bisection**: a search method. It halves an interval again and again until it finds the answer.
+- **[NaN](https://en.wikipedia.org/wiki/NaN)**: "not a number". It is a value that a computer gives for a sum that has no answer.
+- **[Bisection](https://en.wikipedia.org/wiki/Bisection_method)**: a search method. It halves an interval again and again until it finds the answer.
+- **[Ideal gas law](https://en.wikipedia.org/wiki/Ideal_gas_law)**: the rule that links the pressure, the volume and the temperature of a gas. The library uses it for the volume and the density of air.
+- **[Kelvin](https://en.wikipedia.org/wiki/Kelvin) and [Rankine](https://en.wikipedia.org/wiki/Rankine_scale)**: absolute temperature scales. Zero is the lowest possible temperature. Kelvin uses the size of the Celsius degree. Rankine uses the size of the Fahrenheit degree.
+- **[Triple point](https://en.wikipedia.org/wiki/Triple_point)**: the one temperature and pressure at which ice, liquid water and vapour exist together. The library switches from the ice equation to the water equation at 0.01 degC (32.018 degF).
+- **[Vapour-pressure deficit](https://en.wikipedia.org/wiki/Vapour-pressure_deficit)**: the gap between the saturation vapour pressure and the actual vapour pressure of the air.
 
 Each function below lists the SI form. The IP form has the same name, with units in degrees Fahrenheit, psi, pounds and feet. The four temperature-scale functions exist in one unit system each.
 
@@ -37,6 +76,26 @@ Warnings use `near_limit`. A corner returns the larger standard deviation plus
 the measured step; a jump makes the affected output unavailable with a reason.
 A single unavailable output is an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 Batch functions take plain numbers only.
+
+## How the parts fit together
+
+![Map of the function groups: readings go to the humidity ratio, the humidity ratio goes to the moist-air properties, and the pressure comes from the atmosphere functions](../images/how-the-parts-fit.svg)
+
+- **Temperature scales** are stand-alone shifts between kelvin and degC, and between degR and degF. The air functions take degC (SI) or degF (IP) already.
+- **Saturation and vapour pressure** start from [sat_vap_pres](#sat_vap_pres). It is the base of nearly every humidity function.
+- **Humidity conversions** move between the forms of "how much water": relative humidity, vapour pressure, dew point, wet bulb, humidity ratio and specific humidity. The humidity ratio is the hub, and most other functions take it.
+- **Dew point** and **wet bulb** functions search for a temperature. They call the humidity ratio functions inside.
+- **Moist-air properties** need a temperature, a humidity ratio and often a pressure. They give the enthalpy, the volume and the density.
+- **Atmosphere and station pressure** give the `pressure` input when you have no barometer, or when a weather report gives only sea-level pressure.
+- **Complete states** run the usual chain for you. Use them when you need many results at once.
+
+The usual order of calls:
+
+1. Get the pressure: read it, or call [station_pressure](#station_pressure) or [standard_atm_pressure](#standard_atm_pressure).
+2. Turn your sensor reading into a humidity ratio: [hum_ratio_from_rel_hum](#hum_ratio_from_rel_hum), [hum_ratio_from_t_dew_point](#hum_ratio_from_t_dew_point) or [hum_ratio_from_t_wet_bulb](#hum_ratio_from_t_wet_bulb).
+3. Ask for the property that you need: [moist_air_enthalpy](#moist_air_enthalpy), [moist_air_volume](#moist_air_volume), [t_dew_point_from_hum_ratio](#t_dew_point_from_hum_ratio) and so on.
+
+To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_from_t_dew_point](#calc_from_t_dew_point) or [calc_from_t_wet_bulb](#calc_from_t_wet_bulb).
 
 ## Temperature scales
 
@@ -56,6 +115,10 @@ Batch functions take plain numbers only.
 
 **Method:** It adds 273.15 to the input.
 
+**More detail:** The [kelvin](https://en.wikipedia.org/wiki/Kelvin) scale starts at absolute zero. One kelvin is as large as one degree [Celsius](https://en.wikipedia.org/wiki/Celsius). The two scales differ only by a fixed shift, so K = degC + 273.15. The function adds that shift and checks that the result is finite. Gas-law formulas need an absolute temperature, and the volume and density functions of this library apply the same shift inside.
+
+**How it fits:** Reverse it with [t_celsius_from_t_kelvin](#t_celsius_from_t_kelvin). For the inch-pound system use [t_rankine_from_t_fahrenheit](#t_rankine_from_t_fahrenheit). The air functions below take degrees Celsius, so you rarely call this function before them.
+
 **With an uncertainty:** `t_kelvin_from_t_celsius_u` (or `t_kelvin_from_t_celsius_propagate` for correlated inputs). Limits: no finite input limits for this conversion; nominal inputs must be finite. Corners: none. Jumps: none.
 
 ### t_celsius_from_t_kelvin
@@ -73,6 +136,10 @@ Batch functions take plain numbers only.
 - An input is NaN (not a number) or infinite. The error kind is `non_finite`.
 
 **Method:** It subtracts 273.15 from the input.
+
+**More detail:** This is the reverse of the shift between the two scales. A temperature in [kelvin](https://en.wikipedia.org/wiki/Kelvin) minus 273.15 gives degrees [Celsius](https://en.wikipedia.org/wiki/Celsius). Zero kelvin is absolute zero. It is -273.15 degC. The function does not reject a negative kelvin value; it only checks that the input and the result are finite.
+
+**How it fits:** It undoes [t_kelvin_from_t_celsius](#t_kelvin_from_t_celsius). Use it to show a kelvin value, for example from a gas-law step, in degrees Celsius. The air functions, such as [sat_vap_pres](#sat_vap_pres), take degrees Celsius.
 
 **With an uncertainty:** `t_celsius_from_t_kelvin_u` (or `t_celsius_from_t_kelvin_propagate` for correlated inputs). Limits: no finite input limits for this conversion; nominal inputs must be finite. Corners: none. Jumps: none.
 
@@ -93,6 +160,10 @@ Batch functions take plain numbers only.
 
 **Method:** It adds 459.67 to the input.
 
+**More detail:** The [Rankine scale](https://en.wikipedia.org/wiki/Rankine_scale) is the absolute scale of the inch-pound system. One degree Rankine is as large as one degree [Fahrenheit](https://en.wikipedia.org/wiki/Fahrenheit). Zero degrees Rankine is absolute zero, which is -459.67 degF. So degR = degF + 459.67. The function adds that shift and fails with `out_of_range` if the sum is not finite.
+
+**How it fits:** It is the IP counterpart of [t_kelvin_from_t_celsius](#t_kelvin_from_t_celsius). Reverse it with [t_fahrenheit_from_t_rankine](#t_fahrenheit_from_t_rankine).
+
 **With an uncertainty:** `t_rankine_from_t_fahrenheit_u` (or `t_rankine_from_t_fahrenheit_propagate` for correlated inputs). Limits: no finite input limits for this conversion; nominal inputs must be finite. Corners: none. Jumps: none.
 
 ### t_fahrenheit_from_t_rankine
@@ -111,6 +182,10 @@ Batch functions take plain numbers only.
 - The shift gives a result that is not finite. The error kind is `out_of_range`.
 
 **Method:** It subtracts 459.67 from the input.
+
+**More detail:** This function takes an absolute temperature in the inch-pound system and gives the [Fahrenheit](https://en.wikipedia.org/wiki/Fahrenheit) value. It subtracts 459.67 from the [Rankine](https://en.wikipedia.org/wiki/Rankine_scale) value. Zero degrees Rankine is absolute zero. The function fails with `out_of_range` if the result is not finite.
+
+**How it fits:** It undoes [t_rankine_from_t_fahrenheit](#t_rankine_from_t_fahrenheit). It is the IP counterpart of [t_celsius_from_t_kelvin](#t_celsius_from_t_kelvin).
 
 **With an uncertainty:** `t_fahrenheit_from_t_rankine_u` (or `t_fahrenheit_from_t_rankine_propagate` for correlated inputs). Limits: no finite input limits for this conversion; nominal inputs must be finite. Corners: none. Jumps: none.
 
@@ -134,6 +209,10 @@ Batch functions take plain numbers only.
 
 **Method:** It evaluates the published saturation-pressure formulas, one for ice and one for liquid water.
 
+**More detail:** The saturation vapour pressure is the largest [partial pressure](https://en.wikipedia.org/wiki/Partial_pressure) that water vapour can have at one temperature. Air at that pressure is full: extra water condenses. The pressure rises fast with temperature. At 25 degC it is about 3169 Pa, and at 0 degC it is about 611 Pa. The code uses two fitted equations for the natural logarithm of the pressure. One is for ice, below the [triple point](https://en.wikipedia.org/wiki/Triple_point) at 0.01 degC. One is for liquid water, at 0.01 degC and above. The ice and water values do not meet exactly at the triple point. The function accepts -100 to 200 degC.
+
+**How it fits:** It is the base of the humidity functions. [vap_pres_from_rel_hum](#vap_pres_from_rel_hum) multiplies it by the relative humidity. [rel_hum_from_vap_pres](#rel_hum_from_vap_pres) divides by it. [sat_hum_ratio](#sat_hum_ratio) turns it into a humidity ratio.
+
 **With an uncertainty:** `sat_vap_pres_u` (or `sat_vap_pres_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF) give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
 ### vap_pres_from_rel_hum
@@ -153,6 +232,10 @@ Batch functions take plain numbers only.
 - `t_dry_bulb` or `rel_hum` is outside its range. A common cause is 50 for 50 %. Pass 0.5.
 
 **Method:** It multiplies the saturation pressure by the relative humidity.
+
+**More detail:** [Relative humidity](https://en.wikipedia.org/wiki/Relative_humidity) compares the vapour pressure of the air with the saturation pressure at the same temperature. So vapour pressure = relative humidity x saturation pressure. At 25 degC and a relative humidity of 0.5, the result is about 1585 Pa. The relative humidity must be a fraction from 0 to 1, not a percentage.
+
+**How it fits:** It calls the saturation step of [sat_vap_pres](#sat_vap_pres). Reverse it with [rel_hum_from_vap_pres](#rel_hum_from_vap_pres). To get the dew point from the result, call [t_dew_point_from_vap_pres](#t_dew_point_from_vap_pres). To get a mass of water, call [hum_ratio_from_vap_pres](#hum_ratio_from_vap_pres).
 
 **With an uncertainty:** `vap_pres_from_rel_hum_u` (or `vap_pres_from_rel_hum_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF) give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
@@ -174,6 +257,10 @@ Batch functions take plain numbers only.
 
 **Method:** It divides the vapour pressure by the saturation pressure.
 
+**More detail:** This function gives the [relative humidity](https://en.wikipedia.org/wiki/Relative_humidity) as the ratio of the vapour pressure to the saturation pressure at the dry-bulb temperature. A ratio of 1 means full air. The code does not cut the result at 1, so a vapour pressure above the saturation pressure gives a value above 1. It fails only for a negative vapour pressure, a temperature outside -100 to 200 degC, or an overflow.
+
+**How it fits:** It is the reverse of [vap_pres_from_rel_hum](#vap_pres_from_rel_hum) and divides by [sat_vap_pres](#sat_vap_pres). If you know the humidity ratio instead of the vapour pressure, use [rel_hum_from_hum_ratio](#rel_hum_from_hum_ratio).
+
 **With an uncertainty:** `rel_hum_from_vap_pres_u` (or `rel_hum_from_vap_pres_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF) give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
 ### vap_pres_from_t_dew_point
@@ -192,6 +279,10 @@ Batch functions take plain numbers only.
 - `t_dew_point` is outside -100 to 200. The error kind is `out_of_range`.
 
 **Method:** It takes the saturation pressure at the dew point.
+
+**More detail:** At the [dew point](https://en.wikipedia.org/wiki/Dew_point) the air is full of water. So the vapour pressure of the air equals the saturation pressure at the dew-point temperature. The function evaluates the saturation pressure at that temperature. For a dew point of 13.864 degC it gives about 1585 Pa. That is the vapour pressure of air at 25 degC with a relative humidity of 0.5. The dew point must be in -100 to 200 degC.
+
+**How it fits:** It reuses the formula of [sat_vap_pres](#sat_vap_pres) at the dew point. The reverse step is [t_dew_point_from_vap_pres](#t_dew_point_from_vap_pres). To get a humidity ratio at once, call [hum_ratio_from_t_dew_point](#hum_ratio_from_t_dew_point).
 
 **With an uncertainty:** `vap_pres_from_t_dew_point_u` (or `vap_pres_from_t_dew_point_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF) give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
@@ -213,6 +304,10 @@ Batch functions take plain numbers only.
 
 **Method:** It splits the total pressure in proportion to the amounts of water and dry air.
 
+**More detail:** The [humidity ratio](https://en.wikipedia.org/wiki/Mixing_ratio) counts water by mass. The vapour pressure counts it by its share of the total pressure. The two are linked by the ratio of the [molar masses](https://en.wikipedia.org/wiki/Molar_mass) of water and dry air, 0.621945 in the code. The formula is p_w = p x W / (0.621945 + W). Here p is the total pressure and W is the humidity ratio. This follows from [Dalton's law](https://en.wikipedia.org/wiki/Dalton%27s_law) of partial pressures. A humidity ratio below 1e-7 is raised to 1e-7.
+
+**How it fits:** It is the reverse of [hum_ratio_from_vap_pres](#hum_ratio_from_vap_pres). The result feeds [rel_hum_from_vap_pres](#rel_hum_from_vap_pres) and [t_dew_point_from_vap_pres](#t_dew_point_from_vap_pres).
+
 **With an uncertainty:** `vap_pres_from_hum_ratio_u` (or `vap_pres_from_hum_ratio_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
 
 ### vapor_pressure_deficit
@@ -233,6 +328,10 @@ Batch functions take plain numbers only.
 - `t_dry_bulb` is outside its range, `hum_ratio` is negative, or `pressure` is 0 or below. The error kind is `out_of_range`.
 
 **Method:** It subtracts the actual vapour pressure from the saturation pressure.
+
+**More detail:** The [vapour-pressure deficit](https://en.wikipedia.org/wiki/Vapour-pressure_deficit) is the gap between the pressure of full air and the actual vapour pressure. It tells how much more water the air can take. Plants lose water faster when it is large. The code computes it as the saturation pressure times (1 - relative humidity), where the relative humidity comes from the humidity ratio and the total pressure. The result is in Pa.
+
+**How it fits:** It combines [sat_vap_pres](#sat_vap_pres) and [rel_hum_from_hum_ratio](#rel_hum_from_hum_ratio). If you have a sensor of relative humidity, find the humidity ratio first with [hum_ratio_from_rel_hum](#hum_ratio_from_rel_hum).
 
 **With an uncertainty:** `vapor_pressure_deficit_u` (or `vapor_pressure_deficit_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
@@ -258,6 +357,10 @@ Batch functions take plain numbers only.
 
 **Method:** It uses the ratio of the molar masses of water and dry air.
 
+**More detail:** The [humidity ratio](https://en.wikipedia.org/wiki/Mixing_ratio) W is the mass of water for each unit of mass of dry air. The formula is W = 0.621945 x p_w / (p - p_w). The number 0.621945 is the ratio of the [molar masses](https://en.wikipedia.org/wiki/Molar_mass) of water and dry air. Here p_w is the vapour pressure and p is the total pressure. Air cannot hold a vapour pressure at or above the total pressure, so that case fails with `inconsistent_inputs`. A result below 1e-7 is raised to 1e-7.
+
+**How it fits:** It is the reverse of [vap_pres_from_hum_ratio](#vap_pres_from_hum_ratio). The humidity functions that start from a temperature, such as [hum_ratio_from_rel_hum](#hum_ratio_from_rel_hum) and [hum_ratio_from_t_dew_point](#hum_ratio_from_t_dew_point), call this step.
+
 **With an uncertainty:** `hum_ratio_from_vap_pres_u` (or `hum_ratio_from_vap_pres_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
 
 ### hum_ratio_from_rel_hum
@@ -280,6 +383,10 @@ Batch functions take plain numbers only.
 
 **Method:** It finds the vapour pressure from the relative humidity, then converts it to a humidity ratio.
 
+**More detail:** This function turns a relative humidity into a humidity ratio, the mass of water for each kg of dry air. It first finds the vapour pressure as relative humidity x saturation pressure. Then it converts that pressure to a humidity ratio. Use it when a humidity sensor gives a relative humidity and a formula needs a mass ratio. For 25 degC, a relative humidity of 0.5 and 101325 Pa, the result is about 0.00988 kg/kg.
+
+**How it fits:** It chains [vap_pres_from_rel_hum](#vap_pres_from_rel_hum) and [hum_ratio_from_vap_pres](#hum_ratio_from_vap_pres). Reverse it with [rel_hum_from_hum_ratio](#rel_hum_from_hum_ratio). The result feeds [moist_air_enthalpy](#moist_air_enthalpy), [moist_air_volume](#moist_air_volume) and [t_wet_bulb_from_hum_ratio](#t_wet_bulb_from_hum_ratio).
+
 **With an uncertainty:** `hum_ratio_from_rel_hum_u` (or `hum_ratio_from_rel_hum_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
 ### rel_hum_from_hum_ratio
@@ -301,6 +408,10 @@ Batch functions take plain numbers only.
 
 **Method:** It converts the humidity ratio to a vapour pressure, then divides by the saturation pressure.
 
+**More detail:** This function turns a humidity ratio back into a relative humidity. It converts the humidity ratio to a vapour pressure with the total pressure. Then it divides by the saturation pressure at the dry-bulb temperature. The result is a fraction; 1 means full air. A humidity ratio below 1e-7 is raised to 1e-7 before the sum.
+
+**How it fits:** It is the reverse of [hum_ratio_from_rel_hum](#hum_ratio_from_rel_hum). It uses [vap_pres_from_hum_ratio](#vap_pres_from_hum_ratio) and [sat_vap_pres](#sat_vap_pres). The function [vapor_pressure_deficit](#vapor_pressure_deficit) builds on it.
+
 **With an uncertainty:** `rel_hum_from_hum_ratio_u` (or `rel_hum_from_hum_ratio_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
 ### hum_ratio_from_t_dew_point
@@ -321,6 +432,10 @@ Batch functions take plain numbers only.
 - The saturation pressure at the dew point is not below `pressure`. The error kind is `inconsistent_inputs`.
 
 **Method:** It takes the saturation pressure at the dew point, then converts it to a humidity ratio.
+
+**More detail:** At the [dew point](https://en.wikipedia.org/wiki/Dew_point) the air is full of water, so the vapour pressure of the air is the saturation pressure at the dew-point temperature. The function takes that pressure and converts it to a humidity ratio with the total pressure. The result does not depend on the dry-bulb temperature. It fails with `inconsistent_inputs` if the saturation pressure at the dew point is not below the total pressure.
+
+**How it fits:** It chains [vap_pres_from_t_dew_point](#vap_pres_from_t_dew_point) and [hum_ratio_from_vap_pres](#hum_ratio_from_vap_pres). The reverse is [t_dew_point_from_hum_ratio](#t_dew_point_from_hum_ratio).
 
 **With an uncertainty:** `hum_ratio_from_t_dew_point_u` (or `hum_ratio_from_t_dew_point_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
@@ -344,6 +459,10 @@ Batch functions take plain numbers only.
 
 **Method:** It applies the published wet-bulb equation to the saturated humidity ratio at the wet bulb.
 
+**More detail:** A [wet-bulb thermometer](https://en.wikipedia.org/wiki/Wet-bulb_temperature) cools as water leaves its cloth. The cooling depends on how dry the air is. So the two temperatures give the humidity ratio. The code takes the humidity ratio of full air at the wet-bulb temperature. Then it applies an energy-balance equation with two sets of constants: one for a wet bulb at or above 0 degC and one for a wet bulb below 0 degC. The wet bulb must not be above the dry bulb. A result below 1e-7 is raised to 1e-7.
+
+**How it fits:** This is the direct way from a wet bulb to a humidity ratio. The reverse needs a search: see [t_wet_bulb_from_hum_ratio](#t_wet_bulb_from_hum_ratio). It uses [sat_vap_pres](#sat_vap_pres) at the wet bulb. [calc_from_t_wet_bulb](#calc_from_t_wet_bulb) gives the full state from the same inputs.
+
 **With an uncertainty:** `hum_ratio_from_t_wet_bulb_u` (or `hum_ratio_from_t_wet_bulb_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
 
 ### specific_hum_from_hum_ratio
@@ -363,6 +482,10 @@ Batch functions take plain numbers only.
 
 **Method:** It divides the humidity ratio by one plus the humidity ratio.
 
+**More detail:** The [specific humidity](https://en.wikipedia.org/wiki/Specific_humidity) q counts water per unit mass of moist air, which is dry air plus water. The humidity ratio W counts it per unit mass of dry air. The two are linked by q = W / (1 + W). The result is always below 1. A humidity ratio below 1e-7 is raised to 1e-7.
+
+**How it fits:** It is the reverse of [hum_ratio_from_specific_hum](#hum_ratio_from_specific_hum). Most other functions of this library take the humidity ratio, so convert a specific humidity first.
+
 **With an uncertainty:** `specific_hum_from_hum_ratio_u` (or `specific_hum_from_hum_ratio_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
 
 ### hum_ratio_from_specific_hum
@@ -381,6 +504,10 @@ Batch functions take plain numbers only.
 - `specific_hum` is below 0, or is 1 or above. The error kind is `out_of_range`.
 
 **Method:** It divides the specific humidity by one minus the specific humidity.
+
+**More detail:** This function converts a [specific humidity](https://en.wikipedia.org/wiki/Specific_humidity) q (water per unit mass of moist air) to a humidity ratio W (water per unit mass of dry air). The formula is W = q / (1 - q). The input must be at least 0 and below 1. A result below 1e-7 is raised to 1e-7.
+
+**How it fits:** It is the reverse of [specific_hum_from_hum_ratio](#specific_hum_from_hum_ratio). Its result feeds functions such as [moist_air_enthalpy](#moist_air_enthalpy) and [t_wet_bulb_from_hum_ratio](#t_wet_bulb_from_hum_ratio).
 
 **With an uncertainty:** `hum_ratio_from_specific_hum_u` (or `hum_ratio_from_specific_hum_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
 
@@ -403,6 +530,10 @@ Batch functions take plain numbers only.
 
 **Method:** It converts the saturation vapour pressure to a humidity ratio.
 
+**More detail:** The saturation humidity ratio is the most water, by mass, that one kg of dry air can hold at a given temperature and pressure. The function takes the saturation vapour pressure and converts it to a humidity ratio with the total pressure. It fails with `inconsistent_inputs` if the saturation pressure is not below the total pressure. This happens in hot air at low pressure.
+
+**How it fits:** It chains [sat_vap_pres](#sat_vap_pres) and [hum_ratio_from_vap_pres](#hum_ratio_from_vap_pres). [degree_of_saturation](#degree_of_saturation) divides a humidity ratio by it. [sat_air_enthalpy](#sat_air_enthalpy) uses it.
+
 **With an uncertainty:** `sat_hum_ratio_u` (or `sat_hum_ratio_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
 ### degree_of_saturation
@@ -424,6 +555,10 @@ Batch functions take plain numbers only.
 - The saturation pressure at `t_dry_bulb` is not below `pressure`. The error kind is `inconsistent_inputs`.
 
 **Method:** It divides the humidity ratio by the saturated humidity ratio.
+
+**More detail:** The degree of saturation compares the humidity ratio of the air with the humidity ratio of full air at the same temperature and pressure. It is 0.5 for air that holds half of the water it could hold, by mass. It is close to the [relative humidity](https://en.wikipedia.org/wiki/Relative_humidity) but not equal to it, because the two use mass and pressure. The code divides the humidity ratio (raised to at least 1e-7) by the saturation humidity ratio.
+
+**How it fits:** It divides by [sat_hum_ratio](#sat_hum_ratio). Compare it with [rel_hum_from_hum_ratio](#rel_hum_from_hum_ratio), which uses pressures. [calc_from_rel_hum](#calc_from_rel_hum) and its siblings return it in the `MoistAir` state.
 
 **With an uncertainty:** `degree_of_saturation_u` (or `degree_of_saturation_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
@@ -449,6 +584,10 @@ Batch functions take plain numbers only.
 
 **Method:** It finds the vapour pressure, then searches by bisection for the temperature where that pressure is the saturation pressure.
 
+**More detail:** The [dew point](https://en.wikipedia.org/wiki/Dew_point) is the temperature at which cooling air becomes full of water. Below it, water drops out as dew or fog. The code first finds the vapour pressure as relative humidity x saturation pressure. Then it searches for the temperature whose saturation pressure equals it, with the [bisection method](https://en.wikipedia.org/wiki/Bisection_method). For 25 degC and a relative humidity of 0.5 the result is 13.864 degC. The result is never above the dry bulb. A cold pipe below this temperature gets wet.
+
+**How it fits:** It chains [vap_pres_from_rel_hum](#vap_pres_from_rel_hum) and [t_dew_point_from_vap_pres](#t_dew_point_from_vap_pres). The reverse is [rel_hum_from_t_dew_point](#rel_hum_from_t_dew_point). [calc_from_rel_hum](#calc_from_rel_hum) returns it with other values.
+
 **With an uncertainty:** `t_dew_point_from_rel_hum_u` (or `t_dew_point_from_rel_hum_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), dew point limited to dry bulb give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
 ### t_dew_point_from_vap_pres
@@ -469,6 +608,10 @@ Batch functions take plain numbers only.
 - The search for the answer does not reach its aim. The error kind is `no_convergence`. The search always ends, so this error is very rare.
 
 **Method:** It searches by bisection for the temperature where the saturation pressure equals the vapour pressure.
+
+**More detail:** The [dew point](https://en.wikipedia.org/wiki/Dew_point) is the temperature at which the saturation pressure equals the vapour pressure of the air. The saturation pressure rises with temperature, so only one temperature fits. The code finds it with the [bisection method](https://en.wikipedia.org/wiki/Bisection_method) between -100 and 200 degC. It stops when the bracket is narrower than 1e-14 degrees. The dry-bulb temperature must be in -100 to 200 degC as well, and the result is never above it.
+
+**How it fits:** It is the reverse of [vap_pres_from_t_dew_point](#vap_pres_from_t_dew_point). Other dew-point functions, such as [t_dew_point_from_rel_hum](#t_dew_point_from_rel_hum) and [t_dew_point_from_hum_ratio](#t_dew_point_from_hum_ratio), end with this search.
 
 **With an uncertainty:** `t_dew_point_from_vap_pres_u` (or `t_dew_point_from_vap_pres_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), dew point limited to dry bulb give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
@@ -492,6 +635,10 @@ Batch functions take plain numbers only.
 
 **Method:** It converts the humidity ratio to a vapour pressure, then searches by bisection for the dew point.
 
+**More detail:** This function finds the [dew point](https://en.wikipedia.org/wiki/Dew_point) of air that holds a known mass of water. It first converts the humidity ratio to a vapour pressure with the total pressure. Then it searches for the temperature whose saturation pressure equals that vapour pressure, with the [bisection method](https://en.wikipedia.org/wiki/Bisection_method). The result is never above the dry bulb.
+
+**How it fits:** It chains [vap_pres_from_hum_ratio](#vap_pres_from_hum_ratio) and [t_dew_point_from_vap_pres](#t_dew_point_from_vap_pres). The reverse is [hum_ratio_from_t_dew_point](#hum_ratio_from_t_dew_point).
+
 **With an uncertainty:** `t_dew_point_from_hum_ratio_u` (or `t_dew_point_from_hum_ratio_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7, dew point limited to dry bulb give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
 ### t_dew_point_from_t_wet_bulb
@@ -514,6 +661,10 @@ Batch functions take plain numbers only.
 - The search for the answer does not reach its aim. The error kind is `no_convergence`. The search always ends, so this error is very rare.
 
 **Method:** It finds the humidity ratio from the wet bulb, then the dew point from that ratio.
+
+**More detail:** A [wet-bulb](https://en.wikipedia.org/wiki/Wet-bulb_temperature) reading and a dry-bulb reading together fix the moisture of the air. The function finds the humidity ratio from the two temperatures. Then it finds the [dew point](https://en.wikipedia.org/wiki/Dew_point) that matches this humidity ratio. The wet bulb is never above the dry bulb, and the dew point is never above the wet bulb.
+
+**How it fits:** It chains [hum_ratio_from_t_wet_bulb](#hum_ratio_from_t_wet_bulb) and [t_dew_point_from_hum_ratio](#t_dew_point_from_hum_ratio). The reverse is [t_wet_bulb_from_t_dew_point](#t_wet_bulb_from_t_dew_point).
 
 **With an uncertainty:** `t_dew_point_from_t_wet_bulb_u` (or `t_dew_point_from_t_wet_bulb_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7, dew point limited to dry bulb give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
 
@@ -541,6 +692,10 @@ Batch functions take plain numbers only.
 
 **Method:** It finds the humidity ratio, then searches by bisection for the wet bulb that gives that ratio.
 
+**More detail:** This function gives the reading of a [wet-bulb thermometer](https://en.wikipedia.org/wiki/Wet-bulb_temperature) for air with a known relative humidity. The wet-bulb equation cannot be solved for the wet bulb in closed form. So the code first converts the relative humidity to a humidity ratio. Then it searches for the wet bulb that gives that ratio, with the [bisection method](https://en.wikipedia.org/wiki/Bisection_method). The search runs between the dew point and the dry bulb.
+
+**How it fits:** It chains [hum_ratio_from_rel_hum](#hum_ratio_from_rel_hum) and [t_wet_bulb_from_hum_ratio](#t_wet_bulb_from_hum_ratio). The reverse is [rel_hum_from_t_wet_bulb](#rel_hum_from_t_wet_bulb).
+
 **With an uncertainty:** `t_wet_bulb_from_rel_hum_u` (or `t_wet_bulb_from_rel_hum_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
 
 ### t_wet_bulb_from_hum_ratio
@@ -562,6 +717,10 @@ Batch functions take plain numbers only.
 - The search for the answer does not reach its aim. The error kind is `no_convergence`. The search always ends, so this error is very rare.
 
 **Method:** It searches by bisection for the wet bulb whose humidity ratio equals the input.
+
+**More detail:** The wet-bulb equation gives the humidity ratio for a wet bulb. This function turns it around. It first finds the dew point of the air. The wet bulb lies between the dew point and the dry bulb, and the humidity ratio of the equation rises with the wet bulb. So the code searches this interval with the [bisection method](https://en.wikipedia.org/wiki/Bisection_method). The equation uses one set of constants for a wet bulb at or above 0 degC and another set below 0 degC.
+
+**How it fits:** It is the reverse of [hum_ratio_from_t_wet_bulb](#hum_ratio_from_t_wet_bulb). The other wet-bulb functions, [t_wet_bulb_from_rel_hum](#t_wet_bulb_from_rel_hum) and [t_wet_bulb_from_t_dew_point](#t_wet_bulb_from_t_dew_point), call it.
 
 **With an uncertainty:** `t_wet_bulb_from_hum_ratio_u` (or `t_wet_bulb_from_hum_ratio_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
 
@@ -585,6 +744,10 @@ Batch functions take plain numbers only.
 - The search for the answer does not reach its aim. The error kind is `no_convergence`. The search always ends, so this error is very rare.
 
 **Method:** It finds the humidity ratio from the dew point, then the wet bulb from that ratio.
+
+**More detail:** This function gives the [wet-bulb](https://en.wikipedia.org/wiki/Wet-bulb_temperature) temperature of air with a known [dew point](https://en.wikipedia.org/wiki/Dew_point). It converts the dew point to a humidity ratio with the total pressure. Then it searches for the wet bulb that gives that ratio. The dew point must not be above the dry bulb. The wet bulb of the result lies between the dew point and the dry bulb.
+
+**How it fits:** It chains [hum_ratio_from_t_dew_point](#hum_ratio_from_t_dew_point) and [t_wet_bulb_from_hum_ratio](#t_wet_bulb_from_hum_ratio). The reverse is [t_dew_point_from_t_wet_bulb](#t_dew_point_from_t_wet_bulb).
 
 **With an uncertainty:** `t_wet_bulb_from_t_dew_point_u` (or `t_wet_bulb_from_t_dew_point_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
 
@@ -610,6 +773,10 @@ Batch functions take plain numbers only.
 
 **Method:** It divides the saturation pressure at the dew point by the saturation pressure at the dry bulb.
 
+**More detail:** At the [dew point](https://en.wikipedia.org/wiki/Dew_point) the vapour pressure of the air equals the saturation pressure at the dew-point temperature. So the [relative humidity](https://en.wikipedia.org/wiki/Relative_humidity) is the saturation pressure at the dew point divided by the saturation pressure at the dry bulb. The dew point must not be above the dry bulb, or the call fails with `inconsistent_inputs`. This function needs no total pressure.
+
+**How it fits:** The reverse is [t_dew_point_from_rel_hum](#t_dew_point_from_rel_hum). It uses [sat_vap_pres](#sat_vap_pres) twice. For a state from a wet bulb, use [rel_hum_from_t_wet_bulb](#rel_hum_from_t_wet_bulb).
+
 **With an uncertainty:** `rel_hum_from_t_dew_point_u` (or `rel_hum_from_t_dew_point_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF) give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
 ### rel_hum_from_t_wet_bulb
@@ -631,6 +798,10 @@ Batch functions take plain numbers only.
 - `t_wet_bulb` is above `t_dry_bulb`, or the saturation pressure at the wet bulb is not below `pressure`. The error kind is `inconsistent_inputs`.
 
 **Method:** It finds the humidity ratio from the wet bulb, then the relative humidity from that ratio.
+
+**More detail:** A [wet-bulb](https://en.wikipedia.org/wiki/Wet-bulb_temperature) and a dry-bulb reading together give the [relative humidity](https://en.wikipedia.org/wiki/Relative_humidity). This pair is the classic way to measure humidity with a sling psychrometer. The code finds the humidity ratio from the two temperatures. Then it converts that ratio to a relative humidity with the total pressure.
+
+**How it fits:** It chains [hum_ratio_from_t_wet_bulb](#hum_ratio_from_t_wet_bulb) and [rel_hum_from_hum_ratio](#rel_hum_from_hum_ratio). The reverse is [t_wet_bulb_from_rel_hum](#t_wet_bulb_from_rel_hum).
 
 **With an uncertainty:** `rel_hum_from_t_wet_bulb_u` (or `rel_hum_from_t_wet_bulb_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
 
@@ -654,6 +825,10 @@ Batch functions take plain numbers only.
 
 **Method:** It multiplies the specific heat of dry air by the temperature.
 
+**More detail:** [Enthalpy](https://en.wikipedia.org/wiki/Enthalpy) is the heat content of the air. For dry air the code takes the specific heat of dry air times the temperature. In SI that is 1.006 kJ/(kg K) x t, and the function gives it in J/kg. The enthalpy is zero for dry air at 0 degC, and it is negative below 0 degC.
+
+**How it fits:** Add the water to get the full value with [moist_air_enthalpy](#moist_air_enthalpy). Dry air has no water, so the humidity ratio is 0.
+
 **With an uncertainty:** `dry_air_enthalpy_u` (or `dry_air_enthalpy_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: none. Jumps: none.
 
 ### dry_air_volume
@@ -673,6 +848,10 @@ Batch functions take plain numbers only.
 - `pressure` is 0 or below, `t_dry_bulb` is at or below -273.15, or the result overflows. The error kind is `out_of_range`.
 
 **Method:** It applies the ideal gas law to dry air.
+
+**More detail:** The specific volume is the volume that one kg of dry air fills. The code uses the [ideal gas law](https://en.wikipedia.org/wiki/Ideal_gas_law): v = R x T / p. Here R is the gas constant of dry air (287.042 J/(kg K) in SI), T is the absolute temperature and p is the pressure. The function fails if the absolute temperature is zero or below.
+
+**How it fits:** Its inverse is [dry_air_density](#dry_air_density). For humid air use [moist_air_volume](#moist_air_volume), which adds the effect of the water.
 
 **With an uncertainty:** `dry_air_volume_u` (or `dry_air_volume_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: none. Jumps: none.
 
@@ -694,6 +873,10 @@ Batch functions take plain numbers only.
 
 **Method:** It applies the ideal gas law to dry air.
 
+**More detail:** The density is the mass of dry air in one unit of volume. The code uses the [ideal gas law](https://en.wikipedia.org/wiki/Ideal_gas_law): density = p / (R x T). Here R is the gas constant of dry air (287.042 J/(kg K) in SI), T is the absolute temperature and p is the pressure. It is the inverse of the dry-air specific volume.
+
+**How it fits:** It is the inverse of [dry_air_volume](#dry_air_volume). For humid air use [moist_air_density](#moist_air_density).
+
 **With an uncertainty:** `dry_air_density_u` (or `dry_air_density_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: none. Jumps: none.
 
 ### moist_air_enthalpy
@@ -713,6 +896,10 @@ Batch functions take plain numbers only.
 - `hum_ratio` is negative or the result overflows. The error kind is `out_of_range`.
 
 **Method:** It adds the heat of the dry air and the heat of the water vapour.
+
+**More detail:** [Enthalpy](https://en.wikipedia.org/wiki/Enthalpy) is the heat content of the air. The value is for each kg of dry air. The code adds two parts. The first is the heat of the dry air, 1.006 x t. The second is the heat of the water vapour, W x (2501 + 1.86 x t). These numbers are for SI, with t in degC. The sum is in kJ/kg, and the SI function gives it in J/kg. The number 2501 is the latent-heat term for water. The enthalpy is zero for dry air at 0 degC.
+
+**How it fits:** It builds on [dry_air_enthalpy](#dry_air_enthalpy). Solve it for temperature with [t_dry_bulb_from_enthalpy_and_hum_ratio](#t_dry_bulb_from_enthalpy_and_hum_ratio), or for the humidity ratio with [hum_ratio_from_enthalpy_and_t_dry_bulb](#hum_ratio_from_enthalpy_and_t_dry_bulb). For full air use [sat_air_enthalpy](#sat_air_enthalpy).
 
 **With an uncertainty:** `moist_air_enthalpy_u` (or `moist_air_enthalpy_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
 
@@ -734,6 +921,10 @@ Batch functions take plain numbers only.
 
 **Method:** It solves the enthalpy equation for the temperature.
 
+**More detail:** This function turns the enthalpy equation around to find the dry-bulb temperature. The equation is h = 1.006 t + W (2501 + 1.86 t) in kJ/kg, so t = (h - 2501 W) / (1.006 + 1.86 W). The code scales the enthalpy from J/kg first. Use it to find the temperature after a heating or cooling step that changes the enthalpy but not the humidity ratio.
+
+**How it fits:** It is the reverse of [moist_air_enthalpy](#moist_air_enthalpy) for the temperature. The sibling [hum_ratio_from_enthalpy_and_t_dry_bulb](#hum_ratio_from_enthalpy_and_t_dry_bulb) solves for the humidity ratio instead.
+
 **With an uncertainty:** `t_dry_bulb_from_enthalpy_and_hum_ratio_u` (or `t_dry_bulb_from_enthalpy_and_hum_ratio_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
 
 ### hum_ratio_from_enthalpy_and_t_dry_bulb
@@ -753,6 +944,10 @@ Batch functions take plain numbers only.
 - `t_dry_bulb` is so low (below about -1344) that the latent term is not positive, or the result overflows. The error kind is `out_of_range`.
 
 **Method:** It solves the enthalpy equation for the humidity ratio.
+
+**More detail:** This function turns the enthalpy equation around to find the humidity ratio. The equation is h = 1.006 t + W (2501 + 1.86 t) in kJ/kg, so W = (h - 1.006 t) / (2501 + 1.86 t). The code fails with `out_of_range` if the denominator is zero or below. A result below 1e-7 is raised to 1e-7.
+
+**How it fits:** It is the reverse of [moist_air_enthalpy](#moist_air_enthalpy) for the humidity ratio. The sibling [t_dry_bulb_from_enthalpy_and_hum_ratio](#t_dry_bulb_from_enthalpy_and_hum_ratio) solves for the temperature.
 
 **With an uncertainty:** `hum_ratio_from_enthalpy_and_t_dry_bulb_u` (or `hum_ratio_from_enthalpy_and_t_dry_bulb_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
 
@@ -775,6 +970,10 @@ Batch functions take plain numbers only.
 
 **Method:** It applies the ideal gas law to the mix of dry air and water vapour.
 
+**More detail:** The specific volume is the volume that the moist air fills, for each kg of dry air. The code uses the [ideal gas law](https://en.wikipedia.org/wiki/Ideal_gas_law) with a correction for the water: v = R x T x (1 + 1.607858 W) / p. Here R is the gas constant of dry air (287.042 J/(kg K) in SI), T is the absolute temperature, W is the humidity ratio and p is the pressure. Moist air takes more volume than dry air at the same pressure and temperature.
+
+**How it fits:** It extends [dry_air_volume](#dry_air_volume). The mass of the moist air is (1 + W), so [moist_air_density](#moist_air_density) divides by this volume. Reverse it for the temperature with [t_dry_bulb_from_moist_air_volume_and_hum_ratio](#t_dry_bulb_from_moist_air_volume_and_hum_ratio).
+
 **With an uncertainty:** `moist_air_volume_u` (or `moist_air_volume_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
 
 ### t_dry_bulb_from_moist_air_volume_and_hum_ratio
@@ -795,6 +994,10 @@ Batch functions take plain numbers only.
 - `hum_ratio` is negative, `pressure` is 0 or below, or the result is not finite. The error kind is `out_of_range`.
 
 **Method:** It solves the ideal gas law for the temperature.
+
+**More detail:** This function turns the volume equation around. From v = R x T x (1 + 1.607858 W) / p it gets T = v x p / (R x (1 + 1.607858 W)). Then it subtracts the shift to the absolute scale to give a temperature in degC. Use it when a flow measurement gives the volume of a given mass of air.
+
+**How it fits:** It is the reverse of [moist_air_volume](#moist_air_volume) for the temperature.
 
 **With an uncertainty:** `t_dry_bulb_from_moist_air_volume_and_hum_ratio_u` (or `t_dry_bulb_from_moist_air_volume_and_hum_ratio_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
 
@@ -817,6 +1020,10 @@ Batch functions take plain numbers only.
 
 **Method:** It divides the mass of dry air plus water by the volume of the moist air.
 
+**More detail:** The density is the mass of the moist air in one unit of volume. The mass is the dry air plus the water, which is (1 + W) kg for each kg of dry air. The code divides it by the moist-air specific volume: density = (1 + W) / v. Humid air is a little lighter than dry air at the same temperature and pressure, because water vapour is lighter than air.
+
+**How it fits:** It builds on [moist_air_volume](#moist_air_volume). For dry air use [dry_air_density](#dry_air_density).
+
 **With an uncertainty:** `moist_air_density_u` (or `moist_air_density_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
 
 ### sat_air_enthalpy
@@ -837,6 +1044,10 @@ Batch functions take plain numbers only.
 - The saturation pressure is not below `pressure`. The error kind is `inconsistent_inputs`.
 
 **Method:** It finds the saturated humidity ratio, then the moist-air enthalpy at that ratio.
+
+**More detail:** This function gives the [enthalpy](https://en.wikipedia.org/wiki/Enthalpy) of full air, for each kg of dry air. The code finds the saturation humidity ratio at the temperature and pressure. Then it puts that ratio in the moist-air enthalpy equation. It is a common input for the design of cooling coils.
+
+**How it fits:** It chains [sat_hum_ratio](#sat_hum_ratio) and [moist_air_enthalpy](#moist_air_enthalpy). Compare it with the enthalpy of your air, to see how far the air is from full.
 
 **With an uncertainty:** `sat_air_enthalpy_u` (or `sat_air_enthalpy_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
@@ -860,6 +1071,10 @@ Batch functions take plain numbers only.
 
 **Method:** It applies the published standard-atmosphere formula for pressure.
 
+**More detail:** The [standard atmosphere](https://en.wikipedia.org/wiki/International_Standard_Atmosphere) is a fixed model of air pressure and temperature at each height. In SI the code gives the pressure as 101325 Pa x (1 - 2.25577e-5 x h)^5.2559, with the altitude h in metres. At sea level it gives 101325 Pa. The formula fails when the term in brackets is negative, which happens far above the range of the model. Use it when you have no barometer reading.
+
+**How it fits:** Use [station_pressure](#station_pressure) instead if you know the sea-level pressure of the day. The result is the `pressure` input of most other functions. The matching temperature is [standard_atm_temperature](#standard_atm_temperature).
+
 **With an uncertainty:** `standard_atm_pressure_u` (or `standard_atm_pressure_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: none. Jumps: none.
 
 ### standard_atm_temperature
@@ -877,6 +1092,10 @@ Batch functions take plain numbers only.
 - An input is NaN (not a number) or infinite. The error kind is `non_finite`.
 
 **Method:** It applies the published standard-atmosphere formula for temperature.
+
+**More detail:** This function gives the air temperature of the [standard atmosphere](https://en.wikipedia.org/wiki/International_Standard_Atmosphere) at a height. It starts at 15 degC at sea level. It falls by 0.0065 degC for each metre of altitude (SI form). So the temperature is 15 - 0.0065 x h in degC, with h in metres. The formula is a straight line and has no range limit in the code.
+
+**How it fits:** It pairs with [standard_atm_pressure](#standard_atm_pressure). Both describe the same model atmosphere.
 
 **With an uncertainty:** `standard_atm_temperature_u` (or `standard_atm_temperature_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: none. Jumps: none.
 
@@ -899,6 +1118,10 @@ Batch functions take plain numbers only.
 
 **Method:** It applies the hypsometric formula with the mean temperature of the air column.
 
+**More detail:** A barometer at a high place reads a lower pressure than one at sea level. Weather reports give the sea-level value. This function reverses that reduction. It uses the [hypsometric equation](https://en.wikipedia.org/wiki/Hypsometric_equation) with the mean temperature of the air column between the station and sea level. The scale height is H = 287.055 x T / 9.807 (SI), where T is the absolute mean temperature. The result is the sea-level pressure divided by exp(h / H).
+
+**How it fits:** It is the reverse of [sea_level_pressure](#sea_level_pressure). Use its result as the `pressure` input of the humidity functions at your site. With no reading, use [standard_atm_pressure](#standard_atm_pressure).
+
 **With an uncertainty:** `station_pressure_u` (or `station_pressure_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: none. Jumps: none.
 
 ### sea_level_pressure
@@ -919,6 +1142,10 @@ Batch functions take plain numbers only.
 - The mean temperature of the air column, found from `t_dry_bulb` and `altitude`, is at or below absolute zero, or the result overflows. The error kind is `out_of_range`.
 
 **Method:** It applies the hypsometric formula with the mean temperature of the air column.
+
+**More detail:** Weather maps compare pressures at one level, sea level. A barometer at height h reads less pressure than at sea level. This function reduces the reading to sea level. It uses the [hypsometric equation](https://en.wikipedia.org/wiki/Hypsometric_equation) with the mean temperature of the air column. The code finds the mean as the dry-bulb temperature plus 0.0065 x h / 2. The scale height is H = 287.055 x T / 9.807 (SI), with T absolute. The result is the station pressure times exp(h / H).
+
+**How it fits:** It is the reverse of [station_pressure](#station_pressure). Do not use its result for humidity work at the station. For that, use the station pressure itself as the `pressure` input.
 
 **With an uncertainty:** `sea_level_pressure_u` (or `sea_level_pressure_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: none. Jumps: none.
 
@@ -946,6 +1173,10 @@ Batch functions take plain numbers only.
 
 **Method:** It calls the single functions in order and collects the results in one state.
 
+**More detail:** This function gives all main properties of one air sample in one call. It finds the humidity ratio first. Then it finds the wet bulb and the dew point. It ends with the vapour pressure, the enthalpy, the volume and the degree of saturation. For 25 degC, a relative humidity of 0.5 and 101325 Pa, the humidity ratio is 0.009881 kg/kg, the wet bulb is 17.89 degC and the dew point is 13.86 degC.
+
+**How it fits:** It calls [hum_ratio_from_rel_hum](#hum_ratio_from_rel_hum), [t_wet_bulb_from_hum_ratio](#t_wet_bulb_from_hum_ratio), [t_dew_point_from_hum_ratio](#t_dew_point_from_hum_ratio), [moist_air_enthalpy](#moist_air_enthalpy), [moist_air_volume](#moist_air_volume) and [degree_of_saturation](#degree_of_saturation). The other two entry points are [calc_from_t_dew_point](#calc_from_t_dew_point) and [calc_from_t_wet_bulb](#calc_from_t_wet_bulb).
+
 **With an uncertainty:** `calc_from_rel_hum_u` (or `calc_from_rel_hum_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7, dew point limited to dry bulb give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
 
 ### calc_from_t_dew_point
@@ -969,6 +1200,10 @@ Batch functions take plain numbers only.
 
 **Method:** It calls the single functions in order and collects the results in one state.
 
+**More detail:** This function gives all main properties of one air sample when you know the dew point. It converts the dew point to a humidity ratio first. Then it finds the wet bulb and the relative humidity from that ratio. It ends with the vapour pressure, the enthalpy, the volume and the degree of saturation. The dew point must not be above the dry bulb.
+
+**How it fits:** It calls [hum_ratio_from_t_dew_point](#hum_ratio_from_t_dew_point) and then the same steps as [calc_from_rel_hum](#calc_from_rel_hum). The third entry point is [calc_from_t_wet_bulb](#calc_from_t_wet_bulb).
+
 **With an uncertainty:** `calc_from_t_dew_point_u` (or `calc_from_t_dew_point_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7, dew point limited to dry bulb give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
 
 ### calc_from_t_wet_bulb
@@ -991,6 +1226,10 @@ Batch functions take plain numbers only.
 - The search for the answer does not reach its aim. The error kind is `no_convergence`. The search always ends, so this error is very rare.
 
 **Method:** It calls the single functions in order and collects the results in one state.
+
+**More detail:** This function gives all main properties of one air sample when you know the wet bulb and the dry bulb. It finds the humidity ratio from the two temperatures first. Then it finds the dew point and the relative humidity from that ratio. It ends with the vapour pressure, the enthalpy, the volume and the degree of saturation. The wet bulb must not be above the dry bulb.
+
+**How it fits:** It calls [hum_ratio_from_t_wet_bulb](#hum_ratio_from_t_wet_bulb) and then the same steps as [calc_from_rel_hum](#calc_from_rel_hum). The other entry points are [calc_from_t_dew_point](#calc_from_t_dew_point) and [calc_from_rel_hum](#calc_from_rel_hum).
 
 **With an uncertainty:** `calc_from_t_wet_bulb_u` (or `calc_from_t_wet_bulb_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7, dew point limited to dry bulb give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
 
