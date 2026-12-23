@@ -810,7 +810,12 @@ is
          Rel_Hum              =>
            (if Plain.Ok
             then
-              (Available => True, Value => Plain.Value.Rel_Hum, others => <>)
+              (Available => True,
+               Value     => Plain.Value.Rel_Hum,
+               Std_Dev   => Rel_Hum.Std_Dev,
+               Gradient  =>
+                 [0.0, (if Rel_Hum.Std_Dev = 0.0 then 0.0 else 1.0), 0.0],
+               others    => <>)
             else Answer (1)),
          Vap_Pres             => Answer (4),
          Moist_Air_Enthalpy   => Answer (5),
@@ -854,6 +859,9 @@ is
             then
               (Available => True,
                Value     => Plain.Value.T_Dew_Point,
+               Std_Dev   => T_Dew_Point.Std_Dev,
+               Gradient  =>
+                 [0.0, (if T_Dew_Point.Std_Dev = 0.0 then 0.0 else 1.0), 0.0],
                others    => <>)
             else Answer (1)),
          Rel_Hum              => Answer (3),
@@ -898,6 +906,9 @@ is
             then
               (Available => True,
                Value     => Plain.Value.T_Wet_Bulb,
+               Std_Dev   => T_Wet_Bulb.Std_Dev,
+               Gradient  =>
+                 [0.0, (if T_Wet_Bulb.Std_Dev = 0.0 then 0.0 else 1.0), 0.0],
                others    => <>)
             else Answer (1)),
          T_Dew_Point          => Answer (2),

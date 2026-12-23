@@ -408,7 +408,8 @@ main.
                 display function trim(RM-NOTE-TEXT-U)
             end-perform
         else
-            display "error"
+            perform ERROR-TEXT-U
+            display function trim(RM-ERROR-TEXT-U)
         end-if
     end-perform.
 copy RMPSYUC.

@@ -67,6 +67,7 @@ for(const language of ['fortran','cobol','ada']) {
   assert.equal(e[1].result[0].sd,0);
   assert.ok(e[2].result[0].note%256===1);
   assert.equal(e[3].code%256,6);
+  assert.match(e[3].text,/std_dev/);
   assert.equal(e[4].code%256,1);
   assert.equal(e[6].code%256,7);
   assert.equal(e[7].code,0);assert.equal(e[7].result[0].note%256,1);

@@ -115,7 +115,9 @@ for package, unit, narrow in (
                     if field.lower() in outs
                     else (
                         f"{field} => (if Plain.Ok then (Available => True, "
-                        f"Value => Plain.Value.{field}, others => <>) else Answer (1))"
+                        f"Value => Plain.Value.{field}, Std_Dev => {ins[1].title()}.Std_Dev, "
+                        f"Gradient => [0.0, (if {ins[1].title()}.Std_Dev = 0.0 then 0.0 else 1.0), 0.0], "
+                        f"others => <>) else Answer (1))"
                     )
                     for field in fields
                 )

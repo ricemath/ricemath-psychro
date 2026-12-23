@@ -125,6 +125,7 @@ that output contains NaN, while the other outputs remain available. A jump in a
 single-output function gives error kind 8. Error kind 6 means `bad_std_dev` and
 kind 7 means `bad_correlation`. The kind is `FUNCTION MOD(RM-STATUS-U, 256)`;
 `FUNCTION INTEGER(RM-STATUS-U / 256)` gives the input position for input errors.
+Use `PERFORM ERROR-TEXT-U` and read `RM-ERROR-TEXT-U` for the reason and input name.
 Errors leave output arrays unchanged. Negative or nonfinite deviations are errors.
 
 `RM-GRADIENT-U((output - 1) * input_count + input)` holds a partial derivative.
@@ -133,6 +134,8 @@ standard deviation is a temperature difference. Inputs are independent when
 `RM-CORRELATION-U` is NULL. To link inputs, fill the square, row-major matrix in
 `RM-CORR-U`, then set `RM-CORRELATION-U` to the address of `RM-CORRELATIONS-U`.
 The paragraphs call the C `_propagate` functions with arrays by reference.
+The `-F32-U` paragraphs round inputs to single precision and return their
+results in the same working-storage output fields.
 See `cobol/examples/uncertain.cob` for a program that also checks a warning.
 
 <!-- functions-begin -->
