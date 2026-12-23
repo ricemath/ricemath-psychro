@@ -21,3 +21,4 @@ Gate remains in tools/check_examples.py with no new output. No code failure is r
 All 540 documentation example blocks passed with zero failures. Gate now runs independent fresh reference/error checks through each binding.
 Fresh reference/error cases passed through all six checked bindings. Perl syntax and lint checks passed; Perl tests are progressing.
 Perl tests and distribution checks passed, as did Excel's 276 tests and build. MATLAB lint passed; Octave validation is running.
+MATLAB/Octave replay passed all 21,516 rows with zero differences and covered all 172 bound functions. Gate is checking the Windows XLL next.
