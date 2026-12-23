@@ -14,11 +14,12 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from typing import NoReturn
 
 NS = {"m": "http://maven.apache.org/POM/4.0.0"}
 
 
-def fail(rule: str, text: str) -> None:
+def fail(rule: str, text: str) -> NoReturn:
     """Report the failed rule and stop the check."""
     print(f"check_java_pom: {rule}: {text}", file=sys.stderr)
     sys.exit(1)
@@ -44,17 +45,17 @@ def check_pom(pom: str, cargo: str) -> None:
 
 def check_fields(root: ET.Element) -> None:
     """Check the metadata and source and javadoc jar plugins."""
-    for path, want in [
+    for path, want in (
         ("m:groupId", "com.ricemath"),
         ("m:artifactId", "ricemath-psychro"),
         ("m:url", "https://ricemath.com"),
-    ]:
+    ):
         if text(root, path) != want:
             fail("pom-fields", f"{path} must be {want}")
-    for path in [
+    for path in (
         "m:name", "m:description", "m:scm/m:url", "m:scm/m:connection",
         "m:developers/m:developer/m:name",
-    ]:
+    ):
         if not text(root, path):
             fail("pom-fields", f"{path} is missing")
     names = [(n.text or "") for n in root.findall("m:licenses/m:license/m:name", NS)]
