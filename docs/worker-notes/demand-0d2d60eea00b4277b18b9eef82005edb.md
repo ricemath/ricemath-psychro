@@ -6,3 +6,5 @@ Focused uncertainty runtime tests pass: 38 tests in 0.25 s. Static-check results
 The broad Python scan also reports existing findings in batch, generated compatibility code, and older tests. Targeted checks isolate the requested fixes; made protocol operator parameters positional-only to accept callers with different parameter names.
 Targeted Pyright reports zero errors/warnings and targeted Refurb passes. Added a regression covering precise plain overloads and mixed-input mapping/state types for f64 and f32; full gate continues.
 The new type regression exposed runtime evaluation of a stub-only generic; quoted those expected types and explicitly annotated the mixed mapping. Rechecking before the gate reaches Python.
+All 39 uncertainty tests now pass in 0.19 s, targeted Pyright is clean, and Ruff is clean. The full gate is still running Rust accuracy tests; browser smoke is being verified.
+The browser smoke cannot start because this offline environment has no playwright module. No HTML changed in this attempt; continuing the required project gate and Python runtime checks.
