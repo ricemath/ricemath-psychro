@@ -61,6 +61,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_si_propagate(value: *const
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -130,6 +131,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_si_f32_propagate(value: *c
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -199,6 +201,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_ip_propagate(value: *const
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -268,6 +271,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_ip_f32_propagate(value: *c
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -337,6 +341,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_si_propagate(value: *c
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -406,6 +411,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_si_f32_propagate(value
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -475,6 +481,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_ip_propagate(value: *c
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -544,6 +551,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_ip_f32_propagate(value
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -613,6 +621,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_si_propagate(value: *co
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -682,6 +691,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_si_f32_propagate(value:
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -751,6 +761,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_ip_propagate(value: *co
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -820,6 +831,7 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_ip_f32_propagate(value:
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -877,6 +889,7 @@ pub unsafe extern "C" fn rm_psychro_degree_of_saturation_si_propagate(value: *co
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -934,6 +947,7 @@ pub unsafe extern "C" fn rm_psychro_degree_of_saturation_si_f32_propagate(value:
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -991,6 +1005,7 @@ pub unsafe extern "C" fn rm_psychro_degree_of_saturation_ip_propagate(value: *co
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -1048,6 +1063,7 @@ pub unsafe extern "C" fn rm_psychro_degree_of_saturation_ip_f32_propagate(value:
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -1105,6 +1121,7 @@ pub unsafe extern "C" fn rm_psychro_dry_air_density_si_propagate(value: *const f
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -1162,6 +1179,7 @@ pub unsafe extern "C" fn rm_psychro_dry_air_density_si_f32_propagate(value: *con
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -1219,6 +1237,7 @@ pub unsafe extern "C" fn rm_psychro_dry_air_density_ip_propagate(value: *const f
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -1276,6 +1295,7 @@ pub unsafe extern "C" fn rm_psychro_dry_air_density_ip_f32_propagate(value: *con
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -1333,8 +1353,9 @@ pub unsafe extern "C" fn rm_psychro_dry_air_enthalpy_si_propagate(value: *const 
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -1390,8 +1411,9 @@ pub unsafe extern "C" fn rm_psychro_dry_air_enthalpy_si_f32_propagate(value: *co
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -1447,8 +1469,9 @@ pub unsafe extern "C" fn rm_psychro_dry_air_enthalpy_ip_propagate(value: *const 
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -1504,8 +1527,9 @@ pub unsafe extern "C" fn rm_psychro_dry_air_enthalpy_ip_f32_propagate(value: *co
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -1561,6 +1585,7 @@ pub unsafe extern "C" fn rm_psychro_dry_air_volume_si_propagate(value: *const f6
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -1618,6 +1643,7 @@ pub unsafe extern "C" fn rm_psychro_dry_air_volume_si_f32_propagate(value: *cons
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -1675,6 +1701,7 @@ pub unsafe extern "C" fn rm_psychro_dry_air_volume_ip_propagate(value: *const f6
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -1732,6 +1759,7 @@ pub unsafe extern "C" fn rm_psychro_dry_air_volume_ip_f32_propagate(value: *cons
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -1789,6 +1817,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_pr
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -1846,6 +1875,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_f3
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -1903,6 +1933,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_pr
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -1960,6 +1991,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_f3
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -2017,6 +2049,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_rel_hum_si_propagate(value: *
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -2074,6 +2107,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_rel_hum_si_f32_propagate(valu
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -2131,6 +2165,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_rel_hum_ip_propagate(value: *
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -2188,6 +2223,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_rel_hum_ip_f32_propagate(valu
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -2245,8 +2281,9 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_specific_hum_si_propagate(val
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -2302,8 +2339,9 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_specific_hum_si_f32_propagate
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -2359,8 +2397,9 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_specific_hum_ip_propagate(val
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -2416,8 +2455,9 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_specific_hum_ip_f32_propagate
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -2473,6 +2513,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_dew_point_si_propagate(valu
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -2530,6 +2571,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_dew_point_si_f32_propagate(
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -2587,6 +2629,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_dew_point_ip_propagate(valu
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -2644,6 +2687,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_dew_point_ip_f32_propagate(
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -2701,6 +2745,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_wet_bulb_si_propagate(value
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -2758,6 +2803,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_wet_bulb_si_f32_propagate(v
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -2815,6 +2861,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_wet_bulb_ip_propagate(value
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -2872,6 +2919,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_wet_bulb_ip_f32_propagate(v
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -2929,6 +2977,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_vap_pres_si_propagate(value: 
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -2986,6 +3035,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_vap_pres_si_f32_propagate(val
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -3043,6 +3093,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_vap_pres_ip_propagate(value: 
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -3100,6 +3151,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_vap_pres_ip_f32_propagate(val
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -3157,6 +3209,7 @@ pub unsafe extern "C" fn rm_psychro_moist_air_density_si_propagate(value: *const
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -3214,6 +3267,7 @@ pub unsafe extern "C" fn rm_psychro_moist_air_density_si_f32_propagate(value: *c
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -3271,6 +3325,7 @@ pub unsafe extern "C" fn rm_psychro_moist_air_density_ip_propagate(value: *const
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -3328,6 +3383,7 @@ pub unsafe extern "C" fn rm_psychro_moist_air_density_ip_f32_propagate(value: *c
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -3385,6 +3441,7 @@ pub unsafe extern "C" fn rm_psychro_moist_air_enthalpy_si_propagate(value: *cons
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -3442,6 +3499,7 @@ pub unsafe extern "C" fn rm_psychro_moist_air_enthalpy_si_f32_propagate(value: *
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -3499,6 +3557,7 @@ pub unsafe extern "C" fn rm_psychro_moist_air_enthalpy_ip_propagate(value: *cons
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -3556,6 +3615,7 @@ pub unsafe extern "C" fn rm_psychro_moist_air_enthalpy_ip_f32_propagate(value: *
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -3613,6 +3673,7 @@ pub unsafe extern "C" fn rm_psychro_moist_air_volume_si_propagate(value: *const 
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -3670,6 +3731,7 @@ pub unsafe extern "C" fn rm_psychro_moist_air_volume_si_f32_propagate(value: *co
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -3727,6 +3789,7 @@ pub unsafe extern "C" fn rm_psychro_moist_air_volume_ip_propagate(value: *const 
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -3784,6 +3847,7 @@ pub unsafe extern "C" fn rm_psychro_moist_air_volume_ip_f32_propagate(value: *co
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -3841,6 +3905,7 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_hum_ratio_si_propagate(value: *
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -3898,6 +3963,7 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_hum_ratio_si_f32_propagate(valu
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -3955,6 +4021,7 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_hum_ratio_ip_propagate(value: *
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -4012,6 +4079,7 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_hum_ratio_ip_f32_propagate(valu
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -4069,6 +4137,7 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_dew_point_si_propagate(value:
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -4126,6 +4195,7 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_dew_point_si_f32_propagate(va
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -4183,6 +4253,7 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_dew_point_ip_propagate(value:
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -4240,6 +4311,7 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_dew_point_ip_f32_propagate(va
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -4297,6 +4369,7 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_wet_bulb_si_propagate(value: 
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -4354,6 +4427,7 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_wet_bulb_si_f32_propagate(val
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -4411,6 +4485,7 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_wet_bulb_ip_propagate(value: 
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -4468,6 +4543,7 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_wet_bulb_ip_f32_propagate(val
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -4525,6 +4601,7 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_vap_pres_si_propagate(value: *c
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -4582,6 +4659,7 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_vap_pres_si_f32_propagate(value
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -4639,6 +4717,7 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_vap_pres_ip_propagate(value: *c
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -4696,6 +4775,7 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_vap_pres_ip_f32_propagate(value
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -4753,6 +4833,7 @@ pub unsafe extern "C" fn rm_psychro_sat_air_enthalpy_si_propagate(value: *const 
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -4810,6 +4891,7 @@ pub unsafe extern "C" fn rm_psychro_sat_air_enthalpy_si_f32_propagate(value: *co
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -4867,6 +4949,7 @@ pub unsafe extern "C" fn rm_psychro_sat_air_enthalpy_ip_propagate(value: *const 
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -4924,6 +5007,7 @@ pub unsafe extern "C" fn rm_psychro_sat_air_enthalpy_ip_f32_propagate(value: *co
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -4981,6 +5065,7 @@ pub unsafe extern "C" fn rm_psychro_sat_hum_ratio_si_propagate(value: *const f64
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -5038,6 +5123,7 @@ pub unsafe extern "C" fn rm_psychro_sat_hum_ratio_si_f32_propagate(value: *const
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -5095,6 +5181,7 @@ pub unsafe extern "C" fn rm_psychro_sat_hum_ratio_ip_propagate(value: *const f64
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -5152,6 +5239,7 @@ pub unsafe extern "C" fn rm_psychro_sat_hum_ratio_ip_f32_propagate(value: *const
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -5209,8 +5297,9 @@ pub unsafe extern "C" fn rm_psychro_sat_vap_pres_si_propagate(value: *const f64,
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -5266,8 +5355,9 @@ pub unsafe extern "C" fn rm_psychro_sat_vap_pres_si_f32_propagate(value: *const 
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -5323,8 +5413,9 @@ pub unsafe extern "C" fn rm_psychro_sat_vap_pres_ip_propagate(value: *const f64,
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -5380,8 +5471,9 @@ pub unsafe extern "C" fn rm_psychro_sat_vap_pres_ip_f32_propagate(value: *const 
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -5437,6 +5529,7 @@ pub unsafe extern "C" fn rm_psychro_sea_level_pressure_si_propagate(value: *cons
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -5494,6 +5587,7 @@ pub unsafe extern "C" fn rm_psychro_sea_level_pressure_si_f32_propagate(value: *
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -5551,6 +5645,7 @@ pub unsafe extern "C" fn rm_psychro_sea_level_pressure_ip_propagate(value: *cons
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -5608,6 +5703,7 @@ pub unsafe extern "C" fn rm_psychro_sea_level_pressure_ip_f32_propagate(value: *
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -5665,8 +5761,9 @@ pub unsafe extern "C" fn rm_psychro_specific_hum_from_hum_ratio_si_propagate(val
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -5722,8 +5819,9 @@ pub unsafe extern "C" fn rm_psychro_specific_hum_from_hum_ratio_si_f32_propagate
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -5779,8 +5877,9 @@ pub unsafe extern "C" fn rm_psychro_specific_hum_from_hum_ratio_ip_propagate(val
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -5836,8 +5935,9 @@ pub unsafe extern "C" fn rm_psychro_specific_hum_from_hum_ratio_ip_f32_propagate
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -5893,8 +5993,9 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_pressure_si_propagate(value: *c
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -5950,8 +6051,9 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_pressure_si_f32_propagate(value
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -6007,8 +6109,9 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_pressure_ip_propagate(value: *c
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -6064,8 +6167,9 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_pressure_ip_f32_propagate(value
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -6121,8 +6225,9 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_temperature_si_propagate(value:
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -6178,8 +6283,9 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_temperature_si_f32_propagate(va
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -6235,8 +6341,9 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_temperature_ip_propagate(value:
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -6292,8 +6399,9 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_temperature_ip_f32_propagate(va
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -6349,6 +6457,7 @@ pub unsafe extern "C" fn rm_psychro_station_pressure_si_propagate(value: *const 
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -6406,6 +6515,7 @@ pub unsafe extern "C" fn rm_psychro_station_pressure_si_f32_propagate(value: *co
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -6463,6 +6573,7 @@ pub unsafe extern "C" fn rm_psychro_station_pressure_ip_propagate(value: *const 
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -6520,6 +6631,7 @@ pub unsafe extern "C" fn rm_psychro_station_pressure_ip_f32_propagate(value: *co
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -6577,8 +6689,9 @@ pub unsafe extern "C" fn rm_psychro_t_celsius_from_t_kelvin_si_propagate(value: 
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -6634,8 +6747,9 @@ pub unsafe extern "C" fn rm_psychro_t_celsius_from_t_kelvin_si_f32_propagate(val
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -6691,6 +6805,7 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_hum_ratio_si_propagate(valu
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -6748,6 +6863,7 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_hum_ratio_si_f32_propagate(
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -6805,6 +6921,7 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_hum_ratio_ip_propagate(valu
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -6862,6 +6979,7 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_hum_ratio_ip_f32_propagate(
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -6919,6 +7037,7 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_rel_hum_si_propagate(value:
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -6976,6 +7095,7 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_rel_hum_si_f32_propagate(va
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -7033,6 +7153,7 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_rel_hum_ip_propagate(value:
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -7090,6 +7211,7 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_rel_hum_ip_f32_propagate(va
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -7147,6 +7269,7 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_t_wet_bulb_si_propagate(val
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -7204,6 +7327,7 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_t_wet_bulb_si_f32_propagate
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -7261,6 +7385,7 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_t_wet_bulb_ip_propagate(val
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -7318,6 +7443,7 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_t_wet_bulb_ip_f32_propagate
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -7375,6 +7501,7 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_vap_pres_si_propagate(value
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -7432,6 +7559,7 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_vap_pres_si_f32_propagate(v
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -7489,6 +7617,7 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_vap_pres_ip_propagate(value
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -7546,6 +7675,7 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_vap_pres_ip_f32_propagate(v
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -7603,6 +7733,7 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_pr
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -7660,6 +7791,7 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f3
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -7717,6 +7849,7 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_pr
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -7774,6 +7907,7 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f3
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -7831,6 +7965,7 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_rat
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -7888,6 +8023,7 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_rat
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -7945,6 +8081,7 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_rat
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -8002,6 +8139,7 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_rat
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -8059,8 +8197,9 @@ pub unsafe extern "C" fn rm_psychro_t_fahrenheit_from_t_rankine_ip_propagate(val
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -8116,8 +8255,9 @@ pub unsafe extern "C" fn rm_psychro_t_fahrenheit_from_t_rankine_ip_f32_propagate
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -8173,8 +8313,9 @@ pub unsafe extern "C" fn rm_psychro_t_kelvin_from_t_celsius_si_propagate(value: 
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -8230,8 +8371,9 @@ pub unsafe extern "C" fn rm_psychro_t_kelvin_from_t_celsius_si_f32_propagate(val
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -8287,8 +8429,9 @@ pub unsafe extern "C" fn rm_psychro_t_rankine_from_t_fahrenheit_ip_propagate(val
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -8344,8 +8487,9 @@ pub unsafe extern "C" fn rm_psychro_t_rankine_from_t_fahrenheit_ip_f32_propagate
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -8401,6 +8545,7 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_hum_ratio_si_propagate(value
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -8458,6 +8603,7 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_hum_ratio_si_f32_propagate(v
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -8515,6 +8661,7 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_hum_ratio_ip_propagate(value
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -8572,6 +8719,7 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_hum_ratio_ip_f32_propagate(v
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -8629,6 +8777,7 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_rel_hum_si_propagate(value: 
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -8686,6 +8835,7 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_rel_hum_si_f32_propagate(val
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -8743,6 +8893,7 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_rel_hum_ip_propagate(value: 
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -8800,6 +8951,7 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_rel_hum_ip_f32_propagate(val
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -8857,6 +9009,7 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_t_dew_point_si_propagate(val
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -8914,6 +9067,7 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_t_dew_point_si_f32_propagate
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -8971,6 +9125,7 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_t_dew_point_ip_propagate(val
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -9028,6 +9183,7 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_t_dew_point_ip_f32_propagate
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -9085,6 +9241,7 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_hum_ratio_si_propagate(value: 
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -9142,6 +9299,7 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_hum_ratio_si_f32_propagate(val
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -9199,6 +9357,7 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_hum_ratio_ip_propagate(value: 
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -9256,6 +9415,7 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_hum_ratio_ip_f32_propagate(val
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -9313,6 +9473,7 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_rel_hum_si_propagate(value: *c
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -9370,6 +9531,7 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_rel_hum_si_f32_propagate(value
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -9427,6 +9589,7 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_rel_hum_ip_propagate(value: *c
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -9484,6 +9647,7 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_rel_hum_ip_f32_propagate(value
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 2 + j).write(g); };
             }
@@ -9541,8 +9705,9 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_t_dew_point_si_propagate(value
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -9598,8 +9763,9 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_t_dew_point_si_f32_propagate(v
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -9655,8 +9821,9 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_t_dew_point_ip_propagate(value
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -9712,8 +9879,9 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_t_dew_point_ip_f32_propagate(v
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
-                unsafe { out_grad.wrapping_add(i * 1 + j).write(g); };
+                unsafe { out_grad.wrapping_add(i + j).write(g); };
             }
         }
     }
@@ -9769,6 +9937,7 @@ pub unsafe extern "C" fn rm_psychro_vapor_pressure_deficit_si_propagate(value: *
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -9826,6 +9995,7 @@ pub unsafe extern "C" fn rm_psychro_vapor_pressure_deficit_si_f32_propagate(valu
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -9883,6 +10053,7 @@ pub unsafe extern "C" fn rm_psychro_vapor_pressure_deficit_ip_propagate(value: *
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
@@ -9940,6 +10111,7 @@ pub unsafe extern "C" fn rm_psychro_vapor_pressure_deficit_ip_f32_propagate(valu
         unsafe { out_note.wrapping_add(i).write(note); }
         if !out_grad.is_null() {
             for (j, g) in gradient.into_iter().enumerate() {
+                let g = if std_dev[j] == 0.0 { 0.0 } else { g };
                 // SAFETY: optional gradient has m by n writable elements.
                 unsafe { out_grad.wrapping_add(i * 3 + j).write(g); };
             }
