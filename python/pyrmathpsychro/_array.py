@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import importlib
 from typing import TYPE_CHECKING, Any
 
 from ._call import find
@@ -10,17 +11,17 @@ from ._errors import LengthMismatchError
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
+    from types import ModuleType
 
 MESSAGE = "array calls need NumPy: install it with `pip install pyrmathpsychro[numpy]`"
 
 
-def _numpy() -> Any:
+def _numpy() -> ModuleType:
     """Import NumPy on first use, or raise an ImportError that names the extra."""
     try:
-        import numpy
+        return importlib.import_module("numpy")
     except ImportError as error:
         raise ImportError(MESSAGE) from error
-    return numpy
 
 
 def _run(
@@ -30,7 +31,7 @@ def _run(
     dtype: str,
 ) -> tuple[dict[str, Any], Any]:
     np = _numpy()
-    import pyrmathpsychro as psy
+    psy = importlib.import_module("pyrmathpsychro")
 
     run = psy.call_batch if dtype == "float64" else psy.call32_batch
     info = find(name, variant)

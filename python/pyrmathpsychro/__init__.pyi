@@ -157,13 +157,3 @@ def call32_array(
     variant: str,
     inputs: Mapping[str, Any],
 ) -> tuple[dict[str, Any], Any]: ...
-def call_array(
-    name: str,
-    variant: str,
-    inputs: Mapping[str, Any],
-) -> tuple[dict[str, Any], Any]: ...
-def call32_array(
-    name: str,
-    variant: str,
-    inputs: Mapping[str, Any],
-) -> tuple[dict[str, Any], Any]: ...
