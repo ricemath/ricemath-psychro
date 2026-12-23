@@ -15,3 +15,4 @@ The full gate has reached aarch64 SIMD testing under qemu after passing the host
 Validation continues in the full project gate; targeted Python static checks and runtime tests remain green. No fixtures, task plan, or generated status changes were authored.
 The gate passed ARM emulation and WebAssembly/Node checks and is progressing through binding validation. Waiting for the final gate result.
 Full gate stopped in Go staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME in target/gate-cache so tools can write their caches.
+The full gate rerun is active with writable tool caches. Targeted Python checks have passed; waiting for the unchanged cross-language gate.
