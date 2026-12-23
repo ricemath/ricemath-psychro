@@ -14,7 +14,6 @@ import pyrmathpsychro as psy
 import pytest
 from pyrmathpsychro import _call, _state
 from test_call import check
-from typing_extensions import Buffer
 
 
 class Measured:
@@ -141,7 +140,7 @@ def test_batch_rejects_measured() -> None:
         psy.call_batch(
             "sat_vap_pres",
             "si",
-            {"t_dry_bulb": cast("Buffer", [Measured(25, 0.1)])},
+            {"t_dry_bulb": cast("Any", [Measured(25, 0.1)])},
             {"vap_pres": array("d", [0])},
             array("i", [0]),
         )
@@ -169,6 +168,43 @@ def test_partial_state(invoke: Callable[[str, str, Mapping[str, Any]], Any]) -> 
     check(isinstance(result.hum_ratio, Measured), expected=True)
     check(isinstance(result.rel_hum, Measured), expected=True)
     check("jump" in repr(result), expected=True)
+
+
+
+@pytest.mark.parametrize(
+    ("invoke", "evaluate"),
+    [
+        (psy.moist_air, psy.call),
+        (psy.moist_air32, psy.call32),
+        (_state.moist_air, _call.call),
+        (_state.moist_air32, _call.call32),
+    ],
+)
+def test_state_fields(
+    invoke: Callable[[str, str, Mapping[str, Any]], Any],
+    evaluate: Callable[[str, str, Mapping[str, Any]], Any],
+) -> None:
+    """Given a measured state, when accessed, then every field matches its mapping."""
+    inputs = {"t_dry_bulb": Measured(25, 0.1), "rel_hum": 0.5, "pressure": 101325}
+    result = invoke("calc_from_rel_hum", "si", inputs)
+    expected = evaluate("calc_from_rel_hum", "si", inputs)
+    fields = {
+        "hum_ratio": result.hum_ratio,
+        "t_wet_bulb": result.t_wet_bulb,
+        "t_dew_point": result.t_dew_point,
+        "rel_hum": result.rel_hum,
+        "vap_pres": result.vap_pres,
+        "moist_air_enthalpy": result.moist_air_enthalpy,
+        "moist_air_volume": result.moist_air_volume,
+        "degree_of_saturation": result.degree_of_saturation,
+    }
+    check(result.unavailable, {})
+    check(fields.keys(), expected.keys())
+    for name, value in fields.items():
+        check(isinstance(value, Measured), expected=True)
+        check(bits(value.nominal), bits(expected[name].nominal))
+        check(value.std_dev, expected[name].std_dev)
+        check((value - expected[name]).std_dev, 0)
 
 
 def test_partial_mapping_and_mixed_inputs() -> None:
