@@ -353,6 +353,7 @@ fn readme_program_blocks_have_tested_copies() {
         "import line",
         "readme_quick_start_block_1",
         "readme_quick_start_block_2",
+        "readme_batch_values",
         "readme_errors_block_2",
         "readme_f32_block_3",
     ];
@@ -682,4 +683,20 @@ fn readme_summary_facts_check_fails_when_a_fact_is_removed() {
             "not detected: {fact}"
         );
     }
+}
+
+#[test]
+fn readme_batch_values() {
+    use ricemath_psychro::batch::{self, Units};
+    let (mut out, mut status) = ([0.0; 2], [-1; 2]);
+    batch::moist_air_enthalpy_values(
+        Units::Si,
+        &[20.0, f64::NAN],
+        &[0.01, 0.01],
+        &mut out,
+        &mut status,
+    )
+    .unwrap();
+    println!("{:.2} {}", out[0], status[0]);
+    println!("{} {}", out[1].is_nan(), status[1]);
 }
