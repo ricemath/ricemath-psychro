@@ -12,25 +12,27 @@ struct Case {
     name: &'static str,
     args: &'static [&'static str],
     batch: Batch,
+    values: fn(Units, &[f64], &[f64], &[f64], &mut [f64], &mut [i32]) -> Result<(), BatchError>,
     scalar: [Scalar; 2],
 }
 macro_rules! cases {
-    ($($name:ident($a:ident, $b:ident $(,$c:ident)?)),* $(,)?) => {
+    ($($name:ident, $values:ident($a:ident, $b:ident $(,$c:ident)?)),* $(,)?) => {
         fn cases() -> impl Iterator<Item = (Case, Units)> { vec![$(Case {
             name: stringify!($name), args: &[stringify!($a), stringify!($b) $(,stringify!($c))?],
             batch: |u, $a, $b, _p, out| { $(let $c = _p;)? batch::$name(u, $a, $b $(,$c)?, out) },
+            values: |u, $a, $b, _p, out, status| { $(let $c = _p;)? batch::$values(u, $a, $b $(,$c)?, out, status) },
             scalar: [|$a, $b, _p| { $(let $c = _p;)? si::$name($a, $b $(,$c)?) },
                      |$a, $b, _p| { $(let $c = _p;)? ip::$name($a, $b $(,$c)?) }],
         }),*].into_iter().flat_map(|c| [(c, Units::Si), (c, Units::Ip)]) }
     };
 }
 cases!(
-    moist_air_enthalpy(t_dry_bulb, hum_ratio),
-    t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy, hum_ratio),
-    moist_air_volume(t_dry_bulb, hum_ratio, pressure),
-    moist_air_density(t_dry_bulb, hum_ratio, pressure),
-    dry_air_density(t_dry_bulb, pressure),
-    hum_ratio_from_vap_pres(vap_pres, pressure)
+    moist_air_enthalpy, moist_air_enthalpy_values(t_dry_bulb, hum_ratio),
+    t_dry_bulb_from_enthalpy_and_hum_ratio, t_dry_bulb_from_enthalpy_and_hum_ratio_values(enthalpy, hum_ratio),
+    moist_air_volume, moist_air_volume_values(t_dry_bulb, hum_ratio, pressure),
+    moist_air_density, moist_air_density_values(t_dry_bulb, hum_ratio, pressure),
+    dry_air_density, dry_air_density_values(t_dry_bulb, pressure),
+    hum_ratio_from_vap_pres, hum_ratio_from_vap_pres_values(vap_pres, pressure)
 );
 fn same(x: Value, y: Value) {
     match (x, y) {
@@ -41,6 +43,25 @@ fn same(x: Value, y: Value) {
 fn verify(c: &Case, u: Units, a: &[f64], b: &[f64], p: &[f64]) {
     let mut out = vec![Ok(-99.0); a.len()];
     (c.batch)(u, a, b, p, &mut out).unwrap();
+    let mut values = vec![0.0; a.len()];
+    let mut status = vec![-1; a.len()];
+    (c.values)(u, a, b, p, &mut values, &mut status).unwrap();
+    for ((old, value), code) in out.iter().zip(values).zip(status) {
+        match old {
+            Ok(expected) => { assert_eq!(value.to_bits(), expected.to_bits()); assert_eq!(code, 0); }
+            Err(error) => {
+                assert!(value.is_nan());
+                let kind = match error.kind() {
+                    ricemath_psychro::ErrorKind::OutOfRange => 1,
+                    ricemath_psychro::ErrorKind::InconsistentInputs => 2,
+                    ricemath_psychro::ErrorKind::NoConvergence => 3,
+                    _ => 4,
+                };
+                let position = c.args.iter().position(|name| *name == error.input()).map_or(0, |i| i + 1);
+                assert_eq!(code, kind + 256 * i32::try_from(position).unwrap());
+            }
+        }
+    }
     let scalar = c.scalar[usize::from(u == Units::Ip)];
     for (((&a, &b), &p), result) in a.iter().zip(b).zip(p).zip(out) {
         same(result, scalar(a, b, p));
@@ -140,4 +161,17 @@ fn kernel_name() {
     // Given no SIMD feature, querying dispatch always reports the scalar kernel.
     #[cfg(not(feature = "simd"))]
     assert_eq!(batch::batch_kernel(), "scalar");
+}
+
+#[test]
+fn value_status_shape_errors_do_not_write() {
+    // Given unequal output lengths, when a plain batch runs, then both outputs stay intact.
+    for (c, u) in cases() {
+        let mut values = [99.0];
+        let mut status = [77, 88];
+        let result = (c.values)(u, &[20.0], &[0.01], &[101_325.0], &mut values, &mut status);
+        assert!(matches!(result, Err(BatchError::LengthMismatch { argument: "status", .. })));
+        assert_eq!(values, [99.0]);
+        assert_eq!(status, [77, 88]);
+    }
 }
