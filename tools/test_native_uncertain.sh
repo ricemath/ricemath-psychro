@@ -24,6 +24,9 @@ target/native-uncertain/ada-contract
 gfortran -std=f2008 -I target/native-uncertain -o target/native-uncertain/fortran-contract \
   fortran/test/uncertain_contract.f90 target/native-uncertain/psychro.o "$lib" -ldl -lpthread -lm
 target/native-uncertain/fortran-contract
+cobc -x -free -fstatic-call -Wall -I cobol/copy -o target/native-uncertain/cobol-contract \
+  cobol/test/uncertain_contract.cob "$lib" -ldl -lpthread -lm
+target/native-uncertain/cobol-contract
 node tests/native_uncertain.mjs
 # Existing source programs compile and run against the overloaded interface.
 gfortran -std=f2008 -I target/native-uncertain -o target/native-uncertain/plain-fortran \
