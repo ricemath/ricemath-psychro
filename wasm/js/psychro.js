@@ -74,9 +74,12 @@ export class PsychroError extends Error {
    * @param {string} input
    * @param {string} fn
    * @param {string} variant
+   * @param {string} [text]
    */
-  constructor(code, kind, input, fn, variant) {
-    const message = input !== ""
+  constructor(code, kind, input, fn, variant, text) {
+    const message = text !== undefined
+      ? `${fn} (${variant}): ${text}`
+      : input !== ""
       ? `${fn} (${variant}): ${kind} on input ${input}`
       : `${fn} (${variant}): ${kind}`;
     super(message);
@@ -138,6 +141,28 @@ function describe(exports) {
   return { names: Object.freeze(names), functions: Object.freeze(functions) };
 }
 
+/**
+ * A measured input `{ value, stdDev }`. Anything else that is not a number is a TypeError.
+ * An `Uncertain` object of the RiceMath uncertain library is refused, because its correlations
+ * would be lost.
+ * @param {string} input
+ * @param {unknown} item
+ * @returns {{ value: number, stdDev: number }}
+ */
+function measuredOf(input, item) {
+  if (item === null || typeof item !== "object") throw new TypeError("input " + input + " is not a number");
+  const ctor = /** @type {{ constructor?: { name?: string } }} */ (item).constructor;
+  if (ctor !== undefined && ctor !== Object && ctor.name === "Uncertain") {
+    throw new TypeError(
+      "input " + input + " is an Uncertain object: its correlations would be lost; pass { value, stdDev } records",
+    );
+  }
+  const rec = /** @type {Record<string, unknown>} */ (item);
+  if (typeof rec.value !== "number") throw new TypeError("input " + input + ": value is not a number");
+  if (typeof rec.stdDev !== "number") throw new TypeError("input " + input + ": stdDev is not a number");
+  return { value: rec.value, stdDev: rec.stdDev };
+}
+
 // Throws TypeError before any export: unknown name, a variant other than "si" or "ip",
 // a missing input, an extra input name, or a value that is not a number.
 /**
@@ -145,7 +170,7 @@ function describe(exports) {
  * @param {string} name
  * @param {string} variant
  * @param {unknown} inputs
- * @returns {{ info: FunctionInfo, variantCode: number, values: number[] }}
+ * @returns {{ info: FunctionInfo, variantCode: number, values: number[], spreads: number[] | null }}
  */
 function resolve(functions, name, variant, inputs) {
   const info = functions[name];
@@ -162,12 +187,22 @@ function resolve(functions, name, variant, inputs) {
   }
   /** @type {number[]} */
   const values = [];
+  /** @type {number[] | null} */
+  let spreads = null;
   for (let k = 0; k < info.inputs.length; k++) {
     const value = record[info.inputs[k]];
-    if (typeof value !== "number") throw new TypeError("input " + info.inputs[k] + " is not a number");
+    if (typeof value !== "number") {
+      // Only now, after the plain check failed, look for a measured record.
+      const measured = measuredOf(info.inputs[k], value);
+      if (spreads === null) spreads = values.map(() => 0);
+      values.push(measured.value);
+      spreads.push(measured.stdDev);
+      continue;
+    }
     values.push(value);
+    if (spreads !== null) spreads.push(0);
   }
-  return { info: info, variantCode: variant === "ip" ? 1 : 0, values: values };
+  return { info: info, variantCode: variant === "ip" ? 1 : 0, values: values, spreads: spreads };
 }
 
 /**
@@ -208,6 +243,10 @@ function fail(exports, code, name, variant) {
  */
 function invoke(exports, functions, name, variant, inputs, f32) {
   const ready = resolve(functions, name, variant, inputs);
+  if (ready.spreads !== null) {
+    if (f32) throw new TypeError("numbers with a standard deviation need the f64 call");
+    return invokeU(exports, name, variant, ready);
+  }
   /** @type {Float32ArrayConstructor | Float64ArrayConstructor} */
   const FloatArray = f32 ? Float32Array : Float64Array;
   const argsPtr = f32 ? exports.psy_args_ptr_f32() : exports.psy_args_ptr();
@@ -223,6 +262,69 @@ function invoke(exports, functions, name, variant, inputs, f32) {
   const result = {};
   for (let k = 0; k < ready.info.outputs.length; k++) result[ready.info.outputs[k]] = out[k];
   return Object.freeze(result);
+}
+
+/**
+ * The call with numbers that have an uncertainty. The inputs count as independent.
+ * Returns one record for each output: `{ value, stdDev, gradient }`, with `value` and `stdDev` null
+ * when the output is unavailable. The array has the properties `warnings` (texts, each also given
+ * to console.warn) and `unavailable` (output name to reason).
+ * @param {PsyExports} exports
+ * @param {string} name
+ * @param {string} variant
+ * @param {{ info: FunctionInfo, variantCode: number, values: number[], spreads: number[] | null }} ready
+ * @returns {any}
+ */
+function invokeU(exports, name, variant, ready) {
+  const info = ready.info;
+  const n = info.inputs.length;
+  const call = /** @type {(index: number, variant: number) => number} */ (exports.psy_call_u);
+  const args = new Float64Array(exports.memory.buffer, exports.psy_args_ptr(), 8);
+  const std = new Float64Array(exports.memory.buffer, /** @type {() => number} */ (exports.psy_std_ptr)(), 8);
+  for (let k = 0; k < n; k++) {
+    args[k] = ready.values[k];
+    std[k] = ready.spreads === null ? 0 : ready.spreads[k];
+  }
+  const code = call(info.index, ready.variantCode);
+  if (code !== CODE.OK) {
+    if (code === 6 || code === 8) {
+      const kind = utf8(exports.memory.buffer, exports.psy_error_kind(), exports.psy_error_kind_len());
+      const input = utf8(exports.memory.buffer, exports.psy_error_input(), exports.psy_error_input_len());
+      if (code === 6) {
+        throw new PsychroError(code, kind, input, name, variant, "std_dev of input " + input + " is negative, infinite or NaN");
+      }
+      throw new PsychroError(code, kind, "", name, variant, "no output is available: " + input);
+    }
+    fail(exports, code, name, variant);
+  }
+  const value = new Float64Array(exports.memory.buffer, /** @type {() => number} */ (exports.psy_u_value_ptr)(), 8);
+  const sd = new Float64Array(exports.memory.buffer, /** @type {() => number} */ (exports.psy_u_std_ptr)(), 8);
+  const note = new Int32Array(exports.memory.buffer, /** @type {() => number} */ (exports.psy_u_note_ptr)(), 8);
+  const grad = new Float64Array(exports.memory.buffer, /** @type {() => number} */ (exports.psy_u_grad_ptr)(), 64);
+  const textPtr = /** @type {(k: number) => number} */ (exports.psy_u_text);
+  const textLen = /** @type {(k: number) => number} */ (exports.psy_u_text_len);
+  /** @type {any[]} */
+  const records = [];
+  /** @type {string[]} */
+  const warnings = [];
+  /** @type {Record<string, string>} */
+  const unavailable = {};
+  for (let k = 0; k < info.outputs.length; k++) {
+    const text = utf8(exports.memory.buffer, textPtr(k), textLen(k));
+    if (note[k] === 2) {
+      unavailable[info.outputs[k]] = text;
+      records.push(Object.freeze({ value: null, stdDev: null, gradient: Object.freeze(info.inputs.map(() => null)) }));
+      continue;
+    }
+    if (note[k] === 1) warnings.push("near_limit: " + (text === "" ? "formula seam" : text) + " (" + info.outputs[k] + ")");
+    records.push(Object.freeze({
+      value: value[k],
+      stdDev: sd[k],
+      gradient: Object.freeze(Array.from(grad.slice(k * 8, k * 8 + n))),
+    }));
+  }
+  for (const w of warnings) console.warn(name + ": " + w);
+  return Object.freeze(Object.assign(records, { warnings: Object.freeze(warnings), unavailable: Object.freeze(unavailable) }));
 }
 
 /**
@@ -243,6 +345,12 @@ function members64(exports, functions) {
         if (args.length !== info.inputs.length) throw new TypeError("wrong input count for " + info.name);
         const inputs = Object.fromEntries(info.inputs.map((name, i) => [name, args[i]]));
         const output = invoke(exports, functions, info.name, variant, inputs, false);
+        if (Array.isArray(output)) {
+          // Numbers with an uncertainty: one record for a single output, else the array of records.
+          return info.outputs.length === 1
+            ? Object.freeze({ ...output[0], warnings: output.warnings, unavailable: output.unavailable })
+            : output;
+        }
         const values = info.outputs.map((name) => output[name]);
         return values.length === 1 ? values[0] : Object.freeze(values);
       };
