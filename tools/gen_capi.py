@@ -240,7 +240,10 @@ def batch_symbol(fn: Fn, kind: tuple[str, str, str, str]) -> dict[str, list[str]
     cargs = ["size_t count", *(f"const {ctyp} *{p}" for p in fn.params),
              f"{ctyp} *out", "int32_t *status"]
     return {
-        "rust": [f"batch_api!({symbol}, {fn.name}_values, {fn.variant.title()}, {typ}, {params});", ""],
+        "rust": [
+            f"batch_api!({symbol}, {fn.name}_values, {fn.variant.title()}, {typ}, {params});",
+            "",
+        ],
         "header": [
             "/* Batch: scalar units and guards apply to every lane. Status 0 means success;",
             " * failed lanes contain NaN and the scalar error code. Return 5 for a null",
@@ -249,7 +252,10 @@ def batch_symbol(fn: Fn, kind: tuple[str, str, str, str]) -> dict[str, list[str]
             " * valid for count elements; outputs are disjoint from inputs and each other. */",
             f"int32_t {symbol}({', '.join(cargs)});", "",
         ],
-        "funcs": [f"| `{symbol}` | {fn.variant.upper()} | {ctyp} | count, {params} (scalar units per lane) | out (scalar unit), status (code) |"],
+        "funcs": [
+            f"| `{symbol}` | {fn.variant.upper()} | {ctyp} | count, {params} "
+            "(scalar units per lane) | out (scalar unit), status (code) |",
+        ],
     }
 
 

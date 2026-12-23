@@ -41,10 +41,39 @@ macro_rules! batch_api {
                 $($input.get(..n).unwrap_or(&[]),)+ values.get_mut(..n).unwrap_or(&mut []), codes.get_mut(..n).unwrap_or(&mut []));
             for ((v, &x), (status, &code)) in $out.iter_mut().skip(offset).zip(&values).take(n)
                 .zip($status.iter_mut().skip(offset).zip(&codes)) {
-                #[expect(clippy::cast_possible_truncation, reason = "f32 API rounds once after the f64 computation")]
-                { *v = x as f32; }
+                *v = crate::batch::narrow(x);
                 *status = code;
             }
         }
     };
+}
+
+/// Round a completed binary64 lane once to binary32, ties to even.
+pub(super) fn narrow(value: f64) -> f32 {
+    let bits = value.to_bits();
+    let sign = u32::try_from(bits >> 32).unwrap_or(0) & 0x8000_0000;
+    let exponent = (bits >> 52) & 0x7ff;
+    let fraction = bits & 0x000f_ffff_ffff_ffff;
+    let magnitude = if exponent == 0x7ff {
+        0x7f80_0000 | if fraction == 0 { 0 } else { 0x0040_0000 }
+    } else if exponent > 1150 {
+        0x7f80_0000
+    } else if exponent < 873 {
+        0
+    } else {
+        let shift = if exponent < 897 { 926 - exponent } else { 29 };
+        let significand = fraction | (1 << 52);
+        let truncated = significand >> shift;
+        let remainder = significand & ((1 << shift) - 1);
+        let halfway = 1 << (shift - 1);
+        let rounded = truncated
+            + u64::from(remainder > halfway || (remainder == halfway && truncated & 1 != 0));
+        let encoded = if exponent < 897 {
+            rounded
+        } else {
+            ((exponent - 897) << 23) + rounded
+        };
+        u32::try_from(encoded).unwrap_or(0x7f80_0000)
+    };
+    f32::from_bits(sign | magnitude)
 }
