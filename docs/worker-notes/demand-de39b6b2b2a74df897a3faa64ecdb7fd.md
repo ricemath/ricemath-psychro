@@ -52,3 +52,5 @@ All 540 runnable site-example blocks passed. Full gate is checking fresh indepen
 Fresh cross-binding reference/error checks passed. Perl distribution tests are running successfully; waiting for the final binding stages.
 Perl, Ada and Excel validation passed. MATLAB generation/style/lint checks passed; the gate is testing the Octave MEX binding and then XLL/R/Java.
 About five minutes remain in the session budget. Implementation and focused tests are complete; the full gate passed MATLAB/Octave (21,516 rows, zero differences) and is now building the Windows XLL, followed by R and Java.
+Final gate stages are running for Windows XLL, R and Java; earlier stages and all focused uncertainty checks are green.
+Finished: full tools/gate.sh exited 0 and ended GATE GREEN with XDG_CACHE_HOME=/tmp/psychro-gate-cache and GOLANGCI_LINT_CACHE=/tmp/psychro-gate-cache/golangci-lint. Plain header diff and whitespace checks pass; focused C replay takes 0.03 seconds. Playwright smoke could not run because the package is absent; no served-page files changed. No push or publish performed.
