@@ -523,15 +523,6 @@ internal static partial class Native
     internal static partial int VaporPressureDeficitSiF32(float tDryBulb, float humRatio, float pressure, out float o0);
 }
 
-/// <summary>Psychrometric functions of air and water vapour, called through the C library.</summary>
-/// <remarks>Every method has a <c>double</c> form. Where the C library has a single-precision form, a method with <c>float</c> arguments has the same name. A call with only <c>int</c> arguments picks the <c>float</c> form, so write <c>1.0</c> for a double. A bad input throws <see cref="PsychroException"/>. The methods are safe to call from several threads.</remarks>
-public static partial class Psychro
-{
-    /// <summary>Gets the version text of the C library.</summary>
-    /// <returns>The version.</returns>
-    public static string Version() => Marshal.PtrToStringUTF8(Native.Version()) ?? string.Empty;
-}
-
 /// <summary>Result of All main properties from dry-bulb temperature, relative humidity and pressure (f64).</summary>
 /// <param name="HumRatio">Humidity ratio, mass of water per mass of dry air</param>
 /// <param name="TWetBulb">Wet-bulb temperature</param>
@@ -592,8 +583,14 @@ public readonly record struct CalcFromTWetBulbResult(double HumRatio, double TDe
 /// <param name="DegreeOfSaturation">Degree of saturation, humidity ratio over saturated humidity ratio</param>
 public readonly record struct CalcFromTWetBulbResult32(float HumRatio, float TDewPoint, float RelHum, float VapPres, float MoistAirEnthalpy, float MoistAirVolume, float DegreeOfSaturation);
 
+/// <summary>Psychrometric functions of air and water vapour, called through the C library.</summary>
+/// <remarks>Every method has a <c>double</c> form. Where the C library has a single-precision form, a method with <c>float</c> arguments has the same name. A call with only <c>int</c> arguments picks the <c>float</c> form, so write <c>1.0</c> for a double. A bad input throws <see cref="PsychroException"/>. The methods are safe to call from several threads.</remarks>
 public static partial class Psychro
 {
+    /// <summary>Gets the version text of the C library.</summary>
+    /// <returns>The version.</returns>
+    public static string Version() => Marshal.PtrToStringUTF8(Native.Version()) ?? string.Empty;
+
     /// <summary>All main properties from dry-bulb temperature, relative humidity and pressure. Precision f64.</summary>
     /// <param name="tDryBulb">Dry-bulb temperature, in degF.</param>
     /// <param name="relHum">Relative humidity, fraction, in 1.</param>
