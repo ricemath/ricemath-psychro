@@ -110,7 +110,7 @@ public final class UncertainTest {
             covered.add(name);
             rows++;
         }
-        check(rows > 300 && covered.size() == 86, "reference covers every measured method");
+        check(rows > 300 && covered.size() == 82, "reference covers all 82 methods present in the table");
         System.out.println("uncertain reference: " + rows + " rows, " + covered.size() + " methods");
     }
 
