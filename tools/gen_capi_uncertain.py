@@ -178,8 +178,8 @@ def build(functions: list["Fn"], note: str) -> dict[str, str]:
         '#include "ricemath_psychro.h"',
         "/* These shared layouts are frozen across ricemath libraries. */",
     ]
-    for suffix, ct in [("", "double"), ("_f32", "float")]:
-        for out in [False, True]:
+    for suffix, ct in (("", "double"), ("_f32", "float")):
+        for out in (False, True):
             name = "rm_measured" + ("_out" if out else "") + suffix
             guard = name.upper() + "_DEFINED"
             header += [
@@ -208,10 +208,10 @@ def build(functions: list["Fn"], note: str) -> dict[str, str]:
     ]
     adapters, table = [], []
     for fn in functions:
-        for kind in [
+        for kind in (
             ("f64", "double", "", fn.variant),
             ("f32", "float", "_f32", fn.variant + "32"),
-        ]:
+        ):
             r, h, a, t = entry(fn, *kind)
             rust += r
             header += h
