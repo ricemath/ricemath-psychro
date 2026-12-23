@@ -1,2 +1,3 @@
 Plan: revert java/README.md to base, fix Java generator exception for new *_batch C symbols, run gate.
 - 2026-12-23T11:28:53Z launcher: no commit for 61 s; 94 s elapsed. Files changed so far: docs/worker-notes/demand-84a732fa9ce745acab702b6b25fd15db.md.
+- 2026-12-23T11:30:56Z launcher: no commit for 60 s; 217 s elapsed. Files changed so far: docs/worker-notes/demand-84a732fa9ce745acab702b6b25fd15db.md, java/README.md.
