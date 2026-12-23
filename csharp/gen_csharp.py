@@ -72,8 +72,9 @@ def method(name, cname, prec, f):
     else:
         d = f["outs"][f["outn"][0]]
         ret = f"{esc(d[0])}, in {esc(d[1])}."
-    out = [f"    /// <summary>{esc(f['desc'])} Precision {prec}.</summary> {ds} <returns>{ret}</returns> "
-           '<exception cref="PsychroException">The C library rejects an input.</exception>\n']
+    doc = (f"    /// <summary>{esc(f['desc'])} Precision {prec}.</summary> {ds} <returns>{ret}</returns> "
+           '<exception cref="PsychroException">The C library rejects an input.</exception>\n')
+    out = [doc]
     call = ", ".join(ps + [f"out {t} o{k}" for k in range(n)])
     names = ", ".join(f'"{a}"' for a in f["args"])
     val = f"new {rtype}({', '.join(f'o{k}' for k in range(n))})" if n > 1 else "o0"
