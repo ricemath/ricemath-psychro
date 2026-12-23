@@ -111,7 +111,8 @@ for name, identifier, shape, args in rows:
     for i in range(n):
         c += [
             f"    double spread{i} = 0;",
-            f"    if (!std_cell(s{i}, &spread{i})) {{ return error_result(xlerrNum); }}",
+            f"    int const input_error{i} = std_cell(s{i}, &spread{i});",
+            f"    if (input_error{i} != 0) {{ return error_result(input_error{i}); }}",
             f"    sd[{i}] = " + (f"(float)spread{i};" if f32 else f"spread{i};"),
         ]
     c += [

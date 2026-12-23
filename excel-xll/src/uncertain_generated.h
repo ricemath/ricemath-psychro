@@ -7,13 +7,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_calc_from_rel_hum_ip_u(double v0, double v1, dou
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_calc_from_rel_hum_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -30,13 +33,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_calc_from_t_dew_point_ip_u(double v0, double v1,
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_calc_from_t_dew_point_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -53,13 +59,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_calc_from_t_wet_bulb_ip_u(double v0, double v1, 
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_calc_from_t_wet_bulb_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -76,13 +85,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_degree_of_saturation_ip_u(double v0, double v1, 
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_degree_of_saturation_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -99,10 +111,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_dry_air_density_ip_u(double v0, double v1, const
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     int32_t const status = rm_psychro_dry_air_density_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -119,7 +133,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_dry_air_enthalpy_ip_u(double v0, const XLOPER12 
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     int32_t const status = rm_psychro_dry_air_enthalpy_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -136,10 +151,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_dry_air_volume_ip_u(double v0, double v1, const 
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     int32_t const status = rm_psychro_dry_air_volume_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -156,10 +173,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_u(doub
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     int32_t const status = rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -176,13 +195,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_hum_ratio_from_rel_hum_ip_u(double v0, double v1
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_hum_ratio_from_rel_hum_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -199,7 +221,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_hum_ratio_from_specific_hum_ip_u(double v0, cons
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     int32_t const status = rm_psychro_hum_ratio_from_specific_hum_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -216,10 +239,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_hum_ratio_from_t_dew_point_ip_u(double v0, doubl
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     int32_t const status = rm_psychro_hum_ratio_from_t_dew_point_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -236,13 +261,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_hum_ratio_from_t_wet_bulb_ip_u(double v0, double
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_hum_ratio_from_t_wet_bulb_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -259,10 +287,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_hum_ratio_from_vap_pres_ip_u(double v0, double v
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     int32_t const status = rm_psychro_hum_ratio_from_vap_pres_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -279,13 +309,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_moist_air_density_ip_u(double v0, double v1, dou
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_moist_air_density_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -302,10 +335,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_moist_air_enthalpy_ip_u(double v0, double v1, co
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     int32_t const status = rm_psychro_moist_air_enthalpy_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -322,13 +357,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_moist_air_volume_ip_u(double v0, double v1, doub
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_moist_air_volume_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -345,13 +383,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_rel_hum_from_hum_ratio_ip_u(double v0, double v1
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_rel_hum_from_hum_ratio_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -368,10 +409,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_rel_hum_from_t_dew_point_ip_u(double v0, double 
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     int32_t const status = rm_psychro_rel_hum_from_t_dew_point_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -388,13 +431,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_rel_hum_from_t_wet_bulb_ip_u(double v0, double v
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_rel_hum_from_t_wet_bulb_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -411,10 +457,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_rel_hum_from_vap_pres_ip_u(double v0, double v1,
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     int32_t const status = rm_psychro_rel_hum_from_vap_pres_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -431,10 +479,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_sat_air_enthalpy_ip_u(double v0, double v1, cons
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     int32_t const status = rm_psychro_sat_air_enthalpy_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -451,10 +501,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_sat_hum_ratio_ip_u(double v0, double v1, const X
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     int32_t const status = rm_psychro_sat_hum_ratio_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -471,7 +523,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_sat_vap_pres_ip_u(double v0, const XLOPER12 *s0)
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     int32_t const status = rm_psychro_sat_vap_pres_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -488,13 +541,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_sea_level_pressure_ip_u(double v0, double v1, do
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_sea_level_pressure_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -511,7 +567,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_specific_hum_from_hum_ratio_ip_u(double v0, cons
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     int32_t const status = rm_psychro_specific_hum_from_hum_ratio_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -528,7 +585,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_standard_atm_pressure_ip_u(double v0, const XLOP
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     int32_t const status = rm_psychro_standard_atm_pressure_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -545,7 +603,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_standard_atm_temperature_ip_u(double v0, const X
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     int32_t const status = rm_psychro_standard_atm_temperature_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -562,13 +621,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_station_pressure_ip_u(double v0, double v1, doub
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_station_pressure_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -585,13 +647,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_dew_point_from_hum_ratio_ip_u(double v0, doubl
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_t_dew_point_from_hum_ratio_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -608,10 +673,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_dew_point_from_rel_hum_ip_u(double v0, double 
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     int32_t const status = rm_psychro_t_dew_point_from_rel_hum_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -628,13 +695,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_dew_point_from_t_wet_bulb_ip_u(double v0, doub
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_t_dew_point_from_t_wet_bulb_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -651,10 +721,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_dew_point_from_vap_pres_ip_u(double v0, double
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     int32_t const status = rm_psychro_t_dew_point_from_vap_pres_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -671,10 +743,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_u(doub
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     int32_t const status = rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -691,13 +765,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_dry_bulb_from_moist_air_volume_and_hum_ratio_i
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -714,7 +791,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_fahrenheit_from_t_rankine_ip_u(double v0, cons
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     int32_t const status = rm_psychro_t_fahrenheit_from_t_rankine_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -731,7 +809,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_rankine_from_t_fahrenheit_ip_u(double v0, cons
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     int32_t const status = rm_psychro_t_rankine_from_t_fahrenheit_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -748,13 +827,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_wet_bulb_from_hum_ratio_ip_u(double v0, double
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_t_wet_bulb_from_hum_ratio_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -771,13 +853,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_wet_bulb_from_rel_hum_ip_u(double v0, double v
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_t_wet_bulb_from_rel_hum_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -794,13 +879,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_wet_bulb_from_t_dew_point_ip_u(double v0, doub
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_t_wet_bulb_from_t_dew_point_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -817,10 +905,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_vap_pres_from_hum_ratio_ip_u(double v0, double v
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     int32_t const status = rm_psychro_vap_pres_from_hum_ratio_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -837,10 +927,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_vap_pres_from_rel_hum_ip_u(double v0, double v1,
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     int32_t const status = rm_psychro_vap_pres_from_rel_hum_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -857,7 +949,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_vap_pres_from_t_dew_point_ip_u(double v0, const 
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     int32_t const status = rm_psychro_vap_pres_from_t_dew_point_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -874,13 +967,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_vapor_pressure_deficit_ip_u(double v0, double v1
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_vapor_pressure_deficit_ip_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -897,13 +993,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_calc_from_rel_hum_si_u(double v0, double v1, dou
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_calc_from_rel_hum_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -920,13 +1019,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_calc_from_t_dew_point_si_u(double v0, double v1,
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_calc_from_t_dew_point_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -943,13 +1045,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_calc_from_t_wet_bulb_si_u(double v0, double v1, 
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_calc_from_t_wet_bulb_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -966,13 +1071,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_degree_of_saturation_si_u(double v0, double v1, 
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_degree_of_saturation_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -989,10 +1097,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_dry_air_density_si_u(double v0, double v1, const
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     int32_t const status = rm_psychro_dry_air_density_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1009,7 +1119,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_dry_air_enthalpy_si_u(double v0, const XLOPER12 
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     int32_t const status = rm_psychro_dry_air_enthalpy_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1026,10 +1137,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_dry_air_volume_si_u(double v0, double v1, const 
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     int32_t const status = rm_psychro_dry_air_volume_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1046,10 +1159,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_hum_ratio_from_enthalpy_and_t_dry_bulb_si_u(doub
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     int32_t const status = rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1066,13 +1181,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_hum_ratio_from_rel_hum_si_u(double v0, double v1
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_hum_ratio_from_rel_hum_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1089,7 +1207,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_hum_ratio_from_specific_hum_si_u(double v0, cons
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     int32_t const status = rm_psychro_hum_ratio_from_specific_hum_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1106,10 +1225,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_hum_ratio_from_t_dew_point_si_u(double v0, doubl
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     int32_t const status = rm_psychro_hum_ratio_from_t_dew_point_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1126,13 +1247,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_hum_ratio_from_t_wet_bulb_si_u(double v0, double
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_hum_ratio_from_t_wet_bulb_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1149,10 +1273,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_hum_ratio_from_vap_pres_si_u(double v0, double v
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     int32_t const status = rm_psychro_hum_ratio_from_vap_pres_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1169,13 +1295,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_moist_air_density_si_u(double v0, double v1, dou
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_moist_air_density_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1192,10 +1321,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_moist_air_enthalpy_si_u(double v0, double v1, co
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     int32_t const status = rm_psychro_moist_air_enthalpy_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1212,13 +1343,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_moist_air_volume_si_u(double v0, double v1, doub
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_moist_air_volume_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1235,13 +1369,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_rel_hum_from_hum_ratio_si_u(double v0, double v1
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_rel_hum_from_hum_ratio_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1258,10 +1395,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_rel_hum_from_t_dew_point_si_u(double v0, double 
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     int32_t const status = rm_psychro_rel_hum_from_t_dew_point_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1278,13 +1417,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_rel_hum_from_t_wet_bulb_si_u(double v0, double v
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_rel_hum_from_t_wet_bulb_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1301,10 +1443,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_rel_hum_from_vap_pres_si_u(double v0, double v1,
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     int32_t const status = rm_psychro_rel_hum_from_vap_pres_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1321,10 +1465,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_sat_air_enthalpy_si_u(double v0, double v1, cons
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     int32_t const status = rm_psychro_sat_air_enthalpy_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1341,10 +1487,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_sat_hum_ratio_si_u(double v0, double v1, const X
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     int32_t const status = rm_psychro_sat_hum_ratio_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1361,7 +1509,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_sat_vap_pres_si_u(double v0, const XLOPER12 *s0)
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     int32_t const status = rm_psychro_sat_vap_pres_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1378,13 +1527,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_sea_level_pressure_si_u(double v0, double v1, do
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_sea_level_pressure_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1401,7 +1553,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_specific_hum_from_hum_ratio_si_u(double v0, cons
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     int32_t const status = rm_psychro_specific_hum_from_hum_ratio_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1418,7 +1571,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_standard_atm_pressure_si_u(double v0, const XLOP
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     int32_t const status = rm_psychro_standard_atm_pressure_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1435,7 +1589,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_standard_atm_temperature_si_u(double v0, const X
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     int32_t const status = rm_psychro_standard_atm_temperature_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1452,13 +1607,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_station_pressure_si_u(double v0, double v1, doub
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_station_pressure_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1475,7 +1633,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_celsius_from_t_kelvin_si_u(double v0, const XL
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     int32_t const status = rm_psychro_t_celsius_from_t_kelvin_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1492,13 +1651,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_dew_point_from_hum_ratio_si_u(double v0, doubl
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_t_dew_point_from_hum_ratio_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1515,10 +1677,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_dew_point_from_rel_hum_si_u(double v0, double 
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     int32_t const status = rm_psychro_t_dew_point_from_rel_hum_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1535,13 +1699,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_dew_point_from_t_wet_bulb_si_u(double v0, doub
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_t_dew_point_from_t_wet_bulb_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1558,10 +1725,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_dew_point_from_vap_pres_si_u(double v0, double
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     int32_t const status = rm_psychro_t_dew_point_from_vap_pres_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1578,10 +1747,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_dry_bulb_from_enthalpy_and_hum_ratio_si_u(doub
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     int32_t const status = rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1598,13 +1769,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_dry_bulb_from_moist_air_volume_and_hum_ratio_s
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1621,7 +1795,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_kelvin_from_t_celsius_si_u(double v0, const XL
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     int32_t const status = rm_psychro_t_kelvin_from_t_celsius_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1638,13 +1813,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_wet_bulb_from_hum_ratio_si_u(double v0, double
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_t_wet_bulb_from_hum_ratio_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1661,13 +1839,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_wet_bulb_from_rel_hum_si_u(double v0, double v
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_t_wet_bulb_from_rel_hum_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1684,13 +1865,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_wet_bulb_from_t_dew_point_si_u(double v0, doub
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_t_wet_bulb_from_t_dew_point_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1707,10 +1891,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_vap_pres_from_hum_ratio_si_u(double v0, double v
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     int32_t const status = rm_psychro_vap_pres_from_hum_ratio_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1727,10 +1913,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_vap_pres_from_rel_hum_si_u(double v0, double v1,
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     int32_t const status = rm_psychro_vap_pres_from_rel_hum_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1747,7 +1935,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_vap_pres_from_t_dew_point_si_u(double v0, const 
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     int32_t const status = rm_psychro_vap_pres_from_t_dew_point_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1764,13 +1953,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_vapor_pressure_deficit_si_u(double v0, double v1
     double uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = spread2;
     int32_t const status = rm_psychro_vapor_pressure_deficit_si_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1787,13 +1979,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_calc_from_rel_hum_ip_f32_u(double v0, double v1,
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_calc_from_rel_hum_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1810,13 +2005,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_calc_from_t_dew_point_ip_f32_u(double v0, double
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_calc_from_t_dew_point_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1833,13 +2031,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_calc_from_t_wet_bulb_ip_f32_u(double v0, double 
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_calc_from_t_wet_bulb_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1856,13 +2057,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_degree_of_saturation_ip_f32_u(double v0, double 
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_degree_of_saturation_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1879,10 +2083,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_dry_air_density_ip_f32_u(double v0, double v1, c
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     int32_t const status = rm_psychro_dry_air_density_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1899,7 +2105,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_dry_air_enthalpy_ip_f32_u(double v0, const XLOPE
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     int32_t const status = rm_psychro_dry_air_enthalpy_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1916,10 +2123,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_dry_air_volume_ip_f32_u(double v0, double v1, co
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     int32_t const status = rm_psychro_dry_air_volume_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1936,10 +2145,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_f32_u(
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     int32_t const status = rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1956,13 +2167,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_hum_ratio_from_rel_hum_ip_f32_u(double v0, doubl
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_hum_ratio_from_rel_hum_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1979,7 +2193,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_hum_ratio_from_specific_hum_ip_f32_u(double v0, 
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     int32_t const status = rm_psychro_hum_ratio_from_specific_hum_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -1996,10 +2211,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_hum_ratio_from_t_dew_point_ip_f32_u(double v0, d
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     int32_t const status = rm_psychro_hum_ratio_from_t_dew_point_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2016,13 +2233,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_hum_ratio_from_t_wet_bulb_ip_f32_u(double v0, do
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_hum_ratio_from_t_wet_bulb_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2039,10 +2259,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_hum_ratio_from_vap_pres_ip_f32_u(double v0, doub
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     int32_t const status = rm_psychro_hum_ratio_from_vap_pres_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2059,13 +2281,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_moist_air_density_ip_f32_u(double v0, double v1,
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_moist_air_density_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2082,10 +2307,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_moist_air_enthalpy_ip_f32_u(double v0, double v1
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     int32_t const status = rm_psychro_moist_air_enthalpy_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2102,13 +2329,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_moist_air_volume_ip_f32_u(double v0, double v1, 
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_moist_air_volume_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2125,13 +2355,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_rel_hum_from_hum_ratio_ip_f32_u(double v0, doubl
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_rel_hum_from_hum_ratio_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2148,10 +2381,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_rel_hum_from_t_dew_point_ip_f32_u(double v0, dou
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     int32_t const status = rm_psychro_rel_hum_from_t_dew_point_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2168,13 +2403,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_rel_hum_from_t_wet_bulb_ip_f32_u(double v0, doub
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_rel_hum_from_t_wet_bulb_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2191,10 +2429,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_rel_hum_from_vap_pres_ip_f32_u(double v0, double
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     int32_t const status = rm_psychro_rel_hum_from_vap_pres_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2211,10 +2451,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_sat_air_enthalpy_ip_f32_u(double v0, double v1, 
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     int32_t const status = rm_psychro_sat_air_enthalpy_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2231,10 +2473,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_sat_hum_ratio_ip_f32_u(double v0, double v1, con
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     int32_t const status = rm_psychro_sat_hum_ratio_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2251,7 +2495,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_sat_vap_pres_ip_f32_u(double v0, const XLOPER12 
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     int32_t const status = rm_psychro_sat_vap_pres_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2268,13 +2513,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_sea_level_pressure_ip_f32_u(double v0, double v1
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_sea_level_pressure_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2291,7 +2539,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_specific_hum_from_hum_ratio_ip_f32_u(double v0, 
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     int32_t const status = rm_psychro_specific_hum_from_hum_ratio_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2308,7 +2557,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_standard_atm_pressure_ip_f32_u(double v0, const 
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     int32_t const status = rm_psychro_standard_atm_pressure_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2325,7 +2575,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_standard_atm_temperature_ip_f32_u(double v0, con
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     int32_t const status = rm_psychro_standard_atm_temperature_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2342,13 +2593,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_station_pressure_ip_f32_u(double v0, double v1, 
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_station_pressure_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2365,13 +2619,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_dew_point_from_hum_ratio_ip_f32_u(double v0, d
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_t_dew_point_from_hum_ratio_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2388,10 +2645,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_dew_point_from_rel_hum_ip_f32_u(double v0, dou
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     int32_t const status = rm_psychro_t_dew_point_from_rel_hum_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2408,13 +2667,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_dew_point_from_t_wet_bulb_ip_f32_u(double v0, 
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_t_dew_point_from_t_wet_bulb_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2431,10 +2693,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_dew_point_from_vap_pres_ip_f32_u(double v0, do
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     int32_t const status = rm_psychro_t_dew_point_from_vap_pres_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2451,10 +2715,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32_u(
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     int32_t const status = rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2471,13 +2737,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_dry_bulb_from_moist_air_volume_and_hum_ratio_i
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2494,7 +2763,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_fahrenheit_from_t_rankine_ip_f32_u(double v0, 
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     int32_t const status = rm_psychro_t_fahrenheit_from_t_rankine_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2511,7 +2781,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_rankine_from_t_fahrenheit_ip_f32_u(double v0, 
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     int32_t const status = rm_psychro_t_rankine_from_t_fahrenheit_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2528,13 +2799,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_wet_bulb_from_hum_ratio_ip_f32_u(double v0, do
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_t_wet_bulb_from_hum_ratio_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2551,13 +2825,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_wet_bulb_from_rel_hum_ip_f32_u(double v0, doub
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_t_wet_bulb_from_rel_hum_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2574,13 +2851,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_wet_bulb_from_t_dew_point_ip_f32_u(double v0, 
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_t_wet_bulb_from_t_dew_point_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2597,10 +2877,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_vap_pres_from_hum_ratio_ip_f32_u(double v0, doub
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     int32_t const status = rm_psychro_vap_pres_from_hum_ratio_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2617,10 +2899,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_vap_pres_from_rel_hum_ip_f32_u(double v0, double
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     int32_t const status = rm_psychro_vap_pres_from_rel_hum_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2637,7 +2921,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_vap_pres_from_t_dew_point_ip_f32_u(double v0, co
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     int32_t const status = rm_psychro_vap_pres_from_t_dew_point_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2654,13 +2939,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_vapor_pressure_deficit_ip_f32_u(double v0, doubl
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_vapor_pressure_deficit_ip_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2677,13 +2965,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_calc_from_rel_hum_si_f32_u(double v0, double v1,
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_calc_from_rel_hum_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2700,13 +2991,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_calc_from_t_dew_point_si_f32_u(double v0, double
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_calc_from_t_dew_point_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2723,13 +3017,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_calc_from_t_wet_bulb_si_f32_u(double v0, double 
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_calc_from_t_wet_bulb_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2746,13 +3043,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_degree_of_saturation_si_f32_u(double v0, double 
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_degree_of_saturation_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2769,10 +3069,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_dry_air_density_si_f32_u(double v0, double v1, c
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     int32_t const status = rm_psychro_dry_air_density_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2789,7 +3091,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_dry_air_enthalpy_si_f32_u(double v0, const XLOPE
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     int32_t const status = rm_psychro_dry_air_enthalpy_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2806,10 +3109,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_dry_air_volume_si_f32_u(double v0, double v1, co
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     int32_t const status = rm_psychro_dry_air_volume_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2826,10 +3131,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_hum_ratio_from_enthalpy_and_t_dry_bulb_si_f32_u(
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     int32_t const status = rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2846,13 +3153,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_hum_ratio_from_rel_hum_si_f32_u(double v0, doubl
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_hum_ratio_from_rel_hum_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2869,7 +3179,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_hum_ratio_from_specific_hum_si_f32_u(double v0, 
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     int32_t const status = rm_psychro_hum_ratio_from_specific_hum_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2886,10 +3197,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_hum_ratio_from_t_dew_point_si_f32_u(double v0, d
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     int32_t const status = rm_psychro_hum_ratio_from_t_dew_point_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2906,13 +3219,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_hum_ratio_from_t_wet_bulb_si_f32_u(double v0, do
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_hum_ratio_from_t_wet_bulb_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2929,10 +3245,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_hum_ratio_from_vap_pres_si_f32_u(double v0, doub
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     int32_t const status = rm_psychro_hum_ratio_from_vap_pres_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2949,13 +3267,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_moist_air_density_si_f32_u(double v0, double v1,
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_moist_air_density_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2972,10 +3293,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_moist_air_enthalpy_si_f32_u(double v0, double v1
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     int32_t const status = rm_psychro_moist_air_enthalpy_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -2992,13 +3315,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_moist_air_volume_si_f32_u(double v0, double v1, 
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_moist_air_volume_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -3015,13 +3341,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_rel_hum_from_hum_ratio_si_f32_u(double v0, doubl
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_rel_hum_from_hum_ratio_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -3038,10 +3367,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_rel_hum_from_t_dew_point_si_f32_u(double v0, dou
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     int32_t const status = rm_psychro_rel_hum_from_t_dew_point_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -3058,13 +3389,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_rel_hum_from_t_wet_bulb_si_f32_u(double v0, doub
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_rel_hum_from_t_wet_bulb_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -3081,10 +3415,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_rel_hum_from_vap_pres_si_f32_u(double v0, double
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     int32_t const status = rm_psychro_rel_hum_from_vap_pres_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -3101,10 +3437,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_sat_air_enthalpy_si_f32_u(double v0, double v1, 
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     int32_t const status = rm_psychro_sat_air_enthalpy_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -3121,10 +3459,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_sat_hum_ratio_si_f32_u(double v0, double v1, con
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     int32_t const status = rm_psychro_sat_hum_ratio_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -3141,7 +3481,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_sat_vap_pres_si_f32_u(double v0, const XLOPER12 
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     int32_t const status = rm_psychro_sat_vap_pres_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -3158,13 +3499,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_sea_level_pressure_si_f32_u(double v0, double v1
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_sea_level_pressure_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -3181,7 +3525,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_specific_hum_from_hum_ratio_si_f32_u(double v0, 
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     int32_t const status = rm_psychro_specific_hum_from_hum_ratio_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -3198,7 +3543,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_standard_atm_pressure_si_f32_u(double v0, const 
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     int32_t const status = rm_psychro_standard_atm_pressure_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -3215,7 +3561,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_standard_atm_temperature_si_f32_u(double v0, con
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     int32_t const status = rm_psychro_standard_atm_temperature_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -3232,13 +3579,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_station_pressure_si_f32_u(double v0, double v1, 
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_station_pressure_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -3255,7 +3605,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_celsius_from_t_kelvin_si_f32_u(double v0, cons
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     int32_t const status = rm_psychro_t_celsius_from_t_kelvin_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -3272,13 +3623,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_dew_point_from_hum_ratio_si_f32_u(double v0, d
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_t_dew_point_from_hum_ratio_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -3295,10 +3649,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_dew_point_from_rel_hum_si_f32_u(double v0, dou
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     int32_t const status = rm_psychro_t_dew_point_from_rel_hum_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -3315,13 +3671,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_dew_point_from_t_wet_bulb_si_f32_u(double v0, 
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_t_dew_point_from_t_wet_bulb_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -3338,10 +3697,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_dew_point_from_vap_pres_si_f32_u(double v0, do
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     int32_t const status = rm_psychro_t_dew_point_from_vap_pres_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -3358,10 +3719,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32_u(
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     int32_t const status = rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -3378,13 +3741,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_dry_bulb_from_moist_air_volume_and_hum_ratio_s
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -3401,7 +3767,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_kelvin_from_t_celsius_si_f32_u(double v0, cons
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     int32_t const status = rm_psychro_t_kelvin_from_t_celsius_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -3418,13 +3785,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_wet_bulb_from_hum_ratio_si_f32_u(double v0, do
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_t_wet_bulb_from_hum_ratio_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -3441,13 +3811,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_wet_bulb_from_rel_hum_si_f32_u(double v0, doub
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_t_wet_bulb_from_rel_hum_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -3464,13 +3837,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_t_wet_bulb_from_t_dew_point_si_f32_u(double v0, 
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_t_wet_bulb_from_t_dew_point_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -3487,10 +3863,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_vap_pres_from_hum_ratio_si_f32_u(double v0, doub
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     int32_t const status = rm_psychro_vap_pres_from_hum_ratio_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -3507,10 +3885,12 @@ XLL_EXPORT XLOPER12 *WINAPI xll_vap_pres_from_rel_hum_si_f32_u(double v0, double
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     int32_t const status = rm_psychro_vap_pres_from_rel_hum_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -3527,7 +3907,8 @@ XLL_EXPORT XLOPER12 *WINAPI xll_vap_pres_from_t_dew_point_si_f32_u(double v0, co
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     int32_t const status = rm_psychro_vap_pres_from_t_dew_point_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};
@@ -3544,13 +3925,16 @@ XLL_EXPORT XLOPER12 *WINAPI xll_vapor_pressure_deficit_si_f32_u(double v0, doubl
     float uncertainty[7] = {0};
     int32_t notes[7] = {0};
     double spread0 = 0;
-    if (!std_cell(s0, &spread0)) { return error_result(xlerrNum); }
+    int const input_error0 = std_cell(s0, &spread0);
+    if (input_error0 != 0) { return error_result(input_error0); }
     sd[0] = (float)spread0;
     double spread1 = 0;
-    if (!std_cell(s1, &spread1)) { return error_result(xlerrNum); }
+    int const input_error1 = std_cell(s1, &spread1);
+    if (input_error1 != 0) { return error_result(input_error1); }
     sd[1] = (float)spread1;
     double spread2 = 0;
-    if (!std_cell(s2, &spread2)) { return error_result(xlerrNum); }
+    int const input_error2 = std_cell(s2, &spread2);
+    if (input_error2 != 0) { return error_result(input_error2); }
     sd[2] = (float)spread2;
     int32_t const status = rm_psychro_vapor_pressure_deficit_si_f32_propagate(value, sd, NULL, out, uncertainty, notes, NULL);
     double v[7] = {0};

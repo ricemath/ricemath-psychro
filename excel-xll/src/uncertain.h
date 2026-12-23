@@ -8,16 +8,16 @@ static XLOPER12 text(XCHAR buffer[TEXT_MAX + 1], const char *prefix, const char 
 static int std_cell(const XLOPER12 *cell, double *out) {
     if (cell == NULL || cell->xltype == xltypeMissing || cell->xltype == xltypeNil) {
         *out = 0;
-        return 1;
+        return 0;
     }
     if (cell->xltype == xltypeNum) {
         *out = cell->val.num;
     } else if (cell->xltype == xltypeInt) {
         *out = (double)cell->val.w;
     } else {
-        return 0;
+        return xlerrValue;
     }
-    return *out >= 0 && *out <= DBL_MAX;
+    return *out >= 0 && *out <= DBL_MAX ? 0 : xlerrNum;
 }
 
 static XLOPER12 uncertain_note(XCHAR buffer[TEXT_MAX + 1], int32_t note,

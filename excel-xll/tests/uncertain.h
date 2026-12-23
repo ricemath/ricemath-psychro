@@ -125,6 +125,10 @@ static void check_uncertain_cells(HMODULE xll) {
     s[0].xltype = xltypeMissing;
     out = call_uncertain(xll, key, 1, v, s);
     check(out->xltype == xltypeMulti && out->val.array.lparray[1].val.num == 0, "missing means exact", key);
+    static XCHAR bad_text[] = L"\3bad";
+    s[0] = (XLOPER12){.val = {.str = bad_text}, .xltype = xltypeStr};
+    out = call_uncertain(xll, key, 1, v, s);
+    check(out->xltype == xltypeErr && out->val.err == xlerrValue, "text spread is VALUE", key);
     double const bad[] = {-1, INFINITY, NAN};
     for (size_t i = 0; i < ARRAY_LEN(bad); ++i) {
         s[0] = (XLOPER12){.val = {.num = bad[i]}, .xltype = xltypeNum};
