@@ -10,7 +10,7 @@ Package `psychro` is the Go form of `ricemath-psychro`. It has 45 functions for 
 
 ## Install
 
-Go has no release of this module today. The command `go get ricemath.com/psychro` does not work yet. Build it from a checkout:
+Install the module with `go get ricemath.com/psychro@v0.1.2`. To build it from a checkout instead:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-psychro
@@ -1945,7 +1945,7 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 ### Go module 0.1.1 (no tag yet)
 
-First Go release. `go get` does not work yet, so build from a checkout.
+First Go release. Install it with `go get ricemath.com/psychro@v0.1.2`, or build from a checkout.
 
 - Functions for temperature, vapour pressure, dew point, humidity ratio, specific humidity, wet bulb, saturation, enthalpy, volume, density and atmosphere, for SI and IP units.
 - Single-precision systems `SI32` and `IP32`.

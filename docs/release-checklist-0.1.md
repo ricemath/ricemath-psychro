@@ -133,8 +133,8 @@ Then:
 
 ### 9. Approve and verify
 
-- [ ] On GitHub, Actions, the run "release": job `check` runs the gate. Open the log of "Gate"
-  and look for `GATE GREEN`.
+- [ ] On your machine, `nice -n 10 tools/gate.sh` ends with `GATE GREEN` (the job `check` on
+  GitHub does not run the gate; it runs the Rust tests, the tag check and `cargo package`).
 - [ ] Job `publish-crate` waits: press "Review deployments", tick `crates-io`, "Approve and
   deploy".
 - [ ] Verify the crate: in an empty folder, `cargo new try && cd try && cargo add ricemath-psychro
@@ -148,9 +148,10 @@ Then:
 
 ## What the release job does, in words
 
-`check`: the tag must be `v` plus the version in `Cargo.toml`; the gate runs; a dry run of
-`cargo publish`. `publish-crate`: waits for you; asks crates.io for a short-lived token; runs
-`cargo publish`. The Python package is in the repository ricemath-thermo-python.
+`check`: the Rust tests run; the tag must be `v` plus the version in `Cargo.toml`; `cargo package`
+runs. It does not run `tools/gate.sh`. `publish-crate`: waits for you; asks crates.io for a
+short-lived token through OpenID Connect (trusted publishing, no stored token); runs
+`cargo publish` only if this version is not yet on crates.io. The Python package is in the repository ricemath-thermo-python.
 
 Citations: every statement cites a public source (PsychroLib, JOSS 2019, Hyland and Wexler 1983); paid and print works are see-also only (owner decision 2026-12-04).
 
