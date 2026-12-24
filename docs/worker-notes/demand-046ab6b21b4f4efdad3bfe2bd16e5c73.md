@@ -1,0 +1,1 @@
+- Plan: rewrite .github/workflows/release.yml per task text, update tools/check_release_files.py + its tests, fix the 'not published' sentences in docs, run tools/gate.sh.
