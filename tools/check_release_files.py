@@ -109,9 +109,31 @@ def maven_problems(text: str) -> list[str]:
     return out
 
 
+def nuget_problems(text: str) -> list[str]:
+    """Allow only NUGET_API_KEY, once, in the env of the tag-only publish job."""
+    out = []
+    if re.findall(r"secrets\.[A-Za-z_]+", text) != ["secrets.NUGET_API_KEY"]:
+        out.append("nuget.yml: the only secret may be NUGET_API_KEY, used once")
+    publish = yaml.safe_load(text).get("jobs", {}).get("publish", {})
+    if publish.get("environment") != "nuget":
+        out.append("nuget.yml: publish needs environment nuget")
+    if publish.get("if") != "github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')":
+        out.append("nuget.yml: publish must require a v* tag push")
+    key_env = {"NUGET_API_KEY": "${{ secrets.NUGET_API_KEY }}"}
+    out.extend(
+        "nuget.yml: the push step env is not only NUGET_API_KEY from secrets"
+        for step in publish.get("steps", [])
+        if "nuget push" in str(step.get("run", "")) and step.get("env") != key_env
+    )
+    return out
+
+
 for wf in sorted((ROOT / ".github/workflows").glob("*.yml")):
     text = wf.read_text()
     yaml.safe_load(text)
+    if wf.name == "nuget.yml":
+        problems += nuget_problems(text)
+        continue
     if wf.name == "cpan.yml":
         problems += cpan_problems(text)
         continue
