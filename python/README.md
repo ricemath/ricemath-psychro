@@ -15,7 +15,7 @@ pip install pyrmathpsychro
 - The package needs Python 3.11 or newer.
 - One wheel (the file that `pip` installs) works on all Python versions from 3.11.
 - Wheels exist for Linux (x86_64 and aarch64), macOS (x86_64 and arm64, macOS 11.0 or newer) and Windows (AMD64).
-- The wheel has no other package to install.
+- The wheel has no other package to install. For the array functions, install the extra: `pip install pyrmathpsychro[numpy]`.
 
 Then add this line to your program:
 
@@ -99,6 +99,7 @@ Index of the other names of the package:
 
 - Calls: [`call`](#call), [`call32`](#call32), [`moist_air`](#moist_air), [`moist_air32`](#moist_air32), [`has`](#has)
 - Batch calls: [`call_batch`](#call_batch), [`call32_batch`](#call32_batch), [`batch_kernel`](#batch_kernel)
+- Array calls: [`call_array`](#call_array), [`call32_array`](#call32_array)
 - Lists: [`names` and `functions`](#names-and-functions)
 - Result classes: [`MoistAir`](#moistair), [`MoistAir32`](#moistair32), [`FunctionInfo`](#functioninfo)
 - PsychroLib names: [`pyrmathpsychro.psychrolib`](#pyrmathpsychropsychrolib)
@@ -371,6 +372,73 @@ true 260
 **Example:** use the example of `call_batch` with `"f"` in place of `"d"` in the first three buffers.
 
 **Method:** It runs the f32 form of the function for each row.
+
+### `call_array`
+
+**In plain words:** Runs one function over an array and gives you arrays back. It needs NumPy: install it with `pip install pyrmathpsychro[numpy]`.
+
+**Call:** `call_array(name: str, variant: str, inputs: Mapping[str, Any]) -> tuple[dict[str, ndarray], ndarray]`
+
+**Inputs:** `name` and `variant` are as in `call_batch`. `inputs` has one array-like for each input name: a list, a NumPy array (also strided or f32), or a pandas Series. All have the same length.
+
+**Result:** a pair. The first item is a dict with one f64 array for each output name. The second item is an array of 32-bit status numbers. Status 0 means success. A row that fails gets a status that is not 0 and `nan`. Each value is the same, bit for bit, as the value of the scalar `call`.
+
+**Errors:**
+
+- `ImportError`: NumPy is not installed. The message names `pyrmathpsychro[numpy]`.
+- `LengthMismatchError` (also `ValueError`): the inputs have different lengths.
+- `ValueError`: an input has more than one dimension.
+- `UnknownFunctionError` and `UnknownVariantError`: as in `call`.
+
+**Example with an array:**
+
+```python
+import numpy as np
+
+import pyrmathpsychro as psy
+
+values, status = psy.call_array("sat_vap_pres", "si", {"t_dry_bulb": np.array([10.0, 20.0, 30.0])})
+print(values["sat_vap_pres"].tolist())
+print(status.tolist())
+```
+
+```text
+[1227.9952754407839, 2338.8037000739732, 4246.030243592604]
+[0, 0, 0]
+```
+
+**Example with a DataFrame column** (pandas is not a requirement of the package):
+
+```python
+import pandas as pd
+
+import pyrmathpsychro as psy
+
+frame = pd.DataFrame({"t": [10.0, 20.0, 30.0]})
+values, status = psy.call_array("sat_vap_pres", "si", {"t_dry_bulb": frame["t"]})
+frame["pws"] = values["sat_vap_pres"]
+print(frame["pws"].tolist())
+```
+
+```text
+[1227.9952754407839, 2338.8037000739732, 4246.030243592604]
+```
+
+**Method:** It makes the arrays contiguous, then makes one call to `call_batch`. It does no arithmetic of its own.
+
+### `call32_array`
+
+**In plain words:** The same as `call_array`, with f32 (32-bit) arrays.
+
+**Call:** `call32_array(name: str, variant: str, inputs: Mapping[str, Any]) -> tuple[dict[str, ndarray], ndarray]`
+
+**Inputs:** the same as `call_array`. The inputs are converted to f32.
+
+**Result:** the same as `call_array`, with f32 value arrays.
+
+**Errors:** the same as `call_array`.
+
+**Method:** It makes one call to `call32_batch`.
 
 ### `batch_kernel`
 

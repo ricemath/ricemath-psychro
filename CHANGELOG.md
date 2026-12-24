@@ -7,6 +7,8 @@ Before version 1.0, a change of the minor number can change the API.
 
 ## Unreleased
 
+- Python has `call_array` and `call32_array`: they take arrays (NumPy, strided, f32, pandas Series) and return value arrays and status codes. NumPy is an optional extra: `pip install pyrmathpsychro[numpy]`.
+
 - C# methods accept `Measured` numbers under the same names, with a result that holds the value, standard deviation, gradient and warnings. Plain calls do not change.
 
 - Six Rust batch functions have `_values` forms with plain values and separate status codes; C has binary64 and binary32 batch forms, and Python uses bulk calls for these functions.

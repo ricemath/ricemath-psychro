@@ -77,6 +77,9 @@ and named outputs. No global unit setting is needed.
   `call` and `call32` return the same eight properties as a dictionary.
 - `call_batch`(name, variant, inputs, out, out_status) and `call32_batch` (the same arguments):
   evaluate one function over buffers; see [Batch calls](#batch-calls).
+- `call_array`(name, variant, inputs) and `call32_array` (the same arguments): the same over
+  NumPy arrays, a pandas Series or lists. They return the value arrays and the status array.
+  They need NumPy: `pip install pyrmathpsychro[numpy]`.
 - `batch_kernel`(): the name of the kernel that evaluates the batch lanes.
 - `__version__`: version reported by the loaded native library.
 
