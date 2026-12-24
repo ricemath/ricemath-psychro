@@ -3,7 +3,7 @@
 
 import importlib
 
-from . import _batch, _call, _state
+from . import _array, _batch, _call, _state
 from ._call import FunctionInfo, __version__, functions, has, names
 from ._errors import (
     InconsistentInputsError,
@@ -31,6 +31,8 @@ moist_air = getattr(_native_pyo3, "moist_air", _state.moist_air)
 moist_air32 = getattr(_native_pyo3, "moist_air32", _state.moist_air32)
 call_batch = getattr(_native_pyo3, "call_batch", _batch.call_batch)
 call32_batch = getattr(_native_pyo3, "call32_batch", _batch.call32_batch)
+call_array = _array.call_array
+call32_array = _array.call32_array
 batch_kernel = getattr(_native_pyo3, "batch_kernel", _batch.batch_kernel)
 
 __all__ = (
@@ -53,7 +55,9 @@ __all__ = (
     "batch_kernel",
     "call",
     "call32",
+    "call32_array",
     "call32_batch",
+    "call_array",
     "call_batch",
     "functions",
     "has",

@@ -2,7 +2,7 @@
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Generic, Protocol, Self, SupportsFloat, TypeVar, overload
+from typing import Any, Generic, Protocol, Self, SupportsFloat, TypeVar, overload
 
 from typing_extensions import Buffer
 
@@ -147,3 +147,13 @@ def call32_batch(
     out: Mapping[str, Buffer],
     out_status: Buffer,
 ) -> None: ...
+def call_array(
+    name: str,
+    variant: str,
+    inputs: Mapping[str, Any],
+) -> tuple[dict[str, Any], Any]: ...
+def call32_array(
+    name: str,
+    variant: str,
+    inputs: Mapping[str, Any],
+) -> tuple[dict[str, Any], Any]: ...
