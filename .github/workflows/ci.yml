@@ -29,58 +29,7 @@ jobs:
           echo "$HOME/go/bin" >> "$GITHUB_PATH"
       - name: Gate prerequisite regression tests
         run: |
-          node --input-type=module <<'JS'
-          import assert from 'node:assert/strict';
-          import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, renameSync, rmSync } from 'node:fs';
-          import { tmpdir } from 'node:os';
-          import { join } from 'node:path';
-          import { spawnSync } from 'node:child_process';
-
-          assert.doesNotMatch(readFileSync('tools/gate.sh', 'utf8'), /SKIP/);
-          const temp = mkdtempSync(join(tmpdir(), 'gate-prerequisites-'));
-          try {
-            const bin = join(temp, 'bin');
-            mkdirSync(bin);
-            const tools = 'python3 cargo rustup gcc g++ cc c++ clang-tidy cppcheck node tsc ruff go gofumpt goimports staticcheck golangci-lint maturin nm find sort grep awk diff dirname'.split(' ');
-            for (const tool of tools.filter(t => t !== 'rustup')) {
-              const command = ['dirname', 'grep'].includes(tool) ? `exec /usr/bin/${tool} "$@"` : 'exit 0';
-              writeFileSync(join(bin, tool), `#!/bin/bash\n${command}\n`, { mode: 0o755 });
-            }
-            writeFileSync(join(bin, 'rustup'), '#!/bin/bash\nprintf "%s\\n" "$GATE_TEST_TARGETS"\nexit "${GATE_TEST_RUSTUP_STATUS:-0}"\n', { mode: 0o755 });
-            const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'aarch64-unknown-linux-gnu'];
-            const run = (installed, extra = {}) => spawnSync('/bin/bash', ['tools/gate.sh', '--check-prerequisites'], {
-              env: { ...process.env, HOME: temp, PATH: bin, GATE_TEST_TARGETS: installed.join('\n'), ...extra },
-              encoding: 'utf8', timeout: 5000,
-            });
-            const failed = (result, message) => {
-              assert.ifError(result.error);
-              assert.notEqual(result.status, 0);
-              assert.match(result.stdout + result.stderr, message);
-              assert.doesNotMatch(result.stdout + result.stderr, /SKIP/);
-            };
-            // Given each required target is missing, when the gate starts, then it fails clearly.
-            for (const target of targets) {
-              failed(run(targets.filter(t => t !== target)), new RegExp(`required Rust target '${target}' is not installed`));
-            }
-            // Given rustup fails, when the gate starts, then listing failure cannot pass.
-            failed(run(targets, { GATE_TEST_RUSTUP_STATUS: '1' }), /cannot list installed Rust targets/);
-            // Given tsc is outside PATH, when shared tools are searched, then target checks run.
-            const sharedBin = join(temp, '.local/share/ricemath-js-tools/node_modules/.bin');
-            mkdirSync(sharedBin, { recursive: true });
-            renameSync(join(bin, 'tsc'), join(sharedBin, 'tsc'));
-            failed(run(targets.slice(1)), /required Rust target 'thumbv7em-none-eabihf' is not installed/);
-            // Given tsc is absent from both locations, when the gate starts, then it fails clearly.
-            rmSync(join(sharedBin, 'tsc'));
-            failed(run(targets), /required tool 'tsc' is not installed/);
-            writeFileSync(join(bin, 'tsc'), '#!/bin/bash\nexit 0\n', { mode: 0o755 });
-            // Given a required tool is missing, when the gate starts, then it fails clearly.
-            rmSync(join(bin, 'gcc'));
-            failed(run(targets), /required tool 'gcc' is not installed/);
-            console.log('Gate prerequisite regression tests passed (7 cases)');
-          } finally {
-            rmSync(temp, { recursive: true, force: true });
-          }
-          JS
+          node --test .github/workflows/gate-prerequisites.mjs
       - name: Fetch crates once, then run the gate offline
         run: |
           cargo fetch --locked
