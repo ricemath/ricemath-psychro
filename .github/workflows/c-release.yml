@@ -65,7 +65,7 @@ jobs:
           NAME="ricemath-psychro-capi-${VER}-${TARGET}"
           OUT="target/${TARGET}/release"
           mkdir -p "dist/${NAME}/include" "dist/${NAME}/lib"
-          cp capi/include/ricemath_psychro.h "dist/${NAME}/include/"
+          cp capi/generated/ricemath_psychro.h "dist/${NAME}/include/"
           cp "${OUT}/${SHARED}" "dist/${NAME}/lib/"
           cp "${OUT}/${STATIC}" "dist/${NAME}/lib/"
           if [ -f "${OUT}/ricemath_psychro_capi.lib" ]; then
