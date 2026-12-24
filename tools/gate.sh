@@ -751,7 +751,9 @@ RICEMATH_PSYCHRO_LIB="$PWD/target/release/libricemath_psychro_capi.so" \
 
 step "C#: pack for this platform into target/, check the package fields, replay over the package alone (no library variable)"
 version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
-rid=$(dotnet --info | sed -n 's/^ *RID: *//p' | head -n 1)
+case "$(uname -s)" in Linux) os=linux ;; Darwin) os=osx ;; *) os=win ;; esac
+case "$(uname -m)" in x86_64|amd64) arch=x64 ;; aarch64|arm64) arch=arm64 ;; *) arch=unknown ;; esac
+rid="$os-$arch"
 case "$rid" in linux-x64|linux-arm64|osx-x64|osx-arm64|win-x64|win-arm64) ;; *) fail "C# package: unexpected platform '$rid'" ;; esac
 rm -rf target/csharp/stage target/csharp/packages target/csharp/nupkg
 mkdir -p "target/csharp/stage/$rid" target/csharp/nupkg
