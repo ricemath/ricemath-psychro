@@ -42,6 +42,9 @@ case "${1:-}" in
   "") ;;
   *) fail "unknown argument: $1" ;;
 esac
+step "gate prerequisite regression tests"
+node --test .github/workflows/gate-prerequisites.mjs
+
 step "public text describes user-visible behavior"
 bash tools/lint/check_user_text.sh
 
