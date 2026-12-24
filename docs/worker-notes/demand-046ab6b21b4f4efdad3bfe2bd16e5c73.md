@@ -1,9 +1,0 @@
-- Plan: rewrite .github/workflows/release.yml per task text, update tools/check_release_files.py + its tests, fix the 'not published' sentences in docs, run tools/gate.sh.
-- Done: checklist fixed; checker release_problems rewritten to trusted-publishing contract. Go pages already say go get works. Next: run checker, rust test, gate.
-- Checker passes; release_workflow_text tests 4/4 pass. Running gate now (log in target/gate-run.log).
-- Gate first failed at lint (ruff C901/PLR0912 etc on checker); refactored release_problems into _job_problems; lint and checker now pass. Re-running gate.
-- 2026-12-24T07:35:16Z launcher: no commit for 60 s; 213 s elapsed. Files changed so far: docs/release-checklist-0.1.md, docs/worker-notes/demand-046ab6b21b4f4efdad3bfe2bd16e5c73.md, tools/check_release_files.py.
-- 2026-12-24T07:36:17Z launcher: no commit for 60 s; 273 s elapsed. Files changed so far: docs/release-checklist-0.1.md, docs/worker-notes/demand-046ab6b21b4f4efdad3bfe2bd16e5c73.md, tools/check_release_files.py.
-- 2026-12-24T07:37:17Z launcher: no commit for 60 s; 334 s elapsed. Files changed so far: docs/release-checklist-0.1.md, docs/worker-notes/demand-046ab6b21b4f4efdad3bfe2bd16e5c73.md, tools/check_release_files.py.
-- 2026-12-24T07:38:17Z launcher: no commit for 60 s; 394 s elapsed. Files changed so far: docs/release-checklist-0.1.md, docs/worker-notes/demand-046ab6b21b4f4efdad3bfe2bd16e5c73.md, tools/check_release_files.py.
-- 2026-12-24T07:39:18Z launcher: no commit for 60 s; 455 s elapsed. Files changed so far: docs/release-checklist-0.1.md, docs/worker-notes/demand-046ab6b21b4f4efdad3bfe2bd16e5c73.md, tools/check_release_files.py.
