@@ -13,6 +13,7 @@
   <ItemGroup>
     <Compile Remove="obj/**;bin/**" />
     <Compile Include="../tests/Program.cs" Link="Program.cs" />
+    <Compile Include="../tests/Uncertain.cs" Link="Uncertain.cs" />
     <PackageReference Include="RiceMath.Psychro" Version="$(PackageUnderTest)" />
   </ItemGroup>
 

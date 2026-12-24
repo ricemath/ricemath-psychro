@@ -779,6 +779,6 @@ dotnet restore csharp/package-test/RiceMath.Psychro.PackageTests.csproj --source
 dotnet build csharp/package-test/RiceMath.Psychro.PackageTests.csproj --no-restore -warnaserror -p:PackageUnderTest="$version"
 env -u RICEMATH_PSYCHRO_LIB \
   dotnet target/csharp/bin/RiceMath.Psychro.PackageTests/Debug/net10.0/RiceMath.Psychro.PackageTests.dll \
-  target/gate/capi-replay-table.txt capi/generated/ricemath_psychro.h csharp/README.md
+  target/gate/capi-replay-table.txt capi/generated/ricemath_psychro.h csharp/README.md tests/data/uncertain_reference.tsv
 
 printf '\nGATE GREEN\n'
