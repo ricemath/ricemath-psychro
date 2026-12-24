@@ -181,49 +181,77 @@ for _old, _new in (
 
 
 def release_problems(rel: str) -> list[str]:
-    """Problems in the text of release.yml: the token is only in the env of the publish step."""
+    """Problems in the text of release.yml (trusted publishing, no stored token).
+
+    No secrets.* text at all. CARGO_REGISTRY_TOKEN occurs once, in the env of the cargo publish
+    step of publish-crate, with the found == 'false' condition, and comes from the
+    crates-io-auth-action output. id-token: write only in publish-crate, which uses environment
+    crates-io. The check job does not run tools/gate.sh. Every action is pinned to a commit.
+    """
     out = [
         f"release.yml lacks: {must}"
         for must in ("environment: crates-io", 'tags: ["v*"]', "contents: read", "needs: check")
         if must not in rel
     ]
-    out.extend(
-        f"release.yml has {bad}"
-        for bad in ("id-token", "crates-io-auth-action")
-        if bad in rel
-    )
-    if rel.count("secrets.") != 1:
-        out.append("release.yml: secrets. must occur exactly once")
-    steps = yaml.safe_load(rel).get("jobs", {}).get("publish-crate", {}).get("steps", [])
+    if "secrets." in rel:
+        out.append("release.yml: has secrets. text; the publish uses trusted publishing")
+    if rel.count("CARGO_REGISTRY_TOKEN") != 1:
+        out.append("release.yml: CARGO_REGISTRY_TOKEN must occur exactly once")
+    if "tools/gate.sh" in rel.split("\n  publish-crate:\n")[0]:
+        out.append("release.yml: the check job runs tools/gate.sh")
+    for ref in re.findall(r"uses:\s*(\S+)", rel):
+        if not re.search(r"@[0-9a-f]{40}$", ref):
+            out.append(f"release.yml: action not pinned to a commit: {ref}")
+    jobs = yaml.safe_load(rel).get("jobs", {})
+    pc = jobs.get("publish-crate", {})
+    if "id-token" in str(jobs.get("check", {})):
+        out.append("release.yml: id-token appears in the check job")
+    if (pc.get("permissions") or {}).get("id-token") != "write":
+        out.append("release.yml: publish-crate lacks id-token: write")
+    if pc.get("environment") != "crates-io":
+        out.append("release.yml: publish-crate lacks environment crates-io")
+    steps = pc.get("steps", [])
     pub = [s for s in steps if "cargo publish --locked" in str(s.get("run", ""))]
     if len(pub) != 1:
         out.append("release.yml: publish-crate needs one cargo publish --locked step")
     else:
-        token_env = {"CARGO_REGISTRY_TOKEN": "${{ secrets.CARGO_REGISTRY_TOKEN }}"}
+        token_env = {"CARGO_REGISTRY_TOKEN": "${{ steps.auth.outputs.token }}"}
         if pub[0].get("env") != token_env:
             out.append(
-                "release.yml: publish step env is not only CARGO_REGISTRY_TOKEN from secrets"
+                "release.yml: publish step env is not only CARGO_REGISTRY_TOKEN from steps.auth"
             )
         if pub[0].get("if") != "steps.exists.outputs.found == 'false'":
             out.append("release.yml: publish step lacks the found == 'false' condition")
+    auth = [s for s in steps if "crates-io-auth-action" in str(s.get("uses", ""))]
+    if len(auth) != 1 or auth[0].get("id") != "auth":
+        out.append("release.yml: publish-crate needs one crates-io-auth-action step with id auth")
     return out
 
 
 rel = (ROOT / ".github/workflows/release.yml").read_text()
 problems += release_problems(rel)
-# Negative self-test: the token at job level, or in a second step, must fail the check.
-_tok = "          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n"
-_job = rel.replace(_tok, "").replace(
-    "    needs: check\n",
-    "    needs: check\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n",
+# Negative self-tests: a secrets token, id-token in the check job, or a missing environment
+# must each fail the check.
+_bad_copies = (
+    (
+        "secrets token",
+        rel.replace(
+            "CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}",
+            "CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}",
+        ),
+    ),
+    (
+        "id-token in the check job",
+        rel.replace(
+            "  check:\n    runs-on: ubuntu-24.04\n",
+            "  check:\n    runs-on: ubuntu-24.04\n    permissions:\n      id-token: write\n",
+        ),
+    ),
+    ("missing environment", rel.replace("    environment: crates-io\n", "")),
 )
-_second = rel.replace(
-    "      - name: Publish\n",
-    "      - name: Other\n        run: echo\n        env:\n" + _tok + "      - name: Publish\n",
-)
-for _name, _bad in (("job level", _job), ("second step", _second)):
+for _name, _bad in _bad_copies:
     if _bad == rel or not release_problems(_bad):
-        problems.append(f"release check self-test: the {_name} token copy is not rejected")
+        problems.append(f"release check self-test: the {_name} copy is not rejected")
 
 # The version of Cargo.toml is the version of CITATION.cff, .zenodo.json and the CHANGELOG entry
 # (this check was in tools/py_release_mode.py, which went with the Python package).
