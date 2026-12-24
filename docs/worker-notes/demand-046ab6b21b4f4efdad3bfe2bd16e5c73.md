@@ -1,3 +1,4 @@
 - Plan: rewrite .github/workflows/release.yml per task text, update tools/check_release_files.py + its tests, fix the 'not published' sentences in docs, run tools/gate.sh.
 - Done: checklist fixed; checker release_problems rewritten to trusted-publishing contract. Go pages already say go get works. Next: run checker, rust test, gate.
 - Checker passes; release_workflow_text tests 4/4 pass. Running gate now (log in target/gate-run.log).
+- Gate first failed at lint (ruff C901/PLR0912 etc on checker); refactored release_problems into _job_problems; lint and checker now pass. Re-running gate.

@@ -197,12 +197,22 @@ def release_problems(rel: str) -> list[str]:
         out.append("release.yml: has secrets. text; the publish uses trusted publishing")
     if rel.count("CARGO_REGISTRY_TOKEN") != 1:
         out.append("release.yml: CARGO_REGISTRY_TOKEN must occur exactly once")
-    if "tools/gate.sh" in rel.split("\n  publish-crate:\n")[0]:
+    check_part, _, _ = rel.partition("\n  publish-crate:\n")
+    if "tools/gate.sh" in check_part:
         out.append("release.yml: the check job runs tools/gate.sh")
-    for ref in re.findall(r"uses:\s*(\S+)", rel):
-        if not re.search(r"@[0-9a-f]{40}$", ref):
-            out.append(f"release.yml: action not pinned to a commit: {ref}")
+    out.extend(
+        f"release.yml: action not pinned to a commit: {ref}"
+        for ref in re.findall(r"uses:\s*(\S+)", rel)
+        if not re.search(r"@[0-9a-f]{40}$", ref)
+    )
     jobs = yaml.safe_load(rel).get("jobs", {})
+    out.extend(_job_problems(jobs))
+    return out
+
+
+def _job_problems(jobs: dict) -> list[str]:
+    """Problems of the jobs: id-token, environment, the publish step and the auth step."""
+    out = []
     pc = jobs.get("publish-crate", {})
     if "id-token" in str(jobs.get("check", {})):
         out.append("release.yml: id-token appears in the check job")
