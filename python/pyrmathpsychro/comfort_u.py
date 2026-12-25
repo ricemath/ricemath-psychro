@@ -107,9 +107,7 @@ def _raise(status: int, name: str, inputs: tuple[str, ...]) -> None:
         raise ERROR_TYPES[kind](status, kind, field, name, "")
     if status % 256 == 0:
         raise PsychroError(status, kind, field, name, "")
-    message = (
-        f"{name}: bad standard deviation of {field or 'an input'} (status {status})"
-    )
+    message = f"{name}: bad standard deviation of {field or 'an input'} (status {status})"
     raise ValueError(message)
 
 
@@ -153,7 +151,7 @@ humidex_u_f32 = _comfort("humidex", single=True)
 humidex_from_rh_u_f32 = _comfort("humidex_from_rh", single=True)
 
 
-def mix_streams_u(
+def mix_streams_u(  # noqa: PLR0913, PLR0917
     m1: tuple[float, float],
     t1: tuple[float, float],
     w1: tuple[float, float],
@@ -179,7 +177,7 @@ def mix_streams_u(
     return result
 
 
-def coil_loads_u(
+def coil_loads_u(  # noqa: PLR0913, PLR0917
     m: tuple[float, float],
     t_in: tuple[float, float],
     w_in: tuple[float, float],

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 ricemath contributors
 """Replay the uncertain comfort reference rows and the process forms through ctypes."""
 
