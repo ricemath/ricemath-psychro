@@ -20,6 +20,16 @@ TAG_GATE = "startsWith(github.ref, 'refs/tags/py-v')"
 ENVIRONMENT = {"name": "pypi", "url": "https://pypi.org/p/pyrmathpsychro"}
 
 
+def extra_only(job: dict) -> bool:
+    """Return True when every artifact of the job is named extra-* (publish does not take it)."""
+    names = [
+        str(step.get("with", {}).get("name", ""))
+        for step in job.get("steps", [])
+        if str(step.get("uses", "")).startswith("actions/upload-artifact@")
+    ]
+    return bool(names) and all(name.startswith("extra-") for name in names)
+
+
 def publish_problems(job: dict, builds: list[str]) -> Iterator[str]:
     """Yield the faults of the publish job."""
     needs = job.get("needs", [])
@@ -46,6 +56,17 @@ def publish_problems(job: dict, builds: list[str]) -> Iterator[str]:
         yield "publish must check out, download, check the version and the names, then publish"
 
 
+def job_problems(jobs: dict) -> Iterator[str]:
+    """Yield the faults of the extra jobs and of the id-token use outside publish."""
+    for name in ("sdist", "freethreaded"):
+        if name not in jobs or not extra_only(jobs[name]):
+            yield f"job {name} must exist and name its artifacts extra-*"
+    for name, job in jobs.items():
+        text = str(job)
+        if name != "publish" and ("id-token" in text or "pypi-publish" in text):
+            yield f"only publish may have id-token or the publish action: {name}"
+
+
 def problems(text: str) -> Iterator[str]:
     """Yield the faults of the text of wheels.yml."""
     data = yaml.safe_load(text)
@@ -55,14 +76,12 @@ def problems(text: str) -> Iterator[str]:
     if data.get("permissions") != {"contents": "read"}:
         yield "the workflow permissions must be contents: read"
     jobs = data["jobs"]
-    builds = [name for name in jobs if name != "publish"]
+    builds = [name for name in jobs if name != "publish" and not extra_only(jobs[name])]
     if "publish" in jobs:
         yield from publish_problems(jobs["publish"], builds)
     else:
         yield "job publish is missing"
-    for name in builds:
-        if "id-token" in str(jobs[name]) or "pypi-publish" in str(jobs[name]):
-            yield f"only publish may have id-token or the publish action: {name}"
+    yield from job_problems(jobs)
     if "secrets" in text:
         yield "trusted publishing needs no secret"
     for line in text.splitlines():
@@ -80,6 +99,7 @@ def self_test(text: str) -> Iterator[str]:
         ("no tag gate", f"    if: {TAG_GATE}\n", ""),
         ("unpinned action", "@3d3c42e5aac5ba805825da76410c181273ba90b1", "@v7"),
         ("id-token in a build job", runner, f"{runner}    permissions:\n      id-token: write\n"),
+        ("sdist artifact taken by publish", "name: extra-sdist", "name: wheels-sdist"),
         ("no version check", "GITHUB_REF_NAME#py-v", "GITHUB_REF_NAME#v"),
     ):
         damaged = text.replace(old, new, 1)

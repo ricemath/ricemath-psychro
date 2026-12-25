@@ -145,7 +145,10 @@ The `ctypes` layer releases the GIL during each C call.
 The package takes its functions from the compiled pyo3 module.
 Without that module, for example in a source checkout, the `ctypes` layer gives the same functions.
 Both layers return the same bits and raise the same exception classes.
-The package always needs the C library at import time.
+The package always needs the C library at import time: a file in `_lib/`, or the pyo3 module file itself.
+The source package has no built C library: the module keeps the exported C functions (`python/pyo3/src/keep.rs`, written by `tools/gen_keep.py`), and the `ctypes` layer loads the module file as its last choice.
+The wheels for free-threaded Python (3.14t) use the cargo feature `free-threaded` and `--no-default-features`, because the abi3 wheels cannot run there.
+The workflow `wheels.yml` builds the source package and these wheels as artifacts named `extra-...`, and the job `publish` does not take them.
 This code shows which layer is in use:
 
 ```python

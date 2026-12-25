@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 ricemath contributors
+"""Four threads replay the fixture rows with the same bits as one thread; the GIL state holds."""
+
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+
+import pyrmathpsychro as psy
+from test_call import check
+from test_threads import outcome, sample
+
+THREADS = 4
+
+
+def test_four_threads_equal_one_thread() -> None:
+    """Given the replay rows, when 4 threads run them, then each result equals the single run."""
+    rows = sample()
+    single = [outcome(row) for row in rows]
+    with ThreadPoolExecutor(max_workers=THREADS) as pool:
+        parallel = list(pool.map(outcome, rows))
+    check(parallel, single)
+    check(psy.functions is not None, expected=True)
+
+
+def test_import_keeps_the_gil_state() -> None:
+    """Given the GIL is off before the import, when the package is imported, then it stays off."""
+    if not hasattr(sys, "_is_gil_enabled"):
+        return
+    # A fresh interpreter: a free-threaded build starts with the lock off.
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            (
+                "import sys; before = sys._is_gil_enabled(); import pyrmathpsychro; "
+                "assert before or not sys._is_gil_enabled()"
+            ),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    check(result.returncode, 0)

@@ -7,7 +7,7 @@ name = "pyrmathpsychro"
 version = "0.1.2"
 description = "Psychrometrics (moist air) for Python: dew point, wet bulb, humidity, enthalpy, density in SI and IP units."
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
+license-files = ["licenses/LICENSE-MIT", "licenses/LICENSE-APACHE", "licenses/NOTICE"]
 requires-python = ">=3.11"
 readme = "README.md"
 dependencies = []
@@ -38,7 +38,7 @@ Wheels = "https://github.com/ricemath/ricemath-psychro/blob/main/docs/python-whe
 "Python notes" = "https://github.com/ricemath/ricemath-psychro/blob/main/docs/python-notes.md"
 Changelog = "https://github.com/ricemath/ricemath-psychro/blob/main/CHANGELOG.md"
 
-# maturin builds the pyo3 module pyrmathpsychro._native_pyo3 (abi3, Python 3.11 and newer) from
+# maturin builds the pyo3 module pyrmathpsychro._native_pyo3 (abi3 by default, Python 3.11 and newer; the feature free-threaded builds for Python 3.14t) from
 # pyo3/Cargo.toml and puts it next to the ctypes layer of pyrmathpsychro/. Before the build, copy the
 # C library of capi/ to pyrmathpsychro/_lib/ (tools/gate.sh and .github/workflows/wheels.yml do this).
 [tool.maturin]
@@ -47,7 +47,6 @@ module-name = "pyrmathpsychro._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
 python-packages = ["pyrmathpsychro"]
-features = ["pyo3/abi3-py311", "pyo3/extension-module"]
 locked = true
 strip = true
 include = [{ path = "pyrmathpsychro/_lib/*", format = "wheel" }]
