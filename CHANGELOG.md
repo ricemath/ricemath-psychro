@@ -7,6 +7,7 @@ Before version 1.0, a change of the minor number can change the API.
 
 ## Unreleased
 
+- The user pages of Python, C#, Java, Perl, R, Fortran, COBOL and MATLAB/Octave list the 44 comfort and air process functions of the C library (generated from the C header by `tools/gen_comfort_pages.py`), and `docs/pages/functions.md` names each one.
 - Python: the workflow `wheels.yml` builds a source package that needs no built C library, and wheels for free-threaded Python 3.14t (artifacts `extra-...`; nothing is published).
 - Rust has a `process` module for air-conditioning processes: mixing of two streams (with a fog flag), coil loads, steam and adiabatic humidifiers, the bypass factor, and uncertainty forms for mixing and coil loads. SI and IP.
 - Rust: the new module `comfort` has the heat index, wind chill and humidex, with `f32` forms, fitted ranges, `_or_air` forms and `_u` forms with an optional fit uncertainty. Present functions do not change.
