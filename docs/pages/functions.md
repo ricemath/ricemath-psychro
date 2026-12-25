@@ -1511,7 +1511,7 @@ These functions are in the module `comfort`. Relative humidity is a fraction fro
 
 ## Air-conditioning processes
 
-These functions are in the `process` module of the Rust crate (SI units; `process::ip` has the same names in IP units). The WebAssembly module has the 20 forms as exports with the suffix `_si` or `_ip` (for example `mix_streams_si`). Ada has the IP forms; the SI forms are not offered in Ada, because the Ada SI package has no enthalpy, wet-bulb or volume function. Each flow is a flow of DRY air, in kg/s. The balances for dry air, water and energy are derived for this crate at constant pressure; no handbook was read.
+These functions are in the `process` module of the Rust crate (SI units; `process::ip` has the same names in IP units). The WebAssembly module has the 20 forms as exports with the suffix `_si` or `_ip` (for example `mix_streams_si`). Ada has the IP forms; the SI forms are not offered in Ada, because the Ada SI package has no enthalpy, wet-bulb or volume function. Each flow is a flow of DRY air, in kg/s. The balances for dry air, water and energy are derived for this crate at constant pressure; no handbook was read. Excel has the 20 forms: `PSYCHRO.MIX_STREAMS` is `mix_streams_ip` and `PSYCHRO.SI_MIX_STREAMS` is `mix_streams_si` (see `docs/excel.md`).
 
 ### mix_streams
 

@@ -1,5 +1,5 @@
 //! Coverage: every function of the C header `capi/generated/ricemath_psychro_comfort.h` is in
-//! `wasm/` and in `ada/`, or has an exception with a reason below.
+//! `wasm/`, in `ada/` and in `excel/`, or has an exception with a reason below.
 //! Given a copy of a folder without one function, when the check runs, then it fails and names it.
 
 use std::fs;
@@ -90,6 +90,38 @@ fn ada_has_every_function_of_the_header() {
     assert_eq!(
         missing(&ada_text(), ada_has, ada_exception),
         Vec::<String>::new()
+    );
+}
+
+// Excel: IP is the plain name, SI has the prefix `si_` (`mix_streams_si` is `si_mix_streams`).
+// Reason for the exception: the `_f32` forms of the comfort indices are not offered, because a
+// worksheet number is a double; the double function is the one to call.
+fn excel_has(text: &str, name: &str) -> bool {
+    let id = match name.strip_suffix("_si") {
+        Some(base) => format!("si_{base}"),
+        None => name.strip_suffix("_ip").unwrap_or(name).to_string(),
+    };
+    text.contains(&format!("export function {id}("))
+}
+
+fn excel_text() -> String {
+    read("excel/src/comfort.ts") + &read("excel/src/process.ts")
+}
+
+#[test]
+fn excel_has_every_function_of_the_header() {
+    assert_eq!(
+        missing(&excel_text(), excel_has, |n| n.ends_with("_f32")),
+        Vec::<String>::new()
+    );
+}
+
+#[test]
+fn the_check_names_an_excel_function_that_a_copy_does_not_have() {
+    let e = excel_text().replace("export function si_coil_bypass(", "export function gone(");
+    assert_eq!(
+        missing(&e, excel_has, |n| n.ends_with("_f32")),
+        ["coil_bypass_si"]
     );
 }
 
