@@ -118,6 +118,9 @@ end
 %! own = ['^(heat_index|wind_chill|humidex|mix_|sensible_heat|coil_|humidify_|' ...
 %!        'bypass_factor|dry_air_mass_flow)'];
 %! names = names(cellfun(@isempty, regexp(names, own, 'once')));
+%! % The forms with an uncertainty (_u) have no bit rows; test_uncertain checks each against
+%! % the plain function and reads the C header for coverage.
+%! names = names(cellfun(@isempty, regexp(names, '_u$', 'once')));
 %! missing = names(~ismember(names, have));
 %! printf('%d bound functions, %d without a row\n', numel(names), numel(missing));
 %! if ~isempty(missing)
