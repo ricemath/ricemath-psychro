@@ -19,7 +19,10 @@ pub(crate) struct Entry {
 }
 
 fn m(v: &[f64; IN], s: &[f64; IN], k: usize) -> Result<Measured<f64>, UncertainError> {
-    Measured::new(v[k], s[k])
+    Measured::new(
+        v.get(k).copied().unwrap_or(f64::NAN),
+        s.get(k).copied().unwrap_or(f64::NAN),
+    )
 }
 
 fn single(r: Result<Uncertain<f64>, UncertainError>) -> URun {
