@@ -1,0 +1,8 @@
+Perl: documentation, manifest and changelog for the forms with an uncertainty
+
+The 60 named functions already exist in Perl in their plain form. The forms with an
+uncertainty (the _u forms of the C header ricemath_psychro_uncertain.h) were not there.
+They are now in Math::RiceMath::Psychro::Uncertain, written by tools/gen_perl_uncertain.py
+(checked by tools/gate.sh).
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
