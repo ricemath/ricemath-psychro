@@ -10,11 +10,18 @@ extern "C" {
  * Units are in the argument names: t_f degF, t_c degC, v_mph mph, v_kmh km/h.
  * Relative humidity is a fraction. SI process forms use degC, kg/s, J/kg, Pa;
  * IP forms (_ip) use degF, lb/s, Btu/lb, psi. Humidity ratio is kg/kg (lb/lb).
- * Result structs belong to the caller. fog is 1 when the mixture is over saturation.
+ * Result structs belong to the caller. fog is 1 when over saturation.
  * Humidex band codes: 0 under 20, 1 20-29, 2 30-39, 3 40-45, 4 over 45. */
-typedef struct { double dry_air_flow, t_dry_bulb, hum_ratio, enthalpy, rel_hum; int32_t fog; } rm_psychro_mix_result;
-typedef struct { double t_dry_bulb, hum_ratio, enthalpy, rel_hum; } rm_psychro_process_state;
-typedef struct { double condensate_flow, total, sensible, latent, sensible_heat_ratio; } rm_psychro_coil_loads;
+typedef struct {
+    double dry_air_flow, t_dry_bulb, hum_ratio, enthalpy, rel_hum;
+    int32_t fog;
+} rm_psychro_mix_result;
+typedef struct {
+    double t_dry_bulb, hum_ratio, enthalpy, rel_hum;
+} rm_psychro_process_state;
+typedef struct {
+    double condensate_flow, total, sensible, latent, sensible_heat_ratio;
+} rm_psychro_coil_loads;
 
 /* t_f in degF, rel_hum a fraction; result degF */
 int32_t rm_psychro_heat_index_f(double t_f, double rel_hum, double *out);
