@@ -63,10 +63,9 @@ def write(path: Path, libs: dict[str, Path]) -> None:
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
         for name in sorted(data):
             info = zipfile.ZipInfo(name, FIXED_TIME)
-            info.compress_type = zipfile.ZIP_DEFLATED
-            info.external_attr = 0o644 << 16
-            info.create_system = 3
-            zf.writestr(info, data[name])
+            for attr, value in (("external_attr", 0o644 << 16), ("create_system", 3)):
+                setattr(info, attr, value)
+            zf.writestr(info, data[name], compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
 
 
 def main(argv: list[str]) -> int:
