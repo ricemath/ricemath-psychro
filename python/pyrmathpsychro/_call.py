@@ -2,6 +2,7 @@
 """Standard-library ctypes bindings for the native psychrometrics library."""
 
 import ctypes
+import importlib.util
 import os
 import sys
 from collections.abc import Mapping
@@ -57,24 +58,43 @@ functions = MappingProxyType(
 )
 names = tuple(functions)
 
-# Load the explicit library path, the library of the wheel or the repository release library.
+# Load the explicit library path, the library of the wheel, the repository release library or, last,
+# the file of the pyo3 module (a source package has no separate C library: the module holds it).
 _FILENAME = "libricemath_psychro_capi." + ("dylib" if sys.platform == "darwin" else "so")
 if sys.platform == "win32":
     _FILENAME = "ricemath_psychro_capi.dll"
 WHEEL_LIBRARY = Path(__file__).resolve().parent / "_lib" / _FILENAME
 REPOSITORY_LIBRARY = Path(__file__).resolve().parents[2] / "target/release" / _FILENAME
+
+
+def _module_file() -> Path | None:
+    """Return the file of the pyo3 module without an import, or None when it is not found."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    return Path(spec.origin) if spec is not None and spec.origin else None
+
+
 _SELECTED = os.environ.get("RICEMATH_PSYCHRO_LIB")
+_MODULE = _module_file()
 if _SELECTED is not None:
     _PATH = Path(_SELECTED)
+elif WHEEL_LIBRARY.is_file():
+    _PATH = WHEEL_LIBRARY
+elif REPOSITORY_LIBRARY.is_file():
+    _PATH = REPOSITORY_LIBRARY
 else:
-    _PATH = WHEEL_LIBRARY if WHEEL_LIBRARY.is_file() else REPOSITORY_LIBRARY
+    _PATH = _MODULE if _MODULE is not None else REPOSITORY_LIBRARY
 if not _PATH.is_file():
     _MESSAGE = (
         f"library not found: RICEMATH_PSYCHRO_LIB={_SELECTED!r}; "
-        f"wheel {WHEEL_LIBRARY}; repository build {REPOSITORY_LIBRARY}"
+        f"wheel {WHEEL_LIBRARY}; repository build {REPOSITORY_LIBRARY}; "
+        f"pyo3 module file {_MODULE}"
     )
     raise LibraryNotFoundError(_MESSAGE)
-LIB = ctypes.CDLL(str(_PATH.resolve()))
+LIBRARY_PATH = _PATH.resolve()
+LIB = ctypes.CDLL(str(LIBRARY_PATH))
 for _name, _inputs, _outputs, _variants in FUNCTIONS:
     for _variant in _variants:
         for _suffix, _scalar in (("", ctypes.c_double), ("_f32", ctypes.c_float)):
