@@ -76,6 +76,7 @@ Warnings use `near_limit`. A corner returns the larger standard deviation plus
 the measured step; a jump makes the affected output unavailable with a reason.
 A single unavailable output is an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 Perl has the measured forms in the module `Math::RiceMath::Psychro::Uncertain`. The name of each form is the C name without the prefix, with the suffix `_u`. Each input is a number or `[value, std_dev]`. Correlated inputs go in `{ corr => [...] }`.
+MATLAB and Octave have the measured forms as `ricemath.psychro.<name>_u` and `ricemath.psychro.<name>_f32_u`, in the same way as Perl. Each input is a value and a standard deviation. The result is a struct with `value`, `std_dev` and `note` for each output. The `_propagate` form for correlated inputs is not in MATLAB or Octave.
 Batch functions take plain numbers only. For `moist_air_enthalpy`,
 `t_dry_bulb_from_enthalpy_and_hum_ratio`, `moist_air_volume`, `moist_air_density`,
 `dry_air_density` and `hum_ratio_from_vap_pres`, Rust also offers a `_values`

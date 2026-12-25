@@ -16,7 +16,8 @@ function [result, err] = ricemath_psychro_call(name, varargin)
     %   is []. A wrong argument (type or size) always throws.
     %
     %   Copyright (c) 2026 Kevin J. Rice
-    single_form = numel(name) > 4 && strcmp(name(end - 3:end), '_f32');
+    single_form = ~isempty(regexp(name, '_f32(_u)?$', 'once'));
+    measured = ~isempty(regexp(name, '_u$', 'once'));
     args = cell(size(varargin));
     for k = 1:numel(varargin)
         x = varargin{k};
@@ -43,15 +44,35 @@ function [result, err] = ricemath_psychro_call(name, varargin)
         err = rmfield(err, 'identifier');
         return
     end
+    if measured
+        result = group_measured(result);
+    end
     if single_form
         result = to_single(result);
     end
 end
 
+function result = group_measured(result)
+    % Group the flat fields (name_value, name_std_dev, name_note) into one struct per output.
+    names = fieldnames(result);
+    if numel(names) == 3
+        return
+    end
+    grouped = struct();
+    for k = 1:3:numel(names)
+        base = names{k}(1:end - numel('_value'));
+        grouped.(base) = struct('value', result.(names{k}), 'std_dev', result.(names{k + 1}), ...
+                                'note', result.(names{k + 2}));
+    end
+    result = grouped;
+end
+
 function result = to_single(result)
     % Narrow a result (array or struct of arrays) to single.
     if isstruct(result)
-        result = structfun(@single, result, 'UniformOutput', false);
+        for key = fieldnames(result)'
+            result.(key{1}) = to_single(result.(key{1}));
+        end
     else
         result = single(result);
     end
@@ -92,6 +113,9 @@ function names = input_names(name)
     if ~isempty(tok) && ~isempty(strtrim(tok{1}))
         names = strtrim(strsplit(tok{1}, ','));
     end
+    if ~isempty(regexp(name, '_u$', 'once'))
+        names = names(1:2:end);
+    end
 end
 
 function text = error_text(err)
@@ -99,7 +123,10 @@ function text = error_text(err)
     what = struct('out_of_range', 'is out of range', ...
                   'inconsistent_inputs', 'is inconsistent with the other inputs', ...
                   'no_convergence', 'did not give a converged solution', ...
-                  'non_finite', 'is not a finite number');
+                  'non_finite', 'is not a finite number', ...
+                  'bad_std_dev', 'has a standard deviation that is not valid', ...
+                  'bad_correlation', 'has a correlation that is not valid', ...
+                  'unavailable', 'gives no result');
     if isfield(what, err.kind_name)
         words = what.(err.kind_name);
     else

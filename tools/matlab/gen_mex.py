@@ -17,11 +17,13 @@ import comfort_header  # pyright: ignore[reportMissingImports]
 
 ROOT = Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi" / "generated" / "ricemath_psychro.h"
+UNC_HEADER = ROOT / "capi" / "generated" / "ricemath_psychro_uncertain.h"
 OUT = ROOT / "matlab" / "generated"
 PKG = "+ricemath/+psychro"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
 SKIP = {"error_kind", "error_kind_name", "version"}
 PROTO = re.compile(r"^(?:int32_t) rm_psychro_(\w+)\((.*)\);$")
+UNC_PROTO = re.compile(r"^int32_t rm_psychro_(\w+_u)\((.*)\);$")
 ITEM = re.compile(r"^(Input|Output) (\w+): (.*)$")
 UNIT = re.compile(r"^(.*?); unit (\S+?)\.(?: |$)")
 LINE_MAX = 96
@@ -33,7 +35,8 @@ class Export:
     def __init__(self, name: str, params: str, doc: list[str]) -> None:
         """Parse the parameter list of one export."""
         self.name = name
-        self.f32 = name.endswith("_f32")
+        self.unc = name.endswith("_u")
+        self.f32 = name.endswith(("_f32", "_f32_u"))
         self.ctype = "float" if self.f32 else "double"
         self.ins = []
         self.outs = []
@@ -43,6 +46,16 @@ class Export:
                 self.outs.append(words[-1][len("out_") :])
             else:
                 self.ins.append(words[-1])
+        # A form with an uncertainty takes (value, std_dev) per input and gives
+        # (value, std_dev, note) per output; the gateway flattens them.
+        self.args = [a for k in self.ins for a in (k, k + "_std_dev")] if self.unc else self.ins
+        self.base_outs = self.outs.copy()
+        if self.unc:
+            if len(self.base_outs) == 1:
+                self.outs = ["value", "std_dev", "note"]
+            else:
+                self.outs = [f"{o}_{part}" for o in self.base_outs
+                             for part in ("value", "std_dev", "note")]
         self.struct = None
         self.field_types = []
         self.otype = self.ctype
@@ -77,6 +90,22 @@ def parse(text: str) -> list[Export]:
     return exports
 
 
+def uncertain_exports(plain: list[Export]) -> list[Export]:
+    """Return the forms with an uncertainty of the uncertain C header, in header order."""
+    by_name = {e.name: e for e in plain}
+    exports = []
+    for line in UNC_HEADER.read_text(encoding="utf-8").splitlines():
+        match = UNC_PROTO.match(line)
+        if match:
+            exp = Export(match.group(1), match.group(2), [])
+            base = by_name.get(match.group(1)[: -len("_u")])
+            if base is not None:
+                exp.title = base.title
+                exp.items = base.items
+            exports.append(exp)
+    return exports
+
+
 def comfort_exports() -> list[Export]:
     """Return the comfort and air process exports of capi/generated/ricemath_psychro_comfort.h."""
     exports = []
@@ -102,8 +131,59 @@ def describe(text: str) -> tuple[str, str]:
     return (match.group(1), match.group(2)) if match else (text.split(". ", maxsplit=1)[0], "1")
 
 
+def wrapper_unc(exp: Export) -> str:
+    """Return the text of one MATLAB wrapper of a form with an uncertainty."""
+    args = ", ".join(exp.args)
+    prec = "single" if exp.f32 else "double"
+    lines = [f"function [result, err] = {exp.name}({args})"]
+    lines.append(clip(f"% {exp.name.upper()}  {exp.title}, with uncertainty"))
+    lines += ["%", clip(f"%   result = ricemath.psychro.{exp.name}({args})"),
+        clip(f"%   [result, err] = ricemath.psychro.{exp.name}({args})"),
+        "%",
+        "%   Inputs (a value and its standard deviation, in the unit of the value)",
+    ]
+    for key in exp.ins:
+        text, unit = describe(exp.items["Input"].get(key, key))
+        lines.extend((
+            clip(f"%     {key} [{unit}]: {text}"),
+            clip(f"%     {key}_std_dev [{unit}]: Standard deviation of {key}"),
+        ))
+    lines += ["%", "%   Outputs"]
+    if len(exp.base_outs) > 1:
+        lines.extend((
+            "%     result: struct with one field per output, named as below",
+            "%     each field is a struct with the fields value, std_dev and note",
+        ))
+    else:
+        lines.append("%     result: struct with the fields value, std_dev and note")
+    for key in exp.base_outs:
+        text, unit = describe(exp.items["Output"].get(key, key))
+        lines.append(clip(f"%     {key} [{unit}]: {text}"))
+    lines += [
+        "%     note: 0, or kind + 256 * (input position + 1); 1 near_limit, 2 unavailable",
+        "%",
+        f"%   Real arrays are broadcast; inputs and outputs are {prec}.",
+        "%   Errors: the C status of the call, as for the plain function, and also",
+        "%   ricemath:psychro:bad_std_dev and ricemath:psychro:unavailable. With two outputs",
+        "%   the call never throws for a C status: the result is [] and err is a struct.",
+        "%",
+        f"%   {COPYRIGHT}",
+        "if nargout > 1",
+        f"  [result, err] = ricemath_psychro_call('{exp.name}'"
+        + "".join(f", {k}" for k in exp.args) + ");",
+        "else",
+        f"  result = ricemath_psychro_call('{exp.name}'"
+        + "".join(f", {k}" for k in exp.args) + ");",
+        "end",
+        "end",
+    ]
+    return "\n".join(lines[:1] + ["    " + text for text in lines[1:]]) + "\n"
+
+
 def wrapper(exp: Export) -> str:
     """Return the text of one MATLAB wrapper."""
+    if exp.unc:
+        return wrapper_unc(exp)
     args = ", ".join(exp.ins)
     outs = "result" if len(exp.outs) > 1 else exp.outs[0]
     prec = "single" if exp.f32 else "double"
@@ -159,9 +239,34 @@ def version_wrapper() -> str:
     )
 
 
+def unc_call(e: Export) -> list[str]:
+    """Return the C gateway function of a form with an uncertainty."""
+    mtype = "rm_measured_f32" if e.f32 else "rm_measured"
+    otype = "rm_measured_out_f32" if e.f32 else "rm_measured_out"
+    cast = "(float)" if e.f32 else ""
+    out = [f"static int32_t rm_call_{e.name}(const double *in, double *out)", "{"]
+    args = [f"({mtype}){{{cast}in[{2 * i}], {cast}in[{2 * i + 1}]}}" for i in range(len(e.ins))]
+    for i in range(len(e.base_outs)):
+        out.append(f"    {otype} o{i} = {{0}};")
+        args.append(f"&o{i}")
+    out.extend((
+        f"    const int32_t st = rm_psychro_{e.name}({', '.join(args)});",
+        "    if (st == 0) {",
+    ))
+    for i in range(len(e.base_outs)):
+        widen = "(double)" if e.f32 else ""
+        out.extend((
+            f"        out[{3 * i}] = {widen}o{i}.value;",
+            f"        out[{3 * i + 1}] = {widen}o{i}.std_dev;",
+        ))
+        out.append(f"        out[{3 * i + 2}] = (double)o{i}.note;")
+    out += ["    }", "    return st;", "}", ""]
+    return out
+
+
 def table(exports: list[Export]) -> str:
     """Return the C header with the gateway table."""
-    max_in = max(len(e.ins) for e in exports)
+    max_in = max(len(e.ins) * (2 if e.unc else 1) for e in exports)
     max_out = max(len(e.outs) for e in exports)
     out = [
         "/* Generated by python3 -I tools/matlab/gen_mex.py. Do not edit by hand. */",
@@ -188,6 +293,9 @@ def table(exports: list[Export]) -> str:
         n = e.name
         names = ", ".join(f'"{o}"' for o in e.outs)
         out.append(f"static const char *const rm_outs_{n}[] = {{{names}}};")
+        if e.unc:
+            out += unc_call(e)
+            continue
         out += [f"static int32_t rm_call_{n}(const double *in, double *out)", "{"]
         zeros = ", ".join(["0"] * len(e.outs))
         cast = "(float)" if e.f32 else ""
@@ -216,7 +324,8 @@ def table(exports: list[Export]) -> str:
     for e in exports:
         n = e.name
         out.append(
-            f'    {{"{n}", {len(e.ins)}, {len(e.outs)}, {int(e.f32)}, rm_call_{n}, rm_outs_{n}}},'
+            f'    {{"{n}", {len(e.ins) * (2 if e.unc else 1)}, {len(e.outs)}, '
+            f"{int(e.f32)}, rm_call_{n}, rm_outs_{n}}},"
         )
     out += ["};", "", "#endif", ""]
     return "\n".join(out)
@@ -224,7 +333,8 @@ def table(exports: list[Export]) -> str:
 
 def generate() -> tuple[list[Export], dict[Path, str]]:
     """Return the exports and the text of every generated file."""
-    exports = parse(HEADER.read_text(encoding="utf-8")) + comfort_exports()
+    plain = parse(HEADER.read_text(encoding="utf-8"))
+    exports = plain + comfort_exports() + uncertain_exports(plain)
     files = {
         OUT / "ricemath_psychro_mex_table.h": table(exports),
         OUT / "miss_hit.cfg": "enable: false\n",
