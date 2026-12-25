@@ -69,11 +69,17 @@ def functions_r(recs: list[dict]) -> str:
     return "\n".join(o)
 
 
+# Functions of r/R/comfort_u.R (written by hand over the comfort uncertainty header).
+COMFORT_U = ["heat_index_f", "heat_index_c", "wind_chill_f", "wind_chill_c", "humidex",
+             "humidex_from_rh", "mix_streams", "coil_loads"]
+
+
 def namespace(recs: list[dict]) -> str:
     """Return the text of NAMESPACE."""
     o = [f"# {MARK}", "useDynLib(ricemathpsychro, .registration = TRUE)"]
     o += [f"export({rname(r)})" for r in recs]
     o += [f"export({c['short']})" for c in comfort_header.parse()]
+    o += [f"export({n}_u)" for n in COMFORT_U]
     o += ["export(psychro_version)", "S3method(print, ricemath_psychro_error)",
           "S3method(print, ricemath_psychro_uncertain)"]
     return "\n".join(o) + "\n"
