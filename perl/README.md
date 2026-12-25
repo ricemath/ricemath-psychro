@@ -87,4 +87,4 @@ This language has the 44 comfort and air process functions of the C library. Eac
 
 ## Comfort and air process functions with an uncertainty
 
-Perl does not have `heat_index_f_u`, `heat_index_c_u`, `wind_chill_f_u`, `wind_chill_c_u`, `humidex_u`, `humidex_from_rh_u`, `mix_streams_u` and `coil_loads_u` yet. The C functions take structs by value (`rm_measured`), and the build of this task has no FFI::Platypus to test a call that passes a struct by value. Use the C library until a later task adds them.
+Perl does not have `heat_index_f_u`, `heat_index_c_u`, `wind_chill_f_u`, `wind_chill_c_u`, `humidex_u`, `humidex_from_rh_u`, `mix_streams_u` and `coil_loads_u`. No Perl function takes a number with an uncertainty: the module has no record type for `rm_measured`. These C functions take `rm_measured` structs by value, and the test machine has no FFI::Platypus, so a call that passes a struct by value cannot be tested here. Use the C library for these functions.
