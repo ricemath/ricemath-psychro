@@ -1,1 +1,0 @@
-- fix pyright: _comfort return type Callable[..., Measured] so default fit arg allowed
