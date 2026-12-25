@@ -26,7 +26,9 @@ F_KIND = {"double": "c_double", "float": "c_float", "int32_t": "c_int32_t"}
 
 def c_table(recs: list[dict]) -> str:
     """Return the C table of the R gateway: one wrapper for each function, inputs as doubles."""
-    out = [f"/* {MARK} */", "#ifndef RICEMATH_R_COMFORT_TABLE_H", "#define RICEMATH_R_COMFORT_TABLE_H",
+    out = [f"/* {MARK} */",
+           "#ifndef RICEMATH_R_COMFORT_TABLE_H",
+           "#define RICEMATH_R_COMFORT_TABLE_H",
            "", '#include "ricemath_psychro_comfort.h"', "",
            "typedef int32_t (*rm_comfort_fn)(const double *in, double *out);", "",
            "struct rm_comfort_entry {", "    const char *name;", "    int n_in;", "    int n_out;",
@@ -50,7 +52,7 @@ def c_table(recs: list[dict]) -> str:
     out.append("static const struct rm_comfort_entry rm_comfort_table[] = {")
     out += [f'    {{"{r["short"]}", {len(r["ins"])}, {len(r["outs"])}, rm_comfort_{r["short"]}}},'
             for r in recs]
-    return "\n".join(out + ["};", "", "#endif", ""])
+    return "\n".join([*out, "};", "", "#endif", ""])
 
 
 def r_file(recs: list[dict]) -> str:
@@ -101,7 +103,10 @@ def fortran(recs: list[dict], structs: dict) -> str:
     for r in recs:
         kind = F_KIND[r["ctype"]]
         args = [*r["ins"], "out"]
-        out.extend((f"        function psychro_{r['short']}({', '.join(args)}) &", f'            bind(C, name="{r["c"]}") result(code)'))
+        out.extend((
+            f"        function psychro_{r['short']}({', '.join(args)}) &",
+            f'            bind(C, name="{r["c"]}") result(code)',
+        ))
         out.append("            import")
         out += [f"            real({kind}), value :: {a}" for a in r["ins"]]
         if r["struct"]:
@@ -142,13 +147,17 @@ def cobol_call(recs: list[dict]) -> str:
            "       01  L-IN-D COMP-2 OCCURS 8 TIMES.", "       01  L-OUT-D COMP-2 OCCURS 8 TIMES.",
            "       01  L-CODE PIC S9(9) COMP-5.",
            "       PROCEDURE DIVISION USING L-IDX L-IN-D L-OUT-D L-CODE.",
-           "           MOVE -1 TO L-CODE", "           PERFORM VARYING W-J FROM 1 BY 1 UNTIL W-J > 8",
-           "               MOVE L-IN-D (W-J) TO W-IN-F (W-J)", "               MOVE 0 TO W-OUT-F (W-J)",
+           "           MOVE -1 TO L-CODE",
+           "           PERFORM VARYING W-J FROM 1 BY 1 UNTIL W-J > 8",
+           "               MOVE L-IN-D (W-J) TO W-IN-F (W-J)",
+           "               MOVE 0 TO W-OUT-F (W-J)",
            "               MOVE 0 TO W-OUT-D (W-J)", "               MOVE 0 TO L-OUT-D (W-J)",
            "           END-PERFORM", "           MOVE 0 TO W-OUT-I", "           EVALUATE L-IDX"]
     for i, r in enumerate(recs, 1):
         f32 = r["f32"]
-        out += [f"           WHEN {i}", f'               CALL "{r["c"]}"', "                   USING"]
+        out += [f"           WHEN {i}",
+                f'               CALL "{r["c"]}"',
+                "                   USING"]
         for k in range(len(r["ins"])):
             out.append(f"                   BY VALUE {'W-IN-F' if f32 else 'L-IN-D'} ({k + 1})")
         n_out = len(r["outs"])
