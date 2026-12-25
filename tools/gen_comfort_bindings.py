@@ -131,7 +131,9 @@ def python_text(structs: dict, funcs: list[dict]) -> str:
         "        out = KINDS[kind]()\n"
         "        _call(name, *values, out=out)\n"
         '        return out.as_dict() if hasattr(out, "as_dict") else out.value\n\n'
-        "    for attr, val in ((\"__name__\", name), (\"__doc__\", doc)):\n        setattr(call, attr, val)\n    return call\n\n\n"
+        '    for attr, val in (("__name__", name), ("__doc__", doc)):\n'
+        "        setattr(call, attr, val)\n"
+        "    return call\n\n\n"
     )
     kinds = {"double": "ctypes.c_double", "float": "ctypes.c_float", "int32_t": "ctypes.c_int32"}
     o.append("KINDS = {\n")
@@ -325,7 +327,8 @@ def perl_text(structs: dict, funcs: list[dict]) -> str:
     ]
     pk = {"double": "d", "int32_t": "l"}
     rows = "".join(
-        f"    '{name}' => [ '{pack}', {(size + 7) // 8 * 8}, [qw({' '.join(n for _, n in fields)})] ],\n"
+        f"    '{name}' => [ '{pack}', {(size + 7) // 8 * 8}, "
+        f"[qw({' '.join(n for _, n in fields)})] ],\n"
         for name, fields in structs.items()
         for pack, size in (
             (
