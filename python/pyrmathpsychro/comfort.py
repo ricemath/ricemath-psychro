@@ -1,5 +1,5 @@
 # Copyright (c) 2026 ricemath contributors
-# ruff: noqa: ANN202, COM812, E501
+# ruff: noqa: ANN202, E501
 """Comfort indices and air processes over ctypes (generated; do not edit by hand)."""
 
 import ctypes
