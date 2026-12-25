@@ -215,12 +215,12 @@ def c_decl(sym: str, args: list[str], cty: str, out_ty: str, doc: str) -> str:
 def rust_u_comfort(name: str, args: list[str], prec: str) -> str:
     """Return the Rust text of one uncertain comfort export."""
     suf = "" if prec == "f64" else "_f32"
-    mt = "uncertain::RmMeasured" + ("" if prec == "f64" else "32")
-    ot = "uncertain::RmMeasuredOut" + ("" if prec == "f64" else "32")
+    mt = "RmMeasured" + ("" if prec == "f64" else "32")
+    ot = "RmMeasuredOut" + ("" if prec == "f64" else "32")
     params = ", ".join(f"{a}: {mt}" for a in args)
     names = ", ".join(f'"{a}"' for a in args)
     lets = "".join(
-        f"""    let {a}_m = match uncertain::checked({a}.value, {a}.std_dev, {i}) {{
+        f"""    let {a}_m = match u_checked({a}.value, {a}.std_dev, {i}) {{
         Ok(m) => m,
         Err(code) => return code,
     }};
@@ -240,12 +240,12 @@ pub unsafe extern "C" fn rm_psychro_{name}_u{suf}({params}, fit_uncertainty: f64
     let names = [{names}];
 {lets}    match comfort::{name}_u::<{prec}>({call}, fit_uncertainty) {{
         Ok(r) => {{
-            let (value, std_dev, note) = uncertain::field(r, &names);
+            let (value, std_dev, note) = u_field(r, &names);
             // SAFETY: checked non-null; the caller guarantees alignment and writable storage.
             unsafe {{ out.write({ot} {{ value, std_dev, note }}) }};
             0
         }}
-        Err(e) => uncertain::error_code(e, &names),
+        Err(e) => u_error_code(e, &names),
     }}
 }}
 
@@ -255,11 +255,11 @@ pub unsafe extern "C" fn rm_psychro_{name}_u{suf}({params}, fit_uncertainty: f64
 def rust_u_process(entry: tuple) -> str:
     """Return the Rust text of one uncertain process export."""
     name, args, has_p, sname, _cname, fields, extra = entry
-    params = ", ".join(f"{a}: uncertain::RmMeasured" for a in args)
+    params = ", ".join(f"{a}: RmMeasured" for a in args)
     all_args = [*args, "pressure"] if has_p else args
     names = ", ".join(f'"{a}"' for a in all_args)
     lets = "".join(
-        f"""    let {a}_m = match uncertain::checked({a}.value, {a}.std_dev, {i}) {{
+        f"""    let {a}_m = match u_checked({a}.value, {a}.std_dev, {i}) {{
         Ok(m) => m,
         Err(code) => return code,
     }};
@@ -270,8 +270,8 @@ def rust_u_process(entry: tuple) -> str:
     if has_p:
         params += ", pressure: f64"
     body = ", ".join(
-        f"{f}: {{ let (value, std_dev, note) = uncertain::field(r.{f}, &names); "
-        "uncertain::RmMeasuredOut { value, std_dev, note } }"
+        f"{f}: {{ let (value, std_dev, note) = u_field(r.{f}, &names); "
+        "RmMeasuredOut { value, std_dev, note } }"
         for f in fields
     )
     if extra:
@@ -292,7 +292,7 @@ pub unsafe extern "C" fn rm_psychro_{name}_si_u({params}, out: *mut {sname}) -> 
             unsafe {{ out.write({sname} {{ {body} }}) }};
             0
         }}
-        Err(e) => uncertain::error_code(e, &names),
+        Err(e) => u_error_code(e, &names),
     }}
 }}
 
@@ -402,15 +402,15 @@ pub struct RmCoilLoads {
 #[derive(Debug, Clone, Copy)]
 pub struct RmMixResultU {
     /// Dry-air flow.
-    pub dry_air_flow: uncertain::RmMeasuredOut,
+    pub dry_air_flow: RmMeasuredOut,
     /// Dry-bulb temperature.
-    pub t_dry_bulb: uncertain::RmMeasuredOut,
+    pub t_dry_bulb: RmMeasuredOut,
     /// Humidity ratio.
-    pub hum_ratio: uncertain::RmMeasuredOut,
+    pub hum_ratio: RmMeasuredOut,
     /// Enthalpy.
-    pub enthalpy: uncertain::RmMeasuredOut,
+    pub enthalpy: RmMeasuredOut,
     /// Relative humidity.
-    pub rel_hum: uncertain::RmMeasuredOut,
+    pub rel_hum: RmMeasuredOut,
     /// Fog flag of the central values.
     pub fog: i32,
 }
@@ -420,15 +420,15 @@ pub struct RmMixResultU {
 #[derive(Debug, Clone, Copy)]
 pub struct RmCoilLoadsU {
     /// Condensate flow.
-    pub condensate_flow: uncertain::RmMeasuredOut,
+    pub condensate_flow: RmMeasuredOut,
     /// Total heat removed.
-    pub total: uncertain::RmMeasuredOut,
+    pub total: RmMeasuredOut,
     /// Sensible part.
-    pub sensible: uncertain::RmMeasuredOut,
+    pub sensible: RmMeasuredOut,
     /// Latent part.
-    pub latent: uncertain::RmMeasuredOut,
+    pub latent: RmMeasuredOut,
     /// Sensible heat ratio.
-    pub sensible_heat_ratio: uncertain::RmMeasuredOut,
+    pub sensible_heat_ratio: RmMeasuredOut,
 }
 
 """)
