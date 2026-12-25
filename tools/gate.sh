@@ -210,6 +210,7 @@ step "wasm module builds and replays every fixture row under Node"
 cargo build --offline $J --release --target wasm32-unknown-unknown -p ricemath-psychro-wasm
 node tools/wasm-replay/replay.js target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm
 node tools/wasm-replay/comfort.mjs target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm
+node tools/wasm-replay/process.mjs target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm
 cargo run --offline $J --quiet -p ricemath-psychro-wasm --example f32_contract |
   node tools/wasm-replay/f32-contract.js target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm
 
