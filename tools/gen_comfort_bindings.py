@@ -26,7 +26,7 @@ def parse() -> tuple[dict[str, list[tuple[str, str]]], list[dict]]:
     """Return the structs (name -> fields as (type, name)) and the functions."""
     text = HEADER.read_text()
     structs: dict[str, list[tuple[str, str]]] = {}
-    for body, name in re.findall(r"typedef struct \{(.*?)\} (rm_psychro_\w+);", text, re.S):
+    for body, name in re.findall(r"typedef struct \{(.*?)\} (rm_psychro_\w+);", text, re.DOTALL):
         fields = []
         for decl in body.split(";"):
             parts = decl.split(None, 1)
@@ -43,8 +43,16 @@ def parse() -> tuple[dict[str, list[tuple[str, str]]], list[dict]]:
             else:
                 args.append(p.split()[-1])
         ctype = "float" if name.endswith("_f32") else "double"
-        funcs.append({"c": name, "short": name[len(PREFIX):], "desc": desc.strip().rstrip(".")[:1].upper() + desc.strip().rstrip(".")[1:],
-                      "args": args, "out": out, "ctype": ctype})
+        funcs.append(
+            {
+                "c": name,
+                "short": name[len(PREFIX) :],
+                "desc": desc.strip().rstrip(".")[:1].upper() + desc.strip().rstrip(".")[1:],
+                "args": args,
+                "out": out,
+                "ctype": ctype,
+            }
+        )
     return structs, funcs
 
 
@@ -61,7 +69,7 @@ def camel(s: str) -> str:
 
 def struct_short(cname: str) -> str:
     """Return the short snake name of a result struct."""
-    return cname[len(PREFIX):]
+    return cname[len(PREFIX) :]
 
 
 def esc(s: str) -> str:
@@ -71,40 +79,50 @@ def esc(s: str) -> str:
 
 def python_text(structs: dict, funcs: list[dict]) -> str:
     """Return the Python module."""
-    o = ['# Copyright (c) 2026 ricemath contributors\n',
-         '"""Comfort indices and air processes over ctypes (generated; do not edit by hand)."""\n\n',
-         "import ctypes\n\nfrom ._call import LIB\nfrom ._errors import ERROR_TYPES, PsychroError\n\nPREFIX = \"rm_psychro_\"\n\n"]
+    o = [
+        "# Copyright (c) 2026 ricemath contributors\n",
+        '"""Comfort indices and air processes over ctypes (generated; do not edit by hand)."""\n\n',
+        'import ctypes\n\nfrom ._call import LIB\nfrom ._errors import ERROR_TYPES, PsychroError\n\nPREFIX = "rm_psychro_"\n\n',
+    ]
     for name, fields in structs.items():
         cls = pascal(struct_short(name))
-        o.append(f"\nclass {cls}(ctypes.Structure):\n    \"\"\"C result struct {name}.\"\"\"\n\n")
+        o.append(f'\nclass {cls}(ctypes.Structure):\n    """C result struct {name}."""\n\n')
         c_t = {"double": "ctypes.c_double", "int32_t": "ctypes.c_int32"}
         o.append("    _fields_ = (\n")
         o += [f'        ("{n}", {c_t[t]}),\n' for t, n in fields]
         o.append("    )\n\n")
-        o.append("    def as_dict(self) -> dict[str, float | int | bool]:\n"
-                 "        \"\"\"Return the fields by name.\"\"\"\n"
-                 "        return {" + ", ".join(
-                     f'"{n}": ' + (f"bool(self.{n})" if n == "fog" else f"self.{n}")
-                     for _, n in fields) + "}\n\n")
+        o.append(
+            "    def as_dict(self) -> dict[str, float | int | bool]:\n"
+            '        """Return the fields by name."""\n'
+            "        return {"
+            + ", ".join(
+                f'"{n}": ' + (f"bool(self.{n})" if n == "fog" else f"self.{n}") for _, n in fields
+            )
+            + "}\n\n"
+        )
     # Declarations of every export.
     o.append("\nNAMES = (\n")
     o += [f'    "{f["short"]}",\n' for f in funcs]
     o.append(")\nARGS = {\n")
     o += [f'    "{f["short"]}": {tuple(f["args"])!r},\n' for f in funcs]
     o.append("}\n\n\n")
-    o.append("def _declare() -> None:\n    for name, args in ARGS.items():\n"
-             "        fn = getattr(LIB, PREFIX + name)\n"
-             "        scalar = ctypes.c_float if name.endswith(\"_f32\") else ctypes.c_double\n"
-             "        fn.argtypes = [scalar] * len(args) + [ctypes.c_void_p]\n"
-             "        fn.restype = ctypes.c_int32\n\n\n")
-    o.append("def _call(name: str, *values: float, out: ctypes._CData) -> None:\n"
-             "    status = getattr(LIB, PREFIX + name)(*values, ctypes.byref(out))\n"
-             "    if status:\n"
-             "        kind = LIB.rm_psychro_error_kind_name(status).decode(\"utf-8\")\n"
-             "        index = status // 256 - 1\n"
-             "        names = ARGS[name]\n"
-             "        field = names[index] if 0 <= index < len(names) else \"\"\n"
-             "        raise ERROR_TYPES.get(kind, PsychroError)(status, kind, field, name, \"\")\n\n\n")
+    o.append(
+        "def _declare() -> None:\n    for name, args in ARGS.items():\n"
+        "        fn = getattr(LIB, PREFIX + name)\n"
+        '        scalar = ctypes.c_float if name.endswith("_f32") else ctypes.c_double\n'
+        "        fn.argtypes = [scalar] * len(args) + [ctypes.c_void_p]\n"
+        "        fn.restype = ctypes.c_int32\n\n\n"
+    )
+    o.append(
+        "def _call(name: str, *values: float, out: ctypes._CData) -> None:\n"
+        "    status = getattr(LIB, PREFIX + name)(*values, ctypes.byref(out))\n"
+        "    if status:\n"
+        '        kind = LIB.rm_psychro_error_kind_name(status).decode("utf-8")\n'
+        "        index = status // 256 - 1\n"
+        "        names = ARGS[name]\n"
+        '        field = names[index] if 0 <= index < len(names) else ""\n'
+        '        raise ERROR_TYPES.get(kind, PsychroError)(status, kind, field, name, "")\n\n\n'
+    )
     for f in funcs:
         n = f["short"]
         py = ", ".join(f"{a}: float" for a in f["args"])
@@ -114,17 +132,24 @@ def python_text(structs: dict, funcs: list[dict]) -> str:
         sig = f"({tag}\n    {py},\n)" if wide or long else f"({py})"
         if f["out"] in structs:
             cls = pascal(struct_short(f["out"]))
-            o.append(f"def {n}{sig} -> dict[str, float | int | bool]:\n"
-                     f"    \"\"\"Call {f['c']}.\n\n    {f['desc']}; returns the fields of {cls}.\n    \"\"\"\n"
-                     f"    out = {cls}()\n    _call(\"{n}\", {', '.join(f['args'])}, out=out)\n"
-                     "    return out.as_dict()\n\n\n")
+            o.append(
+                f"def {n}{sig} -> dict[str, float | int | bool]:\n"
+                f'    """Call {f["c"]}.\n\n    {f["desc"]}; returns the fields of {cls}.\n    """\n'
+                f'    out = {cls}()\n    _call("{n}", {", ".join(f["args"])}, out=out)\n'
+                "    return out.as_dict()\n\n\n"
+            )
         else:
-            ct = "ctypes.c_int32" if f["out"] == "int32_t" else (
-                "ctypes.c_float" if f["ctype"] == "float" else "ctypes.c_double")
+            ct = (
+                "ctypes.c_int32"
+                if f["out"] == "int32_t"
+                else ("ctypes.c_float" if f["ctype"] == "float" else "ctypes.c_double")
+            )
             rt = "int" if f["out"] == "int32_t" else "float"
-            o.append(f"def {n}{sig} -> {rt}:\n    \"\"\"Call {f['c']}.\n\n    {f['desc']}.\n    \"\"\"\n"
-                     f"    out = {ct}()\n    _call(\"{n}\", {', '.join(f['args'])}, out=out)\n"
-                     "    return out.value\n\n\n")
+            o.append(
+                f'def {n}{sig} -> {rt}:\n    """Call {f["c"]}.\n\n    {f["desc"]}.\n    """\n'
+                f'    out = {ct}()\n    _call("{n}", {", ".join(f["args"])}, out=out)\n'
+                "    return out.value\n\n\n"
+            )
     o.append("_declare()\n")
     return "".join(o).rstrip("\n") + "\n"
 
@@ -132,19 +157,21 @@ def python_text(structs: dict, funcs: list[dict]) -> str:
 def csharp_text(structs: dict, funcs: list[dict]) -> str:
     """Return the C# source."""
     t_of = {"double": "double", "float": "float", "int32_t": "int"}
-    o = [f"// {NOTE} Do not edit by hand.\n",
-         "using System.Runtime.InteropServices;\n\nnamespace RiceMath.Psychro;\n\n"]
+    o = [
+        f"// {NOTE} Do not edit by hand.\n",
+        "using System.Runtime.InteropServices;\n\nnamespace RiceMath.Psychro;\n\n",
+    ]
     for name, fields in structs.items():
         pn = pascal(struct_short(name))
-        o.append("[StructLayout(LayoutKind.Sequential)]\n"
-                 f"internal struct Native{pn}\n{{\n")
+        o.append(f"[StructLayout(LayoutKind.Sequential)]\ninternal struct Native{pn}\n{{\n")
         o += [f"    public {t_of[t]} {pascal(n)};\n" for t, n in fields]
         o.append("}\n\n")
-        comps = ", ".join(("bool" if n == "fog" else t_of[t]) + " " + pascal(n)
-                          for t, n in fields)
-        o.append(f"/// <summary>Result struct {name}.</summary>\n"
-                 + "".join(f'/// <param name="{pascal(n)}">Field {n}.</param>\n' for _, n in fields)
-                 + f"public readonly record struct {pn}({comps});\n\n")
+        comps = ", ".join(("bool" if n == "fog" else t_of[t]) + " " + pascal(n) for t, n in fields)
+        o.append(
+            f"/// <summary>Result struct {name}.</summary>\n"
+            + "".join(f'/// <param name="{pascal(n)}">Field {n}.</param>\n' for _, n in fields)
+            + f"public readonly record struct {pn}({comps});\n\n"
+        )
     o.append("internal static partial class Native\n{\n")
     for f in funcs:
         t = f["ctype"]
@@ -153,8 +180,10 @@ def csharp_text(structs: dict, funcs: list[dict]) -> str:
             ps.append(f"out Native{pascal(struct_short(f['out']))} o")
         else:
             ps.append(f"out {t_of[f['out'] if f['out'] == 'int32_t' else t]} o")
-        o.append(f'    [LibraryImport(Library, EntryPoint = "{f["c"]}")] '
-                 f"internal static partial int {pascal(f['short'])}({', '.join(ps)});\n")
+        o.append(
+            f'    [LibraryImport(Library, EntryPoint = "{f["c"]}")] '
+            f"internal static partial int {pascal(f['short'])}({', '.join(ps)});\n"
+        )
     o.append("}\n\npublic static partial class Psychro\n{\n")
     for f in funcs:
         t = f["ctype"]
@@ -165,19 +194,26 @@ def csharp_text(structs: dict, funcs: list[dict]) -> str:
         if f["out"] in structs:
             pn = pascal(struct_short(f["out"]))
             rtype = pn
-            val = f"new {pn}(" + ", ".join(
-                f"o.{pascal(nm)}" + (" != 0" if nm == "fog" else "")
-                for _, nm in structs[f["out"]]) + ")"
+            val = (
+                f"new {pn}("
+                + ", ".join(
+                    f"o.{pascal(nm)}" + (" != 0" if nm == "fog" else "")
+                    for _, nm in structs[f["out"]]
+                )
+                + ")"
+            )
         else:
             rtype = "int" if f["out"] == "int32_t" else t
             val = "o"
-        o.append(f"    /// <summary>{esc(f['desc'])}.</summary>\n"
-                 f'    /// <exception cref="PsychroException">The C library rejects an input.'
-                 f"</exception>\n"
-                 f"    public static {rtype} {n}({ps})\n    {{\n"
-                 f"        int code = Native.{n}({call});\n"
-                 f"        return code == 0 ? {val} : "
-                 f'throw PsychroException.FromCode("{f["short"]}", code, [{names}]);\n    }}\n\n')
+        o.append(
+            f"    /// <summary>{esc(f['desc'])}.</summary>\n"
+            f'    /// <exception cref="PsychroException">The C library rejects an input.'
+            f"</exception>\n"
+            f"    public static {rtype} {n}({ps})\n    {{\n"
+            f"        int code = Native.{n}({call});\n"
+            f"        return code == 0 ? {val} : "
+            f'throw PsychroException.FromCode("{f["short"]}", code, [{names}]);\n    }}\n\n'
+        )
     o.append("}\n")
     return "".join(o).replace("\n\n}\n", "\n}\n")
 
@@ -186,50 +222,62 @@ def java_text(structs: dict, funcs: list[dict]) -> str:
     """Return the Java class."""
     lay = {"double": "D", "float": "F", "int32_t": "I"}
     jt = {"double": "double", "float": "float", "int32_t": "int"}
-    o = [f"// {NOTE} Do not edit by hand.\npackage com.ricemath.psychro;\n\n",
-         "import java.lang.foreign.Arena;\nimport java.lang.foreign.FunctionDescriptor;\n"
-         "import java.lang.foreign.MemoryLayout;\nimport java.lang.foreign.MemorySegment;\n"
-         "import java.lang.foreign.ValueLayout;\nimport java.lang.invoke.MethodHandle;\n\n"
-         "/** Comfort indices and air processes, called through the C library. */\n"
-         "public final class Comfort {\n"
-         "    private static final ValueLayout.OfDouble D = ValueLayout.JAVA_DOUBLE;\n"
-         "    private static final ValueLayout.OfFloat F = ValueLayout.JAVA_FLOAT;\n"
-         "    private static final ValueLayout.OfInt I = ValueLayout.JAVA_INT;\n"
-         "    private static final ValueLayout A = ValueLayout.ADDRESS;\n\n"
-         "    private Comfort() {\n    }\n\n"
-         "    @SuppressWarnings(\"restricted\")\n"
-         "    private static MethodHandle handle(String symbol, FunctionDescriptor fd) {\n"
-         "        return Library.linker().downcallHandle(Library.find(symbol), fd);\n    }\n\n"
-         "    private static RuntimeException fail(Throwable t) {\n"
-         "        if (t instanceof RuntimeException r) {\n            return r;\n        }\n"
-         "        if (t instannceof_PLACEHOLDER) {\n        }\n"
-         "        return new IllegalStateException(\"native call failed\", t);\n    }\n\n"]
+    o = [
+        f"// {NOTE} Do not edit by hand.\npackage com.ricemath.psychro;\n\n",
+        "import java.lang.foreign.Arena;\nimport java.lang.foreign.FunctionDescriptor;\n"
+        "import java.lang.foreign.MemoryLayout;\nimport java.lang.foreign.MemorySegment;\n"
+        "import java.lang.foreign.ValueLayout;\nimport java.lang.invoke.MethodHandle;\n\n"
+        "/** Comfort indices and air processes, called through the C library. */\n"
+        "public final class Comfort {\n"
+        "    private static final ValueLayout.OfDouble D = ValueLayout.JAVA_DOUBLE;\n"
+        "    private static final ValueLayout.OfFloat F = ValueLayout.JAVA_FLOAT;\n"
+        "    private static final ValueLayout.OfInt I = ValueLayout.JAVA_INT;\n"
+        "    private static final ValueLayout A = ValueLayout.ADDRESS;\n\n"
+        "    private Comfort() {\n    }\n\n"
+        '    @SuppressWarnings("restricted")\n'
+        "    private static MethodHandle handle(String symbol, FunctionDescriptor fd) {\n"
+        "        return Library.linker().downcallHandle(Library.find(symbol), fd);\n    }\n\n"
+        "    private static RuntimeException fail(Throwable t) {\n"
+        "        if (t instanceof RuntimeException r) {\n            return r;\n        }\n"
+        "        if (t instannceof_PLACEHOLDER) {\n        }\n"
+        '        return new IllegalStateException("native call failed", t);\n    }\n\n',
+    ]
     o[-1] = o[-1].replace(
         "        if (t instannceof_PLACEHOLDER) {\n        }\n",
-        "        if (t instanceof Error e) {\n            throw e;\n        }\n")
+        "        if (t instanceof Error e) {\n            throw e;\n        }\n",
+    )
     for name, fields in structs.items():
         pn = pascal(struct_short(name))
         comps = ", ".join(("boolean" if n == "fog" else jt[t]) + " " + camel(n) for t, n in fields)
         pdoc = "".join(f"     * @param {camel(n)} field {n}\n" for _, n in fields)
-        o.append(f"    /**\n     * Result struct {name}.\n     *\n{pdoc}     */\n"
-                 f"    public record {pn}({comps}) {{\n    }}\n\n")
+        o.append(
+            f"    /**\n     * Result struct {name}.\n     *\n{pdoc}     */\n"
+            f"    public record {pn}({comps}) {{\n    }}\n\n"
+        )
         offs, off = [], 0
         for t, n in fields:
             offs.append((t, n, off))
             off += 8 if t == "double" else 4
         size = (off + 7) // 8 * 8
         o.append(f"    private static final long SIZE_{pn.upper()} = {size};\n\n")
-        o.append(f"    private static {pn} read{pn}(MemorySegment s) {{\n        return new {pn}("
-                 + ", ".join(
-                     (f"s.get(I, {off}) != 0" if n == "fog"
-                      else f"s.get({lay[t]}, {off})") for t, n, off in offs)
-                 + ");\n    }\n\n")
+        o.append(
+            f"    private static {pn} read{pn}(MemorySegment s) {{\n        return new {pn}("
+            + ", ".join(
+                (f"s.get(I, {off}) != 0" if n == "fog" else f"s.get({lay[t]}, {off})")
+                for t, n, off in offs
+            )
+            + ");\n    }\n\n"
+        )
     for f in funcs:
         t = f["ctype"]
         n = camel(f["short"])
         hname = "H_" + f["short"].upper()
         is_struct = f["out"] in structs
-        rtype = pascal(struct_short(f["out"])) if is_struct else jt["int32_t" if f["out"] == "int32_t" else t]
+        rtype = (
+            pascal(struct_short(f["out"]))
+            if is_struct
+            else jt["int32_t" if f["out"] == "int32_t" else t]
+        )
         ps = ", ".join(f"{jt[t]} {camel(a)}" for a in f["args"])
         lays = ", ".join([lay[t]] * len(f["args"]) + ["A"])
         names = ", ".join(f'"{a}"' for a in f["args"])
@@ -242,42 +290,47 @@ def java_text(structs: dict, funcs: list[dict]) -> str:
             ol = "I" if f["out"] == "int32_t" else lay[t]
             alloc = f"arena.allocate({ol})"
             read = f"o.get({ol}, 0)"
-        o.append(f'    private static final MethodHandle {hname} = handle("{f["c"]}",\n'
-                 f"            FunctionDescriptor.of(I, {lays}));\n\n"
-                 f"    /**\n     * {esc(f['desc'])}.\n     *\n"
-                 + "".join(f"     * @param {camel(a)} input {a}\n" for a in f["args"])
-                 + "     * @return the result\n"
-                 "     * @throws PsychroException when the C library rejects an input\n     */\n"
-                 f"    public static {rtype} {n}({ps}) {{\n"
-                 f"        try (Arena arena = Arena.ofConfined()) {{\n"
-                 f"            MemorySegment o = {alloc};\n"
-                 f"            int code = (int) {hname}.invokeExact({call});\n"
-                 f"            if (code != 0) {{\n"
-                 f'                throw PsychroException.of("{f["short"]}", code, '
-                 f"new String[] {{{names}}});\n            }}\n"
-                 f"            return {read};\n"
-                 "        } catch (Throwable ex) {\n            throw fail(ex);\n        }\n    }\n\n")
+        o.append(
+            f'    private static final MethodHandle {hname} = handle("{f["c"]}",\n'
+            f"            FunctionDescriptor.of(I, {lays}));\n\n"
+            f"    /**\n     * {esc(f['desc'])}.\n     *\n"
+            + "".join(f"     * @param {camel(a)} input {a}\n" for a in f["args"])
+            + "     * @return the result\n"
+            "     * @throws PsychroException when the C library rejects an input\n     */\n"
+            f"    public static {rtype} {n}({ps}) {{\n"
+            f"        try (Arena arena = Arena.ofConfined()) {{\n"
+            f"            MemorySegment o = {alloc};\n"
+            f"            int code = (int) {hname}.invokeExact({call});\n"
+            f"            if (code != 0) {{\n"
+            f'                throw PsychroException.of("{f["short"]}", code, '
+            f"new String[] {{{names}}});\n            }}\n"
+            f"            return {read};\n"
+            "        } catch (Throwable ex) {\n            throw fail(ex);\n        }\n    }\n\n"
+        )
     o.append("}\n")
     return "".join(o).replace("\n\n}\n", "\n}\n")
 
 
 def perl_text(structs: dict, funcs: list[dict]) -> str:
     """Return the Perl module."""
-    o = ["package Math::RiceMath::Psychro::Comfort;\n\nuse strict;\nuse warnings;\n"
-         "use Exporter 'import';\nuse FFI::Platypus::Buffer qw(scalar_to_pointer);\n"
-         "use Math::RiceMath::Psychro::Error;\nuse Math::RiceMath::Psychro::FFI;\n\n"
-         "our $VERSION = 'v0.1.2';\n"
-         f"# {NOTE} Do not edit by hand.\n\n"
-         "# Result structs: pack template, field names (the C layout, 8-byte aligned).\n"
-         "my %STRUCT = (\n"]
+    o = [
+        "package Math::RiceMath::Psychro::Comfort;\n\nuse strict;\nuse warnings;\n"
+        "use Exporter 'import';\nuse FFI::Platypus::Buffer qw(scalar_to_pointer);\n"
+        "use Math::RiceMath::Psychro::Error;\nuse Math::RiceMath::Psychro::FFI;\n\n"
+        "our $VERSION = 'v0.1.2';\n"
+        f"# {NOTE} Do not edit by hand.\n\n"
+        "# Result structs: pack template, field names (the C layout, 8-byte aligned).\n"
+        "my %STRUCT = (\n"
+    ]
     pk = {"double": "d", "int32_t": "l"}
     for name, fields in structs.items():
         tmpl = "".join(pk[t] for t, _ in fields)
         size = sum(8 if t == "double" else 4 for t, _ in fields)
         size = (size + 7) // 8 * 8
         o.append(f"    '{name}' => [ '{tmpl}', {size}, [qw({' '.join(n for _, n in fields)})] ],\n")
-    o.append(");\n\nour @EXPORT_OK = qw(\n" + "".join(f"    {f['short']}\n" for f in funcs)
-             + ");\n\n")
+    o.append(
+        ");\n\nour @EXPORT_OK = qw(\n" + "".join(f"    {f['short']}\n" for f in funcs) + ");\n\n"
+    )
     o.append("""sub _make {
     my ( $c_name, $args, $type, $out ) = @_;
     my $struct = $STRUCT{ $out // q{} };
@@ -353,9 +406,21 @@ def main() -> int:
         text = fn(structs, funcs)
         if rel.endswith(".py"):
             text = subprocess.run(
-                ["ruff", "format", "--config", str(ROOT / "tools/lint/ruff.toml"),
-                 "--stdin-filename", rel, "-"],
-                input=text, capture_output=True, text=True, check=True, cwd=ROOT).stdout
+                [
+                    "ruff",
+                    "format",
+                    "--config",
+                    str(ROOT / "tools/lint/ruff.toml"),
+                    "--stdin-filename",
+                    rel,
+                    "-",
+                ],
+                input=text,
+                capture_output=True,
+                text=True,
+                check=True,
+                cwd=ROOT,
+            ).stdout
         if check:
             if not path.exists() or path.read_text() != text:
                 print("differs:", rel)
