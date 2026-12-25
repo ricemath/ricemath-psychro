@@ -73,7 +73,7 @@ def python_text(structs: dict, funcs: list[dict]) -> str:
     """Return the Python module."""
     o = ['# Copyright (c) 2026 ricemath contributors\n',
          '"""Comfort indices and air processes over ctypes (generated; do not edit by hand)."""\n\n',
-         "import ctypes\n\nfrom ._call import LIB\nfrom ._errors import ERROR_TYPES, PsychroError\n\n"]
+         "import ctypes\n\nfrom ._call import LIB\nfrom ._errors import ERROR_TYPES, PsychroError\n\nPREFIX = \"rm_psychro_\"\n\n"]
     for name, fields in structs.items():
         cls = pascal(struct_short(name))
         o.append(f"\nclass {cls}(ctypes.Structure):\n    \"\"\"C result struct {name}.\"\"\"\n\n")
@@ -105,21 +105,21 @@ def python_text(structs: dict, funcs: list[dict]) -> str:
              "        names = ARGS[name]\n"
              "        field = names[index] if 0 <= index < len(names) else \"\"\n"
              "        raise ERROR_TYPES.get(kind, PsychroError)(status, kind, field, name, \"\")\n\n\n")
-    o.insert(2, 'PREFIX = "rm_psychro_"\n')
     for f in funcs:
         n = f["short"]
         py = ", ".join(f"{a}: float" for a in f["args"])
+        wide = "  # noqa: PLR0913, PLR0917" if len(f["args"]) > 5 else ""
         if f["out"] in structs:
             cls = pascal(struct_short(f["out"]))
-            o.append(f"def {n}({py}) -> dict[str, float | int | bool]:\n"
-                     f"    \"\"\"{f['desc']}. Returns the fields of {cls}.\"\"\"\n"
+            o.append(f"def {n}({py}) -> dict[str, float | int | bool]:{wide}\n"
+                     f"    \"\"\"Call {f['c']}: {f['desc']}; return the fields of {cls}.\"\"\"\n"
                      f"    out = {cls}()\n    _call(\"{n}\", {', '.join(f['args'])}, out=out)\n"
                      "    return out.as_dict()\n\n\n")
         else:
             ct = "ctypes.c_int32" if f["out"] == "int32_t" else (
                 "ctypes.c_float" if f["ctype"] == "float" else "ctypes.c_double")
             rt = "int" if f["out"] == "int32_t" else "float"
-            o.append(f"def {n}({py}) -> {rt}:\n    \"\"\"{f['desc']}.\"\"\"\n"
+            o.append(f"def {n}({py}) -> {rt}:{wide}\n    \"\"\"Call {f['c']}: {f['desc']}.\"\"\"\n"
                      f"    out = {ct}()\n    _call(\"{n}\", {', '.join(f['args'])}, out=out)\n"
                      "    return out.value\n\n\n")
     o.append("_declare()\n")

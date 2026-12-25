@@ -1,11 +1,12 @@
 # Copyright (c) 2026 ricemath contributors
 """Comfort indices and air processes over ctypes (generated; do not edit by hand)."""
 
-PREFIX = "rm_psychro_"
 import ctypes
 
 from ._call import LIB
 from ._errors import ERROR_TYPES, PsychroError
+
+PREFIX = "rm_psychro_"
 
 
 class MixResult(ctypes.Structure):
@@ -187,168 +188,168 @@ def _call(name: str, *values: float, out: ctypes._CData) -> None:
 
 
 def heat_index_f(t_f: float, rel_hum: float) -> float:
-    """T_f in degF, rel_hum a fraction; result degF."""
+    """Call rm_psychro_heat_index_f: T_f in degF, rel_hum a fraction; result degF."""
     out = ctypes.c_double()
     _call("heat_index_f", t_f, rel_hum, out=out)
     return out.value
 
 
 def heat_index_c(t_c: float, rel_hum: float) -> float:
-    """T_c in degC, rel_hum a fraction; result degC."""
+    """Call rm_psychro_heat_index_c: T_c in degC, rel_hum a fraction; result degC."""
     out = ctypes.c_double()
     _call("heat_index_c", t_c, rel_hum, out=out)
     return out.value
 
 
 def heat_index_f_or_air(t_f: float, rel_hum: float) -> float:
-    """As heat_index_f; the air temperature outside the fit."""
+    """Call rm_psychro_heat_index_f_or_air: As heat_index_f; the air temperature outside the fit."""
     out = ctypes.c_double()
     _call("heat_index_f_or_air", t_f, rel_hum, out=out)
     return out.value
 
 
 def heat_index_c_or_air(t_c: float, rel_hum: float) -> float:
-    """As heat_index_c; the air temperature outside the fit."""
+    """Call rm_psychro_heat_index_c_or_air: As heat_index_c; the air temperature outside the fit."""
     out = ctypes.c_double()
     _call("heat_index_c_or_air", t_c, rel_hum, out=out)
     return out.value
 
 
 def wind_chill_f(t_f: float, v_mph: float) -> float:
-    """T_f in degF, v_mph in mph; result degF."""
+    """Call rm_psychro_wind_chill_f: T_f in degF, v_mph in mph; result degF."""
     out = ctypes.c_double()
     _call("wind_chill_f", t_f, v_mph, out=out)
     return out.value
 
 
 def wind_chill_c(t_c: float, v_kmh: float) -> float:
-    """T_c in degC, v_kmh in km/h; result degC."""
+    """Call rm_psychro_wind_chill_c: T_c in degC, v_kmh in km/h; result degC."""
     out = ctypes.c_double()
     _call("wind_chill_c", t_c, v_kmh, out=out)
     return out.value
 
 
 def wind_chill_f_or_air(t_f: float, v_mph: float) -> float:
-    """As wind_chill_f; the air temperature outside the range."""
+    """Call rm_psychro_wind_chill_f_or_air: As wind_chill_f; the air temperature outside the range."""
     out = ctypes.c_double()
     _call("wind_chill_f_or_air", t_f, v_mph, out=out)
     return out.value
 
 
 def wind_chill_c_or_air(t_c: float, v_kmh: float) -> float:
-    """As wind_chill_c; the air temperature outside the range."""
+    """Call rm_psychro_wind_chill_c_or_air: As wind_chill_c; the air temperature outside the range."""
     out = ctypes.c_double()
     _call("wind_chill_c_or_air", t_c, v_kmh, out=out)
     return out.value
 
 
 def humidex(t_c: float, dew_point_c: float) -> float:
-    """T_c and dew_point_c in degC; result humidex number."""
+    """Call rm_psychro_humidex: T_c and dew_point_c in degC; result humidex number."""
     out = ctypes.c_double()
     _call("humidex", t_c, dew_point_c, out=out)
     return out.value
 
 
 def humidex_from_rh(t_c: float, rel_hum: float) -> float:
-    """T_c in degC, rel_hum a fraction; result humidex number."""
+    """Call rm_psychro_humidex_from_rh: T_c in degC, rel_hum a fraction; result humidex number."""
     out = ctypes.c_double()
     _call("humidex_from_rh", t_c, rel_hum, out=out)
     return out.value
 
 
 def heat_index_in_fitted_range(t_f: float, rel_hum: float) -> int:
-    """1 inside the fitted range (t_f degF), else 0; NaN gives 0."""
+    """Call rm_psychro_heat_index_in_fitted_range: 1 inside the fitted range (t_f degF), else 0; NaN gives 0."""
     out = ctypes.c_int32()
     _call("heat_index_in_fitted_range", t_f, rel_hum, out=out)
     return out.value
 
 
 def humidex_band(h: float) -> int:
-    """Humidex band code 0 to 4."""
+    """Call rm_psychro_humidex_band: Humidex band code 0 to 4."""
     out = ctypes.c_int32()
     _call("humidex_band", h, out=out)
     return out.value
 
 
 def heat_index_f_f32(t_f: float, rel_hum: float) -> float:
-    """T_f in degF, rel_hum a fraction; result degF."""
+    """Call rm_psychro_heat_index_f_f32: T_f in degF, rel_hum a fraction; result degF."""
     out = ctypes.c_float()
     _call("heat_index_f_f32", t_f, rel_hum, out=out)
     return out.value
 
 
 def heat_index_c_f32(t_c: float, rel_hum: float) -> float:
-    """T_c in degC, rel_hum a fraction; result degC."""
+    """Call rm_psychro_heat_index_c_f32: T_c in degC, rel_hum a fraction; result degC."""
     out = ctypes.c_float()
     _call("heat_index_c_f32", t_c, rel_hum, out=out)
     return out.value
 
 
 def heat_index_f_or_air_f32(t_f: float, rel_hum: float) -> float:
-    """As heat_index_f; the air temperature outside the fit."""
+    """Call rm_psychro_heat_index_f_or_air_f32: As heat_index_f; the air temperature outside the fit."""
     out = ctypes.c_float()
     _call("heat_index_f_or_air_f32", t_f, rel_hum, out=out)
     return out.value
 
 
 def heat_index_c_or_air_f32(t_c: float, rel_hum: float) -> float:
-    """As heat_index_c; the air temperature outside the fit."""
+    """Call rm_psychro_heat_index_c_or_air_f32: As heat_index_c; the air temperature outside the fit."""
     out = ctypes.c_float()
     _call("heat_index_c_or_air_f32", t_c, rel_hum, out=out)
     return out.value
 
 
 def wind_chill_f_f32(t_f: float, v_mph: float) -> float:
-    """T_f in degF, v_mph in mph; result degF."""
+    """Call rm_psychro_wind_chill_f_f32: T_f in degF, v_mph in mph; result degF."""
     out = ctypes.c_float()
     _call("wind_chill_f_f32", t_f, v_mph, out=out)
     return out.value
 
 
 def wind_chill_c_f32(t_c: float, v_kmh: float) -> float:
-    """T_c in degC, v_kmh in km/h; result degC."""
+    """Call rm_psychro_wind_chill_c_f32: T_c in degC, v_kmh in km/h; result degC."""
     out = ctypes.c_float()
     _call("wind_chill_c_f32", t_c, v_kmh, out=out)
     return out.value
 
 
 def wind_chill_f_or_air_f32(t_f: float, v_mph: float) -> float:
-    """As wind_chill_f; the air temperature outside the range."""
+    """Call rm_psychro_wind_chill_f_or_air_f32: As wind_chill_f; the air temperature outside the range."""
     out = ctypes.c_float()
     _call("wind_chill_f_or_air_f32", t_f, v_mph, out=out)
     return out.value
 
 
 def wind_chill_c_or_air_f32(t_c: float, v_kmh: float) -> float:
-    """As wind_chill_c; the air temperature outside the range."""
+    """Call rm_psychro_wind_chill_c_or_air_f32: As wind_chill_c; the air temperature outside the range."""
     out = ctypes.c_float()
     _call("wind_chill_c_or_air_f32", t_c, v_kmh, out=out)
     return out.value
 
 
 def humidex_f32(t_c: float, dew_point_c: float) -> float:
-    """T_c and dew_point_c in degC; result humidex number."""
+    """Call rm_psychro_humidex_f32: T_c and dew_point_c in degC; result humidex number."""
     out = ctypes.c_float()
     _call("humidex_f32", t_c, dew_point_c, out=out)
     return out.value
 
 
 def humidex_from_rh_f32(t_c: float, rel_hum: float) -> float:
-    """T_c in degC, rel_hum a fraction; result humidex number."""
+    """Call rm_psychro_humidex_from_rh_f32: T_c in degC, rel_hum a fraction; result humidex number."""
     out = ctypes.c_float()
     _call("humidex_from_rh_f32", t_c, rel_hum, out=out)
     return out.value
 
 
 def heat_index_in_fitted_range_f32(t_f: float, rel_hum: float) -> int:
-    """1 inside the fitted range (t_f degF), else 0; NaN gives 0."""
+    """Call rm_psychro_heat_index_in_fitted_range_f32: 1 inside the fitted range (t_f degF), else 0; NaN gives 0."""
     out = ctypes.c_int32()
     _call("heat_index_in_fitted_range_f32", t_f, rel_hum, out=out)
     return out.value
 
 
 def humidex_band_f32(h: float) -> int:
-    """Humidex band code 0 to 4."""
+    """Call rm_psychro_humidex_band_f32: Humidex band code 0 to 4."""
     out = ctypes.c_int32()
     _call("humidex_band_f32", h, out=out)
     return out.value
@@ -356,8 +357,8 @@ def humidex_band_f32(h: float) -> int:
 
 def mix_streams_si(
     m1: float, t1: float, w1: float, m2: float, t2: float, w2: float, pressure: float
-) -> dict[str, float | int | bool]:
-    """Mix two streams; flows per dry air. Returns the fields of MixResult."""
+) -> dict[str, float | int | bool]:  # noqa: PLR0913, PLR0917
+    """Call rm_psychro_mix_streams_si: Mix two streams; flows per dry air; return the fields of MixResult."""
     out = MixResult()
     _call("mix_streams_si", m1, t1, w1, m2, t2, w2, pressure, out=out)
     return out.as_dict()
@@ -365,22 +366,22 @@ def mix_streams_si(
 
 def mix_fraction_for_temperature_si(
     t1: float, w1: float, t2: float, w2: float, t_target: float, pressure: float
-) -> float:
-    """Fraction of stream 1 for a target temperature."""
+) -> float:  # noqa: PLR0913, PLR0917
+    """Call rm_psychro_mix_fraction_for_temperature_si: Fraction of stream 1 for a target temperature."""
     out = ctypes.c_double()
     _call("mix_fraction_for_temperature_si", t1, w1, t2, w2, t_target, pressure, out=out)
     return out.value
 
 
 def mix_fraction_for_humidity_si(w1: float, w2: float, w_target: float) -> float:
-    """Fraction of stream 1 for a target humidity ratio."""
+    """Call rm_psychro_mix_fraction_for_humidity_si: Fraction of stream 1 for a target humidity ratio."""
     out = ctypes.c_double()
     _call("mix_fraction_for_humidity_si", w1, w2, w_target, out=out)
     return out.value
 
 
 def sensible_heat_si(m: float, t_in: float, t_out: float, w: float, pressure: float) -> float:
-    """Sensible heat of a stream with no condensate."""
+    """Call rm_psychro_sensible_heat_si: Sensible heat of a stream with no condensate."""
     out = ctypes.c_double()
     _call("sensible_heat_si", m, t_in, t_out, w, pressure, out=out)
     return out.value
@@ -388,8 +389,8 @@ def sensible_heat_si(m: float, t_in: float, t_out: float, w: float, pressure: fl
 
 def coil_loads_si(
     m: float, t_in: float, w_in: float, t_out: float, w_out: float, t_condensate: float
-) -> dict[str, float | int | bool]:
-    """Loads of a cooling and dehumidifying coil. Returns the fields of CoilLoads."""
+) -> dict[str, float | int | bool]:  # noqa: PLR0913, PLR0917
+    """Call rm_psychro_coil_loads_si: Loads of a cooling and dehumidifying coil; return the fields of CoilLoads."""
     out = CoilLoads()
     _call("coil_loads_si", m, t_in, w_in, t_out, w_out, t_condensate, out=out)
     return out.as_dict()
@@ -397,8 +398,8 @@ def coil_loads_si(
 
 def humidify_steam_si(
     m: float, t_in: float, w_in: float, steam_flow: float, steam_enthalpy: float, pressure: float
-) -> dict[str, float | int | bool]:
-    """Add steam to a stream. Returns the fields of ProcessState."""
+) -> dict[str, float | int | bool]:  # noqa: PLR0913, PLR0917
+    """Call rm_psychro_humidify_steam_si: Add steam to a stream; return the fields of ProcessState."""
     out = ProcessState()
     _call("humidify_steam_si", m, t_in, w_in, steam_flow, steam_enthalpy, pressure, out=out)
     return out.as_dict()
@@ -407,7 +408,7 @@ def humidify_steam_si(
 def humidify_adiabatic_si(
     t_in: float, w_in: float, effectiveness: float, pressure: float
 ) -> dict[str, float | int | bool]:
-    """Spray or pad humidifier. Returns the fields of ProcessState."""
+    """Call rm_psychro_humidify_adiabatic_si: Spray or pad humidifier; return the fields of ProcessState."""
     out = ProcessState()
     _call("humidify_adiabatic_si", t_in, w_in, effectiveness, pressure, out=out)
     return out.as_dict()
@@ -416,21 +417,21 @@ def humidify_adiabatic_si(
 def coil_bypass_si(
     t_in: float, w_in: float, t_apparatus_dew_point: float, bypass_factor: float, pressure: float
 ) -> dict[str, float | int | bool]:
-    """Coil with a bypass factor. Returns the fields of ProcessState."""
+    """Call rm_psychro_coil_bypass_si: Coil with a bypass factor; return the fields of ProcessState."""
     out = ProcessState()
     _call("coil_bypass_si", t_in, w_in, t_apparatus_dew_point, bypass_factor, pressure, out=out)
     return out.as_dict()
 
 
 def bypass_factor_of_si(h_in: float, h_out: float, h_adp: float) -> float:
-    """Bypass factor from enthalpies."""
+    """Call rm_psychro_bypass_factor_of_si: Bypass factor from enthalpies."""
     out = ctypes.c_double()
     _call("bypass_factor_of_si", h_in, h_out, h_adp, out=out)
     return out.value
 
 
 def dry_air_mass_flow_si(volume_flow: float, t: float, w: float, pressure: float) -> float:
-    """Dry-air mass flow from a volume flow."""
+    """Call rm_psychro_dry_air_mass_flow_si: Dry-air mass flow from a volume flow."""
     out = ctypes.c_double()
     _call("dry_air_mass_flow_si", volume_flow, t, w, pressure, out=out)
     return out.value
@@ -438,8 +439,8 @@ def dry_air_mass_flow_si(volume_flow: float, t: float, w: float, pressure: float
 
 def mix_streams_ip(
     m1: float, t1: float, w1: float, m2: float, t2: float, w2: float, pressure: float
-) -> dict[str, float | int | bool]:
-    """Mix two streams; flows per dry air. Returns the fields of MixResult."""
+) -> dict[str, float | int | bool]:  # noqa: PLR0913, PLR0917
+    """Call rm_psychro_mix_streams_ip: Mix two streams; flows per dry air; return the fields of MixResult."""
     out = MixResult()
     _call("mix_streams_ip", m1, t1, w1, m2, t2, w2, pressure, out=out)
     return out.as_dict()
@@ -447,22 +448,22 @@ def mix_streams_ip(
 
 def mix_fraction_for_temperature_ip(
     t1: float, w1: float, t2: float, w2: float, t_target: float, pressure: float
-) -> float:
-    """Fraction of stream 1 for a target temperature."""
+) -> float:  # noqa: PLR0913, PLR0917
+    """Call rm_psychro_mix_fraction_for_temperature_ip: Fraction of stream 1 for a target temperature."""
     out = ctypes.c_double()
     _call("mix_fraction_for_temperature_ip", t1, w1, t2, w2, t_target, pressure, out=out)
     return out.value
 
 
 def mix_fraction_for_humidity_ip(w1: float, w2: float, w_target: float) -> float:
-    """Fraction of stream 1 for a target humidity ratio."""
+    """Call rm_psychro_mix_fraction_for_humidity_ip: Fraction of stream 1 for a target humidity ratio."""
     out = ctypes.c_double()
     _call("mix_fraction_for_humidity_ip", w1, w2, w_target, out=out)
     return out.value
 
 
 def sensible_heat_ip(m: float, t_in: float, t_out: float, w: float, pressure: float) -> float:
-    """Sensible heat of a stream with no condensate."""
+    """Call rm_psychro_sensible_heat_ip: Sensible heat of a stream with no condensate."""
     out = ctypes.c_double()
     _call("sensible_heat_ip", m, t_in, t_out, w, pressure, out=out)
     return out.value
@@ -470,8 +471,8 @@ def sensible_heat_ip(m: float, t_in: float, t_out: float, w: float, pressure: fl
 
 def coil_loads_ip(
     m: float, t_in: float, w_in: float, t_out: float, w_out: float, t_condensate: float
-) -> dict[str, float | int | bool]:
-    """Loads of a cooling and dehumidifying coil. Returns the fields of CoilLoads."""
+) -> dict[str, float | int | bool]:  # noqa: PLR0913, PLR0917
+    """Call rm_psychro_coil_loads_ip: Loads of a cooling and dehumidifying coil; return the fields of CoilLoads."""
     out = CoilLoads()
     _call("coil_loads_ip", m, t_in, w_in, t_out, w_out, t_condensate, out=out)
     return out.as_dict()
@@ -479,8 +480,8 @@ def coil_loads_ip(
 
 def humidify_steam_ip(
     m: float, t_in: float, w_in: float, steam_flow: float, steam_enthalpy: float, pressure: float
-) -> dict[str, float | int | bool]:
-    """Add steam to a stream. Returns the fields of ProcessState."""
+) -> dict[str, float | int | bool]:  # noqa: PLR0913, PLR0917
+    """Call rm_psychro_humidify_steam_ip: Add steam to a stream; return the fields of ProcessState."""
     out = ProcessState()
     _call("humidify_steam_ip", m, t_in, w_in, steam_flow, steam_enthalpy, pressure, out=out)
     return out.as_dict()
@@ -489,7 +490,7 @@ def humidify_steam_ip(
 def humidify_adiabatic_ip(
     t_in: float, w_in: float, effectiveness: float, pressure: float
 ) -> dict[str, float | int | bool]:
-    """Spray or pad humidifier. Returns the fields of ProcessState."""
+    """Call rm_psychro_humidify_adiabatic_ip: Spray or pad humidifier; return the fields of ProcessState."""
     out = ProcessState()
     _call("humidify_adiabatic_ip", t_in, w_in, effectiveness, pressure, out=out)
     return out.as_dict()
@@ -498,21 +499,21 @@ def humidify_adiabatic_ip(
 def coil_bypass_ip(
     t_in: float, w_in: float, t_apparatus_dew_point: float, bypass_factor: float, pressure: float
 ) -> dict[str, float | int | bool]:
-    """Coil with a bypass factor. Returns the fields of ProcessState."""
+    """Call rm_psychro_coil_bypass_ip: Coil with a bypass factor; return the fields of ProcessState."""
     out = ProcessState()
     _call("coil_bypass_ip", t_in, w_in, t_apparatus_dew_point, bypass_factor, pressure, out=out)
     return out.as_dict()
 
 
 def bypass_factor_of_ip(h_in: float, h_out: float, h_adp: float) -> float:
-    """Bypass factor from enthalpies."""
+    """Call rm_psychro_bypass_factor_of_ip: Bypass factor from enthalpies."""
     out = ctypes.c_double()
     _call("bypass_factor_of_ip", h_in, h_out, h_adp, out=out)
     return out.value
 
 
 def dry_air_mass_flow_ip(volume_flow: float, t: float, w: float, pressure: float) -> float:
-    """Dry-air mass flow from a volume flow."""
+    """Call rm_psychro_dry_air_mass_flow_ip: Dry-air mass flow from a volume flow."""
     out = ctypes.c_double()
     _call("dry_air_mass_flow_ip", volume_flow, t, w, pressure, out=out)
     return out.value
