@@ -94,8 +94,8 @@ def python_text(structs: dict, funcs: list[dict]) -> str:
         c_t = {"double": "ctypes.c_double", "int32_t": "ctypes.c_int32"}
         o.append("    _fields_ = (\n")
         o += [f'        ("{n}", {c_t[t]}),\n' for t, n in fields]
-        o.append("    )\n\n")
         o.append(
+            "    )\n\n"
             "    def as_dict(self) -> dict[str, float | int | bool]:\n"
             '        """Return the fields by name."""\n'
             "        return {"
@@ -109,8 +109,8 @@ def python_text(structs: dict, funcs: list[dict]) -> str:
     o += [f'    "{f["short"]}",\n' for f in funcs]
     o.append(")\nARGS = {\n")
     o += [f'    "{f["short"]}": {tuple(f["args"])!r},\n' for f in funcs]
-    o.append("}\n\n\n")
     o.append(
+        "}\n\n\n"
         "def _declare() -> None:\n    for name, args in ARGS.items():\n"
         "        fn = getattr(LIB, PREFIX + name)\n"
         '        scalar = ctypes.c_float if name.endswith("_f32") else ctypes.c_double\n'
@@ -264,8 +264,8 @@ def java_text(structs: dict, funcs: list[dict]) -> str:
             offs.append((t, n, off))
             off += 8 if t == "double" else 4
         size = (off + 7) // 8 * 8
-        o.append(f"    private static final long SIZE_{pn.upper()} = {size};\n\n")
         o.append(
+            f"    private static final long SIZE_{pn.upper()} = {size};\n\n"
             f"    private static {pn} read{pn}(MemorySegment s) {{\n        return new {pn}("
             + ", ".join(
                 (f"s.get(I, {off}) != 0" if n == "fog" else f"s.get({lay[t]}, {off})")
@@ -336,9 +336,10 @@ def perl_text(structs: dict, funcs: list[dict]) -> str:
         size = (size + 7) // 8 * 8
         o.append(f"    '{name}' => [ '{tmpl}', {size}, [qw({' '.join(n for _, n in fields)})] ],\n")
     o.append(
-        ");\n\nour @EXPORT_OK = qw(\n" + "".join(f"    {f['short']}\n" for f in funcs) + ");\n\n"
-    )
-    o.append("""sub _make {
+        ");\n\nour @EXPORT_OK = qw(\n"
+        + "".join(f"    {f['short']}\n" for f in funcs)
+        + ");\n\n"
+        + """sub _make {
     my ( $c_name, $args, $type, $out ) = @_;
     my $struct = $STRUCT{ $out // q{} };
     my $ffi    = Math::RiceMath::Psychro::FFI::ffi();
