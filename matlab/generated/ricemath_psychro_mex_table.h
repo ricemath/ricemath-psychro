@@ -2251,11 +2251,11 @@ static int32_t rm_call_mix_streams_si(const double *in, double *out)
     rm_psychro_mix_result o = {0};
     const int32_t st = rm_psychro_mix_streams_si(in[0], in[1], in[2], in[3], in[4], in[5], in[6], &o);
     if (st == 0) {
-        out[0] = (double)o.dry_air_flow;
-        out[1] = (double)o.t_dry_bulb;
-        out[2] = (double)o.hum_ratio;
-        out[3] = (double)o.enthalpy;
-        out[4] = (double)o.rel_hum;
+        out[0] = o.dry_air_flow;
+        out[1] = o.t_dry_bulb;
+        out[2] = o.hum_ratio;
+        out[3] = o.enthalpy;
+        out[4] = o.rel_hum;
         out[5] = (double)o.fog;
     }
     return st;
@@ -2300,11 +2300,11 @@ static int32_t rm_call_coil_loads_si(const double *in, double *out)
     rm_psychro_coil_loads o = {0};
     const int32_t st = rm_psychro_coil_loads_si(in[0], in[1], in[2], in[3], in[4], in[5], &o);
     if (st == 0) {
-        out[0] = (double)o.condensate_flow;
-        out[1] = (double)o.total;
-        out[2] = (double)o.sensible;
-        out[3] = (double)o.latent;
-        out[4] = (double)o.sensible_heat_ratio;
+        out[0] = o.condensate_flow;
+        out[1] = o.total;
+        out[2] = o.sensible;
+        out[3] = o.latent;
+        out[4] = o.sensible_heat_ratio;
     }
     return st;
 }
@@ -2315,10 +2315,10 @@ static int32_t rm_call_humidify_steam_si(const double *in, double *out)
     rm_psychro_process_state o = {0};
     const int32_t st = rm_psychro_humidify_steam_si(in[0], in[1], in[2], in[3], in[4], in[5], &o);
     if (st == 0) {
-        out[0] = (double)o.t_dry_bulb;
-        out[1] = (double)o.hum_ratio;
-        out[2] = (double)o.enthalpy;
-        out[3] = (double)o.rel_hum;
+        out[0] = o.t_dry_bulb;
+        out[1] = o.hum_ratio;
+        out[2] = o.enthalpy;
+        out[3] = o.rel_hum;
     }
     return st;
 }
@@ -2329,10 +2329,10 @@ static int32_t rm_call_humidify_adiabatic_si(const double *in, double *out)
     rm_psychro_process_state o = {0};
     const int32_t st = rm_psychro_humidify_adiabatic_si(in[0], in[1], in[2], in[3], &o);
     if (st == 0) {
-        out[0] = (double)o.t_dry_bulb;
-        out[1] = (double)o.hum_ratio;
-        out[2] = (double)o.enthalpy;
-        out[3] = (double)o.rel_hum;
+        out[0] = o.t_dry_bulb;
+        out[1] = o.hum_ratio;
+        out[2] = o.enthalpy;
+        out[3] = o.rel_hum;
     }
     return st;
 }
@@ -2343,10 +2343,10 @@ static int32_t rm_call_coil_bypass_si(const double *in, double *out)
     rm_psychro_process_state o = {0};
     const int32_t st = rm_psychro_coil_bypass_si(in[0], in[1], in[2], in[3], in[4], &o);
     if (st == 0) {
-        out[0] = (double)o.t_dry_bulb;
-        out[1] = (double)o.hum_ratio;
-        out[2] = (double)o.enthalpy;
-        out[3] = (double)o.rel_hum;
+        out[0] = o.t_dry_bulb;
+        out[1] = o.hum_ratio;
+        out[2] = o.enthalpy;
+        out[3] = o.rel_hum;
     }
     return st;
 }
@@ -2379,11 +2379,11 @@ static int32_t rm_call_mix_streams_ip(const double *in, double *out)
     rm_psychro_mix_result o = {0};
     const int32_t st = rm_psychro_mix_streams_ip(in[0], in[1], in[2], in[3], in[4], in[5], in[6], &o);
     if (st == 0) {
-        out[0] = (double)o.dry_air_flow;
-        out[1] = (double)o.t_dry_bulb;
-        out[2] = (double)o.hum_ratio;
-        out[3] = (double)o.enthalpy;
-        out[4] = (double)o.rel_hum;
+        out[0] = o.dry_air_flow;
+        out[1] = o.t_dry_bulb;
+        out[2] = o.hum_ratio;
+        out[3] = o.enthalpy;
+        out[4] = o.rel_hum;
         out[5] = (double)o.fog;
     }
     return st;
@@ -2428,11 +2428,11 @@ static int32_t rm_call_coil_loads_ip(const double *in, double *out)
     rm_psychro_coil_loads o = {0};
     const int32_t st = rm_psychro_coil_loads_ip(in[0], in[1], in[2], in[3], in[4], in[5], &o);
     if (st == 0) {
-        out[0] = (double)o.condensate_flow;
-        out[1] = (double)o.total;
-        out[2] = (double)o.sensible;
-        out[3] = (double)o.latent;
-        out[4] = (double)o.sensible_heat_ratio;
+        out[0] = o.condensate_flow;
+        out[1] = o.total;
+        out[2] = o.sensible;
+        out[3] = o.latent;
+        out[4] = o.sensible_heat_ratio;
     }
     return st;
 }
@@ -2443,10 +2443,10 @@ static int32_t rm_call_humidify_steam_ip(const double *in, double *out)
     rm_psychro_process_state o = {0};
     const int32_t st = rm_psychro_humidify_steam_ip(in[0], in[1], in[2], in[3], in[4], in[5], &o);
     if (st == 0) {
-        out[0] = (double)o.t_dry_bulb;
-        out[1] = (double)o.hum_ratio;
-        out[2] = (double)o.enthalpy;
-        out[3] = (double)o.rel_hum;
+        out[0] = o.t_dry_bulb;
+        out[1] = o.hum_ratio;
+        out[2] = o.enthalpy;
+        out[3] = o.rel_hum;
     }
     return st;
 }
@@ -2457,10 +2457,10 @@ static int32_t rm_call_humidify_adiabatic_ip(const double *in, double *out)
     rm_psychro_process_state o = {0};
     const int32_t st = rm_psychro_humidify_adiabatic_ip(in[0], in[1], in[2], in[3], &o);
     if (st == 0) {
-        out[0] = (double)o.t_dry_bulb;
-        out[1] = (double)o.hum_ratio;
-        out[2] = (double)o.enthalpy;
-        out[3] = (double)o.rel_hum;
+        out[0] = o.t_dry_bulb;
+        out[1] = o.hum_ratio;
+        out[2] = o.enthalpy;
+        out[3] = o.rel_hum;
     }
     return st;
 }
@@ -2471,10 +2471,10 @@ static int32_t rm_call_coil_bypass_ip(const double *in, double *out)
     rm_psychro_process_state o = {0};
     const int32_t st = rm_psychro_coil_bypass_ip(in[0], in[1], in[2], in[3], in[4], &o);
     if (st == 0) {
-        out[0] = (double)o.t_dry_bulb;
-        out[1] = (double)o.hum_ratio;
-        out[2] = (double)o.enthalpy;
-        out[3] = (double)o.rel_hum;
+        out[0] = o.t_dry_bulb;
+        out[1] = o.hum_ratio;
+        out[2] = o.enthalpy;
+        out[3] = o.rel_hum;
     }
     return st;
 }

@@ -44,6 +44,7 @@ class Export:
             else:
                 self.ins.append(words[-1])
         self.struct = None
+        self.field_types = []
         self.otype = self.ctype
         self.title = doc[0] if doc else name
         self.items = {"Input": {}, "Output": {}}
@@ -85,6 +86,7 @@ def comfort_exports() -> list[Export]:
         exp.outs = [field for _type, field in rec["outs"]]
         exp.struct = rec["struct"]
         exp.otype = rec["out_type"]
+        exp.field_types = [ftype for ftype, _field in rec["outs"]]
         exports.append(exp)
     return exports
 
@@ -204,8 +206,10 @@ def table(exports: list[Export]) -> str:
             refs = [f"o[{i}]" for i in range(len(e.outs))]
         out.append(f"    const int32_t st = rm_psychro_{n}({', '.join(args)});")
         out.append("    if (st == 0) {")
-        conv = "(double)" if e.f32 or e.struct or e.otype == "int32_t" else ""
         for i, ref in enumerate(refs):
+            widen = (e.field_types[i] != "double" if e.struct
+                     else e.f32 or e.otype == "int32_t")
+            conv = "(double)" if widen else ""
             out.append(f"        out[{i}] = {conv}{ref};")
         out += ["    }", "    return st;", "}", ""]
     out.append("static const rm_entry rm_table[] = {")
