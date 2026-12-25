@@ -2,7 +2,7 @@
  * root), when the C export with an uncertainty runs, then the standard deviation agrees at the
  * tolerance of tests/comfort.rs (1e-8 relative). The other four functions have no reference
  * rows: their value is checked against the plain export and the deviation against zero. */
-#include "../../capi/generated/ricemath_psychro_comfort.h"
+#include "../../capi/generated/ricemath_psychro_comfort_uncertain.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
