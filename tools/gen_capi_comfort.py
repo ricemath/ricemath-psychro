@@ -300,6 +300,31 @@ pub unsafe extern "C" fn rm_psychro_{name}_si_u({params}, out: *mut {sname}) -> 
 """
 
 
+def _uncertain(rs: list[str], hu: list[str]) -> None:
+    """Append the Rust text and the header text of the uncertain exports."""
+    for prec in ("f64", "f32"):
+        suf = "" if prec == "f64" else "_f32"
+        cm = "rm_measured" + ("" if prec == "f64" else "_f32")
+        co = "rm_measured_out" + ("" if prec == "f64" else "_f32")
+        for name, args in COMFORT_U:
+            rs.append(rust_u_comfort(name, args, prec))
+            params = ", ".join(f"{cm} {a}" for a in args)
+            hu.append(
+                f"/* {name} with a standard deviation; fit_uncertainty in the result unit. */\n"
+                f"int32_t rm_psychro_{name}_u{suf}({params}, double fit_uncertainty, {co} *out);\n\n"
+            )
+    for entry in PROCESS_U:
+        rs.append(rust_u_process(entry))
+        name, args, has_p, _s, cname, _f, _e = entry
+        params = ", ".join(f"rm_measured {a}" for a in args)
+        if has_p:
+            params += ", double pressure"
+        hu.append(
+            f"/* {name} with a standard deviation for each output (SI units). */\n"
+            f"int32_t rm_psychro_{name}_si_u({params}, {cname} *out);\n\n"
+        )
+
+
 def build() -> tuple[str, str, str]:
     """Return the Rust text and the C header text."""
     rs = [
@@ -514,27 +539,7 @@ pub unsafe extern "C" fn {sym}(h: {prec}, out: *mut i32) -> i32 {{
             "} rm_psychro_coil_loads_u;\n\n"
         )
     ]
-    for prec in ("f64", "f32"):
-        suf = "" if prec == "f64" else "_f32"
-        cm = "rm_measured" + ("" if prec == "f64" else "_f32")
-        co = "rm_measured_out" + ("" if prec == "f64" else "_f32")
-        for name, args in COMFORT_U:
-            rs.append(rust_u_comfort(name, args, prec))
-            params = ", ".join(f"{cm} {a}" for a in args)
-            hu.append(
-                f"/* {name} with a standard deviation; fit_uncertainty in the result unit. */\n"
-                f"int32_t rm_psychro_{name}_u{suf}({params}, double fit_uncertainty, {co} *out);\n\n"
-            )
-    for entry in PROCESS_U:
-        rs.append(rust_u_process(entry))
-        name, args, has_p, _s, cname, _f, _e = entry
-        params = ", ".join(f"rm_measured {a}" for a in args)
-        if has_p:
-            params += ", double pressure"
-        hu.append(
-            f"/* {name} with a standard deviation for each output (SI units). */\n"
-            f"int32_t rm_psychro_{name}_si_u({params}, {cname} *out);\n\n"
-        )
+    _uncertain(rs, hu)
     hd.append("#ifdef __cplusplus\n}\n#endif\n#endif\n")
     hu.append("#ifdef __cplusplus\n}\n#endif\n#endif\n")
     return "".join(rs), "".join(hd), "".join(hu)

@@ -1,8 +1,8 @@
 # Copyright (c) 2026 ricemath contributors
-# ruff: noqa: INP001
 """Replay the uncertain comfort reference rows and the process forms through ctypes."""
 
 import math
+from typing import cast
 from pathlib import Path
 
 import pytest
@@ -17,7 +17,7 @@ REL = 1e-8
 
 def test_reference_rows_replay() -> None:
     """Given a reference row, when the _u function runs, then the deviation agrees to 1e-8."""
-    counts = dict.fromkeys(REFERENCE, 0)
+    counts: dict[str, int] = dict.fromkeys(REFERENCE, 0)
     for line in ROWS.read_text().splitlines():
         parts = line.split("\t")
         if line.startswith("#") or not parts[0].endswith("_u"):
@@ -39,7 +39,7 @@ def test_values_equal_the_plain_functions() -> None:
     assert r.value == comfort.humidex_from_rh(30.0, 0.6)
     assert r.std_dev > 0.0
     f = comfort_u.humidex_u_f32((30.0, 0.5), (15.0, 1.0))
-    assert math.isclose(f.value, comfort.humidex(30.0, 15.0), rel_tol=1e-4)
+    assert math.isclose(f.value, cast("float", comfort.humidex(30.0, 15.0)), rel_tol=1e-4)
 
 
 def test_process_forms() -> None:

@@ -6,7 +6,8 @@ Each function takes `(value, std_dev)` pairs and returns a `Measured` with `valu
 """
 
 import ctypes
-from typing import NamedTuple
+from collections.abc import Callable
+from typing import Any, NamedTuple
 
 from ._call import LIB
 from ._errors import ERROR_TYPES, PsychroError
@@ -77,13 +78,6 @@ ARGS = {
 }
 MIX_ARGS = ("m1", "t1", "w1", "m2", "t2", "w2", "pressure")
 COIL_ARGS = ("m", "t_in", "w_in", "t_out", "w_out", "t_condensate")
-NAMES = (
-    *ARGS,
-    *(f"{n}_f32" for n in ARGS),
-    "mix_streams_si",
-    "coil_loads_si",
-)
-
 
 def _declare() -> None:
     for name in ARGS:
@@ -119,10 +113,13 @@ def _measured(out: _Out | _Out32) -> Measured:
     return Measured(float(out.value), float(out.std_dev), int(out.note))
 
 
-def _comfort(name: str, single: bool) -> object:
+def _comfort(
+    name: str, single: bool
+) -> Callable[[tuple[float, float], tuple[float, float], float], Measured]:
     def call(
         a: tuple[float, float], b: tuple[float, float], fit_uncertainty: float = 0.0
     ) -> Measured:
+        """Call the function with (value, std_dev) pairs."""
         kind, out = (_In32, _Out32()) if single else (_In, _Out())
         suffix = "_f32" if single else ""
         status = getattr(LIB, f"{PREFIX}{name}_u{suffix}")(
@@ -132,14 +129,21 @@ def _comfort(name: str, single: bool) -> object:
             _raise(status, name + suffix, ARGS[name])
         return _measured(out)
 
-    call.__name__ = f"{name}_u" + ("_f32" if single else "")
-    call.__doc__ = f"`{name}` with a standard deviation; arguments are (value, std_dev) pairs."
     return call
 
 
-for _name in ARGS:
-    globals()[f"{_name}_u"] = _comfort(_name, single=False)
-    globals()[f"{_name}_u_f32"] = _comfort(_name, single=True)
+heat_index_f_u = _comfort("heat_index_f", single=False)
+heat_index_c_u = _comfort("heat_index_c", single=False)
+wind_chill_f_u = _comfort("wind_chill_f", single=False)
+wind_chill_c_u = _comfort("wind_chill_c", single=False)
+humidex_u = _comfort("humidex", single=False)
+humidex_from_rh_u = _comfort("humidex_from_rh", single=False)
+heat_index_f_u_f32 = _comfort("heat_index_f", single=True)
+heat_index_c_u_f32 = _comfort("heat_index_c", single=True)
+wind_chill_f_u_f32 = _comfort("wind_chill_f", single=True)
+wind_chill_c_u_f32 = _comfort("wind_chill_c", single=True)
+humidex_u_f32 = _comfort("humidex", single=True)
+humidex_from_rh_u_f32 = _comfort("humidex_from_rh", single=True)
 
 
 def mix_streams_u(
@@ -150,7 +154,7 @@ def mix_streams_u(
     t2: tuple[float, float],
     w2: tuple[float, float],
     pressure: float,
-) -> dict[str, Measured | bool]:
+) -> dict[str, Any]:
     """Mix two streams (SI) with a standard deviation for each output."""
     out = _MixOut()
     status = LIB.rm_psychro_mix_streams_si_u(
@@ -158,7 +162,7 @@ def mix_streams_u(
     )
     if status:
         _raise(status, "mix_streams_si", MIX_ARGS)
-    result: dict[str, Measured | bool] = {
+    result: dict[str, Any] = {
         f: _measured(getattr(out, f))
         for f in ("dry_air_flow", "t_dry_bulb", "hum_ratio", "enthalpy", "rel_hum")
     }
@@ -192,6 +196,12 @@ __all__ = [
     "coil_loads_u",
     "heat_index_c_u",
     "heat_index_f_u",
+    "heat_index_c_u_f32",
+    "heat_index_f_u_f32",
+    "humidex_from_rh_u_f32",
+    "humidex_u_f32",
+    "wind_chill_c_u_f32",
+    "wind_chill_f_u_f32",
     "humidex_from_rh_u",
     "humidex_u",
     "mix_streams_u",
