@@ -61,7 +61,7 @@ pub struct RmCoilLoads {
     pub sensible_heat_ratio: f64,
 }
 
-/// t_f in degF, rel_hum a fraction; result degF
+/// `t_f` in degF, `rel_hum` a fraction; result degF
 ///
 /// # Safety
 /// `out` must be null or aligned and writable for one value.
@@ -80,7 +80,7 @@ pub unsafe extern "C" fn rm_psychro_heat_index_f(t_f: f64, rel_hum: f64, out: *m
     }
 }
 
-/// t_c in degC, rel_hum a fraction; result degC
+/// `t_c` in degC, `rel_hum` a fraction; result degC
 ///
 /// # Safety
 /// `out` must be null or aligned and writable for one value.
@@ -99,7 +99,7 @@ pub unsafe extern "C" fn rm_psychro_heat_index_c(t_c: f64, rel_hum: f64, out: *m
     }
 }
 
-/// as heat_index_f; the air temperature outside the fit
+/// as `heat_index_f`; the air temperature outside the fit
 ///
 /// # Safety
 /// `out` must be null or aligned and writable for one value.
@@ -118,7 +118,7 @@ pub unsafe extern "C" fn rm_psychro_heat_index_f_or_air(t_f: f64, rel_hum: f64, 
     }
 }
 
-/// as heat_index_c; the air temperature outside the fit
+/// as `heat_index_c`; the air temperature outside the fit
 ///
 /// # Safety
 /// `out` must be null or aligned and writable for one value.
@@ -137,7 +137,7 @@ pub unsafe extern "C" fn rm_psychro_heat_index_c_or_air(t_c: f64, rel_hum: f64, 
     }
 }
 
-/// t_f in degF, v_mph in mph; result degF
+/// `t_f` in degF, `v_mph` in mph; result degF
 ///
 /// # Safety
 /// `out` must be null or aligned and writable for one value.
@@ -156,7 +156,7 @@ pub unsafe extern "C" fn rm_psychro_wind_chill_f(t_f: f64, v_mph: f64, out: *mut
     }
 }
 
-/// t_c in degC, v_kmh in km/h; result degC
+/// `t_c` in degC, `v_kmh` in km/h; result degC
 ///
 /// # Safety
 /// `out` must be null or aligned and writable for one value.
@@ -175,7 +175,7 @@ pub unsafe extern "C" fn rm_psychro_wind_chill_c(t_c: f64, v_kmh: f64, out: *mut
     }
 }
 
-/// as wind_chill_f; the air temperature outside the range
+/// as `wind_chill_f`; the air temperature outside the range
 ///
 /// # Safety
 /// `out` must be null or aligned and writable for one value.
@@ -194,7 +194,7 @@ pub unsafe extern "C" fn rm_psychro_wind_chill_f_or_air(t_f: f64, v_mph: f64, ou
     }
 }
 
-/// as wind_chill_c; the air temperature outside the range
+/// as `wind_chill_c`; the air temperature outside the range
 ///
 /// # Safety
 /// `out` must be null or aligned and writable for one value.
@@ -213,7 +213,7 @@ pub unsafe extern "C" fn rm_psychro_wind_chill_c_or_air(t_c: f64, v_kmh: f64, ou
     }
 }
 
-/// t_c and dew_point_c in degC; result humidex number
+/// `t_c` and `dew_point_c` in degC; result humidex number
 ///
 /// # Safety
 /// `out` must be null or aligned and writable for one value.
@@ -232,7 +232,7 @@ pub unsafe extern "C" fn rm_psychro_humidex(t_c: f64, dew_point_c: f64, out: *mu
     }
 }
 
-/// t_c in degC, rel_hum a fraction; result humidex number
+/// `t_c` in degC, `rel_hum` a fraction; result humidex number
 ///
 /// # Safety
 /// `out` must be null or aligned and writable for one value.
@@ -279,7 +279,7 @@ pub unsafe extern "C" fn rm_psychro_humidex_band(h: f64, out: *mut i32) -> i32 {
     0
 }
 
-/// t_f in degF, rel_hum a fraction; result degF
+/// `t_f` in degF, `rel_hum` a fraction; result degF
 ///
 /// # Safety
 /// `out` must be null or aligned and writable for one value.
@@ -298,7 +298,7 @@ pub unsafe extern "C" fn rm_psychro_heat_index_f_f32(t_f: f32, rel_hum: f32, out
     }
 }
 
-/// t_c in degC, rel_hum a fraction; result degC
+/// `t_c` in degC, `rel_hum` a fraction; result degC
 ///
 /// # Safety
 /// `out` must be null or aligned and writable for one value.
@@ -317,7 +317,7 @@ pub unsafe extern "C" fn rm_psychro_heat_index_c_f32(t_c: f32, rel_hum: f32, out
     }
 }
 
-/// as heat_index_f; the air temperature outside the fit
+/// as `heat_index_f`; the air temperature outside the fit
 ///
 /// # Safety
 /// `out` must be null or aligned and writable for one value.
@@ -336,7 +336,7 @@ pub unsafe extern "C" fn rm_psychro_heat_index_f_or_air_f32(t_f: f32, rel_hum: f
     }
 }
 
-/// as heat_index_c; the air temperature outside the fit
+/// as `heat_index_c`; the air temperature outside the fit
 ///
 /// # Safety
 /// `out` must be null or aligned and writable for one value.
@@ -355,7 +355,7 @@ pub unsafe extern "C" fn rm_psychro_heat_index_c_or_air_f32(t_c: f32, rel_hum: f
     }
 }
 
-/// t_f in degF, v_mph in mph; result degF
+/// `t_f` in degF, `v_mph` in mph; result degF
 ///
 /// # Safety
 /// `out` must be null or aligned and writable for one value.
@@ -374,7 +374,7 @@ pub unsafe extern "C" fn rm_psychro_wind_chill_f_f32(t_f: f32, v_mph: f32, out: 
     }
 }
 
-/// t_c in degC, v_kmh in km/h; result degC
+/// `t_c` in degC, `v_kmh` in km/h; result degC
 ///
 /// # Safety
 /// `out` must be null or aligned and writable for one value.
@@ -393,7 +393,7 @@ pub unsafe extern "C" fn rm_psychro_wind_chill_c_f32(t_c: f32, v_kmh: f32, out: 
     }
 }
 
-/// as wind_chill_f; the air temperature outside the range
+/// as `wind_chill_f`; the air temperature outside the range
 ///
 /// # Safety
 /// `out` must be null or aligned and writable for one value.
@@ -412,7 +412,7 @@ pub unsafe extern "C" fn rm_psychro_wind_chill_f_or_air_f32(t_f: f32, v_mph: f32
     }
 }
 
-/// as wind_chill_c; the air temperature outside the range
+/// as `wind_chill_c`; the air temperature outside the range
 ///
 /// # Safety
 /// `out` must be null or aligned and writable for one value.
@@ -431,7 +431,7 @@ pub unsafe extern "C" fn rm_psychro_wind_chill_c_or_air_f32(t_c: f32, v_kmh: f32
     }
 }
 
-/// t_c and dew_point_c in degC; result humidex number
+/// `t_c` and `dew_point_c` in degC; result humidex number
 ///
 /// # Safety
 /// `out` must be null or aligned and writable for one value.
@@ -450,7 +450,7 @@ pub unsafe extern "C" fn rm_psychro_humidex_f32(t_c: f32, dew_point_c: f32, out:
     }
 }
 
-/// t_c in degC, rel_hum a fraction; result humidex number
+/// `t_c` in degC, `rel_hum` a fraction; result humidex number
 ///
 /// # Safety
 /// `out` must be null or aligned and writable for one value.

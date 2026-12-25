@@ -66,3 +66,7 @@ not exact derivatives.
   (`sensible_heat`, fractions, `bypass_factor_of`) are linear combinations; a later task adds them.
 - `_u` forms in IP units.
 - `capi/` and the language folders: the next tasks do that.
+
+## Languages that have these functions now (task PSYCHRO-COMFORT-AND-PROCESSES-C-BINDINGS)
+
+C only (`capi/generated/ricemath_psychro_comfort.h`, SI and IP, `f64`; no `_u` forms). Other languages do not have them yet.

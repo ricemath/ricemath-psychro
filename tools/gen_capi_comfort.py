@@ -6,6 +6,7 @@ Usage: python3 -I tools/gen_capi_comfort.py [--check]
 Writes capi/generated/comfort.rs and capi/generated/ricemath_psychro_comfort.h.
 Rust names come from docs/expansion/comfort-indices-rs.md and air-processes-rs.md.
 """
+import re
 import sys
 from pathlib import Path
 
@@ -49,6 +50,7 @@ def rust_fn(sym, path, args, rty, out_ty, body, ret_doc):
     params = ", ".join(f"{a}: {rty}" for a in args)
     names = ", ".join(f'"{a}"' for a in args)
     call = ", ".join(args)
+    ret_doc = re.sub(r"\b([a-z]+(?:_[a-z0-9]+)+)\b", r"`\1`", ret_doc)
     return f"""/// {ret_doc}
 ///
 /// # Safety
