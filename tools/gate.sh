@@ -6,6 +6,8 @@ set -euo pipefail
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/share/ricemath-js-tools/node_modules/.bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/.local/rlang/bin"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
+# A missing program is an error in the gate, so the tests below cannot skip it silently.
+export RICEMATH_REPO_TESTS=1
 # Linter caches belong to build output, including when the home cache is read-only.
 export STATICCHECK_CACHE="$PWD/target/gate/staticcheck"
 export GOLANGCI_LINT_CACHE="$PWD/target/gate/golangci-lint"
@@ -47,6 +49,8 @@ node --test .github/workflows/gate-prerequisites.mjs
 
 step "public text describes user-visible behavior"
 bash tools/lint/check_user_text.sh
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
 
 step "user pages: plain words, Languages line, footer, banned text (self-test first)"
 python3 -I tools/check_pages.py --self-test
@@ -208,6 +212,7 @@ step "wasm module builds and replays every fixture row under Node"
 cargo build --offline $J --release --target wasm32-unknown-unknown -p ricemath-psychro-wasm
 node tools/wasm-replay/replay.js target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm
 node tools/wasm-replay/comfort.mjs target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm
+node tools/wasm-replay/process.mjs target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm
 cargo run --offline $J --quiet -p ricemath-psychro-wasm --example f32_contract |
   node tools/wasm-replay/f32-contract.js target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm
 
@@ -418,6 +423,7 @@ step "Python: generated function table and PsychroLib names are current"
 python3 -I tools/gen_pytable.py --check
 python3 -I tools/gen_psychrolib.py --check
 python3 -I tools/gen_comfort_bindings.py --check
+python3 -I tools/gen_perl_uncertain.py --check
 python3 -I tools/gen_comfort_pages.py --check
 
 step "Python: ruff check and ruff format --check (python/)"

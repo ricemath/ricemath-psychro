@@ -88,7 +88,8 @@ Python 3.8 or later and the standard library only. The library is loaded once.
 
 Functions of the Excel list that this extension does not offer:
 
-- 43 functions (SI_CALC_FROM_REL_HUM and others): SI unit variant: the extension offers the IP functions only (limit of 50 functions).
+- 53 functions (SI_CALC_FROM_REL_HUM and others): SI unit variant: the extension offers the IP functions only (limit of 50 functions).
+- 22 functions (HEAT_INDEX_F and others): no IP symbol with this name in the C header.
 - 86 functions (IP32_CALC_FROM_REL_HUM and others): single precision (f32) variant: Calc works in double precision.
 - 172 functions (CALC_FROM_REL_HUM_U and others): uncertainty variant: it returns a value with an uncertainty, not one cell.
 

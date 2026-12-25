@@ -77,11 +77,12 @@ export class PsychroError extends Error {
    * @param {string} [text]
    */
   constructor(code, kind, input, fn, variant, text) {
+    const label = variant === "" ? fn : `${fn} (${variant})`;
     const message = text !== undefined
-      ? `${fn} (${variant}): ${text}`
+      ? `${label}: ${text}`
       : input !== ""
-      ? `${fn} (${variant}): ${kind} on input ${input}`
-      : `${fn} (${variant}): ${kind}`;
+      ? `${label}: ${kind} on input ${input}`
+      : `${label}: ${kind}`;
     super(message);
     this.code = code;
     this.kind = kind;
@@ -361,6 +362,54 @@ function members64(exports, functions) {
 }
 
 /**
+ * The comfort table or the process table of the module: `prefix` is "comfort" or "process".
+ * Each member takes the inputs in the order of the C signature and gives one number, or an array
+ * of numbers when the function has several outputs. The comfort members have no unit variant; the
+ * process members are grouped as `si` and `ip` with the name that has no suffix.
+ * @param {PsyExports} exports
+ * @param {string} prefix
+ * @returns {Readonly<Record<string, any>>}
+ */
+function tableMembers(exports, prefix) {
+  const e = /** @type {Record<string, (...a: number[]) => number>} */ (/** @type {unknown} */ (exports));
+  const count = e["psy_" + prefix + "_count"]();
+  const listed = prefix === "process";
+  /** @type {Record<string, any>} */
+  const flat = {};
+  /** @type {Record<string, Record<string, any>>} */
+  const grouped = { si: {}, ip: {} };
+  for (let i = 0; i < count; i++) {
+    const full = utf8(exports.memory.buffer, e["psy_" + prefix + "_name"](i), e["psy_" + prefix + "_name_len"](i));
+    const inputs = [];
+    for (let k = 0; k < e["psy_" + prefix + "_input_count"](i); k++) {
+      inputs.push(utf8(exports.memory.buffer, e["psy_" + prefix + "_input_name"](i, k), e["psy_" + prefix + "_input_name_len"](i, k)));
+    }
+    const outputs = [];
+    const outputCount = listed ? e.psy_process_output_count(i) : 1;
+    for (let k = 0; k < outputCount; k++) {
+      outputs.push(listed ? utf8(exports.memory.buffer, e.psy_process_output_name(i, k), e.psy_process_output_name_len(i, k)) : "value");
+    }
+    const unit = listed ? full.slice(full.lastIndexOf("_") + 1) : "";
+    const name = listed ? full.slice(0, full.lastIndexOf("_")) : full;
+    /** @type {(...args: number[]) => number | readonly number[]} */
+    const member = (...args) => {
+      if (args.length !== inputs.length) throw new TypeError("wrong input count for " + name);
+      for (const a of args) if (typeof a !== "number") throw new TypeError("input of " + name + " is not a number");
+      const slots = new Float64Array(exports.memory.buffer, exports.psy_args_ptr(), 8);
+      for (let k = 0; k < args.length; k++) slots[k] = args[k];
+      const code = e["psy_" + prefix + "_call"](i);
+      if (code !== CODE.OK) fail(exports, code, name, unit);
+      const out = new Float64Array(exports.memory.buffer, exports.psy_out_ptr(), 8);
+      return outputs.length === 1 ? out[0] : Object.freeze(Array.from(out.slice(0, outputs.length)));
+    };
+    if (listed) grouped[unit][name] = member;
+    else flat[name] = member;
+  }
+  if (!listed) return Object.freeze(flat);
+  return Object.freeze({ si: Object.freeze(grouped.si), ip: Object.freeze(grouped.ip) });
+}
+
+/**
  * @param {WebAssembly.Instance} instance
  * @returns {object}
  */
@@ -369,6 +418,8 @@ function wrap(instance) {
   const described = describe(exports);
   return Object.freeze({
     f64: members64(exports, described.functions),
+    comfort: tableMembers(exports, "comfort"),
+    process: tableMembers(exports, "process"),
     exports: exports,
     names: described.names,
     functions: described.functions,

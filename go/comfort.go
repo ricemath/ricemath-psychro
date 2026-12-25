@@ -31,11 +31,11 @@ const (
 	HumidexOver45                        // Over 45: dangerous.
 )
 
-func comfortFinite(a namedInput, b namedInput) error { return checkFinite(a, b) }
+func comfortFinite(a, b namedInput) error { return checkFinite(a, b) }
 
 func cToF(tC float64) float64 { return float64(tC*1.8) + 32.0 }
 
-func hiArgs(t float64, rh float64, tName string) error {
+func hiArgs(t, rh float64, tName string) error {
 	if err := comfortFinite(namedInput{tName, t}, namedInput{"rel_hum", rh}); err != nil {
 		return err
 	}

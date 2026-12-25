@@ -1,6 +1,6 @@
 # ricemath-psychro
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-psychro/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-psychro/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-psychro/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-psychro/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-psychro/blob/main/docs/c-api.md) | [Ada](https://github.com/ricemath/ricemath-psychro/blob/main/docs/ada.md) | [Excel](https://github.com/ricemath/ricemath-psychro/blob/main/docs/excel.md) | [R](https://github.com/ricemath/ricemath-psychro/blob/main/r/README.md) | [COBOL](https://github.com/ricemath/ricemath-psychro/blob/main/cobol/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-psychro/blob/main/csharp/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#perl) | [Java (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#java) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#matlab) | [PHP (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-psychro/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-psychro/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-psychro/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-psychro/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-psychro/blob/main/docs/c-api.md) | [Ada](https://github.com/ricemath/ricemath-psychro/blob/main/docs/ada.md) | [Excel](https://github.com/ricemath/ricemath-psychro/blob/main/docs/excel.md) | [R](https://github.com/ricemath/ricemath-psychro/blob/main/r/README.md) | [COBOL](https://github.com/ricemath/ricemath-psychro/blob/main/cobol/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-psychro/blob/main/csharp/README.md) | [Perl](https://github.com/ricemath/ricemath-psychro/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-psychro/blob/main/java/README.md) | [Fortran](https://github.com/ricemath/ricemath-psychro/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-psychro/blob/main/docs/matlab.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#kotlin) | [PHP (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#vb)
 
 ## In plain words
 
@@ -75,6 +75,8 @@ deviations and an optional correlation matrix. These are first-order estimates.
 Warnings use `near_limit`. A corner returns the larger standard deviation plus
 the measured step; a jump makes the affected output unavailable with a reason.
 A single unavailable output is an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+Perl has the measured forms in the module `Math::RiceMath::Psychro::Uncertain`. The name of each form is the C name without the prefix, with the suffix `_u`. Each input is a number or `[value, std_dev]`. Correlated inputs go in `{ corr => [...] }`.
+MATLAB and Octave have the measured forms as `ricemath.psychro.<name>_u` and `ricemath.psychro.<name>_f32_u`, in the same way as Perl. Each input is a value and a standard deviation. The result is a struct with `value`, `std_dev` and `note` for each output. The `_propagate` form for correlated inputs is not in MATLAB or Octave.
 Batch functions take plain numbers only. For `moist_air_enthalpy`,
 `t_dry_bulb_from_enthalpy_and_hum_ratio`, `moist_air_volume`, `moist_air_density`,
 `dry_air_density` and `hum_ratio_from_vap_pres`, Rust also offers a `_values`
@@ -1247,7 +1249,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 ## Comfort indices
 
-Languages with these functions: Rust, C, Go, Ada and (comfort only) WebAssembly. Excel does not have them; see its page.
+Languages with these functions: Rust, C, Go, Ada, WebAssembly (the wasm module has them as exports; see `docs/wasm.md`) and Excel (the 12 double precision functions; see `docs/excel.md`; the `_f32` forms and `_u` forms are not in Excel).
 
 These functions are in the module `comfort`. Relative humidity is a fraction from 0 to 1. Each has an `f32` form in `comfort::single`. The heat index, wind chill and humidex also have `_u` forms (`heat_index_f_u`, `heat_index_c_u`, `wind_chill_f_u`, `wind_chill_c_u`, `humidex_u`, `humidex_from_rh_u`): they take measured numbers and one extra `fit_uncertainty` (0 for none) that is added in quadrature.
 
@@ -1511,7 +1513,7 @@ These functions are in the module `comfort`. Relative humidity is a fraction fro
 
 ## Air-conditioning processes
 
-These functions are in the `process` module of the Rust crate (SI units; `process::ip` has the same names in IP units). Each flow is a flow of DRY air, in kg/s. The balances for dry air, water and energy are derived for this crate at constant pressure; no handbook was read.
+These functions are in the `process` module of the Rust crate (SI units; `process::ip` has the same names in IP units). The WebAssembly module has the 20 forms as exports with the suffix `_si` or `_ip` (for example `mix_streams_si`). Ada has the IP forms; the SI forms are not offered in Ada, because the Ada SI package has no enthalpy, wet-bulb or volume function. Each flow is a flow of DRY air, in kg/s. The balances for dry air, water and energy are derived for this crate at constant pressure; no handbook was read. Excel has the 20 forms: `PSYCHRO.MIX_STREAMS` is `mix_streams_ip` and `PSYCHRO.SI_MIX_STREAMS` is `mix_streams_si` (see `docs/excel.md`).
 
 ### mix_streams
 

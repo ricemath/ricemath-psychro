@@ -106,9 +106,9 @@ def xcu(offered: list[dict]) -> str:
             out += [f'      <node oor:name={quoteattr(camel(p["name"]))} oor:op="replace">',
                     f'       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">{p["name"]}</value></prop>',
                     f'       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">{escape(p["description"])}</value></prop>',
-                    '      </node>']
-        out += ['     </node>', '    </node>']
-    out += ['   </node>', '  </node>', ' </node>', '</oor:component-data>', '']
+                    "      </node>"]
+        out += ["     </node>", "    </node>"]
+    out += ["   </node>", "  </node>", " </node>", "</oor:component-data>", ""]
     return "\n".join(out)
 
 

@@ -16,16 +16,14 @@ _LIVE = [("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/READM
          ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
          ("Ada", "docs/ada.md"), ("Excel", "docs/excel.md"),
          ("R", "r/README.md"), ("COBOL", "cobol/README.md"),
-         ("C# and .NET", "csharp/README.md")]
-_SOON = [("Perl", "perl"), ("Java", "java"), ("Kotlin", "kotlin"),
-         ("Fortran", "fortran"), ("MATLAB and Octave", "matlab"),
-         ("PHP", "php"), ("Swift", "swift"), ("Visual Basic", "vb")]
+         ("C# and .NET", "csharp/README.md"), ("Perl", "docs/perl.md"),
+         ("Java", "java/README.md"), ("Fortran", "fortran/README.md"),
+         ("MATLAB and Octave", "docs/matlab.md")]
+_SOON = [("Kotlin", "kotlin"), ("PHP", "php"), ("Swift", "swift"), ("Visual Basic", "vb")]
 LANGUAGES_LINE = "**Languages:** " + " | ".join(
     [f"[{n}]({BASE}{p})" for n, p in _LIVE]
     + [f"[{n} (under construction)]({BASE}{UC}#{k})" for n, k in _SOON])
-# The Perl page links to itself. The other pages keep the line above.
-OWN_LINES = {"docs/perl.md": LANGUAGES_LINE.replace(
-    f"[Perl (under construction)]({BASE}{UC}#perl)", f"[Perl]({BASE}docs/perl.md)")}
+OWN_LINES = {}
 MARKER = "<!-- user-page -->"
 FOOTER = (
     "---\n"
@@ -37,8 +35,17 @@ FOOTER = (
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
-         "r/README.md", "cobol/README.md", "java/README.md", "csharp/README.md"]
+         "r/README.md", "cobol/README.md", "java/README.md", "csharp/README.md",
+         "fortran/README.md"]
 PLAIN = "**In plain words:**"
+_IP_UNITS = re.compile(r"\b(degF|psi|lb/lb|ft|Btu)\b")
+_SI_UNITS = re.compile(r"\b(degC|Pa|kg/kg|m|J)\b")
+# Pages that are not full user pages yet: only the comfort and process functions are required.
+EXTRA_ONLY = {"fortran/README.md"}
+EXTRA_SRC = ("src/comfort.rs", "src/process.rs")
+# Pages that must list the comfort and process functions too (section or "Not in this language").
+STRICT = {"java/README.md", "csharp/README.md", "fortran/README.md", "go/README.md",
+          "docs/ada.md", "docs/perl.md", "docs/matlab.md"}
 
 
 def norm(name: str) -> str:
@@ -46,13 +53,15 @@ def norm(name: str) -> str:
     return name.replace("_", "").lower()
 
 
-def public_names(root: Path) -> set[str]:
-    """Return the names of the public functions of src/si.rs and src/ip.rs."""
+def public_names(root: Path, files: tuple = ("src/si.rs", "src/ip.rs")) -> set[str]:
+    """Return the names of the public functions of the given source files (no _u names)."""
     names = set()
-    for f in ("src/si.rs", "src/ip.rs"):
+    for f in files:
         p = root / f
         if p.exists():
-            names |= set(re.findall(r"^pub fn (\w+)", p.read_text(encoding="utf-8"), re.MULTILINE))
+            src = p.read_text(encoding="utf-8")
+            names |= {n for n in re.findall(r"^pub fn (\w+)", src, re.MULTILINE)
+                      if not n.endswith("_u")}
     return names
 
 
@@ -66,6 +75,8 @@ def sections(text: str, known: set[str]) -> dict[str, str]:
             key = norm(tok.group(0)) if tok else ""
             if key.startswith("new") and key[3:] in known:
                 key = key[3:]
+            if key.startswith("psychro") and key[7:] in known:
+                key = key[7:]
             cur = key if key in known else None
             if cur:
                 found.setdefault(cur, "")
@@ -82,13 +93,16 @@ def sections(text: str, known: set[str]) -> dict[str, str]:
 def check(root: Path) -> list[str]:
     """Return the faults of all user pages under root."""
     errs, names = [], public_names(root)
-    known = {norm(n) for n in names}
+    extra = {norm(n) for n in public_names(root, EXTRA_SRC)}
+    known = {norm(n) for n in names} | extra
     ref_file = root / "docs/pages/functions.md"
     if not ref_file.exists():
         return ["docs/pages/functions.md: missing"]
     ref = sections(ref_file.read_text(encoding="utf-8"), known)
     errs += [f"docs/pages/functions.md: no '### {n}' header with In plain words"
              for n in sorted(names) if not ref.get(norm(n))]
+    errs += [f"docs/pages/functions.md: no '### {n}' header with In plain words"
+             for n in sorted(extra) if not ref.get(n)]
     pages = PAGES + sorted(str(p.relative_to(root)) for pat in ("docs/*.md", "docs/pages/*.md")
                            for p in root.glob(pat))
     for rel in dict.fromkeys(pages):
@@ -97,12 +111,15 @@ def check(root: Path) -> list[str]:
             continue
         text = path.read_text(encoding="utf-8")
         if MARKER not in text.split("\n"):
+            if rel in STRICT:
+                errs += coverage_errors(rel, text, known, ref, extra)
             continue
-        errs += page_errors(rel, text, known, ref)
+        errs += page_errors(rel, text, known, ref, extra)
     return errs
 
 
-def page_errors(rel: str, text: str, known: set[str], ref: dict[str, str]) -> list[str]:
+def page_errors(rel: str, text: str, known: set[str], ref: dict[str, str],
+                extra: frozenset[str] | set[str] = frozenset()) -> list[str]:
     """Return the faults of one page."""
     errs = []
     if OWN_LINES.get(rel, LANGUAGES_LINE) not in text:
@@ -115,10 +132,27 @@ def page_errors(rel: str, text: str, known: set[str], ref: dict[str, str]) -> li
     errs += [f"{rel}: banned text '{w}'" for w in BANNED if w in body]
     if rel == UC:
         return errs
-    return errs + coverage_errors(rel, text, known, ref)
+    errs += unit_form_errors(rel, text)
+    return errs + coverage_errors(rel, text, known, ref, extra)
 
 
-def coverage_errors(rel: str, text: str, known: set[str], ref: dict[str, str]) -> list[str]:
+def unit_form_errors(rel: str, text: str) -> list[str]:
+    """Return faults where a line pairs an IP unit with 'SI form' or an SI unit with 'IP form'."""
+    errs = []
+    for i, line in enumerate(text.splitlines(), 1):
+        has_si_form = "SI form" in line
+        has_ip_form = bool(re.search(r"IP form(?!:)", line))
+        if has_si_form and has_ip_form:
+            continue
+        if has_si_form and _IP_UNITS.search(line):
+            errs.append(f"{rel}:{i}: IP unit next to 'SI form'")
+        if has_ip_form and _SI_UNITS.search(line):
+            errs.append(f"{rel}:{i}: SI unit next to 'IP form'")
+    return errs
+
+
+def coverage_errors(rel: str, text: str, known: set[str], ref: dict[str, str],
+                    extra: frozenset[str] | set[str] = frozenset()) -> list[str]:
     """Return the faults in the function sections of one page."""
     errs = []
     mine = sections(text, known)
@@ -128,9 +162,12 @@ def coverage_errors(rel: str, text: str, known: set[str], ref: dict[str, str]) -
     for key, para in mine.items():
         if rel != "docs/pages/functions.md" and para != ref.get(key):
             errs.append(f"{rel}: the In plain words paragraph of '{key}' differs from functions.md")
+    required = known if rel in STRICT else known - extra
+    if rel in EXTRA_ONLY:
+        required = extra
     if rel != "docs/pages/functions.md":
         errs += [f"{rel}: no section for '{k}' and no 'Not in this language' line"
-                 for k in sorted(known - set(mine) - skipped)]
+                 for k in sorted(required - set(mine) - skipped)]
     return errs
 
 
@@ -150,6 +187,10 @@ def self_test() -> None:
         "banned text": (good.replace("None.", "See PLAN.md."), 1, "banned"),
         "not in language": (good.replace("### RafterLength", "### Other")
                             + "\nNot in this language: rafterLength\n", 0, ""),
+        "wrong unit form": (good.replace("**Inputs:** x", "- `t`: in degF (SI form).")
+                            if "**Inputs:** x" in good
+                            else good.replace(plain, f"{plain}\n\n- `t`: in degF (SI form)."),
+                            1, "SI form"),
     }
     for label, (page, count, word) in cases.items():
         with tempfile.TemporaryDirectory() as d:
@@ -162,7 +203,40 @@ def self_test() -> None:
             ok = len(errs) == count and all("go/README.md" in e and word in e for e in errs)
             if not ok:
                 sys.exit(f"self-test failed: {label}: {errs}")
+    strict_self_test(good, fn, plain)
     print("check_pages self-test: ok")
+
+
+def strict_self_test(good: str, fn: str, plain: str) -> None:
+    """Check that a function has a section or is on the Not-in-this-language line."""
+    ref = fn + f"\n### bend_angle\n\n{plain}\n"
+    for label, page, count in (
+            ("strict missing", good, 1),
+            ("strict listed", good + "\nNot in this language: bend_angle\n", 0),
+            ("strict section",
+             good.replace("## Release notes", f"### BendAngle\n\n{plain}\n\n## Release notes"), 0)):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            for rel, body in (("src/si.rs", "pub fn rafter_length(a: f64) {}\n"),
+                              ("src/comfort.rs",
+                               "pub fn bend_angle(a: f64) {}\npub fn bend_angle_u(a: f64) {}\n"),
+                              ("docs/pages/functions.md", ref), ("go/README.md", page)):
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_text(body, encoding="utf-8")
+            errs = [e for e in check(root) if e.startswith("go/README.md")]
+            if len(errs) != count:
+                sys.exit(f"self-test failed: {label}: {errs}")
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        for rel, body in (("src/si.rs", "pub fn rafter_length(a: f64) {}\n"),
+                          ("src/comfort.rs", "pub fn bend_angle(a: f64) {}\n"),
+                          ("docs/pages/functions.md", ref),
+                          ("fortran/README.md", f"# F\n\n### psychro_rafter_length\n\n{plain}\n")):
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(body, encoding="utf-8")
+        errs = [e for e in check(root) if e.startswith("fortran/README.md")]
+        if len(errs) != 1 or "bendangle" not in errs[0]:
+            sys.exit(f"self-test failed: page without marker: {errs}")
 
 
 def main() -> None:

@@ -4,12 +4,14 @@ with AUnit.Assertions; use AUnit.Assertions;
 with Ricemath_Psychro; use Ricemath_Psychro;
 with Ricemath_Psychro.Comfort;
 with Ricemath_Psychro.Process;
+with Ricemath_Psychro.Si_Units;
 
 package body Comfort_Process_Tests is
 
    package C is new Ricemath_Psychro.Comfort (Long_Float);
    package C32 is new Ricemath_Psychro.Comfort (Float);
    package P is new Ricemath_Psychro.Process (Long_Float);
+   package S is new Ricemath_Psychro.Si_Units (Long_Float);
 
    use type C.Humidex_Band;
 
@@ -56,6 +58,7 @@ package body Comfort_Process_Tests is
       pragma Unreferenced (T);
       File  : Ada.Text_IO.File_Type;
       Seen  : Natural := 0;
+      From_Rh : Natural := 0;
       Fns   : constant array (1 .. 5) of String (1 .. 12) :=
         ["heat_index_f", "heat_index_c", "wind_chill_f", "wind_chill_c",
          "humidex     "];
@@ -86,6 +89,21 @@ package body Comfort_Process_Tests is
                      Assert (R.Ok and then Close (R.Data, V (3), 1.0e-9),
                              "comfort row differs: " & Name (1 .. Len));
                      Seen := Seen + 1;
+                     if K = 5 then
+                        --  humidex_from_rh: rh = pws(dew) / pws(t) must give
+                        --  the humidex row (dew point inverted by bisection).
+                        declare
+                           Pd : constant S.Value := S.Sat_Vap_Pres (V (2));
+                           Pt : constant S.Value := S.Sat_Vap_Pres (V (1));
+                        begin
+                           if Pd.Ok and then Pt.Ok and then V (2) < V (1) then
+                              R := C.Humidex_From_Rh (V (1), Pd.Data / Pt.Data);
+                              Assert (R.Ok and then Close (R.Data, V (3), 1.0e-9),
+                                      "humidex_from_rh differs from the row");
+                              From_Rh := From_Rh + 1;
+                           end if;
+                        end;
+                     end if;
                   end if;
                end loop;
             end if;
@@ -93,6 +111,7 @@ package body Comfort_Process_Tests is
       end loop;
       Ada.Text_IO.Close (File);
       Assert (Seen >= 1000, "too few comfort rows");
+      Assert (From_Rh >= 100, "too few humidex_from_rh rows");
       --  Invalid inputs.
       declare
          Big : Long_Float := Long_Float'Last;
@@ -106,6 +125,11 @@ package body Comfort_Process_Tests is
                  and then A.Failure.Input (1 .. 3) = "t_f", "below the fit");
          Assert (not B.Ok and then B.Failure.Kind = Inconsistent_Inputs,
                  "dew point above air");
+         Assert (not C.Humidex_From_Rh (30.0, 1.5).Ok
+                 and then C.Humidex_From_Rh (30.0, 1.5).Failure.Kind
+                          = Out_Of_Range,
+                 "humidex_from_rh: rel_hum above 1");
+         Assert (C.Humidex_From_Rh (30.0, 1.0).Ok, "humidex_from_rh at rh 1");
          Assert (not D.Ok and then D.Failure.Kind = Non_Finite, "infinity");
       end;
       Assert (C.Heat_Index_F_Or_Air (70.0, 0.5).Data = 70.0, "or air");

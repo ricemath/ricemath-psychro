@@ -17,6 +17,7 @@
 //! The module keeps its buffers in static memory and has no state besides them: call it from one
 //! thread, one call at a time (a WebAssembly instance is single threaded).
 mod comfort;
+mod process;
 mod table;
 #[macro_use]
 mod uncertain;
@@ -447,4 +448,84 @@ pub extern "C" fn psy_comfort_call_f32(i: u32) -> i32 {
     let b = buf();
     let args = b.args32;
     finish(b, (e.run32)(&args).map(|v| (v, 1)), |b, v| b.out32 = v)
+}
+
+// Air-conditioning processes: a table of its own (see `process.rs`); the same buffers as
+// `psy_call`. The result is `out[0..psy_process_output_count(i)]`.
+fn process_entry(i: u32) -> Option<&'static process::Entry> {
+    process::PROCESS.get(i as usize)
+}
+
+/// Number of process functions (10 processes in SI and IP units).
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_process_count() -> u32 {
+    u32::try_from(process::PROCESS.len()).unwrap_or(0)
+}
+
+/// Address of the name of process function `i`.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_process_name(i: u32) -> u32 {
+    process_entry(i).map_or(0, |e| text(e.name, false))
+}
+
+/// Length of that name.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_process_name_len(i: u32) -> u32 {
+    process_entry(i).map_or(0, |e| text(e.name, true))
+}
+
+/// Number of inputs of process function `i`.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_process_input_count(i: u32) -> u32 {
+    process_entry(i).map_or(0, |e| u32::try_from(e.inputs.len()).unwrap_or(0))
+}
+
+/// Address of the name of input `k`.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_process_input_name(i: u32, k: u32) -> u32 {
+    process_entry(i)
+        .and_then(|e| e.inputs.get(k as usize))
+        .map_or(0, |s| text(s, false))
+}
+
+/// Length of that name.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_process_input_name_len(i: u32, k: u32) -> u32 {
+    process_entry(i)
+        .and_then(|e| e.inputs.get(k as usize))
+        .map_or(0, |s| text(s, true))
+}
+
+/// Number of outputs of process function `i`.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_process_output_count(i: u32) -> u32 {
+    process_entry(i).map_or(0, |e| u32::try_from(e.outputs.len()).unwrap_or(0))
+}
+
+/// Address of the name of output `k`.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_process_output_name(i: u32, k: u32) -> u32 {
+    process_entry(i)
+        .and_then(|e| e.outputs.get(k as usize))
+        .map_or(0, |s| text(s, false))
+}
+
+/// Length of that name.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_process_output_name_len(i: u32, k: u32) -> u32 {
+    process_entry(i)
+        .and_then(|e| e.outputs.get(k as usize))
+        .map_or(0, |s| text(s, true))
+}
+
+/// Call process function `i` with the f64 inputs at `psy_args_ptr()`; the results are at
+/// `psy_out_ptr()`.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_process_call(i: u32) -> i32 {
+    let Some(e) = process_entry(i) else {
+        return Code::UnknownFunction as i32;
+    };
+    let b = buf();
+    let args = b.args;
+    finish(b, (e.run)(&args), |b, v| b.out = v)
 }

@@ -1,9 +1,11 @@
 //! Independent fresh oracle probes, evaluated at the actual caller inputs.
 mod common;
+mod tool_present;
 use common::replay32::{tol32, ulps_of};
 use common::{Args, load_spec};
 use core::fmt::Write as _;
 use std::io::Write;
+use tool_present::tool_present;
 
 const FRESH: &str = include_str!("sverif/generated/fresh_points.tsv");
 
@@ -334,6 +336,9 @@ fn documentation_describes_present_bindings() {
 #[test]
 fn generated_exclusion_documentation_is_current() {
     // Given spec prose, when checked through its generator, then it is current without numeric edits.
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let result = std::process::Command::new("python3")
         .args(["-I", "tools/oracle/specgen.py", "--check-exclusions"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
@@ -902,6 +907,9 @@ fn fresh_binding_consumers() {
             cases.push(case);
         }
     }
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let child = std::process::Command::new("python3")
         .args(["-I", "tools/sverif/fresh_points.py", "--check-bindings"])
         .stdin(std::process::Stdio::piped())
@@ -1030,6 +1038,9 @@ fn fresh_vapor_pressure_deficit_balances_saturation_pressure() {
 }
 
 fn read_pinned_upstream(root: &std::path::Path) -> Option<String> {
+    if !tool_present("git", "--version") {
+        return None;
+    }
     let git = |args: &[&str]| {
         std::process::Command::new("git")
             .args(args)
@@ -1180,6 +1191,7 @@ fn c_replay_line(
 /// Given the C consumer, when the f32 replay runs, then every f32 fixture row is compared.
 /// Every fixture row is called at both widths through `capi/tests/replay.c`; the C results must
 /// equal the bits (or the error status) of the Rust API for the same arguments.
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn c_replay_compares_every_fixture_row_at_f32() {
     if std::env::var_os("RICEMATH_SVERIF_C_REPLAY").is_none() {
@@ -1214,6 +1226,9 @@ fn c_replay_compares_every_fixture_row_at_f32() {
     let dir = std::path::Path::new("target/sverif-c-replay");
     std::fs::create_dir_all(dir).expect("output dir");
     std::fs::write(dir.join("table.txt"), lines.join("\n") + "\n").expect("table");
+    if !tool_present("cc", "--version") {
+        return;
+    }
     let built = std::process::Command::new("cc")
         .args([
             "-std=c99",

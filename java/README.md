@@ -1,6 +1,6 @@
 # psychro, for Java
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-psychro/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-psychro/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-psychro/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-psychro/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-psychro/blob/main/docs/c-api.md) | [Ada](https://github.com/ricemath/ricemath-psychro/blob/main/docs/ada.md) | [Excel](https://github.com/ricemath/ricemath-psychro/blob/main/docs/excel.md) | [R](https://github.com/ricemath/ricemath-psychro/blob/main/r/README.md) | [COBOL](https://github.com/ricemath/ricemath-psychro/blob/main/cobol/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-psychro/blob/main/csharp/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#perl) | [Java (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#java) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#matlab) | [PHP (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-psychro/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-psychro/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-psychro/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-psychro/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-psychro/blob/main/docs/c-api.md) | [Ada](https://github.com/ricemath/ricemath-psychro/blob/main/docs/ada.md) | [Excel](https://github.com/ricemath/ricemath-psychro/blob/main/docs/excel.md) | [R](https://github.com/ricemath/ricemath-psychro/blob/main/r/README.md) | [COBOL](https://github.com/ricemath/ricemath-psychro/blob/main/cobol/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-psychro/blob/main/csharp/README.md) | [Perl](https://github.com/ricemath/ricemath-psychro/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-psychro/blob/main/java/README.md) | [Fortran](https://github.com/ricemath/ricemath-psychro/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-psychro/blob/main/docs/matlab.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#kotlin) | [PHP (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#vb)
 
 ## In plain words
 
@@ -8,7 +8,16 @@ Air always holds some water. This library does the sums about air and the water 
 
 ## Install
 
-Add one dependency. The jar holds the C library for each platform, so you install no C library.
+The package is not on Maven Central yet. Until then, build it from the source. You need Java 22 or later, Rust, and a copy of this repository. The package uses the Foreign Function and Memory API of Java. It has no other dependency.
+
+1. Build the C library: `cargo build --release -p ricemath-psychro-capi`. It makes the file `libricemath_psychro_capi.so` on Linux, `libricemath_psychro_capi.dylib` on macOS or `ricemath_psychro_capi.dll` on Windows, in the folder `target/release/`.
+2. Compile the classes: `javac --release 22 -d build/classes $(find java/src/main/java -name '*.java')`
+3. Make the jar: `jar --create --file ricemath-psychro.jar -C build/classes .`
+4. Put `ricemath-psychro.jar` on your class path. Start Java with `-Dricemath.psychro.lib=<full path of the C library>` and `--enable-native-access=ALL-UNNAMED`, so that Java does not warn about native access.
+
+The package looks for the C library in this order: the system property `ricemath.psychro.lib`, the environment variable `RICEMATH_PSYCHRO_LIB`, a copy packed in the jar, then the system library path.
+
+When the package is on Maven Central, this command installs it:
 
 Maven:
 
@@ -26,15 +35,7 @@ Gradle:
 implementation("com.ricemath:ricemath-psychro:0.1.2")
 ```
 
-Platforms in the jar (folder `native/<os>-<arch>/`): linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64, windows-x86_64. On another platform the loader stops with a message that names the platform and the property `ricemath.psychro.lib`.
-
-The rest of this section is for a build from source.
-
-You need Java 22 or later and the C library `ricemath_psychro_capi` (the file `libricemath_psychro_capi.so` on Linux, `.dylib` on macOS, `ricemath_psychro_capi.dll` on Windows). The package uses the Foreign Function and Memory API of Java. It has no other dependency.
-
-1. Put the compiled classes of `com.ricemath.psychro` on your class path.
-2. Tell the package where the C library is. It looks in this order: the system property `ricemath.psychro.lib`, the environment variable `RICEMATH_PSYCHRO_LIB`, a copy packed in the jar, then the system library path.
-3. Start Java with `--enable-native-access=ALL-UNNAMED`, so that Java does not warn about native access.
+The jar holds the C library for each platform, so you install no C library. Platforms in the jar (folder `native/<os>-<arch>/`): linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64, windows-x86_64. On another platform the loader stops with a message that names the platform and the property `ricemath.psychro.lib`.
 
 If no library is found, the package stops with a message that names the property `ricemath.psychro.lib` and the file name it expects.
 
@@ -104,19 +105,19 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `relHum`: Relative humidity, fraction, in 1 (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `relHum`: Relative humidity, fraction, in 1 (SI and IP forms).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb.
-- `tWetBulb`: Wet-bulb temperature, in degF.
-- `tDewPoint`: Dew-point temperature, in degF.
-- `vapPres`: Partial pressure of water vapour in moist air, in psi.
-- `moistAirEnthalpy`: Enthalpy of moist air per mass of dry air, in Btu/lb.
-- `moistAirVolume`: Specific volume of moist air per mass of dry air, in ft3/lb.
-- `degreeOfSaturation`: Degree of saturation, humidity ratio over saturated humidity ratio, in 1.
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
+- `tWetBulb`: Wet-bulb temperature, in degC (SI form) or degF (IP form).
+- `tDewPoint`: Dew-point temperature, in degC (SI form) or degF (IP form).
+- `vapPres`: Partial pressure of water vapour in moist air, in Pa (SI form) or psi (IP form).
+- `moistAirEnthalpy`: Enthalpy of moist air per mass of dry air, in J/kg (SI form) or Btu/lb (IP form).
+- `moistAirVolume`: Specific volume of moist air per mass of dry air, in m3/kg (SI form) or ft3/lb (IP form).
+- `degreeOfSaturation`: Degree of saturation, humidity ratio over saturated humidity ratio, in 1 (SI and IP forms).
 
 ### `calcFromTDewPoint`
 
@@ -126,19 +127,19 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `tDewPoint`: Dew-point temperature, in degF (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `tDewPoint`: Dew-point temperature, in degC (SI form) or degF (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb.
-- `tWetBulb`: Wet-bulb temperature, in degF.
-- `relHum`: Relative humidity, fraction, in 1.
-- `vapPres`: Partial pressure of water vapour in moist air, in psi.
-- `moistAirEnthalpy`: Enthalpy of moist air per mass of dry air, in Btu/lb.
-- `moistAirVolume`: Specific volume of moist air per mass of dry air, in ft3/lb.
-- `degreeOfSaturation`: Degree of saturation, humidity ratio over saturated humidity ratio, in 1.
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
+- `tWetBulb`: Wet-bulb temperature, in degC (SI form) or degF (IP form).
+- `relHum`: Relative humidity, fraction, in 1 (SI and IP forms).
+- `vapPres`: Partial pressure of water vapour in moist air, in Pa (SI form) or psi (IP form).
+- `moistAirEnthalpy`: Enthalpy of moist air per mass of dry air, in J/kg (SI form) or Btu/lb (IP form).
+- `moistAirVolume`: Specific volume of moist air per mass of dry air, in m3/kg (SI form) or ft3/lb (IP form).
+- `degreeOfSaturation`: Degree of saturation, humidity ratio over saturated humidity ratio, in 1 (SI and IP forms).
 
 ### `calcFromTWetBulb`
 
@@ -148,19 +149,19 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `tWetBulb`: Wet-bulb temperature, in degF (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `tWetBulb`: Wet-bulb temperature, in degC (SI form) or degF (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb.
-- `tDewPoint`: Dew-point temperature, in degF.
-- `relHum`: Relative humidity, fraction, in 1.
-- `vapPres`: Partial pressure of water vapour in moist air, in psi.
-- `moistAirEnthalpy`: Enthalpy of moist air per mass of dry air, in Btu/lb.
-- `moistAirVolume`: Specific volume of moist air per mass of dry air, in ft3/lb.
-- `degreeOfSaturation`: Degree of saturation, humidity ratio over saturated humidity ratio, in 1.
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
+- `tDewPoint`: Dew-point temperature, in degC (SI form) or degF (IP form).
+- `relHum`: Relative humidity, fraction, in 1 (SI and IP forms).
+- `vapPres`: Partial pressure of water vapour in moist air, in Pa (SI form) or psi (IP form).
+- `moistAirEnthalpy`: Enthalpy of moist air per mass of dry air, in J/kg (SI form) or Btu/lb (IP form).
+- `moistAirVolume`: Specific volume of moist air per mass of dry air, in m3/kg (SI form) or ft3/lb (IP form).
+- `degreeOfSaturation`: Degree of saturation, humidity ratio over saturated humidity ratio, in 1 (SI and IP forms).
 
 ### `degreeOfSaturation`
 
@@ -170,13 +171,13 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Degree of saturation, humidity ratio over saturated humidity ratio, in 1.
+- Degree of saturation, humidity ratio over saturated humidity ratio, in 1 (SI and IP forms).
 
 ### `dryAirDensity`
 
@@ -186,12 +187,12 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Density of dry air, in lb/ft3.
+- Density of dry air, in kg/m3 (SI form) or lb/ft3 (IP form).
 
 ### `dryAirEnthalpy`
 
@@ -201,11 +202,11 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
 
 **Result:**
 
-- Enthalpy of dry air, in Btu/lb.
+- Enthalpy of dry air, in J/kg (SI form) or Btu/lb (IP form).
 
 ### `dryAirVolume`
 
@@ -215,12 +216,12 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Specific volume of dry air, in ft3/lb.
+- Specific volume of dry air, in m3/kg (SI form) or ft3/lb (IP form).
 
 ### `humRatioFromEnthalpyAndTDryBulb`
 
@@ -230,12 +231,12 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `enthalpy`: Enthalpy of moist air per mass of dry air, in Btu/lb (SI form).
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
+- `enthalpy`: Enthalpy of moist air per mass of dry air, in J/kg (SI form) or Btu/lb (IP form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
 
 **Result:**
 
-- Humidity ratio, mass of water per mass of dry air, in lb/lb.
+- Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
 
 ### `humRatioFromRelHum`
 
@@ -245,13 +246,13 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `relHum`: Relative humidity, fraction, in 1 (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `relHum`: Relative humidity, fraction, in 1 (SI and IP forms).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Humidity ratio, mass of water per mass of dry air, in lb/lb.
+- Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
 
 ### `humRatioFromSpecificHum`
 
@@ -261,11 +262,11 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `specificHum`: Specific humidity, mass of water per mass of moist air, in lb/lb (SI form).
+- `specificHum`: Specific humidity, mass of water per mass of moist air, in kg/kg (SI form) or lb/lb (IP form).
 
 **Result:**
 
-- Humidity ratio, mass of water per mass of dry air, in lb/lb.
+- Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
 
 ### `humRatioFromTDewPoint`
 
@@ -275,12 +276,12 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `tDewPoint`: Dew-point temperature, in degF (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDewPoint`: Dew-point temperature, in degC (SI form) or degF (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Humidity ratio, mass of water per mass of dry air, in lb/lb.
+- Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
 
 ### `humRatioFromTWetBulb`
 
@@ -290,13 +291,13 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `tWetBulb`: Wet-bulb temperature, in degF (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `tWetBulb`: Wet-bulb temperature, in degC (SI form) or degF (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Humidity ratio, mass of water per mass of dry air, in lb/lb.
+- Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
 
 ### `humRatioFromVapPres`
 
@@ -306,12 +307,12 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `vapPres`: Partial pressure of water vapour in moist air, in psi (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `vapPres`: Partial pressure of water vapour in moist air, in Pa (SI form) or psi (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Humidity ratio, mass of water per mass of dry air, in lb/lb.
+- Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
 
 ### `moistAirDensity`
 
@@ -321,13 +322,13 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Density of moist air (mass of dry air plus water per volume), in lb/ft3.
+- Density of moist air (mass of dry air plus water per volume), in kg/m3 (SI form) or lb/ft3 (IP form).
 
 ### `moistAirEnthalpy`
 
@@ -337,12 +338,12 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
 
 **Result:**
 
-- Enthalpy of moist air per mass of dry air, in Btu/lb.
+- Enthalpy of moist air per mass of dry air, in J/kg (SI form) or Btu/lb (IP form).
 
 ### `moistAirVolume`
 
@@ -352,13 +353,13 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Specific volume of moist air per mass of dry air, in ft3/lb.
+- Specific volume of moist air per mass of dry air, in m3/kg (SI form) or ft3/lb (IP form).
 
 ### `relHumFromHumRatio`
 
@@ -368,13 +369,13 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Relative humidity, fraction, in 1.
+- Relative humidity, fraction, in 1 (SI and IP forms).
 
 ### `relHumFromTDewPoint`
 
@@ -384,12 +385,12 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `tDewPoint`: Dew-point temperature, in degF (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `tDewPoint`: Dew-point temperature, in degC (SI form) or degF (IP form).
 
 **Result:**
 
-- Relative humidity, fraction, in 1.
+- Relative humidity, fraction, in 1 (SI and IP forms).
 
 ### `relHumFromTWetBulb`
 
@@ -399,13 +400,13 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `tWetBulb`: Wet-bulb temperature, in degF (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `tWetBulb`: Wet-bulb temperature, in degC (SI form) or degF (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Relative humidity, fraction, in 1.
+- Relative humidity, fraction, in 1 (SI and IP forms).
 
 ### `relHumFromVapPres`
 
@@ -415,12 +416,12 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `vapPres`: Partial pressure of water vapour in moist air, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `vapPres`: Partial pressure of water vapour in moist air, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Relative humidity, fraction, in 1.
+- Relative humidity, fraction, in 1 (SI and IP forms).
 
 ### `satAirEnthalpy`
 
@@ -430,12 +431,12 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Enthalpy of saturated air per mass of dry air, in Btu/lb.
+- Enthalpy of saturated air per mass of dry air, in J/kg (SI form) or Btu/lb (IP form).
 
 ### `satHumRatio`
 
@@ -445,12 +446,12 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Humidity ratio of saturated air, in lb/lb.
+- Humidity ratio of saturated air, in kg/kg (SI form) or lb/lb (IP form).
 
 ### `satVapPres`
 
@@ -460,11 +461,11 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
 
 **Result:**
 
-- Saturation vapour pressure, in psi.
+- Saturation vapour pressure, in Pa (SI form) or psi (IP form).
 
 ### `seaLevelPressure`
 
@@ -474,13 +475,13 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `stationPressure`: Observed pressure at the station altitude, in psi (SI form).
-- `altitude`: Altitude above sea level, in ft (SI form).
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
+- `stationPressure`: Observed pressure at the station altitude, in Pa (SI form) or psi (IP form).
+- `altitude`: Altitude above sea level, in m (SI form) or ft (IP form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
 
 **Result:**
 
-- Pressure reduced to sea level, in psi.
+- Pressure reduced to sea level, in Pa (SI form) or psi (IP form).
 
 ### `specificHumFromHumRatio`
 
@@ -490,11 +491,11 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (SI form).
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
 
 **Result:**
 
-- Specific humidity, mass of water per mass of moist air, in lb/lb.
+- Specific humidity, mass of water per mass of moist air, in kg/kg (SI form) or lb/lb (IP form).
 
 ### `standardAtmPressure`
 
@@ -504,11 +505,11 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `altitude`: Altitude above sea level, in ft (SI form).
+- `altitude`: Altitude above sea level, in m (SI form) or ft (IP form).
 
 **Result:**
 
-- Pressure of the standard atmosphere at the altitude, in psi.
+- Pressure of the standard atmosphere at the altitude, in Pa (SI form) or psi (IP form).
 
 ### `standardAtmTemperature`
 
@@ -518,11 +519,11 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `altitude`: Altitude above sea level, in ft (SI form).
+- `altitude`: Altitude above sea level, in m (SI form) or ft (IP form).
 
 **Result:**
 
-- Temperature of the standard atmosphere at the altitude, in degF.
+- Temperature of the standard atmosphere at the altitude, in degC (SI form) or degF (IP form).
 
 ### `stationPressure`
 
@@ -532,13 +533,13 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `seaLevelPressure`: Pressure reduced to sea level, in psi (SI form).
-- `altitude`: Altitude above sea level, in ft (SI form).
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
+- `seaLevelPressure`: Pressure reduced to sea level, in Pa (SI form) or psi (IP form).
+- `altitude`: Altitude above sea level, in m (SI form) or ft (IP form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
 
 **Result:**
 
-- Observed pressure at the station altitude, in psi.
+- Observed pressure at the station altitude, in Pa (SI form) or psi (IP form).
 
 ### `tCelsiusFromTKelvin`
 
@@ -548,7 +549,7 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `tKelvin`: Temperature in kelvin, in K (SI form).
+- `tKelvin`: Temperature in kelvin, in K.
 
 **Result:**
 
@@ -562,13 +563,13 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Dew-point temperature, in degF.
+- Dew-point temperature, in degC (SI form) or degF (IP form).
 
 ### `tDewPointFromRelHum`
 
@@ -578,12 +579,12 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `relHum`: Relative humidity, fraction, in 1 (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `relHum`: Relative humidity, fraction, in 1 (SI and IP forms).
 
 **Result:**
 
-- Dew-point temperature, in degF.
+- Dew-point temperature, in degC (SI form) or degF (IP form).
 
 ### `tDewPointFromTWetBulb`
 
@@ -593,13 +594,13 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `tWetBulb`: Wet-bulb temperature, in degF (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `tWetBulb`: Wet-bulb temperature, in degC (SI form) or degF (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Dew-point temperature, in degF.
+- Dew-point temperature, in degC (SI form) or degF (IP form).
 
 ### `tDewPointFromVapPres`
 
@@ -609,12 +610,12 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `vapPres`: Partial pressure of water vapour in moist air, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `vapPres`: Partial pressure of water vapour in moist air, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Dew-point temperature, in degF.
+- Dew-point temperature, in degC (SI form) or degF (IP form).
 
 ### `tDryBulbFromEnthalpyAndHumRatio`
 
@@ -624,12 +625,12 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `enthalpy`: Enthalpy of moist air per mass of dry air, in Btu/lb (SI form).
-- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (SI form).
+- `enthalpy`: Enthalpy of moist air per mass of dry air, in J/kg (SI form) or Btu/lb (IP form).
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
 
 **Result:**
 
-- Dry-bulb temperature, in degF.
+- Dry-bulb temperature, in degC (SI form) or degF (IP form).
 
 ### `tDryBulbFromMoistAirVolumeAndHumRatio`
 
@@ -639,13 +640,13 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `volume`: Specific volume of moist air per mass of dry air, in ft3/lb (SI form).
-- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `volume`: Specific volume of moist air per mass of dry air, in m3/kg (SI form) or ft3/lb (IP form).
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Dry-bulb temperature, in degF.
+- Dry-bulb temperature, in degC (SI form) or degF (IP form).
 
 ### `tFahrenheitFromTRankine`
 
@@ -655,7 +656,7 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `tRankine`: Temperature in degrees Rankine, in degR (SI form).
+- `tRankine`: Temperature in degrees Rankine, in degR.
 
 **Result:**
 
@@ -669,7 +670,7 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `tCelsius`: Temperature in degrees Celsius, in degC (SI form).
+- `tCelsius`: Temperature in degrees Celsius, in degC.
 
 **Result:**
 
@@ -683,7 +684,7 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `tFahrenheit`: Temperature in degrees Fahrenheit, in degF (SI form).
+- `tFahrenheit`: Temperature in degrees Fahrenheit, in degF.
 
 **Result:**
 
@@ -697,13 +698,13 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Wet-bulb temperature, in degF.
+- Wet-bulb temperature, in degC (SI form) or degF (IP form).
 
 ### `tWetBulbFromRelHum`
 
@@ -713,13 +714,13 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `relHum`: Relative humidity, fraction, in 1 (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `relHum`: Relative humidity, fraction, in 1 (SI and IP forms).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Wet-bulb temperature, in degF.
+- Wet-bulb temperature, in degC (SI form) or degF (IP form).
 
 ### `tWetBulbFromTDewPoint`
 
@@ -729,13 +730,13 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `tDewPoint`: Dew-point temperature, in degF (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `tDewPoint`: Dew-point temperature, in degC (SI form) or degF (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Wet-bulb temperature, in degF.
+- Wet-bulb temperature, in degC (SI form) or degF (IP form).
 
 ### `vapPresFromHumRatio`
 
@@ -745,12 +746,12 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Partial pressure of water vapour in moist air, in psi.
+- Partial pressure of water vapour in moist air, in Pa (SI form) or psi (IP form).
 
 ### `vapPresFromRelHum`
 
@@ -760,12 +761,12 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `relHum`: Relative humidity, fraction, in 1 (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `relHum`: Relative humidity, fraction, in 1 (SI and IP forms).
 
 **Result:**
 
-- Partial pressure of water vapour in moist air, in psi.
+- Partial pressure of water vapour in moist air, in Pa (SI form) or psi (IP form).
 
 ### `vapPresFromTDewPoint`
 
@@ -775,11 +776,11 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `tDewPoint`: Dew-point temperature, in degF (SI form).
+- `tDewPoint`: Dew-point temperature, in degC (SI form) or degF (IP form).
 
 **Result:**
 
-- Partial pressure of water vapour in moist air, in psi.
+- Partial pressure of water vapour in moist air, in Pa (SI form) or psi (IP form).
 
 ### `vaporPressureDeficit`
 
@@ -789,13 +790,13 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Vapour pressure deficit, in psi.
+- Vapour pressure deficit, in Pa (SI form) or psi (IP form).
 
 ## Numbers with an uncertainty
 
@@ -867,6 +868,400 @@ See [numbers with an uncertainty](https://github.com/ricemath/ricemath-psychro/b
 ## Help
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-psychro/issues). The Java files are at <https://github.com/ricemath/ricemath-psychro/tree/main/java>.
+
+## Comfort and air process functions in detail
+
+Each section below has the plain words, the call, the inputs, the result and the errors of one function. The order is the order of the functions page.
+
+### `heatIndexF`
+
+**In plain words:** Tells you how hot the air feels when it is warm and humid. Use it for a weather station or a work-safety log.
+
+**Call:**
+```java
+Comfort.heatIndexF(double tF, double relHum) returns double
+```
+**Inputs:**
+- `t_f`: air temperature, in degF. Allowed: 80 or more.
+- `rel_hum`: relative humidity as a fraction. Allowed: 0.4 to 1.
+
+**Result:** Heat index, in degF.
+
+**Errors:**
+- `t_f` is below 80 or `rel_hum` is below 0.4 (the fitted range). The error kind is `out_of_range`.
+- `rel_hum` is above 1 or below 0. The error kind is `out_of_range`.
+
+### `heatIndexC`
+
+**In plain words:** The same 'feels like' heat value, with the temperature in degC.
+
+**Call:**
+```java
+Comfort.heatIndexC(double tC, double relHum) returns double
+```
+**Inputs:**
+- `t_c`: air temperature, in degC. Allowed: 26.67 (80 degF) or more.
+- `rel_hum`: relative humidity as a fraction. Allowed: 0.4 to 1.
+
+**Result:** Heat index, in degC.
+
+**Errors:**
+- `t_c` is below 26.67 or `rel_hum` is below 0.4. The error kind is `out_of_range`.
+- An input is NaN or infinite. The error kind is `non_finite`.
+
+### `heatIndexFOrAir`
+
+**In plain words:** Gives the heat index in degF, or the air temperature when the heat index does not apply.
+
+**Call:**
+```java
+Comfort.heatIndexFOrAir(double tF, double relHum) returns double
+```
+**Inputs:**
+- `t_f`: air temperature, in degF.
+- `rel_hum`: relative humidity as a fraction, 0 to 1.
+
+**Result:** Heat index, or `t_f` outside the fitted range.
+
+**Errors:**
+- An input is NaN or infinite, or `rel_hum` is outside 0 to 1.
+
+### `heatIndexCOrAir`
+
+**In plain words:** Gives the heat index in degC, or the air temperature when the heat index does not apply.
+
+**Call:**
+```java
+Comfort.heatIndexCOrAir(double tC, double relHum) returns double
+```
+**Inputs:**
+- `t_c`: air temperature, in degC.
+- `rel_hum`: relative humidity as a fraction, 0 to 1.
+
+**Result:** Heat index, or `t_c` outside the fitted range.
+
+**Errors:**
+- An input is NaN or infinite, or `rel_hum` is outside 0 to 1.
+
+### `heatIndexInFittedRange`
+
+**In plain words:** Tells you whether the heat index formula applies to a temperature and humidity.
+
+**Call:**
+```java
+Comfort.heatIndexInFittedRange(double tF, double relHum) returns int
+```
+**Inputs:**
+- `t_f`: air temperature, in degF.
+- `rel_hum`: relative humidity as a fraction.
+
+**Result:** `true` when `t_f` is 80 or more and `rel_hum` is 0.4 or more.
+
+**Errors:**
+- It does not fail. A NaN gives `false`.
+
+### `windChillF`
+
+**In plain words:** Tells you how cold the air feels with the wind. Use it for cold-weather displays.
+
+**Call:**
+```java
+Comfort.windChillF(double tF, double vMph) returns double
+```
+**Inputs:**
+- `t_f`: air temperature, in degF. Allowed: 50 or less.
+- `v_mph`: wind speed, in miles per hour. Allowed: more than 3.
+
+**Result:** Wind chill, in degF.
+
+**Errors:**
+- `t_f` is above 50 or `v_mph` is 3 or less. The error kind is `out_of_range`.
+- An input is NaN or infinite. The error kind is `non_finite`.
+
+### `windChillFOrAir`
+
+**In plain words:** Gives the wind chill in degF, or the air temperature when the wind chill does not apply.
+
+**Call:**
+```java
+Comfort.windChillFOrAir(double tF, double vMph) returns double
+```
+**Inputs:**
+- `t_f`: air temperature, in degF.
+- `v_mph`: wind speed, in miles per hour.
+
+**Result:** Wind chill, or `t_f` outside the valid range.
+
+**Errors:**
+- An input is NaN or infinite.
+
+### `windChillC`
+
+**In plain words:** The same wind chill, with the temperature in degC and the wind in km/h.
+
+**Call:**
+```java
+Comfort.windChillC(double tC, double vKmh) returns double
+```
+**Inputs:**
+- `t_c`: air temperature, in degC. Allowed: 10 or less.
+- `v_kmh`: wind speed, in km/h. Allowed: more than 4.828032.
+
+**Result:** Wind chill, in degC.
+
+**Errors:**
+- `t_c` is above 10 or `v_kmh` is too low. The error kind is `out_of_range`.
+- An input is NaN or infinite. The error kind is `non_finite`.
+
+### `windChillCOrAir`
+
+**In plain words:** Gives the wind chill in degC, or the air temperature when the wind chill does not apply.
+
+**Call:**
+```java
+Comfort.windChillCOrAir(double tC, double vKmh) returns double
+```
+**Inputs:**
+- `t_c`: air temperature, in degC.
+- `v_kmh`: wind speed, in km/h.
+
+**Result:** Wind chill, or `t_c` outside the valid range.
+
+**Errors:**
+- An input is NaN or infinite.
+
+### `humidex`
+
+**In plain words:** Tells you how hot and humid the air feels in the Canadian humidex scale.
+
+**Call:**
+```java
+Comfort.humidex(double tC, double dewPointC) returns double
+```
+**Inputs:**
+- `t_c`: air temperature, in degC.
+- `dew_point_c`: dew point, in degC. Allowed: above -273.15 and not above `t_c`.
+
+**Result:** Humidex (a number on a degC-like scale).
+
+**Errors:**
+- `dew_point_c` is above `t_c`. The error kind is `inconsistent_inputs`.
+- `dew_point_c` is at or below -273.15. The error kind is `out_of_range`.
+- An input is NaN or infinite. The error kind is `non_finite`.
+
+### `humidexFromRh`
+
+**In plain words:** The humidex from a temperature and a relative humidity.
+
+**Call:**
+```java
+Comfort.humidexFromRh(double tC, double relHum) returns double
+```
+**Inputs:**
+- `t_c`: air temperature, in degC.
+- `rel_hum`: relative humidity as a fraction, 0 to 1.
+
+**Result:** Humidex.
+
+**Errors:**
+- The errors of the dew-point function and of humidex. A relative humidity outside 0 to 1 is `out_of_range`.
+
+### `humidexBand`
+
+**In plain words:** Puts a humidex value into one of five ranges.
+
+**Call:**
+```java
+Comfort.humidexBand(double h) returns int
+```
+**Inputs:**
+- `h`: a humidex value.
+
+**Result:** One of `Under20`, `From20To29`, `From30To39`, `From40To45`, `Over45`.
+
+**Errors:**
+- It does not fail. A NaN gives `Under20`.
+
+### `mixStreams`
+
+**In plain words:** Mixes two air streams and gives the state of the mixture. Use it for return air and outside air.
+
+**Call:**
+```java
+Comfort.mixStreamsSi(double m1, double t1, double w1, double m2, double t2, double w2, double pressure) returns MixResult
+Comfort.mixStreamsIp(double m1, double t1, double w1, double m2, double t2, double w2, double pressure) returns MixResult
+```
+
+The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP units.
+
+**Inputs:** `m1`, `m2` (dry-air flows, kg/s, above 0); `t1`, `t2` (degC); `w1`, `w2` (humidity ratios, kg/kg, 0 or more); `pressure` (Pa, above 0).
+
+**Result:** A `MixResult` with the dry-air flow, the dry-bulb temperature, the humidity ratio, the enthalpy, the relative humidity and `fog`. When `fog` is true, liquid water forms; the state shown is the formal one and the true final state is not computed.
+
+**Errors:** a flow is 0 or below, a humidity ratio is below 0, the pressure is 0 or below, or a number is not finite.
+
+### `mixFractionForTemperature`
+
+**In plain words:** Finds the share of stream 1 in the mixture that gives a wanted temperature.
+
+**Call:**
+```java
+Comfort.mixFractionForTemperatureSi(double t1, double w1, double t2, double w2, double tTarget, double pressure) returns double
+Comfort.mixFractionForTemperatureIp(double t1, double w1, double t2, double w2, double tTarget, double pressure) returns double
+```
+
+The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP units.
+
+**Inputs:** `t1`, `w1`, `t2`, `w2`, `t_target` (degC) and `pressure` (Pa).
+
+**Result:** The dry-air mass fraction of stream 1, from 0 to 1.
+
+**Errors:** `t_target` is outside the two stream temperatures, or `t1` equals `t2`.
+
+### `mixFractionForHumidity`
+
+**In plain words:** Finds the share of stream 1 that gives a wanted humidity ratio: `(w_target - w2) / (w1 - w2)`.
+
+**Call:**
+```java
+Comfort.mixFractionForHumiditySi(double w1, double w2, double wTarget) returns double
+Comfort.mixFractionForHumidityIp(double w1, double w2, double wTarget) returns double
+```
+
+The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP units.
+
+**Inputs:** `w1`, `w2`, `w_target` (kg/kg).
+
+**Result:** The dry-air mass fraction of stream 1, from 0 to 1.
+
+**Errors:** `w_target` is outside the two streams, or `w1` equals `w2`.
+
+### `sensibleHeat`
+
+**In plain words:** The heat to warm or cool air when its humidity ratio does not change, in W for a flow in kg/s.
+
+**Call:**
+```java
+Comfort.sensibleHeatSi(double m, double tIn, double tOut, double w, double pressure) returns double
+Comfort.sensibleHeatIp(double m, double tIn, double tOut, double w, double pressure) returns double
+```
+
+The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP units.
+
+**Inputs:** `m` (kg/s), `t_in`, `t_out` (degC), `w` (kg/kg), `pressure` (Pa).
+
+**Result:** `m (h(t_out, w) - h(t_in, w))`; positive for heating.
+
+**Errors:** `w` is below 0 or the pressure is 0 or below.
+
+### `coilLoads`
+
+**In plain words:** The condensate and the heat taken out by a cooling coil that also dries the air, split into a sensible and a latent part.
+
+**Call:**
+```java
+Comfort.coilLoadsSi(double m, double tIn, double wIn, double tOut, double wOut, double tCondensate) returns CoilLoads
+Comfort.coilLoadsIp(double m, double tIn, double wIn, double tOut, double wOut, double tCondensate) returns CoilLoads
+```
+
+The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP units.
+
+**Inputs:** `m` (kg/s), `t_in`, `w_in`, `t_out`, `w_out`, `t_condensate` (degC).
+
+**Result:** `CoilLoads`: condensate flow, total, sensible, latent and sensible heat ratio. The split is a convention: the sensible part is the cooling at the outlet humidity ratio. The condensate enthalpy uses 4186 J/(kg K), a round value that is not from a read source.
+
+**Errors:** a flow is 0 or below, a humidity ratio is below 0, or `w_out` is above `w_in`.
+
+### `humidifySteam`
+
+**In plain words:** The state of the air after steam is added. You give the specific enthalpy of the steam in the reference state of the crate (liquid water at 0 degC is 0); the crate has no steam table.
+
+**Call:**
+```java
+Comfort.humidifySteamSi(double m, double tIn, double wIn, double steamFlow, double steamEnthalpy, double pressure) returns ProcessState
+Comfort.humidifySteamIp(double m, double tIn, double wIn, double steamFlow, double steamEnthalpy, double pressure) returns ProcessState
+```
+
+The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP units.
+
+**Inputs:** `m`, `steam_flow` (kg/s), `t_in` (degC), `w_in` (kg/kg), `steam_enthalpy` (J/kg), `pressure` (Pa).
+
+**Result:** A `ProcessState` with temperature, humidity ratio, enthalpy and relative humidity.
+
+**Errors:** `m` is 0 or below, the steam flow or humidity ratio is below 0, or a number is not finite.
+
+### `humidifyAdiabatic`
+
+**In plain words:** The state after a spray or pad humidifier or a direct evaporative cooler. The wet-bulb temperature stays constant.
+
+**Call:**
+```java
+Comfort.humidifyAdiabaticSi(double tIn, double wIn, double effectiveness, double pressure) returns ProcessState
+Comfort.humidifyAdiabaticIp(double tIn, double wIn, double effectiveness, double pressure) returns ProcessState
+```
+
+The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP units.
+
+**Inputs:** `t_in` (degC), `w_in` (kg/kg), `effectiveness` (0 to 1), `pressure` (Pa).
+
+**Result:** A `ProcessState`; `t_out = t_in - effectiveness (t_in - t_wb)`.
+
+**Errors:** the effectiveness is outside 0 to 1, or the humidity ratio is below 0.
+
+### `coilBypass`
+
+**In plain words:** The air state after a coil with a bypass factor: a share of the air passes the coil unchanged, the rest leaves saturated at the apparatus dew point. Textbooks often define the factor with temperatures, and then the values differ a little.
+
+**Call:**
+```java
+Comfort.coilBypassSi(double tIn, double wIn, double tApparatusDewPoint, double bypassFactor, double pressure) returns ProcessState
+Comfort.coilBypassIp(double tIn, double wIn, double tApparatusDewPoint, double bypassFactor, double pressure) returns ProcessState
+```
+
+The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP units.
+
+**Inputs:** `t_in` (degC), `w_in` (kg/kg), `t_apparatus_dew_point` (degC), `bypass_factor` (0 to 1), `pressure` (Pa).
+
+**Result:** A `ProcessState`. Factor 1 gives the inlet air; factor 0 gives the saturated air.
+
+**Errors:** the bypass factor is outside 0 to 1, or the humidity ratio is below 0.
+
+### `bypassFactorOf`
+
+**In plain words:** The bypass factor from enthalpies: `(h_out - h_adp) / (h_in - h_adp)`.
+
+**Call:**
+```java
+Comfort.bypassFactorOfSi(double hIn, double hOut, double hAdp) returns double
+Comfort.bypassFactorOfIp(double hIn, double hOut, double hAdp) returns double
+```
+
+The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP units.
+
+**Inputs:** `h_in`, `h_out`, `h_adp` (J/kg of dry air).
+
+**Result:** The factor, without a unit.
+
+**Errors:** `h_in` equals `h_adp`.
+
+### `dryAirMassFlow`
+
+**In plain words:** Turns a volume flow of moist air into a flow of dry air: `volume_flow / v`.
+
+**Call:**
+```java
+Comfort.dryAirMassFlowSi(double volumeFlow, double t, double w, double pressure) returns double
+Comfort.dryAirMassFlowIp(double volumeFlow, double t, double w, double pressure) returns double
+```
+
+The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP units.
+
+**Inputs:** `volume_flow` (m3/s, above 0), `t` (degC), `w` (kg/kg), `pressure` (Pa).
+
+**Result:** The dry-air flow, in kg/s.
+
+**Errors:** the volume flow is 0 or below, the humidity ratio is below 0, or the pressure is 0 or below.
+
 
 <!-- comfort-functions:begin (python3 -I tools/gen_comfort_pages.py) -->
 
