@@ -116,12 +116,12 @@ func TestComfortOrAirBandAndSingle(t *testing.T) {
 
 func TestComfortDoesNotAllocate(t *testing.T) {
 	n := testing.AllocsPerRun(100, func() {
-		_, _ = HeatIndexF(90, 0.85)
-		_, _ = HeatIndexC(32, 0.85)
-		_, _ = WindChillF(20, 15)
-		_, _ = WindChillC(-10, 25)
-		_, _ = Humidex(30, 20)
-		_, _ = HeatIndexF32(90, 0.85)
+		noErr(t, HeatIndexF(90, 0.85))
+		noErr(t, HeatIndexC(32, 0.85))
+		noErr(t, WindChillF(20, 15))
+		noErr(t, WindChillC(-10, 25))
+		noErr(t, Humidex(30, 20))
+		noErr(t, HeatIndexF32(90, 0.85))
 		_ = HumidexBandOf(33)
 	})
 	if n != 0 {
@@ -129,7 +129,19 @@ func TestComfortDoesNotAllocate(t *testing.T) {
 	}
 }
 
-func num(m map[string]any, k string) float64 { v, _ := m[k].(float64); return v }
+func noErr[T any](t *testing.T, _ T, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func num(m map[string]any, k string) float64 {
+	if v, ok := m[k].(float64); ok {
+		return v
+	}
+	return 0
+}
 
 func runProcessCase(t *testing.T, fn, id string, i, e map[string]any, chk func(string, float64, float64)) error {
 	t.Helper()
@@ -143,7 +155,11 @@ func runProcessCase(t *testing.T, fn, id string, i, e map[string]any, chk func(s
 		chk(id, g.HumRatio, num(e, "hum_ratio"))
 		chk(id, g.Enthalpy, num(e, "enthalpy"))
 		chk(id, g.RelHum, num(e, "rel_hum"))
-		if want, _ := e["fog"].(bool); g.Fog != want {
+		want := false
+		if b, ok := e["fog"].(bool); ok {
+			want = b
+		}
+		if g.Fog != want {
 			t.Errorf("%s: fog", id)
 		}
 	case "mix_fraction_for_humidity":
