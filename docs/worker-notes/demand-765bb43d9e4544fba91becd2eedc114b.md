@@ -1,1 +1,2 @@
 Start: fix gate lint failures (allow attr in tests/comfort.rs, noqa in gen_comfort.py, src/comfort.rs exception, ruff baseline).
+- 2026-12-25T01:00:32Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-765bb43d9e4544fba91becd2eedc114b.md, src/comfort.rs, tests/comfort.rs, tools/oracle/gen_comfort.py.
