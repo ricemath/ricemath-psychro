@@ -113,6 +113,11 @@ end
 %! f32 = cellfun(@(r) strcmp(r{1}, 'F32'), rows);
 %! have(f32) = strcat(have(f32), '_f32');
 %! names = ricemath_psychro_mex('functions');
+%! % The comfort and air process functions have no bit rows; test_comfort replays their own
+%! % reference rows (tests/fixtures/comfort and tests/fixtures/process).
+%! own = ['^(heat_index|wind_chill|humidex|mix_|sensible_heat|coil_|humidify_|' ...
+%!        'bypass_factor|dry_air_mass_flow)'];
+%! names = names(cellfun(@isempty, regexp(names, own, 'once')));
 %! missing = names(~ismember(names, have));
 %! printf('%d bound functions, %d without a row\n', numel(names), numel(missing));
 %! if ~isempty(missing)

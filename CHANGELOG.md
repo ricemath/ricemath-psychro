@@ -10,6 +10,7 @@ Before version 1.0, a change of the minor number can change the API.
 - Python: the workflow `wheels.yml` builds a source package that needs no built C library, and wheels for free-threaded Python 3.14t (artifacts `extra-...`; nothing is published).
 - Rust has a `process` module for air-conditioning processes: mixing of two streams (with a fog flag), coil loads, steam and adiabatic humidifiers, the bypass factor, and uncertainty forms for mixing and coil loads. SI and IP.
 - Rust: the new module `comfort` has the heat index, wind chill and humidex, with `f32` forms, fitted ranges, `_or_air` forms and `_u` forms with an optional fit uncertainty. Present functions do not change.
+- MATLAB and Octave, R, Fortran and COBOL bind the 44 comfort and air process functions of the C library (generated from the C header). The Excel XLL does not have them yet.
 - C library: 44 new functions for the comfort indices and the air processes (`capi/generated/ricemath_psychro_comfort.h`). Process results are caller-owned structs. Other languages follow in later tasks.
 - Go and Ada have the comfort indices and air processes; the wasm module has the 12 comfort functions (`psy_comfort_call`), with 32-bit forms. The Excel add-in does not yet.
 - C archives: Windows on ARM64, and Linux and Windows builds for x86-64-v3 and x86-64-v4 (the normal archive stays baseline).
