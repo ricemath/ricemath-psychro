@@ -7,6 +7,7 @@ Before version 1.0, a change of the minor number can change the API.
 
 ## Unreleased
 
+- Rust has a `process` module for air-conditioning processes: mixing of two streams (with a fog flag), coil loads, steam and adiabatic humidifiers, the bypass factor, and uncertainty forms for mixing and coil loads. SI and IP.
 - Rust: the new module `comfort` has the heat index, wind chill and humidex, with `f32` forms, fitted ranges, `_or_air` forms and `_u` forms with an optional fit uncertainty. Present functions do not change.
 - C archives: Windows on ARM64, and Linux and Windows builds for x86-64-v3 and x86-64-v4 (the normal archive stays baseline).
 

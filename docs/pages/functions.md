@@ -1507,6 +1507,192 @@ These functions are in the module `comfort`. Relative humidity is a fraction fro
 **How it fits:** See also [humidex](#humidex).
 
 
+## Air-conditioning processes
+
+These functions are in the `process` module of the Rust crate (SI units; `process::ip` has the same names in IP units). Each flow is a flow of DRY air, in kg/s. The balances for dry air, water and energy are derived for this crate at constant pressure; no handbook was read.
+
+### mix_streams
+
+**In plain words:** Mixes two air streams and gives the state of the mixture. Use it for return air and outside air.
+
+**Inputs:** `m1`, `m2` (dry-air flows, kg/s, above 0); `t1`, `t2` (degC); `w1`, `w2` (humidity ratios, kg/kg, 0 or more); `pressure` (Pa, above 0).
+
+**Result:** A `MixResult` with the dry-air flow, the dry-bulb temperature, the humidity ratio, the enthalpy, the relative humidity and `fog`. When `fog` is true, liquid water forms; the state shown is the formal one and the true final state is not computed.
+
+**It fails when:** a flow is 0 or below, a humidity ratio is below 0, the pressure is 0 or below, or a number is not finite.
+
+**Example:**
+
+```rust
+use ricemath_psychro::process;
+let r = process::mix_streams(1.0, 5.0, 0.004, 1.0, 25.0, 0.010, 101_325.0)?;
+assert!((r.hum_ratio - 0.007).abs() < 1e-15);
+```
+
+**With an uncertainty:** `mix_streams_u` (inputs independent; first-order, central differences).
+
+### mix_fraction_for_temperature
+
+**In plain words:** Finds the share of stream 1 in the mixture that gives a wanted temperature.
+
+**Inputs:** `t1`, `w1`, `t2`, `w2`, `t_target` (degC) and `pressure` (Pa).
+
+**Result:** The dry-air mass fraction of stream 1, from 0 to 1.
+
+**It fails when:** `t_target` is outside the two stream temperatures, or `t1` equals `t2`.
+
+**Example:**
+
+```rust
+use ricemath_psychro::process;
+let f = process::mix_fraction_for_temperature(30.0, 0.012, 10.0, 0.004, 20.0, 101_325.0)?;
+assert!(f > 0.4 && f < 0.6);
+```
+
+### mix_fraction_for_humidity
+
+**In plain words:** Finds the share of stream 1 that gives a wanted humidity ratio: `(w_target - w2) / (w1 - w2)`.
+
+**Inputs:** `w1`, `w2`, `w_target` (kg/kg).
+
+**Result:** The dry-air mass fraction of stream 1, from 0 to 1.
+
+**It fails when:** `w_target` is outside the two streams, or `w1` equals `w2`.
+
+**Example:**
+
+```rust
+use ricemath_psychro::process;
+assert!((process::mix_fraction_for_humidity(0.010, 0.004, 0.008)? - 2.0 / 3.0).abs() < 1e-15);
+```
+
+### sensible_heat
+
+**In plain words:** The heat to warm or cool air when its humidity ratio does not change, in W for a flow in kg/s.
+
+**Inputs:** `m` (kg/s), `t_in`, `t_out` (degC), `w` (kg/kg), `pressure` (Pa).
+
+**Result:** `m (h(t_out, w) - h(t_in, w))`; positive for heating.
+
+**It fails when:** `w` is below 0 or the pressure is 0 or below.
+
+**Example:**
+
+```rust
+use ricemath_psychro::process;
+let q = process::sensible_heat(1.0, 10.0, 20.0, 0.005, 101_325.0)?;
+assert!(q > 10_000.0);
+```
+
+### coil_loads
+
+**In plain words:** The condensate and the heat taken out by a cooling coil that also dries the air, split into a sensible and a latent part.
+
+**Inputs:** `m` (kg/s), `t_in`, `w_in`, `t_out`, `w_out`, `t_condensate` (degC).
+
+**Result:** `CoilLoads`: condensate flow, total, sensible, latent and sensible heat ratio. The split is a convention: the sensible part is the cooling at the outlet humidity ratio. The condensate enthalpy uses 4186 J/(kg K), a round value that is not from a read source.
+
+**It fails when:** a flow is 0 or below, a humidity ratio is below 0, or `w_out` is above `w_in`.
+
+**Example:**
+
+```rust
+use ricemath_psychro::process;
+let c = process::coil_loads(1.0, 30.0, 0.0140, 12.0, 0.0085, 12.0)?;
+assert!((c.condensate_flow - 0.0055).abs() < 1e-15);
+```
+
+**With an uncertainty:** `coil_loads_u`.
+
+### humidify_steam
+
+**In plain words:** The state of the air after steam is added. You give the specific enthalpy of the steam in the reference state of the crate (liquid water at 0 degC is 0); the crate has no steam table.
+
+**Inputs:** `m`, `steam_flow` (kg/s), `t_in` (degC), `w_in` (kg/kg), `steam_enthalpy` (J/kg), `pressure` (Pa).
+
+**Result:** A `ProcessState` with temperature, humidity ratio, enthalpy and relative humidity.
+
+**It fails when:** `m` is 0 or below, the steam flow or humidity ratio is below 0, or a number is not finite.
+
+**Example:**
+
+```rust
+use ricemath_psychro::process;
+let s = process::humidify_steam(1.0, 20.0, 0.005, 0.002, 2.676e6, 101_325.0)?;
+assert!((s.hum_ratio - 0.007).abs() < 1e-15);
+```
+
+### humidify_adiabatic
+
+**In plain words:** The state after a spray or pad humidifier or a direct evaporative cooler. The wet-bulb temperature stays constant.
+
+**Inputs:** `t_in` (degC), `w_in` (kg/kg), `effectiveness` (0 to 1), `pressure` (Pa).
+
+**Result:** A `ProcessState`; `t_out = t_in - effectiveness (t_in - t_wb)`.
+
+**It fails when:** the effectiveness is outside 0 to 1, or the humidity ratio is below 0.
+
+**Example:**
+
+```rust
+use ricemath_psychro::process;
+let s = process::humidify_adiabatic(35.0, 0.010, 0.8, 101_325.0)?;
+assert!(s.t_dry_bulb < 35.0);
+```
+
+### coil_bypass
+
+**In plain words:** The air state after a coil with a bypass factor: a share of the air passes the coil unchanged, the rest leaves saturated at the apparatus dew point. Textbooks often define the factor with temperatures, and then the values differ a little.
+
+**Inputs:** `t_in` (degC), `w_in` (kg/kg), `t_apparatus_dew_point` (degC), `bypass_factor` (0 to 1), `pressure` (Pa).
+
+**Result:** A `ProcessState`. Factor 1 gives the inlet air; factor 0 gives the saturated air.
+
+**It fails when:** the bypass factor is outside 0 to 1, or the humidity ratio is below 0.
+
+**Example:**
+
+```rust
+use ricemath_psychro::process;
+let s = process::coil_bypass(28.0, 0.012, 8.0, 0.2, 101_325.0)?;
+assert!(s.t_dry_bulb > 8.0 && s.t_dry_bulb < 28.0);
+```
+
+### bypass_factor_of
+
+**In plain words:** The bypass factor from enthalpies: `(h_out - h_adp) / (h_in - h_adp)`.
+
+**Inputs:** `h_in`, `h_out`, `h_adp` (J/kg of dry air).
+
+**Result:** The factor, without a unit.
+
+**It fails when:** `h_in` equals `h_adp`.
+
+**Example:**
+
+```rust
+use ricemath_psychro::process;
+assert_eq!(process::bypass_factor_of(80_000.0, 40_000.0, 30_000.0)?, 0.2);
+```
+
+### dry_air_mass_flow
+
+**In plain words:** Turns a volume flow of moist air into a flow of dry air: `volume_flow / v`.
+
+**Inputs:** `volume_flow` (m3/s, above 0), `t` (degC), `w` (kg/kg), `pressure` (Pa).
+
+**Result:** The dry-air flow, in kg/s.
+
+**It fails when:** the volume flow is 0 or below, the humidity ratio is below 0, or the pressure is 0 or below.
+
+**Example:**
+
+```rust
+use ricemath_psychro::process;
+let m = process::dry_air_mass_flow(1.0, 20.0, 0.005, 101_325.0)?;
+assert!(m > 1.1 && m < 1.2);
+```
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
