@@ -310,3 +310,13 @@ MIT or Apache-2.0, at your option.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-psychro/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-psychro/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Comfort indices and air processes
+
+The packages `Ricemath_Psychro.Comfort` and `Ricemath_Psychro.Process` translate the Rust modules. Ada functions return a `Value` or a record, and raise the package exceptions on an invalid input. Relative humidity is a fraction from 0 to 1. The comfort functions use no heap allocation. The processes are in IP units.
+
+```ada
+V : constant Value := Ricemath_Psychro.Comfort.Heat_Index_F (90.0, 0.85); --  117.47 degF
+```
+
+Not offered in Ada yet: the 32-bit forms, the `_u` forms, `Humidex_From_RH` and the SI process forms. Use the plain functions of the Rust note `docs/expansion/air-processes-rs.md` for the list. `ada/tests/comfort_process_tests.adb` runs the checks.

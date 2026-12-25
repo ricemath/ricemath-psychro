@@ -16,6 +16,7 @@
 //!
 //! The module keeps its buffers in static memory and has no state besides them: call it from one
 //! thread, one call at a time (a WebAssembly instance is single threaded).
+mod comfort;
 mod table;
 #[macro_use]
 mod uncertain;
@@ -380,3 +381,70 @@ pub extern "C" fn psy_call_u(i: u32, variant: u32) -> i32 {
 
 // Named entry points follow the dispatcher table's names and indices.
 include!(concat!(env!("OUT_DIR"), "/exports.rs"));
+
+// Comfort indices: a table of its own (see `comfort.rs`); the same buffers as `psy_call`.
+fn comfort_entry(i: u32) -> Option<&'static comfort::Entry> {
+    comfort::COMFORT.get(i as usize)
+}
+
+/// Number of comfort functions.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_comfort_count() -> u32 {
+    u32::try_from(comfort::COMFORT.len()).unwrap_or(0)
+}
+
+/// Address of the name of comfort function `i`.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_comfort_name(i: u32) -> u32 {
+    comfort_entry(i).map_or(0, |e| text(e.name, false))
+}
+
+/// Length of that name.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_comfort_name_len(i: u32) -> u32 {
+    comfort_entry(i).map_or(0, |e| text(e.name, true))
+}
+
+/// Number of inputs of comfort function `i`.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_comfort_input_count(i: u32) -> u32 {
+    comfort_entry(i).map_or(0, |e| u32::try_from(e.inputs.len()).unwrap_or(0))
+}
+
+/// Address of the name of input `k`.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_comfort_input_name(i: u32, k: u32) -> u32 {
+    comfort_entry(i)
+        .and_then(|e| e.inputs.get(k as usize))
+        .map_or(0, |s| text(s, false))
+}
+
+/// Length of that name.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_comfort_input_name_len(i: u32, k: u32) -> u32 {
+    comfort_entry(i)
+        .and_then(|e| e.inputs.get(k as usize))
+        .map_or(0, |s| text(s, true))
+}
+
+/// Call comfort function `i` with the f64 inputs at `psy_args_ptr()`; the result is `out[0]`.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_comfort_call(i: u32) -> i32 {
+    let Some(e) = comfort_entry(i) else {
+        return Code::UnknownFunction as i32;
+    };
+    let b = buf();
+    let args = b.args;
+    finish(b, (e.run)(&args).map(|v| (v, 1)), |b, v| b.out = v)
+}
+
+/// The same with the f32 buffers (`psy_args_ptr_f32()`, `psy_out_ptr_f32()`).
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_comfort_call_f32(i: u32) -> i32 {
+    let Some(e) = comfort_entry(i) else {
+        return Code::UnknownFunction as i32;
+    };
+    let b = buf();
+    let args = b.args32;
+    finish(b, (e.run32)(&args).map(|v| (v, 1)), |b, v| b.out32 = v)
+}

@@ -159,3 +159,15 @@ When nominal +/- 2 standard deviations of an input leaves its range, or the poin
 
 The method is first order. Near a corner, the larger +/- is given with a `near_limit` warning.
 See [numbers with an uncertainty](https://github.com/ricemath/ricemath-psychro/blob/main/docs/guide/numbers-with-an-uncertainty.md) for the same terms and worked examples in each language.
+
+## Comfort indices and air processes
+
+The files `go/comfort.go` and `go/process.go` translate the Rust modules `comfort` and `process`. Each function takes plain numbers and returns the value and an error. Errors match `ErrOutOfRange`, `ErrNonFinite` and `ErrInconsistentInputs` with `errors.Is`. A result with several values is a struct. Relative humidity is a fraction from 0 to 1.
+
+The plain call comes first:
+
+```go
+v, err := psychro.HeatIndexF(90.0, 0.85) // 117.47 degF
+```
+
+The comfort functions do not allocate. These functions have a 32-bit form with the suffix `32`: all comfort functions. `go/comfort_process_test.go` replays `tests/fixtures/comfort/comfort.tsv` and `tests/fixtures/process/si_process.jsonl` with the tolerance of the Rust tests, and tests invalid inputs. The `_u` forms (uncertainty) are not in Go yet: use the plain call.

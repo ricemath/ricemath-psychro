@@ -58,3 +58,7 @@ None of the three drafts (`calc_from_hum_ratio`, `moist_air_density_from_rel_hum
 ## Languages that have these functions now (task PSYCHRO-COMFORT-AND-PROCESSES-C-BINDINGS)
 
 C only (`capi/generated/ricemath_psychro_comfort.h`, plain and `f32` forms; no `_u` forms). C#, Java, Python, Perl, MATLAB/Octave, R, Fortran, COBOL and the XLL do not have them yet.
+
+## Languages (task PSYCHRO-COMFORT-AND-PROCESSES-NATIVE-PORTS)
+
+Go (`go/comfort.go`, plain and 32-bit forms), Ada (`ada/src/ricemath_psychro-comfort.ads`, plain forms) and the wasm module (`psy_comfort_call`, 12 functions, plain and 32-bit forms) have the plain functions now. Not yet: `_u` forms in Go, Ada and wasm; the JavaScript loader table; the Excel add-in (reason on `docs/excel.md`).

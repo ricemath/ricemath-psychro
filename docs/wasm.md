@@ -177,3 +177,11 @@ The catalog rule is bit-identical results (pinned `libm`, software floats). The 
 NaN rule: two NaN values count as equal, because WebAssembly does not fix the sign of a NaN. Every other value compares all 64 or 32 bits, so `-0` and `0` differ.
 
 The script exits 1 on a difference, on a missing or wrong `END` line, or when the count of F64 lines is below `totals.rows` of `tests/fixtures/measurements.json`. On success it prints one line `wasm bits: <n> f64 calls and <m> f32 calls equal the native build; <k> calls through the calculator loader`. The run of this row printed `wasm bits: 10758 f64 calls and 10758 f32 calls equal the native build; 10758 calls through the calculator loader`.
+
+## Comfort indices
+
+The module exports a table of its own for the comfort indices, so the 45 functions keep their indices. Call `psy_comfort_count()` and `psy_comfort_name(i)` to list them, write the inputs at `psy_args_ptr()` (f64) or `psy_args_ptr_f32()`, call `psy_comfort_call(i)` or `psy_comfort_call_f32(i)`, and read the result at `psy_out_ptr()` or `psy_out_ptr_f32()`. A return value of 0 is success; the error code and text are as for `psy_call`.
+
+The 12 functions are `heat_index_f`, `heat_index_c`, `heat_index_f_or_air`, `heat_index_c_or_air`, `heat_index_in_fitted_range` (1 or 0), `wind_chill_f`, `wind_chill_c`, `wind_chill_f_or_air`, `wind_chill_c_or_air`, `humidex`, `humidex_from_rh` and `humidex_band` (0 to 4). All 12 have a 32-bit form. The module has no allocation. Example: `heat_index_f(90, 0.85)` gives 117.47 degF.
+
+Not offered in the wasm module yet: the `_u` forms and the air-process functions (`mix_streams`, `coil_loads` and the others). Their results have several values and a flag; the loader `wasm/js/psychro.js` does not show the comfort table yet. `node tools/wasm-replay/comfort.mjs <wasm>` replays `tests/fixtures/comfort/comfort.tsv` and tests invalid inputs.

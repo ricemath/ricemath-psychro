@@ -1,6 +1,7 @@
 with Ada.Text_IO;
 with Ada.Command_Line;
 with Fixture_Checks;
+with Comfort_Process_Tests;
 with Ip_Replay;
 with Si_Replay;
 with Si32_Replay;
@@ -141,6 +142,12 @@ procedure Test_Main is
       Register_Routine (T, Fixture_Checks.Run'Access, "Fixture replay helpers");
       Register_Routine (T, Ip_Replay.Run'Access, "IP32 fixtures, rounding and input errors");
       Register_Routine (T, Si_Replay.Run'Access, "SI fixtures");
+      Register_Routine
+        (T, Comfort_Process_Tests.Run_Comfort'Access,
+         "Comfort fixtures and invalid input");
+      Register_Routine
+        (T, Comfort_Process_Tests.Run_Process'Access,
+         "IP processes and invalid input");
       Register_Routine (T, Si32_Replay.Run'Access, "SI32 fixtures and rounding");
       Register_Routine
         (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
