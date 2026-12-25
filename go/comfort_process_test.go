@@ -170,6 +170,16 @@ func runProcessCase(t *testing.T, fn, id string, i, e map[string]any, chk func(s
 		chk(id, g.Sensible, num(e, "sensible"))
 		chk(id, g.Latent, num(e, "latent"))
 		chk(id, g.SensibleHeatRatio, num(e, "sensible_heat_ratio"))
+	default:
+		return runProcessCase2(t, fn, id, i, e, chk)
+	}
+	return err
+}
+
+func runProcessCase2(t *testing.T, fn, id string, i, e map[string]any, chk func(string, float64, float64)) error {
+	t.Helper()
+	var err error
+	switch fn {
 	case "humidify_steam", "humidify_adiabatic", "coil_bypass":
 		var g ProcessState
 		switch fn {
