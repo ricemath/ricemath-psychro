@@ -875,7 +875,7 @@ where
     }
     let mut sd = [0.0; K];
     for (dest, var) in sd.iter_mut().zip(var) {
-        *dest = libm::sqrt(var);
+        *dest = crate::math::sqrt(var);
     }
     Ok((centre, sd))
 }
