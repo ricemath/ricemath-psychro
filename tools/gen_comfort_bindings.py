@@ -116,8 +116,6 @@ def python_text(structs: dict, funcs: list[dict]) -> str:
         '        scalar = ctypes.c_float if name.endswith("_f32") else ctypes.c_double\n'
         "        fn.argtypes = [scalar] * len(args) + [ctypes.c_void_p]\n"
         "        fn.restype = ctypes.c_int32\n\n\n"
-    )
-    o.append(
         "def _call(name: str, *values: float, out: ctypes.Structure | ctypes.c_double"
         " | ctypes.c_float | ctypes.c_int32) -> None:\n"
         "    status = getattr(LIB, PREFIX + name)(*values, ctypes.byref(out))\n"
@@ -127,8 +125,6 @@ def python_text(structs: dict, funcs: list[dict]) -> str:
         "        names = ARGS[name]\n"
         '        field = names[index] if 0 <= index < len(names) else ""\n'
         '        raise ERROR_TYPES.get(kind, PsychroError)(status, kind, field, name, "")\n\n\n'
-    )
-    o.append(
         "def _wrap(name: str, doc: str, kind: str):\n"
         '    """Return the public wrapper of one export; kind names the result type."""\n\n'
         "    def call(*values: float) -> float | int | dict[str, float | int | bool]:\n"
@@ -328,11 +324,16 @@ def perl_text(structs: dict, funcs: list[dict]) -> str:
         ),
     ]
     pk = {"double": "d", "int32_t": "l"}
-    for name, fields in structs.items():
-        tmpl = "".join(pk[t] for t, _ in fields)
-        size = sum(8 if t == "double" else 4 for t, _ in fields)
-        size = (size + 7) // 8 * 8
-        o.append(f"    '{name}' => [ '{tmpl}', {size}, [qw({' '.join(n for _, n in fields)})] ],\n")
+    o.extend(
+        f"    '{name}' => [ '{pack}', {(size + 7) // 8 * 8}, [qw({' '.join(n for _, n in fields)})] ],\n"
+        for name, fields in structs.items()
+        for pack, size in [
+            (
+                "".join(pk[t] for t, _ in fields),
+                sum(8 if t == "double" else 4 for t, _ in fields),
+            )
+        ]
+    )
     o.append(
         ");\n\nour @EXPORT_OK = qw(\n"
         + "".join(f"    {f['short']}\n" for f in funcs)
