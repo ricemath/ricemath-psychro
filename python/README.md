@@ -678,6 +678,61 @@ MoistAir(hum_ratio=0.010017730012246363, t_wet_bulb=18.0, t_dew_point=14.0722392
 
 **Method:** It calls the single functions in order and collects the results in one state.
 
+<!-- comfort-functions:begin (python3 -I tools/gen_comfort_pages.py) -->
+
+## Comfort and air process functions
+
+This language has the 44 comfort and air process functions of the C library. Each function takes numbers and returns the value, or a result object for a process. A name with `_f32` takes 32-bit numbers. A name with `_si` or `_ip` is a process in SI or IP units.
+
+| Function | What it does |
+|---|---|
+| `pyrmathpsychro.comfort.heat_index_f` | t_f in degF, rel_hum a fraction; result degF. |
+| `pyrmathpsychro.comfort.heat_index_c` | t_c in degC, rel_hum a fraction; result degC. |
+| `pyrmathpsychro.comfort.heat_index_f_or_air` | as heat_index_f; the air temperature outside the fit. |
+| `pyrmathpsychro.comfort.heat_index_c_or_air` | as heat_index_c; the air temperature outside the fit. |
+| `pyrmathpsychro.comfort.wind_chill_f` | t_f in degF, v_mph in mph; result degF. |
+| `pyrmathpsychro.comfort.wind_chill_c` | t_c in degC, v_kmh in km/h; result degC. |
+| `pyrmathpsychro.comfort.wind_chill_f_or_air` | as wind_chill_f; the air temperature outside the range. |
+| `pyrmathpsychro.comfort.wind_chill_c_or_air` | as wind_chill_c; the air temperature outside the range. |
+| `pyrmathpsychro.comfort.humidex` | t_c and dew_point_c in degC; result humidex number. |
+| `pyrmathpsychro.comfort.humidex_from_rh` | t_c in degC, rel_hum a fraction; result humidex number. |
+| `pyrmathpsychro.comfort.heat_index_in_fitted_range` | 1 inside the fitted range (t_f degF), else 0; NaN gives 0. |
+| `pyrmathpsychro.comfort.humidex_band` | Humidex band code 0 to 4. |
+| `pyrmathpsychro.comfort.heat_index_f_f32` | t_f in degF, rel_hum a fraction; result degF. |
+| `pyrmathpsychro.comfort.heat_index_c_f32` | t_c in degC, rel_hum a fraction; result degC. |
+| `pyrmathpsychro.comfort.heat_index_f_or_air_f32` | as heat_index_f; the air temperature outside the fit. |
+| `pyrmathpsychro.comfort.heat_index_c_or_air_f32` | as heat_index_c; the air temperature outside the fit. |
+| `pyrmathpsychro.comfort.wind_chill_f_f32` | t_f in degF, v_mph in mph; result degF. |
+| `pyrmathpsychro.comfort.wind_chill_c_f32` | t_c in degC, v_kmh in km/h; result degC. |
+| `pyrmathpsychro.comfort.wind_chill_f_or_air_f32` | as wind_chill_f; the air temperature outside the range. |
+| `pyrmathpsychro.comfort.wind_chill_c_or_air_f32` | as wind_chill_c; the air temperature outside the range. |
+| `pyrmathpsychro.comfort.humidex_f32` | t_c and dew_point_c in degC; result humidex number. |
+| `pyrmathpsychro.comfort.humidex_from_rh_f32` | t_c in degC, rel_hum a fraction; result humidex number. |
+| `pyrmathpsychro.comfort.heat_index_in_fitted_range_f32` | 1 inside the fitted range (t_f degF), else 0; NaN gives 0. |
+| `pyrmathpsychro.comfort.humidex_band_f32` | Humidex band code 0 to 4. |
+| `pyrmathpsychro.comfort.mix_streams_si` | Mix two streams; flows per dry air. |
+| `pyrmathpsychro.comfort.mix_fraction_for_temperature_si` | Fraction of stream 1 for a target temperature. |
+| `pyrmathpsychro.comfort.mix_fraction_for_humidity_si` | Fraction of stream 1 for a target humidity ratio. |
+| `pyrmathpsychro.comfort.sensible_heat_si` | Sensible heat of a stream with no condensate. |
+| `pyrmathpsychro.comfort.coil_loads_si` | Loads of a cooling and dehumidifying coil. |
+| `pyrmathpsychro.comfort.humidify_steam_si` | Add steam to a stream. |
+| `pyrmathpsychro.comfort.humidify_adiabatic_si` | Spray or pad humidifier. |
+| `pyrmathpsychro.comfort.coil_bypass_si` | Coil with a bypass factor. |
+| `pyrmathpsychro.comfort.bypass_factor_of_si` | Bypass factor from enthalpies. |
+| `pyrmathpsychro.comfort.dry_air_mass_flow_si` | Dry-air mass flow from a volume flow. |
+| `pyrmathpsychro.comfort.mix_streams_ip` | Mix two streams; flows per dry air. |
+| `pyrmathpsychro.comfort.mix_fraction_for_temperature_ip` | Fraction of stream 1 for a target temperature. |
+| `pyrmathpsychro.comfort.mix_fraction_for_humidity_ip` | Fraction of stream 1 for a target humidity ratio. |
+| `pyrmathpsychro.comfort.sensible_heat_ip` | Sensible heat of a stream with no condensate. |
+| `pyrmathpsychro.comfort.coil_loads_ip` | Loads of a cooling and dehumidifying coil. |
+| `pyrmathpsychro.comfort.humidify_steam_ip` | Add steam to a stream. |
+| `pyrmathpsychro.comfort.humidify_adiabatic_ip` | Spray or pad humidifier. |
+| `pyrmathpsychro.comfort.coil_bypass_ip` | Coil with a bypass factor. |
+| `pyrmathpsychro.comfort.bypass_factor_of_ip` | Bypass factor from enthalpies. |
+| `pyrmathpsychro.comfort.dry_air_mass_flow_ip` | Dry-air mass flow from a volume flow. |
+
+<!-- comfort-functions:end -->
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
