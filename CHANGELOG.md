@@ -7,6 +7,7 @@ Before version 1.0, a change of the minor number can change the API.
 
 ## Unreleased
 
+- Rust: the new module `comfort` has the heat index, wind chill and humidex, with `f32` forms, fitted ranges, `_or_air` forms and `_u` forms with an optional fit uncertainty. Present functions do not change.
 - Python has `call_array` and `call32_array`: they take arrays (NumPy, strided, f32, pandas Series) and return value arrays and status codes. NumPy is an optional extra: `pip install pyrmathpsychro[numpy]`.
 
 - C# methods accept `Measured` numbers under the same names, with a result that holds the value, standard deviation, gradient and warnings. Plain calls do not change.
