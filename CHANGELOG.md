@@ -7,7 +7,7 @@ Before version 1.0, a change of the minor number can change the API.
 
 ## Unreleased
 
-- C library and Python: the 8 comfort and air process functions with an uncertainty (`mix_streams_u`, `coil_loads_u`, `heat_index_f_u`, `heat_index_c_u`, `wind_chill_f_u`, `wind_chill_c_u`, `humidex_u`, `humidex_from_rh_u`) are in the header `ricemath_psychro_comfort_uncertain.h` (`_f32` forms for the six comfort functions) and in `pyrmathpsychro.comfort_u`. The other languages do not have them yet.
+- C library, Python, C#, Java, R, Fortran and MATLAB/Octave: the 8 comfort and air process functions with an uncertainty (`mix_streams_u`, `coil_loads_u`, `heat_index_f_u`, `heat_index_c_u`, `wind_chill_f_u`, `wind_chill_c_u`, `humidex_u`, `humidex_from_rh_u`) are in the header `ricemath_psychro_comfort_uncertain.h` (`_f32` forms for the six comfort functions) and in each language. COBOL does not have them (reason on its page); Perl and Excel do not have them yet (see their pages).
 - The user pages of Python, C#, Java, Perl, R, Fortran, COBOL and MATLAB/Octave list the 44 comfort and air process functions of the C library (generated from the C header by `tools/gen_comfort_pages.py`), and `docs/pages/functions.md` names each one.
 - Python: the workflow `wheels.yml` builds a source package that needs no built C library, and wheels for free-threaded Python 3.14t (artifacts `extra-...`; nothing is published).
 - Rust has a `process` module for air-conditioning processes: mixing of two streams (with a fog flag), coil loads, steam and adiabatic humidifiers, the bypass factor, and uncertainty forms for mixing and coil loads. SI and IP.

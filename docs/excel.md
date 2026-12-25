@@ -524,3 +524,5 @@ for (const [formula, run] of rows) {
 ## Comfort indices and air processes
 
 Not in the Excel add-in yet. The add-in lists the 45 functions of the table made by `excel/tools`, and that generator does not read the comfort table of the wasm module. A later task can add them. Until then, use the C library or the wasm module (`docs/wasm.md`).
+
+The functions `heat_index_f_u`, `heat_index_c_u`, `wind_chill_f_u`, `wind_chill_c_u`, `humidex_u`, `humidex_from_rh_u`, `mix_streams_u` and `coil_loads_u` are not in the add-in or in the XLL, for the same reason: the XLL has no plain comfort or air process functions to extend.
