@@ -1247,6 +1247,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 ## Comfort indices
 
+Languages with these functions: Rust, C, Go, Ada and (comfort only) WebAssembly. Excel does not have them; see its page.
+
 These functions are in the module `comfort`. Relative humidity is a fraction from 0 to 1. Each has an `f32` form in `comfort::single`. The heat index, wind chill and humidex also have `_u` forms (`heat_index_f_u`, `heat_index_c_u`, `wind_chill_f_u`, `wind_chill_c_u`, `humidex_u`, `humidex_from_rh_u`): they take measured numbers and one extra `fit_uncertainty` (0 for none) that is added in quadrature.
 
 ### heat_index_f

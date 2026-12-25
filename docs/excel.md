@@ -520,3 +520,7 @@ for (const [formula, run] of rows) {
   }
 }
 ```
+
+## Comfort indices and air processes
+
+Not in the Excel add-in yet. The add-in lists the 45 functions of the table made by `excel/tools`, and that generator does not read the comfort table of the wasm module. A later task can add them. Until then, use the C library or the wasm module (`docs/wasm.md`).
