@@ -76,6 +76,27 @@ fn workflow(name: &str, template: bool) -> serde_yaml_ng::Value {
     serde_yaml_ng::from_str(&fs::read_to_string(path).unwrap()).unwrap()
 }
 
+/// The library adds the ARM64 Windows target and level builds to the template matrix.
+fn keep_template_entries(
+    actual: &serde_yaml_ng::Value,
+    original: &serde_yaml_ng::Value,
+    name: &str,
+) {
+    let ours = actual["strategy"]["matrix"]["include"]
+        .as_sequence()
+        .unwrap();
+    for entry in original["strategy"]["matrix"]["include"]
+        .as_sequence()
+        .unwrap()
+    {
+        let found = ours.iter().any(|e| {
+            e["level"].as_str() == Some("baseline")
+                && entry.as_mapping().unwrap().iter().all(|(k, v)| e[k] == *v)
+        });
+        assert!(found, "{name}: template entry {entry:?} missing");
+    }
+}
+
 #[test]
 fn platform_templates_keep_matrices_and_library_values() {
     // Given the pinned templates, when adapted, then each platform matrix and trigger survives.
@@ -84,7 +105,9 @@ fn platform_templates_keep_matrices_and_library_values() {
         let template = workflow(name, true);
         assert_eq!(actual["on"], template["on"], "{name}: triggers");
         for (job, original) in template["jobs"].as_mapping().unwrap() {
-            if job.as_str() != Some("publish") {
+            if name == "c-release.yml" && job.as_str() == Some("build") {
+                keep_template_entries(&actual["jobs"][job], original, name);
+            } else if job.as_str() != Some("publish") {
                 assert_eq!(
                     actual["jobs"][job]["strategy"], original["strategy"],
                     "{name}: {job:?}"
