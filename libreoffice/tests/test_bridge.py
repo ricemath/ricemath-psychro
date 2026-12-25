@@ -64,7 +64,9 @@ def tolerance(function_id):
     """Return the tolerance of route X from the spec of the function."""
     text = (SPECS / (function_id + ".yaml")).read_text(encoding="utf-8")
     block = text.split("- kind: X", 1)[1]
-    return float(re.search(r"^\s+tolerance:\s*([0-9.eE+-]+)\s*$", block, re.MULTILINE).group(1))
+    found = re.search(r"^\s+tolerance:\s*([0-9.eE+-]+)\s*$", block, re.MULTILINE)
+    assert found, function_id
+    return float(found[1])
 
 
 def error_of(name, have, want):
@@ -101,7 +103,7 @@ class FilesTest(unittest.TestCase):
         xcu = ET.parse(LO / "addin.xcu").getroot()
         nodes = {n.get("{http://openoffice.org/2001/registry}name") for n in xcu.iter("node")}
         for name in names:
-            self.assertIn(f'"{name}"', methods)
+            self.assertIn(f"('{name}', '", methods)
             self.assertIn(name, nodes)
         addin = (LO / "addin.py").read_text(encoding="utf-8")
         self.assertIn(f'"{IDENT}"', addin)
@@ -140,8 +142,9 @@ class BuildTest(unittest.TestCase):
                 self.assertEqual(names, sorted(names))
                 self.assertIn("lib/linux-x86_64/libricemath_psychro_capi.so", names)
                 desc = ET.fromstring(zf.read("description.xml"))
-                version = re.search(r'^version = "([^"]+)"',
-                                    (ROOT / "Cargo.toml").read_text(), re.MULTILINE)
+                found = re.search(r'^version = "([^"]+)"',
+                                  (ROOT / "Cargo.toml").read_text(), re.MULTILINE)
+                version = found[1] if found else None
                 values = {e.get("value") for e in desc}
                 self.assertIn("com.ricemath.psychro", values)
                 self.assertIn(version, values)
@@ -179,6 +182,7 @@ class ReplayTest(unittest.TestCase):
     def test_range_in_gives_range_out_and_library_loads_once(self):
         rng = ((20.0, 30.0), (40.0, 50.0))
         got = bridge.call("sat_vap_pres", (rng,))
+        assert isinstance(got, tuple)
         self.assertEqual(len(got), 2)
         self.assertEqual(got[0][1], bridge.call("sat_vap_pres", (30.0,)))
         self.assertIs(bridge.load(), bridge.load())

@@ -88,9 +88,9 @@ def idl(offered: list[dict]) -> str:
 def xcu(offered: list[dict]) -> str:
     """Return the configuration data."""
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
-           '<oor:component-data xmlns:oor="http://openoffice.org/2001/registry"'
-           ' xmlns:xs="http://www.w3.org/2001/XMLSchema" oor:name="CalcAddIns"'
-           ' oor:package="org.openoffice.Office">',
+           ('<oor:component-data xmlns:oor="http://openoffice.org/2001/registry"'
+            ' xmlns:xs="http://www.w3.org/2001/XMLSchema" oor:name="CalcAddIns"'
+            ' oor:package="org.openoffice.Office">'),
            ' <node oor:name="AddInInfo">',
            f'  <node oor:name="{IDENT}" oor:op="replace">',
            '   <node oor:name="AddInFunctions">']

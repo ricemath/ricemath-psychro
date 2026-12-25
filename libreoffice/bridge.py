@@ -58,7 +58,7 @@ def _open():
 def load():
     """Return the library, loading it on the first call only."""
     with _LOCK:
-        if _STATE["lib"] is None and _STATE["error"] is None:
+        if _STATE["lib"] is _STATE["error"] is None:
             try:
                 _STATE["lib"] = _open()
             except OSError as exc:
