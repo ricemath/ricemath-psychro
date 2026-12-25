@@ -12,10 +12,6 @@ HEADER = ROOT / "capi" / "generated" / "ricemath_psychro_comfort.h"
 PREFIX = "rm_psychro_"
 FUNC = re.compile(r"/\* ([^*]*?) \*/\nint32_t (rm_psychro_\w+)\(([^)]*)\);")
 STRUCT = re.compile(r"typedef struct \{(.*?)\} (rm_psychro_\w+);", re.DOTALL)
-UNITS = {
-    "t_f": "degF", "t_c": "degC", "v_mph": "mph", "v_kmh": "km/h", "rel_hum": "1",
-    "dew_point_c": "degC", "pressure": "Pa or psi", "w": "kg/kg or lb/lb",
-}
 
 
 def structs(text: str) -> dict[str, list[tuple[str, str]]]:

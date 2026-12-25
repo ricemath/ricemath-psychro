@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "tools"))
-import comfort_header  # noqa: E402  (the comfort and air process functions)
+import comfort_header  # pyright: ignore[reportMissingImports]
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 HEADER = ROOT / "capi/generated/ricemath_psychro.h"

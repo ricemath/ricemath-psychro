@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import comfort_header  # noqa: E402  (the comfort and process functions of the C header)
+import comfort_header  # pyright: ignore[reportMissingImports]
 
 ROOT = Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi" / "generated" / "ricemath_psychro.h"
@@ -85,7 +85,6 @@ def comfort_exports() -> list[Export]:
         exp.outs = [field for _type, field in rec["outs"]]
         exp.struct = rec["struct"]
         exp.otype = rec["out_type"]
-        exp.ftypes = [ctype for ctype, _field in rec["outs"]]
         exports.append(exp)
     return exports
 
