@@ -35,8 +35,10 @@ FOOTER = (
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
-         "r/README.md", "cobol/README.md", "java/README.md", "csharp/README.md"]
+         "r/README.md", "cobol/README.md", "java/README.md", "csharp/README.md", "fortran/README.md"]
 PLAIN = "**In plain words:**"
+# Pages that are not full user pages yet: only the comfort and process functions are required.
+EXTRA_ONLY = {"fortran/README.md"}
 EXTRA_SRC = ("src/comfort.rs", "src/process.rs")
 # Pages that must list the comfort and process functions too (section or "Not in this language").
 STRICT = {"java/README.md", "csharp/README.md", "fortran/README.md", "go/README.md",
@@ -141,6 +143,8 @@ def coverage_errors(rel: str, text: str, known: set[str], ref: dict[str, str],
         if rel != "docs/pages/functions.md" and para != ref.get(key):
             errs.append(f"{rel}: the In plain words paragraph of '{key}' differs from functions.md")
     required = known if rel in STRICT else known - extra
+    if rel in EXTRA_ONLY:
+        required = extra
     if rel != "docs/pages/functions.md":
         errs += [f"{rel}: no section for '{k}' and no 'Not in this language' line"
                  for k in sorted(required - set(mine) - skipped)]
@@ -175,7 +179,38 @@ def self_test() -> None:
             ok = len(errs) == count and all("go/README.md" in e and word in e for e in errs)
             if not ok:
                 sys.exit(f"self-test failed: {label}: {errs}")
+    strict_self_test(good, fn, plain)
     print("check_pages self-test: ok")
+
+
+def strict_self_test(good: str, fn: str, plain: str) -> None:
+    """A comfort or process function must be in a section or on the Not-in-this-language line."""
+    ref = fn + f"\n### bend_angle\n\n{plain}\n"
+    for label, page, count in (
+            ("strict missing", good, 1),
+            ("strict listed", good + "\nNot in this language: bend_angle\n", 0),
+            ("strict section", good.replace("## Release notes", f"### BendAngle\n\n{plain}\n\n## Release notes"), 0)):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            for rel, body in (("src/si.rs", "pub fn rafter_length(a: f64) {}\n"),
+                              ("src/comfort.rs", "pub fn bend_angle(a: f64) {}\npub fn bend_angle_u(a: f64) {}\n"),
+                              ("docs/pages/functions.md", ref), ("go/README.md", page)):
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_text(body, encoding="utf-8")
+            errs = [e for e in check(root) if e.startswith("go/README.md")]
+            if len(errs) != count:
+                sys.exit(f"self-test failed: {label}: {errs}")
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        for rel, body in (("src/si.rs", "pub fn rafter_length(a: f64) {}\n"),
+                          ("src/comfort.rs", "pub fn bend_angle(a: f64) {}\n"),
+                          ("docs/pages/functions.md", ref),
+                          ("fortran/README.md", f"# F\n\n### psychro_rafter_length\n\n{plain}\n")):
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(body, encoding="utf-8")
+        errs = [e for e in check(root) if e.startswith("fortran/README.md")]
+        if len(errs) != 1 or "bendangle" not in errs[0]:
+            sys.exit(f"self-test failed: page without marker: {errs}")
 
 
 def main() -> None:
