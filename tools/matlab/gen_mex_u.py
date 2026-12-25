@@ -77,8 +77,8 @@ def table(items: list[dict]) -> str:
         o += [f"static int32_t rm_u_call_{n}(const double *in, double *out)", "{"]
         k = len(s["pairs"])
         o.extend((f"    {mt} m[{k}];", f"    for (int i = 0; i < {k}; i++) {{"))
-        o.append(f"        m[i].value = {flt}in[2 * i];")
-        o.append(f"        m[i].std_dev = {flt}in[2 * i + 1];")
+        o.extend((f"        m[i].value = {flt}in[2 * i];",
+                  f"        m[i].std_dev = {flt}in[2 * i + 1];"))
         o.append("    }")
         ptrs = {"one": "&o", "mix": "&o", "coil": "&o"}[s["kind"]]
         if s["kind"] == "one":
