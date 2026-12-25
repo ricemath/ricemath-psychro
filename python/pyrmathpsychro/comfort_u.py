@@ -118,7 +118,7 @@ def _measured(out: _Out | _Out32) -> Measured:
 
 def _comfort(
     name: str, single: bool
-) -> Callable[[tuple[float, float], tuple[float, float], float], Measured]:
+) -> Callable[..., Measured]:
     def call(
         a: tuple[float, float], b: tuple[float, float], fit_uncertainty: float = 0.0
     ) -> Measured:
