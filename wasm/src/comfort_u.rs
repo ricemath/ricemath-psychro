@@ -7,7 +7,7 @@
 
 use ricemath_psychro::{Measured, Uncertain, UncertainError, comfort, process};
 
-use crate::uncertain::{IN, URun, UOut};
+use crate::uncertain::{IN, UOut, URun};
 
 type Run = fn(&[f64; IN], &[f64; IN]) -> URun;
 
