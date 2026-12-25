@@ -22,7 +22,7 @@ export function mix_streams(
   pressure: number,
 ): number[][] {
   return call(() => [
-    Array.from(engine().process.ip.mix_streams(m1, t1, w1, m2, t2, w2, pressure) as number[]),
+    Array.from(engine().process.ip.mix_streams(m1, t1, w1, m2, t2, w2, pressure)),
   ]);
 }
 /**
@@ -98,9 +98,7 @@ export function coil_loads(
   t_condensate: number,
 ): number[][] {
   return call(() => [
-    Array.from(
-      engine().process.ip.coil_loads(m, t_in, w_in, t_out, w_out, t_condensate) as number[],
-    ),
+    Array.from(engine().process.ip.coil_loads(m, t_in, w_in, t_out, w_out, t_condensate)),
   ]);
 }
 /**
@@ -151,9 +149,7 @@ export function humidify_adiabatic(
   pressure: number,
 ): number[][] {
   return call(() => [
-    Array.from(
-      engine().process.ip.humidify_adiabatic(t_in, w_in, effectiveness, pressure) as number[],
-    ),
+    Array.from(engine().process.ip.humidify_adiabatic(t_in, w_in, effectiveness, pressure)),
   ]);
 }
 /**
@@ -235,7 +231,7 @@ export function si_mix_streams(
   pressure: number,
 ): number[][] {
   return call(() => [
-    Array.from(engine().process.si.mix_streams(m1, t1, w1, m2, t2, w2, pressure) as number[]),
+    Array.from(engine().process.si.mix_streams(m1, t1, w1, m2, t2, w2, pressure)),
   ]);
 }
 /**
@@ -311,9 +307,7 @@ export function si_coil_loads(
   t_condensate: number,
 ): number[][] {
   return call(() => [
-    Array.from(
-      engine().process.si.coil_loads(m, t_in, w_in, t_out, w_out, t_condensate) as number[],
-    ),
+    Array.from(engine().process.si.coil_loads(m, t_in, w_in, t_out, w_out, t_condensate)),
   ]);
 }
 /**
@@ -364,9 +358,7 @@ export function si_humidify_adiabatic(
   pressure: number,
 ): number[][] {
   return call(() => [
-    Array.from(
-      engine().process.si.humidify_adiabatic(t_in, w_in, effectiveness, pressure) as number[],
-    ),
+    Array.from(engine().process.si.humidify_adiabatic(t_in, w_in, effectiveness, pressure)),
   ]);
 }
 /**

@@ -11,6 +11,27 @@ const wasm = globalThis.process.env.RICEMATH_PSYCHRO_WASM;
 assert.ok(wasm, "RICEMATH_PSYCHRO_WASM must name the wasm module");
 setEngine(await load(readFileSync(wasm)));
 type Fn = (...args: number[]) => number | number[][];
+// Inputs of each process in the order of the C signature.
+const order: Record<string, string[]> = {
+  mix_streams: ["m1", "t1", "w1", "m2", "t2", "w2", "pressure"],
+  mix_fraction_for_temperature: ["t1", "w1", "t2", "w2", "t_target", "pressure"],
+  mix_fraction_for_humidity: ["w1", "w2", "w_target"],
+  sensible_heat: ["m", "t_in", "t_out", "w", "pressure"],
+  coil_loads: ["m", "t_in", "w_in", "t_out", "w_out", "t_condensate"],
+  humidify_steam: ["m", "t_in", "w_in", "steam_flow", "steam_enthalpy", "pressure"],
+  humidify_adiabatic: ["t_in", "w_in", "effectiveness", "pressure"],
+  coil_bypass: ["t_in", "w_in", "t_apparatus_dew_point", "bypass_factor", "pressure"],
+  bypass_factor_of: ["h_in", "h_out", "h_adp"],
+  dry_air_mass_flow: ["volume_flow", "t", "w", "pressure"],
+};
+// Outputs of each process that gives a row, in the order of the row.
+const outputs: Record<string, string[]> = {
+  mix_streams: ["dry_air_flow", "t_dry_bulb", "hum_ratio", "enthalpy", "rel_hum", "fog"],
+  coil_loads: ["condensate_flow", "total", "sensible", "latent", "sensible_heat_ratio"],
+  humidify_steam: ["t_dry_bulb", "hum_ratio", "enthalpy", "rel_hum"],
+  humidify_adiabatic: ["t_dry_bulb", "hum_ratio", "enthalpy", "rel_hum"],
+  coil_bypass: ["t_dry_bulb", "hum_ratio", "enthalpy", "rel_hum"],
+};
 const read = (path: string): string => readFileSync(`${root}${path}`, "utf8");
 const close = (got: number, want: number, rel: number): boolean =>
   Math.abs(got - want) <= rel * Math.max(Math.abs(want), 1e-3);
@@ -67,11 +88,17 @@ await test("Given process.jsonl rows, when each SI Excel function runs, then it 
     };
     if (!d.function || !d.inputs || !d.expected) continue;
     const id = `si_${d.function}`;
-    const got = (bound[id] as Fn)(...Object.values(d.inputs));
+    const fn = bound[id];
+    const names = order[d.function];
+    assert.ok(fn && names, id);
+    const got = fn(...names.map((n) => d.inputs?.[n] ?? Number.NaN));
     const flat = typeof got === "number" ? [got] : got.flat();
-    const want = Object.values(d.expected).map(Number);
+    const want = (outputs[d.function] ?? Object.keys(d.expected)).map((n) =>
+      Number(d.expected?.[n]),
+    );
     assert.equal(flat.length, want.length, id);
-    flat.forEach((v, k) => assert.ok(close(v, want[k] ?? 0, 1e-9), `${id} ${k}: ${v}`));
+    for (const [k, v] of flat.entries())
+      assert.ok(close(v, want[k] ?? 0, 1e-9), `${id} ${String(k)}: ${String(v)}`);
     seen.add(id);
   }
   assert.equal(seen.size, 10);
@@ -80,7 +107,7 @@ await test("Given IP inputs, when an IP Excel function runs, then it gives a fin
   const row = proc.mix_streams(1, 60, 0.005, 2, 80, 0.01, 14.696);
   assert.equal(row.length, 1);
   assert.equal(row[0]?.length, 6);
-  assert.ok(row[0]?.every(Number.isFinite));
+  assert.ok(row[0]?.every((v) => Number.isFinite(v)));
   assert.ok(Number.isFinite(proc.sensible_heat(1, 60, 80, 0.005, 14.696)));
   assert.ok(Number.isFinite(proc.bypass_factor_of(30, 25, 20)));
 });
