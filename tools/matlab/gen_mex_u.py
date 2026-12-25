@@ -36,10 +36,12 @@ def specs() -> list[dict]:
     ]
     if len(found) != 12:
         sys.exit(f"gen_mex_u: {len(found)} comfort functions parsed, expected 12")
-    found.append({"name": "mix_streams_u", "c": "mix_streams_si_u", "pairs": MIX,
-                  "extra": "pressure", "outs": MIX_OUT, "kind": "mix", "f32": False})
-    found.append({"name": "coil_loads_u", "c": "coil_loads_si_u", "pairs": COIL,
-                  "extra": "", "outs": COIL_OUT, "kind": "coil", "f32": False})
+    found.extend((
+        {"name": "mix_streams_u", "c": "mix_streams_si_u", "pairs": MIX,
+         "extra": "pressure", "outs": MIX_OUT, "kind": "mix", "f32": False},
+        {"name": "coil_loads_u", "c": "coil_loads_si_u", "pairs": COIL,
+         "extra": "", "outs": COIL_OUT, "kind": "coil", "f32": False},
+    ))
     return found
 
 
@@ -74,24 +76,21 @@ def table(items: list[dict]) -> str:
                  + ", ".join(f'"{f}"' for f in fields(s)) + "};")
         o += [f"static int32_t rm_u_call_{n}(const double *in, double *out)", "{"]
         k = len(s["pairs"])
-        o.append(f"    {mt} m[{k}];")
-        o.append(f"    for (int i = 0; i < {k}; i++) {{")
+        o.extend((f"    {mt} m[{k}];", f"    for (int i = 0; i < {k}; i++) {{"))
         o.append(f"        m[i].value = {flt}in[2 * i];")
         o.append(f"        m[i].std_dev = {flt}in[2 * i + 1];")
         o.append("    }")
         ptrs = {"one": "&o", "mix": "&o", "coil": "&o"}[s["kind"]]
         if s["kind"] == "one":
-            o.append(f"    {ot} o = {{0}};")
-            o.append(f"    const int32_t st = rm_psychro_{s['c']}(m[0], m[1], in[4], {ptrs});")
+            o.extend((f"    {ot} o = {{0}};",
+                      f"    const int32_t st = rm_psychro_{s['c']}(m[0], m[1], in[4], {ptrs});"))
             outs = ["o"]
         elif s["kind"] == "mix":
-            o.append("    rm_psychro_mix_result_u o;")
-            o.append("    (void)memset(&o, 0, sizeof o);")
+            o.extend(("    rm_psychro_mix_result_u o;", "    (void)memset(&o, 0, sizeof o);"))
             o.append(f"    const int32_t st = rm_psychro_{s['c']}(m[0], m[1], m[2], m[3], m[4], m[5], in[12], {ptrs});")
             outs = [f"o.{x}" for x in s["outs"]]
         else:
-            o.append("    rm_psychro_coil_loads_u o;")
-            o.append("    (void)memset(&o, 0, sizeof o);")
+            o.extend(("    rm_psychro_coil_loads_u o;", "    (void)memset(&o, 0, sizeof o);"))
             o.append(f"    const int32_t st = rm_psychro_{s['c']}(m[0], m[1], m[2], m[3], m[4], m[5], {ptrs});")
             outs = [f"o.{x}" for x in s["outs"]]
         o.append("    if (st == 0) {")
