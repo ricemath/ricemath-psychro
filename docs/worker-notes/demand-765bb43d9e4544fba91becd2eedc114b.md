@@ -20,3 +20,4 @@ Fixed lint: removed allow/expect/noqa, annotated gen_comfort.py; fixture reprodu
 - 2026-12-25T01:18:47Z launcher: no commit for 60 s; 1247 s elapsed. Files changed so far: docs/worker-notes/demand-765bb43d9e4544fba91becd2eedc114b.md, src/comfort.rs, tests/comfort.rs, tools/oracle/gen_comfort.py.
 - 2026-12-25T01:19:48Z launcher: no commit for 60 s; 1308 s elapsed. Files changed so far: docs/worker-notes/demand-765bb43d9e4544fba91becd2eedc114b.md, src/comfort.rs, tests/comfort.rs, tools/oracle/gen_comfort.py.
 - 2026-12-25T01:20:49Z launcher: no commit for 60 s; 1369 s elapsed. Files changed so far: docs/worker-notes/demand-765bb43d9e4544fba91becd2eedc114b.md, src/comfort.rs, tests/comfort.rs, tools/oracle/gen_comfort.py.
+Gate GREEN after lint fixes. Done.
