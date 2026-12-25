@@ -114,7 +114,7 @@ def python_text(structs: dict, funcs: list[dict]) -> str:
         "        fn.restype = ctypes.c_int32\n\n\n"
     )
     o.append(
-        "def _call(name: str, *values: float, out: ctypes._CData) -> None:\n"
+        "def _call(name: str, *values: float, out: ctypes.Structure | ctypes.c_double | ctypes.c_float | ctypes.c_int32) -> None:\n"
         "    status = getattr(LIB, PREFIX + name)(*values, ctypes.byref(out))\n"
         "    if status:\n"
         '        kind = LIB.rm_psychro_error_kind_name(status).decode("utf-8")\n'

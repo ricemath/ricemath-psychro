@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-HEADERS = ("ricemath_psychro.h", "ricemath_psychro_uncertain.h")
+HEADERS = ("ricemath_psychro.h", "ricemath_psychro_uncertain.h", "ricemath_psychro_comfort.h")
 DECL = re.compile(r"^(?:int32_t |const char \*)(rm_psychro_\w+)\(", re.MULTILINE)
 TARGET = ROOT / "python/pyo3/src/keep.rs"
 

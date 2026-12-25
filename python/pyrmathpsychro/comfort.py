@@ -177,7 +177,11 @@ def _declare() -> None:
         fn.restype = ctypes.c_int32
 
 
-def _call(name: str, *values: float, out: ctypes._CData) -> None:
+def _call(
+    name: str,
+    *values: float,
+    out: ctypes.Structure | ctypes.c_double | ctypes.c_float | ctypes.c_int32,
+) -> None:
     status = getattr(LIB, PREFIX + name)(*values, ctypes.byref(out))
     if status:
         kind = LIB.rm_psychro_error_kind_name(status).decode("utf-8")
