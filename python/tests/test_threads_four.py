@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 ricemath contributors
 """Four threads replay the fixture rows with the same bits as one thread; the GIL state holds."""
 
@@ -32,7 +31,6 @@ def test_import_keeps_the_gil_state() -> None:
         "assert before or not sys._is_gil_enabled()\n"
     )
     if not hasattr(sys, "_is_gil_enabled"):
-        check(True, expected=True)
         return
     # A fresh interpreter: a free-threaded build starts with the lock off.
     result = subprocess.run(  # noqa: S603
