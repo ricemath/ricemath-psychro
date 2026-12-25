@@ -4,7 +4,7 @@
 
 #include <stdint.h>
 
-enum { RM_MAX_IN = 7, RM_MAX_OUT = 7 };
+enum { RM_MAX_IN = 7, RM_MAX_OUT = 21 };
 
 typedef int32_t (*rm_call_fn)(const double *in, double *out);
 
@@ -2501,6 +2501,2530 @@ static int32_t rm_call_dry_air_mass_flow_ip(const double *in, double *out)
     return st;
 }
 
+static const char *const rm_outs_calc_from_rel_hum_si_u[] = {"hum_ratio_value", "hum_ratio_std_dev", "hum_ratio_note", "t_wet_bulb_value", "t_wet_bulb_std_dev", "t_wet_bulb_note", "t_dew_point_value", "t_dew_point_std_dev", "t_dew_point_note", "vap_pres_value", "vap_pres_std_dev", "vap_pres_note", "moist_air_enthalpy_value", "moist_air_enthalpy_std_dev", "moist_air_enthalpy_note", "moist_air_volume_value", "moist_air_volume_std_dev", "moist_air_volume_note", "degree_of_saturation_value", "degree_of_saturation_std_dev", "degree_of_saturation_note"};
+static int32_t rm_call_calc_from_rel_hum_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    rm_measured_out o1 = {0};
+    rm_measured_out o2 = {0};
+    rm_measured_out o3 = {0};
+    rm_measured_out o4 = {0};
+    rm_measured_out o5 = {0};
+    rm_measured_out o6 = {0};
+    const int32_t st = rm_psychro_calc_from_rel_hum_si_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0, &o1, &o2, &o3, &o4, &o5, &o6);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+        out[3] = o1.value;
+        out[4] = o1.std_dev;
+        out[5] = (double)o1.note;
+        out[6] = o2.value;
+        out[7] = o2.std_dev;
+        out[8] = (double)o2.note;
+        out[9] = o3.value;
+        out[10] = o3.std_dev;
+        out[11] = (double)o3.note;
+        out[12] = o4.value;
+        out[13] = o4.std_dev;
+        out[14] = (double)o4.note;
+        out[15] = o5.value;
+        out[16] = o5.std_dev;
+        out[17] = (double)o5.note;
+        out[18] = o6.value;
+        out[19] = o6.std_dev;
+        out[20] = (double)o6.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_calc_from_rel_hum_si_f32_u[] = {"hum_ratio_value", "hum_ratio_std_dev", "hum_ratio_note", "t_wet_bulb_value", "t_wet_bulb_std_dev", "t_wet_bulb_note", "t_dew_point_value", "t_dew_point_std_dev", "t_dew_point_note", "vap_pres_value", "vap_pres_std_dev", "vap_pres_note", "moist_air_enthalpy_value", "moist_air_enthalpy_std_dev", "moist_air_enthalpy_note", "moist_air_volume_value", "moist_air_volume_std_dev", "moist_air_volume_note", "degree_of_saturation_value", "degree_of_saturation_std_dev", "degree_of_saturation_note"};
+static int32_t rm_call_calc_from_rel_hum_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    rm_measured_out_f32 o1 = {0};
+    rm_measured_out_f32 o2 = {0};
+    rm_measured_out_f32 o3 = {0};
+    rm_measured_out_f32 o4 = {0};
+    rm_measured_out_f32 o5 = {0};
+    rm_measured_out_f32 o6 = {0};
+    const int32_t st = rm_psychro_calc_from_rel_hum_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0, &o1, &o2, &o3, &o4, &o5, &o6);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+        out[3] = (double)o1.value;
+        out[4] = (double)o1.std_dev;
+        out[5] = (double)o1.note;
+        out[6] = (double)o2.value;
+        out[7] = (double)o2.std_dev;
+        out[8] = (double)o2.note;
+        out[9] = (double)o3.value;
+        out[10] = (double)o3.std_dev;
+        out[11] = (double)o3.note;
+        out[12] = (double)o4.value;
+        out[13] = (double)o4.std_dev;
+        out[14] = (double)o4.note;
+        out[15] = (double)o5.value;
+        out[16] = (double)o5.std_dev;
+        out[17] = (double)o5.note;
+        out[18] = (double)o6.value;
+        out[19] = (double)o6.std_dev;
+        out[20] = (double)o6.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_calc_from_rel_hum_ip_u[] = {"hum_ratio_value", "hum_ratio_std_dev", "hum_ratio_note", "t_wet_bulb_value", "t_wet_bulb_std_dev", "t_wet_bulb_note", "t_dew_point_value", "t_dew_point_std_dev", "t_dew_point_note", "vap_pres_value", "vap_pres_std_dev", "vap_pres_note", "moist_air_enthalpy_value", "moist_air_enthalpy_std_dev", "moist_air_enthalpy_note", "moist_air_volume_value", "moist_air_volume_std_dev", "moist_air_volume_note", "degree_of_saturation_value", "degree_of_saturation_std_dev", "degree_of_saturation_note"};
+static int32_t rm_call_calc_from_rel_hum_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    rm_measured_out o1 = {0};
+    rm_measured_out o2 = {0};
+    rm_measured_out o3 = {0};
+    rm_measured_out o4 = {0};
+    rm_measured_out o5 = {0};
+    rm_measured_out o6 = {0};
+    const int32_t st = rm_psychro_calc_from_rel_hum_ip_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0, &o1, &o2, &o3, &o4, &o5, &o6);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+        out[3] = o1.value;
+        out[4] = o1.std_dev;
+        out[5] = (double)o1.note;
+        out[6] = o2.value;
+        out[7] = o2.std_dev;
+        out[8] = (double)o2.note;
+        out[9] = o3.value;
+        out[10] = o3.std_dev;
+        out[11] = (double)o3.note;
+        out[12] = o4.value;
+        out[13] = o4.std_dev;
+        out[14] = (double)o4.note;
+        out[15] = o5.value;
+        out[16] = o5.std_dev;
+        out[17] = (double)o5.note;
+        out[18] = o6.value;
+        out[19] = o6.std_dev;
+        out[20] = (double)o6.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_calc_from_rel_hum_ip_f32_u[] = {"hum_ratio_value", "hum_ratio_std_dev", "hum_ratio_note", "t_wet_bulb_value", "t_wet_bulb_std_dev", "t_wet_bulb_note", "t_dew_point_value", "t_dew_point_std_dev", "t_dew_point_note", "vap_pres_value", "vap_pres_std_dev", "vap_pres_note", "moist_air_enthalpy_value", "moist_air_enthalpy_std_dev", "moist_air_enthalpy_note", "moist_air_volume_value", "moist_air_volume_std_dev", "moist_air_volume_note", "degree_of_saturation_value", "degree_of_saturation_std_dev", "degree_of_saturation_note"};
+static int32_t rm_call_calc_from_rel_hum_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    rm_measured_out_f32 o1 = {0};
+    rm_measured_out_f32 o2 = {0};
+    rm_measured_out_f32 o3 = {0};
+    rm_measured_out_f32 o4 = {0};
+    rm_measured_out_f32 o5 = {0};
+    rm_measured_out_f32 o6 = {0};
+    const int32_t st = rm_psychro_calc_from_rel_hum_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0, &o1, &o2, &o3, &o4, &o5, &o6);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+        out[3] = (double)o1.value;
+        out[4] = (double)o1.std_dev;
+        out[5] = (double)o1.note;
+        out[6] = (double)o2.value;
+        out[7] = (double)o2.std_dev;
+        out[8] = (double)o2.note;
+        out[9] = (double)o3.value;
+        out[10] = (double)o3.std_dev;
+        out[11] = (double)o3.note;
+        out[12] = (double)o4.value;
+        out[13] = (double)o4.std_dev;
+        out[14] = (double)o4.note;
+        out[15] = (double)o5.value;
+        out[16] = (double)o5.std_dev;
+        out[17] = (double)o5.note;
+        out[18] = (double)o6.value;
+        out[19] = (double)o6.std_dev;
+        out[20] = (double)o6.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_calc_from_t_dew_point_si_u[] = {"hum_ratio_value", "hum_ratio_std_dev", "hum_ratio_note", "t_wet_bulb_value", "t_wet_bulb_std_dev", "t_wet_bulb_note", "rel_hum_value", "rel_hum_std_dev", "rel_hum_note", "vap_pres_value", "vap_pres_std_dev", "vap_pres_note", "moist_air_enthalpy_value", "moist_air_enthalpy_std_dev", "moist_air_enthalpy_note", "moist_air_volume_value", "moist_air_volume_std_dev", "moist_air_volume_note", "degree_of_saturation_value", "degree_of_saturation_std_dev", "degree_of_saturation_note"};
+static int32_t rm_call_calc_from_t_dew_point_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    rm_measured_out o1 = {0};
+    rm_measured_out o2 = {0};
+    rm_measured_out o3 = {0};
+    rm_measured_out o4 = {0};
+    rm_measured_out o5 = {0};
+    rm_measured_out o6 = {0};
+    const int32_t st = rm_psychro_calc_from_t_dew_point_si_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0, &o1, &o2, &o3, &o4, &o5, &o6);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+        out[3] = o1.value;
+        out[4] = o1.std_dev;
+        out[5] = (double)o1.note;
+        out[6] = o2.value;
+        out[7] = o2.std_dev;
+        out[8] = (double)o2.note;
+        out[9] = o3.value;
+        out[10] = o3.std_dev;
+        out[11] = (double)o3.note;
+        out[12] = o4.value;
+        out[13] = o4.std_dev;
+        out[14] = (double)o4.note;
+        out[15] = o5.value;
+        out[16] = o5.std_dev;
+        out[17] = (double)o5.note;
+        out[18] = o6.value;
+        out[19] = o6.std_dev;
+        out[20] = (double)o6.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_calc_from_t_dew_point_si_f32_u[] = {"hum_ratio_value", "hum_ratio_std_dev", "hum_ratio_note", "t_wet_bulb_value", "t_wet_bulb_std_dev", "t_wet_bulb_note", "rel_hum_value", "rel_hum_std_dev", "rel_hum_note", "vap_pres_value", "vap_pres_std_dev", "vap_pres_note", "moist_air_enthalpy_value", "moist_air_enthalpy_std_dev", "moist_air_enthalpy_note", "moist_air_volume_value", "moist_air_volume_std_dev", "moist_air_volume_note", "degree_of_saturation_value", "degree_of_saturation_std_dev", "degree_of_saturation_note"};
+static int32_t rm_call_calc_from_t_dew_point_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    rm_measured_out_f32 o1 = {0};
+    rm_measured_out_f32 o2 = {0};
+    rm_measured_out_f32 o3 = {0};
+    rm_measured_out_f32 o4 = {0};
+    rm_measured_out_f32 o5 = {0};
+    rm_measured_out_f32 o6 = {0};
+    const int32_t st = rm_psychro_calc_from_t_dew_point_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0, &o1, &o2, &o3, &o4, &o5, &o6);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+        out[3] = (double)o1.value;
+        out[4] = (double)o1.std_dev;
+        out[5] = (double)o1.note;
+        out[6] = (double)o2.value;
+        out[7] = (double)o2.std_dev;
+        out[8] = (double)o2.note;
+        out[9] = (double)o3.value;
+        out[10] = (double)o3.std_dev;
+        out[11] = (double)o3.note;
+        out[12] = (double)o4.value;
+        out[13] = (double)o4.std_dev;
+        out[14] = (double)o4.note;
+        out[15] = (double)o5.value;
+        out[16] = (double)o5.std_dev;
+        out[17] = (double)o5.note;
+        out[18] = (double)o6.value;
+        out[19] = (double)o6.std_dev;
+        out[20] = (double)o6.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_calc_from_t_dew_point_ip_u[] = {"hum_ratio_value", "hum_ratio_std_dev", "hum_ratio_note", "t_wet_bulb_value", "t_wet_bulb_std_dev", "t_wet_bulb_note", "rel_hum_value", "rel_hum_std_dev", "rel_hum_note", "vap_pres_value", "vap_pres_std_dev", "vap_pres_note", "moist_air_enthalpy_value", "moist_air_enthalpy_std_dev", "moist_air_enthalpy_note", "moist_air_volume_value", "moist_air_volume_std_dev", "moist_air_volume_note", "degree_of_saturation_value", "degree_of_saturation_std_dev", "degree_of_saturation_note"};
+static int32_t rm_call_calc_from_t_dew_point_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    rm_measured_out o1 = {0};
+    rm_measured_out o2 = {0};
+    rm_measured_out o3 = {0};
+    rm_measured_out o4 = {0};
+    rm_measured_out o5 = {0};
+    rm_measured_out o6 = {0};
+    const int32_t st = rm_psychro_calc_from_t_dew_point_ip_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0, &o1, &o2, &o3, &o4, &o5, &o6);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+        out[3] = o1.value;
+        out[4] = o1.std_dev;
+        out[5] = (double)o1.note;
+        out[6] = o2.value;
+        out[7] = o2.std_dev;
+        out[8] = (double)o2.note;
+        out[9] = o3.value;
+        out[10] = o3.std_dev;
+        out[11] = (double)o3.note;
+        out[12] = o4.value;
+        out[13] = o4.std_dev;
+        out[14] = (double)o4.note;
+        out[15] = o5.value;
+        out[16] = o5.std_dev;
+        out[17] = (double)o5.note;
+        out[18] = o6.value;
+        out[19] = o6.std_dev;
+        out[20] = (double)o6.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_calc_from_t_dew_point_ip_f32_u[] = {"hum_ratio_value", "hum_ratio_std_dev", "hum_ratio_note", "t_wet_bulb_value", "t_wet_bulb_std_dev", "t_wet_bulb_note", "rel_hum_value", "rel_hum_std_dev", "rel_hum_note", "vap_pres_value", "vap_pres_std_dev", "vap_pres_note", "moist_air_enthalpy_value", "moist_air_enthalpy_std_dev", "moist_air_enthalpy_note", "moist_air_volume_value", "moist_air_volume_std_dev", "moist_air_volume_note", "degree_of_saturation_value", "degree_of_saturation_std_dev", "degree_of_saturation_note"};
+static int32_t rm_call_calc_from_t_dew_point_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    rm_measured_out_f32 o1 = {0};
+    rm_measured_out_f32 o2 = {0};
+    rm_measured_out_f32 o3 = {0};
+    rm_measured_out_f32 o4 = {0};
+    rm_measured_out_f32 o5 = {0};
+    rm_measured_out_f32 o6 = {0};
+    const int32_t st = rm_psychro_calc_from_t_dew_point_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0, &o1, &o2, &o3, &o4, &o5, &o6);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+        out[3] = (double)o1.value;
+        out[4] = (double)o1.std_dev;
+        out[5] = (double)o1.note;
+        out[6] = (double)o2.value;
+        out[7] = (double)o2.std_dev;
+        out[8] = (double)o2.note;
+        out[9] = (double)o3.value;
+        out[10] = (double)o3.std_dev;
+        out[11] = (double)o3.note;
+        out[12] = (double)o4.value;
+        out[13] = (double)o4.std_dev;
+        out[14] = (double)o4.note;
+        out[15] = (double)o5.value;
+        out[16] = (double)o5.std_dev;
+        out[17] = (double)o5.note;
+        out[18] = (double)o6.value;
+        out[19] = (double)o6.std_dev;
+        out[20] = (double)o6.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_calc_from_t_wet_bulb_si_u[] = {"hum_ratio_value", "hum_ratio_std_dev", "hum_ratio_note", "t_dew_point_value", "t_dew_point_std_dev", "t_dew_point_note", "rel_hum_value", "rel_hum_std_dev", "rel_hum_note", "vap_pres_value", "vap_pres_std_dev", "vap_pres_note", "moist_air_enthalpy_value", "moist_air_enthalpy_std_dev", "moist_air_enthalpy_note", "moist_air_volume_value", "moist_air_volume_std_dev", "moist_air_volume_note", "degree_of_saturation_value", "degree_of_saturation_std_dev", "degree_of_saturation_note"};
+static int32_t rm_call_calc_from_t_wet_bulb_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    rm_measured_out o1 = {0};
+    rm_measured_out o2 = {0};
+    rm_measured_out o3 = {0};
+    rm_measured_out o4 = {0};
+    rm_measured_out o5 = {0};
+    rm_measured_out o6 = {0};
+    const int32_t st = rm_psychro_calc_from_t_wet_bulb_si_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0, &o1, &o2, &o3, &o4, &o5, &o6);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+        out[3] = o1.value;
+        out[4] = o1.std_dev;
+        out[5] = (double)o1.note;
+        out[6] = o2.value;
+        out[7] = o2.std_dev;
+        out[8] = (double)o2.note;
+        out[9] = o3.value;
+        out[10] = o3.std_dev;
+        out[11] = (double)o3.note;
+        out[12] = o4.value;
+        out[13] = o4.std_dev;
+        out[14] = (double)o4.note;
+        out[15] = o5.value;
+        out[16] = o5.std_dev;
+        out[17] = (double)o5.note;
+        out[18] = o6.value;
+        out[19] = o6.std_dev;
+        out[20] = (double)o6.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_calc_from_t_wet_bulb_si_f32_u[] = {"hum_ratio_value", "hum_ratio_std_dev", "hum_ratio_note", "t_dew_point_value", "t_dew_point_std_dev", "t_dew_point_note", "rel_hum_value", "rel_hum_std_dev", "rel_hum_note", "vap_pres_value", "vap_pres_std_dev", "vap_pres_note", "moist_air_enthalpy_value", "moist_air_enthalpy_std_dev", "moist_air_enthalpy_note", "moist_air_volume_value", "moist_air_volume_std_dev", "moist_air_volume_note", "degree_of_saturation_value", "degree_of_saturation_std_dev", "degree_of_saturation_note"};
+static int32_t rm_call_calc_from_t_wet_bulb_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    rm_measured_out_f32 o1 = {0};
+    rm_measured_out_f32 o2 = {0};
+    rm_measured_out_f32 o3 = {0};
+    rm_measured_out_f32 o4 = {0};
+    rm_measured_out_f32 o5 = {0};
+    rm_measured_out_f32 o6 = {0};
+    const int32_t st = rm_psychro_calc_from_t_wet_bulb_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0, &o1, &o2, &o3, &o4, &o5, &o6);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+        out[3] = (double)o1.value;
+        out[4] = (double)o1.std_dev;
+        out[5] = (double)o1.note;
+        out[6] = (double)o2.value;
+        out[7] = (double)o2.std_dev;
+        out[8] = (double)o2.note;
+        out[9] = (double)o3.value;
+        out[10] = (double)o3.std_dev;
+        out[11] = (double)o3.note;
+        out[12] = (double)o4.value;
+        out[13] = (double)o4.std_dev;
+        out[14] = (double)o4.note;
+        out[15] = (double)o5.value;
+        out[16] = (double)o5.std_dev;
+        out[17] = (double)o5.note;
+        out[18] = (double)o6.value;
+        out[19] = (double)o6.std_dev;
+        out[20] = (double)o6.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_calc_from_t_wet_bulb_ip_u[] = {"hum_ratio_value", "hum_ratio_std_dev", "hum_ratio_note", "t_dew_point_value", "t_dew_point_std_dev", "t_dew_point_note", "rel_hum_value", "rel_hum_std_dev", "rel_hum_note", "vap_pres_value", "vap_pres_std_dev", "vap_pres_note", "moist_air_enthalpy_value", "moist_air_enthalpy_std_dev", "moist_air_enthalpy_note", "moist_air_volume_value", "moist_air_volume_std_dev", "moist_air_volume_note", "degree_of_saturation_value", "degree_of_saturation_std_dev", "degree_of_saturation_note"};
+static int32_t rm_call_calc_from_t_wet_bulb_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    rm_measured_out o1 = {0};
+    rm_measured_out o2 = {0};
+    rm_measured_out o3 = {0};
+    rm_measured_out o4 = {0};
+    rm_measured_out o5 = {0};
+    rm_measured_out o6 = {0};
+    const int32_t st = rm_psychro_calc_from_t_wet_bulb_ip_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0, &o1, &o2, &o3, &o4, &o5, &o6);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+        out[3] = o1.value;
+        out[4] = o1.std_dev;
+        out[5] = (double)o1.note;
+        out[6] = o2.value;
+        out[7] = o2.std_dev;
+        out[8] = (double)o2.note;
+        out[9] = o3.value;
+        out[10] = o3.std_dev;
+        out[11] = (double)o3.note;
+        out[12] = o4.value;
+        out[13] = o4.std_dev;
+        out[14] = (double)o4.note;
+        out[15] = o5.value;
+        out[16] = o5.std_dev;
+        out[17] = (double)o5.note;
+        out[18] = o6.value;
+        out[19] = o6.std_dev;
+        out[20] = (double)o6.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_calc_from_t_wet_bulb_ip_f32_u[] = {"hum_ratio_value", "hum_ratio_std_dev", "hum_ratio_note", "t_dew_point_value", "t_dew_point_std_dev", "t_dew_point_note", "rel_hum_value", "rel_hum_std_dev", "rel_hum_note", "vap_pres_value", "vap_pres_std_dev", "vap_pres_note", "moist_air_enthalpy_value", "moist_air_enthalpy_std_dev", "moist_air_enthalpy_note", "moist_air_volume_value", "moist_air_volume_std_dev", "moist_air_volume_note", "degree_of_saturation_value", "degree_of_saturation_std_dev", "degree_of_saturation_note"};
+static int32_t rm_call_calc_from_t_wet_bulb_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    rm_measured_out_f32 o1 = {0};
+    rm_measured_out_f32 o2 = {0};
+    rm_measured_out_f32 o3 = {0};
+    rm_measured_out_f32 o4 = {0};
+    rm_measured_out_f32 o5 = {0};
+    rm_measured_out_f32 o6 = {0};
+    const int32_t st = rm_psychro_calc_from_t_wet_bulb_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0, &o1, &o2, &o3, &o4, &o5, &o6);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+        out[3] = (double)o1.value;
+        out[4] = (double)o1.std_dev;
+        out[5] = (double)o1.note;
+        out[6] = (double)o2.value;
+        out[7] = (double)o2.std_dev;
+        out[8] = (double)o2.note;
+        out[9] = (double)o3.value;
+        out[10] = (double)o3.std_dev;
+        out[11] = (double)o3.note;
+        out[12] = (double)o4.value;
+        out[13] = (double)o4.std_dev;
+        out[14] = (double)o4.note;
+        out[15] = (double)o5.value;
+        out[16] = (double)o5.std_dev;
+        out[17] = (double)o5.note;
+        out[18] = (double)o6.value;
+        out[19] = (double)o6.std_dev;
+        out[20] = (double)o6.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_degree_of_saturation_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_degree_of_saturation_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_degree_of_saturation_si_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_degree_of_saturation_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_degree_of_saturation_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_degree_of_saturation_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_degree_of_saturation_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_degree_of_saturation_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_degree_of_saturation_ip_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_degree_of_saturation_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_degree_of_saturation_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_degree_of_saturation_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_dry_air_density_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_dry_air_density_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_dry_air_density_si_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_dry_air_density_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_dry_air_density_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_dry_air_density_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_dry_air_density_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_dry_air_density_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_dry_air_density_ip_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_dry_air_density_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_dry_air_density_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_dry_air_density_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_dry_air_enthalpy_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_dry_air_enthalpy_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_dry_air_enthalpy_si_u((rm_measured){in[0], in[1]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_dry_air_enthalpy_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_dry_air_enthalpy_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_dry_air_enthalpy_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_dry_air_enthalpy_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_dry_air_enthalpy_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_dry_air_enthalpy_ip_u((rm_measured){in[0], in[1]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_dry_air_enthalpy_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_dry_air_enthalpy_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_dry_air_enthalpy_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_dry_air_volume_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_dry_air_volume_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_dry_air_volume_si_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_dry_air_volume_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_dry_air_volume_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_dry_air_volume_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_dry_air_volume_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_dry_air_volume_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_dry_air_volume_ip_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_dry_air_volume_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_dry_air_volume_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_dry_air_volume_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_hum_ratio_from_enthalpy_and_t_dry_bulb_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_hum_ratio_from_enthalpy_and_t_dry_bulb_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_hum_ratio_from_enthalpy_and_t_dry_bulb_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_hum_ratio_from_enthalpy_and_t_dry_bulb_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_hum_ratio_from_rel_hum_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_hum_ratio_from_rel_hum_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_hum_ratio_from_rel_hum_si_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_hum_ratio_from_rel_hum_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_hum_ratio_from_rel_hum_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_hum_ratio_from_rel_hum_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_hum_ratio_from_rel_hum_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_hum_ratio_from_rel_hum_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_hum_ratio_from_rel_hum_ip_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_hum_ratio_from_rel_hum_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_hum_ratio_from_rel_hum_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_hum_ratio_from_rel_hum_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_hum_ratio_from_specific_hum_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_hum_ratio_from_specific_hum_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_hum_ratio_from_specific_hum_si_u((rm_measured){in[0], in[1]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_hum_ratio_from_specific_hum_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_hum_ratio_from_specific_hum_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_hum_ratio_from_specific_hum_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_hum_ratio_from_specific_hum_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_hum_ratio_from_specific_hum_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_hum_ratio_from_specific_hum_ip_u((rm_measured){in[0], in[1]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_hum_ratio_from_specific_hum_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_hum_ratio_from_specific_hum_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_hum_ratio_from_specific_hum_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_hum_ratio_from_t_dew_point_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_hum_ratio_from_t_dew_point_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_hum_ratio_from_t_dew_point_si_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_hum_ratio_from_t_dew_point_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_hum_ratio_from_t_dew_point_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_hum_ratio_from_t_dew_point_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_hum_ratio_from_t_dew_point_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_hum_ratio_from_t_dew_point_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_hum_ratio_from_t_dew_point_ip_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_hum_ratio_from_t_dew_point_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_hum_ratio_from_t_dew_point_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_hum_ratio_from_t_dew_point_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_hum_ratio_from_t_wet_bulb_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_hum_ratio_from_t_wet_bulb_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_hum_ratio_from_t_wet_bulb_si_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_hum_ratio_from_t_wet_bulb_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_hum_ratio_from_t_wet_bulb_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_hum_ratio_from_t_wet_bulb_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_hum_ratio_from_t_wet_bulb_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_hum_ratio_from_t_wet_bulb_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_hum_ratio_from_t_wet_bulb_ip_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_hum_ratio_from_t_wet_bulb_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_hum_ratio_from_t_wet_bulb_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_hum_ratio_from_t_wet_bulb_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_hum_ratio_from_vap_pres_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_hum_ratio_from_vap_pres_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_hum_ratio_from_vap_pres_si_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_hum_ratio_from_vap_pres_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_hum_ratio_from_vap_pres_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_hum_ratio_from_vap_pres_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_hum_ratio_from_vap_pres_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_hum_ratio_from_vap_pres_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_hum_ratio_from_vap_pres_ip_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_hum_ratio_from_vap_pres_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_hum_ratio_from_vap_pres_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_hum_ratio_from_vap_pres_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_moist_air_density_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_moist_air_density_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_moist_air_density_si_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_moist_air_density_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_moist_air_density_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_moist_air_density_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_moist_air_density_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_moist_air_density_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_moist_air_density_ip_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_moist_air_density_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_moist_air_density_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_moist_air_density_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_moist_air_enthalpy_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_moist_air_enthalpy_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_moist_air_enthalpy_si_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_moist_air_enthalpy_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_moist_air_enthalpy_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_moist_air_enthalpy_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_moist_air_enthalpy_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_moist_air_enthalpy_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_moist_air_enthalpy_ip_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_moist_air_enthalpy_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_moist_air_enthalpy_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_moist_air_enthalpy_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_moist_air_volume_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_moist_air_volume_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_moist_air_volume_si_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_moist_air_volume_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_moist_air_volume_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_moist_air_volume_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_moist_air_volume_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_moist_air_volume_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_moist_air_volume_ip_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_moist_air_volume_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_moist_air_volume_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_moist_air_volume_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_rel_hum_from_hum_ratio_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_rel_hum_from_hum_ratio_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_rel_hum_from_hum_ratio_si_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_rel_hum_from_hum_ratio_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_rel_hum_from_hum_ratio_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_rel_hum_from_hum_ratio_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_rel_hum_from_hum_ratio_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_rel_hum_from_hum_ratio_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_rel_hum_from_hum_ratio_ip_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_rel_hum_from_hum_ratio_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_rel_hum_from_hum_ratio_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_rel_hum_from_hum_ratio_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_rel_hum_from_t_dew_point_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_rel_hum_from_t_dew_point_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_rel_hum_from_t_dew_point_si_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_rel_hum_from_t_dew_point_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_rel_hum_from_t_dew_point_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_rel_hum_from_t_dew_point_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_rel_hum_from_t_dew_point_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_rel_hum_from_t_dew_point_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_rel_hum_from_t_dew_point_ip_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_rel_hum_from_t_dew_point_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_rel_hum_from_t_dew_point_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_rel_hum_from_t_dew_point_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_rel_hum_from_t_wet_bulb_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_rel_hum_from_t_wet_bulb_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_rel_hum_from_t_wet_bulb_si_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_rel_hum_from_t_wet_bulb_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_rel_hum_from_t_wet_bulb_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_rel_hum_from_t_wet_bulb_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_rel_hum_from_t_wet_bulb_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_rel_hum_from_t_wet_bulb_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_rel_hum_from_t_wet_bulb_ip_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_rel_hum_from_t_wet_bulb_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_rel_hum_from_t_wet_bulb_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_rel_hum_from_t_wet_bulb_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_rel_hum_from_vap_pres_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_rel_hum_from_vap_pres_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_rel_hum_from_vap_pres_si_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_rel_hum_from_vap_pres_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_rel_hum_from_vap_pres_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_rel_hum_from_vap_pres_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_rel_hum_from_vap_pres_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_rel_hum_from_vap_pres_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_rel_hum_from_vap_pres_ip_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_rel_hum_from_vap_pres_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_rel_hum_from_vap_pres_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_rel_hum_from_vap_pres_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_sat_air_enthalpy_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_sat_air_enthalpy_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_sat_air_enthalpy_si_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_sat_air_enthalpy_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_sat_air_enthalpy_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_sat_air_enthalpy_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_sat_air_enthalpy_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_sat_air_enthalpy_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_sat_air_enthalpy_ip_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_sat_air_enthalpy_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_sat_air_enthalpy_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_sat_air_enthalpy_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_sat_hum_ratio_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_sat_hum_ratio_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_sat_hum_ratio_si_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_sat_hum_ratio_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_sat_hum_ratio_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_sat_hum_ratio_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_sat_hum_ratio_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_sat_hum_ratio_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_sat_hum_ratio_ip_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_sat_hum_ratio_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_sat_hum_ratio_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_sat_hum_ratio_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_sat_vap_pres_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_sat_vap_pres_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_sat_vap_pres_si_u((rm_measured){in[0], in[1]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_sat_vap_pres_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_sat_vap_pres_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_sat_vap_pres_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_sat_vap_pres_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_sat_vap_pres_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_sat_vap_pres_ip_u((rm_measured){in[0], in[1]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_sat_vap_pres_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_sat_vap_pres_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_sat_vap_pres_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_sea_level_pressure_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_sea_level_pressure_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_sea_level_pressure_si_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_sea_level_pressure_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_sea_level_pressure_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_sea_level_pressure_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_sea_level_pressure_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_sea_level_pressure_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_sea_level_pressure_ip_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_sea_level_pressure_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_sea_level_pressure_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_sea_level_pressure_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_specific_hum_from_hum_ratio_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_specific_hum_from_hum_ratio_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_specific_hum_from_hum_ratio_si_u((rm_measured){in[0], in[1]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_specific_hum_from_hum_ratio_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_specific_hum_from_hum_ratio_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_specific_hum_from_hum_ratio_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_specific_hum_from_hum_ratio_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_specific_hum_from_hum_ratio_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_specific_hum_from_hum_ratio_ip_u((rm_measured){in[0], in[1]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_specific_hum_from_hum_ratio_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_specific_hum_from_hum_ratio_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_specific_hum_from_hum_ratio_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_standard_atm_pressure_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_standard_atm_pressure_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_standard_atm_pressure_si_u((rm_measured){in[0], in[1]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_standard_atm_pressure_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_standard_atm_pressure_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_standard_atm_pressure_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_standard_atm_pressure_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_standard_atm_pressure_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_standard_atm_pressure_ip_u((rm_measured){in[0], in[1]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_standard_atm_pressure_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_standard_atm_pressure_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_standard_atm_pressure_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_standard_atm_temperature_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_standard_atm_temperature_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_standard_atm_temperature_si_u((rm_measured){in[0], in[1]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_standard_atm_temperature_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_standard_atm_temperature_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_standard_atm_temperature_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_standard_atm_temperature_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_standard_atm_temperature_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_standard_atm_temperature_ip_u((rm_measured){in[0], in[1]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_standard_atm_temperature_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_standard_atm_temperature_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_standard_atm_temperature_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_station_pressure_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_station_pressure_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_station_pressure_si_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_station_pressure_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_station_pressure_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_station_pressure_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_station_pressure_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_station_pressure_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_station_pressure_ip_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_station_pressure_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_station_pressure_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_station_pressure_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_celsius_from_t_kelvin_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_celsius_from_t_kelvin_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_t_celsius_from_t_kelvin_si_u((rm_measured){in[0], in[1]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_celsius_from_t_kelvin_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_celsius_from_t_kelvin_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_t_celsius_from_t_kelvin_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_dew_point_from_hum_ratio_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_dew_point_from_hum_ratio_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_t_dew_point_from_hum_ratio_si_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_dew_point_from_hum_ratio_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_dew_point_from_hum_ratio_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_t_dew_point_from_hum_ratio_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_dew_point_from_hum_ratio_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_dew_point_from_hum_ratio_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_t_dew_point_from_hum_ratio_ip_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_dew_point_from_hum_ratio_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_dew_point_from_hum_ratio_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_t_dew_point_from_hum_ratio_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_dew_point_from_rel_hum_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_dew_point_from_rel_hum_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_t_dew_point_from_rel_hum_si_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_dew_point_from_rel_hum_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_dew_point_from_rel_hum_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_t_dew_point_from_rel_hum_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_dew_point_from_rel_hum_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_dew_point_from_rel_hum_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_t_dew_point_from_rel_hum_ip_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_dew_point_from_rel_hum_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_dew_point_from_rel_hum_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_t_dew_point_from_rel_hum_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_dew_point_from_t_wet_bulb_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_dew_point_from_t_wet_bulb_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_t_dew_point_from_t_wet_bulb_si_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_dew_point_from_t_wet_bulb_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_dew_point_from_t_wet_bulb_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_t_dew_point_from_t_wet_bulb_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_dew_point_from_t_wet_bulb_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_dew_point_from_t_wet_bulb_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_t_dew_point_from_t_wet_bulb_ip_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_dew_point_from_t_wet_bulb_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_dew_point_from_t_wet_bulb_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_t_dew_point_from_t_wet_bulb_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_dew_point_from_vap_pres_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_dew_point_from_vap_pres_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_t_dew_point_from_vap_pres_si_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_dew_point_from_vap_pres_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_dew_point_from_vap_pres_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_t_dew_point_from_vap_pres_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_dew_point_from_vap_pres_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_dew_point_from_vap_pres_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_t_dew_point_from_vap_pres_ip_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_dew_point_from_vap_pres_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_dew_point_from_vap_pres_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_t_dew_point_from_vap_pres_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_dry_bulb_from_enthalpy_and_hum_ratio_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_dry_bulb_from_enthalpy_and_hum_ratio_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_fahrenheit_from_t_rankine_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_fahrenheit_from_t_rankine_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_t_fahrenheit_from_t_rankine_ip_u((rm_measured){in[0], in[1]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_fahrenheit_from_t_rankine_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_fahrenheit_from_t_rankine_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_t_fahrenheit_from_t_rankine_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_kelvin_from_t_celsius_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_kelvin_from_t_celsius_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_t_kelvin_from_t_celsius_si_u((rm_measured){in[0], in[1]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_kelvin_from_t_celsius_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_kelvin_from_t_celsius_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_t_kelvin_from_t_celsius_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_rankine_from_t_fahrenheit_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_rankine_from_t_fahrenheit_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_t_rankine_from_t_fahrenheit_ip_u((rm_measured){in[0], in[1]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_rankine_from_t_fahrenheit_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_rankine_from_t_fahrenheit_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_t_rankine_from_t_fahrenheit_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_wet_bulb_from_hum_ratio_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_wet_bulb_from_hum_ratio_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_t_wet_bulb_from_hum_ratio_si_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_wet_bulb_from_hum_ratio_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_wet_bulb_from_hum_ratio_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_t_wet_bulb_from_hum_ratio_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_wet_bulb_from_hum_ratio_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_wet_bulb_from_hum_ratio_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_t_wet_bulb_from_hum_ratio_ip_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_wet_bulb_from_hum_ratio_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_wet_bulb_from_hum_ratio_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_t_wet_bulb_from_hum_ratio_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_wet_bulb_from_rel_hum_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_wet_bulb_from_rel_hum_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_t_wet_bulb_from_rel_hum_si_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_wet_bulb_from_rel_hum_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_wet_bulb_from_rel_hum_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_t_wet_bulb_from_rel_hum_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_wet_bulb_from_rel_hum_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_wet_bulb_from_rel_hum_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_t_wet_bulb_from_rel_hum_ip_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_wet_bulb_from_rel_hum_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_wet_bulb_from_rel_hum_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_t_wet_bulb_from_rel_hum_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_wet_bulb_from_t_dew_point_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_wet_bulb_from_t_dew_point_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_t_wet_bulb_from_t_dew_point_si_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_wet_bulb_from_t_dew_point_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_wet_bulb_from_t_dew_point_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_t_wet_bulb_from_t_dew_point_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_wet_bulb_from_t_dew_point_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_wet_bulb_from_t_dew_point_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_t_wet_bulb_from_t_dew_point_ip_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_wet_bulb_from_t_dew_point_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_t_wet_bulb_from_t_dew_point_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_t_wet_bulb_from_t_dew_point_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_vap_pres_from_hum_ratio_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_vap_pres_from_hum_ratio_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_vap_pres_from_hum_ratio_si_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_vap_pres_from_hum_ratio_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_vap_pres_from_hum_ratio_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_vap_pres_from_hum_ratio_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_vap_pres_from_hum_ratio_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_vap_pres_from_hum_ratio_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_vap_pres_from_hum_ratio_ip_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_vap_pres_from_hum_ratio_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_vap_pres_from_hum_ratio_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_vap_pres_from_hum_ratio_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_vap_pres_from_rel_hum_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_vap_pres_from_rel_hum_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_vap_pres_from_rel_hum_si_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_vap_pres_from_rel_hum_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_vap_pres_from_rel_hum_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_vap_pres_from_rel_hum_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_vap_pres_from_rel_hum_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_vap_pres_from_rel_hum_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_vap_pres_from_rel_hum_ip_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_vap_pres_from_rel_hum_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_vap_pres_from_rel_hum_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_vap_pres_from_rel_hum_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_vap_pres_from_t_dew_point_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_vap_pres_from_t_dew_point_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_vap_pres_from_t_dew_point_si_u((rm_measured){in[0], in[1]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_vap_pres_from_t_dew_point_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_vap_pres_from_t_dew_point_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_vap_pres_from_t_dew_point_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_vap_pres_from_t_dew_point_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_vap_pres_from_t_dew_point_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_vap_pres_from_t_dew_point_ip_u((rm_measured){in[0], in[1]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_vap_pres_from_t_dew_point_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_vap_pres_from_t_dew_point_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_vap_pres_from_t_dew_point_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_vapor_pressure_deficit_si_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_vapor_pressure_deficit_si_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_vapor_pressure_deficit_si_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_vapor_pressure_deficit_si_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_vapor_pressure_deficit_si_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_vapor_pressure_deficit_si_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_vapor_pressure_deficit_ip_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_vapor_pressure_deficit_ip_u(const double *in, double *out)
+{
+    rm_measured_out o0 = {0};
+    const int32_t st = rm_psychro_vapor_pressure_deficit_ip_u((rm_measured){in[0], in[1]}, (rm_measured){in[2], in[3]}, (rm_measured){in[4], in[5]}, &o0);
+    if (st == 0) {
+        out[0] = o0.value;
+        out[1] = o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
+static const char *const rm_outs_vapor_pressure_deficit_ip_f32_u[] = {"value", "std_dev", "note"};
+static int32_t rm_call_vapor_pressure_deficit_ip_f32_u(const double *in, double *out)
+{
+    rm_measured_out_f32 o0 = {0};
+    const int32_t st = rm_psychro_vapor_pressure_deficit_ip_f32_u((rm_measured_f32){(float)in[0], (float)in[1]}, (rm_measured_f32){(float)in[2], (float)in[3]}, (rm_measured_f32){(float)in[4], (float)in[5]}, &o0);
+    if (st == 0) {
+        out[0] = (double)o0.value;
+        out[1] = (double)o0.std_dev;
+        out[2] = (double)o0.note;
+    }
+    return st;
+}
+
 static const rm_entry rm_table[] = {
     {"calc_from_rel_hum_si", 3, 7, 0, rm_call_calc_from_rel_hum_si, rm_outs_calc_from_rel_hum_si},
     {"calc_from_rel_hum_si_f32", 3, 7, 1, rm_call_calc_from_rel_hum_si_f32, rm_outs_calc_from_rel_hum_si_f32},
@@ -2718,6 +5242,178 @@ static const rm_entry rm_table[] = {
     {"coil_bypass_ip", 5, 4, 0, rm_call_coil_bypass_ip, rm_outs_coil_bypass_ip},
     {"bypass_factor_of_ip", 3, 1, 0, rm_call_bypass_factor_of_ip, rm_outs_bypass_factor_of_ip},
     {"dry_air_mass_flow_ip", 4, 1, 0, rm_call_dry_air_mass_flow_ip, rm_outs_dry_air_mass_flow_ip},
+    {"calc_from_rel_hum_si_u", 6, 21, 0, rm_call_calc_from_rel_hum_si_u, rm_outs_calc_from_rel_hum_si_u},
+    {"calc_from_rel_hum_si_f32_u", 6, 21, 1, rm_call_calc_from_rel_hum_si_f32_u, rm_outs_calc_from_rel_hum_si_f32_u},
+    {"calc_from_rel_hum_ip_u", 6, 21, 0, rm_call_calc_from_rel_hum_ip_u, rm_outs_calc_from_rel_hum_ip_u},
+    {"calc_from_rel_hum_ip_f32_u", 6, 21, 1, rm_call_calc_from_rel_hum_ip_f32_u, rm_outs_calc_from_rel_hum_ip_f32_u},
+    {"calc_from_t_dew_point_si_u", 6, 21, 0, rm_call_calc_from_t_dew_point_si_u, rm_outs_calc_from_t_dew_point_si_u},
+    {"calc_from_t_dew_point_si_f32_u", 6, 21, 1, rm_call_calc_from_t_dew_point_si_f32_u, rm_outs_calc_from_t_dew_point_si_f32_u},
+    {"calc_from_t_dew_point_ip_u", 6, 21, 0, rm_call_calc_from_t_dew_point_ip_u, rm_outs_calc_from_t_dew_point_ip_u},
+    {"calc_from_t_dew_point_ip_f32_u", 6, 21, 1, rm_call_calc_from_t_dew_point_ip_f32_u, rm_outs_calc_from_t_dew_point_ip_f32_u},
+    {"calc_from_t_wet_bulb_si_u", 6, 21, 0, rm_call_calc_from_t_wet_bulb_si_u, rm_outs_calc_from_t_wet_bulb_si_u},
+    {"calc_from_t_wet_bulb_si_f32_u", 6, 21, 1, rm_call_calc_from_t_wet_bulb_si_f32_u, rm_outs_calc_from_t_wet_bulb_si_f32_u},
+    {"calc_from_t_wet_bulb_ip_u", 6, 21, 0, rm_call_calc_from_t_wet_bulb_ip_u, rm_outs_calc_from_t_wet_bulb_ip_u},
+    {"calc_from_t_wet_bulb_ip_f32_u", 6, 21, 1, rm_call_calc_from_t_wet_bulb_ip_f32_u, rm_outs_calc_from_t_wet_bulb_ip_f32_u},
+    {"degree_of_saturation_si_u", 6, 3, 0, rm_call_degree_of_saturation_si_u, rm_outs_degree_of_saturation_si_u},
+    {"degree_of_saturation_si_f32_u", 6, 3, 1, rm_call_degree_of_saturation_si_f32_u, rm_outs_degree_of_saturation_si_f32_u},
+    {"degree_of_saturation_ip_u", 6, 3, 0, rm_call_degree_of_saturation_ip_u, rm_outs_degree_of_saturation_ip_u},
+    {"degree_of_saturation_ip_f32_u", 6, 3, 1, rm_call_degree_of_saturation_ip_f32_u, rm_outs_degree_of_saturation_ip_f32_u},
+    {"dry_air_density_si_u", 4, 3, 0, rm_call_dry_air_density_si_u, rm_outs_dry_air_density_si_u},
+    {"dry_air_density_si_f32_u", 4, 3, 1, rm_call_dry_air_density_si_f32_u, rm_outs_dry_air_density_si_f32_u},
+    {"dry_air_density_ip_u", 4, 3, 0, rm_call_dry_air_density_ip_u, rm_outs_dry_air_density_ip_u},
+    {"dry_air_density_ip_f32_u", 4, 3, 1, rm_call_dry_air_density_ip_f32_u, rm_outs_dry_air_density_ip_f32_u},
+    {"dry_air_enthalpy_si_u", 2, 3, 0, rm_call_dry_air_enthalpy_si_u, rm_outs_dry_air_enthalpy_si_u},
+    {"dry_air_enthalpy_si_f32_u", 2, 3, 1, rm_call_dry_air_enthalpy_si_f32_u, rm_outs_dry_air_enthalpy_si_f32_u},
+    {"dry_air_enthalpy_ip_u", 2, 3, 0, rm_call_dry_air_enthalpy_ip_u, rm_outs_dry_air_enthalpy_ip_u},
+    {"dry_air_enthalpy_ip_f32_u", 2, 3, 1, rm_call_dry_air_enthalpy_ip_f32_u, rm_outs_dry_air_enthalpy_ip_f32_u},
+    {"dry_air_volume_si_u", 4, 3, 0, rm_call_dry_air_volume_si_u, rm_outs_dry_air_volume_si_u},
+    {"dry_air_volume_si_f32_u", 4, 3, 1, rm_call_dry_air_volume_si_f32_u, rm_outs_dry_air_volume_si_f32_u},
+    {"dry_air_volume_ip_u", 4, 3, 0, rm_call_dry_air_volume_ip_u, rm_outs_dry_air_volume_ip_u},
+    {"dry_air_volume_ip_f32_u", 4, 3, 1, rm_call_dry_air_volume_ip_f32_u, rm_outs_dry_air_volume_ip_f32_u},
+    {"hum_ratio_from_enthalpy_and_t_dry_bulb_si_u", 4, 3, 0, rm_call_hum_ratio_from_enthalpy_and_t_dry_bulb_si_u, rm_outs_hum_ratio_from_enthalpy_and_t_dry_bulb_si_u},
+    {"hum_ratio_from_enthalpy_and_t_dry_bulb_si_f32_u", 4, 3, 1, rm_call_hum_ratio_from_enthalpy_and_t_dry_bulb_si_f32_u, rm_outs_hum_ratio_from_enthalpy_and_t_dry_bulb_si_f32_u},
+    {"hum_ratio_from_enthalpy_and_t_dry_bulb_ip_u", 4, 3, 0, rm_call_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_u, rm_outs_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_u},
+    {"hum_ratio_from_enthalpy_and_t_dry_bulb_ip_f32_u", 4, 3, 1, rm_call_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_f32_u, rm_outs_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_f32_u},
+    {"hum_ratio_from_rel_hum_si_u", 6, 3, 0, rm_call_hum_ratio_from_rel_hum_si_u, rm_outs_hum_ratio_from_rel_hum_si_u},
+    {"hum_ratio_from_rel_hum_si_f32_u", 6, 3, 1, rm_call_hum_ratio_from_rel_hum_si_f32_u, rm_outs_hum_ratio_from_rel_hum_si_f32_u},
+    {"hum_ratio_from_rel_hum_ip_u", 6, 3, 0, rm_call_hum_ratio_from_rel_hum_ip_u, rm_outs_hum_ratio_from_rel_hum_ip_u},
+    {"hum_ratio_from_rel_hum_ip_f32_u", 6, 3, 1, rm_call_hum_ratio_from_rel_hum_ip_f32_u, rm_outs_hum_ratio_from_rel_hum_ip_f32_u},
+    {"hum_ratio_from_specific_hum_si_u", 2, 3, 0, rm_call_hum_ratio_from_specific_hum_si_u, rm_outs_hum_ratio_from_specific_hum_si_u},
+    {"hum_ratio_from_specific_hum_si_f32_u", 2, 3, 1, rm_call_hum_ratio_from_specific_hum_si_f32_u, rm_outs_hum_ratio_from_specific_hum_si_f32_u},
+    {"hum_ratio_from_specific_hum_ip_u", 2, 3, 0, rm_call_hum_ratio_from_specific_hum_ip_u, rm_outs_hum_ratio_from_specific_hum_ip_u},
+    {"hum_ratio_from_specific_hum_ip_f32_u", 2, 3, 1, rm_call_hum_ratio_from_specific_hum_ip_f32_u, rm_outs_hum_ratio_from_specific_hum_ip_f32_u},
+    {"hum_ratio_from_t_dew_point_si_u", 4, 3, 0, rm_call_hum_ratio_from_t_dew_point_si_u, rm_outs_hum_ratio_from_t_dew_point_si_u},
+    {"hum_ratio_from_t_dew_point_si_f32_u", 4, 3, 1, rm_call_hum_ratio_from_t_dew_point_si_f32_u, rm_outs_hum_ratio_from_t_dew_point_si_f32_u},
+    {"hum_ratio_from_t_dew_point_ip_u", 4, 3, 0, rm_call_hum_ratio_from_t_dew_point_ip_u, rm_outs_hum_ratio_from_t_dew_point_ip_u},
+    {"hum_ratio_from_t_dew_point_ip_f32_u", 4, 3, 1, rm_call_hum_ratio_from_t_dew_point_ip_f32_u, rm_outs_hum_ratio_from_t_dew_point_ip_f32_u},
+    {"hum_ratio_from_t_wet_bulb_si_u", 6, 3, 0, rm_call_hum_ratio_from_t_wet_bulb_si_u, rm_outs_hum_ratio_from_t_wet_bulb_si_u},
+    {"hum_ratio_from_t_wet_bulb_si_f32_u", 6, 3, 1, rm_call_hum_ratio_from_t_wet_bulb_si_f32_u, rm_outs_hum_ratio_from_t_wet_bulb_si_f32_u},
+    {"hum_ratio_from_t_wet_bulb_ip_u", 6, 3, 0, rm_call_hum_ratio_from_t_wet_bulb_ip_u, rm_outs_hum_ratio_from_t_wet_bulb_ip_u},
+    {"hum_ratio_from_t_wet_bulb_ip_f32_u", 6, 3, 1, rm_call_hum_ratio_from_t_wet_bulb_ip_f32_u, rm_outs_hum_ratio_from_t_wet_bulb_ip_f32_u},
+    {"hum_ratio_from_vap_pres_si_u", 4, 3, 0, rm_call_hum_ratio_from_vap_pres_si_u, rm_outs_hum_ratio_from_vap_pres_si_u},
+    {"hum_ratio_from_vap_pres_si_f32_u", 4, 3, 1, rm_call_hum_ratio_from_vap_pres_si_f32_u, rm_outs_hum_ratio_from_vap_pres_si_f32_u},
+    {"hum_ratio_from_vap_pres_ip_u", 4, 3, 0, rm_call_hum_ratio_from_vap_pres_ip_u, rm_outs_hum_ratio_from_vap_pres_ip_u},
+    {"hum_ratio_from_vap_pres_ip_f32_u", 4, 3, 1, rm_call_hum_ratio_from_vap_pres_ip_f32_u, rm_outs_hum_ratio_from_vap_pres_ip_f32_u},
+    {"moist_air_density_si_u", 6, 3, 0, rm_call_moist_air_density_si_u, rm_outs_moist_air_density_si_u},
+    {"moist_air_density_si_f32_u", 6, 3, 1, rm_call_moist_air_density_si_f32_u, rm_outs_moist_air_density_si_f32_u},
+    {"moist_air_density_ip_u", 6, 3, 0, rm_call_moist_air_density_ip_u, rm_outs_moist_air_density_ip_u},
+    {"moist_air_density_ip_f32_u", 6, 3, 1, rm_call_moist_air_density_ip_f32_u, rm_outs_moist_air_density_ip_f32_u},
+    {"moist_air_enthalpy_si_u", 4, 3, 0, rm_call_moist_air_enthalpy_si_u, rm_outs_moist_air_enthalpy_si_u},
+    {"moist_air_enthalpy_si_f32_u", 4, 3, 1, rm_call_moist_air_enthalpy_si_f32_u, rm_outs_moist_air_enthalpy_si_f32_u},
+    {"moist_air_enthalpy_ip_u", 4, 3, 0, rm_call_moist_air_enthalpy_ip_u, rm_outs_moist_air_enthalpy_ip_u},
+    {"moist_air_enthalpy_ip_f32_u", 4, 3, 1, rm_call_moist_air_enthalpy_ip_f32_u, rm_outs_moist_air_enthalpy_ip_f32_u},
+    {"moist_air_volume_si_u", 6, 3, 0, rm_call_moist_air_volume_si_u, rm_outs_moist_air_volume_si_u},
+    {"moist_air_volume_si_f32_u", 6, 3, 1, rm_call_moist_air_volume_si_f32_u, rm_outs_moist_air_volume_si_f32_u},
+    {"moist_air_volume_ip_u", 6, 3, 0, rm_call_moist_air_volume_ip_u, rm_outs_moist_air_volume_ip_u},
+    {"moist_air_volume_ip_f32_u", 6, 3, 1, rm_call_moist_air_volume_ip_f32_u, rm_outs_moist_air_volume_ip_f32_u},
+    {"rel_hum_from_hum_ratio_si_u", 6, 3, 0, rm_call_rel_hum_from_hum_ratio_si_u, rm_outs_rel_hum_from_hum_ratio_si_u},
+    {"rel_hum_from_hum_ratio_si_f32_u", 6, 3, 1, rm_call_rel_hum_from_hum_ratio_si_f32_u, rm_outs_rel_hum_from_hum_ratio_si_f32_u},
+    {"rel_hum_from_hum_ratio_ip_u", 6, 3, 0, rm_call_rel_hum_from_hum_ratio_ip_u, rm_outs_rel_hum_from_hum_ratio_ip_u},
+    {"rel_hum_from_hum_ratio_ip_f32_u", 6, 3, 1, rm_call_rel_hum_from_hum_ratio_ip_f32_u, rm_outs_rel_hum_from_hum_ratio_ip_f32_u},
+    {"rel_hum_from_t_dew_point_si_u", 4, 3, 0, rm_call_rel_hum_from_t_dew_point_si_u, rm_outs_rel_hum_from_t_dew_point_si_u},
+    {"rel_hum_from_t_dew_point_si_f32_u", 4, 3, 1, rm_call_rel_hum_from_t_dew_point_si_f32_u, rm_outs_rel_hum_from_t_dew_point_si_f32_u},
+    {"rel_hum_from_t_dew_point_ip_u", 4, 3, 0, rm_call_rel_hum_from_t_dew_point_ip_u, rm_outs_rel_hum_from_t_dew_point_ip_u},
+    {"rel_hum_from_t_dew_point_ip_f32_u", 4, 3, 1, rm_call_rel_hum_from_t_dew_point_ip_f32_u, rm_outs_rel_hum_from_t_dew_point_ip_f32_u},
+    {"rel_hum_from_t_wet_bulb_si_u", 6, 3, 0, rm_call_rel_hum_from_t_wet_bulb_si_u, rm_outs_rel_hum_from_t_wet_bulb_si_u},
+    {"rel_hum_from_t_wet_bulb_si_f32_u", 6, 3, 1, rm_call_rel_hum_from_t_wet_bulb_si_f32_u, rm_outs_rel_hum_from_t_wet_bulb_si_f32_u},
+    {"rel_hum_from_t_wet_bulb_ip_u", 6, 3, 0, rm_call_rel_hum_from_t_wet_bulb_ip_u, rm_outs_rel_hum_from_t_wet_bulb_ip_u},
+    {"rel_hum_from_t_wet_bulb_ip_f32_u", 6, 3, 1, rm_call_rel_hum_from_t_wet_bulb_ip_f32_u, rm_outs_rel_hum_from_t_wet_bulb_ip_f32_u},
+    {"rel_hum_from_vap_pres_si_u", 4, 3, 0, rm_call_rel_hum_from_vap_pres_si_u, rm_outs_rel_hum_from_vap_pres_si_u},
+    {"rel_hum_from_vap_pres_si_f32_u", 4, 3, 1, rm_call_rel_hum_from_vap_pres_si_f32_u, rm_outs_rel_hum_from_vap_pres_si_f32_u},
+    {"rel_hum_from_vap_pres_ip_u", 4, 3, 0, rm_call_rel_hum_from_vap_pres_ip_u, rm_outs_rel_hum_from_vap_pres_ip_u},
+    {"rel_hum_from_vap_pres_ip_f32_u", 4, 3, 1, rm_call_rel_hum_from_vap_pres_ip_f32_u, rm_outs_rel_hum_from_vap_pres_ip_f32_u},
+    {"sat_air_enthalpy_si_u", 4, 3, 0, rm_call_sat_air_enthalpy_si_u, rm_outs_sat_air_enthalpy_si_u},
+    {"sat_air_enthalpy_si_f32_u", 4, 3, 1, rm_call_sat_air_enthalpy_si_f32_u, rm_outs_sat_air_enthalpy_si_f32_u},
+    {"sat_air_enthalpy_ip_u", 4, 3, 0, rm_call_sat_air_enthalpy_ip_u, rm_outs_sat_air_enthalpy_ip_u},
+    {"sat_air_enthalpy_ip_f32_u", 4, 3, 1, rm_call_sat_air_enthalpy_ip_f32_u, rm_outs_sat_air_enthalpy_ip_f32_u},
+    {"sat_hum_ratio_si_u", 4, 3, 0, rm_call_sat_hum_ratio_si_u, rm_outs_sat_hum_ratio_si_u},
+    {"sat_hum_ratio_si_f32_u", 4, 3, 1, rm_call_sat_hum_ratio_si_f32_u, rm_outs_sat_hum_ratio_si_f32_u},
+    {"sat_hum_ratio_ip_u", 4, 3, 0, rm_call_sat_hum_ratio_ip_u, rm_outs_sat_hum_ratio_ip_u},
+    {"sat_hum_ratio_ip_f32_u", 4, 3, 1, rm_call_sat_hum_ratio_ip_f32_u, rm_outs_sat_hum_ratio_ip_f32_u},
+    {"sat_vap_pres_si_u", 2, 3, 0, rm_call_sat_vap_pres_si_u, rm_outs_sat_vap_pres_si_u},
+    {"sat_vap_pres_si_f32_u", 2, 3, 1, rm_call_sat_vap_pres_si_f32_u, rm_outs_sat_vap_pres_si_f32_u},
+    {"sat_vap_pres_ip_u", 2, 3, 0, rm_call_sat_vap_pres_ip_u, rm_outs_sat_vap_pres_ip_u},
+    {"sat_vap_pres_ip_f32_u", 2, 3, 1, rm_call_sat_vap_pres_ip_f32_u, rm_outs_sat_vap_pres_ip_f32_u},
+    {"sea_level_pressure_si_u", 6, 3, 0, rm_call_sea_level_pressure_si_u, rm_outs_sea_level_pressure_si_u},
+    {"sea_level_pressure_si_f32_u", 6, 3, 1, rm_call_sea_level_pressure_si_f32_u, rm_outs_sea_level_pressure_si_f32_u},
+    {"sea_level_pressure_ip_u", 6, 3, 0, rm_call_sea_level_pressure_ip_u, rm_outs_sea_level_pressure_ip_u},
+    {"sea_level_pressure_ip_f32_u", 6, 3, 1, rm_call_sea_level_pressure_ip_f32_u, rm_outs_sea_level_pressure_ip_f32_u},
+    {"specific_hum_from_hum_ratio_si_u", 2, 3, 0, rm_call_specific_hum_from_hum_ratio_si_u, rm_outs_specific_hum_from_hum_ratio_si_u},
+    {"specific_hum_from_hum_ratio_si_f32_u", 2, 3, 1, rm_call_specific_hum_from_hum_ratio_si_f32_u, rm_outs_specific_hum_from_hum_ratio_si_f32_u},
+    {"specific_hum_from_hum_ratio_ip_u", 2, 3, 0, rm_call_specific_hum_from_hum_ratio_ip_u, rm_outs_specific_hum_from_hum_ratio_ip_u},
+    {"specific_hum_from_hum_ratio_ip_f32_u", 2, 3, 1, rm_call_specific_hum_from_hum_ratio_ip_f32_u, rm_outs_specific_hum_from_hum_ratio_ip_f32_u},
+    {"standard_atm_pressure_si_u", 2, 3, 0, rm_call_standard_atm_pressure_si_u, rm_outs_standard_atm_pressure_si_u},
+    {"standard_atm_pressure_si_f32_u", 2, 3, 1, rm_call_standard_atm_pressure_si_f32_u, rm_outs_standard_atm_pressure_si_f32_u},
+    {"standard_atm_pressure_ip_u", 2, 3, 0, rm_call_standard_atm_pressure_ip_u, rm_outs_standard_atm_pressure_ip_u},
+    {"standard_atm_pressure_ip_f32_u", 2, 3, 1, rm_call_standard_atm_pressure_ip_f32_u, rm_outs_standard_atm_pressure_ip_f32_u},
+    {"standard_atm_temperature_si_u", 2, 3, 0, rm_call_standard_atm_temperature_si_u, rm_outs_standard_atm_temperature_si_u},
+    {"standard_atm_temperature_si_f32_u", 2, 3, 1, rm_call_standard_atm_temperature_si_f32_u, rm_outs_standard_atm_temperature_si_f32_u},
+    {"standard_atm_temperature_ip_u", 2, 3, 0, rm_call_standard_atm_temperature_ip_u, rm_outs_standard_atm_temperature_ip_u},
+    {"standard_atm_temperature_ip_f32_u", 2, 3, 1, rm_call_standard_atm_temperature_ip_f32_u, rm_outs_standard_atm_temperature_ip_f32_u},
+    {"station_pressure_si_u", 6, 3, 0, rm_call_station_pressure_si_u, rm_outs_station_pressure_si_u},
+    {"station_pressure_si_f32_u", 6, 3, 1, rm_call_station_pressure_si_f32_u, rm_outs_station_pressure_si_f32_u},
+    {"station_pressure_ip_u", 6, 3, 0, rm_call_station_pressure_ip_u, rm_outs_station_pressure_ip_u},
+    {"station_pressure_ip_f32_u", 6, 3, 1, rm_call_station_pressure_ip_f32_u, rm_outs_station_pressure_ip_f32_u},
+    {"t_celsius_from_t_kelvin_si_u", 2, 3, 0, rm_call_t_celsius_from_t_kelvin_si_u, rm_outs_t_celsius_from_t_kelvin_si_u},
+    {"t_celsius_from_t_kelvin_si_f32_u", 2, 3, 1, rm_call_t_celsius_from_t_kelvin_si_f32_u, rm_outs_t_celsius_from_t_kelvin_si_f32_u},
+    {"t_dew_point_from_hum_ratio_si_u", 6, 3, 0, rm_call_t_dew_point_from_hum_ratio_si_u, rm_outs_t_dew_point_from_hum_ratio_si_u},
+    {"t_dew_point_from_hum_ratio_si_f32_u", 6, 3, 1, rm_call_t_dew_point_from_hum_ratio_si_f32_u, rm_outs_t_dew_point_from_hum_ratio_si_f32_u},
+    {"t_dew_point_from_hum_ratio_ip_u", 6, 3, 0, rm_call_t_dew_point_from_hum_ratio_ip_u, rm_outs_t_dew_point_from_hum_ratio_ip_u},
+    {"t_dew_point_from_hum_ratio_ip_f32_u", 6, 3, 1, rm_call_t_dew_point_from_hum_ratio_ip_f32_u, rm_outs_t_dew_point_from_hum_ratio_ip_f32_u},
+    {"t_dew_point_from_rel_hum_si_u", 4, 3, 0, rm_call_t_dew_point_from_rel_hum_si_u, rm_outs_t_dew_point_from_rel_hum_si_u},
+    {"t_dew_point_from_rel_hum_si_f32_u", 4, 3, 1, rm_call_t_dew_point_from_rel_hum_si_f32_u, rm_outs_t_dew_point_from_rel_hum_si_f32_u},
+    {"t_dew_point_from_rel_hum_ip_u", 4, 3, 0, rm_call_t_dew_point_from_rel_hum_ip_u, rm_outs_t_dew_point_from_rel_hum_ip_u},
+    {"t_dew_point_from_rel_hum_ip_f32_u", 4, 3, 1, rm_call_t_dew_point_from_rel_hum_ip_f32_u, rm_outs_t_dew_point_from_rel_hum_ip_f32_u},
+    {"t_dew_point_from_t_wet_bulb_si_u", 6, 3, 0, rm_call_t_dew_point_from_t_wet_bulb_si_u, rm_outs_t_dew_point_from_t_wet_bulb_si_u},
+    {"t_dew_point_from_t_wet_bulb_si_f32_u", 6, 3, 1, rm_call_t_dew_point_from_t_wet_bulb_si_f32_u, rm_outs_t_dew_point_from_t_wet_bulb_si_f32_u},
+    {"t_dew_point_from_t_wet_bulb_ip_u", 6, 3, 0, rm_call_t_dew_point_from_t_wet_bulb_ip_u, rm_outs_t_dew_point_from_t_wet_bulb_ip_u},
+    {"t_dew_point_from_t_wet_bulb_ip_f32_u", 6, 3, 1, rm_call_t_dew_point_from_t_wet_bulb_ip_f32_u, rm_outs_t_dew_point_from_t_wet_bulb_ip_f32_u},
+    {"t_dew_point_from_vap_pres_si_u", 4, 3, 0, rm_call_t_dew_point_from_vap_pres_si_u, rm_outs_t_dew_point_from_vap_pres_si_u},
+    {"t_dew_point_from_vap_pres_si_f32_u", 4, 3, 1, rm_call_t_dew_point_from_vap_pres_si_f32_u, rm_outs_t_dew_point_from_vap_pres_si_f32_u},
+    {"t_dew_point_from_vap_pres_ip_u", 4, 3, 0, rm_call_t_dew_point_from_vap_pres_ip_u, rm_outs_t_dew_point_from_vap_pres_ip_u},
+    {"t_dew_point_from_vap_pres_ip_f32_u", 4, 3, 1, rm_call_t_dew_point_from_vap_pres_ip_f32_u, rm_outs_t_dew_point_from_vap_pres_ip_f32_u},
+    {"t_dry_bulb_from_enthalpy_and_hum_ratio_si_u", 4, 3, 0, rm_call_t_dry_bulb_from_enthalpy_and_hum_ratio_si_u, rm_outs_t_dry_bulb_from_enthalpy_and_hum_ratio_si_u},
+    {"t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32_u", 4, 3, 1, rm_call_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32_u, rm_outs_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32_u},
+    {"t_dry_bulb_from_enthalpy_and_hum_ratio_ip_u", 4, 3, 0, rm_call_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_u, rm_outs_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_u},
+    {"t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32_u", 4, 3, 1, rm_call_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32_u, rm_outs_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32_u},
+    {"t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_u", 6, 3, 0, rm_call_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_u, rm_outs_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_u},
+    {"t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_f32_u", 6, 3, 1, rm_call_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_f32_u, rm_outs_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_f32_u},
+    {"t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_u", 6, 3, 0, rm_call_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_u, rm_outs_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_u},
+    {"t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_f32_u", 6, 3, 1, rm_call_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_f32_u, rm_outs_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_f32_u},
+    {"t_fahrenheit_from_t_rankine_ip_u", 2, 3, 0, rm_call_t_fahrenheit_from_t_rankine_ip_u, rm_outs_t_fahrenheit_from_t_rankine_ip_u},
+    {"t_fahrenheit_from_t_rankine_ip_f32_u", 2, 3, 1, rm_call_t_fahrenheit_from_t_rankine_ip_f32_u, rm_outs_t_fahrenheit_from_t_rankine_ip_f32_u},
+    {"t_kelvin_from_t_celsius_si_u", 2, 3, 0, rm_call_t_kelvin_from_t_celsius_si_u, rm_outs_t_kelvin_from_t_celsius_si_u},
+    {"t_kelvin_from_t_celsius_si_f32_u", 2, 3, 1, rm_call_t_kelvin_from_t_celsius_si_f32_u, rm_outs_t_kelvin_from_t_celsius_si_f32_u},
+    {"t_rankine_from_t_fahrenheit_ip_u", 2, 3, 0, rm_call_t_rankine_from_t_fahrenheit_ip_u, rm_outs_t_rankine_from_t_fahrenheit_ip_u},
+    {"t_rankine_from_t_fahrenheit_ip_f32_u", 2, 3, 1, rm_call_t_rankine_from_t_fahrenheit_ip_f32_u, rm_outs_t_rankine_from_t_fahrenheit_ip_f32_u},
+    {"t_wet_bulb_from_hum_ratio_si_u", 6, 3, 0, rm_call_t_wet_bulb_from_hum_ratio_si_u, rm_outs_t_wet_bulb_from_hum_ratio_si_u},
+    {"t_wet_bulb_from_hum_ratio_si_f32_u", 6, 3, 1, rm_call_t_wet_bulb_from_hum_ratio_si_f32_u, rm_outs_t_wet_bulb_from_hum_ratio_si_f32_u},
+    {"t_wet_bulb_from_hum_ratio_ip_u", 6, 3, 0, rm_call_t_wet_bulb_from_hum_ratio_ip_u, rm_outs_t_wet_bulb_from_hum_ratio_ip_u},
+    {"t_wet_bulb_from_hum_ratio_ip_f32_u", 6, 3, 1, rm_call_t_wet_bulb_from_hum_ratio_ip_f32_u, rm_outs_t_wet_bulb_from_hum_ratio_ip_f32_u},
+    {"t_wet_bulb_from_rel_hum_si_u", 6, 3, 0, rm_call_t_wet_bulb_from_rel_hum_si_u, rm_outs_t_wet_bulb_from_rel_hum_si_u},
+    {"t_wet_bulb_from_rel_hum_si_f32_u", 6, 3, 1, rm_call_t_wet_bulb_from_rel_hum_si_f32_u, rm_outs_t_wet_bulb_from_rel_hum_si_f32_u},
+    {"t_wet_bulb_from_rel_hum_ip_u", 6, 3, 0, rm_call_t_wet_bulb_from_rel_hum_ip_u, rm_outs_t_wet_bulb_from_rel_hum_ip_u},
+    {"t_wet_bulb_from_rel_hum_ip_f32_u", 6, 3, 1, rm_call_t_wet_bulb_from_rel_hum_ip_f32_u, rm_outs_t_wet_bulb_from_rel_hum_ip_f32_u},
+    {"t_wet_bulb_from_t_dew_point_si_u", 6, 3, 0, rm_call_t_wet_bulb_from_t_dew_point_si_u, rm_outs_t_wet_bulb_from_t_dew_point_si_u},
+    {"t_wet_bulb_from_t_dew_point_si_f32_u", 6, 3, 1, rm_call_t_wet_bulb_from_t_dew_point_si_f32_u, rm_outs_t_wet_bulb_from_t_dew_point_si_f32_u},
+    {"t_wet_bulb_from_t_dew_point_ip_u", 6, 3, 0, rm_call_t_wet_bulb_from_t_dew_point_ip_u, rm_outs_t_wet_bulb_from_t_dew_point_ip_u},
+    {"t_wet_bulb_from_t_dew_point_ip_f32_u", 6, 3, 1, rm_call_t_wet_bulb_from_t_dew_point_ip_f32_u, rm_outs_t_wet_bulb_from_t_dew_point_ip_f32_u},
+    {"vap_pres_from_hum_ratio_si_u", 4, 3, 0, rm_call_vap_pres_from_hum_ratio_si_u, rm_outs_vap_pres_from_hum_ratio_si_u},
+    {"vap_pres_from_hum_ratio_si_f32_u", 4, 3, 1, rm_call_vap_pres_from_hum_ratio_si_f32_u, rm_outs_vap_pres_from_hum_ratio_si_f32_u},
+    {"vap_pres_from_hum_ratio_ip_u", 4, 3, 0, rm_call_vap_pres_from_hum_ratio_ip_u, rm_outs_vap_pres_from_hum_ratio_ip_u},
+    {"vap_pres_from_hum_ratio_ip_f32_u", 4, 3, 1, rm_call_vap_pres_from_hum_ratio_ip_f32_u, rm_outs_vap_pres_from_hum_ratio_ip_f32_u},
+    {"vap_pres_from_rel_hum_si_u", 4, 3, 0, rm_call_vap_pres_from_rel_hum_si_u, rm_outs_vap_pres_from_rel_hum_si_u},
+    {"vap_pres_from_rel_hum_si_f32_u", 4, 3, 1, rm_call_vap_pres_from_rel_hum_si_f32_u, rm_outs_vap_pres_from_rel_hum_si_f32_u},
+    {"vap_pres_from_rel_hum_ip_u", 4, 3, 0, rm_call_vap_pres_from_rel_hum_ip_u, rm_outs_vap_pres_from_rel_hum_ip_u},
+    {"vap_pres_from_rel_hum_ip_f32_u", 4, 3, 1, rm_call_vap_pres_from_rel_hum_ip_f32_u, rm_outs_vap_pres_from_rel_hum_ip_f32_u},
+    {"vap_pres_from_t_dew_point_si_u", 2, 3, 0, rm_call_vap_pres_from_t_dew_point_si_u, rm_outs_vap_pres_from_t_dew_point_si_u},
+    {"vap_pres_from_t_dew_point_si_f32_u", 2, 3, 1, rm_call_vap_pres_from_t_dew_point_si_f32_u, rm_outs_vap_pres_from_t_dew_point_si_f32_u},
+    {"vap_pres_from_t_dew_point_ip_u", 2, 3, 0, rm_call_vap_pres_from_t_dew_point_ip_u, rm_outs_vap_pres_from_t_dew_point_ip_u},
+    {"vap_pres_from_t_dew_point_ip_f32_u", 2, 3, 1, rm_call_vap_pres_from_t_dew_point_ip_f32_u, rm_outs_vap_pres_from_t_dew_point_ip_f32_u},
+    {"vapor_pressure_deficit_si_u", 6, 3, 0, rm_call_vapor_pressure_deficit_si_u, rm_outs_vapor_pressure_deficit_si_u},
+    {"vapor_pressure_deficit_si_f32_u", 6, 3, 1, rm_call_vapor_pressure_deficit_si_f32_u, rm_outs_vapor_pressure_deficit_si_f32_u},
+    {"vapor_pressure_deficit_ip_u", 6, 3, 0, rm_call_vapor_pressure_deficit_ip_u, rm_outs_vapor_pressure_deficit_ip_u},
+    {"vapor_pressure_deficit_ip_f32_u", 6, 3, 1, rm_call_vapor_pressure_deficit_ip_f32_u, rm_outs_vapor_pressure_deficit_ip_f32_u},
 };
 
 #endif

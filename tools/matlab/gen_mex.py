@@ -51,10 +51,11 @@ class Export:
         self.args = [a for k in self.ins for a in (k, k + "_std_dev")] if self.unc else self.ins
         self.base_outs = list(self.outs)
         if self.unc:
-            single = len(self.outs) == 1
-            self.outs = [o if single else f"{o}_{part}" for o in self.base_outs
-                         for part in ("value", "std_dev", "note")] if not single else [
-                "value", "std_dev", "note"]
+            if len(self.base_outs) == 1:
+                self.outs = ["value", "std_dev", "note"]
+            else:
+                self.outs = [f"{o}_{part}" for o in self.base_outs
+                             for part in ("value", "std_dev", "note")]
         self.struct = None
         self.field_types = []
         self.otype = self.ctype
