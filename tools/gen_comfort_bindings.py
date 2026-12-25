@@ -421,6 +421,20 @@ def ruff_format(text: str, rel: str) -> str:
         return src.read_text()
 
 
+def perl_tidy(text: str) -> str:
+    """Return text formatted by perltidy with the project profile (no shell)."""
+    exe = shutil.which("perltidy") or "perltidy"
+    with tempfile.TemporaryDirectory() as tmp:
+        src = Path(tmp) / "Comfort.pm"
+        out = Path(tmp) / "out.pm"
+        src.write_text(text)
+        argv = [exe, f"--profile={ROOT / 'perl/.perltidyrc'}", "-o", str(out), str(src)]
+        _, status = os.waitpid(os.posix_spawn(exe, argv, os.environ), 0)
+        if status:
+            sys.exit("perltidy failed")
+        return out.read_text()
+
+
 def main() -> int:
     """Write the files, or check them."""
     structs, funcs = parse()
@@ -431,6 +445,8 @@ def main() -> int:
         text = fn(structs, funcs)
         if rel.endswith(".py"):
             text = ruff_format(text, rel)
+        if rel.endswith(".pm"):
+            text = perl_tidy(text)
         if check:
             if not path.exists() or path.read_text() != text:
                 print("differs:", rel)
