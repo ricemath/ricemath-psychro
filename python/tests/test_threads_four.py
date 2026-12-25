@@ -34,7 +34,7 @@ def test_import_keeps_the_gil_state() -> None:
     if not hasattr(sys, "_is_gil_enabled"):
         return
     # A fresh interpreter: a free-threaded build starts with the lock off.
-    result = subprocess.run(  # noqa: S603
+    result = subprocess.run(
         [sys.executable, "-c", code],
         capture_output=True,
         text=True,
