@@ -54,3 +54,7 @@ None of the three drafts (`calc_from_hum_ratio`, `moist_air_density_from_rel_hum
 * `_propagate` forms (correlated inputs): the inputs of a weather station are independent; not built.
 * `f32` `_u` forms: the `_u` forms are generic over `f32` and `f64` already.
 * `capi/` and the language folders: the next tasks.
+
+## Languages that have these functions now (task PSYCHRO-COMFORT-AND-PROCESSES-C-BINDINGS)
+
+C only (`capi/generated/ricemath_psychro_comfort.h`, plain and `f32` forms; no `_u` forms). C#, Java, Python, Perl, MATLAB/Octave, R, Fortran, COBOL and the XLL do not have them yet.

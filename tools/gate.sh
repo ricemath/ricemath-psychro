@@ -68,7 +68,7 @@ step "lint standard v1"
 python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
-C_INC="-I capi/generated"; C_HEADERS="capi/generated/ricemath_psychro.h capi/generated/ricemath_psychro_uncertain.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort)
+C_INC="-I capi/generated"; C_HEADERS="capi/generated/ricemath_psychro.h capi/generated/ricemath_psychro_uncertain.h capi/generated/ricemath_psychro_comfort.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort)
 [ -n "$C_FILES" ] || fail "C lint: no C files found"
 W="-Wall -Wextra -Wpedantic -Werror"
 cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -241,6 +241,7 @@ node --test wasm/tests/readme.mjs
 
 step "native C API generated sources are current"
 python3 -I tools/gen_capi.py --check
+python3 -I tools/gen_capi_comfort.py --check
 
 step "native C API release library"
 cargo build --offline $J --release -p ricemath-psychro-capi
@@ -249,6 +250,11 @@ step "native C API C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/generated capi/tests/smoke.c \
   target/release/libricemath_psychro_capi.a -ldl -lpthread -lm -o target/gate/capi-smoke
 target/gate/capi-smoke
+
+step "native C comfort and process exports: reference replay and invalid input"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/generated tests/c/capi_comfort.c \
+  target/release/libricemath_psychro_capi.a -ldl -lm -o target/gate/capi-comfort
+target/gate/capi-comfort
 
 step "native C uncertainty: reference replay, pointer contracts, warnings, threads and shared layouts"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -pthread -I capi/generated capi/tests/uncertain.c \
