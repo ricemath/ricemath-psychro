@@ -184,7 +184,7 @@ The module exports a table of its own for the comfort indices, so the 45 functio
 
 The 12 functions are `heat_index_f`, `heat_index_c`, `heat_index_f_or_air`, `heat_index_c_or_air`, `heat_index_in_fitted_range` (1 or 0), `wind_chill_f`, `wind_chill_c`, `wind_chill_f_or_air`, `wind_chill_c_or_air`, `humidex`, `humidex_from_rh` and `humidex_band` (0 to 4). All 12 have a 32-bit form. The module has no allocation. Example: `heat_index_f(90, 0.85)` gives 117.47 degF.
 
-Not offered in the wasm module yet: the `_u` forms. The loader `wasm/js/psychro.js` gives both tables as `engine.comfort.<name>(...)` and `engine.process.si.<name>(...)` or `engine.process.ip.<name>(...)` (positional f64 inputs; a process with several outputs gives an array). `node tools/wasm-replay/comfort.mjs <wasm>` replays `tests/fixtures/comfort/comfort.tsv` and tests invalid inputs.
+The 8 `_u` forms are in the wasm module (table `psy_cu_*`) and in the loader as `psy.uncertain.<name>(...)`. Each input is a number or `{ value, stdDev }`; `fit_uncertainty` and `pressure` are plain numbers. A function with one output gives `{ value, stdDev }`; `mix_streams_u` and `coil_loads_u` give an object with one such record for each output. A bad input throws a `PsychroError`. `wasm/tests/comfort_uncertain.mjs` replays them. The loader `wasm/js/psychro.js` gives both tables as `engine.comfort.<name>(...)` and `engine.process.si.<name>(...)` or `engine.process.ip.<name>(...)` (positional f64 inputs; a process with several outputs gives an array). `node tools/wasm-replay/comfort.mjs <wasm>` replays `tests/fixtures/comfort/comfort.tsv` and tests invalid inputs.
 
 ## Air processes
 

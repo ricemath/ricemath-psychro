@@ -4,7 +4,7 @@ with Ricemath_Psychro.Inch_Pound;
 --  Each function returns a result record that holds a value or an Error,
 --  never an exception. Float arithmetic is outside the proofs.
 --  Not offered: the SI forms (the Ada SI package has no enthalpy, wet-bulb
---  or volume functions) and the _u forms.
+--  or volume functions). The _u forms are in Ricemath_Psychro.Comfort_Uncertain.
 
 generic
    type Real is digits <>;

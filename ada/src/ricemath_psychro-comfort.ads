@@ -2,7 +2,7 @@
 --  _or_air forms, the fitted-range test and the humidex band. Relative
 --  humidity is a fraction (0 to 1). Each function returns a Value: a number
 --  or an Error, never an exception. Float arithmetic is outside the proofs.
---  Not offered: the _u forms. Humidex_From_Rh finds the dew point by the
+--  The _u forms are in Ricemath_Psychro.Comfort_Uncertain. Humidex_From_Rh finds the dew point by the
 --  bisection of src/system.rs over the SI saturation pressure.
 --  Instantiate with Float for the 32-bit forms.
 

@@ -1251,7 +1251,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 Languages with these functions: Rust, C, Go, Ada, WebAssembly (the wasm module has them as exports; see `docs/wasm.md`) and Excel (the 12 double precision functions; see `docs/excel.md`; the `_f32` forms and `_u` forms are not in Excel).
 
-Languages with the `_u` forms and `mix_streams_u` and `coil_loads_u`: Rust, C, Go, Python, C#, Java, R, Fortran and MATLAB/Octave. COBOL, Perl and Excel do not have them; see the page of each language.
+Languages with the `_u` forms and `mix_streams_u` and `coil_loads_u`: Rust, C, Go, Ada, WebAssembly (JavaScript), Excel (the add-in), Python, C#, Java, R, Fortran and MATLAB/Octave. COBOL, Perl and the Excel XLL do not have them; see the page of each language. In Go they are `HeatIndexFU` and the like; in Ada they are in `Ricemath_Psychro.Comfort_Uncertain` (the processes use IP units); in JavaScript they are `psy.uncertain.<name>`; in the Excel add-in they are `PSYCHRO.<NAME>_U` and give rows of value and std_dev. No function of this group takes a callback.
 
 These functions are in the module `comfort`. Relative humidity is a fraction from 0 to 1. Each has an `f32` form in `comfort::single`. The heat index, wind chill and humidex also have `_u` forms (`heat_index_f_u`, `heat_index_c_u`, `wind_chill_f_u`, `wind_chill_c_u`, `humidex_u`, `humidex_from_rh_u`): they take measured numbers and one extra `fit_uncertainty` (0 for none) that is added in quadrature.
 
