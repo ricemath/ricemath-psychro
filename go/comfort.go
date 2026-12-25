@@ -24,11 +24,11 @@ type HumidexBand int
 
 // Bands of the humidex scale.
 const (
-	HumidexUnder20   HumidexBand = iota // Under 20: little discomfort.
-	HumidexFrom20To29                   // 20 to under 30: some discomfort.
-	HumidexFrom30To39                   // 30 to under 40: great discomfort.
-	HumidexFrom40To45                   // 40 to 45: intense discomfort.
-	HumidexOver45                       // Over 45: dangerous.
+	HumidexUnder20    HumidexBand = iota // Under 20: little discomfort.
+	HumidexFrom20To29                    // 20 to under 30: some discomfort.
+	HumidexFrom30To39                    // 30 to under 40: great discomfort.
+	HumidexFrom40To45                    // 40 to 45: intense discomfort.
+	HumidexOver45                        // Over 45: dangerous.
 )
 
 func comfortFinite(a namedInput, b namedInput) error { return checkFinite(a, b) }

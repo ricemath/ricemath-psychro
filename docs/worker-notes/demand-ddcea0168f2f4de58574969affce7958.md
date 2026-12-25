@@ -1,3 +1,4 @@
 Start: read AGENTS.md, expansion notes; port comfort/process fns to go, ada, wasm, excel in order.
 Go first: go/comfort.go, go/process.go (System methods), tests replay tsv/jsonl. Rust read done for comfort.
 go/comfort.go written
+go/process.go done; writing go/comfort_process_test.go
