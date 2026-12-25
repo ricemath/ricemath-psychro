@@ -8,6 +8,7 @@ nothing is written, and the exit status is 1 when a page would change. Standard 
 """
 
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -32,18 +33,39 @@ def camel(short: str) -> str:
 
 # page -> (how the language writes a function name, one plain sentence about the call)
 PAGES = {
-    "python/README.md": (lambda s: f"pyrmathpsychro.comfort.{s}", "Each function takes numbers and returns the value, or a result object for a process."),
-    "csharp/README.md": (lambda s: f"Comfort.{pascal(s)}", "Each method takes numbers and returns the value, or a result record for a process."),
-    "java/README.md": (lambda s: f"Comfort.{camel(s)}", "Each method takes numbers and returns the value, or a result record for a process."),
-    "perl/README.md": (lambda s: f"Math::RiceMath::Psychro::Comfort::{s}", "Each function takes numbers and returns the value, or a hash for a process."),
-    "r/README.md": (lambda s: s, "Each function takes numbers and returns the value, or a list for a process."),
-    "fortran/README.md": (lambda s: f"psychro_{s}", "Each function takes numbers and returns a status code. The result is an output argument."),
-    "cobol/README.md": (lambda s: s, "A CALL with the function name runs the C function. The result is in the output items."),
+    "python/README.md": (
+        lambda s: f"pyrmathpsychro.comfort.{s}",
+        "Each function takes numbers and returns the value, or a result object for a process.",
+    ),
+    "csharp/README.md": (
+        lambda s: f"Comfort.{pascal(s)}",
+        "Each method takes numbers and returns the value, or a result record for a process.",
+    ),
+    "java/README.md": (
+        lambda s: f"Comfort.{camel(s)}",
+        "Each method takes numbers and returns the value, or a result record for a process.",
+    ),
+    "perl/README.md": (
+        lambda s: f"Math::RiceMath::Psychro::Comfort::{s}",
+        "Each function takes numbers and returns the value, or a hash for a process.",
+    ),
+    "r/README.md": (
+        lambda s: s,
+        "Each function takes numbers and returns the value, or a list for a process.",
+    ),
+    "fortran/README.md": (
+        lambda s: f"psychro_{s}",
+        "Each function takes numbers and returns a status code. The result is an output argument.",
+    ),
+    "cobol/README.md": (
+        lambda s: s,
+        "A CALL with the function name runs the C function. The result is in the output items.",
+    ),
     "docs/matlab.md": (None, ""),
 }
 
 
-def section(recs: list[dict], fmt, note: str) -> str:
+def section(recs: list[dict], fmt: Callable[[str], str], note: str) -> str:
     """Return the text of the section, with its marker lines."""
     intro = (
         f"This language has the {len(recs)} comfort and air process functions of the C library. "
@@ -53,7 +75,7 @@ def section(recs: list[dict], fmt, note: str) -> str:
     lines = [BEGIN, "", "## Comfort and air process functions", "",
              intro, "", "| Function | What it does |", "|---|---|"]
     lines += [f"| `{fmt(r['short'])}` | {r['desc']}. |" for r in recs]
-    return "\n".join(lines + ["", END, ""])
+    return "\n".join([*lines, "", END, ""])
 
 
 def render(text: str, new: str) -> str:
