@@ -6,19 +6,19 @@
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `relHum`: Relative humidity, fraction, in 1 (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `relHum`: Relative humidity, fraction, in 1 (SI and IP forms).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb.
-- `tWetBulb`: Wet-bulb temperature, in degF.
-- `tDewPoint`: Dew-point temperature, in degF.
-- `vapPres`: Partial pressure of water vapour in moist air, in psi.
-- `moistAirEnthalpy`: Enthalpy of moist air per mass of dry air, in Btu/lb.
-- `moistAirVolume`: Specific volume of moist air per mass of dry air, in ft3/lb.
-- `degreeOfSaturation`: Degree of saturation, humidity ratio over saturated humidity ratio, in 1.
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
+- `tWetBulb`: Wet-bulb temperature, in degC (SI form) or degF (IP form).
+- `tDewPoint`: Dew-point temperature, in degC (SI form) or degF (IP form).
+- `vapPres`: Partial pressure of water vapour in moist air, in Pa (SI form) or psi (IP form).
+- `moistAirEnthalpy`: Enthalpy of moist air per mass of dry air, in J/kg (SI form) or Btu/lb (IP form).
+- `moistAirVolume`: Specific volume of moist air per mass of dry air, in m3/kg (SI form) or ft3/lb (IP form).
+- `degreeOfSaturation`: Degree of saturation, humidity ratio over saturated humidity ratio, in 1 (SI and IP forms).
 
 ### `calcFromTDewPoint`
 
@@ -28,19 +28,19 @@
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `tDewPoint`: Dew-point temperature, in degF (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `tDewPoint`: Dew-point temperature, in degC (SI form) or degF (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb.
-- `tWetBulb`: Wet-bulb temperature, in degF.
-- `relHum`: Relative humidity, fraction, in 1.
-- `vapPres`: Partial pressure of water vapour in moist air, in psi.
-- `moistAirEnthalpy`: Enthalpy of moist air per mass of dry air, in Btu/lb.
-- `moistAirVolume`: Specific volume of moist air per mass of dry air, in ft3/lb.
-- `degreeOfSaturation`: Degree of saturation, humidity ratio over saturated humidity ratio, in 1.
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
+- `tWetBulb`: Wet-bulb temperature, in degC (SI form) or degF (IP form).
+- `relHum`: Relative humidity, fraction, in 1 (SI and IP forms).
+- `vapPres`: Partial pressure of water vapour in moist air, in Pa (SI form) or psi (IP form).
+- `moistAirEnthalpy`: Enthalpy of moist air per mass of dry air, in J/kg (SI form) or Btu/lb (IP form).
+- `moistAirVolume`: Specific volume of moist air per mass of dry air, in m3/kg (SI form) or ft3/lb (IP form).
+- `degreeOfSaturation`: Degree of saturation, humidity ratio over saturated humidity ratio, in 1 (SI and IP forms).
 
 ### `calcFromTWetBulb`
 
@@ -50,19 +50,19 @@
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `tWetBulb`: Wet-bulb temperature, in degF (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `tWetBulb`: Wet-bulb temperature, in degC (SI form) or degF (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb.
-- `tDewPoint`: Dew-point temperature, in degF.
-- `relHum`: Relative humidity, fraction, in 1.
-- `vapPres`: Partial pressure of water vapour in moist air, in psi.
-- `moistAirEnthalpy`: Enthalpy of moist air per mass of dry air, in Btu/lb.
-- `moistAirVolume`: Specific volume of moist air per mass of dry air, in ft3/lb.
-- `degreeOfSaturation`: Degree of saturation, humidity ratio over saturated humidity ratio, in 1.
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
+- `tDewPoint`: Dew-point temperature, in degC (SI form) or degF (IP form).
+- `relHum`: Relative humidity, fraction, in 1 (SI and IP forms).
+- `vapPres`: Partial pressure of water vapour in moist air, in Pa (SI form) or psi (IP form).
+- `moistAirEnthalpy`: Enthalpy of moist air per mass of dry air, in J/kg (SI form) or Btu/lb (IP form).
+- `moistAirVolume`: Specific volume of moist air per mass of dry air, in m3/kg (SI form) or ft3/lb (IP form).
+- `degreeOfSaturation`: Degree of saturation, humidity ratio over saturated humidity ratio, in 1 (SI and IP forms).
 
 ### `degreeOfSaturation`
 
@@ -72,13 +72,13 @@
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Degree of saturation, humidity ratio over saturated humidity ratio, in 1.
+- Degree of saturation, humidity ratio over saturated humidity ratio, in 1 (SI and IP forms).
 
 ### `dryAirDensity`
 
@@ -88,12 +88,12 @@
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Density of dry air, in lb/ft3.
+- Density of dry air, in kg/m3 (SI form) or lb/ft3 (IP form).
 
 ### `dryAirEnthalpy`
 
@@ -103,11 +103,11 @@
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
 
 **Result:**
 
-- Enthalpy of dry air, in Btu/lb.
+- Enthalpy of dry air, in J/kg (SI form) or Btu/lb (IP form).
 
 ### `dryAirVolume`
 
@@ -117,12 +117,12 @@
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Specific volume of dry air, in ft3/lb.
+- Specific volume of dry air, in m3/kg (SI form) or ft3/lb (IP form).
 
 ### `humRatioFromEnthalpyAndTDryBulb`
 
@@ -132,12 +132,12 @@
 
 **Inputs:**
 
-- `enthalpy`: Enthalpy of moist air per mass of dry air, in Btu/lb (SI form).
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
+- `enthalpy`: Enthalpy of moist air per mass of dry air, in J/kg (SI form) or Btu/lb (IP form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
 
 **Result:**
 
-- Humidity ratio, mass of water per mass of dry air, in lb/lb.
+- Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
 
 ### `humRatioFromRelHum`
 
@@ -147,13 +147,13 @@
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `relHum`: Relative humidity, fraction, in 1 (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `relHum`: Relative humidity, fraction, in 1 (SI and IP forms).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Humidity ratio, mass of water per mass of dry air, in lb/lb.
+- Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
 
 ### `humRatioFromSpecificHum`
 
@@ -163,11 +163,11 @@
 
 **Inputs:**
 
-- `specificHum`: Specific humidity, mass of water per mass of moist air, in lb/lb (SI form).
+- `specificHum`: Specific humidity, mass of water per mass of moist air, in kg/kg (SI form) or lb/lb (IP form).
 
 **Result:**
 
-- Humidity ratio, mass of water per mass of dry air, in lb/lb.
+- Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
 
 ### `humRatioFromTDewPoint`
 
@@ -177,12 +177,12 @@
 
 **Inputs:**
 
-- `tDewPoint`: Dew-point temperature, in degF (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDewPoint`: Dew-point temperature, in degC (SI form) or degF (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Humidity ratio, mass of water per mass of dry air, in lb/lb.
+- Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
 
 ### `humRatioFromTWetBulb`
 
@@ -192,13 +192,13 @@
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `tWetBulb`: Wet-bulb temperature, in degF (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `tWetBulb`: Wet-bulb temperature, in degC (SI form) or degF (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Humidity ratio, mass of water per mass of dry air, in lb/lb.
+- Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
 
 ### `humRatioFromVapPres`
 
@@ -208,12 +208,12 @@
 
 **Inputs:**
 
-- `vapPres`: Partial pressure of water vapour in moist air, in psi (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `vapPres`: Partial pressure of water vapour in moist air, in Pa (SI form) or psi (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Humidity ratio, mass of water per mass of dry air, in lb/lb.
+- Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
 
 ### `moistAirDensity`
 
@@ -223,13 +223,13 @@
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Density of moist air (mass of dry air plus water per volume), in lb/ft3.
+- Density of moist air (mass of dry air plus water per volume), in kg/m3 (SI form) or lb/ft3 (IP form).
 
 ### `moistAirEnthalpy`
 
@@ -239,12 +239,12 @@
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
 
 **Result:**
 
-- Enthalpy of moist air per mass of dry air, in Btu/lb.
+- Enthalpy of moist air per mass of dry air, in J/kg (SI form) or Btu/lb (IP form).
 
 ### `moistAirVolume`
 
@@ -254,13 +254,13 @@
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Specific volume of moist air per mass of dry air, in ft3/lb.
+- Specific volume of moist air per mass of dry air, in m3/kg (SI form) or ft3/lb (IP form).
 
 ### `relHumFromHumRatio`
 
@@ -270,13 +270,13 @@
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Relative humidity, fraction, in 1.
+- Relative humidity, fraction, in 1 (SI and IP forms).
 
 ### `relHumFromTDewPoint`
 
@@ -286,12 +286,12 @@
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `tDewPoint`: Dew-point temperature, in degF (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `tDewPoint`: Dew-point temperature, in degC (SI form) or degF (IP form).
 
 **Result:**
 
-- Relative humidity, fraction, in 1.
+- Relative humidity, fraction, in 1 (SI and IP forms).
 
 ### `relHumFromTWetBulb`
 
@@ -301,13 +301,13 @@
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `tWetBulb`: Wet-bulb temperature, in degF (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `tWetBulb`: Wet-bulb temperature, in degC (SI form) or degF (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Relative humidity, fraction, in 1.
+- Relative humidity, fraction, in 1 (SI and IP forms).
 
 ### `relHumFromVapPres`
 
@@ -317,12 +317,12 @@
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `vapPres`: Partial pressure of water vapour in moist air, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `vapPres`: Partial pressure of water vapour in moist air, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Relative humidity, fraction, in 1.
+- Relative humidity, fraction, in 1 (SI and IP forms).
 
 ### `satAirEnthalpy`
 
@@ -332,12 +332,12 @@
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Enthalpy of saturated air per mass of dry air, in Btu/lb.
+- Enthalpy of saturated air per mass of dry air, in J/kg (SI form) or Btu/lb (IP form).
 
 ### `satHumRatio`
 
@@ -347,12 +347,12 @@
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Humidity ratio of saturated air, in lb/lb.
+- Humidity ratio of saturated air, in kg/kg (SI form) or lb/lb (IP form).
 
 ### `satVapPres`
 
@@ -362,11 +362,11 @@
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
 
 **Result:**
 
-- Saturation vapour pressure, in psi.
+- Saturation vapour pressure, in Pa (SI form) or psi (IP form).
 
 ### `seaLevelPressure`
 
@@ -376,13 +376,13 @@
 
 **Inputs:**
 
-- `stationPressure`: Observed pressure at the station altitude, in psi (SI form).
-- `altitude`: Altitude above sea level, in ft (SI form).
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
+- `stationPressure`: Observed pressure at the station altitude, in Pa (SI form) or psi (IP form).
+- `altitude`: Altitude above sea level, in m (SI form) or ft (IP form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
 
 **Result:**
 
-- Pressure reduced to sea level, in psi.
+- Pressure reduced to sea level, in Pa (SI form) or psi (IP form).
 
 ### `specificHumFromHumRatio`
 
@@ -392,11 +392,11 @@
 
 **Inputs:**
 
-- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (SI form).
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
 
 **Result:**
 
-- Specific humidity, mass of water per mass of moist air, in lb/lb.
+- Specific humidity, mass of water per mass of moist air, in kg/kg (SI form) or lb/lb (IP form).
 
 ### `standardAtmPressure`
 
@@ -406,11 +406,11 @@
 
 **Inputs:**
 
-- `altitude`: Altitude above sea level, in ft (SI form).
+- `altitude`: Altitude above sea level, in m (SI form) or ft (IP form).
 
 **Result:**
 
-- Pressure of the standard atmosphere at the altitude, in psi.
+- Pressure of the standard atmosphere at the altitude, in Pa (SI form) or psi (IP form).
 
 ### `standardAtmTemperature`
 
@@ -420,11 +420,11 @@
 
 **Inputs:**
 
-- `altitude`: Altitude above sea level, in ft (SI form).
+- `altitude`: Altitude above sea level, in m (SI form) or ft (IP form).
 
 **Result:**
 
-- Temperature of the standard atmosphere at the altitude, in degF.
+- Temperature of the standard atmosphere at the altitude, in degC (SI form) or degF (IP form).
 
 ### `stationPressure`
 
@@ -434,13 +434,13 @@
 
 **Inputs:**
 
-- `seaLevelPressure`: Pressure reduced to sea level, in psi (SI form).
-- `altitude`: Altitude above sea level, in ft (SI form).
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
+- `seaLevelPressure`: Pressure reduced to sea level, in Pa (SI form) or psi (IP form).
+- `altitude`: Altitude above sea level, in m (SI form) or ft (IP form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
 
 **Result:**
 
-- Observed pressure at the station altitude, in psi.
+- Observed pressure at the station altitude, in Pa (SI form) or psi (IP form).
 
 ### `tCelsiusFromTKelvin`
 
@@ -450,7 +450,7 @@
 
 **Inputs:**
 
-- `tKelvin`: Temperature in kelvin, in K (SI form).
+- `tKelvin`: Temperature in kelvin, in K.
 
 **Result:**
 
@@ -464,13 +464,13 @@
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Dew-point temperature, in degF.
+- Dew-point temperature, in degC (SI form) or degF (IP form).
 
 ### `tDewPointFromRelHum`
 
@@ -480,12 +480,12 @@
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `relHum`: Relative humidity, fraction, in 1 (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `relHum`: Relative humidity, fraction, in 1 (SI and IP forms).
 
 **Result:**
 
-- Dew-point temperature, in degF.
+- Dew-point temperature, in degC (SI form) or degF (IP form).
 
 ### `tDewPointFromTWetBulb`
 
@@ -495,13 +495,13 @@
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `tWetBulb`: Wet-bulb temperature, in degF (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `tWetBulb`: Wet-bulb temperature, in degC (SI form) or degF (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Dew-point temperature, in degF.
+- Dew-point temperature, in degC (SI form) or degF (IP form).
 
 ### `tDewPointFromVapPres`
 
@@ -511,12 +511,12 @@
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `vapPres`: Partial pressure of water vapour in moist air, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `vapPres`: Partial pressure of water vapour in moist air, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Dew-point temperature, in degF.
+- Dew-point temperature, in degC (SI form) or degF (IP form).
 
 ### `tDryBulbFromEnthalpyAndHumRatio`
 
@@ -526,12 +526,12 @@
 
 **Inputs:**
 
-- `enthalpy`: Enthalpy of moist air per mass of dry air, in Btu/lb (SI form).
-- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (SI form).
+- `enthalpy`: Enthalpy of moist air per mass of dry air, in J/kg (SI form) or Btu/lb (IP form).
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
 
 **Result:**
 
-- Dry-bulb temperature, in degF.
+- Dry-bulb temperature, in degC (SI form) or degF (IP form).
 
 ### `tDryBulbFromMoistAirVolumeAndHumRatio`
 
@@ -541,13 +541,13 @@
 
 **Inputs:**
 
-- `volume`: Specific volume of moist air per mass of dry air, in ft3/lb (SI form).
-- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `volume`: Specific volume of moist air per mass of dry air, in m3/kg (SI form) or ft3/lb (IP form).
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Dry-bulb temperature, in degF.
+- Dry-bulb temperature, in degC (SI form) or degF (IP form).
 
 ### `tFahrenheitFromTRankine`
 
@@ -557,7 +557,7 @@
 
 **Inputs:**
 
-- `tRankine`: Temperature in degrees Rankine, in degR (SI form).
+- `tRankine`: Temperature in degrees Rankine, in degR.
 
 **Result:**
 
@@ -571,7 +571,7 @@
 
 **Inputs:**
 
-- `tCelsius`: Temperature in degrees Celsius, in degC (SI form).
+- `tCelsius`: Temperature in degrees Celsius, in degC.
 
 **Result:**
 
@@ -585,7 +585,7 @@
 
 **Inputs:**
 
-- `tFahrenheit`: Temperature in degrees Fahrenheit, in degF (SI form).
+- `tFahrenheit`: Temperature in degrees Fahrenheit, in degF.
 
 **Result:**
 
@@ -599,13 +599,13 @@
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Wet-bulb temperature, in degF.
+- Wet-bulb temperature, in degC (SI form) or degF (IP form).
 
 ### `tWetBulbFromRelHum`
 
@@ -615,13 +615,13 @@
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `relHum`: Relative humidity, fraction, in 1 (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `relHum`: Relative humidity, fraction, in 1 (SI and IP forms).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Wet-bulb temperature, in degF.
+- Wet-bulb temperature, in degC (SI form) or degF (IP form).
 
 ### `tWetBulbFromTDewPoint`
 
@@ -631,13 +631,13 @@
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `tDewPoint`: Dew-point temperature, in degF (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `tDewPoint`: Dew-point temperature, in degC (SI form) or degF (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Wet-bulb temperature, in degF.
+- Wet-bulb temperature, in degC (SI form) or degF (IP form).
 
 ### `vapPresFromHumRatio`
 
@@ -647,12 +647,12 @@
 
 **Inputs:**
 
-- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Partial pressure of water vapour in moist air, in psi.
+- Partial pressure of water vapour in moist air, in Pa (SI form) or psi (IP form).
 
 ### `vapPresFromRelHum`
 
@@ -662,12 +662,12 @@
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `relHum`: Relative humidity, fraction, in 1 (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `relHum`: Relative humidity, fraction, in 1 (SI and IP forms).
 
 **Result:**
 
-- Partial pressure of water vapour in moist air, in psi.
+- Partial pressure of water vapour in moist air, in Pa (SI form) or psi (IP form).
 
 ### `vapPresFromTDewPoint`
 
@@ -677,11 +677,11 @@
 
 **Inputs:**
 
-- `tDewPoint`: Dew-point temperature, in degF (SI form).
+- `tDewPoint`: Dew-point temperature, in degC (SI form) or degF (IP form).
 
 **Result:**
 
-- Partial pressure of water vapour in moist air, in psi.
+- Partial pressure of water vapour in moist air, in Pa (SI form) or psi (IP form).
 
 ### `vaporPressureDeficit`
 
@@ -691,11 +691,11 @@
 
 **Inputs:**
 
-- `tDryBulb`: Dry-bulb temperature, in degF (SI form).
-- `humRatio`: Humidity ratio, mass of water per mass of dry air, in lb/lb (SI form).
-- `pressure`: Total (atmospheric) pressure, in psi (SI form).
+- `tDryBulb`: Dry-bulb temperature, in degC (SI form) or degF (IP form).
+- `humRatio`: Humidity ratio, mass of water per mass of dry air, in kg/kg (SI form) or lb/lb (IP form).
+- `pressure`: Total (atmospheric) pressure, in Pa (SI form) or psi (IP form).
 
 **Result:**
 
-- Vapour pressure deficit, in psi.
+- Vapour pressure deficit, in Pa (SI form) or psi (IP form).
 
