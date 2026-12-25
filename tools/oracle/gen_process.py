@@ -66,7 +66,7 @@ def mix(s1: Stream, s2: Stream) -> dict:
 
 
 def state(t: float, w: float) -> dict:
-    """A state record."""
+    """Return a state record."""
     return {"t_dry_bulb": t, "hum_ratio": w, "enthalpy": h(t, w), "rel_hum": rh(t, w)}
 
 
@@ -220,7 +220,7 @@ def main() -> None:
             "date": a.date,
             "generator": "tools/oracle/gen_process.py",
             "generator_version": f"1.0; mpmath {mpmath.__version__}",
-            "precision": "properties at 50 digits, balances in binary64 (totals first, then division)",
+            "precision": "properties at 50 digits; balances in binary64, totals first",
             "source": "oracle: psychro_model.py properties; balances derived for this task",
         }
     }
