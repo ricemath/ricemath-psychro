@@ -92,8 +92,16 @@ export type F64Engine = {
   readonly ip: Omit<F64Functions, "t_kelvin_from_t_celsius" | "t_celsius_from_t_kelvin">;
 };
 
+/** Comfort indices: positional f64 inputs, one number. No unit variant: the name tells the unit. */
+export type ComfortFunctions = Readonly<Record<string, (...inputs: number[]) => number>>;
+
+/** Air processes by unit system, named as the C functions without the `_si` or `_ip` suffix. A function with several outputs gives an array in output order (`mix_streams`: the last value `fog` is 1 or 0). */
+export type ProcessFunctions = Readonly<Record<string, (...inputs: number[]) => number | readonly number[]>>;
+
 export interface Psychro {
   readonly f64: F64Engine;
+  readonly comfort: ComfortFunctions;
+  readonly process: { readonly si: ProcessFunctions; readonly ip: ProcessFunctions };
   readonly exports: WebAssembly.Exports;
   readonly names: readonly FunctionName[];
   readonly functions: Readonly<Record<FunctionName, FunctionInfo>>;
