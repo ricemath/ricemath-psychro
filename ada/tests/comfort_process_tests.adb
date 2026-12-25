@@ -3,6 +3,7 @@ with Ada.Text_IO;
 with AUnit.Assertions; use AUnit.Assertions;
 with Ricemath_Psychro; use Ricemath_Psychro;
 with Ricemath_Psychro.Comfort;
+with Ricemath_Psychro.Comfort_Uncertain;
 with Ricemath_Psychro.Process;
 with Ricemath_Psychro.Si_Units;
 
@@ -10,6 +11,7 @@ package body Comfort_Process_Tests is
 
    package C is new Ricemath_Psychro.Comfort (Long_Float);
    package C32 is new Ricemath_Psychro.Comfort (Float);
+   package U is new Ricemath_Psychro.Comfort_Uncertain (Long_Float);
    package P is new Ricemath_Psychro.Process (Long_Float);
    package S is new Ricemath_Psychro.Si_Units (Long_Float);
 
@@ -170,5 +172,89 @@ package body Comfort_Process_Tests is
                  "fraction for temperature");
       end;
    end Run_Process;
+
+   procedure Run_Uncertain (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      File : Ada.Text_IO.File_Type;
+      Seen : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Fixture);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Name : String (1 .. 40);
+            Len  : Natural;
+            V    : Numbers;
+            N    : Natural;
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
+               Split (Line, Name, Len, V, N);
+               if Len > 2 and then Name (Len - 1 .. Len) = "_u" then
+                  declare
+                     A : constant U.Measured := (V (1), V (3));
+                     B : constant U.Measured := (V (2), V (4));
+                     R : constant U.Result :=
+                       (if Name (1 .. Len) = "heat_index_f_u"
+                        then U.Heat_Index_F_U (A, B, V (5))
+                        elsif Name (1 .. Len) = "wind_chill_f_u"
+                        then U.Wind_Chill_F_U (A, B, V (5))
+                        elsif Name (1 .. Len) = "wind_chill_c_u"
+                        then U.Wind_Chill_C_U (A, B, V (5))
+                        else U.Humidex_U (A, B, V (5)));
+                  begin
+                     Assert (R.Ok and then Close (R.Data.Std_Dev, V (6), 1.0e-8),
+                             "uncertain comfort row differs: " & Name (1 .. Len));
+                     Seen := Seen + 1;
+                  end;
+               end if;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen >= 80, "too few uncertain comfort rows");
+      declare
+         function M (X, S : Long_Float) return U.Measured is ((X, S));
+         Hi  : constant U.Result := U.Heat_Index_C_U (M (35.0, 0.5), M (0.6, 0.03), 0.7);
+         Hx  : constant U.Result :=
+           U.Humidex_From_Rh_U (M (30.0, 0.5), M (0.5, 0.05), 0.0);
+         Mx  : constant U.Mix_Result_U :=
+           U.Mix_Streams_U
+             (M (1.0, 0.01), M (50.0, 0.2), M (0.004, 0.0002),
+              M (2.0, 0.01), M (80.0, 0.2), M (0.01, 0.0002), 14.7);
+         Ex  : constant U.Mix_Result_U :=
+           U.Mix_Streams_U
+             (M (1.0, 0.0), M (50.0, 0.0), M (0.004, 0.0),
+              M (2.0, 0.0), M (80.0, 0.0), M (0.01, 0.0), 14.7);
+         Cl  : constant U.Coil_Result_U :=
+           U.Coil_Loads_U
+             (M (1.0, 0.01), M (85.0, 0.2), M (0.014, 0.0002),
+              M (54.0, 0.2), M (0.0085, 0.0002), M (54.0, 0.5));
+         Hv  : constant C.Value := C.Heat_Index_C (35.0, 0.6);
+      begin
+         Assert (Hi.Ok and then Hv.Ok and then Hi.Data.Value = Hv.Data
+                 and then Hi.Data.Std_Dev >= 0.7, "heat_index_c_u");
+         Assert (Hx.Ok and then Hx.Data.Std_Dev > 0.0, "humidex_from_rh_u");
+         Assert (Mx.Ok and then Mx.Data.Hum_Ratio.Std_Dev > 0.0
+                 and then Mx.Data.Enthalpy.Std_Dev > 0.0, "mix_streams_u");
+         Assert (Ex.Ok and then Ex.Data.T_Dry_Bulb.Std_Dev = 0.0,
+                 "exact inputs give 0");
+         Assert (Cl.Ok and then Cl.Data.Total.Std_Dev > 0.0, "coil_loads_u");
+         --  Invalid input: values, never exceptions.
+         Assert (not U.Heat_Index_F_U (M (90.0, 1.0), M (0.85, 0.03), -1.0).Ok,
+                 "negative fit uncertainty");
+         Assert (not U.Heat_Index_F_U (M (70.0, 1.0), M (0.5, 0.03), 0.0).Ok,
+                 "below the fit");
+         Assert (not U.Humidex_U (M (20.0, 1.0), M (25.0, 1.0), 0.0).Ok
+                 and then U.Humidex_U (M (20.0, 1.0), M (25.0, 1.0), 0.0)
+                            .Failure.Kind = Ricemath_Psychro.Inconsistent_Inputs,
+                 "dew point above air");
+         Assert (not U.Wind_Chill_F_U (M (20.0, -1.0), M (10.0, 1.0), 0.0).Ok,
+                 "negative std_dev");
+         Assert (not U.Coil_Loads_U
+                       (M (0.0, 0.0), M (85.0, 0.2), M (0.014, 0.0),
+                        M (54.0, 0.2), M (0.0085, 0.0), M (54.0, 0.5)).Ok,
+                 "coil: no flow");
+      end;
+   end Run_Uncertain;
 
 end Comfort_Process_Tests;

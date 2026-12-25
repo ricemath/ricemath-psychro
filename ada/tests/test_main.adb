@@ -148,6 +148,9 @@ procedure Test_Main is
       Register_Routine
         (T, Comfort_Process_Tests.Run_Process'Access,
          "IP processes and invalid input");
+      Register_Routine
+        (T, Comfort_Process_Tests.Run_Uncertain'Access,
+         "Comfort and process with an uncertainty");
       Register_Routine (T, Si32_Replay.Run'Access, "SI32 fixtures and rounding");
       Register_Routine
         (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
