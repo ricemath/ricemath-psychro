@@ -270,7 +270,9 @@ heat_index_in_fitted_range = _wrap(
     "int32_t",
 )
 humidex_band = _wrap(
-    "humidex_band", "Call rm_psychro_humidex_band: Humidex band code 0 to 4.", "int32_t"
+    "humidex_band",
+    "Call rm_psychro_humidex_band: Humidex band code 0 to 4.",
+    "int32_t",
 )
 heat_index_f_f32 = _wrap(
     "heat_index_f_f32",
@@ -328,7 +330,9 @@ heat_index_in_fitted_range_f32 = _wrap(
     "int32_t",
 )
 humidex_band_f32 = _wrap(
-    "humidex_band_f32", "Call rm_psychro_humidex_band_f32: Humidex band code 0 to 4.", "int32_t"
+    "humidex_band_f32",
+    "Call rm_psychro_humidex_band_f32: Humidex band code 0 to 4.",
+    "int32_t",
 )
 mix_streams_si = _wrap(
     "mix_streams_si",
@@ -356,7 +360,9 @@ coil_loads_si = _wrap(
     "CoilLoads",
 )
 humidify_steam_si = _wrap(
-    "humidify_steam_si", "Call rm_psychro_humidify_steam_si: Add steam to a stream.", "ProcessState"
+    "humidify_steam_si",
+    "Call rm_psychro_humidify_steam_si: Add steam to a stream.",
+    "ProcessState",
 )
 humidify_adiabatic_si = _wrap(
     "humidify_adiabatic_si",
@@ -364,7 +370,9 @@ humidify_adiabatic_si = _wrap(
     "ProcessState",
 )
 coil_bypass_si = _wrap(
-    "coil_bypass_si", "Call rm_psychro_coil_bypass_si: Coil with a bypass factor.", "ProcessState"
+    "coil_bypass_si",
+    "Call rm_psychro_coil_bypass_si: Coil with a bypass factor.",
+    "ProcessState",
 )
 bypass_factor_of_si = _wrap(
     "bypass_factor_of_si",
@@ -402,7 +410,9 @@ coil_loads_ip = _wrap(
     "CoilLoads",
 )
 humidify_steam_ip = _wrap(
-    "humidify_steam_ip", "Call rm_psychro_humidify_steam_ip: Add steam to a stream.", "ProcessState"
+    "humidify_steam_ip",
+    "Call rm_psychro_humidify_steam_ip: Add steam to a stream.",
+    "ProcessState",
 )
 humidify_adiabatic_ip = _wrap(
     "humidify_adiabatic_ip",
@@ -410,7 +420,9 @@ humidify_adiabatic_ip = _wrap(
     "ProcessState",
 )
 coil_bypass_ip = _wrap(
-    "coil_bypass_ip", "Call rm_psychro_coil_bypass_ip: Coil with a bypass factor.", "ProcessState"
+    "coil_bypass_ip",
+    "Call rm_psychro_coil_bypass_ip: Coil with a bypass factor.",
+    "ProcessState",
 )
 bypass_factor_of_ip = _wrap(
     "bypass_factor_of_ip",

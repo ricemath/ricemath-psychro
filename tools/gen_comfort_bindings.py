@@ -148,7 +148,7 @@ def python_text(structs: dict, funcs: list[dict]) -> str:
         else:
             kind = f["out"] if f["out"] == "int32_t" else f["ctype"]
         doc = f"Call {f['c']}: {f['desc']}.".replace('"', "'")
-        o.append(f'{n} = _wrap("{n}", "{doc}", "{kind}")\n')
+        o.append(f'{n} = _wrap(\n    "{n}",\n    "{doc}",\n    "{kind}",\n)\n')
     names = ["ARGS", "NAMES", "MixResult", "ProcessState", *sorted(f["short"] for f in funcs)]
     o.extend(["\n__all__ = [\n", *(f'    "{n}",\n' for n in names), "]\n\n", "_declare()\n"])
     return "".join(o).rstrip("\n") + "\n"
