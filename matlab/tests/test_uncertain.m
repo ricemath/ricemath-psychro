@@ -49,7 +49,7 @@ end
 
 %!test
 %! s = ricemath.psychro.calc_from_rel_hum_si(20, 0.5, 101325);
-%! r = ricemath.psychro.calc_from_rel_hum_si_u(20, 0.5, 0.02, 0.01, 101325, 10);
+%! r = ricemath.psychro.calc_from_rel_hum_si_u(20, 0.2, 0.5, 0.02, 101325, 10);
 %! assert(r.hum_ratio.value, s.hum_ratio);
 %! assert(r.t_dew_point.value, s.t_dew_point);
 %! assert(r.hum_ratio.std_dev > 0);
