@@ -307,7 +307,6 @@ Each section below has the plain words, the call, the inputs, the result and the
 **Call:** `Ricemath_Psychro.Comfort.Heat_Index_F (T_F, Rel_Hum)` returns `Value`. The generic package is made with `Real` (`Float` or `Long_Float`).
 
 **Inputs:**
-
 - `t_f`: air temperature, in degF. Allowed: 80 or more.
 - `rel_hum`: relative humidity as a fraction. Allowed: 0.4 to 1.
 
@@ -316,7 +315,6 @@ Each section below has the plain words, the call, the inputs, the result and the
 **Result in this language:** a number.
 
 **Errors:**
-
 - `t_f` is below 80 or `rel_hum` is below 0.4 (the fitted range). The error kind is `out_of_range`.
 - `rel_hum` is above 1 or below 0. The error kind is `out_of_range`.
 
@@ -329,7 +327,6 @@ The function returns a `Value` with `Ok` false and an error kind. It does not ra
 **Call:** `Ricemath_Psychro.Comfort.Heat_Index_C (T_C, Rel_Hum)` returns `Value`. The generic package is made with `Real` (`Float` or `Long_Float`).
 
 **Inputs:**
-
 - `t_c`: air temperature, in degC. Allowed: 26.67 (80 degF) or more.
 - `rel_hum`: relative humidity as a fraction. Allowed: 0.4 to 1.
 
@@ -338,7 +335,6 @@ The function returns a `Value` with `Ok` false and an error kind. It does not ra
 **Result in this language:** a number.
 
 **Errors:**
-
 - `t_c` is below 26.67 or `rel_hum` is below 0.4. The error kind is `out_of_range`.
 - An input is NaN or infinite. The error kind is `non_finite`.
 
@@ -351,7 +347,6 @@ The function returns a `Value` with `Ok` false and an error kind. It does not ra
 **Call:** `Ricemath_Psychro.Comfort.Heat_Index_F_Or_Air (T_F, Rel_Hum)` returns `Value`. The generic package is made with `Real` (`Float` or `Long_Float`).
 
 **Inputs:**
-
 - `t_f`: air temperature, in degF.
 - `rel_hum`: relative humidity as a fraction, 0 to 1.
 
@@ -360,7 +355,6 @@ The function returns a `Value` with `Ok` false and an error kind. It does not ra
 **Result in this language:** a number.
 
 **Errors:**
-
 - An input is NaN or infinite, or `rel_hum` is outside 0 to 1.
 
 The function returns a `Value` with `Ok` false and an error kind. It does not raise an exception.
@@ -372,7 +366,6 @@ The function returns a `Value` with `Ok` false and an error kind. It does not ra
 **Call:** `Ricemath_Psychro.Comfort.Heat_Index_C_Or_Air (T_C, Rel_Hum)` returns `Value`. The generic package is made with `Real` (`Float` or `Long_Float`).
 
 **Inputs:**
-
 - `t_c`: air temperature, in degC.
 - `rel_hum`: relative humidity as a fraction, 0 to 1.
 
@@ -381,7 +374,6 @@ The function returns a `Value` with `Ok` false and an error kind. It does not ra
 **Result in this language:** a number.
 
 **Errors:**
-
 - An input is NaN or infinite, or `rel_hum` is outside 0 to 1.
 
 The function returns a `Value` with `Ok` false and an error kind. It does not raise an exception.
@@ -393,7 +385,6 @@ The function returns a `Value` with `Ok` false and an error kind. It does not ra
 **Call:** `Ricemath_Psychro.Comfort.Heat_Index_In_Fitted_Range (T_F, Rel_Hum)` returns `Boolean`. The generic package is made with `Real` (`Float` or `Long_Float`).
 
 **Inputs:**
-
 - `t_f`: air temperature, in degF.
 - `rel_hum`: relative humidity as a fraction.
 
@@ -402,7 +393,6 @@ The function returns a `Value` with `Ok` false and an error kind. It does not ra
 **Result in this language:** true when inside, false when outside.
 
 **Errors:**
-
 - It does not fail. A NaN gives `false`.
 
 ### Wind_Chill_F
@@ -412,7 +402,6 @@ The function returns a `Value` with `Ok` false and an error kind. It does not ra
 **Call:** `Ricemath_Psychro.Comfort.Wind_Chill_F (T_F, V_Mph)` returns `Value`. The generic package is made with `Real` (`Float` or `Long_Float`).
 
 **Inputs:**
-
 - `t_f`: air temperature, in degF. Allowed: 50 or less.
 - `v_mph`: wind speed, in miles per hour. Allowed: more than 3.
 
@@ -421,7 +410,6 @@ The function returns a `Value` with `Ok` false and an error kind. It does not ra
 **Result in this language:** a number.
 
 **Errors:**
-
 - `t_f` is above 50 or `v_mph` is 3 or less. The error kind is `out_of_range`.
 - An input is NaN or infinite. The error kind is `non_finite`.
 
@@ -434,7 +422,6 @@ The function returns a `Value` with `Ok` false and an error kind. It does not ra
 **Call:** `Ricemath_Psychro.Comfort.Wind_Chill_F_Or_Air (T_F, V_Mph)` returns `Value`. The generic package is made with `Real` (`Float` or `Long_Float`).
 
 **Inputs:**
-
 - `t_f`: air temperature, in degF.
 - `v_mph`: wind speed, in miles per hour.
 
@@ -443,7 +430,6 @@ The function returns a `Value` with `Ok` false and an error kind. It does not ra
 **Result in this language:** a number.
 
 **Errors:**
-
 - An input is NaN or infinite.
 
 The function returns a `Value` with `Ok` false and an error kind. It does not raise an exception.
@@ -455,7 +441,6 @@ The function returns a `Value` with `Ok` false and an error kind. It does not ra
 **Call:** `Ricemath_Psychro.Comfort.Wind_Chill_C (T_C, V_Kmh)` returns `Value`. The generic package is made with `Real` (`Float` or `Long_Float`).
 
 **Inputs:**
-
 - `t_c`: air temperature, in degC. Allowed: 10 or less.
 - `v_kmh`: wind speed, in km/h. Allowed: more than 4.828032.
 
@@ -464,7 +449,6 @@ The function returns a `Value` with `Ok` false and an error kind. It does not ra
 **Result in this language:** a number.
 
 **Errors:**
-
 - `t_c` is above 10 or `v_kmh` is too low. The error kind is `out_of_range`.
 - An input is NaN or infinite. The error kind is `non_finite`.
 
@@ -477,7 +461,6 @@ The function returns a `Value` with `Ok` false and an error kind. It does not ra
 **Call:** `Ricemath_Psychro.Comfort.Wind_Chill_C_Or_Air (T_C, V_Kmh)` returns `Value`. The generic package is made with `Real` (`Float` or `Long_Float`).
 
 **Inputs:**
-
 - `t_c`: air temperature, in degC.
 - `v_kmh`: wind speed, in km/h.
 
@@ -486,7 +469,6 @@ The function returns a `Value` with `Ok` false and an error kind. It does not ra
 **Result in this language:** a number.
 
 **Errors:**
-
 - An input is NaN or infinite.
 
 The function returns a `Value` with `Ok` false and an error kind. It does not raise an exception.
@@ -498,7 +480,6 @@ The function returns a `Value` with `Ok` false and an error kind. It does not ra
 **Call:** `Ricemath_Psychro.Comfort.Humidex (T_C, Dew_Point_C)` returns `Value`. The generic package is made with `Real` (`Float` or `Long_Float`).
 
 **Inputs:**
-
 - `t_c`: air temperature, in degC.
 - `dew_point_c`: dew point, in degC. Allowed: above -273.15 and not above `t_c`.
 
@@ -507,7 +488,6 @@ The function returns a `Value` with `Ok` false and an error kind. It does not ra
 **Result in this language:** a number.
 
 **Errors:**
-
 - `dew_point_c` is above `t_c`. The error kind is `inconsistent_inputs`.
 - `dew_point_c` is at or below -273.15. The error kind is `out_of_range`.
 - An input is NaN or infinite. The error kind is `non_finite`.
@@ -521,7 +501,6 @@ The function returns a `Value` with `Ok` false and an error kind. It does not ra
 **Call:** `Ricemath_Psychro.Comfort.Band (H)` returns `Humidex_Band`. The generic package is made with `Real` (`Float` or `Long_Float`). This function has the Ada name `Band`.
 
 **Inputs:**
-
 - `h`: a humidex value.
 
 **Result:** One of `Under20`, `From20To29`, `From30To39`, `From40To45`, `Over45`.
@@ -529,7 +508,6 @@ The function returns a `Value` with `Ok` false and an error kind. It does not ra
 **Result in this language:** a `Humidex_Band` value.
 
 **Errors:**
-
 - It does not fail. A NaN gives `Under20`.
 
 ### Mix_Streams

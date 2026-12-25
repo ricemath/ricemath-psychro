@@ -1948,13 +1948,10 @@ Each section below has the plain words, the call, the inputs, the result and the
 **In plain words:** Tells you how hot the air feels when it is warm and humid. Use it for a weather station or a work-safety log.
 
 **Call:**
-
 ```go
 func HeatIndexF(tF, relHum float64) (float64, error)
 ```
-
 **Inputs:**
-
 - `t_f`: air temperature, in degF. Allowed: 80 or more.
 - `rel_hum`: relative humidity as a fraction. Allowed: 0.4 to 1.
 
@@ -1963,7 +1960,6 @@ func HeatIndexF(tF, relHum float64) (float64, error)
 **Result in this language:** a number.
 
 **Errors:**
-
 - `t_f` is below 80 or `rel_hum` is below 0.4 (the fitted range). The error kind is `out_of_range`.
 - `rel_hum` is above 1 or below 0. The error kind is `out_of_range`.
 
@@ -1974,13 +1970,10 @@ The function returns a non-nil `error`.
 **In plain words:** The same 'feels like' heat value, with the temperature in degC.
 
 **Call:**
-
 ```go
 func HeatIndexC(tC, relHum float64) (float64, error)
 ```
-
 **Inputs:**
-
 - `t_c`: air temperature, in degC. Allowed: 26.67 (80 degF) or more.
 - `rel_hum`: relative humidity as a fraction. Allowed: 0.4 to 1.
 
@@ -1989,7 +1982,6 @@ func HeatIndexC(tC, relHum float64) (float64, error)
 **Result in this language:** a number.
 
 **Errors:**
-
 - `t_c` is below 26.67 or `rel_hum` is below 0.4. The error kind is `out_of_range`.
 - An input is NaN or infinite. The error kind is `non_finite`.
 
@@ -2000,13 +1992,10 @@ The function returns a non-nil `error`.
 **In plain words:** Gives the heat index in degF, or the air temperature when the heat index does not apply.
 
 **Call:**
-
 ```go
 func HeatIndexFOrAir(tF, relHum float64) (float64, error)
 ```
-
 **Inputs:**
-
 - `t_f`: air temperature, in degF.
 - `rel_hum`: relative humidity as a fraction, 0 to 1.
 
@@ -2015,7 +2004,6 @@ func HeatIndexFOrAir(tF, relHum float64) (float64, error)
 **Result in this language:** a number.
 
 **Errors:**
-
 - An input is NaN or infinite, or `rel_hum` is outside 0 to 1.
 
 The function returns a non-nil `error`.
@@ -2025,13 +2013,10 @@ The function returns a non-nil `error`.
 **In plain words:** Gives the heat index in degC, or the air temperature when the heat index does not apply.
 
 **Call:**
-
 ```go
 func HeatIndexCOrAir(tC, relHum float64) (float64, error)
 ```
-
 **Inputs:**
-
 - `t_c`: air temperature, in degC.
 - `rel_hum`: relative humidity as a fraction, 0 to 1.
 
@@ -2040,7 +2025,6 @@ func HeatIndexCOrAir(tC, relHum float64) (float64, error)
 **Result in this language:** a number.
 
 **Errors:**
-
 - An input is NaN or infinite, or `rel_hum` is outside 0 to 1.
 
 The function returns a non-nil `error`.
@@ -2050,13 +2034,10 @@ The function returns a non-nil `error`.
 **In plain words:** Tells you whether the heat index formula applies to a temperature and humidity.
 
 **Call:**
-
 ```go
 func HeatIndexInFittedRange(tF, relHum float64) bool
 ```
-
 **Inputs:**
-
 - `t_f`: air temperature, in degF.
 - `rel_hum`: relative humidity as a fraction.
 
@@ -2065,7 +2046,6 @@ func HeatIndexInFittedRange(tF, relHum float64) bool
 **Result in this language:** true when inside, false when outside.
 
 **Errors:**
-
 - It does not fail. A NaN gives `false`.
 
 ### `WindChillF`
@@ -2073,13 +2053,10 @@ func HeatIndexInFittedRange(tF, relHum float64) bool
 **In plain words:** Tells you how cold the air feels with the wind. Use it for cold-weather displays.
 
 **Call:**
-
 ```go
 func WindChillF(tF, vMph float64) (float64, error)
 ```
-
 **Inputs:**
-
 - `t_f`: air temperature, in degF. Allowed: 50 or less.
 - `v_mph`: wind speed, in miles per hour. Allowed: more than 3.
 
@@ -2088,7 +2065,6 @@ func WindChillF(tF, vMph float64) (float64, error)
 **Result in this language:** a number.
 
 **Errors:**
-
 - `t_f` is above 50 or `v_mph` is 3 or less. The error kind is `out_of_range`.
 - An input is NaN or infinite. The error kind is `non_finite`.
 
@@ -2099,13 +2075,10 @@ The function returns a non-nil `error`.
 **In plain words:** Gives the wind chill in degF, or the air temperature when the wind chill does not apply.
 
 **Call:**
-
 ```go
 func WindChillFOrAir(tF, vMph float64) (float64, error)
 ```
-
 **Inputs:**
-
 - `t_f`: air temperature, in degF.
 - `v_mph`: wind speed, in miles per hour.
 
@@ -2114,7 +2087,6 @@ func WindChillFOrAir(tF, vMph float64) (float64, error)
 **Result in this language:** a number.
 
 **Errors:**
-
 - An input is NaN or infinite.
 
 The function returns a non-nil `error`.
@@ -2124,13 +2096,10 @@ The function returns a non-nil `error`.
 **In plain words:** The same wind chill, with the temperature in degC and the wind in km/h.
 
 **Call:**
-
 ```go
 func WindChillC(tC, vKmh float64) (float64, error)
 ```
-
 **Inputs:**
-
 - `t_c`: air temperature, in degC. Allowed: 10 or less.
 - `v_kmh`: wind speed, in km/h. Allowed: more than 4.828032.
 
@@ -2139,7 +2108,6 @@ func WindChillC(tC, vKmh float64) (float64, error)
 **Result in this language:** a number.
 
 **Errors:**
-
 - `t_c` is above 10 or `v_kmh` is too low. The error kind is `out_of_range`.
 - An input is NaN or infinite. The error kind is `non_finite`.
 
@@ -2150,13 +2118,10 @@ The function returns a non-nil `error`.
 **In plain words:** Gives the wind chill in degC, or the air temperature when the wind chill does not apply.
 
 **Call:**
-
 ```go
 func WindChillCOrAir(tC, vKmh float64) (float64, error)
 ```
-
 **Inputs:**
-
 - `t_c`: air temperature, in degC.
 - `v_kmh`: wind speed, in km/h.
 
@@ -2165,7 +2130,6 @@ func WindChillCOrAir(tC, vKmh float64) (float64, error)
 **Result in this language:** a number.
 
 **Errors:**
-
 - An input is NaN or infinite.
 
 The function returns a non-nil `error`.
@@ -2175,13 +2139,10 @@ The function returns a non-nil `error`.
 **In plain words:** Tells you how hot and humid the air feels in the Canadian humidex scale.
 
 **Call:**
-
 ```go
 func Humidex(tC, dewPointC float64) (float64, error)
 ```
-
 **Inputs:**
-
 - `t_c`: air temperature, in degC.
 - `dew_point_c`: dew point, in degC. Allowed: above -273.15 and not above `t_c`.
 
@@ -2190,7 +2151,6 @@ func Humidex(tC, dewPointC float64) (float64, error)
 **Result in this language:** a number.
 
 **Errors:**
-
 - `dew_point_c` is above `t_c`. The error kind is `inconsistent_inputs`.
 - `dew_point_c` is at or below -273.15. The error kind is `out_of_range`.
 - An input is NaN or infinite. The error kind is `non_finite`.
@@ -2202,13 +2162,10 @@ The function returns a non-nil `error`.
 **In plain words:** The humidex from a temperature and a relative humidity.
 
 **Call:**
-
 ```go
 func HumidexFromRH(tC, relHum float64) (float64, error)
 ```
-
 **Inputs:**
-
 - `t_c`: air temperature, in degC.
 - `rel_hum`: relative humidity as a fraction, 0 to 1.
 
@@ -2217,7 +2174,6 @@ func HumidexFromRH(tC, relHum float64) (float64, error)
 **Result in this language:** a number.
 
 **Errors:**
-
 - The errors of the dew-point function and of humidex. A relative humidity outside 0 to 1 is `out_of_range`.
 
 The function returns a non-nil `error`.
@@ -2227,13 +2183,10 @@ The function returns a non-nil `error`.
 **In plain words:** Puts a humidex value into one of five ranges.
 
 **Call:**
-
 ```go
 func HumidexBandOf(h float64) HumidexBand
 ```
-
 **Inputs:**
-
 - `h`: a humidex value.
 
 **Result:** One of `Under20`, `From20To29`, `From30To39`, `From40To45`, `Over45`.
@@ -2241,7 +2194,6 @@ func HumidexBandOf(h float64) HumidexBand
 **Result in this language:** a `HumidexBand` value.
 
 **Errors:**
-
 - It does not fail. A NaN gives `Under20`.
 
 ### `MixStreams`
@@ -2249,7 +2201,6 @@ func HumidexBandOf(h float64) HumidexBand
 **In plain words:** Mixes two air streams and gives the state of the mixture. Use it for return air and outside air.
 
 **Call:**
-
 ```go
 func (s *System) MixStreams(m1, t1, w1, m2, t2, w2, pressure float64) (MixResult, error)
 ```
@@ -2271,7 +2222,6 @@ The function returns a non-nil `error`.
 **In plain words:** Finds the share of stream 1 in the mixture that gives a wanted temperature.
 
 **Call:**
-
 ```go
 func (s *System) MixFractionForTemperature(t1, w1, t2, w2, tTarget, pressure float64) (float64, error)
 ```
@@ -2293,11 +2243,9 @@ The function returns a non-nil `error`.
 **In plain words:** Finds the share of stream 1 that gives a wanted humidity ratio: `(w_target - w2) / (w1 - w2)`.
 
 **Call:**
-
 ```go
 func MixFractionForHumidity(w1, w2, wTarget float64) (float64, error)
 ```
-
 **Inputs:** `w1`, `w2`, `w_target` (kg/kg).
 
 **Result:** The dry-air mass fraction of stream 1, from 0 to 1.
@@ -2313,7 +2261,6 @@ The function returns a non-nil `error`.
 **In plain words:** The heat to warm or cool air when its humidity ratio does not change, in W for a flow in kg/s.
 
 **Call:**
-
 ```go
 func (s *System) SensibleHeat(m, tIn, tOut, w, pressure float64) (float64, error)
 ```
@@ -2335,7 +2282,6 @@ The function returns a non-nil `error`.
 **In plain words:** The condensate and the heat taken out by a cooling coil that also dries the air, split into a sensible and a latent part.
 
 **Call:**
-
 ```go
 func (s *System) CoilLoads(m, tIn, wIn, tOut, wOut, tCondensate float64) (CoilLoads, error)
 ```
@@ -2357,7 +2303,6 @@ The function returns a non-nil `error`.
 **In plain words:** The state of the air after steam is added. You give the specific enthalpy of the steam in the reference state of the crate (liquid water at 0 degC is 0); the crate has no steam table.
 
 **Call:**
-
 ```go
 func (s *System) HumidifySteam(m, tIn, wIn, steamFlow, steamEnthalpy, pressure float64) (ProcessState, error)
 ```
@@ -2379,7 +2324,6 @@ The function returns a non-nil `error`.
 **In plain words:** The state after a spray or pad humidifier or a direct evaporative cooler. The wet-bulb temperature stays constant.
 
 **Call:**
-
 ```go
 func (s *System) HumidifyAdiabatic(tIn, wIn, effectiveness, pressure float64) (ProcessState, error)
 ```
@@ -2401,7 +2345,6 @@ The function returns a non-nil `error`.
 **In plain words:** The air state after a coil with a bypass factor: a share of the air passes the coil unchanged, the rest leaves saturated at the apparatus dew point. Textbooks often define the factor with temperatures, and then the values differ a little.
 
 **Call:**
-
 ```go
 func (s *System) CoilBypass(tIn, wIn, tApparatusDewPoint, bypassFactor, pressure float64) (ProcessState, error)
 ```
@@ -2423,11 +2366,9 @@ The function returns a non-nil `error`.
 **In plain words:** The bypass factor from enthalpies: `(h_out - h_adp) / (h_in - h_adp)`.
 
 **Call:**
-
 ```go
 func BypassFactorOf(hIn, hOut, hAdp float64) (float64, error)
 ```
-
 **Inputs:** `h_in`, `h_out`, `h_adp` (J/kg of dry air).
 
 **Result:** The factor, without a unit.
@@ -2443,7 +2384,6 @@ The function returns a non-nil `error`.
 **In plain words:** Turns a volume flow of moist air into a flow of dry air: `volume_flow / v`.
 
 **Call:**
-
 ```go
 func (s *System) DryAirMassFlow(volumeFlow, t, w, pressure float64) (float64, error)
 ```

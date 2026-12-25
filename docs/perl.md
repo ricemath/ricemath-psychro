@@ -2633,13 +2633,10 @@ Each section below has the plain words, the call, the inputs, the result and the
 **In plain words:** Tells you how hot the air feels when it is warm and humid. Use it for a weather station or a work-safety log.
 
 **Call:**
-
 ```perl
 Math::RiceMath::Psychro::Comfort::heat_index_f($t_f, $rel_hum)
 ```
-
 **Inputs:**
-
 - `t_f`: air temperature, in degF. Allowed: 80 or more.
 - `rel_hum`: relative humidity as a fraction. Allowed: 0.4 to 1.
 
@@ -2648,7 +2645,6 @@ Math::RiceMath::Psychro::Comfort::heat_index_f($t_f, $rel_hum)
 **Result in this language:** a number.
 
 **Errors:**
-
 - `t_f` is below 80 or `rel_hum` is below 0.4 (the fitted range). The error kind is `out_of_range`.
 - `rel_hum` is above 1 or below 0. The error kind is `out_of_range`.
 
@@ -2659,13 +2655,10 @@ The function dies with a `Math::RiceMath::Psychro::Error` object.
 **In plain words:** The same 'feels like' heat value, with the temperature in degC.
 
 **Call:**
-
 ```perl
 Math::RiceMath::Psychro::Comfort::heat_index_c($t_c, $rel_hum)
 ```
-
 **Inputs:**
-
 - `t_c`: air temperature, in degC. Allowed: 26.67 (80 degF) or more.
 - `rel_hum`: relative humidity as a fraction. Allowed: 0.4 to 1.
 
@@ -2674,7 +2667,6 @@ Math::RiceMath::Psychro::Comfort::heat_index_c($t_c, $rel_hum)
 **Result in this language:** a number.
 
 **Errors:**
-
 - `t_c` is below 26.67 or `rel_hum` is below 0.4. The error kind is `out_of_range`.
 - An input is NaN or infinite. The error kind is `non_finite`.
 
@@ -2685,13 +2677,10 @@ The function dies with a `Math::RiceMath::Psychro::Error` object.
 **In plain words:** Gives the heat index in degF, or the air temperature when the heat index does not apply.
 
 **Call:**
-
 ```perl
 Math::RiceMath::Psychro::Comfort::heat_index_f_or_air($t_f, $rel_hum)
 ```
-
 **Inputs:**
-
 - `t_f`: air temperature, in degF.
 - `rel_hum`: relative humidity as a fraction, 0 to 1.
 
@@ -2700,7 +2689,6 @@ Math::RiceMath::Psychro::Comfort::heat_index_f_or_air($t_f, $rel_hum)
 **Result in this language:** a number.
 
 **Errors:**
-
 - An input is NaN or infinite, or `rel_hum` is outside 0 to 1.
 
 The function dies with a `Math::RiceMath::Psychro::Error` object.
@@ -2710,13 +2698,10 @@ The function dies with a `Math::RiceMath::Psychro::Error` object.
 **In plain words:** Gives the heat index in degC, or the air temperature when the heat index does not apply.
 
 **Call:**
-
 ```perl
 Math::RiceMath::Psychro::Comfort::heat_index_c_or_air($t_c, $rel_hum)
 ```
-
 **Inputs:**
-
 - `t_c`: air temperature, in degC.
 - `rel_hum`: relative humidity as a fraction, 0 to 1.
 
@@ -2725,7 +2710,6 @@ Math::RiceMath::Psychro::Comfort::heat_index_c_or_air($t_c, $rel_hum)
 **Result in this language:** a number.
 
 **Errors:**
-
 - An input is NaN or infinite, or `rel_hum` is outside 0 to 1.
 
 The function dies with a `Math::RiceMath::Psychro::Error` object.
@@ -2735,13 +2719,10 @@ The function dies with a `Math::RiceMath::Psychro::Error` object.
 **In plain words:** Tells you whether the heat index formula applies to a temperature and humidity.
 
 **Call:**
-
 ```perl
 Math::RiceMath::Psychro::Comfort::heat_index_in_fitted_range($t_f, $rel_hum)
 ```
-
 **Inputs:**
-
 - `t_f`: air temperature, in degF.
 - `rel_hum`: relative humidity as a fraction.
 
@@ -2750,7 +2731,6 @@ Math::RiceMath::Psychro::Comfort::heat_index_in_fitted_range($t_f, $rel_hum)
 **Result in this language:** an integer: 1 when inside, 0 when outside.
 
 **Errors:**
-
 - It does not fail. A NaN gives `false`.
 
 ### `wind_chill_f`
@@ -2758,13 +2738,10 @@ Math::RiceMath::Psychro::Comfort::heat_index_in_fitted_range($t_f, $rel_hum)
 **In plain words:** Tells you how cold the air feels with the wind. Use it for cold-weather displays.
 
 **Call:**
-
 ```perl
 Math::RiceMath::Psychro::Comfort::wind_chill_f($t_f, $v_mph)
 ```
-
 **Inputs:**
-
 - `t_f`: air temperature, in degF. Allowed: 50 or less.
 - `v_mph`: wind speed, in miles per hour. Allowed: more than 3.
 
@@ -2773,7 +2750,6 @@ Math::RiceMath::Psychro::Comfort::wind_chill_f($t_f, $v_mph)
 **Result in this language:** a number.
 
 **Errors:**
-
 - `t_f` is above 50 or `v_mph` is 3 or less. The error kind is `out_of_range`.
 - An input is NaN or infinite. The error kind is `non_finite`.
 
@@ -2784,13 +2760,10 @@ The function dies with a `Math::RiceMath::Psychro::Error` object.
 **In plain words:** Gives the wind chill in degF, or the air temperature when the wind chill does not apply.
 
 **Call:**
-
 ```perl
 Math::RiceMath::Psychro::Comfort::wind_chill_f_or_air($t_f, $v_mph)
 ```
-
 **Inputs:**
-
 - `t_f`: air temperature, in degF.
 - `v_mph`: wind speed, in miles per hour.
 
@@ -2799,7 +2772,6 @@ Math::RiceMath::Psychro::Comfort::wind_chill_f_or_air($t_f, $v_mph)
 **Result in this language:** a number.
 
 **Errors:**
-
 - An input is NaN or infinite.
 
 The function dies with a `Math::RiceMath::Psychro::Error` object.
@@ -2809,13 +2781,10 @@ The function dies with a `Math::RiceMath::Psychro::Error` object.
 **In plain words:** The same wind chill, with the temperature in degC and the wind in km/h.
 
 **Call:**
-
 ```perl
 Math::RiceMath::Psychro::Comfort::wind_chill_c($t_c, $v_kmh)
 ```
-
 **Inputs:**
-
 - `t_c`: air temperature, in degC. Allowed: 10 or less.
 - `v_kmh`: wind speed, in km/h. Allowed: more than 4.828032.
 
@@ -2824,7 +2793,6 @@ Math::RiceMath::Psychro::Comfort::wind_chill_c($t_c, $v_kmh)
 **Result in this language:** a number.
 
 **Errors:**
-
 - `t_c` is above 10 or `v_kmh` is too low. The error kind is `out_of_range`.
 - An input is NaN or infinite. The error kind is `non_finite`.
 
@@ -2835,13 +2803,10 @@ The function dies with a `Math::RiceMath::Psychro::Error` object.
 **In plain words:** Gives the wind chill in degC, or the air temperature when the wind chill does not apply.
 
 **Call:**
-
 ```perl
 Math::RiceMath::Psychro::Comfort::wind_chill_c_or_air($t_c, $v_kmh)
 ```
-
 **Inputs:**
-
 - `t_c`: air temperature, in degC.
 - `v_kmh`: wind speed, in km/h.
 
@@ -2850,7 +2815,6 @@ Math::RiceMath::Psychro::Comfort::wind_chill_c_or_air($t_c, $v_kmh)
 **Result in this language:** a number.
 
 **Errors:**
-
 - An input is NaN or infinite.
 
 The function dies with a `Math::RiceMath::Psychro::Error` object.
@@ -2860,13 +2824,10 @@ The function dies with a `Math::RiceMath::Psychro::Error` object.
 **In plain words:** Tells you how hot and humid the air feels in the Canadian humidex scale.
 
 **Call:**
-
 ```perl
 Math::RiceMath::Psychro::Comfort::humidex($t_c, $dew_point_c)
 ```
-
 **Inputs:**
-
 - `t_c`: air temperature, in degC.
 - `dew_point_c`: dew point, in degC. Allowed: above -273.15 and not above `t_c`.
 
@@ -2875,7 +2836,6 @@ Math::RiceMath::Psychro::Comfort::humidex($t_c, $dew_point_c)
 **Result in this language:** a number.
 
 **Errors:**
-
 - `dew_point_c` is above `t_c`. The error kind is `inconsistent_inputs`.
 - `dew_point_c` is at or below -273.15. The error kind is `out_of_range`.
 - An input is NaN or infinite. The error kind is `non_finite`.
@@ -2887,13 +2847,10 @@ The function dies with a `Math::RiceMath::Psychro::Error` object.
 **In plain words:** The humidex from a temperature and a relative humidity.
 
 **Call:**
-
 ```perl
 Math::RiceMath::Psychro::Comfort::humidex_from_rh($t_c, $rel_hum)
 ```
-
 **Inputs:**
-
 - `t_c`: air temperature, in degC.
 - `rel_hum`: relative humidity as a fraction, 0 to 1.
 
@@ -2902,7 +2859,6 @@ Math::RiceMath::Psychro::Comfort::humidex_from_rh($t_c, $rel_hum)
 **Result in this language:** a number.
 
 **Errors:**
-
 - The errors of the dew-point function and of humidex. A relative humidity outside 0 to 1 is `out_of_range`.
 
 The function dies with a `Math::RiceMath::Psychro::Error` object.
@@ -2912,13 +2868,10 @@ The function dies with a `Math::RiceMath::Psychro::Error` object.
 **In plain words:** Puts a humidex value into one of five ranges.
 
 **Call:**
-
 ```perl
 Math::RiceMath::Psychro::Comfort::humidex_band($h)
 ```
-
 **Inputs:**
-
 - `h`: a humidex value.
 
 **Result:** One of `Under20`, `From20To29`, `From30To39`, `From40To45`, `Over45`.
@@ -2926,7 +2879,6 @@ Math::RiceMath::Psychro::Comfort::humidex_band($h)
 **Result in this language:** an integer band code, 0 to 4.
 
 **Errors:**
-
 - It does not fail. A NaN gives `Under20`.
 
 ### `mix_streams`
@@ -2934,7 +2886,6 @@ Math::RiceMath::Psychro::Comfort::humidex_band($h)
 **In plain words:** Mixes two air streams and gives the state of the mixture. Use it for return air and outside air.
 
 **Call:**
-
 ```perl
 Math::RiceMath::Psychro::Comfort::mix_streams_si($m1, $t1, $w1, $m2, $t2, $w2, $pressure)
 Math::RiceMath::Psychro::Comfort::mix_streams_ip($m1, $t1, $w1, $m2, $t2, $w2, $pressure)
@@ -2957,7 +2908,6 @@ The function dies with a `Math::RiceMath::Psychro::Error` object.
 **In plain words:** Finds the share of stream 1 in the mixture that gives a wanted temperature.
 
 **Call:**
-
 ```perl
 Math::RiceMath::Psychro::Comfort::mix_fraction_for_temperature_si($t1, $w1, $t2, $w2, $t_target, $pressure)
 Math::RiceMath::Psychro::Comfort::mix_fraction_for_temperature_ip($t1, $w1, $t2, $w2, $t_target, $pressure)
@@ -2980,7 +2930,6 @@ The function dies with a `Math::RiceMath::Psychro::Error` object.
 **In plain words:** Finds the share of stream 1 that gives a wanted humidity ratio: `(w_target - w2) / (w1 - w2)`.
 
 **Call:**
-
 ```perl
 Math::RiceMath::Psychro::Comfort::mix_fraction_for_humidity_si($w1, $w2, $w_target)
 Math::RiceMath::Psychro::Comfort::mix_fraction_for_humidity_ip($w1, $w2, $w_target)
@@ -3003,7 +2952,6 @@ The function dies with a `Math::RiceMath::Psychro::Error` object.
 **In plain words:** The heat to warm or cool air when its humidity ratio does not change, in W for a flow in kg/s.
 
 **Call:**
-
 ```perl
 Math::RiceMath::Psychro::Comfort::sensible_heat_si($m, $t_in, $t_out, $w, $pressure)
 Math::RiceMath::Psychro::Comfort::sensible_heat_ip($m, $t_in, $t_out, $w, $pressure)
@@ -3026,7 +2974,6 @@ The function dies with a `Math::RiceMath::Psychro::Error` object.
 **In plain words:** The condensate and the heat taken out by a cooling coil that also dries the air, split into a sensible and a latent part.
 
 **Call:**
-
 ```perl
 Math::RiceMath::Psychro::Comfort::coil_loads_si($m, $t_in, $w_in, $t_out, $w_out, $t_condensate)
 Math::RiceMath::Psychro::Comfort::coil_loads_ip($m, $t_in, $w_in, $t_out, $w_out, $t_condensate)
@@ -3049,7 +2996,6 @@ The function dies with a `Math::RiceMath::Psychro::Error` object.
 **In plain words:** The state of the air after steam is added. You give the specific enthalpy of the steam in the reference state of the crate (liquid water at 0 degC is 0); the crate has no steam table.
 
 **Call:**
-
 ```perl
 Math::RiceMath::Psychro::Comfort::humidify_steam_si($m, $t_in, $w_in, $steam_flow, $steam_enthalpy, $pressure)
 Math::RiceMath::Psychro::Comfort::humidify_steam_ip($m, $t_in, $w_in, $steam_flow, $steam_enthalpy, $pressure)
@@ -3072,7 +3018,6 @@ The function dies with a `Math::RiceMath::Psychro::Error` object.
 **In plain words:** The state after a spray or pad humidifier or a direct evaporative cooler. The wet-bulb temperature stays constant.
 
 **Call:**
-
 ```perl
 Math::RiceMath::Psychro::Comfort::humidify_adiabatic_si($t_in, $w_in, $effectiveness, $pressure)
 Math::RiceMath::Psychro::Comfort::humidify_adiabatic_ip($t_in, $w_in, $effectiveness, $pressure)
@@ -3095,7 +3040,6 @@ The function dies with a `Math::RiceMath::Psychro::Error` object.
 **In plain words:** The air state after a coil with a bypass factor: a share of the air passes the coil unchanged, the rest leaves saturated at the apparatus dew point. Textbooks often define the factor with temperatures, and then the values differ a little.
 
 **Call:**
-
 ```perl
 Math::RiceMath::Psychro::Comfort::coil_bypass_si($t_in, $w_in, $t_apparatus_dew_point, $bypass_factor, $pressure)
 Math::RiceMath::Psychro::Comfort::coil_bypass_ip($t_in, $w_in, $t_apparatus_dew_point, $bypass_factor, $pressure)
@@ -3118,7 +3062,6 @@ The function dies with a `Math::RiceMath::Psychro::Error` object.
 **In plain words:** The bypass factor from enthalpies: `(h_out - h_adp) / (h_in - h_adp)`.
 
 **Call:**
-
 ```perl
 Math::RiceMath::Psychro::Comfort::bypass_factor_of_si($h_in, $h_out, $h_adp)
 Math::RiceMath::Psychro::Comfort::bypass_factor_of_ip($h_in, $h_out, $h_adp)
@@ -3141,7 +3084,6 @@ The function dies with a `Math::RiceMath::Psychro::Error` object.
 **In plain words:** Turns a volume flow of moist air into a flow of dry air: `volume_flow / v`.
 
 **Call:**
-
 ```perl
 Math::RiceMath::Psychro::Comfort::dry_air_mass_flow_si($volume_flow, $t, $w, $pressure)
 Math::RiceMath::Psychro::Comfort::dry_air_mass_flow_ip($volume_flow, $t, $w, $pressure)
