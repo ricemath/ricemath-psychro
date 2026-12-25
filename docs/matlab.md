@@ -2379,13 +2379,9 @@ result = ricemath.psychro.heat_index_f(t_f, rel_hum)
 
 **Result:** Heat index, in degF.
 
-**Result in this language:** a number.
-
 **Errors:**
 - `t_f` is below 80 or `rel_hum` is below 0.4 (the fitted range). The error kind is `out_of_range`.
 - `rel_hum` is above 1 or below 0. The error kind is `out_of_range`.
-
-The function raises an error. With two outputs, the second output holds the error and the first is NaN.
 
 ### `heat_index_c`
 
@@ -2401,13 +2397,9 @@ result = ricemath.psychro.heat_index_c(t_c, rel_hum)
 
 **Result:** Heat index, in degC.
 
-**Result in this language:** a number.
-
 **Errors:**
 - `t_c` is below 26.67 or `rel_hum` is below 0.4. The error kind is `out_of_range`.
 - An input is NaN or infinite. The error kind is `non_finite`.
-
-The function raises an error. With two outputs, the second output holds the error and the first is NaN.
 
 ### `heat_index_f_or_air`
 
@@ -2423,12 +2415,8 @@ result = ricemath.psychro.heat_index_f_or_air(t_f, rel_hum)
 
 **Result:** Heat index, or `t_f` outside the fitted range.
 
-**Result in this language:** a number.
-
 **Errors:**
 - An input is NaN or infinite, or `rel_hum` is outside 0 to 1.
-
-The function raises an error. With two outputs, the second output holds the error and the first is NaN.
 
 ### `heat_index_c_or_air`
 
@@ -2444,12 +2432,8 @@ result = ricemath.psychro.heat_index_c_or_air(t_c, rel_hum)
 
 **Result:** Heat index, or `t_c` outside the fitted range.
 
-**Result in this language:** a number.
-
 **Errors:**
 - An input is NaN or infinite, or `rel_hum` is outside 0 to 1.
-
-The function raises an error. With two outputs, the second output holds the error and the first is NaN.
 
 ### `heat_index_in_fitted_range`
 
@@ -2464,8 +2448,6 @@ result = ricemath.psychro.heat_index_in_fitted_range(t_f, rel_hum)
 - `rel_hum`: relative humidity as a fraction.
 
 **Result:** `true` when `t_f` is 80 or more and `rel_hum` is 0.4 or more.
-
-**Result in this language:** an integer: 1 when inside, 0 when outside.
 
 **Errors:**
 - It does not fail. A NaN gives `false`.
@@ -2484,13 +2466,9 @@ result = ricemath.psychro.wind_chill_f(t_f, v_mph)
 
 **Result:** Wind chill, in degF.
 
-**Result in this language:** a number.
-
 **Errors:**
 - `t_f` is above 50 or `v_mph` is 3 or less. The error kind is `out_of_range`.
 - An input is NaN or infinite. The error kind is `non_finite`.
-
-The function raises an error. With two outputs, the second output holds the error and the first is NaN.
 
 ### `wind_chill_f_or_air`
 
@@ -2506,12 +2484,8 @@ result = ricemath.psychro.wind_chill_f_or_air(t_f, v_mph)
 
 **Result:** Wind chill, or `t_f` outside the valid range.
 
-**Result in this language:** a number.
-
 **Errors:**
 - An input is NaN or infinite.
-
-The function raises an error. With two outputs, the second output holds the error and the first is NaN.
 
 ### `wind_chill_c`
 
@@ -2527,13 +2501,9 @@ result = ricemath.psychro.wind_chill_c(t_c, v_kmh)
 
 **Result:** Wind chill, in degC.
 
-**Result in this language:** a number.
-
 **Errors:**
 - `t_c` is above 10 or `v_kmh` is too low. The error kind is `out_of_range`.
 - An input is NaN or infinite. The error kind is `non_finite`.
-
-The function raises an error. With two outputs, the second output holds the error and the first is NaN.
 
 ### `wind_chill_c_or_air`
 
@@ -2549,12 +2519,8 @@ result = ricemath.psychro.wind_chill_c_or_air(t_c, v_kmh)
 
 **Result:** Wind chill, or `t_c` outside the valid range.
 
-**Result in this language:** a number.
-
 **Errors:**
 - An input is NaN or infinite.
-
-The function raises an error. With two outputs, the second output holds the error and the first is NaN.
 
 ### `humidex`
 
@@ -2570,14 +2536,10 @@ result = ricemath.psychro.humidex(t_c, dew_point_c)
 
 **Result:** Humidex (a number on a degC-like scale).
 
-**Result in this language:** a number.
-
 **Errors:**
 - `dew_point_c` is above `t_c`. The error kind is `inconsistent_inputs`.
 - `dew_point_c` is at or below -273.15. The error kind is `out_of_range`.
 - An input is NaN or infinite. The error kind is `non_finite`.
-
-The function raises an error. With two outputs, the second output holds the error and the first is NaN.
 
 ### `humidex_from_rh`
 
@@ -2593,12 +2555,8 @@ result = ricemath.psychro.humidex_from_rh(t_c, rel_hum)
 
 **Result:** Humidex.
 
-**Result in this language:** a number.
-
 **Errors:**
 - The errors of the dew-point function and of humidex. A relative humidity outside 0 to 1 is `out_of_range`.
-
-The function raises an error. With two outputs, the second output holds the error and the first is NaN.
 
 ### `humidex_band`
 
@@ -2612,8 +2570,6 @@ result = ricemath.psychro.humidex_band(h)
 - `h`: a humidex value.
 
 **Result:** One of `Under20`, `From20To29`, `From30To39`, `From40To45`, `Over45`.
-
-**Result in this language:** an integer band code, 0 to 4.
 
 **Errors:**
 - It does not fail. A NaN gives `Under20`.
@@ -2634,11 +2590,7 @@ The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP uni
 
 **Result:** A `MixResult` with the dry-air flow, the dry-bulb temperature, the humidity ratio, the enthalpy, the relative humidity and `fog`. When `fog` is true, liquid water forms; the state shown is the formal one and the true final state is not computed.
 
-**Result in this language:** a record with the fields `dry_air_flow`, `t_dry_bulb`, `hum_ratio`, `enthalpy`, `rel_hum` and `fog`.
-
 **Errors:** a flow is 0 or below, a humidity ratio is below 0, the pressure is 0 or below, or a number is not finite.
-
-The function raises an error. With two outputs, the second output holds the error and the first is NaN.
 
 ### `mix_fraction_for_temperature`
 
@@ -2656,11 +2608,7 @@ The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP uni
 
 **Result:** The dry-air mass fraction of stream 1, from 0 to 1.
 
-**Result in this language:** a number.
-
 **Errors:** `t_target` is outside the two stream temperatures, or `t1` equals `t2`.
-
-The function raises an error. With two outputs, the second output holds the error and the first is NaN.
 
 ### `mix_fraction_for_humidity`
 
@@ -2678,11 +2626,7 @@ The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP uni
 
 **Result:** The dry-air mass fraction of stream 1, from 0 to 1.
 
-**Result in this language:** a number.
-
 **Errors:** `w_target` is outside the two streams, or `w1` equals `w2`.
-
-The function raises an error. With two outputs, the second output holds the error and the first is NaN.
 
 ### `sensible_heat`
 
@@ -2700,11 +2644,7 @@ The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP uni
 
 **Result:** `m (h(t_out, w) - h(t_in, w))`; positive for heating.
 
-**Result in this language:** a number.
-
 **Errors:** `w` is below 0 or the pressure is 0 or below.
-
-The function raises an error. With two outputs, the second output holds the error and the first is NaN.
 
 ### `coil_loads`
 
@@ -2722,11 +2662,7 @@ The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP uni
 
 **Result:** `CoilLoads`: condensate flow, total, sensible, latent and sensible heat ratio. The split is a convention: the sensible part is the cooling at the outlet humidity ratio. The condensate enthalpy uses 4186 J/(kg K), a round value that is not from a read source.
 
-**Result in this language:** a record with the fields `condensate_flow`, `total`, `sensible`, `latent` and `sensible_heat_ratio`.
-
 **Errors:** a flow is 0 or below, a humidity ratio is below 0, or `w_out` is above `w_in`.
-
-The function raises an error. With two outputs, the second output holds the error and the first is NaN.
 
 ### `humidify_steam`
 
@@ -2744,11 +2680,7 @@ The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP uni
 
 **Result:** A `ProcessState` with temperature, humidity ratio, enthalpy and relative humidity.
 
-**Result in this language:** a record with the fields `t_dry_bulb`, `hum_ratio`, `enthalpy` and `rel_hum`.
-
 **Errors:** `m` is 0 or below, the steam flow or humidity ratio is below 0, or a number is not finite.
-
-The function raises an error. With two outputs, the second output holds the error and the first is NaN.
 
 ### `humidify_adiabatic`
 
@@ -2766,11 +2698,7 @@ The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP uni
 
 **Result:** A `ProcessState`; `t_out = t_in - effectiveness (t_in - t_wb)`.
 
-**Result in this language:** a record with the fields `t_dry_bulb`, `hum_ratio`, `enthalpy` and `rel_hum`.
-
 **Errors:** the effectiveness is outside 0 to 1, or the humidity ratio is below 0.
-
-The function raises an error. With two outputs, the second output holds the error and the first is NaN.
 
 ### `coil_bypass`
 
@@ -2788,11 +2716,7 @@ The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP uni
 
 **Result:** A `ProcessState`. Factor 1 gives the inlet air; factor 0 gives the saturated air.
 
-**Result in this language:** a record with the fields `t_dry_bulb`, `hum_ratio`, `enthalpy` and `rel_hum`.
-
 **Errors:** the bypass factor is outside 0 to 1, or the humidity ratio is below 0.
-
-The function raises an error. With two outputs, the second output holds the error and the first is NaN.
 
 ### `bypass_factor_of`
 
@@ -2810,11 +2734,7 @@ The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP uni
 
 **Result:** The factor, without a unit.
 
-**Result in this language:** a number.
-
 **Errors:** `h_in` equals `h_adp`.
-
-The function raises an error. With two outputs, the second output holds the error and the first is NaN.
 
 ### `dry_air_mass_flow`
 
@@ -2832,11 +2752,7 @@ The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP uni
 
 **Result:** The dry-air flow, in kg/s.
 
-**Result in this language:** a number.
-
 **Errors:** the volume flow is 0 or below, the humidity ratio is below 0, or the pressure is 0 or below.
-
-The function raises an error. With two outputs, the second output holds the error and the first is NaN.
 
 
 ## Release notes

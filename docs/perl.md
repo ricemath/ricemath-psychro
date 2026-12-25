@@ -2642,8 +2642,6 @@ Math::RiceMath::Psychro::Comfort::heat_index_f($t_f, $rel_hum)
 
 **Result:** Heat index, in degF.
 
-**Result in this language:** a number.
-
 **Errors:**
 - `t_f` is below 80 or `rel_hum` is below 0.4 (the fitted range). The error kind is `out_of_range`.
 - `rel_hum` is above 1 or below 0. The error kind is `out_of_range`.
@@ -2663,8 +2661,6 @@ Math::RiceMath::Psychro::Comfort::heat_index_c($t_c, $rel_hum)
 - `rel_hum`: relative humidity as a fraction. Allowed: 0.4 to 1.
 
 **Result:** Heat index, in degC.
-
-**Result in this language:** a number.
 
 **Errors:**
 - `t_c` is below 26.67 or `rel_hum` is below 0.4. The error kind is `out_of_range`.
@@ -2686,8 +2682,6 @@ Math::RiceMath::Psychro::Comfort::heat_index_f_or_air($t_f, $rel_hum)
 
 **Result:** Heat index, or `t_f` outside the fitted range.
 
-**Result in this language:** a number.
-
 **Errors:**
 - An input is NaN or infinite, or `rel_hum` is outside 0 to 1.
 
@@ -2706,8 +2700,6 @@ Math::RiceMath::Psychro::Comfort::heat_index_c_or_air($t_c, $rel_hum)
 - `rel_hum`: relative humidity as a fraction, 0 to 1.
 
 **Result:** Heat index, or `t_c` outside the fitted range.
-
-**Result in this language:** a number.
 
 **Errors:**
 - An input is NaN or infinite, or `rel_hum` is outside 0 to 1.
@@ -2728,8 +2720,6 @@ Math::RiceMath::Psychro::Comfort::heat_index_in_fitted_range($t_f, $rel_hum)
 
 **Result:** `true` when `t_f` is 80 or more and `rel_hum` is 0.4 or more.
 
-**Result in this language:** an integer: 1 when inside, 0 when outside.
-
 **Errors:**
 - It does not fail. A NaN gives `false`.
 
@@ -2746,8 +2736,6 @@ Math::RiceMath::Psychro::Comfort::wind_chill_f($t_f, $v_mph)
 - `v_mph`: wind speed, in miles per hour. Allowed: more than 3.
 
 **Result:** Wind chill, in degF.
-
-**Result in this language:** a number.
 
 **Errors:**
 - `t_f` is above 50 or `v_mph` is 3 or less. The error kind is `out_of_range`.
@@ -2769,8 +2757,6 @@ Math::RiceMath::Psychro::Comfort::wind_chill_f_or_air($t_f, $v_mph)
 
 **Result:** Wind chill, or `t_f` outside the valid range.
 
-**Result in this language:** a number.
-
 **Errors:**
 - An input is NaN or infinite.
 
@@ -2789,8 +2775,6 @@ Math::RiceMath::Psychro::Comfort::wind_chill_c($t_c, $v_kmh)
 - `v_kmh`: wind speed, in km/h. Allowed: more than 4.828032.
 
 **Result:** Wind chill, in degC.
-
-**Result in this language:** a number.
 
 **Errors:**
 - `t_c` is above 10 or `v_kmh` is too low. The error kind is `out_of_range`.
@@ -2812,8 +2796,6 @@ Math::RiceMath::Psychro::Comfort::wind_chill_c_or_air($t_c, $v_kmh)
 
 **Result:** Wind chill, or `t_c` outside the valid range.
 
-**Result in this language:** a number.
-
 **Errors:**
 - An input is NaN or infinite.
 
@@ -2832,8 +2814,6 @@ Math::RiceMath::Psychro::Comfort::humidex($t_c, $dew_point_c)
 - `dew_point_c`: dew point, in degC. Allowed: above -273.15 and not above `t_c`.
 
 **Result:** Humidex (a number on a degC-like scale).
-
-**Result in this language:** a number.
 
 **Errors:**
 - `dew_point_c` is above `t_c`. The error kind is `inconsistent_inputs`.
@@ -2856,8 +2836,6 @@ Math::RiceMath::Psychro::Comfort::humidex_from_rh($t_c, $rel_hum)
 
 **Result:** Humidex.
 
-**Result in this language:** a number.
-
 **Errors:**
 - The errors of the dew-point function and of humidex. A relative humidity outside 0 to 1 is `out_of_range`.
 
@@ -2875,8 +2853,6 @@ Math::RiceMath::Psychro::Comfort::humidex_band($h)
 - `h`: a humidex value.
 
 **Result:** One of `Under20`, `From20To29`, `From30To39`, `From40To45`, `Over45`.
-
-**Result in this language:** an integer band code, 0 to 4.
 
 **Errors:**
 - It does not fail. A NaN gives `Under20`.
@@ -2896,8 +2872,6 @@ The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP uni
 **Inputs:** `m1`, `m2` (dry-air flows, kg/s, above 0); `t1`, `t2` (degC); `w1`, `w2` (humidity ratios, kg/kg, 0 or more); `pressure` (Pa, above 0).
 
 **Result:** A `MixResult` with the dry-air flow, the dry-bulb temperature, the humidity ratio, the enthalpy, the relative humidity and `fog`. When `fog` is true, liquid water forms; the state shown is the formal one and the true final state is not computed.
-
-**Result in this language:** a record with the fields `dry_air_flow`, `t_dry_bulb`, `hum_ratio`, `enthalpy`, `rel_hum` and `fog`.
 
 **Errors:** a flow is 0 or below, a humidity ratio is below 0, the pressure is 0 or below, or a number is not finite.
 
@@ -2919,8 +2893,6 @@ The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP uni
 
 **Result:** The dry-air mass fraction of stream 1, from 0 to 1.
 
-**Result in this language:** a number.
-
 **Errors:** `t_target` is outside the two stream temperatures, or `t1` equals `t2`.
 
 The function dies with a `Math::RiceMath::Psychro::Error` object.
@@ -2940,8 +2912,6 @@ The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP uni
 **Inputs:** `w1`, `w2`, `w_target` (kg/kg).
 
 **Result:** The dry-air mass fraction of stream 1, from 0 to 1.
-
-**Result in this language:** a number.
 
 **Errors:** `w_target` is outside the two streams, or `w1` equals `w2`.
 
@@ -2963,8 +2933,6 @@ The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP uni
 
 **Result:** `m (h(t_out, w) - h(t_in, w))`; positive for heating.
 
-**Result in this language:** a number.
-
 **Errors:** `w` is below 0 or the pressure is 0 or below.
 
 The function dies with a `Math::RiceMath::Psychro::Error` object.
@@ -2984,8 +2952,6 @@ The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP uni
 **Inputs:** `m` (kg/s), `t_in`, `w_in`, `t_out`, `w_out`, `t_condensate` (degC).
 
 **Result:** `CoilLoads`: condensate flow, total, sensible, latent and sensible heat ratio. The split is a convention: the sensible part is the cooling at the outlet humidity ratio. The condensate enthalpy uses 4186 J/(kg K), a round value that is not from a read source.
-
-**Result in this language:** a record with the fields `condensate_flow`, `total`, `sensible`, `latent` and `sensible_heat_ratio`.
 
 **Errors:** a flow is 0 or below, a humidity ratio is below 0, or `w_out` is above `w_in`.
 
@@ -3007,8 +2973,6 @@ The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP uni
 
 **Result:** A `ProcessState` with temperature, humidity ratio, enthalpy and relative humidity.
 
-**Result in this language:** a record with the fields `t_dry_bulb`, `hum_ratio`, `enthalpy` and `rel_hum`.
-
 **Errors:** `m` is 0 or below, the steam flow or humidity ratio is below 0, or a number is not finite.
 
 The function dies with a `Math::RiceMath::Psychro::Error` object.
@@ -3028,8 +2992,6 @@ The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP uni
 **Inputs:** `t_in` (degC), `w_in` (kg/kg), `effectiveness` (0 to 1), `pressure` (Pa).
 
 **Result:** A `ProcessState`; `t_out = t_in - effectiveness (t_in - t_wb)`.
-
-**Result in this language:** a record with the fields `t_dry_bulb`, `hum_ratio`, `enthalpy` and `rel_hum`.
 
 **Errors:** the effectiveness is outside 0 to 1, or the humidity ratio is below 0.
 
@@ -3051,8 +3013,6 @@ The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP uni
 
 **Result:** A `ProcessState`. Factor 1 gives the inlet air; factor 0 gives the saturated air.
 
-**Result in this language:** a record with the fields `t_dry_bulb`, `hum_ratio`, `enthalpy` and `rel_hum`.
-
 **Errors:** the bypass factor is outside 0 to 1, or the humidity ratio is below 0.
 
 The function dies with a `Math::RiceMath::Psychro::Error` object.
@@ -3073,8 +3033,6 @@ The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP uni
 
 **Result:** The factor, without a unit.
 
-**Result in this language:** a number.
-
 **Errors:** `h_in` equals `h_adp`.
 
 The function dies with a `Math::RiceMath::Psychro::Error` object.
@@ -3094,8 +3052,6 @@ The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP uni
 **Inputs:** `volume_flow` (m3/s, above 0), `t` (degC), `w` (kg/kg), `pressure` (Pa).
 
 **Result:** The dry-air flow, in kg/s.
-
-**Result in this language:** a number.
 
 **Errors:** the volume flow is 0 or below, the humidity ratio is below 0, or the pressure is 0 or below.
 
