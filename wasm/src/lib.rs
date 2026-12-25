@@ -344,6 +344,11 @@ pub extern "C" fn psy_call_u(i: u32, variant: u32) -> i32 {
     let Some(run) = uncertain::run(e.name, variant, &args, &std) else {
         return Code::UnknownFunction as i32;
     };
+    u_finish(b, run)
+}
+
+/// Writes the outputs of an uncertain call, or the error, and gives the result code.
+fn u_finish(b: &mut Buffers, run: uncertain::URun) -> i32 {
     match run {
         Ok(out) => {
             b.uout = out;
