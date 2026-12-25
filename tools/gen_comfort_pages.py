@@ -45,10 +45,13 @@ PAGES = {
 
 def section(recs: list[dict], fmt, note: str) -> str:
     """Return the text of the section, with its marker lines."""
+    intro = (
+        f"This language has the {len(recs)} comfort and air process functions of the C library. "
+        f"{note} A name with `_f32` takes 32-bit numbers. A name with `_si` or `_ip` is a "
+        "process in SI or IP units."
+    )
     lines = [BEGIN, "", "## Comfort and air process functions", "",
-             f"This language has the {len(recs)} comfort and air process functions of the C library. "
-             f"{note} A name with `_f32` takes 32-bit numbers. A name with `_si` or `_ip` is a "
-             "process in SI or IP units.", "", "| Function | What it does |", "|---|---|"]
+             intro, "", "| Function | What it does |", "|---|---|"]
     lines += [f"| `{fmt(r['short'])}` | {r['desc']}. |" for r in recs]
     return "\n".join(lines + ["", END, ""])
 
