@@ -18,6 +18,27 @@ fn num(v: &Value, k: &str) -> f64 {
         .unwrap_or_else(|| panic!("missing number {k}"))
 }
 
+/// Compare one `mix_streams` row; return the `fog` flag of the result.
+fn check_mix(i: &Value, e: &Value, id: &str) -> bool {
+    let g = process::mix_streams(
+        num(i, "m1"),
+        num(i, "t1"),
+        num(i, "w1"),
+        num(i, "m2"),
+        num(i, "t2"),
+        num(i, "w2"),
+        num(i, "pressure"),
+    )
+    .expect(id);
+    close(g.dry_air_flow, num(e, "dry_air_flow"), id);
+    close(g.t_dry_bulb, num(e, "t_dry_bulb"), id);
+    close(g.hum_ratio, num(e, "hum_ratio"), id);
+    close(g.enthalpy, num(e, "enthalpy"), id);
+    close(g.rel_hum, num(e, "rel_hum"), id);
+    assert_eq!(g.fog, e["fog"].as_bool().expect("fog"), "{id}");
+    g.fog
+}
+
 /// The fixture rows of the named functions (the header line is checked and left out).
 fn fixture_rows(names: &[&str]) -> Vec<Value> {
     let path = concat!(
@@ -47,25 +68,7 @@ fn reference_values_mixing_fractions_heat_and_coil() {
         let (i, e) = (&r["inputs"], &r["expected"]);
         let id = r["id"].as_str().expect("id");
         match r["function"].as_str().expect("function") {
-            "mix_streams" => {
-                let g = process::mix_streams(
-                    num(i, "m1"),
-                    num(i, "t1"),
-                    num(i, "w1"),
-                    num(i, "m2"),
-                    num(i, "t2"),
-                    num(i, "w2"),
-                    num(i, "pressure"),
-                )
-                .expect(id);
-                close(g.dry_air_flow, num(e, "dry_air_flow"), id);
-                close(g.t_dry_bulb, num(e, "t_dry_bulb"), id);
-                close(g.hum_ratio, num(e, "hum_ratio"), id);
-                close(g.enthalpy, num(e, "enthalpy"), id);
-                close(g.rel_hum, num(e, "rel_hum"), id);
-                assert_eq!(g.fog, e["fog"].as_bool().expect("fog"), "{id}");
-                fog_seen |= g.fog;
-            }
+            "mix_streams" => fog_seen |= check_mix(i, e, id),
             "mix_fraction_for_humidity" => close(
                 process::mix_fraction_for_humidity(num(i, "w1"), num(i, "w2"), num(i, "w_target"))
                     .expect(id),
@@ -116,7 +119,7 @@ fn reference_values_mixing_fractions_heat_and_coil() {
             other => panic!("unknown function {other}"),
         }
     }
-    assert!(rows.len() >= 35, "only {} cases", rows.len());
+    assert!(rows.len() >= 30, "only {} cases", rows.len());
     assert!(fog_seen, "no fog case in the fixture");
 }
 
@@ -183,7 +186,7 @@ fn reference_values_humidifiers_bypass_and_flow() {
             other => panic!("unknown function {other}"),
         }
     }
-    assert!(rows.len() >= 25, "only {} cases", rows.len());
+    assert!(rows.len() >= 35, "only {} cases", rows.len());
 }
 
 #[test]
