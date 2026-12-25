@@ -59,6 +59,7 @@
 #![cfg_attr(feature = "simd", deny(unsafe_code))]
 
 pub mod batch;
+pub mod comfort;
 mod error;
 pub mod ip;
 pub mod ip32;

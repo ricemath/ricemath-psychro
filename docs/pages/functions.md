@@ -1245,6 +1245,267 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `calc_from_t_wet_bulb_u` (or `calc_from_t_wet_bulb_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7, dew point limited to dry bulb give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
 
+## Comfort indices
+
+These functions are in the module `comfort`. Relative humidity is a fraction from 0 to 1. Each has an `f32` form in `comfort::single`. The heat index, wind chill and humidex also have `_u` forms (`heat_index_f_u`, `heat_index_c_u`, `wind_chill_f_u`, `wind_chill_c_u`, `humidex_u`, `humidex_from_rh_u`): they take measured numbers and one extra `fit_uncertainty` (0 for none) that is added in quadrature.
+
+### heat_index_f
+
+**In plain words:** Tells you how hot the air feels when it is warm and humid. Use it for a weather station or a work-safety log.
+
+**Inputs:**
+
+- `t_f`: air temperature, in degF. Allowed: 80 or more.
+- `rel_hum`: relative humidity as a fraction. Allowed: 0.4 to 1.
+
+**Result:** Heat index, in degF.
+
+**It fails when:**
+
+- `t_f` is below 80 or `rel_hum` is below 0.4 (the fitted range). The error kind is `out_of_range`.
+- `rel_hum` is above 1 or below 0. The error kind is `out_of_range`.
+
+**Method:** It evaluates the nine-term fit of the US National Weather Service. The fit is stated to be within about 1.3 degF.
+
+**Example:** `heat_index_f(t_f, rel_hum)`: `heat_index_f(90.0, 0.85)` gives 117.47 degF.
+
+**How it fits:** See also [heat_index_c](#heat_index_c), [heat_index_f_or_air](#heat_index_f_or_air).
+
+### heat_index_c
+
+**In plain words:** The same 'feels like' heat value, with the temperature in degC.
+
+**Inputs:**
+
+- `t_c`: air temperature, in degC. Allowed: 26.67 (80 degF) or more.
+- `rel_hum`: relative humidity as a fraction. Allowed: 0.4 to 1.
+
+**Result:** Heat index, in degC.
+
+**It fails when:**
+
+- `t_c` is below 26.67 or `rel_hum` is below 0.4. The error kind is `out_of_range`.
+- An input is NaN or infinite. The error kind is `non_finite`.
+
+**Method:** It uses the published fit for degC. The coefficients are rounded, so the result differs from the degF form by less than 1e-6 K.
+
+**Example:** `heat_index_c(t_c, rel_hum)`: `heat_index_c(35.0, 0.6)` gives 45.05 degC.
+
+**How it fits:** See also [heat_index_f](#heat_index_f), [heat_index_c_or_air](#heat_index_c_or_air).
+
+### heat_index_f_or_air
+
+**In plain words:** Gives the heat index in degF, or the air temperature when the heat index does not apply.
+
+**Inputs:**
+
+- `t_f`: air temperature, in degF.
+- `rel_hum`: relative humidity as a fraction, 0 to 1.
+
+**Result:** Heat index, or `t_f` outside the fitted range.
+
+**It fails when:**
+
+- An input is NaN or infinite, or `rel_hum` is outside 0 to 1.
+
+**Method:** Same formula as heat_index_f, without the range error.
+
+**Example:** `heat_index_f_or_air(t_f, rel_hum)`: `heat_index_f_or_air(70.0, 0.85)` gives 70.0.
+
+**How it fits:** See also [heat_index_f](#heat_index_f), [heat_index_in_fitted_range](#heat_index_in_fitted_range).
+
+### heat_index_c_or_air
+
+**In plain words:** Gives the heat index in degC, or the air temperature when the heat index does not apply.
+
+**Inputs:**
+
+- `t_c`: air temperature, in degC.
+- `rel_hum`: relative humidity as a fraction, 0 to 1.
+
+**Result:** Heat index, or `t_c` outside the fitted range.
+
+**It fails when:**
+
+- An input is NaN or infinite, or `rel_hum` is outside 0 to 1.
+
+**Method:** Same formula as heat_index_c, without the range error.
+
+**Example:** `heat_index_c_or_air(t_c, rel_hum)`: `heat_index_c_or_air(20.0, 0.6)` gives 20.0.
+
+**How it fits:** See also [heat_index_c](#heat_index_c), [heat_index_in_fitted_range](#heat_index_in_fitted_range).
+
+### heat_index_in_fitted_range
+
+**In plain words:** Tells you whether the heat index formula applies to a temperature and humidity.
+
+**Inputs:**
+
+- `t_f`: air temperature, in degF.
+- `rel_hum`: relative humidity as a fraction.
+
+**Result:** `true` when `t_f` is 80 or more and `rel_hum` is 0.4 or more.
+
+**It fails when:**
+
+- It does not fail. A NaN gives `false`.
+
+**Method:** It compares the two inputs with the limits of the fit.
+
+**Example:** `heat_index_in_fitted_range(t_f, rel_hum)`: `heat_index_in_fitted_range(80.0, 0.4)` gives `true`.
+
+**How it fits:** See also [heat_index_f](#heat_index_f).
+
+### wind_chill_f
+
+**In plain words:** Tells you how cold the air feels with the wind. Use it for cold-weather displays.
+
+**Inputs:**
+
+- `t_f`: air temperature, in degF. Allowed: 50 or less.
+- `v_mph`: wind speed, in miles per hour. Allowed: more than 3.
+
+**Result:** Wind chill, in degF.
+
+**It fails when:**
+
+- `t_f` is above 50 or `v_mph` is 3 or less. The error kind is `out_of_range`.
+- An input is NaN or infinite. The error kind is `non_finite`.
+
+**Method:** It evaluates the formula of the US National Weather Service.
+
+**Example:** `wind_chill_f(t_f, v_mph)`: `wind_chill_f(0.0, 15.0)` gives -19.40 degF.
+
+**How it fits:** See also [wind_chill_c](#wind_chill_c), [wind_chill_f_or_air](#wind_chill_f_or_air).
+
+### wind_chill_f_or_air
+
+**In plain words:** Gives the wind chill in degF, or the air temperature when the wind chill does not apply.
+
+**Inputs:**
+
+- `t_f`: air temperature, in degF.
+- `v_mph`: wind speed, in miles per hour.
+
+**Result:** Wind chill, or `t_f` outside the valid range.
+
+**It fails when:**
+
+- An input is NaN or infinite.
+
+**Method:** Same formula as wind_chill_f, without the range error.
+
+**Example:** `wind_chill_f_or_air(t_f, v_mph)`: `wind_chill_f_or_air(60.0, 15.0)` gives 60.0.
+
+**How it fits:** See also [wind_chill_f](#wind_chill_f).
+
+### wind_chill_c
+
+**In plain words:** The same wind chill, with the temperature in degC and the wind in km/h.
+
+**Inputs:**
+
+- `t_c`: air temperature, in degC. Allowed: 10 or less.
+- `v_kmh`: wind speed, in km/h. Allowed: more than 4.828032.
+
+**Result:** Wind chill, in degC.
+
+**It fails when:**
+
+- `t_c` is above 10 or `v_kmh` is too low. The error kind is `out_of_range`.
+- An input is NaN or infinite. The error kind is `non_finite`.
+
+**Method:** It converts the units exactly (1 mph is 1.609344 km/h), uses the degF formula and converts the result back.
+
+**Example:** `wind_chill_c(t_c, v_kmh)`: `wind_chill_c(-10.0, 30.0)` gives -19.49 degC.
+
+**How it fits:** See also [wind_chill_f](#wind_chill_f), [wind_chill_c_or_air](#wind_chill_c_or_air).
+
+### wind_chill_c_or_air
+
+**In plain words:** Gives the wind chill in degC, or the air temperature when the wind chill does not apply.
+
+**Inputs:**
+
+- `t_c`: air temperature, in degC.
+- `v_kmh`: wind speed, in km/h.
+
+**Result:** Wind chill, or `t_c` outside the valid range.
+
+**It fails when:**
+
+- An input is NaN or infinite.
+
+**Method:** Same formula as wind_chill_c, without the range error.
+
+**Example:** `wind_chill_c_or_air(t_c, v_kmh)`: `wind_chill_c_or_air(20.0, 30.0)` gives 20.0.
+
+**How it fits:** See also [wind_chill_c](#wind_chill_c).
+
+### humidex
+
+**In plain words:** Tells you how hot and humid the air feels in the Canadian humidex scale.
+
+**Inputs:**
+
+- `t_c`: air temperature, in degC.
+- `dew_point_c`: dew point, in degC. Allowed: above -273.15 and not above `t_c`.
+
+**Result:** Humidex (a number on a degC-like scale).
+
+**It fails when:**
+
+- `dew_point_c` is above `t_c`. The error kind is `inconsistent_inputs`.
+- `dew_point_c` is at or below -273.15. The error kind is `out_of_range`.
+- An input is NaN or infinite. The error kind is `non_finite`.
+
+**Method:** It adds 0.5555 times the vapour pressure above 10 hPa to the temperature. The vapour pressure has its own formula, not the saturation function of the crate.
+
+**Example:** `humidex(t_c, dew_point_c)`: `humidex(30.0, 15.0)` gives 33.97.
+
+**How it fits:** See also [humidex_from_rh](#humidex_from_rh), [humidex_band](#humidex_band).
+
+### humidex_from_rh
+
+**In plain words:** The humidex from a temperature and a relative humidity.
+
+**Inputs:**
+
+- `t_c`: air temperature, in degC.
+- `rel_hum`: relative humidity as a fraction, 0 to 1.
+
+**Result:** Humidex.
+
+**It fails when:**
+
+- The errors of the dew-point function and of humidex. A relative humidity outside 0 to 1 is `out_of_range`.
+
+**Method:** It finds the dew point with t_dew_point_from_rel_hum and then calls humidex.
+
+**Example:** `humidex_from_rh(t_c, rel_hum)`: `humidex_from_rh(30.0, 0.5)` gives a value above 30.
+
+**How it fits:** See also [humidex](#humidex), [t_dew_point_from_rel_hum](#t_dew_point_from_rel_hum).
+
+### humidex_band
+
+**In plain words:** Puts a humidex value into one of five ranges.
+
+**Inputs:**
+
+- `h`: a humidex value.
+
+**Result:** One of `Under20`, `From20To29`, `From30To39`, `From40To45`, `Over45`.
+
+**It fails when:**
+
+- It does not fail. A NaN gives `Under20`.
+
+**Method:** It compares the value with 20, 30, 40 and 45. No health advice is given.
+
+**Example:** `humidex_band(h)`: `humidex_band(33.9)` gives `From30To39`.
+
+**How it fits:** See also [humidex](#humidex).
+
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
