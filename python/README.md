@@ -17,6 +17,12 @@ pip install pyrmathpsychro
 - Wheels exist for Linux (x86_64 and aarch64), macOS (x86_64 and arm64, macOS 11.0 or newer) and Windows (AMD64).
 - The wheel has no other package to install. For the array functions, install the extra: `pip install pyrmathpsychro[numpy]`.
 
+| Platform | Package | State |
+|---|---|---|
+| Linux, macOS and Windows (Python 3.11 and newer) | wheel | on PyPI |
+| Other systems with Rust (for example FreeBSD, riscv64 or ppc64le) | source package | not on PyPI yet |
+| Free-threaded Python (3.14t) | wheel | built by the workflow, not on PyPI yet |
+
 Then add this line to your program:
 
 ```python
