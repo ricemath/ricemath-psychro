@@ -841,14 +841,14 @@ pub fn humidex_from_rh_u<T: Real>(
     };
     let (p_t, p_dew) = (slope(t)?, slope(dew)?);
     let pws_t = si::sat_vap_pres(t).map_err(UncertainError::Plain)?;
-    let d_dew_dt = h * p_t / p_dew;
-    let d_dew_dh = pws_t / p_dew;
+    let dew_by_t = h * p_t / p_dew;
+    let dew_by_rh = pws_t / p_dew;
     let de = 0.5555 * humidex_e(dew).1;
     Ok(pack(
         val,
         &[
-            (1.0 + de * d_dew_dt, t_c.std_dev().to_f64()),
-            (de * d_dew_dh, rel_hum.std_dev().to_f64()),
+            (1.0 + de * dew_by_t, t_c.std_dev().to_f64()),
+            (de * dew_by_rh, rel_hum.std_dev().to_f64()),
         ],
         fit_uncertainty,
     ))

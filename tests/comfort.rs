@@ -1,7 +1,11 @@
 //! Tests of src/comfort.rs against tests/fixtures/comfort/comfort.tsv (made by
-//! tools/oracle/gen_comfort.py, which shares no code with the crate).
+//! `tools/oracle/gen_comfort.py`, which shares no code with the crate).
 //! Given a fixture row, when the function runs, then it agrees to 1e-9 relative.
 
+#![allow(
+    clippy::cast_possible_truncation,
+    reason = "the test rounds an f64 to f32 once, as the function does"
+)]
 use ricemath_psychro::comfort::{self, HumidexBand, single};
 use ricemath_psychro::{ErrorKind, Measured, si};
 
@@ -37,7 +41,7 @@ fn plain_functions_match_the_oracle() {
         assert!(r.len() >= 200, "{name}: {} rows", r.len());
         for row in r {
             let got = f(row[0], row[1]).unwrap();
-            assert!(close(got, row[2], 1e-9), "{name}{:?}: {got}", row);
+            assert!(close(got, row[2], 1e-9), "{name}{row:?}: {got}");
         }
     }
 }
