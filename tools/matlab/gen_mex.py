@@ -49,7 +49,7 @@ class Export:
         # A form with an uncertainty takes (value, std_dev) per input and gives
         # (value, std_dev, note) per output; the gateway flattens them.
         self.args = [a for k in self.ins for a in (k, k + "_std_dev")] if self.unc else self.ins
-        self.base_outs = list(self.outs)
+        self.base_outs = self.outs.copy()
         if self.unc:
             if len(self.base_outs) == 1:
                 self.outs = ["value", "std_dev", "note"]
@@ -144,12 +144,16 @@ def wrapper_unc(exp: Export) -> str:
     ]
     for key in exp.ins:
         text, unit = describe(exp.items["Input"].get(key, key))
-        lines.append(clip(f"%     {key} [{unit}]: {text}"))
-        lines.append(clip(f"%     {key}_std_dev [{unit}]: Standard deviation of {key}"))
+        lines.extend((
+            clip(f"%     {key} [{unit}]: {text}"),
+            clip(f"%     {key}_std_dev [{unit}]: Standard deviation of {key}"),
+        ))
     lines += ["%", "%   Outputs"]
     if len(exp.base_outs) > 1:
-        lines.append("%     result: struct with one field per output, named as below")
-        lines.append("%     each field is a struct with the fields value, std_dev and note")
+        lines.extend((
+            "%     result: struct with one field per output, named as below",
+            "%     each field is a struct with the fields value, std_dev and note",
+        ))
     else:
         lines.append("%     result: struct with the fields value, std_dev and note")
     for key in exp.base_outs:
@@ -245,12 +249,16 @@ def unc_call(e: Export) -> list[str]:
     for i in range(len(e.base_outs)):
         out.append(f"    {otype} o{i} = {{0}};")
         args.append(f"&o{i}")
-    out.append(f"    const int32_t st = rm_psychro_{e.name}({', '.join(args)});")
-    out.append("    if (st == 0) {")
+    out.extend((
+        f"    const int32_t st = rm_psychro_{e.name}({', '.join(args)});",
+        "    if (st == 0) {",
+    ))
     for i in range(len(e.base_outs)):
         widen = "(double)" if e.f32 else ""
-        out.append(f"        out[{3 * i}] = {widen}o{i}.value;")
-        out.append(f"        out[{3 * i + 1}] = {widen}o{i}.std_dev;")
+        out.extend((
+            f"        out[{3 * i}] = {widen}o{i}.value;",
+            f"        out[{3 * i + 1}] = {widen}o{i}.std_dev;",
+        ))
         out.append(f"        out[{3 * i + 2}] = (double)o{i}.note;")
     out += ["    }", "    return st;", "}", ""]
     return out
