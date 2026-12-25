@@ -701,7 +701,7 @@ Newest first.
 
 ### 0.1.1
 
-First version of the Ada package. It has every public function of the Rust crate, for `Float` and `Long_Float`, in SI and IP units. It is not in the Alire index yet.
+First version of the Ada package. It has the public functions of the Rust crate, for `Float` and `Long_Float`, in SI and IP units. The functions that it does not have are on the lines "Not in this language". It is not in the Alire index yet.
 
 ## Licence
 
