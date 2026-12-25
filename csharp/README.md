@@ -958,3 +958,7 @@ This language has the 44 comfort and air process functions of the C library. Eac
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-psychro/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-psychro/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Comfort and air process functions with an uncertainty
+
+The class `Psychro` has `HeatIndexFU`, `HeatIndexCU`, `WindChillFU`, `WindChillCU`, `HumidexU`, `HumidexFromRhU`, `MixStreamsU` and `CoilLoadsU`. The first six also have a `UF32` form that takes `(float, float)` pairs. Each input is a `Measured` (value and standard deviation). The inputs are independent. `fitUncertainty` is in the unit of the result. A comfort function returns a `MeasuredOut` (`Value`, `StdDev`, `Note`). `MixStreamsU` and `CoilLoadsU` return a record of `MeasuredOut`. A bad standard deviation or input throws `PsychroException`.
