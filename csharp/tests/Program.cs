@@ -24,6 +24,7 @@ internal static class Program
 
         Run("coverage of the header", () => Coverage(args[1], args[2]));
         Run("replay of the table", () => Replay(args[0]));
+        Run("comfort and process replay", () => ComfortTests.Run(args[1], Failures));
         Run("error contract", ErrorContract);
         Run("loader message", LoaderMessage);
         Run("four threads", Threads);
