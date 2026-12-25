@@ -67,6 +67,21 @@ def r_file(recs: list[dict]) -> str:
     return "\n".join(out)
 
 
+def r_manual(recs: list[dict]) -> str:
+    """Return the manual page of the comfort and process functions."""
+    out = [f"% {MARK}", "\\name{ricemathpsychro-comfort}"]
+    out += [f"\\alias{{{r['short']}}}" for r in recs]
+    out += ["\\title{Comfort indices and air processes}",
+            "\\description{Heat index, wind chill, humidex, and air mixing, heating, cooling and "
+            "humidifying. Each function takes one number for each input. SI forms use degC, kg/s, "
+            "J/kg and Pa; \\code{_ip} forms use degF, lb/s, Btu/lb and psi. A function with "
+            "several outputs returns a named numeric vector. A rejected input stops the call "
+            "with an error of class \\code{ricemath_psychro_error}.}", "\\usage{"]
+    out += [f"{r['short']}({', '.join(r['ins'])})" for r in recs]
+    out += ["}", "\\value{A number, or a named numeric vector.}", "\\keyword{misc}", ""]
+    return "\n".join(out)
+
+
 def fortran(recs: list[dict], structs: dict) -> str:
     """Return the Fortran module."""
     names = [r["short"] for r in recs]
@@ -171,6 +186,7 @@ def generate() -> dict[str, str]:
     return {
         "r/src/comfort_table.h": c_table(recs),
         "r/R/comfort.R": r_file(recs),
+        "r/man/ricemathpsychro-comfort.Rd": r_manual(recs),
         "fortran/src/ricemath_psychro_comfort.f90": fortran(recs, structs),
         "cobol/copy/RMPSYCF.cpy": cobol_table(recs),
         "cobol/test/callcomfort.cob": cobol_call(recs),

@@ -20,6 +20,21 @@
   if (length(res) == 1L) res else stats::setNames(res, out_names)
 }
 
+# Comfort and air process functions: one number for each input, no uncertain inputs.
+.rm_comfort <- function(name, args, out_names, in_names) {
+  x <- vapply(args, function(a) {
+    if (!is.numeric(a) || length(a) != 1L) {
+      stop("each input must be one number", call. = FALSE)
+    }
+    as.double(a)
+  }, numeric(1))
+  res <- .Call(rm_r_comfort, name, unname(x))
+  if (is.integer(res)) {
+    .rm_stop(res, in_names)
+  }
+  if (length(res) == 1L) res else stats::setNames(res, out_names)
+}
+
 # Code = kind + 256 * (input index + 1); code 5 is a null output pointer.
 .rm_stop <- function(code, in_names, out_names = character()) {
   kind <- .Call(rm_r_error_kind_name, code)

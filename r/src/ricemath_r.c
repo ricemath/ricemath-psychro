@@ -7,6 +7,7 @@
 
 #include "replay_table.h"
 #include "uncertain_table.h"
+#include "comfort_table.h"
 
 #define N_ENTRIES (sizeof rm_replay_table / sizeof rm_replay_table[0])
 
@@ -59,6 +60,43 @@ SEXP rm_r_call(SEXP name, SEXP unit, SEXP prec, SEXP x)
     res = PROTECT(Rf_allocVector(REALSXP, e->n_out));
     for (k = 0; k < e->n_out; k++) {
         REAL(res)[k] = e->f32 ? (double)out32[k] : out[k];
+    }
+    UNPROTECT(1);
+    return res;
+}
+
+/* The comfort and air process gateway: returns the outputs, or the error code as an integer. */
+SEXP rm_r_comfort(SEXP name, SEXP x)
+{
+    const char *nm = text_arg(name, "name");
+    const struct rm_comfort_entry *e = NULL;
+    double in[8] = {0};
+    double out[8] = {0};
+    size_t i;
+    int k;
+    int32_t code;
+    SEXP res;
+    for (i = 0; i < sizeof rm_comfort_table / sizeof rm_comfort_table[0]; i++) {
+        if (!strcmp(rm_comfort_table[i].name, nm)) {
+            e = &rm_comfort_table[i];
+        }
+    }
+    if (!e) {
+        Rf_error("no such function in the C library");
+    }
+    if (TYPEOF(x) != REALSXP || XLENGTH(x) != e->n_in) {
+        Rf_error("expected %d numbers", e->n_in);
+    }
+    for (k = 0; k < e->n_in; k++) {
+        in[k] = REAL(x)[k];
+    }
+    code = e->call(in, out);
+    if (code != 0) {
+        return Rf_ScalarInteger(code);
+    }
+    res = PROTECT(Rf_allocVector(REALSXP, e->n_out));
+    for (k = 0; k < e->n_out; k++) {
+        REAL(res)[k] = out[k];
     }
     UNPROTECT(1);
     return res;
@@ -139,6 +177,7 @@ SEXP rm_r_version(void) { return Rf_mkString(rm_psychro_version()); }
 
 static const R_CallMethodDef call_methods[] = {
     {"rm_r_call", (DL_FUNC)&rm_r_call, 4},
+    {"rm_r_comfort", (DL_FUNC)&rm_r_comfort, 2},
     {"rm_r_propagate", (DL_FUNC)&rm_r_propagate, 6},
     {"rm_r_error_kind_name", (DL_FUNC)&rm_r_error_kind_name, 1},
     {"rm_r_version", (DL_FUNC)&rm_r_version, 0},

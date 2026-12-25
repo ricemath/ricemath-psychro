@@ -8,6 +8,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "tools"))
+import comfort_header  # noqa: E402  (the comfort and air process functions)
+
 ROOT = Path(__file__).resolve().parent.parent.parent
 HEADER = ROOT / "capi/generated/ricemath_psychro.h"
 MARK = (
@@ -70,6 +73,7 @@ def namespace(recs: list[dict]) -> str:
     """Return the text of NAMESPACE."""
     o = [f"# {MARK}", "useDynLib(ricemathpsychro, .registration = TRUE)"]
     o += [f"export({rname(r)})" for r in recs]
+    o += [f"export({c['short']})" for c in comfort_header.parse()]
     o += ["export(psychro_version)", "S3method(print, ricemath_psychro_error)",
           "S3method(print, ricemath_psychro_uncertain)"]
     return "\n".join(o) + "\n"
