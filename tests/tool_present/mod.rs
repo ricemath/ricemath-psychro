@@ -11,7 +11,10 @@ pub(crate) fn tool_present(program: &str, version_argument: &str) -> bool {
         "the gate needs {program}"
     );
     if !starts {
-        eprintln!("SKIP: {program} is not installed");
+        // Write to the process stderr directly: libtest captures eprintln! for passing tests,
+        // and the SKIP line must show in a plain `cargo test` run.
+        use std::io::Write as _;
+        let _ = writeln!(std::io::stderr(), "SKIP: {program} is not installed");
     }
     starts
 }
