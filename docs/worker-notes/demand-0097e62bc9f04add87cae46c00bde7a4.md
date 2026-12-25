@@ -2,3 +2,4 @@ Plan: read AGENTS.md, src/si.rs; write src/process.rs, oracle gen, tests, docs.
 - read si/ip/uncertain/oracle; design: process.rs generic over Units fn-pointer table, si at top level, process::ip module; _u via central differences; oracle gen_process.py next.
 - 2026-12-25T01:20:15Z launcher: no commit for 61 s; 157 s elapsed. Files changed so far: docs/worker-notes/demand-0097e62bc9f04add87cae46c00bde7a4.md.
 - process.rs compiles, committed; generator gen_process.py written; next: tests/process.rs, docs, gate
+- docs written; next: gate checks (fn docs, pages, clippy), full tests

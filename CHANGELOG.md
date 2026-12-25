@@ -7,6 +7,7 @@ Before version 1.0, a change of the minor number can change the API.
 
 ## Unreleased
 
+- Rust has a `process` module for air-conditioning processes: mixing of two streams (with a fog flag), coil loads, steam and adiabatic humidifiers, the bypass factor, and uncertainty forms for mixing and coil loads. SI and IP.
 - Python has `call_array` and `call32_array`: they take arrays (NumPy, strided, f32, pandas Series) and return value arrays and status codes. NumPy is an optional extra: `pip install pyrmathpsychro[numpy]`.
 
 - C# methods accept `Measured` numbers under the same names, with a result that holds the value, standard deviation, gradient and warnings. Plain calls do not change.
