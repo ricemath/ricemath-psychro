@@ -18,6 +18,7 @@ include = [
     "/src/**",
     "/tests/**",
     "/examples/**",
+    "/benches/**",
     "/spec/psychro/**",
     "/README.md",
     "/LICENSE-MIT",
