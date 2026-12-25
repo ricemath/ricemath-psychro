@@ -31,7 +31,12 @@ fn run_generator(args: &[&str]) {
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .expect("python3");
-    assert!(out.status.success(), "{args:?}: {}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{args:?}: {}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 #[test]
@@ -43,9 +48,14 @@ fn header_lists_functions() {
 fn matlab_binds_every_function() {
     for n in header_functions() {
         let path = format!("matlab/generated/+ricemath/+psychro/{n}.m");
-        assert!(fs::metadata(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).is_ok(), "{path}");
+        assert!(
+            fs::metadata(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).is_ok(),
+            "{path}"
+        );
     }
-    let m = missing("matlab/generated/ricemath_psychro_mex_table.h", |n| format!("rm_psychro_{n}("));
+    let m = missing("matlab/generated/ricemath_psychro_mex_table.h", |n| {
+        format!("rm_psychro_{n}(")
+    });
     assert!(m.is_empty(), "{m:?}");
 }
 
@@ -69,7 +79,9 @@ fn fortran_binds_every_function() {
 
 #[test]
 fn cobol_binds_every_function() {
-    let m = missing("cobol/test/callcomfort.cob", |n| format!("CALL \"rm_psychro_{n}\""));
+    let m = missing("cobol/test/callcomfort.cob", |n| {
+        format!("CALL \"rm_psychro_{n}\"")
+    });
     assert!(m.is_empty(), "{m:?}");
     let m = missing("cobol/copy/RMPSYCF.cpy", |n| format!("VALUE \"{n}\""));
     assert!(m.is_empty(), "{m:?}");
@@ -78,7 +90,10 @@ fn cobol_binds_every_function() {
 #[test]
 fn replay_tests_use_reference_rows() {
     for (f, k) in [
-        ("matlab/tests/test_comfort.m", "tests/fixtures/comfort/comfort.tsv"),
+        (
+            "matlab/tests/test_comfort.m",
+            "tests/fixtures/comfort/comfort.tsv",
+        ),
         ("r/tests/testthat/test-comfort.R", "comfort.tsv"),
     ] {
         assert!(read(f).contains(k), "{f}");
