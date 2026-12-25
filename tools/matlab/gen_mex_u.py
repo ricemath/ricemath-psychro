@@ -154,7 +154,7 @@ def wrapper(s: dict) -> str:
 def main(argv: list[str]) -> int:
     """Write or check the files."""
     items = specs()
-    files = {TABLE: table(items)}
+    files = {TABLE: table(items), PKG / "miss_hit.cfg": "enable: false\n"}
     for s in items:
         files[PKG / f"{s['name']}.m"] = wrapper(s)
     bad = 0
