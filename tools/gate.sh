@@ -558,8 +558,22 @@ fi
 
 step "Ada: gnatcheck with ada/gnatcheck.rules"
 if command -v gnatcheck >/dev/null 2>&1; then
-  RICEMATH_ADA_OBJ="$ada_obj" gnatcheck -q -P ada/ricemath_psychro.gpr \
-    -rules -from=ada/gnatcheck.rules || fail "gnatcheck reports a problem"
+  # Delete an old findings file first, so that this run cannot print findings of an earlier run.
+  gc_findings="$ada_obj/gnatcheck.out"
+  rm -f -- "$gc_findings"
+  if ! gc_out=$(RICEMATH_ADA_OBJ="$ada_obj" gnatcheck -q -P ada/ricemath_psychro.gpr \
+      -rules -from=ada/gnatcheck.rules 2>&1); then
+    # gnatcheck -q prints nothing for a finding; the findings are in the file gnatcheck.out.
+    printf '%s\n' "$gc_out"
+    gc_hits=$(grep -E '^[^[:space:]:]+:[0-9]+:[0-9]+:' "$gc_findings" 2>/dev/null || true)
+    if [ -n "$gc_hits" ]; then
+      printf 'gnatcheck findings (file:line:column: rule), from %s:\n%s\n' \
+        "$gc_findings" "$gc_hits"
+    else
+      printf 'gnatcheck: no finding line (file:line:column) in %s\n' "$gc_findings"
+    fi
+    fail "gnatcheck reports a problem"
+  fi
 else
   ada_skip gnatcheck
 fi
