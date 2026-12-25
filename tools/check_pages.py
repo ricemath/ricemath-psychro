@@ -16,16 +16,14 @@ _LIVE = [("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/READM
          ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
          ("Ada", "docs/ada.md"), ("Excel", "docs/excel.md"),
          ("R", "r/README.md"), ("COBOL", "cobol/README.md"),
-         ("C# and .NET", "csharp/README.md")]
-_SOON = [("Perl", "perl"), ("Java", "java"), ("Kotlin", "kotlin"),
-         ("Fortran", "fortran"), ("MATLAB and Octave", "matlab"),
-         ("PHP", "php"), ("Swift", "swift"), ("Visual Basic", "vb")]
+         ("C# and .NET", "csharp/README.md"), ("Perl", "docs/perl.md"),
+         ("Java", "java/README.md"), ("Fortran", "fortran/README.md"),
+         ("MATLAB and Octave", "docs/matlab.md")]
+_SOON = [("Kotlin", "kotlin"), ("PHP", "php"), ("Swift", "swift"), ("Visual Basic", "vb")]
 LANGUAGES_LINE = "**Languages:** " + " | ".join(
     [f"[{n}]({BASE}{p})" for n, p in _LIVE]
     + [f"[{n} (under construction)]({BASE}{UC}#{k})" for n, k in _SOON])
-# The Perl page links to itself. The other pages keep the line above.
-OWN_LINES = {"docs/perl.md": LANGUAGES_LINE.replace(
-    f"[Perl (under construction)]({BASE}{UC}#perl)", f"[Perl]({BASE}docs/perl.md)")}
+OWN_LINES = {}
 MARKER = "<!-- user-page -->"
 FOOTER = (
     "---\n"
