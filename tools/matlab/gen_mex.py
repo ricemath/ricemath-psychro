@@ -324,7 +324,8 @@ def table(exports: list[Export]) -> str:
     for e in exports:
         n = e.name
         out.append(
-            f'    {{"{n}", {len(e.ins) * (2 if e.unc else 1)}, {len(e.outs)}, {int(e.f32)}, rm_call_{n}, rm_outs_{n}}},'
+            f'    {{"{n}", {len(e.ins) * (2 if e.unc else 1)}, {len(e.outs)}, '
+            f"{int(e.f32)}, rm_call_{n}, rm_outs_{n}}},"
         )
     out += ["};", "", "#endif", ""]
     return "\n".join(out)
