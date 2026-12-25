@@ -87,7 +87,7 @@ def python_text(structs: dict, funcs: list[dict]) -> str:
     """Return the Python module."""
     o = [
         "# Copyright (c) 2026 ricemath contributors\n",
-        "# ruff: noqa: ANN202, COM812, E501\n",
+        "# ruff: noqa: ANN202, E501, RUF100\n",
         '"""Comfort indices and air processes over ctypes (generated; do not edit by hand)."""\n\n',
         "import ctypes\n\nfrom ._call import LIB\n",
         "from ._errors import ERROR_TYPES, PsychroError\n\n",
@@ -152,7 +152,7 @@ def python_text(structs: dict, funcs: list[dict]) -> str:
         else:
             kind = f["out"] if f["out"] == "int32_t" else f["ctype"]
         doc = f"Call {f['c']}: {f['desc']}.".replace('"', "'")
-        o.append(f'{n} = _wrap("{n}", "{doc}", "{kind}")\n')
+        o.append(f'{n} = _wrap(\n    "{n}",\n    "{doc}",\n    "{kind}",\n)\n')
     names = ["ARGS", "NAMES", "MixResult", "ProcessState", *sorted(f["short"] for f in funcs)]
     o.extend(["\n__all__ = [\n", *(f'    "{n}",\n' for n in names), "]\n\n", "_declare()\n"])
     return "".join(o).rstrip("\n") + "\n"

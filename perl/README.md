@@ -10,7 +10,7 @@ It calls the ricemath-psychro C library with FFI::Platypus.
 1. Get a prebuilt C archive from <https://github.com/ricemath/ricemath-psychro/releases>.
 2. Unpack the archive.
 3. Set `RICEMATH_PSYCHRO_LIB` to the path of the shared library in the archive.
-4. Run `cpanm Math::RiceMath::Psychro`.
+4. The package is not on CPAN yet. Build it from the source: see [the Perl page](https://github.com/ricemath/ricemath-psychro/blob/main/docs/perl.md).
 
 The library file is `.so` on Linux, `.dylib` on macOS and `.dll` on Windows.
 

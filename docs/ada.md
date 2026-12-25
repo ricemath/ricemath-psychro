@@ -1,6 +1,6 @@
 # Ada package ricemath_psychro
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-psychro/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-psychro/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-psychro/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-psychro/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-psychro/blob/main/docs/c-api.md) | [Ada](https://github.com/ricemath/ricemath-psychro/blob/main/docs/ada.md) | [Excel](https://github.com/ricemath/ricemath-psychro/blob/main/docs/excel.md) | [R](https://github.com/ricemath/ricemath-psychro/blob/main/r/README.md) | [COBOL](https://github.com/ricemath/ricemath-psychro/blob/main/cobol/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-psychro/blob/main/csharp/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#perl) | [Java (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#java) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#matlab) | [PHP (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-psychro/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-psychro/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-psychro/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-psychro/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-psychro/blob/main/docs/c-api.md) | [Ada](https://github.com/ricemath/ricemath-psychro/blob/main/docs/ada.md) | [Excel](https://github.com/ricemath/ricemath-psychro/blob/main/docs/excel.md) | [R](https://github.com/ricemath/ricemath-psychro/blob/main/r/README.md) | [COBOL](https://github.com/ricemath/ricemath-psychro/blob/main/cobol/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-psychro/blob/main/csharp/README.md) | [Perl](https://github.com/ricemath/ricemath-psychro/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-psychro/blob/main/java/README.md) | [Fortran](https://github.com/ricemath/ricemath-psychro/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-psychro/blob/main/docs/matlab.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#kotlin) | [PHP (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#vb)
 
 ## In plain words
 
@@ -8,11 +8,15 @@ Air always holds some water. `ricemath_psychro` is an Ada 2022 library that does
 
 ## Install
 
-With Alire, after the owner adds the crate to the index:
+The crate is not in the Alire index yet, so `alr with ricemath_psychro` does not work today. Use a copy of this repository. Two ways work today.
+
+With Alire, make a copy of this repository, then run this command in your own crate. Use the path of your copy:
 
 ```sh
-alr with ricemath_psychro
+alr with ricemath_psychro --use=<path of the copy>/ada
 ```
+
+Or use the project file without Alire:
 
 From a clone, build with `gprbuild -P ada/ricemath_psychro.gpr`, or add `with "ricemath_psychro.gpr";` to your project file. To run the tests and the example, use `gprbuild -P ada/tests/ricemath_psychro_tests.gpr` and start `psychro_example`.
 
@@ -292,13 +296,310 @@ Call: `Ip.Vapor_Pressure_Deficit (T_Dry_Bulb, Hum_Ratio, Pressure)` returns `Val
 
 Not in this language: t_celsius_from_t_kelvin, t_kelvin_from_t_celsius. Use the other temperature conversions of this page, or add 273.15 yourself.
 
+## Comfort and air process functions in detail
+
+Each section below has the plain words, the call, the inputs, the result and the errors of one function. The order is the order of the functions page.
+
+### Heat_Index_F
+
+**In plain words:** Tells you how hot the air feels when it is warm and humid. Use it for a weather station or a work-safety log.
+
+**Call:** `Ricemath_Psychro.Comfort.Heat_Index_F (T_F, Rel_Hum)` returns `Value`. The generic package is made with `Real` (`Float` or `Long_Float`).
+
+**Inputs:**
+- `t_f`: air temperature, in degF. Allowed: 80 or more.
+- `rel_hum`: relative humidity as a fraction. Allowed: 0.4 to 1.
+
+**Result:** Heat index, in degF.
+
+**Errors:**
+- `t_f` is below 80 or `rel_hum` is below 0.4 (the fitted range). The error kind is `out_of_range`.
+- `rel_hum` is above 1 or below 0. The error kind is `out_of_range`.
+
+### Heat_Index_C
+
+**In plain words:** The same 'feels like' heat value, with the temperature in degC.
+
+**Call:** `Ricemath_Psychro.Comfort.Heat_Index_C (T_C, Rel_Hum)` returns `Value`. The generic package is made with `Real` (`Float` or `Long_Float`).
+
+**Inputs:**
+- `t_c`: air temperature, in degC. Allowed: 26.67 (80 degF) or more.
+- `rel_hum`: relative humidity as a fraction. Allowed: 0.4 to 1.
+
+**Result:** Heat index, in degC.
+
+**Errors:**
+- `t_c` is below 26.67 or `rel_hum` is below 0.4. The error kind is `out_of_range`.
+- An input is NaN or infinite. The error kind is `non_finite`.
+
+### Heat_Index_F_Or_Air
+
+**In plain words:** Gives the heat index in degF, or the air temperature when the heat index does not apply.
+
+**Call:** `Ricemath_Psychro.Comfort.Heat_Index_F_Or_Air (T_F, Rel_Hum)` returns `Value`. The generic package is made with `Real` (`Float` or `Long_Float`).
+
+**Inputs:**
+- `t_f`: air temperature, in degF.
+- `rel_hum`: relative humidity as a fraction, 0 to 1.
+
+**Result:** Heat index, or `t_f` outside the fitted range.
+
+**Errors:**
+- An input is NaN or infinite, or `rel_hum` is outside 0 to 1.
+
+### Heat_Index_C_Or_Air
+
+**In plain words:** Gives the heat index in degC, or the air temperature when the heat index does not apply.
+
+**Call:** `Ricemath_Psychro.Comfort.Heat_Index_C_Or_Air (T_C, Rel_Hum)` returns `Value`. The generic package is made with `Real` (`Float` or `Long_Float`).
+
+**Inputs:**
+- `t_c`: air temperature, in degC.
+- `rel_hum`: relative humidity as a fraction, 0 to 1.
+
+**Result:** Heat index, or `t_c` outside the fitted range.
+
+**Errors:**
+- An input is NaN or infinite, or `rel_hum` is outside 0 to 1.
+
+### Heat_Index_In_Fitted_Range
+
+**In plain words:** Tells you whether the heat index formula applies to a temperature and humidity.
+
+**Call:** `Ricemath_Psychro.Comfort.Heat_Index_In_Fitted_Range (T_F, Rel_Hum)` returns `Boolean`. The generic package is made with `Real` (`Float` or `Long_Float`).
+
+**Inputs:**
+- `t_f`: air temperature, in degF.
+- `rel_hum`: relative humidity as a fraction.
+
+**Result:** `true` when `t_f` is 80 or more and `rel_hum` is 0.4 or more.
+
+**Errors:**
+- It does not fail. A NaN gives `false`.
+
+### Wind_Chill_F
+
+**In plain words:** Tells you how cold the air feels with the wind. Use it for cold-weather displays.
+
+**Call:** `Ricemath_Psychro.Comfort.Wind_Chill_F (T_F, V_Mph)` returns `Value`. The generic package is made with `Real` (`Float` or `Long_Float`).
+
+**Inputs:**
+- `t_f`: air temperature, in degF. Allowed: 50 or less.
+- `v_mph`: wind speed, in miles per hour. Allowed: more than 3.
+
+**Result:** Wind chill, in degF.
+
+**Errors:**
+- `t_f` is above 50 or `v_mph` is 3 or less. The error kind is `out_of_range`.
+- An input is NaN or infinite. The error kind is `non_finite`.
+
+### Wind_Chill_F_Or_Air
+
+**In plain words:** Gives the wind chill in degF, or the air temperature when the wind chill does not apply.
+
+**Call:** `Ricemath_Psychro.Comfort.Wind_Chill_F_Or_Air (T_F, V_Mph)` returns `Value`. The generic package is made with `Real` (`Float` or `Long_Float`).
+
+**Inputs:**
+- `t_f`: air temperature, in degF.
+- `v_mph`: wind speed, in miles per hour.
+
+**Result:** Wind chill, or `t_f` outside the valid range.
+
+**Errors:**
+- An input is NaN or infinite.
+
+### Wind_Chill_C
+
+**In plain words:** The same wind chill, with the temperature in degC and the wind in km/h.
+
+**Call:** `Ricemath_Psychro.Comfort.Wind_Chill_C (T_C, V_Kmh)` returns `Value`. The generic package is made with `Real` (`Float` or `Long_Float`).
+
+**Inputs:**
+- `t_c`: air temperature, in degC. Allowed: 10 or less.
+- `v_kmh`: wind speed, in km/h. Allowed: more than 4.828032.
+
+**Result:** Wind chill, in degC.
+
+**Errors:**
+- `t_c` is above 10 or `v_kmh` is too low. The error kind is `out_of_range`.
+- An input is NaN or infinite. The error kind is `non_finite`.
+
+### Wind_Chill_C_Or_Air
+
+**In plain words:** Gives the wind chill in degC, or the air temperature when the wind chill does not apply.
+
+**Call:** `Ricemath_Psychro.Comfort.Wind_Chill_C_Or_Air (T_C, V_Kmh)` returns `Value`. The generic package is made with `Real` (`Float` or `Long_Float`).
+
+**Inputs:**
+- `t_c`: air temperature, in degC.
+- `v_kmh`: wind speed, in km/h.
+
+**Result:** Wind chill, or `t_c` outside the valid range.
+
+**Errors:**
+- An input is NaN or infinite.
+
+### Humidex
+
+**In plain words:** Tells you how hot and humid the air feels in the Canadian humidex scale.
+
+**Call:** `Ricemath_Psychro.Comfort.Humidex (T_C, Dew_Point_C)` returns `Value`. The generic package is made with `Real` (`Float` or `Long_Float`).
+
+**Inputs:**
+- `t_c`: air temperature, in degC.
+- `dew_point_c`: dew point, in degC. Allowed: above -273.15 and not above `t_c`.
+
+**Result:** Humidex (a number on a degC-like scale).
+
+**Errors:**
+- `dew_point_c` is above `t_c`. The error kind is `inconsistent_inputs`.
+- `dew_point_c` is at or below -273.15. The error kind is `out_of_range`.
+- An input is NaN or infinite. The error kind is `non_finite`.
+
+### Humidex_Band
+
+**In plain words:** Puts a humidex value into one of five ranges.
+
+**Call:** `Ricemath_Psychro.Comfort.Band (H)` returns `Humidex_Band`. The generic package is made with `Real` (`Float` or `Long_Float`). This function has the Ada name `Band`.
+
+**Inputs:**
+- `h`: a humidex value.
+
+**Result:** One of `Under20`, `From20To29`, `From30To39`, `From40To45`, `Over45`.
+
+**Errors:**
+- It does not fail. A NaN gives `Under20`.
+
+### Mix_Streams
+
+**In plain words:** Mixes two air streams and gives the state of the mixture. Use it for return air and outside air.
+
+**Call:** `Ricemath_Psychro.Process.Mix_Streams (M1, T1, W1, M2, T2, W2, Pressure)` returns `Mix_Result`. The generic package is made with `Real` (`Float` or `Long_Float`).
+
+**Inputs:** `m1`, `m2` (dry-air flows, kg/s, above 0); `t1`, `t2` (degC); `w1`, `w2` (humidity ratios, kg/kg, 0 or more); `pressure` (Pa, above 0).
+
+**Result:** A `MixResult` with the dry-air flow, the dry-bulb temperature, the humidity ratio, the enthalpy, the relative humidity and `fog`. When `fog` is true, liquid water forms; the state shown is the formal one and the true final state is not computed.
+
+**Errors:** a flow is 0 or below, a humidity ratio is below 0, the pressure is 0 or below, or a number is not finite.
+
+### Mix_Fraction_For_Temperature
+
+**In plain words:** Finds the share of stream 1 in the mixture that gives a wanted temperature.
+
+**Call:** `Ricemath_Psychro.Process.Mix_Fraction_For_Temperature (T1, W1, T2, W2, T_Target, Pressure)` returns `Value`. The generic package is made with `Real` (`Float` or `Long_Float`).
+
+**Inputs:** `t1`, `w1`, `t2`, `w2`, `t_target` (degC) and `pressure` (Pa).
+
+**Result:** The dry-air mass fraction of stream 1, from 0 to 1.
+
+**Errors:** `t_target` is outside the two stream temperatures, or `t1` equals `t2`.
+
+### Mix_Fraction_For_Humidity
+
+**In plain words:** Finds the share of stream 1 that gives a wanted humidity ratio: `(w_target - w2) / (w1 - w2)`.
+
+**Call:** `Ricemath_Psychro.Process.Mix_Fraction_For_Humidity (W1, W2, W_Target)` returns `Value`. The generic package is made with `Real` (`Float` or `Long_Float`).
+
+**Inputs:** `w1`, `w2`, `w_target` (kg/kg).
+
+**Result:** The dry-air mass fraction of stream 1, from 0 to 1.
+
+**Errors:** `w_target` is outside the two streams, or `w1` equals `w2`.
+
+### Sensible_Heat
+
+**In plain words:** The heat to warm or cool air when its humidity ratio does not change, in W for a flow in kg/s.
+
+**Call:** `Ricemath_Psychro.Process.Sensible_Heat (M, T_In, T_Out, W, Pressure)` returns `Value`. The generic package is made with `Real` (`Float` or `Long_Float`).
+
+**Inputs:** `m` (kg/s), `t_in`, `t_out` (degC), `w` (kg/kg), `pressure` (Pa).
+
+**Result:** `m (h(t_out, w) - h(t_in, w))`; positive for heating.
+
+**Errors:** `w` is below 0 or the pressure is 0 or below.
+
+### Coil_Loads
+
+**In plain words:** The condensate and the heat taken out by a cooling coil that also dries the air, split into a sensible and a latent part.
+
+**Call:** `Ricemath_Psychro.Process.Coil_Loads (M, T_In, W_In, T_Out, W_Out, T_Condensate)` returns `Coil_Result`. The generic package is made with `Real` (`Float` or `Long_Float`).
+
+**Inputs:** `m` (kg/s), `t_in`, `w_in`, `t_out`, `w_out`, `t_condensate` (degC).
+
+**Result:** `CoilLoads`: condensate flow, total, sensible, latent and sensible heat ratio. The split is a convention: the sensible part is the cooling at the outlet humidity ratio. The condensate enthalpy uses 4186 J/(kg K), a round value that is not from a read source.
+
+**Errors:** a flow is 0 or below, a humidity ratio is below 0, or `w_out` is above `w_in`.
+
+### Humidify_Steam
+
+**In plain words:** The state of the air after steam is added. You give the specific enthalpy of the steam in the reference state of the crate (liquid water at 0 degC is 0); the crate has no steam table.
+
+**Call:** `Ricemath_Psychro.Process.Humidify_Steam (M, T_In, W_In, Steam_Flow, Steam_Enthalpy, Pressure)` returns `State_Result`. The generic package is made with `Real` (`Float` or `Long_Float`).
+
+**Inputs:** `m`, `steam_flow` (kg/s), `t_in` (degC), `w_in` (kg/kg), `steam_enthalpy` (J/kg), `pressure` (Pa).
+
+**Result:** A `ProcessState` with temperature, humidity ratio, enthalpy and relative humidity.
+
+**Errors:** `m` is 0 or below, the steam flow or humidity ratio is below 0, or a number is not finite.
+
+### Humidify_Adiabatic
+
+**In plain words:** The state after a spray or pad humidifier or a direct evaporative cooler. The wet-bulb temperature stays constant.
+
+**Call:** `Ricemath_Psychro.Process.Humidify_Adiabatic (T_In, W_In, Effectiveness, Pressure)` returns `State_Result`. The generic package is made with `Real` (`Float` or `Long_Float`).
+
+**Inputs:** `t_in` (degC), `w_in` (kg/kg), `effectiveness` (0 to 1), `pressure` (Pa).
+
+**Result:** A `ProcessState`; `t_out = t_in - effectiveness (t_in - t_wb)`.
+
+**Errors:** the effectiveness is outside 0 to 1, or the humidity ratio is below 0.
+
+### Coil_Bypass
+
+**In plain words:** The air state after a coil with a bypass factor: a share of the air passes the coil unchanged, the rest leaves saturated at the apparatus dew point. Textbooks often define the factor with temperatures, and then the values differ a little.
+
+**Call:** `Ricemath_Psychro.Process.Coil_Bypass (T_In, W_In, T_Apparatus_Dew_Point, Bypass_Factor, Pressure)` returns `State_Result`. The generic package is made with `Real` (`Float` or `Long_Float`).
+
+**Inputs:** `t_in` (degC), `w_in` (kg/kg), `t_apparatus_dew_point` (degC), `bypass_factor` (0 to 1), `pressure` (Pa).
+
+**Result:** A `ProcessState`. Factor 1 gives the inlet air; factor 0 gives the saturated air.
+
+**Errors:** the bypass factor is outside 0 to 1, or the humidity ratio is below 0.
+
+### Bypass_Factor_Of
+
+**In plain words:** The bypass factor from enthalpies: `(h_out - h_adp) / (h_in - h_adp)`.
+
+**Call:** `Ricemath_Psychro.Process.Bypass_Factor_Of (H_In, H_Out, H_Adp)` returns `Value`. The generic package is made with `Real` (`Float` or `Long_Float`).
+
+**Inputs:** `h_in`, `h_out`, `h_adp` (J/kg of dry air).
+
+**Result:** The factor, without a unit.
+
+**Errors:** `h_in` equals `h_adp`.
+
+### Dry_Air_Mass_Flow
+
+**In plain words:** Turns a volume flow of moist air into a flow of dry air: `volume_flow / v`.
+
+**Call:** `Ricemath_Psychro.Process.Dry_Air_Mass_Flow (Volume_Flow, T, W, Pressure)` returns `Value`. The generic package is made with `Real` (`Float` or `Long_Float`).
+
+**Inputs:** `volume_flow` (m3/s, above 0), `t` (degC), `w` (kg/kg), `pressure` (Pa).
+
+**Result:** The dry-air flow, in kg/s.
+
+**Errors:** the volume flow is 0 or below, the humidity ratio is below 0, or the pressure is 0 or below.
+
+Not in this language: `humidex_from_rh`.
+
+
 ## Release notes
 
 Newest first.
 
 ### 0.1.1
 
-First version of the Ada package. It has every public function of the Rust crate, for `Float` and `Long_Float`, in SI and IP units. It is not in the Alire index yet.
+First version of the Ada package. It has the public functions of the Rust crate, for `Float` and `Long_Float`, in SI and IP units. The functions that it does not have are on the lines "Not in this language". It is not in the Alire index yet.
 
 ## Licence
 
@@ -319,4 +620,4 @@ The packages `Ricemath_Psychro.Comfort` and `Ricemath_Psychro.Process` translate
 V : constant Value := Ricemath_Psychro.Comfort.Heat_Index_F (90.0, 0.85); --  117.47 degF
 ```
 
-Not offered in Ada yet: the 32-bit forms, the `_u` forms, `Humidex_From_RH` and the SI process forms. Use the plain functions of the Rust note `docs/expansion/air-processes-rs.md` for the list. `ada/tests/comfort_process_tests.adb` runs the checks.
+`Humidex_From_Rh` finds the dew point with the same bisection as the Rust crate. Not offered in Ada: the `_u` forms, and the SI process forms (`mix_streams_si` and the other `_si` process functions). The reason: the Ada SI package has no enthalpy, wet-bulb or volume function, which these forms need. The IP process forms are in `Ricemath_Psychro.Process` without the `_ip` suffix. The 32-bit forms are the `Float` instance of each generic package. `Humidex_Band` is `Comfort.Band`. Use the plain functions of the Rust note `docs/expansion/air-processes-rs.md` for the list. `ada/tests/comfort_process_tests.adb` runs the checks.

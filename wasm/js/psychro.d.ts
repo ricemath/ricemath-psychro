@@ -92,8 +92,45 @@ export type F64Engine = {
   readonly ip: Omit<F64Functions, "t_kelvin_from_t_celsius" | "t_celsius_from_t_kelvin">;
 };
 
+export type ComfortName =
+  | "heat_index_f"
+  | "heat_index_c"
+  | "heat_index_f_or_air"
+  | "heat_index_c_or_air"
+  | "heat_index_in_fitted_range"
+  | "wind_chill_f"
+  | "wind_chill_c"
+  | "wind_chill_f_or_air"
+  | "wind_chill_c_or_air"
+  | "humidex"
+  | "humidex_from_rh"
+  | "humidex_band";
+
+/** Comfort indices: positional f64 inputs, one number. No unit variant: the name tells the unit. */
+export type ComfortFunctions = {
+  readonly [Name in ComfortName]: (...inputs: number[]) => number;
+};
+
+export type ProcessRowName = "mix_streams" | "coil_loads" | "humidify_steam" | "humidify_adiabatic" | "coil_bypass";
+
+export type ProcessNumberName =
+  | "mix_fraction_for_temperature"
+  | "mix_fraction_for_humidity"
+  | "sensible_heat"
+  | "bypass_factor_of"
+  | "dry_air_mass_flow";
+
+/** Air processes by unit system, named as the C functions without the `_si` or `_ip` suffix. A process with several outputs gives an array in output order (`mix_streams`: the last value `fog` is 1 or 0). */
+export type ProcessFunctions = {
+  readonly [Name in ProcessNumberName]: (...inputs: number[]) => number;
+} & {
+  readonly [Name in ProcessRowName]: (...inputs: number[]) => readonly number[];
+};
+
 export interface Psychro {
   readonly f64: F64Engine;
+  readonly comfort: ComfortFunctions;
+  readonly process: { readonly si: ProcessFunctions; readonly ip: ProcessFunctions };
   readonly exports: WebAssembly.Exports;
   readonly names: readonly FunctionName[];
   readonly functions: Readonly<Record<FunctionName, FunctionInfo>>;

@@ -2,8 +2,8 @@
 --  _or_air forms, the fitted-range test and the humidex band. Relative
 --  humidity is a fraction (0 to 1). Each function returns a Value: a number
 --  or an Error, never an exception. Float arithmetic is outside the proofs.
---  Not offered: humidex_from_rh (it needs the SI dew point from relative
---  humidity, which the Ada SI package does not have) and the _u forms.
+--  Not offered: the _u forms. Humidex_From_Rh finds the dew point by the
+--  bisection of src/system.rs over the SI saturation pressure.
 --  Instantiate with Float for the 32-bit forms.
 
 generic
@@ -47,6 +47,10 @@ package Ricemath_Psychro.Comfort with SPARK_Mode => Off is
    --  Humidex: degC. Errors: non_finite, out_of_range (dew_point_c at or
    --  below -273.15), inconsistent_inputs (dew point above the air).
    function Humidex (T_C, Dew_Point_C : Real) return Value;
+   --  Humidex_From_Rh: degC, Rel_Hum a fraction (0 to 1). Errors: non_finite,
+   --  out_of_range (rel_hum, or t_dry_bulb outside -100 .. 200). The dew point
+   --  is capped at T_C (it can exceed T_C by rounding at rh = 1).
+   function Humidex_From_Rh (T_C, Rel_Hum : Real) return Value;
    --  Band of a humidex value. NaN gives Under_20.
    function Band (H : Real) return Humidex_Band;
 

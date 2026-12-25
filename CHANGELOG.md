@@ -8,6 +8,8 @@ Before version 1.0, a change of the minor number can change the API.
 ## Unreleased
 
 - C library, Python, C#, Java, R, Fortran and MATLAB/Octave: the 8 comfort and air process functions with an uncertainty (`mix_streams_u`, `coil_loads_u`, `heat_index_f_u`, `heat_index_c_u`, `wind_chill_f_u`, `wind_chill_c_u`, `humidex_u`, `humidex_from_rh_u`) are in the header `ricemath_psychro_comfort_uncertain.h` (`_f32` forms for the six comfort functions) and in each language. COBOL does not have them (reason on its page); Perl and Excel do not have them (reasons on their pages).
+- The Excel add-in has the 12 comfort functions and the 20 air process functions of the C library (`PSYCHRO.HEAT_INDEX_F`, `PSYCHRO.MIX_STREAMS`, `PSYCHRO.SI_MIX_STREAMS` and others). The JavaScript package has the members `comfort` and `process`. A new test reads the C header and fails with the name of a function that is not in `excel/`.
+- Ada has `Humidex_From_Rh`, and the wasm module has the 20 air process functions (`psy_process_call`, `_si` and `_ip`). New coverage tests read the C header and fail with the name of a function that is not in `wasm/` or `ada/`.
 - The user pages of Python, C#, Java, Perl, R, Fortran, COBOL and MATLAB/Octave list the 44 comfort and air process functions of the C library (generated from the C header by `tools/gen_comfort_pages.py`), and `docs/pages/functions.md` names each one.
 - Python: the workflow `wheels.yml` builds a source package that needs no built C library, and wheels for free-threaded Python 3.14t (artifacts `extra-...`; nothing is published).
 - Rust has a `process` module for air-conditioning processes: mixing of two streams (with a fog flag), coil loads, steam and adiabatic humidifiers, the bypass factor, and uncertainty forms for mixing and coil loads. SI and IP.
@@ -30,6 +32,14 @@ Before version 1.0, a change of the minor number can change the API.
 - A new test pins the plain function signatures and results, so that a later change for numbers with an uncertainty cannot change a plain call. A new benchmark records the time per call of `sat_vap_pres` and `calc_from_rel_hum`. No library code changes.
 
 - Go: each function of `System` has a form with `U` at the end of its name (one `Measured` for each input) and a form with `Propagate` (slices and a correlation matrix). They return the value with its standard deviation, gradient, warning or reason when an output is not available. Plain calls do not change.
+
+## Python package 0.1.2 - 2026-12-14
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+- JavaScript and TypeScript (npm) 0.1.2: 2026-12-17
+- Go 0.1.2: 2026-12-17
+- C library archives 0.1.2: 2026-12-24
 
 ## [0.1.2] (Rust crate)
 
