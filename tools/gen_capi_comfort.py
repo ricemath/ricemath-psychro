@@ -229,12 +229,14 @@ def rust_u_comfort(name: str, args: list[str], prec: str) -> str:
         for i, a in enumerate(args)
     )
     call = ", ".join(f"{a}_m" for a in args)
-    return f"""/// `{name}` with a standard deviation. `fit_uncertainty` is in the unit of the result.
+    fit = "fit_uncertainty: f64"
+    unit = "the unit of the result"
+    return f"""/// `{name}` with a standard deviation. `fit_uncertainty` is in {unit}.
 ///
 /// # Safety
 /// `out` must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_psychro_{name}_u{suf}({params}, fit_uncertainty: f64, out: *mut {ot}) -> i32 {{
+pub unsafe extern "C" fn rm_psychro_{name}_u{suf}({params}, {fit}, out: *mut {ot}) -> i32 {{
     if out.is_null() {{
         return 5;
     }}
@@ -311,7 +313,8 @@ def _uncertain(rs: list[str], hu: list[str]) -> None:
             params = ", ".join(f"{cm} {a}" for a in args)
             hu.append(
                 f"/* {name} with a standard deviation; fit_uncertainty in the result unit. */\n"
-                f"int32_t rm_psychro_{name}_u{suf}({params}, double fit_uncertainty, {co} *out);\n\n"
+                f"int32_t rm_psychro_{name}_u{suf}({params}, "
+                f"double fit_uncertainty, {co} *out);\n\n"
             )
     for entry in PROCESS_U:
         rs.append(rust_u_process(entry))
