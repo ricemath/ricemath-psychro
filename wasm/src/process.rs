@@ -64,146 +64,37 @@ const COIL: &[&str] = &[
     "sensible_heat_ratio",
 ];
 
-// One entry for each unit system: `$m` is the module path, `$f` the function, `$conv` the output
-// converter. The argument list is written once and used for both.
-macro_rules! both {
-    ($f:ident, $si:ident, $ip:ident, $out:expr, $conv:expr, [$($arg:literal),+], $call:expr) => {
-        [
-            Entry {
-                name: stringify!($si),
-                inputs: &[$($arg),+],
-                outputs: $out,
-                run: |x| {
-                    let f = process::$f;
-                    $call(f, x).map($conv)
-                },
-            },
-            Entry {
-                name: stringify!($ip),
-                inputs: &[$($arg),+],
-                outputs: $out,
-                run: |x| {
-                    let f = process::ip::$f;
-                    $call(f, x).map($conv)
-                },
-            },
-        ]
+// One table entry: `$path` is the Rust function, `$conv` turns its result into outputs.
+macro_rules! entry {
+    ($name:literal, $path:path, $out:expr, $conv:expr, [$($arg:literal => $i:literal),+]) => {
+        Entry {
+            name: $name,
+            inputs: &[$($arg),+],
+            outputs: $out,
+            run: |x| $path($(x[$i]),+).map($conv),
+        }
     };
 }
 
-pub(crate) static PROCESS: [Entry; 20] = {
-    let pairs = [
-        both!(
-            mix_streams,
-            mix_streams_si,
-            mix_streams_ip,
-            MIX,
-            mix,
-            ["m1", "t1", "w1", "m2", "t2", "w2", "pressure"],
-            |f: fn(f64, f64, f64, f64, f64, f64, f64) -> Result<process::MixResult, Error>,
-             x: &[f64; 8]| f(x[0], x[1], x[2], x[3], x[4], x[5], x[6])
-        ),
-        both!(
-            mix_fraction_for_temperature,
-            mix_fraction_for_temperature_si,
-            mix_fraction_for_temperature_ip,
-            NUM,
-            one,
-            ["t1", "w1", "t2", "w2", "t_target", "pressure"],
-            |f: fn(f64, f64, f64, f64, f64, f64) -> Result<f64, Error>, x: &[f64; 8]| f(
-                x[0], x[1], x[2], x[3], x[4], x[5]
-            )
-        ),
-        both!(
-            mix_fraction_for_humidity,
-            mix_fraction_for_humidity_si,
-            mix_fraction_for_humidity_ip,
-            NUM,
-            one,
-            ["w1", "w2", "w_target"],
-            |f: fn(f64, f64, f64) -> Result<f64, Error>, x: &[f64; 8]| f(x[0], x[1], x[2])
-        ),
-        both!(
-            sensible_heat,
-            sensible_heat_si,
-            sensible_heat_ip,
-            NUM,
-            one,
-            ["m", "t_in", "t_out", "w", "pressure"],
-            |f: fn(f64, f64, f64, f64, f64) -> Result<f64, Error>, x: &[f64; 8]| f(
-                x[0], x[1], x[2], x[3], x[4]
-            )
-        ),
-        both!(
-            coil_loads,
-            coil_loads_si,
-            coil_loads_ip,
-            COIL,
-            coil,
-            ["m", "t_in", "w_in", "t_out", "w_out", "t_condensate"],
-            |f: fn(f64, f64, f64, f64, f64, f64) -> Result<process::CoilLoads, Error>,
-             x: &[f64; 8]| f(x[0], x[1], x[2], x[3], x[4], x[5])
-        ),
-        both!(
-            humidify_steam,
-            humidify_steam_si,
-            humidify_steam_ip,
-            STATE,
-            state,
-            ["m", "t_in", "w_in", "steam_flow", "steam_enthalpy", "pressure"],
-            |f: fn(f64, f64, f64, f64, f64, f64) -> Result<process::ProcessState, Error>,
-             x: &[f64; 8]| f(x[0], x[1], x[2], x[3], x[4], x[5])
-        ),
-        both!(
-            humidify_adiabatic,
-            humidify_adiabatic_si,
-            humidify_adiabatic_ip,
-            STATE,
-            state,
-            ["t_in", "w_in", "effectiveness", "pressure"],
-            |f: fn(f64, f64, f64, f64) -> Result<process::ProcessState, Error>, x: &[f64; 8]| f(
-                x[0], x[1], x[2], x[3]
-            )
-        ),
-        both!(
-            coil_bypass,
-            coil_bypass_si,
-            coil_bypass_ip,
-            STATE,
-            state,
-            ["t_in", "w_in", "t_apparatus_dew_point", "bypass_factor", "pressure"],
-            |f: fn(f64, f64, f64, f64, f64) -> Result<process::ProcessState, Error>,
-             x: &[f64; 8]| f(x[0], x[1], x[2], x[3], x[4])
-        ),
-        both!(
-            bypass_factor_of,
-            bypass_factor_of_si,
-            bypass_factor_of_ip,
-            NUM,
-            one,
-            ["h_in", "h_out", "h_adp"],
-            |f: fn(f64, f64, f64) -> Result<f64, Error>, x: &[f64; 8]| f(x[0], x[1], x[2])
-        ),
-        both!(
-            dry_air_mass_flow,
-            dry_air_mass_flow_si,
-            dry_air_mass_flow_ip,
-            NUM,
-            one,
-            ["volume_flow", "t", "w", "pressure"],
-            |f: fn(f64, f64, f64, f64) -> Result<f64, Error>, x: &[f64; 8]| f(
-                x[0], x[1], x[2], x[3]
-            )
-        ),
-    ];
-    // Flatten the ten pairs in a const context.
-    let mut out = [const { None }; 20];
-    let mut i = 0;
-    let mut it = pairs.into_iter();
-    while let Some([a, b]) = it.next() {
-        out[i] = Some(a);
-        out[i + 1] = Some(b);
-        i += 2;
-    }
-    out.map(|e| e.unwrap())
-};
+pub(crate) static PROCESS: [Entry; 20] = [
+    entry!("mix_streams_si", process::mix_streams, MIX, mix, ["m1" => 0, "t1" => 1, "w1" => 2, "m2" => 3, "t2" => 4, "w2" => 5, "pressure" => 6]),
+    entry!("mix_streams_ip", process::ip::mix_streams, MIX, mix, ["m1" => 0, "t1" => 1, "w1" => 2, "m2" => 3, "t2" => 4, "w2" => 5, "pressure" => 6]),
+    entry!("mix_fraction_for_temperature_si", process::mix_fraction_for_temperature, NUM, one, ["t1" => 0, "w1" => 1, "t2" => 2, "w2" => 3, "t_target" => 4, "pressure" => 5]),
+    entry!("mix_fraction_for_temperature_ip", process::ip::mix_fraction_for_temperature, NUM, one, ["t1" => 0, "w1" => 1, "t2" => 2, "w2" => 3, "t_target" => 4, "pressure" => 5]),
+    entry!("mix_fraction_for_humidity_si", process::mix_fraction_for_humidity, NUM, one, ["w1" => 0, "w2" => 1, "w_target" => 2]),
+    entry!("mix_fraction_for_humidity_ip", process::ip::mix_fraction_for_humidity, NUM, one, ["w1" => 0, "w2" => 1, "w_target" => 2]),
+    entry!("sensible_heat_si", process::sensible_heat, NUM, one, ["m" => 0, "t_in" => 1, "t_out" => 2, "w" => 3, "pressure" => 4]),
+    entry!("sensible_heat_ip", process::ip::sensible_heat, NUM, one, ["m" => 0, "t_in" => 1, "t_out" => 2, "w" => 3, "pressure" => 4]),
+    entry!("coil_loads_si", process::coil_loads, COIL, coil, ["m" => 0, "t_in" => 1, "w_in" => 2, "t_out" => 3, "w_out" => 4, "t_condensate" => 5]),
+    entry!("coil_loads_ip", process::ip::coil_loads, COIL, coil, ["m" => 0, "t_in" => 1, "w_in" => 2, "t_out" => 3, "w_out" => 4, "t_condensate" => 5]),
+    entry!("humidify_steam_si", process::humidify_steam, STATE, state, ["m" => 0, "t_in" => 1, "w_in" => 2, "steam_flow" => 3, "steam_enthalpy" => 4, "pressure" => 5]),
+    entry!("humidify_steam_ip", process::ip::humidify_steam, STATE, state, ["m" => 0, "t_in" => 1, "w_in" => 2, "steam_flow" => 3, "steam_enthalpy" => 4, "pressure" => 5]),
+    entry!("humidify_adiabatic_si", process::humidify_adiabatic, STATE, state, ["t_in" => 0, "w_in" => 1, "effectiveness" => 2, "pressure" => 3]),
+    entry!("humidify_adiabatic_ip", process::ip::humidify_adiabatic, STATE, state, ["t_in" => 0, "w_in" => 1, "effectiveness" => 2, "pressure" => 3]),
+    entry!("coil_bypass_si", process::coil_bypass, STATE, state, ["t_in" => 0, "w_in" => 1, "t_apparatus_dew_point" => 2, "bypass_factor" => 3, "pressure" => 4]),
+    entry!("coil_bypass_ip", process::ip::coil_bypass, STATE, state, ["t_in" => 0, "w_in" => 1, "t_apparatus_dew_point" => 2, "bypass_factor" => 3, "pressure" => 4]),
+    entry!("bypass_factor_of_si", process::bypass_factor_of, NUM, one, ["h_in" => 0, "h_out" => 1, "h_adp" => 2]),
+    entry!("bypass_factor_of_ip", process::ip::bypass_factor_of, NUM, one, ["h_in" => 0, "h_out" => 1, "h_adp" => 2]),
+    entry!("dry_air_mass_flow_si", process::dry_air_mass_flow, NUM, one, ["volume_flow" => 0, "t" => 1, "w" => 2, "pressure" => 3]),
+    entry!("dry_air_mass_flow_ip", process::ip::dry_air_mass_flow, NUM, one, ["volume_flow" => 0, "t" => 1, "w" => 2, "pressure" => 3]),
+];
