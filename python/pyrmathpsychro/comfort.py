@@ -2,6 +2,7 @@
 """Comfort indices and air processes over ctypes (generated; do not edit by hand)."""
 
 import ctypes
+from collections.abc import Callable
 
 from ._call import LIB
 from ._errors import ERROR_TYPES, PsychroError
@@ -191,7 +192,9 @@ def _call(
         raise ERROR_TYPES.get(kind, PsychroError)(status, kind, field, name, "")
 
 
-def _wrap(name: str, doc: str, kind: str) -> Callable[..., float | int | dict[str, float | int | bool]]:
+def _wrap(
+    name: str, doc: str, kind: str
+) -> Callable[..., float | int | dict[str, float | int | bool]]:
     """Return the public wrapper of one export; kind names the result type."""
 
     def call(*values: float) -> float | int | dict[str, float | int | bool]:
