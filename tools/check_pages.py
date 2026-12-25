@@ -115,7 +115,7 @@ def check(root: Path) -> list[str]:
 
 
 def page_errors(rel: str, text: str, known: set[str], ref: dict[str, str],
-                extra: set[str] = frozenset()) -> list[str]:
+                extra: frozenset[str] | set[str] = frozenset()) -> list[str]:
     """Return the faults of one page."""
     errs = []
     if OWN_LINES.get(rel, LANGUAGES_LINE) not in text:
@@ -132,7 +132,7 @@ def page_errors(rel: str, text: str, known: set[str], ref: dict[str, str],
 
 
 def coverage_errors(rel: str, text: str, known: set[str], ref: dict[str, str],
-                    extra: set[str] = frozenset()) -> list[str]:
+                    extra: frozenset[str] | set[str] = frozenset()) -> list[str]:
     """Return the faults in the function sections of one page."""
     errs = []
     mine = sections(text, known)
