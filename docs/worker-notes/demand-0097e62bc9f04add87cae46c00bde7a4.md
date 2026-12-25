@@ -10,3 +10,4 @@ Plan: read AGENTS.md, src/si.rs; write src/process.rs, oracle gen, tests, docs.
 - shared /tmp/gate.log was clobbered by other workers; running cargo test to own log instead
 - 2026-12-25T01:33:57Z launcher: no commit for 60 s; 979 s elapsed. Files changed so far: CHANGELOG.md, docs/expansion/air-processes-rs.md, docs/pages/functions.md, docs/worker-notes/demand-0097e62bc9f04add87cae46c00bde7a4.md, src/lib.rs, src/process.rs, tests/fixtures/process/si_process.jsonl, tests/process.rs, tools/oracle/gen_process.py.
 - 2026-12-25T01:36:41Z launcher: no commit for 60 s; 1142 s elapsed. Files changed so far: CHANGELOG.md, docs/expansion/air-processes-rs.md, docs/pages/functions.md, docs/worker-notes/demand-0097e62bc9f04add87cae46c00bde7a4.md, src/lib.rs, src/math.rs, src/process.rs, tests/fixtures/process/si_process.jsonl, tests/process.rs, tools/oracle/gen_process.py.
+- fixed doctest, math sqrt wrapper, wording; rerun full tests then clippy+commit

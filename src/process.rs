@@ -1319,7 +1319,7 @@ pub mod ip {
     /// ```
     /// use ricemath_psychro::process::ip;
     ///
-    /// assert_eq!(ip::bypass_factor_of(34.0, 17.0, 12.5)?, 0.2);
+    /// assert_eq!(ip::bypass_factor_of(37.5, 17.5, 12.5)?, 0.2);
     /// # Ok::<(), ricemath_psychro::Error>(())
     /// ```
     ///
