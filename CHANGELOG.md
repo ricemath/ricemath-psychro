@@ -7,6 +7,7 @@ Before version 1.0, a change of the minor number can change the API.
 
 ## Unreleased
 
+- Java: `java/README.md` now gives both the SI and IP units for each two-form function; previously it listed IP units (`degF`, `psi`, `lb/lb`, `Btu/lb`, `ft3/lb`, `ft`) as "(SI form)".
 - Perl has the forms with an uncertainty of all 172 functions of the C header `ricemath_psychro_uncertain.h` (`sat_vap_pres_si_u` and others, in `Math::RiceMath::Psychro::Uncertain`, written by `tools/gen_perl_uncertain.py`). A new test reads the C header and fails with the name of a function that is not there.
 - The Excel add-in has the 12 comfort functions and the 20 air process functions of the C library (`PSYCHRO.HEAT_INDEX_F`, `PSYCHRO.MIX_STREAMS`, `PSYCHRO.SI_MIX_STREAMS` and others). The JavaScript package has the members `comfort` and `process`. A new test reads the C header and fails with the name of a function that is not in `excel/`.
 - Ada has `Humidex_From_Rh`, and the wasm module has the 20 air process functions (`psy_process_call`, `_si` and `_ip`). New coverage tests read the C header and fail with the name of a function that is not in `wasm/` or `ada/`.
