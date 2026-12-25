@@ -49,4 +49,7 @@ python-source = "."
 python-packages = ["pyrmathpsychro"]
 locked = true
 strip = true
-include = [{ path = "pyrmathpsychro/_lib/*", format = "wheel" }]
+include = [
+    { path = "pyrmathpsychro/_lib/*", format = "wheel" },
+    { path = "../wasm/src/table.rs", format = "sdist" },
+]
