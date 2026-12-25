@@ -255,6 +255,9 @@ target/gate/capi-smoke
 step "native C comfort and process exports: reference replay and invalid input"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/generated tests/c/capi_comfort.c \
   target/release/libricemath_psychro_capi.a -ldl -lm -o target/gate/capi-comfort
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/generated tests/c/capi_comfort_u.c \
+  target/release/libricemath_psychro_capi.a -ldl -lm -o target/gate/capi-comfort-u
+target/gate/capi-comfort-u
 target/gate/capi-comfort
 
 step "native C uncertainty: reference replay, pointer contracts, warnings, threads and shared layouts"
