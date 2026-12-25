@@ -32,8 +32,9 @@ or below, a non-finite number, and any state that the property functions refuse.
 - The balances (dry air, water, energy at constant pressure) are derived for this task from the task text.
   Citation: source = task text PSYCHRO-AIR-PROCESSES-RS, locator = the equations of the work list, `read: via`
   (the task is the way); the status is "derived", not "read".
-- The ASHRAE Handbook was not read. The properties (enthalpy, saturation, wet bulb, volume, inverse
-  t(h, w)) come from `si.rs` and `ip.rs`, which cite the Handbook "as cited by PsychroLib".
+- No handbook was read. The properties (enthalpy, saturation, wet bulb, volume, inverse
+  t(h, w)) come from `si.rs` and `ip.rs`, which cite their sources as cited by PsychroLib.
+  See also: PROVENANCE.md.
 - `h_liquid(t) = c_w t`, `c_w = 4186 J/(kg K)` (1 Btu/(lb degF) in IP, liquid at 32 degF is 0): round value,
   not from a read source. The split of a coil load into sensible and latent parts is a convention
   (sensible part = cooling at the outlet humidity ratio).

@@ -8,8 +8,7 @@
 //!
 //! Every balance is per mass flow of DRY air. The balances are derived for this crate from the
 //! conservation of dry air, water and energy at constant pressure; no handbook was read (the
-//! ASHRAE Handbook was not read: the property functions are cited as by `PsychroLib` in
-//! `PROVENANCE.md`). The properties come from [`crate::si`] (or [`crate::ip`]); this module has no
+//! property functions cite their sources in `PROVENANCE.md`). The properties come from [`crate::si`] (or [`crate::ip`]); this module has no
 //! second property formula. There is no allocation: the module is `no_std`.
 //!
 //! # Examples
