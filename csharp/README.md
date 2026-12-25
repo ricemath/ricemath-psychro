@@ -904,6 +904,542 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-psychro/issues). The C# files are at <https://github.com/ricemath/ricemath-psychro/tree/main/csharp>.
 
+## Comfort and air process functions in detail
+
+Each section below has the plain words, the call, the inputs, the result and the errors of one function. The order is the order of the functions page.
+
+### `HeatIndexF`
+
+**In plain words:** Tells you how hot the air feels when it is warm and humid. Use it for a weather station or a work-safety log.
+
+**Call:**
+
+```csharp
+double Comfort.HeatIndexF(double tF, double relHum)
+```
+
+**Inputs:**
+
+- `t_f`: air temperature, in degF. Allowed: 80 or more.
+- `rel_hum`: relative humidity as a fraction. Allowed: 0.4 to 1.
+
+**Result:** Heat index, in degF.
+
+**Result in this language:** a number.
+
+**Errors:**
+
+- `t_f` is below 80 or `rel_hum` is below 0.4 (the fitted range). The error kind is `out_of_range`.
+- `rel_hum` is above 1 or below 0. The error kind is `out_of_range`.
+
+The method throws `PsychroException`.
+
+### `HeatIndexC`
+
+**In plain words:** The same 'feels like' heat value, with the temperature in degC.
+
+**Call:**
+
+```csharp
+double Comfort.HeatIndexC(double tC, double relHum)
+```
+
+**Inputs:**
+
+- `t_c`: air temperature, in degC. Allowed: 26.67 (80 degF) or more.
+- `rel_hum`: relative humidity as a fraction. Allowed: 0.4 to 1.
+
+**Result:** Heat index, in degC.
+
+**Result in this language:** a number.
+
+**Errors:**
+
+- `t_c` is below 26.67 or `rel_hum` is below 0.4. The error kind is `out_of_range`.
+- An input is NaN or infinite. The error kind is `non_finite`.
+
+The method throws `PsychroException`.
+
+### `HeatIndexFOrAir`
+
+**In plain words:** Gives the heat index in degF, or the air temperature when the heat index does not apply.
+
+**Call:**
+
+```csharp
+double Comfort.HeatIndexFOrAir(double tF, double relHum)
+```
+
+**Inputs:**
+
+- `t_f`: air temperature, in degF.
+- `rel_hum`: relative humidity as a fraction, 0 to 1.
+
+**Result:** Heat index, or `t_f` outside the fitted range.
+
+**Result in this language:** a number.
+
+**Errors:**
+
+- An input is NaN or infinite, or `rel_hum` is outside 0 to 1.
+
+The method throws `PsychroException`.
+
+### `HeatIndexCOrAir`
+
+**In plain words:** Gives the heat index in degC, or the air temperature when the heat index does not apply.
+
+**Call:**
+
+```csharp
+double Comfort.HeatIndexCOrAir(double tC, double relHum)
+```
+
+**Inputs:**
+
+- `t_c`: air temperature, in degC.
+- `rel_hum`: relative humidity as a fraction, 0 to 1.
+
+**Result:** Heat index, or `t_c` outside the fitted range.
+
+**Result in this language:** a number.
+
+**Errors:**
+
+- An input is NaN or infinite, or `rel_hum` is outside 0 to 1.
+
+The method throws `PsychroException`.
+
+### `HeatIndexInFittedRange`
+
+**In plain words:** Tells you whether the heat index formula applies to a temperature and humidity.
+
+**Call:**
+
+```csharp
+int Comfort.HeatIndexInFittedRange(double tF, double relHum)
+```
+
+**Inputs:**
+
+- `t_f`: air temperature, in degF.
+- `rel_hum`: relative humidity as a fraction.
+
+**Result:** `true` when `t_f` is 80 or more and `rel_hum` is 0.4 or more.
+
+**Result in this language:** an integer: 1 when inside, 0 when outside.
+
+**Errors:**
+
+- It does not fail. A NaN gives `false`.
+
+### `WindChillF`
+
+**In plain words:** Tells you how cold the air feels with the wind. Use it for cold-weather displays.
+
+**Call:**
+
+```csharp
+double Comfort.WindChillF(double tF, double vMph)
+```
+
+**Inputs:**
+
+- `t_f`: air temperature, in degF. Allowed: 50 or less.
+- `v_mph`: wind speed, in miles per hour. Allowed: more than 3.
+
+**Result:** Wind chill, in degF.
+
+**Result in this language:** a number.
+
+**Errors:**
+
+- `t_f` is above 50 or `v_mph` is 3 or less. The error kind is `out_of_range`.
+- An input is NaN or infinite. The error kind is `non_finite`.
+
+The method throws `PsychroException`.
+
+### `WindChillFOrAir`
+
+**In plain words:** Gives the wind chill in degF, or the air temperature when the wind chill does not apply.
+
+**Call:**
+
+```csharp
+double Comfort.WindChillFOrAir(double tF, double vMph)
+```
+
+**Inputs:**
+
+- `t_f`: air temperature, in degF.
+- `v_mph`: wind speed, in miles per hour.
+
+**Result:** Wind chill, or `t_f` outside the valid range.
+
+**Result in this language:** a number.
+
+**Errors:**
+
+- An input is NaN or infinite.
+
+The method throws `PsychroException`.
+
+### `WindChillC`
+
+**In plain words:** The same wind chill, with the temperature in degC and the wind in km/h.
+
+**Call:**
+
+```csharp
+double Comfort.WindChillC(double tC, double vKmh)
+```
+
+**Inputs:**
+
+- `t_c`: air temperature, in degC. Allowed: 10 or less.
+- `v_kmh`: wind speed, in km/h. Allowed: more than 4.828032.
+
+**Result:** Wind chill, in degC.
+
+**Result in this language:** a number.
+
+**Errors:**
+
+- `t_c` is above 10 or `v_kmh` is too low. The error kind is `out_of_range`.
+- An input is NaN or infinite. The error kind is `non_finite`.
+
+The method throws `PsychroException`.
+
+### `WindChillCOrAir`
+
+**In plain words:** Gives the wind chill in degC, or the air temperature when the wind chill does not apply.
+
+**Call:**
+
+```csharp
+double Comfort.WindChillCOrAir(double tC, double vKmh)
+```
+
+**Inputs:**
+
+- `t_c`: air temperature, in degC.
+- `v_kmh`: wind speed, in km/h.
+
+**Result:** Wind chill, or `t_c` outside the valid range.
+
+**Result in this language:** a number.
+
+**Errors:**
+
+- An input is NaN or infinite.
+
+The method throws `PsychroException`.
+
+### `Humidex`
+
+**In plain words:** Tells you how hot and humid the air feels in the Canadian humidex scale.
+
+**Call:**
+
+```csharp
+double Comfort.Humidex(double tC, double dewPointC)
+```
+
+**Inputs:**
+
+- `t_c`: air temperature, in degC.
+- `dew_point_c`: dew point, in degC. Allowed: above -273.15 and not above `t_c`.
+
+**Result:** Humidex (a number on a degC-like scale).
+
+**Result in this language:** a number.
+
+**Errors:**
+
+- `dew_point_c` is above `t_c`. The error kind is `inconsistent_inputs`.
+- `dew_point_c` is at or below -273.15. The error kind is `out_of_range`.
+- An input is NaN or infinite. The error kind is `non_finite`.
+
+The method throws `PsychroException`.
+
+### `HumidexFromRh`
+
+**In plain words:** The humidex from a temperature and a relative humidity.
+
+**Call:**
+
+```csharp
+double Comfort.HumidexFromRh(double tC, double relHum)
+```
+
+**Inputs:**
+
+- `t_c`: air temperature, in degC.
+- `rel_hum`: relative humidity as a fraction, 0 to 1.
+
+**Result:** Humidex.
+
+**Result in this language:** a number.
+
+**Errors:**
+
+- The errors of the dew-point function and of humidex. A relative humidity outside 0 to 1 is `out_of_range`.
+
+The method throws `PsychroException`.
+
+### `HumidexBand`
+
+**In plain words:** Puts a humidex value into one of five ranges.
+
+**Call:**
+
+```csharp
+int Comfort.HumidexBand(double h)
+```
+
+**Inputs:**
+
+- `h`: a humidex value.
+
+**Result:** One of `Under20`, `From20To29`, `From30To39`, `From40To45`, `Over45`.
+
+**Result in this language:** an integer band code, 0 to 4.
+
+**Errors:**
+
+- It does not fail. A NaN gives `Under20`.
+
+### `MixStreams`
+
+**In plain words:** Mixes two air streams and gives the state of the mixture. Use it for return air and outside air.
+
+**Call:**
+
+```csharp
+MixResult Comfort.MixStreamsSi(double m1, double t1, double w1, double m2, double t2, double w2, double pressure)
+MixResult Comfort.MixStreamsIp(double m1, double t1, double w1, double m2, double t2, double w2, double pressure)
+```
+
+The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP units.
+
+**Inputs:** `m1`, `m2` (dry-air flows, kg/s, above 0); `t1`, `t2` (degC); `w1`, `w2` (humidity ratios, kg/kg, 0 or more); `pressure` (Pa, above 0).
+
+**Result:** A `MixResult` with the dry-air flow, the dry-bulb temperature, the humidity ratio, the enthalpy, the relative humidity and `fog`. When `fog` is true, liquid water forms; the state shown is the formal one and the true final state is not computed.
+
+**Result in this language:** a record with the fields `dry_air_flow`, `t_dry_bulb`, `hum_ratio`, `enthalpy`, `rel_hum` and `fog`.
+
+**Errors:** a flow is 0 or below, a humidity ratio is below 0, the pressure is 0 or below, or a number is not finite.
+
+The method throws `PsychroException`.
+
+### `MixFractionForTemperature`
+
+**In plain words:** Finds the share of stream 1 in the mixture that gives a wanted temperature.
+
+**Call:**
+
+```csharp
+double Comfort.MixFractionForTemperatureSi(double t1, double w1, double t2, double w2, double tTarget, double pressure)
+double Comfort.MixFractionForTemperatureIp(double t1, double w1, double t2, double w2, double tTarget, double pressure)
+```
+
+The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP units.
+
+**Inputs:** `t1`, `w1`, `t2`, `w2`, `t_target` (degC) and `pressure` (Pa).
+
+**Result:** The dry-air mass fraction of stream 1, from 0 to 1.
+
+**Result in this language:** a number.
+
+**Errors:** `t_target` is outside the two stream temperatures, or `t1` equals `t2`.
+
+The method throws `PsychroException`.
+
+### `MixFractionForHumidity`
+
+**In plain words:** Finds the share of stream 1 that gives a wanted humidity ratio: `(w_target - w2) / (w1 - w2)`.
+
+**Call:**
+
+```csharp
+double Comfort.MixFractionForHumiditySi(double w1, double w2, double wTarget)
+double Comfort.MixFractionForHumidityIp(double w1, double w2, double wTarget)
+```
+
+The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP units.
+
+**Inputs:** `w1`, `w2`, `w_target` (kg/kg).
+
+**Result:** The dry-air mass fraction of stream 1, from 0 to 1.
+
+**Result in this language:** a number.
+
+**Errors:** `w_target` is outside the two streams, or `w1` equals `w2`.
+
+The method throws `PsychroException`.
+
+### `SensibleHeat`
+
+**In plain words:** The heat to warm or cool air when its humidity ratio does not change, in W for a flow in kg/s.
+
+**Call:**
+
+```csharp
+double Comfort.SensibleHeatSi(double m, double tIn, double tOut, double w, double pressure)
+double Comfort.SensibleHeatIp(double m, double tIn, double tOut, double w, double pressure)
+```
+
+The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP units.
+
+**Inputs:** `m` (kg/s), `t_in`, `t_out` (degC), `w` (kg/kg), `pressure` (Pa).
+
+**Result:** `m (h(t_out, w) - h(t_in, w))`; positive for heating.
+
+**Result in this language:** a number.
+
+**Errors:** `w` is below 0 or the pressure is 0 or below.
+
+The method throws `PsychroException`.
+
+### `CoilLoads`
+
+**In plain words:** The condensate and the heat taken out by a cooling coil that also dries the air, split into a sensible and a latent part.
+
+**Call:**
+
+```csharp
+CoilLoads Comfort.CoilLoadsSi(double m, double tIn, double wIn, double tOut, double wOut, double tCondensate)
+CoilLoads Comfort.CoilLoadsIp(double m, double tIn, double wIn, double tOut, double wOut, double tCondensate)
+```
+
+The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP units.
+
+**Inputs:** `m` (kg/s), `t_in`, `w_in`, `t_out`, `w_out`, `t_condensate` (degC).
+
+**Result:** `CoilLoads`: condensate flow, total, sensible, latent and sensible heat ratio. The split is a convention: the sensible part is the cooling at the outlet humidity ratio. The condensate enthalpy uses 4186 J/(kg K), a round value that is not from a read source.
+
+**Result in this language:** a record with the fields `condensate_flow`, `total`, `sensible`, `latent` and `sensible_heat_ratio`.
+
+**Errors:** a flow is 0 or below, a humidity ratio is below 0, or `w_out` is above `w_in`.
+
+The method throws `PsychroException`.
+
+### `HumidifySteam`
+
+**In plain words:** The state of the air after steam is added. You give the specific enthalpy of the steam in the reference state of the crate (liquid water at 0 degC is 0); the crate has no steam table.
+
+**Call:**
+
+```csharp
+ProcessState Comfort.HumidifySteamSi(double m, double tIn, double wIn, double steamFlow, double steamEnthalpy, double pressure)
+ProcessState Comfort.HumidifySteamIp(double m, double tIn, double wIn, double steamFlow, double steamEnthalpy, double pressure)
+```
+
+The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP units.
+
+**Inputs:** `m`, `steam_flow` (kg/s), `t_in` (degC), `w_in` (kg/kg), `steam_enthalpy` (J/kg), `pressure` (Pa).
+
+**Result:** A `ProcessState` with temperature, humidity ratio, enthalpy and relative humidity.
+
+**Result in this language:** a record with the fields `t_dry_bulb`, `hum_ratio`, `enthalpy` and `rel_hum`.
+
+**Errors:** `m` is 0 or below, the steam flow or humidity ratio is below 0, or a number is not finite.
+
+The method throws `PsychroException`.
+
+### `HumidifyAdiabatic`
+
+**In plain words:** The state after a spray or pad humidifier or a direct evaporative cooler. The wet-bulb temperature stays constant.
+
+**Call:**
+
+```csharp
+ProcessState Comfort.HumidifyAdiabaticSi(double tIn, double wIn, double effectiveness, double pressure)
+ProcessState Comfort.HumidifyAdiabaticIp(double tIn, double wIn, double effectiveness, double pressure)
+```
+
+The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP units.
+
+**Inputs:** `t_in` (degC), `w_in` (kg/kg), `effectiveness` (0 to 1), `pressure` (Pa).
+
+**Result:** A `ProcessState`; `t_out = t_in - effectiveness (t_in - t_wb)`.
+
+**Result in this language:** a record with the fields `t_dry_bulb`, `hum_ratio`, `enthalpy` and `rel_hum`.
+
+**Errors:** the effectiveness is outside 0 to 1, or the humidity ratio is below 0.
+
+The method throws `PsychroException`.
+
+### `CoilBypass`
+
+**In plain words:** The air state after a coil with a bypass factor: a share of the air passes the coil unchanged, the rest leaves saturated at the apparatus dew point. Textbooks often define the factor with temperatures, and then the values differ a little.
+
+**Call:**
+
+```csharp
+ProcessState Comfort.CoilBypassSi(double tIn, double wIn, double tApparatusDewPoint, double bypassFactor, double pressure)
+ProcessState Comfort.CoilBypassIp(double tIn, double wIn, double tApparatusDewPoint, double bypassFactor, double pressure)
+```
+
+The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP units.
+
+**Inputs:** `t_in` (degC), `w_in` (kg/kg), `t_apparatus_dew_point` (degC), `bypass_factor` (0 to 1), `pressure` (Pa).
+
+**Result:** A `ProcessState`. Factor 1 gives the inlet air; factor 0 gives the saturated air.
+
+**Result in this language:** a record with the fields `t_dry_bulb`, `hum_ratio`, `enthalpy` and `rel_hum`.
+
+**Errors:** the bypass factor is outside 0 to 1, or the humidity ratio is below 0.
+
+The method throws `PsychroException`.
+
+### `BypassFactorOf`
+
+**In plain words:** The bypass factor from enthalpies: `(h_out - h_adp) / (h_in - h_adp)`.
+
+**Call:**
+
+```csharp
+double Comfort.BypassFactorOfSi(double hIn, double hOut, double hAdp)
+double Comfort.BypassFactorOfIp(double hIn, double hOut, double hAdp)
+```
+
+The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP units.
+
+**Inputs:** `h_in`, `h_out`, `h_adp` (J/kg of dry air).
+
+**Result:** The factor, without a unit.
+
+**Result in this language:** a number.
+
+**Errors:** `h_in` equals `h_adp`.
+
+The method throws `PsychroException`.
+
+### `DryAirMassFlow`
+
+**In plain words:** Turns a volume flow of moist air into a flow of dry air: `volume_flow / v`.
+
+**Call:**
+
+```csharp
+double Comfort.DryAirMassFlowSi(double volumeFlow, double t, double w, double pressure)
+double Comfort.DryAirMassFlowIp(double volumeFlow, double t, double w, double pressure)
+```
+
+The name ends with `Si` or `_si` for SI units, and with `Ip` or `_ip` for IP units.
+
+**Inputs:** `volume_flow` (m3/s, above 0), `t` (degC), `w` (kg/kg), `pressure` (Pa).
+
+**Result:** The dry-air flow, in kg/s.
+
+**Result in this language:** a number.
+
+**Errors:** the volume flow is 0 or below, the humidity ratio is below 0, or the pressure is 0 or below.
+
+The method throws `PsychroException`.
+
+
 <!-- comfort-functions:begin (python3 -I tools/gen_comfort_pages.py) -->
 
 ## Comfort and air process functions

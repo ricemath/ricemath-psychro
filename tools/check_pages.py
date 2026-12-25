@@ -69,6 +69,8 @@ def sections(text: str, known: set[str]) -> dict[str, str]:
             key = norm(tok.group(0)) if tok else ""
             if key.startswith("new") and key[3:] in known:
                 key = key[3:]
+            if key.startswith("psychro") and key[7:] in known:
+                key = key[7:]
             cur = key if key in known else None
             if cur:
                 found.setdefault(cur, "")
@@ -103,6 +105,8 @@ def check(root: Path) -> list[str]:
             continue
         text = path.read_text(encoding="utf-8")
         if MARKER not in text.split("\n"):
+            if rel in STRICT:
+                errs += coverage_errors(rel, text, known, ref, extra)
             continue
         errs += page_errors(rel, text, known, ref, extra)
     return errs
