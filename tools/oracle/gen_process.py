@@ -72,12 +72,12 @@ def state(t: float, w: float) -> dict:
 
 def mix_cases() -> Iterator[Case]:
     """Winter and summer mixing, and fog cases."""
-    for m1, m2 in [(0.3, 1.0), (1.0, 1.0), (2.5, 1.0)]:
-        for t1, w1 in [(-15.0, 0.0008), (5.0, 0.003)]:
-            for t2, w2 in [(22.0, 0.009), (30.0, 0.0140)]:
+    for m1, m2 in ((0.3, 1.0), (1.0, 1.0), (2.5, 1.0)):
+        for t1, w1 in ((-15.0, 0.0008), (5.0, 0.003)):
+            for t2, w2 in ((22.0, 0.009), (30.0, 0.0140)):
                 inp = {"m1": m1, "t1": t1, "w1": w1, "m2": m2, "t2": t2, "w2": w2, "pressure": P}
                 yield "mix_streams", inp, mix((m1, t1, w1), (m2, t2, w2))
-    for t1, t2 in [(-10.0, 30.0), (0.0, 35.0), (5.0, 40.0)]:
+    for t1, t2 in ((-10.0, 30.0), (0.0, 35.0), (5.0, 40.0)):
         inp = {"m1": 1.0, "t1": t1, "w1": ws(t1), "m2": 1.0, "t2": t2, "w2": ws(t2), "pressure": P}
         yield "mix_streams", inp, mix((1.0, t1, ws(t1)), (1.0, t2, ws(t2)))
 
@@ -103,18 +103,18 @@ def solve_fraction(s1: tuple[float, float], s2: tuple[float, float], tt: float) 
 
 def fraction_cases() -> Iterator[Case]:
     """Mix fractions for a humidity target and a temperature target."""
-    for w1, w2, wt in [(0.010, 0.004, 0.008), (0.012, 0.002, 0.005), (0.003, 0.015, 0.009)]:
+    for w1, w2, wt in ((0.010, 0.004, 0.008), (0.012, 0.002, 0.005), (0.003, 0.015, 0.009)):
         yield (
             "mix_fraction_for_humidity",
             {"w1": w1, "w2": w2, "w_target": wt},
             {"fraction": (wt - w2) / (w1 - w2)},
         )
-    for t1, w1, t2, w2, tt in [
+    for t1, w1, t2, w2, tt in (
         (30.0, 0.012, 10.0, 0.004, 20.0),
         (35.0, 0.0140, 0.0, 0.002, 12.0),
         (5.0, 0.003, 26.0, 0.010, 18.0),
         (28.0, 0.011, 15.0, 0.008, 27.0),
-    ]:
+    ):
         inp = {"t1": t1, "w1": w1, "t2": t2, "w2": w2, "t_target": tt, "pressure": P}
         yield (
             "mix_fraction_for_temperature",
@@ -125,20 +125,20 @@ def fraction_cases() -> Iterator[Case]:
 
 def heat_cases() -> Iterator[Case]:
     """Sensible heat and coil loads."""
-    for m, ti, to, w in [
+    for m, ti, to, w in (
         (1.0, 5.0, 25.0, 0.004),
         (2.0, 30.0, 18.0, 0.010),
         (0.5, -10.0, 15.0, 0.001),
-    ]:
+    ):
         inp = {"m": m, "t_in": ti, "t_out": to, "w": w, "pressure": P}
         yield "sensible_heat", inp, {"q": m * (h(to, w) - h(ti, w))}
-    for m, ti, wi, to, wo, tc in [
+    for m, ti, wi, to, wo, tc in (
         (1.0, 30.0, 0.0140, 12.0, 0.0085, 12.0),
         (2.0, 35.0, 0.0200, 10.0, 0.0076, 10.0),
         (0.7, 26.0, 0.0105, 14.0, 0.0099, 14.0),
         (1.5, 28.0, 0.0120, 8.0, 0.0065, 9.0),
         (1.0, 24.0, 0.0090, 14.0, 0.0090, 14.0),
-    ]:
+    ):
         mc = m * (wi - wo)
         q = m * (h(ti, wi) - h(to, wo)) - mc * C_WATER * tc
         qs = m * (h(ti, wo) - h(to, wo))
@@ -157,11 +157,11 @@ def humidifier_cases() -> Iterator[Case]:
     """Steam (vapour enthalpy from the model) and adiabatic humidifiers."""
     for t_steam in (100.0, 150.0):
         hs = h(t_steam, 1.0) - h(t_steam, 0.0)
-        for m, ti, wi, sf in [
+        for m, ti, wi, sf in (
             (1.0, 20.0, 0.004, 0.002),
             (2.0, 15.0, 0.006, 0.005),
             (0.5, 25.0, 0.0080, 0.001),
-        ]:
+        ):
             w2 = wi + sf / m
             t2 = t_of(h(ti, wi) + (sf / m) * hs, w2)
             inp = {
@@ -173,7 +173,7 @@ def humidifier_cases() -> Iterator[Case]:
                 "pressure": P,
             }
             yield "humidify_steam", inp, state(t2, w2)
-    for ti, wi in [(35.0, 0.010), (28.0, 0.006), (40.0, 0.008), (22.0, 0.005)]:
+    for ti, wi in ((35.0, 0.010), (28.0, 0.006), (40.0, 0.008), (22.0, 0.005)):
         twb = float(M.t_wet_bulb_from_hum_ratio(ti, wi, P)["t_wet_bulb"])
         for eff in (0.0, 0.5, 1.0):
             to = ti - eff * (ti - twb)
@@ -184,7 +184,7 @@ def humidifier_cases() -> Iterator[Case]:
 
 def bypass_cases() -> Iterator[Case]:
     """Coil bypass, bypass factor from enthalpies, dry-air flow."""
-    for ti, wi, ta in [(28.0, 0.012, 8.0), (35.0, 0.0180, 12.0), (24.0, 0.009, 10.0)]:
+    for ti, wi, ta in ((28.0, 0.012, 8.0), (35.0, 0.0180, 12.0), (24.0, 0.009, 10.0)):
         wa = ws(ta)
         for bf in (0.0, 0.1, 0.25, 0.5, 1.0):
             tot_w = bf * wi + (1 - bf) * wa
@@ -197,13 +197,13 @@ def bypass_cases() -> Iterator[Case]:
                 "pressure": P,
             }
             yield "coil_bypass", inp, state(t_of(tot_h, tot_w), tot_w)
-    for hi, ho, ha in [(80000.0, 40000.0, 30000.0), (62000.0, 38000.0, 25000.0)]:
+    for hi, ho, ha in ((80000.0, 40000.0, 30000.0), (62000.0, 38000.0, 25000.0)):
         yield (
             "bypass_factor_of",
             {"h_in": hi, "h_out": ho, "h_adp": ha},
             {"factor": (ho - ha) / (hi - ha)},
         )
-    for q, t, w in [(1.0, 20.0, 0.005), (2.5, 30.0, 0.0140), (0.4, -5.0, 0.001)]:
+    for q, t, w in ((1.0, 20.0, 0.005), (2.5, 30.0, 0.0140), (0.4, -5.0, 0.001)):
         v = float(M.moist_air_volume(t, w, P)["moist_air_volume"])
         inp = {"volume_flow": q, "t": t, "w": w, "pressure": P}
         yield "dry_air_mass_flow", inp, {"mass_flow": q / v}
