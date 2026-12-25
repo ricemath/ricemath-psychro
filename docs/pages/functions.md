@@ -75,6 +75,7 @@ deviations and an optional correlation matrix. These are first-order estimates.
 Warnings use `near_limit`. A corner returns the larger standard deviation plus
 the measured step; a jump makes the affected output unavailable with a reason.
 A single unavailable output is an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+Perl has the measured forms in the module `Math::RiceMath::Psychro::Uncertain`. The name of each form is the C name without the prefix, with the suffix `_u`. Each input is a number or `[value, std_dev]`. Correlated inputs go in `{ corr => [...] }`.
 Batch functions take plain numbers only. For `moist_air_enthalpy`,
 `t_dry_bulb_from_enthalpy_and_hum_ratio`, `moist_air_volume`, `moist_air_density`,
 `dry_air_density` and `hum_ratio_from_vap_pres`, Rust also offers a `_values`

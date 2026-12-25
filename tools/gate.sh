@@ -47,6 +47,8 @@ node --test .github/workflows/gate-prerequisites.mjs
 
 step "public text describes user-visible behavior"
 bash tools/lint/check_user_text.sh
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
 
 step "user pages: plain words, Languages line, footer, banned text (self-test first)"
 python3 -I tools/check_pages.py --self-test
@@ -412,6 +414,7 @@ step "Python: generated function table and PsychroLib names are current"
 python3 -I tools/gen_pytable.py --check
 python3 -I tools/gen_psychrolib.py --check
 python3 -I tools/gen_comfort_bindings.py --check
+python3 -I tools/gen_perl_uncertain.py --check
 python3 -I tools/gen_comfort_pages.py --check
 
 step "Python: ruff check and ruff format --check (python/)"
