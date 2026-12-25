@@ -2,7 +2,10 @@ import { call, engine } from "./engine.ts";
 
 // Comfort indices and air processes with an uncertainty (inputs are independent).
 // An empty standard deviation cell means the input is exact.
-type Record2 = { readonly value: number; readonly stdDev: number };
+interface Record2 {
+  readonly value: number;
+  readonly stdDev: number;
+}
 const measured = (value: number, stdDev?: number | null): { value: number; stdDev: number } => ({
   value,
   stdDev: stdDev ?? 0,
@@ -186,13 +189,13 @@ export function humidex_from_rh_u(
  * @param m2 Dry-air mass flow of stream 2, in kg/s.
  * @param t2 Dry-bulb temperature of stream 2, in degC.
  * @param w2 Humidity ratio of stream 2, in kg/kg.
+ * @param pressure Total pressure in Pa, above 0.
  * @param m1_std_dev Standard deviation of m1, same unit; empty means exact.
  * @param t1_std_dev Standard deviation of t1, same unit; empty means exact.
  * @param w1_std_dev Standard deviation of w1, same unit; empty means exact.
  * @param m2_std_dev Standard deviation of m2, same unit; empty means exact.
  * @param t2_std_dev Standard deviation of t2, same unit; empty means exact.
  * @param w2_std_dev Standard deviation of w2, same unit; empty means exact.
- * @param pressure Total pressure in Pa, above 0.
  * @returns One row for each output, in the order above: value, std_dev.
  */
 export function mix_streams_u(

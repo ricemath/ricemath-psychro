@@ -271,6 +271,448 @@
       }
     },
     {
+      "id": "HEAT_INDEX_F_U",
+      "name": "HEAT_INDEX_F_U",
+      "description": "Heat index in degF with an uncertainty. Rows: value, std_dev.",
+      "parameters": [
+        {
+          "name": "t_f",
+          "description": "Air temperature in degF.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_hum",
+          "description": "Relative humidity fraction, 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_f_std_dev",
+          "description": "Standard deviation of t_f, same unit; empty means exact.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_hum_std_dev",
+          "description": "Standard deviation of rel_hum, same unit; empty means exact.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        },
+        {
+          "name": "fit_uncertainty",
+          "description": "Standard deviation of the fit of the formula, same unit as the result; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HEAT_INDEX_C_U",
+      "name": "HEAT_INDEX_C_U",
+      "description": "Heat index in degC with an uncertainty. Rows: value, std_dev.",
+      "parameters": [
+        {
+          "name": "t_c",
+          "description": "Air temperature in degC.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_hum",
+          "description": "Relative humidity fraction, 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_c_std_dev",
+          "description": "Standard deviation of t_c, same unit; empty means exact.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_hum_std_dev",
+          "description": "Standard deviation of rel_hum, same unit; empty means exact.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        },
+        {
+          "name": "fit_uncertainty",
+          "description": "Standard deviation of the fit of the formula, same unit as the result; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WIND_CHILL_F_U",
+      "name": "WIND_CHILL_F_U",
+      "description": "Wind chill in degF with an uncertainty. Rows: value, std_dev.",
+      "parameters": [
+        {
+          "name": "t_f",
+          "description": "Air temperature in degF.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_mph",
+          "description": "Wind speed in miles per hour.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_f_std_dev",
+          "description": "Standard deviation of t_f, same unit; empty means exact.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_mph_std_dev",
+          "description": "Standard deviation of v_mph, same unit; empty means exact.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        },
+        {
+          "name": "fit_uncertainty",
+          "description": "Standard deviation of the fit of the formula, same unit as the result; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WIND_CHILL_C_U",
+      "name": "WIND_CHILL_C_U",
+      "description": "Wind chill in degC with an uncertainty. Rows: value, std_dev.",
+      "parameters": [
+        {
+          "name": "t_c",
+          "description": "Air temperature in degC.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_kmh",
+          "description": "Wind speed in km/h.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_c_std_dev",
+          "description": "Standard deviation of t_c, same unit; empty means exact.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_kmh_std_dev",
+          "description": "Standard deviation of v_kmh, same unit; empty means exact.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        },
+        {
+          "name": "fit_uncertainty",
+          "description": "Standard deviation of the fit of the formula, same unit as the result; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HUMIDEX_U",
+      "name": "HUMIDEX_U",
+      "description": "Humidex with an uncertainty. Rows: value, std_dev.",
+      "parameters": [
+        {
+          "name": "t_c",
+          "description": "Air temperature in degC.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dew_point_c",
+          "description": "Dew point in degC.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_c_std_dev",
+          "description": "Standard deviation of t_c, same unit; empty means exact.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dew_point_c_std_dev",
+          "description": "Standard deviation of dew_point_c, same unit; empty means exact.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        },
+        {
+          "name": "fit_uncertainty",
+          "description": "Standard deviation of the fit of the formula, same unit as the result; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HUMIDEX_FROM_RH_U",
+      "name": "HUMIDEX_FROM_RH_U",
+      "description": "Humidex from relative humidity with an uncertainty. Rows: value, std_dev.",
+      "parameters": [
+        {
+          "name": "t_c",
+          "description": "Air temperature in degC.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_hum",
+          "description": "Relative humidity fraction, 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_c_std_dev",
+          "description": "Standard deviation of t_c, same unit; empty means exact.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_hum_std_dev",
+          "description": "Standard deviation of rel_hum, same unit; empty means exact.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        },
+        {
+          "name": "fit_uncertainty",
+          "description": "Standard deviation of the fit of the formula, same unit as the result; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MIX_STREAMS_U",
+      "name": "MIX_STREAMS_U",
+      "description": "Mixes two moist-air streams with an uncertainty, in SI units. Rows, one for each output: dry_air_flow, t_dry_bulb, hum_ratio, enthalpy, rel_hum, fog; each row is value, std_dev.",
+      "parameters": [
+        {
+          "name": "m1",
+          "description": "Dry-air mass flow of stream 1, in kg/s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t1",
+          "description": "Dry-bulb temperature of stream 1, in degC.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w1",
+          "description": "Humidity ratio of stream 1, in kg/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m2",
+          "description": "Dry-air mass flow of stream 2, in kg/s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t2",
+          "description": "Dry-bulb temperature of stream 2, in degC.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w2",
+          "description": "Humidity ratio of stream 2, in kg/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m1_std_dev",
+          "description": "Standard deviation of m1, same unit; empty means exact.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        },
+        {
+          "name": "t1_std_dev",
+          "description": "Standard deviation of t1, same unit; empty means exact.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        },
+        {
+          "name": "w1_std_dev",
+          "description": "Standard deviation of w1, same unit; empty means exact.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        },
+        {
+          "name": "m2_std_dev",
+          "description": "Standard deviation of m2, same unit; empty means exact.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        },
+        {
+          "name": "t2_std_dev",
+          "description": "Standard deviation of t2, same unit; empty means exact.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        },
+        {
+          "name": "w2_std_dev",
+          "description": "Standard deviation of w2, same unit; empty means exact.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COIL_LOADS_U",
+      "name": "COIL_LOADS_U",
+      "description": "Cooling coil loads with an uncertainty, in SI units. Rows, one for each output: condensate_flow, total, sensible, latent, sensible_heat_ratio; each row is value, std_dev.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Dry-air mass flow, in kg/s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_in",
+          "description": "Inlet dry-bulb temperature, in degC.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w_in",
+          "description": "Inlet humidity ratio, in kg/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_out",
+          "description": "Outlet dry-bulb temperature, in degC.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w_out",
+          "description": "Outlet humidity ratio, in kg/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_condensate",
+          "description": "Condensate temperature, in degC.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m_std_dev",
+          "description": "Standard deviation of m, same unit; empty means exact.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        },
+        {
+          "name": "t_in_std_dev",
+          "description": "Standard deviation of t_in, same unit; empty means exact.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        },
+        {
+          "name": "w_in_std_dev",
+          "description": "Standard deviation of w_in, same unit; empty means exact.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        },
+        {
+          "name": "t_out_std_dev",
+          "description": "Standard deviation of t_out, same unit; empty means exact.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        },
+        {
+          "name": "w_out_std_dev",
+          "description": "Standard deviation of w_out, same unit; empty means exact.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        },
+        {
+          "name": "t_condensate_std_dev",
+          "description": "Standard deviation of t_condensate, same unit; empty means exact.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "CALC_FROM_REL_HUM",
       "name": "CALC_FROM_REL_HUM",
       "description": "All IP moist-air properties from relative humidity.",
