@@ -25,6 +25,9 @@ fn missing(file: &str, key: impl Fn(&str) -> String) -> Vec<String> {
 }
 
 fn run_generator(args: &[&str]) {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let out = Command::new("python3")
         .arg("-I")
         .args(args)

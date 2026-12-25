@@ -103,6 +103,9 @@ fn user_pages_name_every_function() {
 
 #[test]
 fn page_generator_is_stable() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let out = Command::new("python3")
         .args(["-I", "tools/gen_comfort_pages.py", "--check"])
         .current_dir(root())

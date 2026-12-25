@@ -2,6 +2,10 @@
 use std::path::Path;
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
+#[cfg(unix)]
 fn check(root: &Path) -> std::process::Output {
     Command::new("bash")
         .arg(concat!(

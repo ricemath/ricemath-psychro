@@ -92,6 +92,9 @@ fn replay_tests_use_reference_rows() {
 
 #[test]
 fn generators_are_stable() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let out = Command::new("python3")
         .args(["-I", "tools/gen_comfort_bindings.py", "--check"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
