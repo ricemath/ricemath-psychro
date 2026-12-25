@@ -48,9 +48,13 @@ def render(table: list[tuple[str, str, str, list[str], list[str]]]) -> str:
     for name, variant, kind, ins, outs in table:
         suffix = "_f32" if kind == "float" else ""
         key = f"{name}_{variant}{suffix}"
-        lines.append(f"    [ '{key}', '{kind}',")
-        lines.append(f"      [qw({' '.join(ins)})],")
-        lines.append(f"      [qw({' '.join(outs)})] ],")
+        lines.extend(
+            (
+                f"    [ '{key}', '{kind}',",
+                f"      [qw({' '.join(ins)})],",
+                f"      [qw({' '.join(outs)})] ],",
+            )
+        )
     body = "\n".join(lines)
     exports = "\n".join(f"    {n}_{v}{'_f32' if k == 'float' else ''}_u" for n, v, k, _, _ in table)
     return (
@@ -213,7 +217,7 @@ input or a bad standard deviation throws C<Math::RiceMath::Psychro::Error>.
 def perl_tidy(text: str) -> str:
     """Return text formatted by perltidy with the project profile."""
     exe = shutil.which("perltidy") or str(Path.home() / "perl5/bin/perltidy")
-    env = dict(os.environ)
+    env = os.environ.copy()
     local_lib = Path(exe).resolve().parent.parent / "lib" / "perl5"
     if local_lib.is_dir():
         env["PERL5LIB"] = os.pathsep.join(filter(None, [str(local_lib), env.get("PERL5LIB", "")]))
@@ -222,7 +226,7 @@ def perl_tidy(text: str) -> str:
         out = Path(tmp) / "out.pm"
         src.write_text(text, encoding="utf-8")
         argv = [exe, f"--profile={ROOT / 'perl/.perltidyrc'}", "-o", str(out), str(src)]
-        if subprocess.run(argv, env=env, check=False).returncode:  # noqa: S603
+        if subprocess.run(argv, env=env, check=False).returncode:
             sys.exit("perltidy failed")
         return out.read_text(encoding="utf-8")
 
