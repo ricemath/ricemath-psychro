@@ -411,6 +411,7 @@ step "Python: generated function table and PsychroLib names are current"
 python3 -I tools/gen_pytable.py --check
 python3 -I tools/gen_psychrolib.py --check
 python3 -I tools/gen_comfort_bindings.py --check
+python3 -I tools/gen_perl_uncertain.py --check
 python3 -I tools/gen_comfort_pages.py --check
 
 step "Python: ruff check and ruff format --check (python/)"

@@ -2620,8 +2620,17 @@ See the [measured accuracy](https://github.com/ricemath/ricemath-psychro/blob/ma
 
 ### Numbers with an uncertainty
 
-These functions currently take plain numbers only. Measured-input forms come later.
-Their measured inputs are intended to count as independent.
+The module `Math::RiceMath::Psychro::Uncertain` has a form with an uncertainty for each function of the C header `ricemath_psychro_uncertain.h` (172 forms: SI, IP, double and single precision). The name is the plain name with the suffix `_u`, for example `sat_vap_pres_si_u`, `calc_from_rel_hum_ip_u` and `t_celsius_from_t_kelvin_si_u`. Single-precision forms are `NAME_si_f32_u` and `NAME_ip_f32_u`. The module is written by `tools/gen_perl_uncertain.py` from the C header.
+
+Give each input as a number (exact) or as an array reference `[value, std_dev]`. The last argument can be a hash reference `{ corr => [...] }` with the `n * n` correlations, row by row. Without it, the inputs are independent. The result is a hash reference with one entry for each output. Each entry has `value`, `std_dev`, `gradient` (one number for each input), `note`, `near_limit`, `source` and `unavailable`. An output at a jump of a formula is `unavailable`: its `value` and `std_dev` are `undef`. The results are first-order estimates.
+
+```perl
+use Math::RiceMath::Psychro::Uncertain qw(sat_vap_pres_si_u);
+my $r = sat_vap_pres_si_u( [ 25, 0.1 ] );
+printf "%.4f +- %.4f Pa\n", $r->{sat_vap_pres}{value}, $r->{sat_vap_pres}{std_dev};
+```
+
+A bad input, or a standard deviation that is negative or not finite, throws `Math::RiceMath::Psychro::Error`, as the plain functions do. The test `perl/t/31-uncertain.t` reads the C header and fails with the name of a function that is not in the module. It also compares the gradients with the reference data of `tests/data/uncertain_reference.tsv`.
 See [numbers with an uncertainty](https://github.com/ricemath/ricemath-psychro/blob/main/docs/guide/numbers-with-an-uncertainty.md) for the available language interfaces.
 
 ## Comfort and air process functions in detail
