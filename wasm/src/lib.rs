@@ -387,26 +387,31 @@ fn comfort_entry(i: u32) -> Option<&'static comfort::Entry> {
     comfort::COMFORT.get(i as usize)
 }
 
+/// Number of comfort functions.
 #[unsafe(no_mangle)]
 pub extern "C" fn psy_comfort_count() -> u32 {
     u32::try_from(comfort::COMFORT.len()).unwrap_or(0)
 }
 
+/// Address of the name of comfort function `i`.
 #[unsafe(no_mangle)]
 pub extern "C" fn psy_comfort_name(i: u32) -> u32 {
     comfort_entry(i).map_or(0, |e| text(e.name, false))
 }
 
+/// Length of that name.
 #[unsafe(no_mangle)]
 pub extern "C" fn psy_comfort_name_len(i: u32) -> u32 {
     comfort_entry(i).map_or(0, |e| text(e.name, true))
 }
 
+/// Number of inputs of comfort function `i`.
 #[unsafe(no_mangle)]
 pub extern "C" fn psy_comfort_input_count(i: u32) -> u32 {
     comfort_entry(i).map_or(0, |e| u32::try_from(e.inputs.len()).unwrap_or(0))
 }
 
+/// Address of the name of input `k`.
 #[unsafe(no_mangle)]
 pub extern "C" fn psy_comfort_input_name(i: u32, k: u32) -> u32 {
     comfort_entry(i)
@@ -414,6 +419,7 @@ pub extern "C" fn psy_comfort_input_name(i: u32, k: u32) -> u32 {
         .map_or(0, |s| text(s, false))
 }
 
+/// Length of that name.
 #[unsafe(no_mangle)]
 pub extern "C" fn psy_comfort_input_name_len(i: u32, k: u32) -> u32 {
     comfort_entry(i)
