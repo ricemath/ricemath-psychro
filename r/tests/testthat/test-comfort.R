@@ -21,7 +21,7 @@ test_that("comfort reference rows replay", {
 })
 
 test_that("a rejected comfort input is an error of the package class", {
-  expect_error(humidex_band(NaN), class = "ricemath_psychro_error")
+  expect_error(humidex_from_rh(30, 5), class = "ricemath_psychro_error")
   expect_equal(humidex_band(35), 2)
 })
 
