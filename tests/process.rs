@@ -18,8 +18,8 @@ fn num(v: &Value, k: &str) -> f64 {
         .unwrap_or_else(|| panic!("missing number {k}"))
 }
 
-#[test]
-fn reference_values_agree_within_tolerance() {
+/// The fixture rows of the named functions (the header line is checked and left out).
+fn fixture_rows(names: &[&str]) -> Vec<Value> {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/tests/fixtures/process/si_process.jsonl"
@@ -27,10 +27,23 @@ fn reference_values_agree_within_tolerance() {
     let text = std::fs::read_to_string(path).expect("fixture");
     let mut lines = text.lines();
     assert!(lines.next().expect("header").contains("\"header\""));
-    let mut count = 0;
+    lines
+        .map(|l| serde_json::from_str::<Value>(l).expect("row"))
+        .filter(|r| names.contains(&r["function"].as_str().expect("function")))
+        .collect()
+}
+
+#[test]
+fn reference_values_mixing_fractions_heat_and_coil() {
+    let rows = fixture_rows(&[
+        "mix_streams",
+        "mix_fraction_for_humidity",
+        "mix_fraction_for_temperature",
+        "sensible_heat",
+        "coil_loads",
+    ]);
     let mut fog_seen = false;
-    for line in lines {
-        let r: Value = serde_json::from_str(line).expect("row");
+    for r in &rows {
         let (i, e) = (&r["inputs"], &r["expected"]);
         let id = r["id"].as_str().expect("id");
         match r["function"].as_str().expect("function") {
@@ -100,6 +113,26 @@ fn reference_values_agree_within_tolerance() {
                 close(c.latent, num(e, "latent"), id);
                 close(c.sensible_heat_ratio, num(e, "sensible_heat_ratio"), id);
             }
+            other => panic!("unknown function {other}"),
+        }
+    }
+    assert!(rows.len() >= 35, "only {} cases", rows.len());
+    assert!(fog_seen, "no fog case in the fixture");
+}
+
+#[test]
+fn reference_values_humidifiers_bypass_and_flow() {
+    let rows = fixture_rows(&[
+        "humidify_steam",
+        "humidify_adiabatic",
+        "coil_bypass",
+        "bypass_factor_of",
+        "dry_air_mass_flow",
+    ]);
+    for r in &rows {
+        let (i, e) = (&r["inputs"], &r["expected"]);
+        let id = r["id"].as_str().expect("id");
+        match r["function"].as_str().expect("function") {
             f @ ("humidify_steam" | "humidify_adiabatic" | "coil_bypass") => {
                 let s = match f {
                     "humidify_steam" => process::humidify_steam(
@@ -149,10 +182,8 @@ fn reference_values_agree_within_tolerance() {
             ),
             other => panic!("unknown function {other}"),
         }
-        count += 1;
     }
-    assert!(count >= 60, "only {count} cases");
-    assert!(fog_seen, "no fog case in the fixture");
+    assert!(rows.len() >= 25, "only {} cases", rows.len());
 }
 
 #[test]
@@ -228,8 +259,8 @@ fn kind<T: core::fmt::Debug>(r: Result<T, ricemath_psychro::Error>, k: ErrorKind
 }
 
 #[test]
-fn each_limited_argument_has_an_error() {
-    use ErrorKind::{InconsistentInputs as Inc, NonFinite, OutOfRange as Oor};
+fn invalid_mixing_arguments_give_errors() {
+    use ErrorKind::{NonFinite, OutOfRange as Oor};
     kind(
         process::mix_streams(0.0, 5.0, 0.004, 1.0, 25.0, 0.01, P),
         Oor,
@@ -260,6 +291,11 @@ fn each_limited_argument_has_an_error() {
         NonFinite,
         "t1",
     );
+}
+
+#[test]
+fn invalid_fraction_arguments_give_errors() {
+    use ErrorKind::{InconsistentInputs as Inc, OutOfRange as Oor};
     kind(
         process::mix_fraction_for_humidity(0.010, 0.004, 0.02),
         Oor,
@@ -290,6 +326,11 @@ fn each_limited_argument_has_an_error() {
         Inc,
         "t2",
     );
+}
+
+#[test]
+fn invalid_heat_and_coil_arguments_give_errors() {
+    use ErrorKind::{InconsistentInputs as Inc, OutOfRange as Oor};
     kind(process::sensible_heat(1.0, 10.0, 20.0, -0.1, P), Oor, "w");
     kind(
         process::sensible_heat(1.0, 10.0, 20.0, 0.005, -1.0),
@@ -311,6 +352,11 @@ fn each_limited_argument_has_an_error() {
         Oor,
         "w_in",
     );
+}
+
+#[test]
+fn invalid_humidifier_bypass_and_flow_arguments_give_errors() {
+    use ErrorKind::{InconsistentInputs as Inc, NonFinite, OutOfRange as Oor};
     kind(
         process::humidify_steam(-1.0, 20.0, 0.005, 0.001, 2.6e6, P),
         Oor,
