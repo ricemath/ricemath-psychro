@@ -7,12 +7,14 @@ from typing import cast
 
 import pytest
 from pyrmathpsychro import comfort, comfort_u
+from test_call import check
 
 ROOT = Path(__file__).resolve().parents[2]
 ROWS = ROOT / "tests/fixtures/comfort/comfort.tsv"
 REFERENCE = ("heat_index_f", "wind_chill_f", "wind_chill_c", "humidex")
 ROWS_EACH = 50
 REL = 1e-8
+FIT = 0.7
 
 
 def test_reference_rows_replay() -> None:
@@ -25,23 +27,22 @@ def test_reference_rows_replay() -> None:
         name = parts[0][:-2]
         a, b, sa, sb, fit, want = (float(x) for x in parts[1:7])
         got = getattr(comfort_u, f"{name}_u")((a, sa), (b, sb), fit)
-        assert abs(got.std_dev - want) <= REL * max(abs(want), 1e-3)
+        check(abs(got.std_dev - want) <= REL * max(abs(want), 1e-3), True)
         counts[name] += 1
-    assert all(n == ROWS_EACH for n in counts.values())
+    check(all(n == ROWS_EACH for n in counts.values()), True)
 
 
 def test_values_equal_the_plain_functions() -> None:
     """Given the other functions, when they run, then the value is the plain value."""
-    r = comfort_u.heat_index_c_u((35.0, 0.5), (0.6, 0.03), 0.7)
-    assert r.value == comfort.heat_index_c(35.0, 0.6)
-    assert r.std_dev >= 0.7
+    r = comfort_u.heat_index_c_u((35.0, 0.5), (0.6, 0.03), FIT)
+    check(r.value, comfort.heat_index_c(35.0, 0.6))
+    check(r.std_dev >= FIT, True)
     r = comfort_u.humidex_from_rh_u((30.0, 0.5), (0.6, 0.03))
-    assert r.value == comfort.humidex_from_rh(30.0, 0.6)
-    assert r.std_dev > 0.0
+    check(r.value, comfort.humidex_from_rh(30.0, 0.6))
+    check(r.std_dev > 0.0, True)
     f = comfort_u.humidex_u_f32((30.0, 0.5), (15.0, 1.0))
-    assert math.isclose(
-        f.value, cast("float", comfort.humidex(30.0, 15.0)), rel_tol=1e-4
-    )
+    plain = cast("float", comfort.humidex(30.0, 15.0))
+    check(math.isclose(f.value, plain, rel_tol=1e-4), True)
 
 
 def test_process_forms() -> None:
@@ -55,10 +56,8 @@ def test_process_forms() -> None:
         (0.010, 0.0002),
         101325.0,
     )
-    assert mix["t_dry_bulb"].std_dev > 0.0
-    assert math.isclose(
-        mix["dry_air_flow"].std_dev, math.hypot(0.01, 0.01), rel_tol=1e-6
-    )
+    check(mix["t_dry_bulb"].std_dev > 0.0, True)
+    check(math.isclose(mix["dry_air_flow"].std_dev, math.hypot(0.01, 0.01), rel_tol=1e-6), True)
     coil = comfort_u.coil_loads_u(
         (1.0, 0.01),
         (30.0, 0.2),
@@ -67,7 +66,7 @@ def test_process_forms() -> None:
         (0.0085, 0.0002),
         (12.0, 0.5),
     )
-    assert coil["total"].std_dev > 0.0
+    check(coil["total"].std_dev > 0.0, True)
 
 
 def test_invalid_input_raises() -> None:

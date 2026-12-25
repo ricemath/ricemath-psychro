@@ -1,4 +1,5 @@
 # Copyright (c) 2026 ricemath contributors
+# ruff: noqa: PLR0913, PLR0917
 """Comfort indices and air processes for numbers with an uncertainty (ctypes over the C library).
 
 Each function takes `(value, std_dev)` pairs and returns a `Measured` with `value`, `std_dev` and
@@ -107,18 +108,15 @@ def _raise(status: int, name: str, inputs: tuple[str, ...]) -> None:
         raise ERROR_TYPES[kind](status, kind, field, name, "")
     if status % 256 == 0:
         raise PsychroError(status, kind, field, name, "")
-    raise ValueError(
-        f"{name}: bad standard deviation of {field or 'an input'} (status {status})"
-    )
+    message = f"{name}: bad standard deviation of {field or 'an input'} (status {status})"
+    raise ValueError(message)
 
 
 def _measured(out: _Out | _Out32) -> Measured:
     return Measured(float(out.value), float(out.std_dev), int(out.note))
 
 
-def _comfort(
-    name: str, single: bool
-) -> Callable[..., Measured]:
+def _comfort(name: str, *, single: bool) -> Callable[..., Measured]:
     def call(
         a: tuple[float, float], b: tuple[float, float], fit_uncertainty: float = 0.0
     ) -> Measured:
@@ -181,7 +179,7 @@ def coil_loads_u(
     w_out: tuple[float, float],
     t_condensate: tuple[float, float],
 ) -> dict[str, Measured]:
-    """Loads of a cooling and dehumidifying coil (SI) with a standard deviation for each."""
+    """Return the loads of a cooling and dehumidifying coil (SI), each with a deviation."""
     out = _CoilOut()
     status = LIB.rm_psychro_coil_loads_si_u(
         *(_In(*x) for x in (m, t_in, w_in, t_out, w_out, t_condensate)),
