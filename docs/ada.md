@@ -8,11 +8,15 @@ Air always holds some water. `ricemath_psychro` is an Ada 2022 library that does
 
 ## Install
 
-With Alire, after the owner adds the crate to the index:
+The crate is not in the Alire index yet, so `alr with ricemath_psychro` does not work today. Use a copy of this repository. Two ways work today.
+
+With Alire, make a copy of this repository, then run this command in your own crate. Use the path of your copy:
 
 ```sh
-alr with ricemath_psychro
+alr with ricemath_psychro --use=<path of the copy>/ada
 ```
+
+Or use the project file without Alire:
 
 From a clone, build with `gprbuild -P ada/ricemath_psychro.gpr`, or add `with "ricemath_psychro.gpr";` to your project file. To run the tests and the example, use `gprbuild -P ada/tests/ricemath_psychro_tests.gpr` and start `psychro_example`.
 

@@ -4,35 +4,11 @@
 
 These languages have no package yet. Each section tells you what the package will do and which page to use now.
 
-<a id="perl"></a>
-
-## Perl
-
-The Perl page is ready: [Perl](https://github.com/ricemath/ricemath-psychro/blob/main/docs/perl.md).
-
-<a id="java"></a>
-
-## Java
-
-Under construction. The package for Java will be a Java library that gives you the functions as normal Java methods. It will give you the same 45 functions as the other languages. Until then, use the [C page](https://github.com/ricemath/ricemath-psychro/blob/main/docs/c-api.md).
-
 <a id="kotlin"></a>
 
 ## Kotlin
 
 Under construction. The package for Kotlin will be a Kotlin library that gives you the functions as normal Kotlin functions. It will give you the same 45 functions as the other languages. Until then, use the [C page](https://github.com/ricemath/ricemath-psychro/blob/main/docs/c-api.md).
-
-<a id="fortran"></a>
-
-## Fortran
-
-Under construction. The package for Fortran will be a Fortran module that gives you the functions as normal Fortran procedures. It will give you the same 45 functions as the other languages. Until then, use the [C page](https://github.com/ricemath/ricemath-psychro/blob/main/docs/c-api.md).
-
-<a id="matlab"></a>
-
-## MATLAB and Octave
-
-Under construction. The package for MATLAB and Octave will be a toolbox that gives you the functions as normal MATLAB and Octave functions. It will give you the same 45 functions as the other languages. Until then, use the [Python page](https://github.com/ricemath/ricemath-psychro/blob/main/python/README.md).
 
 <a id="php"></a>
 

@@ -8,18 +8,19 @@ Air always holds some water. `ricemath-psychro` is a library that does the sums 
 
 ## Install
 
-You need a C library and the Perl module. The module calls the C library. It does not contain the maths.
+The module is not on CPAN yet. Until then, build it from the source. You need a copy of this repository, Rust (`cargo`), Perl 5.20 or newer and FFI::Platypus 2.00 or newer.
 
-1. Get the C library. Download a prebuilt file from [the releases page](https://github.com/ricemath/ricemath-psychro/releases). Put the file where the module can find it: set `RICEMATH_PSYCHRO_LIB` to the file, or install it in a system library directory. The file is `libricemath_psychro_capi.so`, `libricemath_psychro_capi.dylib` or `ricemath_psychro_capi.dll`.
-2. Install the Perl module from CPAN:
+1. Build the C library: `cargo build --release -p ricemath-psychro-capi`
+2. Set the environment variable `RICEMATH_PSYCHRO_LIB` to the full path of the library file that step 1 made in `target/release/`. The file is `libricemath_psychro_capi.so`, `libricemath_psychro_capi.dylib` or `ricemath_psychro_capi.dll`.
+3. Set `PERL5LIB` to the folder `perl/lib` of the copy, or run your script with `perl -Iperl/lib script.pl`.
 
-   ```text
-   cpanm Math::RiceMath::Psychro
-   ```
+When the package is on CPAN, this command installs it:
 
-   The module page is on MetaCPAN: [https://metacpan.org/pod/Math::RiceMath::Psychro](https://metacpan.org/pod/Math::RiceMath::Psychro).
+```text
+cpanm Math::RiceMath::Psychro
+```
 
-3. To build from source instead, follow the steps in [Setup](#setup).
+The module page will be on MetaCPAN: [https://metacpan.org/pod/Math::RiceMath::Psychro](https://metacpan.org/pod/Math::RiceMath::Psychro).
 
 ## Setup
 
@@ -28,7 +29,7 @@ You need a C library and the Perl module. The module calls the C library. It doe
 3. Set `RICEMATH_PSYCHRO_LIB` to the library file, or leave it unset. If it is unset, the module searches `Alien::RiceMath`, the share directory, `FFI::CheckLib`, the system library directories and `target/release` of the repository. The file name is `libricemath_psychro_capi.so`, `.dylib` on macOS, or `ricemath_psychro_capi.dll` on Windows.
 4. Run a script with `perl -Iperl/lib script.pl`.
 
-To build from a repository checkout instead of CPAN, run these commands in its root folder:
+To build from a repository checkout, run these commands in its root folder:
 
 ```sh
 cpanm FFI::Platypus
