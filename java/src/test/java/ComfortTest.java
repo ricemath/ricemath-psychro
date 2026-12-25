@@ -1,7 +1,6 @@
 import com.ricemath.psychro.Comfort;
 import com.ricemath.psychro.PsychroException;
 import java.lang.reflect.Method;
-import java.lang.reflect.Parameter;
 import java.lang.reflect.RecordComponent;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -15,6 +14,7 @@ import java.util.regex.Pattern;
 /** Replays the comfort and air process reference rows, and checks the header coverage. */
 public final class ComfortTest {
     private static final List<String> FAILURES = new ArrayList<>();
+    private static final Map<String, List<String>> ARGS = new HashMap<>();
 
     private ComfortTest() {
     }
@@ -57,6 +57,17 @@ public final class ComfortTest {
         String header = Files.readString(root.resolve("capi/generated/ricemath_psychro_comfort.h"));
         Matcher fm = Pattern.compile("int32_t rm_psychro_(\\w+)\\(").matcher(header);
         int names = 0;
+        Matcher sig = Pattern.compile("int32_t rm_psychro_(\\w+)\\(([^)]*)\\)").matcher(header);
+        while (sig.find()) {
+            List<String> ps = new ArrayList<>();
+            for (String p : sig.group(2).split(",")) {
+                if (!p.contains("*")) {
+                    String[] w = p.trim().split(" ");
+                    ps.add(key(w[w.length - 1]));
+                }
+            }
+            ARGS.put(key(sig.group(1)), ps);
+        }
         while (fm.find()) {
             names++;
             String n = fm.group(1);
@@ -99,8 +110,8 @@ public final class ComfortTest {
             Map<String, String> want = flat(line, "expected");
             Method m = find(function, in.size());
             List<Object> call = new ArrayList<>();
-            for (Parameter p : m.getParameters()) {
-                call.add(Double.parseDouble(in.get(key(p.getName()))));
+            for (String p : ARGS.get(key(function))) {
+                call.add(Double.parseDouble(in.get(p)));
             }
             Object got = m.invoke(null, call.toArray());
             for (Map.Entry<String, String> e : want.entrySet()) {
