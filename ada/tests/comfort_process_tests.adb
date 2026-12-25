@@ -1,0 +1,150 @@
+with Ada.Strings.Fixed;
+with Ada.Text_IO;
+with AUnit.Assertions; use AUnit.Assertions;
+with Ricemath_Psychro; use Ricemath_Psychro;
+with Ricemath_Psychro.Comfort;
+with Ricemath_Psychro.Process;
+
+package body Comfort_Process_Tests is
+
+   package C is new Ricemath_Psychro.Comfort (Long_Float);
+   package C32 is new Ricemath_Psychro.Comfort (Float);
+   package P is new Ricemath_Psychro.Process (Long_Float);
+
+   use type C.Humidex_Band;
+
+   Fixture : constant String := "tests/fixtures/comfort/comfort.tsv";
+
+   function Close (Got, Want, Rel : Long_Float) return Boolean
+   is (abs (Got - Want) <= Rel * Long_Float'Max (abs Want, 1.0e-3));
+
+   --  The numbers of one tab separated line after its first column.
+   type Numbers is array (1 .. 8) of Long_Float;
+
+   procedure Split (Line : String; Name : out String; Last : out Natural;
+                    Values : out Numbers; Count : out Natural)
+   is
+      Start : Positive := Line'First;
+      Col   : Natural := 0;
+   begin
+      Count := 0;
+      Values := [others => 0.0];
+      Name := [others => ' '];
+      Last := 0;
+      for I in Line'Range loop
+         if Line (I) = ASCII.HT or else I = Line'Last then
+            declare
+               Stop : constant Positive :=
+                 (if Line (I) = ASCII.HT then I - 1 else I);
+               Part : constant String := Line (Start .. Stop);
+            begin
+               if Col = 0 then
+                  Last := Part'Length;
+                  Name (Name'First .. Name'First + Last - 1) := Part;
+               else
+                  Count := Count + 1;
+                  Values (Count) := Long_Float'Value (Part);
+               end if;
+               Col := Col + 1;
+               Start := I + 1;
+            end;
+         end if;
+      end loop;
+   end Split;
+
+   procedure Run_Comfort (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      File  : Ada.Text_IO.File_Type;
+      Seen  : Natural := 0;
+      Fns   : constant array (1 .. 5) of String (1 .. 12) :=
+        ["heat_index_f", "heat_index_c", "wind_chill_f", "wind_chill_c",
+         "humidex     "];
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Fixture);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line   : constant String := Ada.Text_IO.Get_Line (File);
+            Name   : String (1 .. 40);
+            Len    : Natural;
+            V      : Numbers;
+            N      : Natural;
+            R      : C.Value;
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
+               Split (Line, Name, Len, V, N);
+               for K in Fns'Range loop
+                  if Ada.Strings.Fixed.Trim (Fns (K), Ada.Strings.Both) =
+                    Name (1 .. Len)
+                  then
+                     R :=
+                       (case K is
+                          when 1 => C.Heat_Index_F (V (1), V (2)),
+                          when 2 => C.Heat_Index_C (V (1), V (2)),
+                          when 3 => C.Wind_Chill_F (V (1), V (2)),
+                          when 4 => C.Wind_Chill_C (V (1), V (2)),
+                          when others => C.Humidex (V (1), V (2)));
+                     Assert (R.Ok and then Close (R.Data, V (3), 1.0e-9),
+                             "comfort row differs: " & Name (1 .. Len));
+                     Seen := Seen + 1;
+                  end if;
+               end loop;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen >= 1000, "too few comfort rows");
+      --  Invalid inputs.
+      declare
+         Big : Long_Float := Long_Float'Last;
+         A : constant C.Value := C.Heat_Index_F (70.0, 0.5);
+         B : constant C.Value := C.Humidex (20.0, 25.0);
+         D : C.Value;
+      begin
+         Big := Big * 2.0;
+         D := C.Wind_Chill_F (Big, 10.0);
+         Assert (not A.Ok and then A.Failure.Kind = Out_Of_Range
+                 and then A.Failure.Input (1 .. 3) = "t_f", "below the fit");
+         Assert (not B.Ok and then B.Failure.Kind = Inconsistent_Inputs,
+                 "dew point above air");
+         Assert (not D.Ok and then D.Failure.Kind = Non_Finite, "infinity");
+      end;
+      Assert (C.Heat_Index_F_Or_Air (70.0, 0.5).Data = 70.0, "or air");
+      Assert (C.Band (33.0) = C.From_30_To_39, "band");
+      Assert (C32.Heat_Index_F (90.0, 0.85).Ok, "32-bit form");
+   end Run_Comfort;
+
+   procedure Run_Process (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      M : constant P.Mix_Result :=
+        P.Mix_Streams (1.0, 50.0, 0.004, 1.0, 80.0, 0.012, 14.696);
+   begin
+      Assert (M.Ok, "mix");
+      Assert (M.Data.T_Dry_Bulb > 50.0 and then M.Data.T_Dry_Bulb < 80.0,
+              "mix temperature between the streams");
+      Assert (abs (M.Data.Hum_Ratio - 0.008) < 1.0e-12, "water balance");
+      declare
+         Bad : constant P.Mix_Result :=
+           P.Mix_Streams (0.0, 50.0, 0.004, 1.0, 80.0, 0.012, 14.696);
+         Eq  : constant P.Value := P.Mix_Fraction_For_Humidity (0.1, 0.1, 0.1);
+         Ad  : constant P.State_Result :=
+           P.Humidify_Adiabatic (80.0, 0.008, 1.0, 14.696);
+         Bp  : constant P.State_Result :=
+           P.Coil_Bypass (80.0, 0.012, 50.0, 0.0, 14.696);
+         Fr  : constant P.Value :=
+           P.Mix_Fraction_For_Temperature
+             (50.0, 0.004, 80.0, 0.012, 65.0, 14.696);
+      begin
+         Assert (not Bad.Ok and then Bad.Failure.Kind = Out_Of_Range,
+                 "zero flow");
+         Assert (not Eq.Ok and then Eq.Failure.Kind = Inconsistent_Inputs,
+                 "equal humidity ratios");
+         Assert (Ad.Ok and then Ad.Data.T_Dry_Bulb < 80.0
+                 and then Ad.Data.Hum_Ratio > 0.008, "adiabatic humidifier");
+         Assert (Bp.Ok and then abs (Bp.Data.T_Dry_Bulb - 50.0) < 1.0e-9,
+                 "coil at the dew point with bypass factor 0");
+         Assert (Fr.Ok and then Fr.Data > 0.0 and then Fr.Data < 1.0,
+                 "fraction for temperature");
+      end;
+   end Run_Process;
+
+end Comfort_Process_Tests;
