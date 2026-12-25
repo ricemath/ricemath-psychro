@@ -268,6 +268,16 @@ step "native C API header is valid C++11"
 printf '#include "ricemath_psychro.h"\n' | \
   c++ -std=c++11 -Wall -Wextra -Werror -fsyntax-only -I capi/generated -x c++ -
 
+step "LibreOffice Calc extension: sources current, bridge replay, files, two equal builds, headless test when soffice exists"
+python3 -I tools/gen_libreoffice.py --check
+lo_lib="$PWD/target/release/libricemath_psychro_capi.so"
+[ -s "$lo_lib" ] || fail "the C library for the LibreOffice extension is missing: $lo_lib"
+RICEMATH_PSYCHRO_LIB="$lo_lib" python3 -I libreoffice/tests/test_bridge.py
+mkdir -p target/libreoffice
+python3 -I tools/build_oxt.py --lib "linux-x86_64=$lo_lib" --out target/libreoffice/psychro.oxt
+python3 -I tools/build_oxt.py --lib "linux-x86_64=$lo_lib" --out target/libreoffice/psychro-again.oxt 2>/dev/null
+cmp target/libreoffice/psychro.oxt target/libreoffice/psychro-again.oxt
+
 step "native C API: header compiles freestanding; header names equal the exported symbols (host and Cortex-M libraries)"
   printf '#include "ricemath_psychro.h"\n' | cc -std=c99 -ffreestanding -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/generated -x c -
 python3 -I tools/check_capi_symbols.py capi/generated/ricemath_psychro.h target/release/libricemath_psychro_capi.a
