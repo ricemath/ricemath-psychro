@@ -42,6 +42,9 @@ case "${1:-}" in
   "") ;;
   *) fail "unknown argument: $1" ;;
 esac
+step "gate prerequisite regression tests"
+node --test .github/workflows/gate-prerequisites.mjs
+
 step "public text describes user-visible behavior"
 bash tools/lint/check_user_text.sh
 
@@ -65,7 +68,7 @@ step "lint standard v1"
 python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
-C_INC="-I capi/generated"; C_HEADERS="capi/generated/ricemath_psychro.h capi/generated/ricemath_psychro_uncertain.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort)
+C_INC="-I capi/generated"; C_HEADERS="capi/generated/ricemath_psychro.h capi/generated/ricemath_psychro_uncertain.h capi/generated/ricemath_psychro_comfort.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort)
 [ -n "$C_FILES" ] || fail "C lint: no C files found"
 W="-Wall -Wextra -Wpedantic -Werror"
 cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -238,6 +241,7 @@ node --test wasm/tests/readme.mjs
 
 step "native C API generated sources are current"
 python3 -I tools/gen_capi.py --check
+python3 -I tools/gen_capi_comfort.py --check
 
 step "native C API release library"
 cargo build --offline $J --release -p ricemath-psychro-capi
@@ -246,6 +250,11 @@ step "native C API C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/generated capi/tests/smoke.c \
   target/release/libricemath_psychro_capi.a -ldl -lpthread -lm -o target/gate/capi-smoke
 target/gate/capi-smoke
+
+step "native C comfort and process exports: reference replay and invalid input"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/generated tests/c/capi_comfort.c \
+  target/release/libricemath_psychro_capi.a -ldl -lm -o target/gate/capi-comfort
+target/gate/capi-comfort
 
 step "native C uncertainty: reference replay, pointer contracts, warnings, threads and shared layouts"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -pthread -I capi/generated capi/tests/uncertain.c \
@@ -747,6 +756,38 @@ dotnet format csharp/src/RiceMath.Psychro.csproj --verify-no-changes --no-restor
 dotnet format csharp/tests/RiceMath.Psychro.Tests.csproj --verify-no-changes --no-restore
 RICEMATH_PSYCHRO_LIB="$PWD/target/release/libricemath_psychro_capi.so" \
   dotnet target/csharp/bin/RiceMath.Psychro.Tests/Debug/net10.0/RiceMath.Psychro.Tests.dll \
+  target/gate/capi-replay-table.txt capi/generated/ricemath_psychro.h csharp/README.md tests/data/uncertain_reference.tsv
+
+step "C#: pack for this platform into target/, check the package fields, replay over the package alone (no library variable)"
+version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+case "$(uname -s)" in Linux) os=linux ;; Darwin) os=osx ;; *) os=win ;; esac
+case "$(uname -m)" in x86_64|amd64) arch=x64 ;; aarch64|arm64) arch=arm64 ;; *) arch=unknown ;; esac
+rid="$os-$arch"
+case "$rid" in linux-x64|linux-arm64|osx-x64|osx-arm64|win-x64|win-arm64) ;; *) fail "C# package: unexpected platform '$rid'" ;; esac
+rm -rf target/csharp/stage target/csharp/packages target/csharp/nupkg
+mkdir -p "target/csharp/stage/$rid" target/csharp/nupkg
+cp target/release/libricemath_psychro_capi.so "target/csharp/stage/$rid/"
+dotnet restore csharp/src/RiceMath.Psychro.csproj --source "$PWD/target/csharp/nosource"
+dotnet pack csharp/src/RiceMath.Psychro.csproj --no-restore -c Release -warnaserror -p:NativeStage="$PWD/target/csharp/stage" -o target/csharp/nupkg
+test -f "target/csharp/nupkg/RiceMath.Psychro.$version.nupkg" || fail "C# package version is not the version of Cargo.toml ($version)"
+python3 -I - "target/csharp/nupkg/RiceMath.Psychro.$version.nupkg" "$version" "$rid" <<'PY'
+import re, sys, zipfile
+z = zipfile.ZipFile(sys.argv[1])
+names = z.namelist()
+nuspec = z.read(next(n for n in names if n.endswith(".nuspec"))).decode()
+for need in (r"<id>RiceMath\.Psychro</id>", r"<version>%s</version>" % re.escape(sys.argv[2]),
+             r"<license type=\"expression\">MIT OR Apache-2\.0</license>", r"<readme>README\.md</readme>",
+             r"<repository [^>]*url=\"https://github\.com/ricemath/", r"<projectUrl>https://ricemath\.com"):
+    assert re.search(need, nuspec), "nuspec lacks " + need
+assert "<dependency " not in nuspec, "the package has a dependency"
+for need in ("README.md", "runtimes/%s/native/libricemath_psychro_capi.so" % sys.argv[3], "lib/net10.0/RiceMath.Psychro.xml"):
+    assert need in names, "package lacks " + need
+PY
+dotnet restore csharp/package-test/RiceMath.Psychro.PackageTests.csproj --source "$PWD/target/csharp/nupkg" \
+  --packages "$PWD/target/csharp/packages" -p:PackageUnderTest="$version"
+dotnet build csharp/package-test/RiceMath.Psychro.PackageTests.csproj --no-restore -warnaserror -p:PackageUnderTest="$version"
+env -u RICEMATH_PSYCHRO_LIB \
+  dotnet target/csharp/bin/RiceMath.Psychro.PackageTests/Debug/net10.0/RiceMath.Psychro.PackageTests.dll \
   target/gate/capi-replay-table.txt capi/generated/ricemath_psychro.h csharp/README.md tests/data/uncertain_reference.tsv
 
 printf '\nGATE GREEN\n'

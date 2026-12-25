@@ -59,10 +59,12 @@
 #![cfg_attr(feature = "simd", deny(unsafe_code))]
 
 pub mod batch;
+pub mod comfort;
 mod error;
 pub mod ip;
 pub mod ip32;
 mod math;
+pub mod process;
 pub mod si;
 pub mod si32;
 #[cfg(feature = "simd")]

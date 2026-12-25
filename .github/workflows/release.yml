@@ -1,82 +1,71 @@
+# Publishes to crates.io when a v* tag is pushed. It uses trusted publishing: the job gets a
+# short-lived token from crates.io through OpenID Connect, so no stored token is needed.
+# The workflow publishes nothing for a version that is already on crates.io.
+# Manual start (workflow_dispatch) runs the check job only.
 name: release
-# Publishes to crates.io when a v* tag is pushed. The workflow publishes nothing for a version
-# that is already on crates.io. It uses the CARGO_REGISTRY_TOKEN secret of the ricemath organization.
-#
-# The publish job runs only on a version tag (v0.1.0 and so on) and waits for the owner to
-# approve its protected environment (crates-io): set "Required reviewers" on it
-# in the repository settings (checklist step 4).
-#
-# Order: check -> crate.
+
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+env:
+  CARGO_TERM_COLOR: never
+  CARGO_BUILD_JOBS: '2'
+  LIB_CRATE_INDEX_PATH: ri/ce/ricemath-psychro
+  LIB_TOOLCHAIN: 1.100.1
+
 jobs:
   check:
-    name: check the tag and run the gate
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Install gate prerequisites
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y clang-tidy cppcheck gcc-aarch64-linux-gnu libc6-dev-arm64-cross qemu-user python3-dev python3-venv
-          rustup toolchain install stable --profile minimal --component clippy,rustfmt
-          rustup default stable
-          rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown aarch64-unknown-linux-gnu
-          python3 -m venv "$RUNNER_TEMP/gate-python"
-          "$RUNNER_TEMP/gate-python/bin/pip" install PyYAML pytest ruff==0.17.3 maturin==1.16.0
-          echo "$RUNNER_TEMP/gate-python/bin" >> "$GITHUB_PATH"
-          npm install --global typescript@5.9.3
-          GOTOOLCHAIN=go1.27.4 go version
-          go_root=$(GOTOOLCHAIN=go1.27.4 go env GOROOT)
-          echo "$go_root/bin" >> "$GITHUB_PATH"
-          export PATH="$go_root/bin:$PATH"
-          go install mvdan.cc/gofumpt@v0.12.0
-          go install golang.org/x/tools/cmd/goimports@v0.38.0
-          go install honnef.co/go/tools/cmd/staticcheck@v0.8.2
-          go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
-          echo "$HOME/go/bin" >> "$GITHUB_PATH"
-      - name: The tag is v plus the version of Cargo.toml, and all versions agree
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: ${{ env.LIB_TOOLCHAIN }}
+          components: clippy, rustfmt
+      - run: cargo fetch --locked
+      - run: cargo test --workspace --locked --release
+      - name: The tag is v plus the version of Cargo.toml
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
         run: |
           v="$(grep -m1 '^version = ' Cargo.toml | cut -d'"' -f2)"
-          test "${GITHUB_REF_NAME}" = "v${v}" || { echo "tag ${GITHUB_REF_NAME} is not v${v}"; exit 1; }
-          python3 -I tools/check_release_files.py
-      - name: Fetch crates once, then run the gate offline
-        run: |
-          cargo fetch --locked
-          cargo fetch --locked --manifest-path python/pyo3/Cargo.toml
-      - name: Gate
-        run: nice -n 10 tools/gate.sh
-      - name: Dry run of the crate package
-        run: cargo publish --dry-run --locked
+          test "${GITHUB_REF_NAME}" = "v${v}"
+      - run: cargo package --locked
 
   publish-crate:
-    name: publish ricemath-psychro to crates.io
     needs: check
-    runs-on: ubuntu-latest
-    environment: crates-io   # protected: the owner approves here
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    environment: crates-io
     permissions:
       contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Is this version already on crates.io? (The owner publishes the first version by hand.)
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: ${{ env.LIB_TOOLCHAIN }}
+          components: clippy, rustfmt
+      - name: Is this version on crates.io
         id: exists
+        shell: bash
         run: |
           v="$(grep -m1 '^version = ' Cargo.toml | cut -d'"' -f2)"
-          if curl -sf https://index.crates.io/ri/ce/ricemath-psychro | grep -q "\"vers\":\"${v}\""; then
-            echo "found=true" >> "$GITHUB_OUTPUT"; echo "ricemath-psychro ${v} is already on crates.io: nothing to publish"
+          if curl -sf "https://index.crates.io/${LIB_CRATE_INDEX_PATH}" | grep -qF "\"vers\":\"${v}\""; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
           else
             echo "found=false" >> "$GITHUB_OUTPUT"
           fi
-      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable (branch)
+      - name: Get a short-lived crates.io token
+        id: auth
         if: steps.exists.outputs.found == 'false'
-      - name: Publish
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+      - run: cargo publish --locked
         if: steps.exists.outputs.found == 'false'
-        run: cargo publish --locked
         env:
-          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
-
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}

@@ -7,8 +7,15 @@ Before version 1.0, a change of the minor number can change the API.
 
 ## Unreleased
 
-- C# methods accept `Measured` numbers under the same names, with a result that holds the value, standard deviation, gradient and warnings. Plain calls do not change.
+- Rust has a `process` module for air-conditioning processes: mixing of two streams (with a fog flag), coil loads, steam and adiabatic humidifiers, the bypass factor, and uncertainty forms for mixing and coil loads. SI and IP.
+- Rust: the new module `comfort` has the heat index, wind chill and humidex, with `f32` forms, fitted ranges, `_or_air` forms and `_u` forms with an optional fit uncertainty. Present functions do not change.
+- C library: 44 new functions for the comfort indices and the air processes (`capi/generated/ricemath_psychro_comfort.h`). Process results are caller-owned structs. Other languages follow in later tasks.
+- C archives: Windows on ARM64, and Linux and Windows builds for x86-64-v3 and x86-64-v4 (the normal archive stays baseline).
 
+- Python has `call_array` and `call32_array`: they take arrays (NumPy, strided, f32, pandas Series) and return value arrays and status codes. NumPy is an optional extra: `pip install pyrmathpsychro[numpy]`.
+
+- C# methods accept `Measured` numbers under the same names, with a result that holds the value, standard deviation, gradient and warnings. Plain calls do not change.
+- C# and .NET: the NuGet package `RiceMath.Psychro` holds the C library for six platforms, so `dotnet add package RiceMath.Psychro` is all a .NET user needs. A `v*` tag publishes it after tests from the package pass on each platform.
 - Six Rust batch functions have `_values` forms with plain values and separate status codes; C has binary64 and binary32 batch forms, and Python uses bulk calls for these functions.
 
 - Python and R calls accept optional measured numbers under the same names, preserve shared measurement correlations, and report nearby limits and unavailable outputs. Plain calls do not change.

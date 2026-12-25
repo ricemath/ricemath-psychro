@@ -1245,6 +1245,453 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `calc_from_t_wet_bulb_u` (or `calc_from_t_wet_bulb_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7, dew point limited to dry bulb give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
 
+## Comfort indices
+
+These functions are in the module `comfort`. Relative humidity is a fraction from 0 to 1. Each has an `f32` form in `comfort::single`. The heat index, wind chill and humidex also have `_u` forms (`heat_index_f_u`, `heat_index_c_u`, `wind_chill_f_u`, `wind_chill_c_u`, `humidex_u`, `humidex_from_rh_u`): they take measured numbers and one extra `fit_uncertainty` (0 for none) that is added in quadrature.
+
+### heat_index_f
+
+**In plain words:** Tells you how hot the air feels when it is warm and humid. Use it for a weather station or a work-safety log.
+
+**Inputs:**
+
+- `t_f`: air temperature, in degF. Allowed: 80 or more.
+- `rel_hum`: relative humidity as a fraction. Allowed: 0.4 to 1.
+
+**Result:** Heat index, in degF.
+
+**It fails when:**
+
+- `t_f` is below 80 or `rel_hum` is below 0.4 (the fitted range). The error kind is `out_of_range`.
+- `rel_hum` is above 1 or below 0. The error kind is `out_of_range`.
+
+**Method:** It evaluates the nine-term fit of the US National Weather Service. The fit is stated to be within about 1.3 degF.
+
+**Example:** `heat_index_f(t_f, rel_hum)`: `heat_index_f(90.0, 0.85)` gives 117.47 degF.
+
+**How it fits:** See also [heat_index_c](#heat_index_c), [heat_index_f_or_air](#heat_index_f_or_air).
+
+### heat_index_c
+
+**In plain words:** The same 'feels like' heat value, with the temperature in degC.
+
+**Inputs:**
+
+- `t_c`: air temperature, in degC. Allowed: 26.67 (80 degF) or more.
+- `rel_hum`: relative humidity as a fraction. Allowed: 0.4 to 1.
+
+**Result:** Heat index, in degC.
+
+**It fails when:**
+
+- `t_c` is below 26.67 or `rel_hum` is below 0.4. The error kind is `out_of_range`.
+- An input is NaN or infinite. The error kind is `non_finite`.
+
+**Method:** It uses the published fit for degC. The coefficients are rounded, so the result differs from the degF form by less than 1e-6 K.
+
+**Example:** `heat_index_c(t_c, rel_hum)`: `heat_index_c(35.0, 0.6)` gives 45.05 degC.
+
+**How it fits:** See also [heat_index_f](#heat_index_f), [heat_index_c_or_air](#heat_index_c_or_air).
+
+### heat_index_f_or_air
+
+**In plain words:** Gives the heat index in degF, or the air temperature when the heat index does not apply.
+
+**Inputs:**
+
+- `t_f`: air temperature, in degF.
+- `rel_hum`: relative humidity as a fraction, 0 to 1.
+
+**Result:** Heat index, or `t_f` outside the fitted range.
+
+**It fails when:**
+
+- An input is NaN or infinite, or `rel_hum` is outside 0 to 1.
+
+**Method:** Same formula as heat_index_f, without the range error.
+
+**Example:** `heat_index_f_or_air(t_f, rel_hum)`: `heat_index_f_or_air(70.0, 0.85)` gives 70.0.
+
+**How it fits:** See also [heat_index_f](#heat_index_f), [heat_index_in_fitted_range](#heat_index_in_fitted_range).
+
+### heat_index_c_or_air
+
+**In plain words:** Gives the heat index in degC, or the air temperature when the heat index does not apply.
+
+**Inputs:**
+
+- `t_c`: air temperature, in degC.
+- `rel_hum`: relative humidity as a fraction, 0 to 1.
+
+**Result:** Heat index, or `t_c` outside the fitted range.
+
+**It fails when:**
+
+- An input is NaN or infinite, or `rel_hum` is outside 0 to 1.
+
+**Method:** Same formula as heat_index_c, without the range error.
+
+**Example:** `heat_index_c_or_air(t_c, rel_hum)`: `heat_index_c_or_air(20.0, 0.6)` gives 20.0.
+
+**How it fits:** See also [heat_index_c](#heat_index_c), [heat_index_in_fitted_range](#heat_index_in_fitted_range).
+
+### heat_index_in_fitted_range
+
+**In plain words:** Tells you whether the heat index formula applies to a temperature and humidity.
+
+**Inputs:**
+
+- `t_f`: air temperature, in degF.
+- `rel_hum`: relative humidity as a fraction.
+
+**Result:** `true` when `t_f` is 80 or more and `rel_hum` is 0.4 or more.
+
+**It fails when:**
+
+- It does not fail. A NaN gives `false`.
+
+**Method:** It compares the two inputs with the limits of the fit.
+
+**Example:** `heat_index_in_fitted_range(t_f, rel_hum)`: `heat_index_in_fitted_range(80.0, 0.4)` gives `true`.
+
+**How it fits:** See also [heat_index_f](#heat_index_f).
+
+### wind_chill_f
+
+**In plain words:** Tells you how cold the air feels with the wind. Use it for cold-weather displays.
+
+**Inputs:**
+
+- `t_f`: air temperature, in degF. Allowed: 50 or less.
+- `v_mph`: wind speed, in miles per hour. Allowed: more than 3.
+
+**Result:** Wind chill, in degF.
+
+**It fails when:**
+
+- `t_f` is above 50 or `v_mph` is 3 or less. The error kind is `out_of_range`.
+- An input is NaN or infinite. The error kind is `non_finite`.
+
+**Method:** It evaluates the formula of the US National Weather Service.
+
+**Example:** `wind_chill_f(t_f, v_mph)`: `wind_chill_f(0.0, 15.0)` gives -19.40 degF.
+
+**How it fits:** See also [wind_chill_c](#wind_chill_c), [wind_chill_f_or_air](#wind_chill_f_or_air).
+
+### wind_chill_f_or_air
+
+**In plain words:** Gives the wind chill in degF, or the air temperature when the wind chill does not apply.
+
+**Inputs:**
+
+- `t_f`: air temperature, in degF.
+- `v_mph`: wind speed, in miles per hour.
+
+**Result:** Wind chill, or `t_f` outside the valid range.
+
+**It fails when:**
+
+- An input is NaN or infinite.
+
+**Method:** Same formula as wind_chill_f, without the range error.
+
+**Example:** `wind_chill_f_or_air(t_f, v_mph)`: `wind_chill_f_or_air(60.0, 15.0)` gives 60.0.
+
+**How it fits:** See also [wind_chill_f](#wind_chill_f).
+
+### wind_chill_c
+
+**In plain words:** The same wind chill, with the temperature in degC and the wind in km/h.
+
+**Inputs:**
+
+- `t_c`: air temperature, in degC. Allowed: 10 or less.
+- `v_kmh`: wind speed, in km/h. Allowed: more than 4.828032.
+
+**Result:** Wind chill, in degC.
+
+**It fails when:**
+
+- `t_c` is above 10 or `v_kmh` is too low. The error kind is `out_of_range`.
+- An input is NaN or infinite. The error kind is `non_finite`.
+
+**Method:** It converts the units exactly (1 mph is 1.609344 km/h), uses the degF formula and converts the result back.
+
+**Example:** `wind_chill_c(t_c, v_kmh)`: `wind_chill_c(-10.0, 30.0)` gives -19.49 degC.
+
+**How it fits:** See also [wind_chill_f](#wind_chill_f), [wind_chill_c_or_air](#wind_chill_c_or_air).
+
+### wind_chill_c_or_air
+
+**In plain words:** Gives the wind chill in degC, or the air temperature when the wind chill does not apply.
+
+**Inputs:**
+
+- `t_c`: air temperature, in degC.
+- `v_kmh`: wind speed, in km/h.
+
+**Result:** Wind chill, or `t_c` outside the valid range.
+
+**It fails when:**
+
+- An input is NaN or infinite.
+
+**Method:** Same formula as wind_chill_c, without the range error.
+
+**Example:** `wind_chill_c_or_air(t_c, v_kmh)`: `wind_chill_c_or_air(20.0, 30.0)` gives 20.0.
+
+**How it fits:** See also [wind_chill_c](#wind_chill_c).
+
+### humidex
+
+**In plain words:** Tells you how hot and humid the air feels in the Canadian humidex scale.
+
+**Inputs:**
+
+- `t_c`: air temperature, in degC.
+- `dew_point_c`: dew point, in degC. Allowed: above -273.15 and not above `t_c`.
+
+**Result:** Humidex (a number on a degC-like scale).
+
+**It fails when:**
+
+- `dew_point_c` is above `t_c`. The error kind is `inconsistent_inputs`.
+- `dew_point_c` is at or below -273.15. The error kind is `out_of_range`.
+- An input is NaN or infinite. The error kind is `non_finite`.
+
+**Method:** It adds 0.5555 times the vapour pressure above 10 hPa to the temperature. The vapour pressure has its own formula, not the saturation function of the crate.
+
+**Example:** `humidex(t_c, dew_point_c)`: `humidex(30.0, 15.0)` gives 33.97.
+
+**How it fits:** See also [humidex_from_rh](#humidex_from_rh), [humidex_band](#humidex_band).
+
+### humidex_from_rh
+
+**In plain words:** The humidex from a temperature and a relative humidity.
+
+**Inputs:**
+
+- `t_c`: air temperature, in degC.
+- `rel_hum`: relative humidity as a fraction, 0 to 1.
+
+**Result:** Humidex.
+
+**It fails when:**
+
+- The errors of the dew-point function and of humidex. A relative humidity outside 0 to 1 is `out_of_range`.
+
+**Method:** It finds the dew point with t_dew_point_from_rel_hum and then calls humidex.
+
+**Example:** `humidex_from_rh(t_c, rel_hum)`: `humidex_from_rh(30.0, 0.5)` gives a value above 30.
+
+**How it fits:** See also [humidex](#humidex), [t_dew_point_from_rel_hum](#t_dew_point_from_rel_hum).
+
+### humidex_band
+
+**In plain words:** Puts a humidex value into one of five ranges.
+
+**Inputs:**
+
+- `h`: a humidex value.
+
+**Result:** One of `Under20`, `From20To29`, `From30To39`, `From40To45`, `Over45`.
+
+**It fails when:**
+
+- It does not fail. A NaN gives `Under20`.
+
+**Method:** It compares the value with 20, 30, 40 and 45. No health advice is given.
+
+**Example:** `humidex_band(h)`: `humidex_band(33.9)` gives `From30To39`.
+
+**How it fits:** See also [humidex](#humidex).
+
+
+## Air-conditioning processes
+
+These functions are in the `process` module of the Rust crate (SI units; `process::ip` has the same names in IP units). Each flow is a flow of DRY air, in kg/s. The balances for dry air, water and energy are derived for this crate at constant pressure; no handbook was read.
+
+### mix_streams
+
+**In plain words:** Mixes two air streams and gives the state of the mixture. Use it for return air and outside air.
+
+**Inputs:** `m1`, `m2` (dry-air flows, kg/s, above 0); `t1`, `t2` (degC); `w1`, `w2` (humidity ratios, kg/kg, 0 or more); `pressure` (Pa, above 0).
+
+**Result:** A `MixResult` with the dry-air flow, the dry-bulb temperature, the humidity ratio, the enthalpy, the relative humidity and `fog`. When `fog` is true, liquid water forms; the state shown is the formal one and the true final state is not computed.
+
+**It fails when:** a flow is 0 or below, a humidity ratio is below 0, the pressure is 0 or below, or a number is not finite.
+
+**Example:**
+
+```rust
+use ricemath_psychro::process;
+let r = process::mix_streams(1.0, 5.0, 0.004, 1.0, 25.0, 0.010, 101_325.0)?;
+assert!((r.hum_ratio - 0.007).abs() < 1e-15);
+```
+
+**With an uncertainty:** `mix_streams_u` (inputs independent; first-order, central differences).
+
+### mix_fraction_for_temperature
+
+**In plain words:** Finds the share of stream 1 in the mixture that gives a wanted temperature.
+
+**Inputs:** `t1`, `w1`, `t2`, `w2`, `t_target` (degC) and `pressure` (Pa).
+
+**Result:** The dry-air mass fraction of stream 1, from 0 to 1.
+
+**It fails when:** `t_target` is outside the two stream temperatures, or `t1` equals `t2`.
+
+**Example:**
+
+```rust
+use ricemath_psychro::process;
+let f = process::mix_fraction_for_temperature(30.0, 0.012, 10.0, 0.004, 20.0, 101_325.0)?;
+assert!(f > 0.4 && f < 0.6);
+```
+
+### mix_fraction_for_humidity
+
+**In plain words:** Finds the share of stream 1 that gives a wanted humidity ratio: `(w_target - w2) / (w1 - w2)`.
+
+**Inputs:** `w1`, `w2`, `w_target` (kg/kg).
+
+**Result:** The dry-air mass fraction of stream 1, from 0 to 1.
+
+**It fails when:** `w_target` is outside the two streams, or `w1` equals `w2`.
+
+**Example:**
+
+```rust
+use ricemath_psychro::process;
+assert!((process::mix_fraction_for_humidity(0.010, 0.004, 0.008)? - 2.0 / 3.0).abs() < 1e-15);
+```
+
+### sensible_heat
+
+**In plain words:** The heat to warm or cool air when its humidity ratio does not change, in W for a flow in kg/s.
+
+**Inputs:** `m` (kg/s), `t_in`, `t_out` (degC), `w` (kg/kg), `pressure` (Pa).
+
+**Result:** `m (h(t_out, w) - h(t_in, w))`; positive for heating.
+
+**It fails when:** `w` is below 0 or the pressure is 0 or below.
+
+**Example:**
+
+```rust
+use ricemath_psychro::process;
+let q = process::sensible_heat(1.0, 10.0, 20.0, 0.005, 101_325.0)?;
+assert!(q > 10_000.0);
+```
+
+### coil_loads
+
+**In plain words:** The condensate and the heat taken out by a cooling coil that also dries the air, split into a sensible and a latent part.
+
+**Inputs:** `m` (kg/s), `t_in`, `w_in`, `t_out`, `w_out`, `t_condensate` (degC).
+
+**Result:** `CoilLoads`: condensate flow, total, sensible, latent and sensible heat ratio. The split is a convention: the sensible part is the cooling at the outlet humidity ratio. The condensate enthalpy uses 4186 J/(kg K), a round value that is not from a read source.
+
+**It fails when:** a flow is 0 or below, a humidity ratio is below 0, or `w_out` is above `w_in`.
+
+**Example:**
+
+```rust
+use ricemath_psychro::process;
+let c = process::coil_loads(1.0, 30.0, 0.0140, 12.0, 0.0085, 12.0)?;
+assert!((c.condensate_flow - 0.0055).abs() < 1e-15);
+```
+
+**With an uncertainty:** `coil_loads_u`.
+
+### humidify_steam
+
+**In plain words:** The state of the air after steam is added. You give the specific enthalpy of the steam in the reference state of the crate (liquid water at 0 degC is 0); the crate has no steam table.
+
+**Inputs:** `m`, `steam_flow` (kg/s), `t_in` (degC), `w_in` (kg/kg), `steam_enthalpy` (J/kg), `pressure` (Pa).
+
+**Result:** A `ProcessState` with temperature, humidity ratio, enthalpy and relative humidity.
+
+**It fails when:** `m` is 0 or below, the steam flow or humidity ratio is below 0, or a number is not finite.
+
+**Example:**
+
+```rust
+use ricemath_psychro::process;
+let s = process::humidify_steam(1.0, 20.0, 0.005, 0.002, 2.676e6, 101_325.0)?;
+assert!((s.hum_ratio - 0.007).abs() < 1e-15);
+```
+
+### humidify_adiabatic
+
+**In plain words:** The state after a spray or pad humidifier or a direct evaporative cooler. The wet-bulb temperature stays constant.
+
+**Inputs:** `t_in` (degC), `w_in` (kg/kg), `effectiveness` (0 to 1), `pressure` (Pa).
+
+**Result:** A `ProcessState`; `t_out = t_in - effectiveness (t_in - t_wb)`.
+
+**It fails when:** the effectiveness is outside 0 to 1, or the humidity ratio is below 0.
+
+**Example:**
+
+```rust
+use ricemath_psychro::process;
+let s = process::humidify_adiabatic(35.0, 0.010, 0.8, 101_325.0)?;
+assert!(s.t_dry_bulb < 35.0);
+```
+
+### coil_bypass
+
+**In plain words:** The air state after a coil with a bypass factor: a share of the air passes the coil unchanged, the rest leaves saturated at the apparatus dew point. Textbooks often define the factor with temperatures, and then the values differ a little.
+
+**Inputs:** `t_in` (degC), `w_in` (kg/kg), `t_apparatus_dew_point` (degC), `bypass_factor` (0 to 1), `pressure` (Pa).
+
+**Result:** A `ProcessState`. Factor 1 gives the inlet air; factor 0 gives the saturated air.
+
+**It fails when:** the bypass factor is outside 0 to 1, or the humidity ratio is below 0.
+
+**Example:**
+
+```rust
+use ricemath_psychro::process;
+let s = process::coil_bypass(28.0, 0.012, 8.0, 0.2, 101_325.0)?;
+assert!(s.t_dry_bulb > 8.0 && s.t_dry_bulb < 28.0);
+```
+
+### bypass_factor_of
+
+**In plain words:** The bypass factor from enthalpies: `(h_out - h_adp) / (h_in - h_adp)`.
+
+**Inputs:** `h_in`, `h_out`, `h_adp` (J/kg of dry air).
+
+**Result:** The factor, without a unit.
+
+**It fails when:** `h_in` equals `h_adp`.
+
+**Example:**
+
+```rust
+use ricemath_psychro::process;
+assert_eq!(process::bypass_factor_of(80_000.0, 40_000.0, 30_000.0)?, 0.2);
+```
+
+### dry_air_mass_flow
+
+**In plain words:** Turns a volume flow of moist air into a flow of dry air: `volume_flow / v`.
+
+**Inputs:** `volume_flow` (m3/s, above 0), `t` (degC), `w` (kg/kg), `pressure` (Pa).
+
+**Result:** The dry-air flow, in kg/s.
+
+**It fails when:** the volume flow is 0 or below, the humidity ratio is below 0, or the pressure is 0 or below.
+
+**Example:**
+
+```rust
+use ricemath_psychro::process;
+let m = process::dry_air_mass_flow(1.0, 20.0, 0.005, 101_325.0)?;
+assert!(m > 1.1 && m < 1.2);
+```
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

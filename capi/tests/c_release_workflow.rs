@@ -120,3 +120,71 @@ fn doc_has_prebuilt_archives_section() -> Check {
     )?;
     need(doc.contains("sha256sum -c SHA256SUMS.txt"), "verify")
 }
+
+fn check_matrix(text: &str) -> Check {
+    need(
+        text.matches("          - target: ").count() == 10,
+        "10 matrix entries",
+    )?;
+    for t in ["aarch64-pc-windows-msvc", "os: windows-11-arm"] {
+        need(text.contains(t), &format!("missing {t}"))?;
+    }
+    need(
+        text.matches("level: baseline").count() == 6,
+        "6 baseline entries",
+    )?;
+    for l in ["x86-64-v3", "x86-64-v4"] {
+        need(
+            text.matches(&format!("level: {l}")).count() == 2,
+            "two entries per level",
+        )?;
+    }
+    need(
+        text.contains("-C target-cpu=$LEVEL -C target-feature=-fma"),
+        "RUSTFLAGS text",
+    )?;
+    need(!text.contains("target-cpu=native"), "native is not allowed")?;
+    need(
+        text.contains("-arch=$arch -host_arch=$arch"),
+        "arch from target",
+    )?;
+    need(
+        text.contains("Microsoft.VisualStudio.Component.VC.Tools.ARM64"),
+        "ARM64 component",
+    )?;
+    need(text.contains("built and not run"), "not-run line")?;
+    need(
+        text.contains("RICEMATH_PSYCHRO_LIB"),
+        "replay on the archive library",
+    )?;
+    need(text.contains("test \"${#archives[@]}\" -eq 10"), "count 10")?;
+    need(!text.contains("-eq 5"), "old count")
+}
+
+#[test]
+fn matrix_has_ten_entries_flags_and_count() -> Check {
+    check_matrix(&read(".github/workflows/c-release.yml")?)
+}
+
+#[test]
+fn matrix_check_fails_without_the_fma_flag() -> Check {
+    let bad = read(".github/workflows/c-release.yml")?.replace("-C target-feature=-fma", "");
+    need(check_matrix(&bad).is_err(), "matrix check did not fail")
+}
+
+#[test]
+fn doc_lists_archives_normal_first() -> Check {
+    let doc = read("docs/c-api.md")?;
+    let at = doc.find("## Prebuilt archives").ok_or("section")?;
+    let part = &doc[at..];
+    let normal = part
+        .find("| `ricemath-psychro-capi-<version>-<target>`")
+        .ok_or("normal row")?;
+    let v3 = part.find("-x86-64-v3`").ok_or("v3 row")?;
+    need(normal < v3, "normal archive first")?;
+    need(part.contains("-x86-64-v4`"), "v4 row")?;
+    need(
+        part.contains("/lib64/ld-linux-x86-64.so.2 --help"),
+        "level command",
+    )
+}
