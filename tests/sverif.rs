@@ -336,6 +336,9 @@ fn documentation_describes_present_bindings() {
 #[test]
 fn generated_exclusion_documentation_is_current() {
     // Given spec prose, when checked through its generator, then it is current without numeric edits.
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let result = std::process::Command::new("python3")
         .args(["-I", "tools/oracle/specgen.py", "--check-exclusions"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
@@ -1035,6 +1038,9 @@ fn fresh_vapor_pressure_deficit_balances_saturation_pressure() {
 }
 
 fn read_pinned_upstream(root: &std::path::Path) -> Option<String> {
+    if !tool_present("git", "--version") {
+        return None;
+    }
     let git = |args: &[&str]| {
         std::process::Command::new("git")
             .args(args)
