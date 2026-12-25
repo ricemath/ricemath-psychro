@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 ricemath contributors
 """Four threads replay the fixture rows with the same bits as one thread; the GIL state holds."""
 
