@@ -1247,7 +1247,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 ## Comfort indices
 
-Languages with these functions: Rust, C, Go, Ada and (comfort only) WebAssembly. Excel does not have them; see its page.
+Languages with these functions: Rust, C, Go, Ada and WebAssembly (the wasm module has them as exports; see `docs/wasm.md`). Excel does not have them; see its page.
 
 These functions are in the module `comfort`. Relative humidity is a fraction from 0 to 1. Each has an `f32` form in `comfort::single`. The heat index, wind chill and humidex also have `_u` forms (`heat_index_f_u`, `heat_index_c_u`, `wind_chill_f_u`, `wind_chill_c_u`, `humidex_u`, `humidex_from_rh_u`): they take measured numbers and one extra `fit_uncertainty` (0 for none) that is added in quadrature.
 
@@ -1511,7 +1511,7 @@ These functions are in the module `comfort`. Relative humidity is a fraction fro
 
 ## Air-conditioning processes
 
-These functions are in the `process` module of the Rust crate (SI units; `process::ip` has the same names in IP units). Each flow is a flow of DRY air, in kg/s. The balances for dry air, water and energy are derived for this crate at constant pressure; no handbook was read.
+These functions are in the `process` module of the Rust crate (SI units; `process::ip` has the same names in IP units). The WebAssembly module has the 20 forms as exports with the suffix `_si` or `_ip` (for example `mix_streams_si`). Ada has the IP forms; the SI forms are not offered in Ada, because the Ada SI package has no enthalpy, wet-bulb or volume function. Each flow is a flow of DRY air, in kg/s. The balances for dry air, water and energy are derived for this crate at constant pressure; no handbook was read.
 
 ### mix_streams
 
