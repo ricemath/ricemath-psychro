@@ -47,6 +47,8 @@ node --test .github/workflows/gate-prerequisites.mjs
 
 step "public text describes user-visible behavior"
 bash tools/lint/check_user_text.sh
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
 
 step "user pages: plain words, Languages line, footer, banned text (self-test first)"
 python3 -I tools/check_pages.py --self-test
