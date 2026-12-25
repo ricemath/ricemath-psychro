@@ -897,6 +897,61 @@ Each function exists in the SI form (name ends with `Si`) and in the IP form (na
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-psychro/issues). The C# files are at <https://github.com/ricemath/ricemath-psychro/tree/main/csharp>.
 
+<!-- comfort-functions:begin (python3 -I tools/gen_comfort_pages.py) -->
+
+## Comfort and air process functions
+
+This language has the 44 comfort and air process functions of the C library. Each method takes numbers and returns the value, or a result record for a process. A name with `_f32` takes 32-bit numbers. A name with `_si` or `_ip` is a process in SI or IP units.
+
+| Function | What it does |
+|---|---|
+| `Comfort.HeatIndexF` | t_f in degF, rel_hum a fraction; result degF. |
+| `Comfort.HeatIndexC` | t_c in degC, rel_hum a fraction; result degC. |
+| `Comfort.HeatIndexFOrAir` | as heat_index_f; the air temperature outside the fit. |
+| `Comfort.HeatIndexCOrAir` | as heat_index_c; the air temperature outside the fit. |
+| `Comfort.WindChillF` | t_f in degF, v_mph in mph; result degF. |
+| `Comfort.WindChillC` | t_c in degC, v_kmh in km/h; result degC. |
+| `Comfort.WindChillFOrAir` | as wind_chill_f; the air temperature outside the range. |
+| `Comfort.WindChillCOrAir` | as wind_chill_c; the air temperature outside the range. |
+| `Comfort.Humidex` | t_c and dew_point_c in degC; result humidex number. |
+| `Comfort.HumidexFromRh` | t_c in degC, rel_hum a fraction; result humidex number. |
+| `Comfort.HeatIndexInFittedRange` | 1 inside the fitted range (t_f degF), else 0; NaN gives 0. |
+| `Comfort.HumidexBand` | Humidex band code 0 to 4. |
+| `Comfort.HeatIndexFF32` | t_f in degF, rel_hum a fraction; result degF. |
+| `Comfort.HeatIndexCF32` | t_c in degC, rel_hum a fraction; result degC. |
+| `Comfort.HeatIndexFOrAirF32` | as heat_index_f; the air temperature outside the fit. |
+| `Comfort.HeatIndexCOrAirF32` | as heat_index_c; the air temperature outside the fit. |
+| `Comfort.WindChillFF32` | t_f in degF, v_mph in mph; result degF. |
+| `Comfort.WindChillCF32` | t_c in degC, v_kmh in km/h; result degC. |
+| `Comfort.WindChillFOrAirF32` | as wind_chill_f; the air temperature outside the range. |
+| `Comfort.WindChillCOrAirF32` | as wind_chill_c; the air temperature outside the range. |
+| `Comfort.HumidexF32` | t_c and dew_point_c in degC; result humidex number. |
+| `Comfort.HumidexFromRhF32` | t_c in degC, rel_hum a fraction; result humidex number. |
+| `Comfort.HeatIndexInFittedRangeF32` | 1 inside the fitted range (t_f degF), else 0; NaN gives 0. |
+| `Comfort.HumidexBandF32` | Humidex band code 0 to 4. |
+| `Comfort.MixStreamsSi` | Mix two streams; flows per dry air. |
+| `Comfort.MixFractionForTemperatureSi` | Fraction of stream 1 for a target temperature. |
+| `Comfort.MixFractionForHumiditySi` | Fraction of stream 1 for a target humidity ratio. |
+| `Comfort.SensibleHeatSi` | Sensible heat of a stream with no condensate. |
+| `Comfort.CoilLoadsSi` | Loads of a cooling and dehumidifying coil. |
+| `Comfort.HumidifySteamSi` | Add steam to a stream. |
+| `Comfort.HumidifyAdiabaticSi` | Spray or pad humidifier. |
+| `Comfort.CoilBypassSi` | Coil with a bypass factor. |
+| `Comfort.BypassFactorOfSi` | Bypass factor from enthalpies. |
+| `Comfort.DryAirMassFlowSi` | Dry-air mass flow from a volume flow. |
+| `Comfort.MixStreamsIp` | Mix two streams; flows per dry air. |
+| `Comfort.MixFractionForTemperatureIp` | Fraction of stream 1 for a target temperature. |
+| `Comfort.MixFractionForHumidityIp` | Fraction of stream 1 for a target humidity ratio. |
+| `Comfort.SensibleHeatIp` | Sensible heat of a stream with no condensate. |
+| `Comfort.CoilLoadsIp` | Loads of a cooling and dehumidifying coil. |
+| `Comfort.HumidifySteamIp` | Add steam to a stream. |
+| `Comfort.HumidifyAdiabaticIp` | Spray or pad humidifier. |
+| `Comfort.CoilBypassIp` | Coil with a bypass factor. |
+| `Comfort.BypassFactorOfIp` | Bypass factor from enthalpies. |
+| `Comfort.DryAirMassFlowIp` | Dry-air mass flow from a volume flow. |
+
+<!-- comfort-functions:end -->
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
