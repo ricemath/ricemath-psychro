@@ -1,6 +1,276 @@
 {
   "functions": [
     {
+      "id": "HEAT_INDEX_F",
+      "name": "HEAT_INDEX_F",
+      "description": "Heat index in degF from air temperature and relative humidity.",
+      "parameters": [
+        {
+          "name": "t_f",
+          "description": "Air temperature in degF, inside the fitted range of the formula.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_hum",
+          "description": "Relative humidity fraction, 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HEAT_INDEX_C",
+      "name": "HEAT_INDEX_C",
+      "description": "Heat index in degC from air temperature and relative humidity.",
+      "parameters": [
+        {
+          "name": "t_c",
+          "description": "Air temperature in degC, inside the fitted range of the formula.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_hum",
+          "description": "Relative humidity fraction, 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HEAT_INDEX_F_OR_AIR",
+      "name": "HEAT_INDEX_F_OR_AIR",
+      "description": "Heat index in degF, or the air temperature when the heat index does not apply.",
+      "parameters": [
+        {
+          "name": "t_f",
+          "description": "Air temperature in degF.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_hum",
+          "description": "Relative humidity fraction, 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HEAT_INDEX_C_OR_AIR",
+      "name": "HEAT_INDEX_C_OR_AIR",
+      "description": "Heat index in degC, or the air temperature when the heat index does not apply.",
+      "parameters": [
+        {
+          "name": "t_c",
+          "description": "Air temperature in degC.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_hum",
+          "description": "Relative humidity fraction, 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HEAT_INDEX_IN_FITTED_RANGE",
+      "name": "HEAT_INDEX_IN_FITTED_RANGE",
+      "description": "Tells whether a point is inside the fitted range of the heat index formula.",
+      "parameters": [
+        {
+          "name": "t_f",
+          "description": "Air temperature in degF.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_hum",
+          "description": "Relative humidity fraction, 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WIND_CHILL_F",
+      "name": "WIND_CHILL_F",
+      "description": "Wind chill in degF from air temperature and wind speed.",
+      "parameters": [
+        {
+          "name": "t_f",
+          "description": "Air temperature in degF.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_mph",
+          "description": "Wind speed in miles per hour.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WIND_CHILL_C",
+      "name": "WIND_CHILL_C",
+      "description": "Wind chill in degC from air temperature and wind speed.",
+      "parameters": [
+        {
+          "name": "t_c",
+          "description": "Air temperature in degC.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_kmh",
+          "description": "Wind speed in kilometres per hour.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WIND_CHILL_F_OR_AIR",
+      "name": "WIND_CHILL_F_OR_AIR",
+      "description": "Wind chill in degF, or the air temperature when the wind chill does not apply.",
+      "parameters": [
+        {
+          "name": "t_f",
+          "description": "Air temperature in degF.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_mph",
+          "description": "Wind speed in miles per hour.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WIND_CHILL_C_OR_AIR",
+      "name": "WIND_CHILL_C_OR_AIR",
+      "description": "Wind chill in degC, or the air temperature when the wind chill does not apply.",
+      "parameters": [
+        {
+          "name": "t_c",
+          "description": "Air temperature in degC.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_kmh",
+          "description": "Wind speed in kilometres per hour.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HUMIDEX",
+      "name": "HUMIDEX",
+      "description": "Humidex from air temperature and dew-point temperature.",
+      "parameters": [
+        {
+          "name": "t_c",
+          "description": "Air temperature in degC.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dew_point_c",
+          "description": "Dew-point temperature in degC.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HUMIDEX_FROM_RH",
+      "name": "HUMIDEX_FROM_RH",
+      "description": "Humidex from air temperature and relative humidity.",
+      "parameters": [
+        {
+          "name": "t_c",
+          "description": "Air temperature in degC.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_hum",
+          "description": "Relative humidity fraction, 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HUMIDEX_BAND",
+      "name": "HUMIDEX_BAND",
+      "description": "Comfort band of a humidex value.",
+      "parameters": [
+        {
+          "name": "humidex",
+          "description": "Humidex value.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "CALC_FROM_REL_HUM",
       "name": "CALC_FROM_REL_HUM",
       "description": "All IP moist-air properties from relative humidity.",
@@ -4181,6 +4451,814 @@
         {
           "name": "hum_ratio",
           "description": "Humidity ratio in kg/kg, 0 or more; floored at 1e-7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MIX_STREAMS",
+      "name": "MIX_STREAMS",
+      "description": "Mixes two moist-air streams. In IP units.",
+      "parameters": [
+        {
+          "name": "m1",
+          "description": "Dry-air mass flow of stream 1, in lb/s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t1",
+          "description": "Dry-bulb temperature of stream 1, in degF.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w1",
+          "description": "Humidity ratio of stream 1, in kg/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m2",
+          "description": "Dry-air mass flow of stream 2, in lb/s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t2",
+          "description": "Dry-bulb temperature of stream 2, in degF.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w2",
+          "description": "Humidity ratio of stream 2, in kg/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MIX_FRACTION_FOR_TEMPERATURE",
+      "name": "MIX_FRACTION_FOR_TEMPERATURE",
+      "description": "Dry-air mass fraction of stream 1 that gives a target dry-bulb temperature. In IP units.",
+      "parameters": [
+        {
+          "name": "t1",
+          "description": "Dry-bulb temperature of stream 1, in degF.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w1",
+          "description": "Humidity ratio of stream 1, in kg/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t2",
+          "description": "Dry-bulb temperature of stream 2, in degF.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w2",
+          "description": "Humidity ratio of stream 2, in kg/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_target",
+          "description": "Target dry-bulb temperature, in degF.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MIX_FRACTION_FOR_HUMIDITY",
+      "name": "MIX_FRACTION_FOR_HUMIDITY",
+      "description": "Dry-air mass fraction of stream 1 that gives a target humidity ratio. In IP units.",
+      "parameters": [
+        {
+          "name": "w1",
+          "description": "Humidity ratio of stream 1, in kg/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w2",
+          "description": "Humidity ratio of stream 2, in kg/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w_target",
+          "description": "Target humidity ratio, in kg/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SENSIBLE_HEAT",
+      "name": "SENSIBLE_HEAT",
+      "description": "Sensible heat flow that heats or cools a moist-air stream. In IP units.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Dry-air mass flow, in lb/s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_in",
+          "description": "Inlet dry-bulb temperature, in degF.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_out",
+          "description": "Outlet dry-bulb temperature, in degF.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w",
+          "description": "Humidity ratio, in kg/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COIL_LOADS",
+      "name": "COIL_LOADS",
+      "description": "Loads of a cooling coil that dehumidifies a moist-air stream. In IP units.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Dry-air mass flow, in lb/s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_in",
+          "description": "Inlet dry-bulb temperature, in degF.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w_in",
+          "description": "Inlet humidity ratio, in kg/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_out",
+          "description": "Outlet dry-bulb temperature, in degF.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w_out",
+          "description": "Outlet humidity ratio, in kg/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_condensate",
+          "description": "Condensate temperature, in degF.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HUMIDIFY_STEAM",
+      "name": "HUMIDIFY_STEAM",
+      "description": "State of moist air after steam injection. In IP units.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Dry-air mass flow, in lb/s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_in",
+          "description": "Inlet dry-bulb temperature, in degF.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w_in",
+          "description": "Inlet humidity ratio, in kg/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "steam_flow",
+          "description": "Steam mass flow, in lb/s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "steam_enthalpy",
+          "description": "Steam enthalpy, in Btu/lb.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HUMIDIFY_ADIABATIC",
+      "name": "HUMIDIFY_ADIABATIC",
+      "description": "State of moist air after adiabatic humidification. In IP units.",
+      "parameters": [
+        {
+          "name": "t_in",
+          "description": "Inlet dry-bulb temperature, in degF.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w_in",
+          "description": "Inlet humidity ratio, in kg/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "effectiveness",
+          "description": "Saturation effectiveness, 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COIL_BYPASS",
+      "name": "COIL_BYPASS",
+      "description": "State of moist air that leaves a cooling coil with a bypass factor. In IP units.",
+      "parameters": [
+        {
+          "name": "t_in",
+          "description": "Inlet dry-bulb temperature, in degF.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w_in",
+          "description": "Inlet humidity ratio, in kg/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_apparatus_dew_point",
+          "description": "Apparatus dew-point temperature, in degF.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bypass_factor",
+          "description": "Bypass factor, 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BYPASS_FACTOR_OF",
+      "name": "BYPASS_FACTOR_OF",
+      "description": "Bypass factor of a coil from three enthalpies. In IP units.",
+      "parameters": [
+        {
+          "name": "h_in",
+          "description": "Inlet enthalpy, in Btu/lb.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_out",
+          "description": "Outlet enthalpy, in Btu/lb.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_adp",
+          "description": "Enthalpy at the apparatus dew point, in Btu/lb.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DRY_AIR_MASS_FLOW",
+      "name": "DRY_AIR_MASS_FLOW",
+      "description": "Dry-air mass flow from a volume flow. In IP units.",
+      "parameters": [
+        {
+          "name": "volume_flow",
+          "description": "Volume flow, in ft3/s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Dry-bulb temperature, in degF.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w",
+          "description": "Humidity ratio, in kg/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in psi, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_MIX_STREAMS",
+      "name": "SI_MIX_STREAMS",
+      "description": "Mixes two moist-air streams. In SI units.",
+      "parameters": [
+        {
+          "name": "m1",
+          "description": "Dry-air mass flow of stream 1, in kg/s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t1",
+          "description": "Dry-bulb temperature of stream 1, in degC.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w1",
+          "description": "Humidity ratio of stream 1, in kg/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m2",
+          "description": "Dry-air mass flow of stream 2, in kg/s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t2",
+          "description": "Dry-bulb temperature of stream 2, in degC.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w2",
+          "description": "Humidity ratio of stream 2, in kg/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SI_MIX_FRACTION_FOR_TEMPERATURE",
+      "name": "SI_MIX_FRACTION_FOR_TEMPERATURE",
+      "description": "Dry-air mass fraction of stream 1 that gives a target dry-bulb temperature. In SI units.",
+      "parameters": [
+        {
+          "name": "t1",
+          "description": "Dry-bulb temperature of stream 1, in degC.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w1",
+          "description": "Humidity ratio of stream 1, in kg/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t2",
+          "description": "Dry-bulb temperature of stream 2, in degC.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w2",
+          "description": "Humidity ratio of stream 2, in kg/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_target",
+          "description": "Target dry-bulb temperature, in degC.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_MIX_FRACTION_FOR_HUMIDITY",
+      "name": "SI_MIX_FRACTION_FOR_HUMIDITY",
+      "description": "Dry-air mass fraction of stream 1 that gives a target humidity ratio. In SI units.",
+      "parameters": [
+        {
+          "name": "w1",
+          "description": "Humidity ratio of stream 1, in kg/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w2",
+          "description": "Humidity ratio of stream 2, in kg/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w_target",
+          "description": "Target humidity ratio, in kg/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_SENSIBLE_HEAT",
+      "name": "SI_SENSIBLE_HEAT",
+      "description": "Sensible heat flow that heats or cools a moist-air stream. In SI units.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Dry-air mass flow, in kg/s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_in",
+          "description": "Inlet dry-bulb temperature, in degC.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_out",
+          "description": "Outlet dry-bulb temperature, in degC.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w",
+          "description": "Humidity ratio, in kg/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_COIL_LOADS",
+      "name": "SI_COIL_LOADS",
+      "description": "Loads of a cooling coil that dehumidifies a moist-air stream. In SI units.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Dry-air mass flow, in kg/s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_in",
+          "description": "Inlet dry-bulb temperature, in degC.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w_in",
+          "description": "Inlet humidity ratio, in kg/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_out",
+          "description": "Outlet dry-bulb temperature, in degC.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w_out",
+          "description": "Outlet humidity ratio, in kg/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_condensate",
+          "description": "Condensate temperature, in degC.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SI_HUMIDIFY_STEAM",
+      "name": "SI_HUMIDIFY_STEAM",
+      "description": "State of moist air after steam injection. In SI units.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Dry-air mass flow, in kg/s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_in",
+          "description": "Inlet dry-bulb temperature, in degC.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w_in",
+          "description": "Inlet humidity ratio, in kg/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "steam_flow",
+          "description": "Steam mass flow, in kg/s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "steam_enthalpy",
+          "description": "Steam enthalpy, in J/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SI_HUMIDIFY_ADIABATIC",
+      "name": "SI_HUMIDIFY_ADIABATIC",
+      "description": "State of moist air after adiabatic humidification. In SI units.",
+      "parameters": [
+        {
+          "name": "t_in",
+          "description": "Inlet dry-bulb temperature, in degC.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w_in",
+          "description": "Inlet humidity ratio, in kg/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "effectiveness",
+          "description": "Saturation effectiveness, 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SI_COIL_BYPASS",
+      "name": "SI_COIL_BYPASS",
+      "description": "State of moist air that leaves a cooling coil with a bypass factor. In SI units.",
+      "parameters": [
+        {
+          "name": "t_in",
+          "description": "Inlet dry-bulb temperature, in degC.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w_in",
+          "description": "Inlet humidity ratio, in kg/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_apparatus_dew_point",
+          "description": "Apparatus dew-point temperature, in degC.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bypass_factor",
+          "description": "Bypass factor, 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Total pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SI_BYPASS_FACTOR_OF",
+      "name": "SI_BYPASS_FACTOR_OF",
+      "description": "Bypass factor of a coil from three enthalpies. In SI units.",
+      "parameters": [
+        {
+          "name": "h_in",
+          "description": "Inlet enthalpy, in J/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_out",
+          "description": "Outlet enthalpy, in J/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_adp",
+          "description": "Enthalpy at the apparatus dew point, in J/kg.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SI_DRY_AIR_MASS_FLOW",
+      "name": "SI_DRY_AIR_MASS_FLOW",
+      "description": "Dry-air mass flow from a volume flow. In SI units.",
+      "parameters": [
+        {
+          "name": "volume_flow",
+          "description": "Volume flow, in m3/s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Dry-bulb temperature, in degC.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w",
+          "description": "Humidity ratio, in kg/kg.",
           "type": "number",
           "dimensionality": "scalar"
         },
