@@ -17,10 +17,11 @@ Usage: python3 -I tools/check_user_text.py [--self-test] [ROOT]
 import re
 import sys
 import tempfile
+from collections.abc import Iterator
 from pathlib import Path
 
 # Work notes in docs/*.md that no page links to. Each entry: path -> reason.
-WORK_NOTES = {}
+WORK_NOTES: dict[str, str] = {}
 
 PATTERNS = [
     (re.compile(r"\bplan rows?\b", re.IGNORECASE), "internal word 'plan row'"),
@@ -32,34 +33,40 @@ SPEC_KEYS = ("source", "via", "read", "locator", "note")
 SPEC_KEY_RE = re.compile(r"^(\s*)(?:- )?(" + "|".join(SPEC_KEYS) + r"):")
 YAML_KEY_RE = re.compile(r"^\s*(?:- )?[A-Za-z_]+:")
 
+Hit = tuple[Path, int, str]
 
-def _docs_files(root: Path):
+
+def _docs_files(root: Path) -> Iterator[Path]:
+    """Yield docs/*.md files that are not listed as work notes."""
     for path in sorted((root / "docs").glob("*.md")):
         if path.relative_to(root).as_posix() not in WORK_NOTES:
             yield path
 
 
-def _tree_files(base: Path):
+def _tree_files(base: Path) -> Iterator[Path]:
+    """Yield text files under base, if base is a folder."""
     if base.is_dir():
         for path in sorted(base.rglob("*")):
             if path.is_file() and path.suffix in {".md", ".html", ".txt", ".rst"}:
                 yield path
 
 
-def user_files(root: Path):
+def user_files(root: Path) -> Iterator[Path]:
+    """Yield every file that a user reads, once each."""
     candidates = [root / "README.md", root / "CHANGELOG.md"]
     candidates += sorted(root.glob("*/README.md"))
     candidates += _docs_files(root)
     for sub in ("docs/pages", "docs/guide", "docs/validation"):
         candidates += _tree_files(root / sub)
-    seen = set()
+    seen: set[Path] = set()
     for path in candidates:
         if path.is_file() and path not in seen:
             seen.add(path)
             yield path
 
 
-def scan_markdown(path: Path, root: Path):
+def scan_markdown(path: Path) -> Iterator[Hit]:
+    """Yield the lines of a Markdown file outside code blocks."""
     in_code = False
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         if line.lstrip().startswith("```"):
@@ -69,7 +76,8 @@ def scan_markdown(path: Path, root: Path):
             yield path, number, line
 
 
-def scan_spec(path: Path):
+def scan_spec(path: Path) -> Iterator[Hit]:
+    """Yield the citation field lines of a spec file, with their continuation lines."""
     lines = path.read_text(encoding="utf-8").splitlines()
     for index, line in enumerate(lines):
         match = SPEC_KEY_RE.match(line)
@@ -87,16 +95,18 @@ def scan_spec(path: Path):
             yield path, follow + 1, text
 
 
-def scan_rust_docs(path: Path):
+def scan_rust_docs(path: Path) -> Iterator[Hit]:
+    """Yield the doc comment lines of a Rust file."""
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         stripped = line.lstrip()
         if stripped.startswith(("///", "//!")):
             yield path, number, line
 
 
-def collect(root: Path):
+def collect(root: Path) -> Iterator[Hit]:
+    """Yield every checked line under root."""
     for path in user_files(root):
-        yield from scan_markdown(path, root)
+        yield from scan_markdown(path)
     spec = root / "spec"
     if spec.is_dir():
         for path in sorted(spec.rglob("*.yaml")):
@@ -107,17 +117,20 @@ def collect(root: Path):
             yield from scan_rust_docs(path)
 
 
-def check(root: Path):
-    failures = []
+def check(root: Path) -> list[str]:
+    """Return one failure line per internal word found under root."""
+    failures: list[str] = []
     for path, number, line in collect(root):
         for pattern, reason in PATTERNS:
             if pattern.search(line):
-                failures.append(f"{path.relative_to(root).as_posix()}:{number}: {reason}: {line.strip()}")
+                rel = path.relative_to(root).as_posix()
+                failures.append(f"{rel}:{number}: {reason}: {line.strip()}")
                 break
     return failures
 
 
-def self_test():
+def self_test() -> int:
+    """Check that the rules fail on bad text and pass on good text."""
     cases = [
         ("README.md", "Use the plan row for this.", False),
         ("docs/guide/x.md", "See PSYCHRO-COMFORT-INDICES-RS for the source.", False),
@@ -146,7 +159,8 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the self-test, or check the repository (or the root given)."""
     if argv and argv[0] == "--self-test":
         return self_test()
     root = Path(argv[0]) if argv else Path(__file__).resolve().parent.parent
