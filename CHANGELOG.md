@@ -8,6 +8,7 @@ Before version 1.0, a change of the minor number can change the API.
 ## Unreleased
 
 - LibreOffice Calc: the new folder `libreoffice/` makes one extension file (`.oxt`) with 43 Calc functions (`PSYCHRO_...`, IP units) over the C library. `tools/gen_libreoffice.py` writes the sources; `tools/build_oxt.py` makes the file with fixed times, so two builds are equal.
+- The gate step "Ada: gnatcheck" prints each finding (file, line, column and rule text) from `gnatcheck.out` when it fails, and deletes an old `gnatcheck.out` before it runs.
 - MATLAB and Octave have the forms with an uncertainty of all 172 functions of the C header `ricemath_psychro_uncertain.h` (`ricemath.psychro.sat_vap_pres_si_u` and others, written by `tools/matlab/gen_mex.py`; the correlated `_propagate` forms are not bound). A new Octave coverage test reads the C header and fails with the name of a missing function.
 - Java: `java/README.md` now gives both the SI and IP units for each two-form function; previously it listed IP units (`degF`, `psi`, `lb/lb`, `Btu/lb`, `ft3/lb`, `ft`) as "(SI form)".
 - Perl has the forms with an uncertainty of all 172 functions of the C header `ricemath_psychro_uncertain.h` (`sat_vap_pres_si_u` and others, in `Math::RiceMath::Psychro::Uncertain`, written by `tools/gen_perl_uncertain.py`). A new test reads the C header and fails with the name of a function that is not there.
