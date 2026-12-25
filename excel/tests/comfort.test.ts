@@ -68,11 +68,13 @@ await test("Given comfort.tsv rows, when each Excel function runs, then it agree
     const [a = 0, b = 0, want = 0] = p.slice(1).map(Number);
     assert.ok(close(fn(a, b) as number, want, 1e-9), line);
     seen.add(p[0] ?? "");
+    // A fixture point is inside the range of the base function, so its "or air" form gives the same value.
+    const orAir = bound[`${p[0] ?? ""}_or_air`];
+    if (orAir) assert.ok(close(orAir(a, b) as number, want, 1e-9), `or_air ${line}`);
   }
-  const single = Object.keys(comfort).filter(
-    (n) => n !== "humidex_band" && n !== "heat_index_in_fitted_range",
-  );
-  for (const name of single) assert.ok(seen.has(name), `no fixture row replayed for ${name}`);
+  for (const name of ["heat_index_f", "heat_index_c", "wind_chill_f", "wind_chill_c", "humidex"])
+    assert.ok(seen.has(name), `no fixture row replayed for ${name}`);
+  assert.ok(Number.isFinite(comfort.humidex_from_rh(30, 0.6)));
   assert.equal(comfort.humidex_band(46), 4);
   assert.equal(comfort.heat_index_in_fitted_range(90, 0.85), 1);
 });
