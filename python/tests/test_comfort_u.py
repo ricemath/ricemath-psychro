@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+# ruff: noqa: INP001
 # Copyright (c) 2026 ricemath contributors
 """Replay the uncertain comfort reference rows and the process forms through ctypes."""
 
