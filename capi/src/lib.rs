@@ -30,6 +30,7 @@ fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
 }
 
 include!("../generated/api.rs");
+include!("../generated/comfort.rs");
 
 fn error_code(error: Error, inputs: &[&str]) -> i32 {
     let kind = match error.kind() {
