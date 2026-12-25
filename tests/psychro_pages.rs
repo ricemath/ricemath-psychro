@@ -46,7 +46,9 @@ fn pascal(short: &str) -> String {
                 "F32".to_string()
             } else {
                 let mut c = p.chars();
-                c.next().map(|f| f.to_uppercase().collect::<String>() + c.as_str()).unwrap_or_default()
+                c.next()
+                    .map(|f| f.to_uppercase().collect::<String>() + c.as_str())
+                    .unwrap_or_default()
             }
         })
         .collect()
@@ -67,14 +69,19 @@ fn functions_md_names_every_function() {
     let page = read("docs/pages/functions.md");
     for f in header_functions() {
         let b = base_name(&f);
-        assert!(page.contains(&format!("### {b}\n")), "functions.md has no section for {b}");
+        assert!(
+            page.contains(&format!("### {b}\n")),
+            "functions.md has no section for {b}"
+        );
     }
 }
 
 #[test]
 fn user_pages_name_every_function() {
     let pages: [(&str, fn(&str) -> String); 8] = [
-        ("python/README.md", |s| format!("pyrmathpsychro.comfort.{s}")),
+        ("python/README.md", |s| {
+            format!("pyrmathpsychro.comfort.{s}")
+        }),
         ("csharp/README.md", |s| format!("Comfort.{}", pascal(s))),
         ("java/README.md", |s| format!("Comfort.{}", camel(s))),
         ("perl/README.md", |s| format!("Comfort::{s}")),
@@ -99,7 +106,11 @@ fn page_generator_is_stable() {
         .current_dir(root())
         .output()
         .expect("python3 runs");
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stdout));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stdout)
+    );
 }
 
 #[test]
