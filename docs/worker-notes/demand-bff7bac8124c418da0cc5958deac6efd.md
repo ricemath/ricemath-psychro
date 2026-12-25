@@ -4,3 +4,4 @@ t2: C exports built (gen_capi_comfort.py + capi/src/uncertain.rs helpers). next:
 t3: C test tests/c/capi_comfort_u.c passes, gate step added; next languages (python first)
 t4: generators fixed to skip _u. now python comfort_u.py by hand
 t5: separate header comfort_uncertain.h, committed. python comfort_u next
+t6: python done+tested. next docs/CHANGELOG then stop PARTIAL (csharp java perl matlab r fortran cobol xll open)
