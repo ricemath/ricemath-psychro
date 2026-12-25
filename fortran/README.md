@@ -106,3 +106,7 @@ This language has the 44 comfort and air process functions of the C library. Eac
 | `psychro_dry_air_mass_flow_ip` | Dry-air mass flow from a volume flow. |
 
 <!-- comfort-functions:end -->
+
+## Comfort and air process functions with an uncertainty
+
+The module `ricemath_psychro_comfort_uncertain` has `psychro_heat_index_f_u`, `psychro_heat_index_c_u`, `psychro_wind_chill_f_u`, `psychro_wind_chill_c_u`, `psychro_humidex_u`, `psychro_humidex_from_rh_u`, `psychro_mix_streams_si_u` and `psychro_coil_loads_si_u`. The first six also have a `_f32` form. Each input is a `rm_measured` (`value`, `std_dev`) passed by value. The inputs are independent. `fit_uncertainty` is in the unit of the result. The output is a `rm_measured_out` (`value`, `std_dev`, `note`) or a result type of such outputs. The function returns the status of the C library: 0 is success, and 6 + 256 * position is a bad standard deviation.
