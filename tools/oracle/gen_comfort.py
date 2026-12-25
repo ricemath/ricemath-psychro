@@ -24,7 +24,6 @@ import mpmath as mp
 
 Val = Any  # an mpf, Fraction, float or str: mpmath has no type stubs
 
-mp.mp.dps = 50
 N = 200
 
 HI_F = [
@@ -39,15 +38,15 @@ HI_F = [
     (Fraction("-0.00000199"), 2, 2),
 ]
 HI_C = [
-    (mp.mpf("-8.78469475556"), 0, 0),
-    (mp.mpf("1.61139411"), 1, 0),
-    (mp.mpf("2.33854883889"), 0, 1),
-    (mp.mpf("-0.14611605"), 1, 1),
-    (mp.mpf("-0.012308094"), 2, 0),
-    (mp.mpf("-0.0164248277778"), 0, 2),
-    (mp.mpf("2.211732e-3"), 2, 1),
-    (mp.mpf("7.2546e-4"), 1, 2),
-    (mp.mpf("-3.582e-6"), 2, 2),
+    ("-8.78469475556", 0, 0),
+    ("1.61139411", 1, 0),
+    ("2.33854883889", 0, 1),
+    ("-0.14611605", 1, 1),
+    ("-0.012308094", 2, 0),
+    ("-0.0164248277778", 0, 2),
+    ("2.211732e-3", 2, 1),
+    ("7.2546e-4", 1, 2),
+    ("-3.582e-6", 2, 2),
 ]
 
 
@@ -74,7 +73,7 @@ def hi_f(t: Val, rh: Val) -> Val:
 def hi_c(t: Val, rh: Val) -> Val:
     """Heat index in C with the Celsius coefficients."""
     t, r = m(Fraction(t)), m(Fraction(rh)) * 100
-    return sum(c * t**i * r**j for c, i, j in HI_C)
+    return sum(m(c) * t**i * r**j for c, i, j in HI_C)
 
 
 def wc_f(t: Val, v: Val) -> Val:
@@ -106,7 +105,7 @@ def grid(lo: Val, hi: Val, n: Val) -> list[Fraction]:
 
 def num(x: Val) -> str:
     """Format a value with 30 digits."""
-    return mp.nstr(x, 30)
+    return str(mp.nstr(x, 30))
 
 
 def std(fn: Val, args: Val, us: Val, fit: Val) -> Val:
@@ -230,15 +229,21 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--date", required=True)
     a = ap.parse_args()
+    with mp.workdps(50):
+        write(a.out, a.date)
+
+
+def write(out: str, date: str) -> None:
+    """Write the header and rows at 50 digits."""
     header = {
-        "date": a.date,
+        "date": date,
         "generator": "tools/oracle/gen_comfort.py",
         "generator_version": (
             f"1.0; python {sys.version_info[0]}.{sys.version_info[1]}; mpmath {mp.__version__}"
         ),
         "precision": "50 digits, written with 30",
     }
-    with Path(a.out).open("w", encoding="utf-8") as fh:
+    with Path(out).open("w", encoding="utf-8") as fh:
         fh.write("# " + json.dumps({"header": header}, sort_keys=True) + "\n")
         fh.write("\n".join(build_rows()) + "\n")
 
