@@ -27,7 +27,7 @@ func comfortRows(t *testing.T, name string) [][]float64 {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
+	t.Cleanup(func() { _ = f.Close() })
 	var rows [][]float64
 	sc := bufio.NewScanner(f)
 	sc.Buffer(make([]byte, 1<<20), 1<<20)
@@ -135,12 +135,75 @@ func TestComfortDoesNotAllocate(t *testing.T) {
 
 func num(m map[string]any, k string) float64 { v, _ := m[k].(float64); return v }
 
+func runProcessCase(t *testing.T, fn, id string, i, e map[string]any, chk func(string, float64, float64)) error {
+	t.Helper()
+	var err error
+	switch fn {
+	case "mix_streams":
+		var g MixResult
+		g, err = SI.MixStreams(num(i, "m1"), num(i, "t1"), num(i, "w1"), num(i, "m2"), num(i, "t2"), num(i, "w2"), num(i, "pressure"))
+		chk(id, g.DryAirFlow, num(e, "dry_air_flow"))
+		chk(id, g.TDryBulb, num(e, "t_dry_bulb"))
+		chk(id, g.HumRatio, num(e, "hum_ratio"))
+		chk(id, g.Enthalpy, num(e, "enthalpy"))
+		chk(id, g.RelHum, num(e, "rel_hum"))
+		if want, _ := e["fog"].(bool); g.Fog != want {
+			t.Errorf("%s: fog", id)
+		}
+	case "mix_fraction_for_humidity":
+		var g float64
+		g, err = MixFractionForHumidity(num(i, "w1"), num(i, "w2"), num(i, "w_target"))
+		chk(id, g, num(e, "fraction"))
+	case "mix_fraction_for_temperature":
+		var g float64
+		g, err = SI.MixFractionForTemperature(num(i, "t1"), num(i, "w1"), num(i, "t2"), num(i, "w2"), num(i, "t_target"), num(i, "pressure"))
+		chk(id, g, num(e, "fraction"))
+	case "sensible_heat":
+		var g float64
+		g, err = SI.SensibleHeat(num(i, "m"), num(i, "t_in"), num(i, "t_out"), num(i, "w"), num(i, "pressure"))
+		chk(id, g, num(e, "q"))
+	case "coil_loads":
+		var g CoilLoads
+		g, err = SI.CoilLoads(num(i, "m"), num(i, "t_in"), num(i, "w_in"), num(i, "t_out"), num(i, "w_out"), num(i, "t_condensate"))
+		chk(id, g.CondensateFlow, num(e, "condensate_flow"))
+		chk(id, g.Total, num(e, "total"))
+		chk(id, g.Sensible, num(e, "sensible"))
+		chk(id, g.Latent, num(e, "latent"))
+		chk(id, g.SensibleHeatRatio, num(e, "sensible_heat_ratio"))
+	case "humidify_steam", "humidify_adiabatic", "coil_bypass":
+		var g ProcessState
+		switch fn {
+		case "humidify_steam":
+			g, err = SI.HumidifySteam(num(i, "m"), num(i, "t_in"), num(i, "w_in"), num(i, "steam_flow"), num(i, "steam_enthalpy"), num(i, "pressure"))
+		case "humidify_adiabatic":
+			g, err = SI.HumidifyAdiabatic(num(i, "t_in"), num(i, "w_in"), num(i, "effectiveness"), num(i, "pressure"))
+		default:
+			g, err = SI.CoilBypass(num(i, "t_in"), num(i, "w_in"), num(i, "t_apparatus_dew_point"), num(i, "bypass_factor"), num(i, "pressure"))
+		}
+		chk(id, g.TDryBulb, num(e, "t_dry_bulb"))
+		chk(id, g.HumRatio, num(e, "hum_ratio"))
+		chk(id, g.Enthalpy, num(e, "enthalpy"))
+		chk(id, g.RelHum, num(e, "rel_hum"))
+	case "bypass_factor_of":
+		var g float64
+		g, err = BypassFactorOf(num(i, "h_in"), num(i, "h_out"), num(i, "h_adp"))
+		chk(id, g, num(e, "factor"))
+	case "dry_air_mass_flow":
+		var g float64
+		g, err = SI.DryAirMassFlow(num(i, "volume_flow"), num(i, "t"), num(i, "w"), num(i, "pressure"))
+		chk(id, g, num(e, "mass_flow"))
+	default:
+		t.Fatalf("unknown function %s", fn)
+	}
+	return err
+}
+
 func TestProcessMatchesReferenceFile(t *testing.T) {
 	f, err := os.Open(processFixture)
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
+	t.Cleanup(func() { _ = f.Close() })
 	sc := bufio.NewScanner(f)
 	sc.Buffer(make([]byte, 1<<20), 1<<20)
 	sc.Scan() // header
@@ -163,64 +226,7 @@ func TestProcessMatchesReferenceFile(t *testing.T) {
 		}
 		i, e, id := r.In, r.Exp, r.ID
 		n++
-		var err error
-		switch r.Function {
-		case "mix_streams":
-			var g MixResult
-			g, err = SI.MixStreams(num(i, "m1"), num(i, "t1"), num(i, "w1"), num(i, "m2"), num(i, "t2"), num(i, "w2"), num(i, "pressure"))
-			chk(id, g.DryAirFlow, num(e, "dry_air_flow"))
-			chk(id, g.TDryBulb, num(e, "t_dry_bulb"))
-			chk(id, g.HumRatio, num(e, "hum_ratio"))
-			chk(id, g.Enthalpy, num(e, "enthalpy"))
-			chk(id, g.RelHum, num(e, "rel_hum"))
-			if want, _ := e["fog"].(bool); g.Fog != want {
-				t.Errorf("%s: fog", id)
-			}
-		case "mix_fraction_for_humidity":
-			var g float64
-			g, err = MixFractionForHumidity(num(i, "w1"), num(i, "w2"), num(i, "w_target"))
-			chk(id, g, num(e, "fraction"))
-		case "mix_fraction_for_temperature":
-			var g float64
-			g, err = SI.MixFractionForTemperature(num(i, "t1"), num(i, "w1"), num(i, "t2"), num(i, "w2"), num(i, "t_target"), num(i, "pressure"))
-			chk(id, g, num(e, "fraction"))
-		case "sensible_heat":
-			var g float64
-			g, err = SI.SensibleHeat(num(i, "m"), num(i, "t_in"), num(i, "t_out"), num(i, "w"), num(i, "pressure"))
-			chk(id, g, num(e, "q"))
-		case "coil_loads":
-			var g CoilLoads
-			g, err = SI.CoilLoads(num(i, "m"), num(i, "t_in"), num(i, "w_in"), num(i, "t_out"), num(i, "w_out"), num(i, "t_condensate"))
-			chk(id, g.CondensateFlow, num(e, "condensate_flow"))
-			chk(id, g.Total, num(e, "total"))
-			chk(id, g.Sensible, num(e, "sensible"))
-			chk(id, g.Latent, num(e, "latent"))
-			chk(id, g.SensibleHeatRatio, num(e, "sensible_heat_ratio"))
-		case "humidify_steam", "humidify_adiabatic", "coil_bypass":
-			var g ProcessState
-			switch r.Function {
-			case "humidify_steam":
-				g, err = SI.HumidifySteam(num(i, "m"), num(i, "t_in"), num(i, "w_in"), num(i, "steam_flow"), num(i, "steam_enthalpy"), num(i, "pressure"))
-			case "humidify_adiabatic":
-				g, err = SI.HumidifyAdiabatic(num(i, "t_in"), num(i, "w_in"), num(i, "effectiveness"), num(i, "pressure"))
-			default:
-				g, err = SI.CoilBypass(num(i, "t_in"), num(i, "w_in"), num(i, "t_apparatus_dew_point"), num(i, "bypass_factor"), num(i, "pressure"))
-			}
-			chk(id, g.TDryBulb, num(e, "t_dry_bulb"))
-			chk(id, g.HumRatio, num(e, "hum_ratio"))
-			chk(id, g.Enthalpy, num(e, "enthalpy"))
-			chk(id, g.RelHum, num(e, "rel_hum"))
-		case "bypass_factor_of":
-			var g float64
-			g, err = BypassFactorOf(num(i, "h_in"), num(i, "h_out"), num(i, "h_adp"))
-			chk(id, g, num(e, "factor"))
-		case "dry_air_mass_flow":
-			var g float64
-			g, err = SI.DryAirMassFlow(num(i, "volume_flow"), num(i, "t"), num(i, "w"), num(i, "pressure"))
-			chk(id, g, num(e, "mass_flow"))
-		default:
-			t.Fatalf("unknown function %s", r.Function)
-		}
+		err := runProcessCase(t, r.Function, id, i, e, chk)
 		if err != nil {
 			t.Errorf("%s: %v", id, err)
 		}
