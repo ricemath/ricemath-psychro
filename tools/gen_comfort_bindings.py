@@ -12,6 +12,7 @@ With --check, writes nothing and exits 1 when a file would change.
 """
 
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -42,7 +43,7 @@ def parse() -> tuple[dict[str, list[tuple[str, str]]], list[dict]]:
             else:
                 args.append(p.split()[-1])
         ctype = "float" if name.endswith("_f32") else "double"
-        funcs.append({"c": name, "short": name[len(PREFIX):], "desc": desc.strip(),
+        funcs.append({"c": name, "short": name[len(PREFIX):], "desc": desc.strip().rstrip(".")[:1].upper() + desc.strip().rstrip(".")[1:],
                       "args": args, "out": out, "ctype": ctype})
     return structs, funcs
 
@@ -70,7 +71,8 @@ def esc(s: str) -> str:
 
 def python_text(structs: dict, funcs: list[dict]) -> str:
     """Return the Python module."""
-    o = [f'"""Comfort indices and air processes over ctypes. {NOTE} Do not edit by hand."""\n\n',
+    o = ['# Copyright (c) 2026 ricemath contributors\n',
+         '"""Comfort indices and air processes over ctypes (generated; do not edit by hand)."""\n\n',
          "import ctypes\n\nfrom ._call import LIB\nfrom ._errors import ERROR_TYPES, PsychroError\n\n"]
     for name, fields in structs.items():
         cls = pascal(struct_short(name))
@@ -346,6 +348,11 @@ def main() -> int:
     for rel, fn in TARGETS.items():
         path = ROOT / rel
         text = fn(structs, funcs)
+        if rel.endswith(".py"):
+            text = subprocess.run(
+                ["ruff", "format", "--config", str(ROOT / "tools/lint/ruff.toml"),
+                 "--stdin-filename", rel, "-"],
+                input=text, capture_output=True, text=True, check=True, cwd=ROOT).stdout
         if check:
             if not path.exists() or path.read_text() != text:
                 print("differs:", rel)

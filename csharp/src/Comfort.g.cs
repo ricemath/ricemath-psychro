@@ -107,7 +107,7 @@ internal static partial class Native
 
 public static partial class Psychro
 {
-    /// <summary>t_f in degF, rel_hum a fraction; result degF.</summary>
+    /// <summary>T_f in degF, rel_hum a fraction; result degF.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static double HeatIndexF(double tF, double relHum)
     {
@@ -115,7 +115,7 @@ public static partial class Psychro
         return code == 0 ? o : throw PsychroException.FromCode("heat_index_f", code, ["t_f", "rel_hum"]);
     }
 
-    /// <summary>t_c in degC, rel_hum a fraction; result degC.</summary>
+    /// <summary>T_c in degC, rel_hum a fraction; result degC.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static double HeatIndexC(double tC, double relHum)
     {
@@ -123,7 +123,7 @@ public static partial class Psychro
         return code == 0 ? o : throw PsychroException.FromCode("heat_index_c", code, ["t_c", "rel_hum"]);
     }
 
-    /// <summary>as heat_index_f; the air temperature outside the fit.</summary>
+    /// <summary>As heat_index_f; the air temperature outside the fit.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static double HeatIndexFOrAir(double tF, double relHum)
     {
@@ -131,7 +131,7 @@ public static partial class Psychro
         return code == 0 ? o : throw PsychroException.FromCode("heat_index_f_or_air", code, ["t_f", "rel_hum"]);
     }
 
-    /// <summary>as heat_index_c; the air temperature outside the fit.</summary>
+    /// <summary>As heat_index_c; the air temperature outside the fit.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static double HeatIndexCOrAir(double tC, double relHum)
     {
@@ -139,7 +139,7 @@ public static partial class Psychro
         return code == 0 ? o : throw PsychroException.FromCode("heat_index_c_or_air", code, ["t_c", "rel_hum"]);
     }
 
-    /// <summary>t_f in degF, v_mph in mph; result degF.</summary>
+    /// <summary>T_f in degF, v_mph in mph; result degF.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static double WindChillF(double tF, double vMph)
     {
@@ -147,7 +147,7 @@ public static partial class Psychro
         return code == 0 ? o : throw PsychroException.FromCode("wind_chill_f", code, ["t_f", "v_mph"]);
     }
 
-    /// <summary>t_c in degC, v_kmh in km/h; result degC.</summary>
+    /// <summary>T_c in degC, v_kmh in km/h; result degC.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static double WindChillC(double tC, double vKmh)
     {
@@ -155,7 +155,7 @@ public static partial class Psychro
         return code == 0 ? o : throw PsychroException.FromCode("wind_chill_c", code, ["t_c", "v_kmh"]);
     }
 
-    /// <summary>as wind_chill_f; the air temperature outside the range.</summary>
+    /// <summary>As wind_chill_f; the air temperature outside the range.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static double WindChillFOrAir(double tF, double vMph)
     {
@@ -163,7 +163,7 @@ public static partial class Psychro
         return code == 0 ? o : throw PsychroException.FromCode("wind_chill_f_or_air", code, ["t_f", "v_mph"]);
     }
 
-    /// <summary>as wind_chill_c; the air temperature outside the range.</summary>
+    /// <summary>As wind_chill_c; the air temperature outside the range.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static double WindChillCOrAir(double tC, double vKmh)
     {
@@ -171,7 +171,7 @@ public static partial class Psychro
         return code == 0 ? o : throw PsychroException.FromCode("wind_chill_c_or_air", code, ["t_c", "v_kmh"]);
     }
 
-    /// <summary>t_c and dew_point_c in degC; result humidex number.</summary>
+    /// <summary>T_c and dew_point_c in degC; result humidex number.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static double Humidex(double tC, double dewPointC)
     {
@@ -179,7 +179,7 @@ public static partial class Psychro
         return code == 0 ? o : throw PsychroException.FromCode("humidex", code, ["t_c", "dew_point_c"]);
     }
 
-    /// <summary>t_c in degC, rel_hum a fraction; result humidex number.</summary>
+    /// <summary>T_c in degC, rel_hum a fraction; result humidex number.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static double HumidexFromRh(double tC, double relHum)
     {
@@ -187,7 +187,7 @@ public static partial class Psychro
         return code == 0 ? o : throw PsychroException.FromCode("humidex_from_rh", code, ["t_c", "rel_hum"]);
     }
 
-    /// <summary>1 inside the fitted range (t_f degF), else 0; NaN gives 0..</summary>
+    /// <summary>1 inside the fitted range (t_f degF), else 0; NaN gives 0.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static int HeatIndexInFittedRange(double tF, double relHum)
     {
@@ -195,7 +195,7 @@ public static partial class Psychro
         return code == 0 ? o : throw PsychroException.FromCode("heat_index_in_fitted_range", code, ["t_f", "rel_hum"]);
     }
 
-    /// <summary>Humidex band code 0 to 4..</summary>
+    /// <summary>Humidex band code 0 to 4.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static int HumidexBand(double h)
     {
@@ -203,7 +203,7 @@ public static partial class Psychro
         return code == 0 ? o : throw PsychroException.FromCode("humidex_band", code, ["h"]);
     }
 
-    /// <summary>t_f in degF, rel_hum a fraction; result degF.</summary>
+    /// <summary>T_f in degF, rel_hum a fraction; result degF.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static float HeatIndexFF32(float tF, float relHum)
     {
@@ -211,7 +211,7 @@ public static partial class Psychro
         return code == 0 ? o : throw PsychroException.FromCode("heat_index_f_f32", code, ["t_f", "rel_hum"]);
     }
 
-    /// <summary>t_c in degC, rel_hum a fraction; result degC.</summary>
+    /// <summary>T_c in degC, rel_hum a fraction; result degC.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static float HeatIndexCF32(float tC, float relHum)
     {
@@ -219,7 +219,7 @@ public static partial class Psychro
         return code == 0 ? o : throw PsychroException.FromCode("heat_index_c_f32", code, ["t_c", "rel_hum"]);
     }
 
-    /// <summary>as heat_index_f; the air temperature outside the fit.</summary>
+    /// <summary>As heat_index_f; the air temperature outside the fit.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static float HeatIndexFOrAirF32(float tF, float relHum)
     {
@@ -227,7 +227,7 @@ public static partial class Psychro
         return code == 0 ? o : throw PsychroException.FromCode("heat_index_f_or_air_f32", code, ["t_f", "rel_hum"]);
     }
 
-    /// <summary>as heat_index_c; the air temperature outside the fit.</summary>
+    /// <summary>As heat_index_c; the air temperature outside the fit.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static float HeatIndexCOrAirF32(float tC, float relHum)
     {
@@ -235,7 +235,7 @@ public static partial class Psychro
         return code == 0 ? o : throw PsychroException.FromCode("heat_index_c_or_air_f32", code, ["t_c", "rel_hum"]);
     }
 
-    /// <summary>t_f in degF, v_mph in mph; result degF.</summary>
+    /// <summary>T_f in degF, v_mph in mph; result degF.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static float WindChillFF32(float tF, float vMph)
     {
@@ -243,7 +243,7 @@ public static partial class Psychro
         return code == 0 ? o : throw PsychroException.FromCode("wind_chill_f_f32", code, ["t_f", "v_mph"]);
     }
 
-    /// <summary>t_c in degC, v_kmh in km/h; result degC.</summary>
+    /// <summary>T_c in degC, v_kmh in km/h; result degC.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static float WindChillCF32(float tC, float vKmh)
     {
@@ -251,7 +251,7 @@ public static partial class Psychro
         return code == 0 ? o : throw PsychroException.FromCode("wind_chill_c_f32", code, ["t_c", "v_kmh"]);
     }
 
-    /// <summary>as wind_chill_f; the air temperature outside the range.</summary>
+    /// <summary>As wind_chill_f; the air temperature outside the range.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static float WindChillFOrAirF32(float tF, float vMph)
     {
@@ -259,7 +259,7 @@ public static partial class Psychro
         return code == 0 ? o : throw PsychroException.FromCode("wind_chill_f_or_air_f32", code, ["t_f", "v_mph"]);
     }
 
-    /// <summary>as wind_chill_c; the air temperature outside the range.</summary>
+    /// <summary>As wind_chill_c; the air temperature outside the range.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static float WindChillCOrAirF32(float tC, float vKmh)
     {
@@ -267,7 +267,7 @@ public static partial class Psychro
         return code == 0 ? o : throw PsychroException.FromCode("wind_chill_c_or_air_f32", code, ["t_c", "v_kmh"]);
     }
 
-    /// <summary>t_c and dew_point_c in degC; result humidex number.</summary>
+    /// <summary>T_c and dew_point_c in degC; result humidex number.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static float HumidexF32(float tC, float dewPointC)
     {
@@ -275,7 +275,7 @@ public static partial class Psychro
         return code == 0 ? o : throw PsychroException.FromCode("humidex_f32", code, ["t_c", "dew_point_c"]);
     }
 
-    /// <summary>t_c in degC, rel_hum a fraction; result humidex number.</summary>
+    /// <summary>T_c in degC, rel_hum a fraction; result humidex number.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static float HumidexFromRhF32(float tC, float relHum)
     {
@@ -283,7 +283,7 @@ public static partial class Psychro
         return code == 0 ? o : throw PsychroException.FromCode("humidex_from_rh_f32", code, ["t_c", "rel_hum"]);
     }
 
-    /// <summary>1 inside the fitted range (t_f degF), else 0; NaN gives 0..</summary>
+    /// <summary>1 inside the fitted range (t_f degF), else 0; NaN gives 0.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static int HeatIndexInFittedRangeF32(float tF, float relHum)
     {
@@ -291,7 +291,7 @@ public static partial class Psychro
         return code == 0 ? o : throw PsychroException.FromCode("heat_index_in_fitted_range_f32", code, ["t_f", "rel_hum"]);
     }
 
-    /// <summary>Humidex band code 0 to 4..</summary>
+    /// <summary>Humidex band code 0 to 4.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static int HumidexBandF32(float h)
     {
@@ -299,7 +299,7 @@ public static partial class Psychro
         return code == 0 ? o : throw PsychroException.FromCode("humidex_band_f32", code, ["h"]);
     }
 
-    /// <summary>Mix two streams; flows per dry air..</summary>
+    /// <summary>Mix two streams; flows per dry air.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static MixResult MixStreamsSi(double m1, double t1, double w1, double m2, double t2, double w2, double pressure)
     {
@@ -307,7 +307,7 @@ public static partial class Psychro
         return code == 0 ? new MixResult(o.DryAirFlow, o.TDryBulb, o.HumRatio, o.Enthalpy, o.RelHum, o.Fog != 0) : throw PsychroException.FromCode("mix_streams_si", code, ["m1", "t1", "w1", "m2", "t2", "w2", "pressure"]);
     }
 
-    /// <summary>Fraction of stream 1 for a target temperature..</summary>
+    /// <summary>Fraction of stream 1 for a target temperature.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static double MixFractionForTemperatureSi(double t1, double w1, double t2, double w2, double tTarget, double pressure)
     {
@@ -315,7 +315,7 @@ public static partial class Psychro
         return code == 0 ? o : throw PsychroException.FromCode("mix_fraction_for_temperature_si", code, ["t1", "w1", "t2", "w2", "t_target", "pressure"]);
     }
 
-    /// <summary>Fraction of stream 1 for a target humidity ratio..</summary>
+    /// <summary>Fraction of stream 1 for a target humidity ratio.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static double MixFractionForHumiditySi(double w1, double w2, double wTarget)
     {
@@ -323,7 +323,7 @@ public static partial class Psychro
         return code == 0 ? o : throw PsychroException.FromCode("mix_fraction_for_humidity_si", code, ["w1", "w2", "w_target"]);
     }
 
-    /// <summary>Sensible heat of a stream with no condensate..</summary>
+    /// <summary>Sensible heat of a stream with no condensate.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static double SensibleHeatSi(double m, double tIn, double tOut, double w, double pressure)
     {
@@ -331,7 +331,7 @@ public static partial class Psychro
         return code == 0 ? o : throw PsychroException.FromCode("sensible_heat_si", code, ["m", "t_in", "t_out", "w", "pressure"]);
     }
 
-    /// <summary>Loads of a cooling and dehumidifying coil..</summary>
+    /// <summary>Loads of a cooling and dehumidifying coil.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static CoilLoads CoilLoadsSi(double m, double tIn, double wIn, double tOut, double wOut, double tCondensate)
     {
@@ -339,7 +339,7 @@ public static partial class Psychro
         return code == 0 ? new CoilLoads(o.CondensateFlow, o.Total, o.Sensible, o.Latent, o.SensibleHeatRatio) : throw PsychroException.FromCode("coil_loads_si", code, ["m", "t_in", "w_in", "t_out", "w_out", "t_condensate"]);
     }
 
-    /// <summary>Add steam to a stream..</summary>
+    /// <summary>Add steam to a stream.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static ProcessState HumidifySteamSi(double m, double tIn, double wIn, double steamFlow, double steamEnthalpy, double pressure)
     {
@@ -347,7 +347,7 @@ public static partial class Psychro
         return code == 0 ? new ProcessState(o.TDryBulb, o.HumRatio, o.Enthalpy, o.RelHum) : throw PsychroException.FromCode("humidify_steam_si", code, ["m", "t_in", "w_in", "steam_flow", "steam_enthalpy", "pressure"]);
     }
 
-    /// <summary>Spray or pad humidifier..</summary>
+    /// <summary>Spray or pad humidifier.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static ProcessState HumidifyAdiabaticSi(double tIn, double wIn, double effectiveness, double pressure)
     {
@@ -355,7 +355,7 @@ public static partial class Psychro
         return code == 0 ? new ProcessState(o.TDryBulb, o.HumRatio, o.Enthalpy, o.RelHum) : throw PsychroException.FromCode("humidify_adiabatic_si", code, ["t_in", "w_in", "effectiveness", "pressure"]);
     }
 
-    /// <summary>Coil with a bypass factor..</summary>
+    /// <summary>Coil with a bypass factor.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static ProcessState CoilBypassSi(double tIn, double wIn, double tApparatusDewPoint, double bypassFactor, double pressure)
     {
@@ -363,7 +363,7 @@ public static partial class Psychro
         return code == 0 ? new ProcessState(o.TDryBulb, o.HumRatio, o.Enthalpy, o.RelHum) : throw PsychroException.FromCode("coil_bypass_si", code, ["t_in", "w_in", "t_apparatus_dew_point", "bypass_factor", "pressure"]);
     }
 
-    /// <summary>Bypass factor from enthalpies..</summary>
+    /// <summary>Bypass factor from enthalpies.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static double BypassFactorOfSi(double hIn, double hOut, double hAdp)
     {
@@ -371,7 +371,7 @@ public static partial class Psychro
         return code == 0 ? o : throw PsychroException.FromCode("bypass_factor_of_si", code, ["h_in", "h_out", "h_adp"]);
     }
 
-    /// <summary>Dry-air mass flow from a volume flow..</summary>
+    /// <summary>Dry-air mass flow from a volume flow.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static double DryAirMassFlowSi(double volumeFlow, double t, double w, double pressure)
     {
@@ -379,7 +379,7 @@ public static partial class Psychro
         return code == 0 ? o : throw PsychroException.FromCode("dry_air_mass_flow_si", code, ["volume_flow", "t", "w", "pressure"]);
     }
 
-    /// <summary>Mix two streams; flows per dry air..</summary>
+    /// <summary>Mix two streams; flows per dry air.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static MixResult MixStreamsIp(double m1, double t1, double w1, double m2, double t2, double w2, double pressure)
     {
@@ -387,7 +387,7 @@ public static partial class Psychro
         return code == 0 ? new MixResult(o.DryAirFlow, o.TDryBulb, o.HumRatio, o.Enthalpy, o.RelHum, o.Fog != 0) : throw PsychroException.FromCode("mix_streams_ip", code, ["m1", "t1", "w1", "m2", "t2", "w2", "pressure"]);
     }
 
-    /// <summary>Fraction of stream 1 for a target temperature..</summary>
+    /// <summary>Fraction of stream 1 for a target temperature.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static double MixFractionForTemperatureIp(double t1, double w1, double t2, double w2, double tTarget, double pressure)
     {
@@ -395,7 +395,7 @@ public static partial class Psychro
         return code == 0 ? o : throw PsychroException.FromCode("mix_fraction_for_temperature_ip", code, ["t1", "w1", "t2", "w2", "t_target", "pressure"]);
     }
 
-    /// <summary>Fraction of stream 1 for a target humidity ratio..</summary>
+    /// <summary>Fraction of stream 1 for a target humidity ratio.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static double MixFractionForHumidityIp(double w1, double w2, double wTarget)
     {
@@ -403,7 +403,7 @@ public static partial class Psychro
         return code == 0 ? o : throw PsychroException.FromCode("mix_fraction_for_humidity_ip", code, ["w1", "w2", "w_target"]);
     }
 
-    /// <summary>Sensible heat of a stream with no condensate..</summary>
+    /// <summary>Sensible heat of a stream with no condensate.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static double SensibleHeatIp(double m, double tIn, double tOut, double w, double pressure)
     {
@@ -411,7 +411,7 @@ public static partial class Psychro
         return code == 0 ? o : throw PsychroException.FromCode("sensible_heat_ip", code, ["m", "t_in", "t_out", "w", "pressure"]);
     }
 
-    /// <summary>Loads of a cooling and dehumidifying coil..</summary>
+    /// <summary>Loads of a cooling and dehumidifying coil.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static CoilLoads CoilLoadsIp(double m, double tIn, double wIn, double tOut, double wOut, double tCondensate)
     {
@@ -419,7 +419,7 @@ public static partial class Psychro
         return code == 0 ? new CoilLoads(o.CondensateFlow, o.Total, o.Sensible, o.Latent, o.SensibleHeatRatio) : throw PsychroException.FromCode("coil_loads_ip", code, ["m", "t_in", "w_in", "t_out", "w_out", "t_condensate"]);
     }
 
-    /// <summary>Add steam to a stream..</summary>
+    /// <summary>Add steam to a stream.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static ProcessState HumidifySteamIp(double m, double tIn, double wIn, double steamFlow, double steamEnthalpy, double pressure)
     {
@@ -427,7 +427,7 @@ public static partial class Psychro
         return code == 0 ? new ProcessState(o.TDryBulb, o.HumRatio, o.Enthalpy, o.RelHum) : throw PsychroException.FromCode("humidify_steam_ip", code, ["m", "t_in", "w_in", "steam_flow", "steam_enthalpy", "pressure"]);
     }
 
-    /// <summary>Spray or pad humidifier..</summary>
+    /// <summary>Spray or pad humidifier.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static ProcessState HumidifyAdiabaticIp(double tIn, double wIn, double effectiveness, double pressure)
     {
@@ -435,7 +435,7 @@ public static partial class Psychro
         return code == 0 ? new ProcessState(o.TDryBulb, o.HumRatio, o.Enthalpy, o.RelHum) : throw PsychroException.FromCode("humidify_adiabatic_ip", code, ["t_in", "w_in", "effectiveness", "pressure"]);
     }
 
-    /// <summary>Coil with a bypass factor..</summary>
+    /// <summary>Coil with a bypass factor.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static ProcessState CoilBypassIp(double tIn, double wIn, double tApparatusDewPoint, double bypassFactor, double pressure)
     {
@@ -443,7 +443,7 @@ public static partial class Psychro
         return code == 0 ? new ProcessState(o.TDryBulb, o.HumRatio, o.Enthalpy, o.RelHum) : throw PsychroException.FromCode("coil_bypass_ip", code, ["t_in", "w_in", "t_apparatus_dew_point", "bypass_factor", "pressure"]);
     }
 
-    /// <summary>Bypass factor from enthalpies..</summary>
+    /// <summary>Bypass factor from enthalpies.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static double BypassFactorOfIp(double hIn, double hOut, double hAdp)
     {
@@ -451,7 +451,7 @@ public static partial class Psychro
         return code == 0 ? o : throw PsychroException.FromCode("bypass_factor_of_ip", code, ["h_in", "h_out", "h_adp"]);
     }
 
-    /// <summary>Dry-air mass flow from a volume flow..</summary>
+    /// <summary>Dry-air mass flow from a volume flow.</summary>
     /// <exception cref="PsychroException">The C library rejects an input.</exception>
     public static double DryAirMassFlowIp(double volumeFlow, double t, double w, double pressure)
     {

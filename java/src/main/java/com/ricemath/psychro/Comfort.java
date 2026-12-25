@@ -91,7 +91,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, D, D, A));
 
     /**
-     * t_f in degF, rel_hum a fraction; result degF.
+     * T_f in degF, rel_hum a fraction; result degF.
      *
      * @param tF input t_f
      * @param relHum input rel_hum
@@ -115,7 +115,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, D, D, A));
 
     /**
-     * t_c in degC, rel_hum a fraction; result degC.
+     * T_c in degC, rel_hum a fraction; result degC.
      *
      * @param tC input t_c
      * @param relHum input rel_hum
@@ -139,7 +139,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, D, D, A));
 
     /**
-     * as heat_index_f; the air temperature outside the fit.
+     * As heat_index_f; the air temperature outside the fit.
      *
      * @param tF input t_f
      * @param relHum input rel_hum
@@ -163,7 +163,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, D, D, A));
 
     /**
-     * as heat_index_c; the air temperature outside the fit.
+     * As heat_index_c; the air temperature outside the fit.
      *
      * @param tC input t_c
      * @param relHum input rel_hum
@@ -187,7 +187,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, D, D, A));
 
     /**
-     * t_f in degF, v_mph in mph; result degF.
+     * T_f in degF, v_mph in mph; result degF.
      *
      * @param tF input t_f
      * @param vMph input v_mph
@@ -211,7 +211,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, D, D, A));
 
     /**
-     * t_c in degC, v_kmh in km/h; result degC.
+     * T_c in degC, v_kmh in km/h; result degC.
      *
      * @param tC input t_c
      * @param vKmh input v_kmh
@@ -235,7 +235,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, D, D, A));
 
     /**
-     * as wind_chill_f; the air temperature outside the range.
+     * As wind_chill_f; the air temperature outside the range.
      *
      * @param tF input t_f
      * @param vMph input v_mph
@@ -259,7 +259,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, D, D, A));
 
     /**
-     * as wind_chill_c; the air temperature outside the range.
+     * As wind_chill_c; the air temperature outside the range.
      *
      * @param tC input t_c
      * @param vKmh input v_kmh
@@ -283,7 +283,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, D, D, A));
 
     /**
-     * t_c and dew_point_c in degC; result humidex number.
+     * T_c and dew_point_c in degC; result humidex number.
      *
      * @param tC input t_c
      * @param dewPointC input dew_point_c
@@ -307,7 +307,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, D, D, A));
 
     /**
-     * t_c in degC, rel_hum a fraction; result humidex number.
+     * T_c in degC, rel_hum a fraction; result humidex number.
      *
      * @param tC input t_c
      * @param relHum input rel_hum
@@ -331,7 +331,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, D, D, A));
 
     /**
-     * 1 inside the fitted range (t_f degF), else 0; NaN gives 0..
+     * 1 inside the fitted range (t_f degF), else 0; NaN gives 0.
      *
      * @param tF input t_f
      * @param relHum input rel_hum
@@ -355,7 +355,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, D, A));
 
     /**
-     * Humidex band code 0 to 4..
+     * Humidex band code 0 to 4.
      *
      * @param h input h
      * @return the result
@@ -378,7 +378,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, F, F, A));
 
     /**
-     * t_f in degF, rel_hum a fraction; result degF.
+     * T_f in degF, rel_hum a fraction; result degF.
      *
      * @param tF input t_f
      * @param relHum input rel_hum
@@ -402,7 +402,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, F, F, A));
 
     /**
-     * t_c in degC, rel_hum a fraction; result degC.
+     * T_c in degC, rel_hum a fraction; result degC.
      *
      * @param tC input t_c
      * @param relHum input rel_hum
@@ -426,7 +426,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, F, F, A));
 
     /**
-     * as heat_index_f; the air temperature outside the fit.
+     * As heat_index_f; the air temperature outside the fit.
      *
      * @param tF input t_f
      * @param relHum input rel_hum
@@ -450,7 +450,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, F, F, A));
 
     /**
-     * as heat_index_c; the air temperature outside the fit.
+     * As heat_index_c; the air temperature outside the fit.
      *
      * @param tC input t_c
      * @param relHum input rel_hum
@@ -474,7 +474,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, F, F, A));
 
     /**
-     * t_f in degF, v_mph in mph; result degF.
+     * T_f in degF, v_mph in mph; result degF.
      *
      * @param tF input t_f
      * @param vMph input v_mph
@@ -498,7 +498,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, F, F, A));
 
     /**
-     * t_c in degC, v_kmh in km/h; result degC.
+     * T_c in degC, v_kmh in km/h; result degC.
      *
      * @param tC input t_c
      * @param vKmh input v_kmh
@@ -522,7 +522,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, F, F, A));
 
     /**
-     * as wind_chill_f; the air temperature outside the range.
+     * As wind_chill_f; the air temperature outside the range.
      *
      * @param tF input t_f
      * @param vMph input v_mph
@@ -546,7 +546,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, F, F, A));
 
     /**
-     * as wind_chill_c; the air temperature outside the range.
+     * As wind_chill_c; the air temperature outside the range.
      *
      * @param tC input t_c
      * @param vKmh input v_kmh
@@ -570,7 +570,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, F, F, A));
 
     /**
-     * t_c and dew_point_c in degC; result humidex number.
+     * T_c and dew_point_c in degC; result humidex number.
      *
      * @param tC input t_c
      * @param dewPointC input dew_point_c
@@ -594,7 +594,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, F, F, A));
 
     /**
-     * t_c in degC, rel_hum a fraction; result humidex number.
+     * T_c in degC, rel_hum a fraction; result humidex number.
      *
      * @param tC input t_c
      * @param relHum input rel_hum
@@ -618,7 +618,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, F, F, A));
 
     /**
-     * 1 inside the fitted range (t_f degF), else 0; NaN gives 0..
+     * 1 inside the fitted range (t_f degF), else 0; NaN gives 0.
      *
      * @param tF input t_f
      * @param relHum input rel_hum
@@ -642,7 +642,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, F, A));
 
     /**
-     * Humidex band code 0 to 4..
+     * Humidex band code 0 to 4.
      *
      * @param h input h
      * @return the result
@@ -665,7 +665,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, D, D, D, D, D, D, D, A));
 
     /**
-     * Mix two streams; flows per dry air..
+     * Mix two streams; flows per dry air.
      *
      * @param m1 input m1
      * @param t1 input t1
@@ -694,7 +694,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, D, D, D, D, D, D, A));
 
     /**
-     * Fraction of stream 1 for a target temperature..
+     * Fraction of stream 1 for a target temperature.
      *
      * @param t1 input t1
      * @param w1 input w1
@@ -722,7 +722,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, D, D, D, A));
 
     /**
-     * Fraction of stream 1 for a target humidity ratio..
+     * Fraction of stream 1 for a target humidity ratio.
      *
      * @param w1 input w1
      * @param w2 input w2
@@ -747,7 +747,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, D, D, D, D, D, A));
 
     /**
-     * Sensible heat of a stream with no condensate..
+     * Sensible heat of a stream with no condensate.
      *
      * @param m input m
      * @param tIn input t_in
@@ -774,7 +774,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, D, D, D, D, D, D, A));
 
     /**
-     * Loads of a cooling and dehumidifying coil..
+     * Loads of a cooling and dehumidifying coil.
      *
      * @param m input m
      * @param tIn input t_in
@@ -802,7 +802,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, D, D, D, D, D, D, A));
 
     /**
-     * Add steam to a stream..
+     * Add steam to a stream.
      *
      * @param m input m
      * @param tIn input t_in
@@ -830,7 +830,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, D, D, D, D, A));
 
     /**
-     * Spray or pad humidifier..
+     * Spray or pad humidifier.
      *
      * @param tIn input t_in
      * @param wIn input w_in
@@ -856,7 +856,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, D, D, D, D, D, A));
 
     /**
-     * Coil with a bypass factor..
+     * Coil with a bypass factor.
      *
      * @param tIn input t_in
      * @param wIn input w_in
@@ -883,7 +883,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, D, D, D, A));
 
     /**
-     * Bypass factor from enthalpies..
+     * Bypass factor from enthalpies.
      *
      * @param hIn input h_in
      * @param hOut input h_out
@@ -908,7 +908,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, D, D, D, D, A));
 
     /**
-     * Dry-air mass flow from a volume flow..
+     * Dry-air mass flow from a volume flow.
      *
      * @param volumeFlow input volume_flow
      * @param t input t
@@ -934,7 +934,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, D, D, D, D, D, D, D, A));
 
     /**
-     * Mix two streams; flows per dry air..
+     * Mix two streams; flows per dry air.
      *
      * @param m1 input m1
      * @param t1 input t1
@@ -963,7 +963,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, D, D, D, D, D, D, A));
 
     /**
-     * Fraction of stream 1 for a target temperature..
+     * Fraction of stream 1 for a target temperature.
      *
      * @param t1 input t1
      * @param w1 input w1
@@ -991,7 +991,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, D, D, D, A));
 
     /**
-     * Fraction of stream 1 for a target humidity ratio..
+     * Fraction of stream 1 for a target humidity ratio.
      *
      * @param w1 input w1
      * @param w2 input w2
@@ -1016,7 +1016,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, D, D, D, D, D, A));
 
     /**
-     * Sensible heat of a stream with no condensate..
+     * Sensible heat of a stream with no condensate.
      *
      * @param m input m
      * @param tIn input t_in
@@ -1043,7 +1043,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, D, D, D, D, D, D, A));
 
     /**
-     * Loads of a cooling and dehumidifying coil..
+     * Loads of a cooling and dehumidifying coil.
      *
      * @param m input m
      * @param tIn input t_in
@@ -1071,7 +1071,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, D, D, D, D, D, D, A));
 
     /**
-     * Add steam to a stream..
+     * Add steam to a stream.
      *
      * @param m input m
      * @param tIn input t_in
@@ -1099,7 +1099,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, D, D, D, D, A));
 
     /**
-     * Spray or pad humidifier..
+     * Spray or pad humidifier.
      *
      * @param tIn input t_in
      * @param wIn input w_in
@@ -1125,7 +1125,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, D, D, D, D, D, A));
 
     /**
-     * Coil with a bypass factor..
+     * Coil with a bypass factor.
      *
      * @param tIn input t_in
      * @param wIn input w_in
@@ -1152,7 +1152,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, D, D, D, A));
 
     /**
-     * Bypass factor from enthalpies..
+     * Bypass factor from enthalpies.
      *
      * @param hIn input h_in
      * @param hOut input h_out
@@ -1177,7 +1177,7 @@ public final class Comfort {
             FunctionDescriptor.of(I, D, D, D, D, A));
 
     /**
-     * Dry-air mass flow from a volume flow..
+     * Dry-air mass flow from a volume flow.
      *
      * @param volumeFlow input volume_flow
      * @param t input t
