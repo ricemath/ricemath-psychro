@@ -1,4 +1,4 @@
-# Copyright (c) 2026 ricemath contributors
+# Copyright (c) 2026 ricemath contributors  # noqa: INP001
 """Replay the comfort and air process reference rows through the ctypes bindings."""
 
 import json
@@ -26,7 +26,7 @@ PROCESS_ROWS = ROOT / "tests/fixtures/process/si_process.jsonl"
 def test_every_header_function_is_bound() -> None:
     """Each function of the C header is a function of the module."""
     names = re.findall(r"int32_t rm_psychro_(\w+)\(", HEADER.read_text())
-    check(len(names) > MIN_FUNCTIONS, True)
+    check(len(names) > MIN_FUNCTIONS, expected=True)
     check([n for n in names if not callable(getattr(comfort, n, None))], [])
     check(tuple(names), comfort.NAMES)
 
@@ -41,17 +41,17 @@ def test_comfort_rows_replay() -> None:
         if name not in ("heat_index_f", "heat_index_c", "wind_chill_f", "wind_chill_c", "humidex"):
             continue
         got = getattr(comfort, name)(float(a), float(b))
-        check(abs(got - float(want)) <= 1e-9 * max(abs(float(want)), 1e-3), True)
+        check(abs(got - float(want)) <= 1e-9 * max(abs(float(want)), 1e-3), expected=True)
         counts[name] = counts.get(name, 0) + 1
     check(len(counts), PLAIN_FUNCTIONS)
-    check(min(counts.values()) >= MIN_ROWS, True)
-    check(time.monotonic() - start < MAX_SECONDS, True)
+    check(min(counts.values()) >= MIN_ROWS, expected=True)
+    check(time.monotonic() - start < MAX_SECONDS, expected=True)
 
 
 def test_process_rows_replay() -> None:
     """Every SI process reference row matches, 1e-9 scaled."""
     rows = [json.loads(x) for x in PROCESS_ROWS.read_text().splitlines()][1:]
-    check(len(rows) >= MIN_PROCESS_ROWS, True)
+    check(len(rows) >= MIN_PROCESS_ROWS, expected=True)
     for row in rows:
         name = row["function"] + "_si"
         args = [row["inputs"][a] for a in comfort.ARGS[name]]
@@ -65,7 +65,7 @@ def test_process_rows_replay() -> None:
                 check(got[key], value)
             else:
                 scale = max(abs(got[key]), abs(value), 1.0)
-                check(abs(got[key] - value) <= 1e-9 * scale, True)
+                check(abs(got[key] - value) <= 1e-9 * scale, expected=True)
 
 
 def test_invalid_input_raises() -> None:
@@ -77,4 +77,4 @@ def test_invalid_input_raises() -> None:
 def test_integer_results() -> None:
     """The band and range functions return integers."""
     check(comfort.humidex_band(33.0), BAND_OF_33)
-    check(comfort.heat_index_in_fitted_range(90.0, 0.85) in (0, 1), True)
+    check(comfort.heat_index_in_fitted_range(90.0, 0.85) in (0, 1), expected=True)

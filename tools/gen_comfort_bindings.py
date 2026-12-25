@@ -108,18 +108,21 @@ def python_text(structs: dict, funcs: list[dict]) -> str:
     for f in funcs:
         n = f["short"]
         py = ", ".join(f"{a}: float" for a in f["args"])
-        wide = "  # noqa: PLR0913, PLR0917" if len(f["args"]) > 5 else ""
+        wide = len(f["args"]) > 5
+        tag = "  # noqa: PLR0913, PLR0917" if wide else ""
+        long = len(f"def {n}({py}) -> dict[str, float | int | bool]:") > 90
+        sig = f"({tag}\n    {py},\n)" if wide or long else f"({py})"
         if f["out"] in structs:
             cls = pascal(struct_short(f["out"]))
-            o.append(f"def {n}({py}) -> dict[str, float | int | bool]:{wide}\n"
-                     f"    \"\"\"Call {f['c']}: {f['desc']}; return the fields of {cls}.\"\"\"\n"
+            o.append(f"def {n}{sig} -> dict[str, float | int | bool]:\n"
+                     f"    \"\"\"Call {f['c']}.\n\n    {f['desc']}; returns the fields of {cls}.\n    \"\"\"\n"
                      f"    out = {cls}()\n    _call(\"{n}\", {', '.join(f['args'])}, out=out)\n"
                      "    return out.as_dict()\n\n\n")
         else:
             ct = "ctypes.c_int32" if f["out"] == "int32_t" else (
                 "ctypes.c_float" if f["ctype"] == "float" else "ctypes.c_double")
             rt = "int" if f["out"] == "int32_t" else "float"
-            o.append(f"def {n}({py}) -> {rt}:{wide}\n    \"\"\"Call {f['c']}: {f['desc']}.\"\"\"\n"
+            o.append(f"def {n}{sig} -> {rt}:\n    \"\"\"Call {f['c']}.\n\n    {f['desc']}.\n    \"\"\"\n"
                      f"    out = {ct}()\n    _call(\"{n}\", {', '.join(f['args'])}, out=out)\n"
                      "    return out.value\n\n\n")
     o.append("_declare()\n")
