@@ -2,7 +2,7 @@
  * through the C library (read in place; run from the repository root), with the
  * tolerances of tests/comfort.rs (1e-9 relative) and tests/process.rs (1e-9 scaled).
  * Also tests invalid input, the NULL output code, the f32 forms and the band codes. */
-#include "../generated/ricemath_psychro_comfort.h"
+#include "../../capi/generated/ricemath_psychro_comfort.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>

@@ -3220,4 +3220,4 @@ int32_t code = rm_psychro_heat_index_f(90.0, 0.85, &hi); /* t_f in degF, rel_hum
 - Processes (`_si`: degC, kg/s, J/kg, Pa; `_ip`: degF, lb/s, Btu/lb, psi): `mix_streams`, `mix_fraction_for_temperature`, `mix_fraction_for_humidity`, `sensible_heat`, `coil_loads`, `humidify_steam`, `humidify_adiabatic`, `coil_bypass`, `bypass_factor_of`, `dry_air_mass_flow`. Several results are written to a struct owned by the caller (`rm_psychro_mix_result`, `rm_psychro_process_state`, `rm_psychro_coil_loads`).
 - Left out: the `_u` forms (uncertainty) of these functions and `f32` process forms (Rust has none).
 
-The gate runs `capi/tests/comfort.c`: it replays the reference files of `tests/fixtures/` and tests invalid input.
+The gate runs `tests/c/capi_comfort.c`: it replays the reference files of `tests/fixtures/` and tests invalid input.
