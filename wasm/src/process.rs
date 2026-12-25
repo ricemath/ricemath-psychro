@@ -54,7 +54,14 @@ fn coil(r: process::CoilLoads) -> ([f64; MAX_OUT], usize) {
 }
 
 const NUM: &[&str] = &["value"];
-const MIX: &[&str] = &["dry_air_flow", "t_dry_bulb", "hum_ratio", "enthalpy", "rel_hum", "fog"];
+const MIX: &[&str] = &[
+    "dry_air_flow",
+    "t_dry_bulb",
+    "hum_ratio",
+    "enthalpy",
+    "rel_hum",
+    "fog",
+];
 const STATE: &[&str] = &["t_dry_bulb", "hum_ratio", "enthalpy", "rel_hum"];
 const COIL: &[&str] = &[
     "condensate_flow",
