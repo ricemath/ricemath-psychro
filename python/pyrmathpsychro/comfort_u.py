@@ -1,5 +1,4 @@
 # Copyright (c) 2026 ricemath contributors
-# ruff: noqa: PLR0913, PLR0917
 """Comfort indices and air processes for numbers with an uncertainty (ctypes over the C library).
 
 Each function takes `(value, std_dev)` pairs and returns a `Measured` with `value`, `std_dev` and
