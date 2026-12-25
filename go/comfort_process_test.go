@@ -116,12 +116,12 @@ func TestComfortOrAirBandAndSingle(t *testing.T) {
 
 func TestComfortDoesNotAllocate(t *testing.T) {
 	n := testing.AllocsPerRun(100, func() {
-		noErr(t, HeatIndexF(90, 0.85))
-		noErr(t, HeatIndexC(32, 0.85))
-		noErr(t, WindChillF(20, 15))
-		noErr(t, WindChillC(-10, 25))
-		noErr(t, Humidex(30, 20))
-		noErr(t, HeatIndexF32(90, 0.85))
+		failIf(t, errOf(HeatIndexF(90, 0.85)))
+		failIf(t, errOf(HeatIndexC(32, 0.85)))
+		failIf(t, errOf(WindChillF(20, 15)))
+		failIf(t, errOf(WindChillC(-10, 25)))
+		failIf(t, errOf(Humidex(30, 20)))
+		failIf(t, errOf(HeatIndexF32(90, 0.85)))
 		_ = HumidexBandOf(33)
 	})
 	if n != 0 {
@@ -129,7 +129,9 @@ func TestComfortDoesNotAllocate(t *testing.T) {
 	}
 }
 
-func noErr[T any](t *testing.T, _ T, err error) {
+func errOf[T any](_ T, err error) error { return err }
+
+func failIf(t *testing.T, err error) {
 	t.Helper()
 	if err != nil {
 		t.Fatal(err)

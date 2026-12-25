@@ -83,7 +83,6 @@ def python_text(structs: dict, funcs: list[dict]) -> str:
     """Return the Python module."""
     o = [
         "# Copyright (c) 2026 ricemath contributors\n",
-        "# ruff: noqa: ANN202, COM812, E501\n",
         '"""Comfort indices and air processes over ctypes (generated; do not edit by hand)."""\n\n',
         "import ctypes\n\nfrom ._call import LIB\n",
         "from ._errors import ERROR_TYPES, PsychroError\n\n",

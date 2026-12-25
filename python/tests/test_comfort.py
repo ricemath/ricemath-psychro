@@ -1,5 +1,4 @@
 # Copyright (c) 2026 ricemath contributors
-# ruff: noqa: INP001
 """Replay the comfort and air process reference rows through the ctypes bindings."""
 
 import json
