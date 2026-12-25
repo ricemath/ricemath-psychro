@@ -2,7 +2,6 @@
 # Copyright (c) 2026 ricemath contributors
 """Four threads replay the fixture rows with the same bits as one thread; the GIL state holds."""
 
-import os
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -35,11 +34,9 @@ def test_import_keeps_the_gil_state() -> None:
     if not hasattr(sys, "_is_gil_enabled"):
         check(True, expected=True)
         return
-    # A fresh interpreter with the lock off (PYTHON_GIL=0 works on a free-threaded build only).
-    env = {"PYTHON_GIL": "0"}
+    # A fresh interpreter: a free-threaded build starts with the lock off.
     result = subprocess.run(  # noqa: S603
         [sys.executable, "-c", code],
-        env={**os.environ, **env},
         capture_output=True,
         text=True,
         check=False,
