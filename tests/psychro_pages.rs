@@ -2,6 +2,9 @@
 //!
 //! The function list is read from the C header at run time; it is not stored in a file.
 
+mod tool_present;
+use tool_present::tool_present;
+
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;

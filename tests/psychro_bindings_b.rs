@@ -1,6 +1,9 @@
 //! Bindings B: the C header lists the comfort and air process functions; MATLAB and Octave, R,
 //! Fortran and COBOL each bind every one. The list is read from the header at run time.
 
+mod tool_present;
+use tool_present::tool_present;
+
 use std::fs;
 use std::process::Command;
 

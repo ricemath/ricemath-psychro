@@ -1,6 +1,9 @@
 //! Bindings A: the C header lists the comfort and air process functions; Python (ctypes and
 //! pyo3), C#, Java and Perl each bind every one. The list is read from the header at run time.
 
+mod tool_present;
+use tool_present::tool_present;
+
 use std::fs;
 use std::process::Command;
 
