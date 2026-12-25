@@ -7,6 +7,7 @@ Before version 1.0, a change of the minor number can change the API.
 
 ## Unreleased
 
+- The Excel add-in has the 12 comfort functions and the 20 air process functions of the C library (`PSYCHRO.HEAT_INDEX_F`, `PSYCHRO.MIX_STREAMS`, `PSYCHRO.SI_MIX_STREAMS` and others). The JavaScript package has the members `comfort` and `process`. A new test reads the C header and fails with the name of a function that is not in `excel/`.
 - Ada has `Humidex_From_Rh`, and the wasm module has the 20 air process functions (`psy_process_call`, `_si` and `_ip`). New coverage tests read the C header and fail with the name of a function that is not in `wasm/` or `ada/`.
 - The user pages of Python, C#, Java, Perl, R, Fortran, COBOL and MATLAB/Octave list the 44 comfort and air process functions of the C library (generated from the C header by `tools/gen_comfort_pages.py`), and `docs/pages/functions.md` names each one.
 - Python: the workflow `wheels.yml` builds a source package that needs no built C library, and wheels for free-threaded Python 3.14t (artifacts `extra-...`; nothing is published).

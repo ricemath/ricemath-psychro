@@ -13,7 +13,7 @@ Nothing is published: not on AppSource and not on npm. The add-in runs under Off
 
 ## Functions
 
-The namespace is `PSYCHRO`. A function is typed as `=PSYCHRO.<ID>(...)`. There are 172 functions. The set with no prefix uses IP units (degF, psi, Btu/lb). The prefix `SI_` is for SI units (degC, Pa, J/kg). The prefixes `IP32_` and `SI32_` are the same functions with inputs rounded to single precision. The result is always a double precision number. Functions that give several values return one row of cells.
+The namespace is `PSYCHRO`. A function is typed as `=PSYCHRO.<ID>(...)`. There are 172 functions, and 32 more for the comfort indices and air processes (see the last section). The set with no prefix uses IP units (degF, psi, Btu/lb). The prefix `SI_` is for SI units (degC, Pa, J/kg). The prefixes `IP32_` and `SI32_` are the same functions with inputs rounded to single precision. The result is always a double precision number. Functions that give several values return one row of cells.
 
 The ranges in the table are those of the JSDoc of `excel/src/functions.ts`. The Rust function is in the crate `ricemath_psychro`.
 
@@ -523,4 +523,57 @@ for (const [formula, run] of rows) {
 
 ## Comfort indices and air processes
 
-Not in the Excel add-in yet. The add-in lists the 45 functions of the table made by `excel/tools`, and that generator does not read the comfort table of the wasm module. A later task can add them. Until then, use the C library or the wasm module (`docs/wasm.md`).
+The add-in has the 12 comfort functions and the 20 air process functions of the C library. They use the wasm tables `psy_comfort_*` and `psy_process_*` through the JavaScript package (`engine.comfort` and `engine.process`).
+
+How the names map to the C names (the prefix `rm_psychro_` is not written):
+
+- A comfort function has the same name as in C: `HEAT_INDEX_F` is `heat_index_f`. The unit is in the name (`_f` degF, `_c` degC). Relative humidity is a fraction from 0 to 1. `HEAT_INDEX_IN_FITTED_RANGE` gives 1 or 0. `HUMIDEX_BAND` gives the band number 0 to 4.
+- An air process function follows the rule of the rest of the add-in: no prefix is IP units (the C name with `_ip`), and the prefix `SI_` is SI units (the C name with `_si`). `PSYCHRO.MIX_STREAMS` is `mix_streams_ip`; `PSYCHRO.SI_MIX_STREAMS` is `mix_streams_si`.
+- A process that gives several values returns one row of cells (`MIX_STREAMS`, `COIL_LOADS`, `HUMIDIFY_STEAM`, `HUMIDIFY_ADIABATIC`, `COIL_BYPASS`). The last value of `MIX_STREAMS` is `fog`: 1 when liquid water forms, else 0.
+- An invalid input gives `#NUM!`, as for the other functions.
+
+Not in the add-in: the 12 `_f32` forms of the comfort indices of the C header. A worksheet number is a double, and the 32-bit forms give the same result as the double function with a lower precision, so call the double function. The `_u` forms (numbers with an uncertainty) of these functions are in Rust, not in the C library, so the add-in has no `_u` function for them.
+
+### Comfort indices
+
+| Excel name | Arguments | C function |
+|---|---|---|
+| `PSYCHRO.HEAT_INDEX_F` | `t_f`: Air temperature in degF, inside the fitted range of the formula.<br>`rel_hum`: Relative humidity fraction, 0 to 1. | `rm_psychro_heat_index_f` |
+| `PSYCHRO.HEAT_INDEX_C` | `t_c`: Air temperature in degC, inside the fitted range of the formula.<br>`rel_hum`: Relative humidity fraction, 0 to 1. | `rm_psychro_heat_index_c` |
+| `PSYCHRO.HEAT_INDEX_F_OR_AIR` | `t_f`: Air temperature in degF.<br>`rel_hum`: Relative humidity fraction, 0 to 1. | `rm_psychro_heat_index_f_or_air` |
+| `PSYCHRO.HEAT_INDEX_C_OR_AIR` | `t_c`: Air temperature in degC.<br>`rel_hum`: Relative humidity fraction, 0 to 1. | `rm_psychro_heat_index_c_or_air` |
+| `PSYCHRO.HEAT_INDEX_IN_FITTED_RANGE` | `t_f`: Air temperature in degF.<br>`rel_hum`: Relative humidity fraction, 0 to 1. | `rm_psychro_heat_index_in_fitted_range` |
+| `PSYCHRO.WIND_CHILL_F` | `t_f`: Air temperature in degF.<br>`v_mph`: Wind speed in miles per hour. | `rm_psychro_wind_chill_f` |
+| `PSYCHRO.WIND_CHILL_C` | `t_c`: Air temperature in degC.<br>`v_kmh`: Wind speed in kilometres per hour. | `rm_psychro_wind_chill_c` |
+| `PSYCHRO.WIND_CHILL_F_OR_AIR` | `t_f`: Air temperature in degF.<br>`v_mph`: Wind speed in miles per hour. | `rm_psychro_wind_chill_f_or_air` |
+| `PSYCHRO.WIND_CHILL_C_OR_AIR` | `t_c`: Air temperature in degC.<br>`v_kmh`: Wind speed in kilometres per hour. | `rm_psychro_wind_chill_c_or_air` |
+| `PSYCHRO.HUMIDEX` | `t_c`: Air temperature in degC.<br>`dew_point_c`: Dew-point temperature in degC. | `rm_psychro_humidex` |
+| `PSYCHRO.HUMIDEX_FROM_RH` | `t_c`: Air temperature in degC.<br>`rel_hum`: Relative humidity fraction, 0 to 1. | `rm_psychro_humidex_from_rh` |
+| `PSYCHRO.HUMIDEX_BAND` | `humidex`: Humidex value. | `rm_psychro_humidex_band` |
+
+### Air processes
+
+Units: IP is degF, lb/s, Btu/lb, psi. SI is degC, kg/s, J/kg, Pa.
+
+| Excel name | Arguments | C function |
+|---|---|---|
+| `PSYCHRO.MIX_STREAMS` | `m1`: Dry-air mass flow of stream 1, in lb/s.<br>`t1`: Dry-bulb temperature of stream 1, in degF.<br>`w1`: Humidity ratio of stream 1, in kg/kg.<br>`m2`: Dry-air mass flow of stream 2, in lb/s.<br>`t2`: Dry-bulb temperature of stream 2, in degF.<br>`w2`: Humidity ratio of stream 2, in kg/kg.<br>`pressure`: Total pressure in psi, above 0. | `rm_psychro_mix_streams_ip` |
+| `PSYCHRO.MIX_FRACTION_FOR_TEMPERATURE` | `t1`: Dry-bulb temperature of stream 1, in degF.<br>`w1`: Humidity ratio of stream 1, in kg/kg.<br>`t2`: Dry-bulb temperature of stream 2, in degF.<br>`w2`: Humidity ratio of stream 2, in kg/kg.<br>`t_target`: Target dry-bulb temperature, in degF.<br>`pressure`: Total pressure in psi, above 0. | `rm_psychro_mix_fraction_for_temperature_ip` |
+| `PSYCHRO.MIX_FRACTION_FOR_HUMIDITY` | `w1`: Humidity ratio of stream 1, in kg/kg.<br>`w2`: Humidity ratio of stream 2, in kg/kg.<br>`w_target`: Target humidity ratio, in kg/kg. | `rm_psychro_mix_fraction_for_humidity_ip` |
+| `PSYCHRO.SENSIBLE_HEAT` | `m`: Dry-air mass flow, in lb/s.<br>`t_in`: Inlet dry-bulb temperature, in degF.<br>`t_out`: Outlet dry-bulb temperature, in degF.<br>`w`: Humidity ratio, in kg/kg.<br>`pressure`: Total pressure in psi, above 0. | `rm_psychro_sensible_heat_ip` |
+| `PSYCHRO.COIL_LOADS` | `m`: Dry-air mass flow, in lb/s.<br>`t_in`: Inlet dry-bulb temperature, in degF.<br>`w_in`: Inlet humidity ratio, in kg/kg.<br>`t_out`: Outlet dry-bulb temperature, in degF.<br>`w_out`: Outlet humidity ratio, in kg/kg.<br>`t_condensate`: Condensate temperature, in degF. | `rm_psychro_coil_loads_ip` |
+| `PSYCHRO.HUMIDIFY_STEAM` | `m`: Dry-air mass flow, in lb/s.<br>`t_in`: Inlet dry-bulb temperature, in degF.<br>`w_in`: Inlet humidity ratio, in kg/kg.<br>`steam_flow`: Steam mass flow, in lb/s.<br>`steam_enthalpy`: Steam enthalpy, in Btu/lb.<br>`pressure`: Total pressure in psi, above 0. | `rm_psychro_humidify_steam_ip` |
+| `PSYCHRO.HUMIDIFY_ADIABATIC` | `t_in`: Inlet dry-bulb temperature, in degF.<br>`w_in`: Inlet humidity ratio, in kg/kg.<br>`effectiveness`: Saturation effectiveness, 0 to 1.<br>`pressure`: Total pressure in psi, above 0. | `rm_psychro_humidify_adiabatic_ip` |
+| `PSYCHRO.COIL_BYPASS` | `t_in`: Inlet dry-bulb temperature, in degF.<br>`w_in`: Inlet humidity ratio, in kg/kg.<br>`t_apparatus_dew_point`: Apparatus dew-point temperature, in degF.<br>`bypass_factor`: Bypass factor, 0 to 1.<br>`pressure`: Total pressure in psi, above 0. | `rm_psychro_coil_bypass_ip` |
+| `PSYCHRO.BYPASS_FACTOR_OF` | `h_in`: Inlet enthalpy, in Btu/lb.<br>`h_out`: Outlet enthalpy, in Btu/lb.<br>`h_adp`: Enthalpy at the apparatus dew point, in Btu/lb. | `rm_psychro_bypass_factor_of_ip` |
+| `PSYCHRO.DRY_AIR_MASS_FLOW` | `volume_flow`: Volume flow, in ft3/s.<br>`t`: Dry-bulb temperature, in degF.<br>`w`: Humidity ratio, in kg/kg.<br>`pressure`: Total pressure in psi, above 0. | `rm_psychro_dry_air_mass_flow_ip` |
+| `PSYCHRO.SI_MIX_STREAMS` | `m1`: Dry-air mass flow of stream 1, in kg/s.<br>`t1`: Dry-bulb temperature of stream 1, in degC.<br>`w1`: Humidity ratio of stream 1, in kg/kg.<br>`m2`: Dry-air mass flow of stream 2, in kg/s.<br>`t2`: Dry-bulb temperature of stream 2, in degC.<br>`w2`: Humidity ratio of stream 2, in kg/kg.<br>`pressure`: Total pressure in Pa, above 0. | `rm_psychro_mix_streams_si` |
+| `PSYCHRO.SI_MIX_FRACTION_FOR_TEMPERATURE` | `t1`: Dry-bulb temperature of stream 1, in degC.<br>`w1`: Humidity ratio of stream 1, in kg/kg.<br>`t2`: Dry-bulb temperature of stream 2, in degC.<br>`w2`: Humidity ratio of stream 2, in kg/kg.<br>`t_target`: Target dry-bulb temperature, in degC.<br>`pressure`: Total pressure in Pa, above 0. | `rm_psychro_mix_fraction_for_temperature_si` |
+| `PSYCHRO.SI_MIX_FRACTION_FOR_HUMIDITY` | `w1`: Humidity ratio of stream 1, in kg/kg.<br>`w2`: Humidity ratio of stream 2, in kg/kg.<br>`w_target`: Target humidity ratio, in kg/kg. | `rm_psychro_mix_fraction_for_humidity_si` |
+| `PSYCHRO.SI_SENSIBLE_HEAT` | `m`: Dry-air mass flow, in kg/s.<br>`t_in`: Inlet dry-bulb temperature, in degC.<br>`t_out`: Outlet dry-bulb temperature, in degC.<br>`w`: Humidity ratio, in kg/kg.<br>`pressure`: Total pressure in Pa, above 0. | `rm_psychro_sensible_heat_si` |
+| `PSYCHRO.SI_COIL_LOADS` | `m`: Dry-air mass flow, in kg/s.<br>`t_in`: Inlet dry-bulb temperature, in degC.<br>`w_in`: Inlet humidity ratio, in kg/kg.<br>`t_out`: Outlet dry-bulb temperature, in degC.<br>`w_out`: Outlet humidity ratio, in kg/kg.<br>`t_condensate`: Condensate temperature, in degC. | `rm_psychro_coil_loads_si` |
+| `PSYCHRO.SI_HUMIDIFY_STEAM` | `m`: Dry-air mass flow, in kg/s.<br>`t_in`: Inlet dry-bulb temperature, in degC.<br>`w_in`: Inlet humidity ratio, in kg/kg.<br>`steam_flow`: Steam mass flow, in kg/s.<br>`steam_enthalpy`: Steam enthalpy, in J/kg.<br>`pressure`: Total pressure in Pa, above 0. | `rm_psychro_humidify_steam_si` |
+| `PSYCHRO.SI_HUMIDIFY_ADIABATIC` | `t_in`: Inlet dry-bulb temperature, in degC.<br>`w_in`: Inlet humidity ratio, in kg/kg.<br>`effectiveness`: Saturation effectiveness, 0 to 1.<br>`pressure`: Total pressure in Pa, above 0. | `rm_psychro_humidify_adiabatic_si` |
+| `PSYCHRO.SI_COIL_BYPASS` | `t_in`: Inlet dry-bulb temperature, in degC.<br>`w_in`: Inlet humidity ratio, in kg/kg.<br>`t_apparatus_dew_point`: Apparatus dew-point temperature, in degC.<br>`bypass_factor`: Bypass factor, 0 to 1.<br>`pressure`: Total pressure in Pa, above 0. | `rm_psychro_coil_bypass_si` |
+| `PSYCHRO.SI_BYPASS_FACTOR_OF` | `h_in`: Inlet enthalpy, in J/kg.<br>`h_out`: Outlet enthalpy, in J/kg.<br>`h_adp`: Enthalpy at the apparatus dew point, in J/kg. | `rm_psychro_bypass_factor_of_si` |
+| `PSYCHRO.SI_DRY_AIR_MASS_FLOW` | `volume_flow`: Volume flow, in m3/s.<br>`t`: Dry-bulb temperature, in degC.<br>`w`: Humidity ratio, in kg/kg.<br>`pressure`: Total pressure in Pa, above 0. | `rm_psychro_dry_air_mass_flow_si` |
