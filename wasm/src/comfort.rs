@@ -49,7 +49,11 @@ pub(crate) static COMFORT: &[Entry] = &[
     Entry {
         name: "heat_index_in_fitted_range",
         inputs: &["t_f", "rel_hum"],
-        run: |x| Ok(one(f64::from(u8::from(comfort::heat_index_in_fitted_range(x[0], x[1]))))),
+        run: |x| {
+            Ok(one(f64::from(u8::from(
+                comfort::heat_index_in_fitted_range(x[0], x[1]),
+            ))))
+        },
         run32: |x| {
             Ok(one(f32::from(u8::from(
                 comfort::single::heat_index_in_fitted_range(x[0], x[1]),
