@@ -1,8 +1,8 @@
 # Copyright (c) 2026 ricemath contributors
+# ruff: noqa: ANN202, E501
 """Comfort indices and air processes over ctypes (generated; do not edit by hand)."""
 
 import ctypes
-from collections.abc import Callable
 
 from ._call import LIB
 from ._errors import ERROR_TYPES, PsychroError
@@ -192,9 +192,7 @@ def _call(
         raise ERROR_TYPES.get(kind, PsychroError)(status, kind, field, name, "")
 
 
-def _wrap(
-    name: str, doc: str, kind: str
-) -> Callable[..., float | int | dict[str, float | int | bool]]:
+def _wrap(name: str, doc: str, kind: str):
     """Return the public wrapper of one export; kind names the result type."""
 
     def call(*values: float) -> float | int | dict[str, float | int | bool]:
@@ -268,8 +266,7 @@ humidex_from_rh = _wrap(
 )
 heat_index_in_fitted_range = _wrap(
     "heat_index_in_fitted_range",
-    "Call rm_psychro_heat_index_in_fitted_range: 1 inside the fitted range (t_f degF), "
-    "else 0; NaN gives 0.",
+    "Call rm_psychro_heat_index_in_fitted_range: 1 inside the fitted range (t_f degF), else 0; NaN gives 0.",
     "int32_t",
 )
 humidex_band = _wrap(
@@ -287,14 +284,12 @@ heat_index_c_f32 = _wrap(
 )
 heat_index_f_or_air_f32 = _wrap(
     "heat_index_f_or_air_f32",
-    "Call rm_psychro_heat_index_f_or_air_f32: As heat_index_f; the air temperature "
-    "outside the fit.",
+    "Call rm_psychro_heat_index_f_or_air_f32: As heat_index_f; the air temperature outside the fit.",
     "float",
 )
 heat_index_c_or_air_f32 = _wrap(
     "heat_index_c_or_air_f32",
-    "Call rm_psychro_heat_index_c_or_air_f32: As heat_index_c; the air temperature "
-    "outside the fit.",
+    "Call rm_psychro_heat_index_c_or_air_f32: As heat_index_c; the air temperature outside the fit.",
     "float",
 )
 wind_chill_f_f32 = _wrap(
@@ -309,14 +304,12 @@ wind_chill_c_f32 = _wrap(
 )
 wind_chill_f_or_air_f32 = _wrap(
     "wind_chill_f_or_air_f32",
-    "Call rm_psychro_wind_chill_f_or_air_f32: As wind_chill_f; the air temperature "
-    "outside the range.",
+    "Call rm_psychro_wind_chill_f_or_air_f32: As wind_chill_f; the air temperature outside the range.",
     "float",
 )
 wind_chill_c_or_air_f32 = _wrap(
     "wind_chill_c_or_air_f32",
-    "Call rm_psychro_wind_chill_c_or_air_f32: As wind_chill_c; the air temperature "
-    "outside the range.",
+    "Call rm_psychro_wind_chill_c_or_air_f32: As wind_chill_c; the air temperature outside the range.",
     "float",
 )
 humidex_f32 = _wrap(
@@ -331,8 +324,7 @@ humidex_from_rh_f32 = _wrap(
 )
 heat_index_in_fitted_range_f32 = _wrap(
     "heat_index_in_fitted_range_f32",
-    "Call rm_psychro_heat_index_in_fitted_range_f32: 1 inside the fitted range (t_f "
-    "degF), else 0; NaN gives 0.",
+    "Call rm_psychro_heat_index_in_fitted_range_f32: 1 inside the fitted range (t_f degF), else 0; NaN gives 0.",
     "int32_t",
 )
 humidex_band_f32 = _wrap(
@@ -345,14 +337,12 @@ mix_streams_si = _wrap(
 )
 mix_fraction_for_temperature_si = _wrap(
     "mix_fraction_for_temperature_si",
-    "Call rm_psychro_mix_fraction_for_temperature_si: Fraction of stream 1 for a target "
-    "temperature.",
+    "Call rm_psychro_mix_fraction_for_temperature_si: Fraction of stream 1 for a target temperature.",
     "double",
 )
 mix_fraction_for_humidity_si = _wrap(
     "mix_fraction_for_humidity_si",
-    "Call rm_psychro_mix_fraction_for_humidity_si: Fraction of stream 1 for a target "
-    "humidity ratio.",
+    "Call rm_psychro_mix_fraction_for_humidity_si: Fraction of stream 1 for a target humidity ratio.",
     "double",
 )
 sensible_heat_si = _wrap(
@@ -393,14 +383,12 @@ mix_streams_ip = _wrap(
 )
 mix_fraction_for_temperature_ip = _wrap(
     "mix_fraction_for_temperature_ip",
-    "Call rm_psychro_mix_fraction_for_temperature_ip: Fraction of stream 1 for a target "
-    "temperature.",
+    "Call rm_psychro_mix_fraction_for_temperature_ip: Fraction of stream 1 for a target temperature.",
     "double",
 )
 mix_fraction_for_humidity_ip = _wrap(
     "mix_fraction_for_humidity_ip",
-    "Call rm_psychro_mix_fraction_for_humidity_ip: Fraction of stream 1 for a target "
-    "humidity ratio.",
+    "Call rm_psychro_mix_fraction_for_humidity_ip: Fraction of stream 1 for a target humidity ratio.",
     "double",
 )
 sensible_heat_ip = _wrap(
