@@ -681,7 +681,13 @@ pub fn humidify_steam(
     steam_enthalpy: f64,
     pressure: f64,
 ) -> Result<ProcessState, Error> {
-    steam_with(&SI_TABLE, (m, t_in, w_in), steam_flow, steam_enthalpy, pressure)
+    steam_with(
+        &SI_TABLE,
+        (m, t_in, w_in),
+        steam_flow,
+        steam_enthalpy,
+        pressure,
+    )
 }
 
 /// Adiabatic humidifier (spray, pad, direct evaporative cooler).
@@ -759,7 +765,14 @@ pub fn coil_bypass(
     bypass_factor: f64,
     pressure: f64,
 ) -> Result<ProcessState, Error> {
-    bypass_with(&SI_TABLE, t_in, w_in, t_apparatus_dew_point, bypass_factor, pressure)
+    bypass_with(
+        &SI_TABLE,
+        t_in,
+        w_in,
+        t_apparatus_dew_point,
+        bypass_factor,
+        pressure,
+    )
 }
 
 /// Bypass factor from enthalpies: `(h_out - h_adp) / (h_in - h_adp)`.
@@ -909,7 +922,13 @@ pub fn mix_streams_u(
 ) -> Result<MixResultU, UncertainError> {
     let f = |v: &[f64; 6]| -> Result<[f64; 5], Error> {
         let r = mix_streams(v[0], v[1], v[2], v[3], v[4], v[5], pressure)?;
-        Ok([r.dry_air_flow, r.t_dry_bulb, r.hum_ratio, r.enthalpy, r.rel_hum])
+        Ok([
+            r.dry_air_flow,
+            r.t_dry_bulb,
+            r.hum_ratio,
+            r.enthalpy,
+            r.rel_hum,
+        ])
     };
     let (c, s) = propagate(&[m1, t1, w1, m2, t2, w2], &f)?;
     let fog = mix_streams(
@@ -972,7 +991,13 @@ pub fn coil_loads_u(
 ) -> Result<CoilLoadsU, UncertainError> {
     let f = |v: &[f64; 6]| -> Result<[f64; 5], Error> {
         let c = coil_loads(v[0], v[1], v[2], v[3], v[4], v[5])?;
-        Ok([c.condensate_flow, c.total, c.sensible, c.latent, c.sensible_heat_ratio])
+        Ok([
+            c.condensate_flow,
+            c.total,
+            c.sensible,
+            c.latent,
+            c.sensible_heat_ratio,
+        ])
     };
     let (c, s) = propagate(&[m, t_in, w_in, t_out, w_out, t_condensate], &f)?;
     Ok(CoilLoadsU {
@@ -1112,7 +1137,13 @@ pub mod ip {
     /// # See also
     ///
     /// - [`super::sensible_heat`]: the SI form.
-    pub fn sensible_heat(m: f64, t_in: f64, t_out: f64, w: f64, pressure: f64) -> Result<f64, Error> {
+    pub fn sensible_heat(
+        m: f64,
+        t_in: f64,
+        t_out: f64,
+        w: f64,
+        pressure: f64,
+    ) -> Result<f64, Error> {
         sensible_with(&IP_TABLE, m, t_in, t_out, w, pressure)
     }
 
@@ -1182,7 +1213,13 @@ pub mod ip {
         steam_enthalpy: f64,
         pressure: f64,
     ) -> Result<ProcessState, Error> {
-        steam_with(&IP_TABLE, (m, t_in, w_in), steam_flow, steam_enthalpy, pressure)
+        steam_with(
+            &IP_TABLE,
+            (m, t_in, w_in),
+            steam_flow,
+            steam_enthalpy,
+            pressure,
+        )
     }
 
     /// IP form of [`super::humidify_adiabatic`].
@@ -1247,7 +1284,14 @@ pub mod ip {
         bypass_factor: f64,
         pressure: f64,
     ) -> Result<ProcessState, Error> {
-        bypass_with(&IP_TABLE, t_in, w_in, t_apparatus_dew_point, bypass_factor, pressure)
+        bypass_with(
+            &IP_TABLE,
+            t_in,
+            w_in,
+            t_apparatus_dew_point,
+            bypass_factor,
+            pressure,
+        )
     }
 
     /// IP form of [`super::bypass_factor_of`] (enthalpies in Btu/lb).
@@ -1298,7 +1342,12 @@ pub mod ip {
     /// # See also
     ///
     /// - [`super::dry_air_mass_flow`]: the SI form.
-    pub fn dry_air_mass_flow(volume_flow: f64, t: f64, w: f64, pressure: f64) -> Result<f64, Error> {
+    pub fn dry_air_mass_flow(
+        volume_flow: f64,
+        t: f64,
+        w: f64,
+        pressure: f64,
+    ) -> Result<f64, Error> {
         mass_flow_with(&IP_TABLE, volume_flow, t, w, pressure)
     }
 }
