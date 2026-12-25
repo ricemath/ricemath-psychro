@@ -11,6 +11,12 @@ from test_call import check
 from test_threads import outcome, sample
 
 THREADS = 4
+PROGRAM = (
+    "import sys\n"
+    "before = sys._is_gil_enabled()\n"
+    "import pyrmathpsychro\n"
+    "assert before or not sys._is_gil_enabled()\n"
+)
 
 
 def test_four_threads_equal_one_thread() -> None:
@@ -25,17 +31,11 @@ def test_four_threads_equal_one_thread() -> None:
 
 def test_import_keeps_the_gil_state() -> None:
     """Given the GIL is off before the import, when the package is imported, then it stays off."""
-    code = (
-        "import sys\n"
-        "before = sys._is_gil_enabled()\n"
-        "import pyrmathpsychro\n"
-        "assert before or not sys._is_gil_enabled()\n"
-    )
     if not hasattr(sys, "_is_gil_enabled"):
         return
     # A fresh interpreter: a free-threaded build starts with the lock off.
     result = subprocess.run(
-        [sys.executable, "-c", code],
+        [sys.executable, "-c", PROGRAM],
         capture_output=True,
         text=True,
         check=False,
