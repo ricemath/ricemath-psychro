@@ -3,7 +3,7 @@ r"""Header declarations against the exported symbols of C static libraries.
 
 Usage: python3 -I tools/check_capi_symbols.py <header> <archive.a> [<archive.a> ...]
 
-The header must declare exactly 544 names across the plain and optional headers, each
+The header must declare exactly 588 names across the plain, optional and comfort headers, each
 matching ``^(?:int32_t |const char \*)(rm_psychro_\w+)\(`` at the start of a
 line, with no repeated name. Each archive is GNU ar (``!<arch>\n``). The
 symbol index is the first member, named ``/`` (32-bit big-endian count and
@@ -22,8 +22,9 @@ import sys
 from pathlib import Path
 from typing import NoReturn
 
-# 4 helpers, 172 plain functions, 24 batches and 344 optional uncertainty functions.
-EXPECTED = 544
+# 4 helpers, 172 plain functions, 24 batches, 344 optional uncertainty functions and 44
+# comfort and process functions.
+EXPECTED = 588
 HEADER_DECL = re.compile(r"^(?:int32_t |const char \*)(rm_psychro_\w+)\(", re.MULTILINE)
 AR_MAGIC = b"!<arch>\n"
 HEADER_LEN = 60
@@ -36,6 +37,11 @@ def die(message: str) -> NoReturn:
     raise SystemExit(1)
 
 
+def path_comfort(path: str) -> Path:
+    """The header of the comfort indices and air processes."""
+    return Path(path).with_name("ricemath_psychro_comfort.h")
+
+
 def header_names(path: str) -> tuple[list[str], bool]:
     """Return the declared names and whether the header itself is acceptable."""
     try:
@@ -44,6 +50,7 @@ def header_names(path: str) -> tuple[list[str], bool]:
         die(f"{path}: {exc.strerror}")
     optional = Path(path).with_name("ricemath_psychro_uncertain.h")
     text += optional.read_text(encoding="utf-8")
+    text += path_comfort(path).read_text(encoding="utf-8")
     names = HEADER_DECL.findall(text)
     seen: set[str] = set()
     repeats: list[str] = []
