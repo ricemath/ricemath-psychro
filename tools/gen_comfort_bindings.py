@@ -224,6 +224,7 @@ def java_text(structs: dict, funcs: list[dict]) -> str:
     jt = {"double": "double", "float": "float", "int32_t": "int"}
     o = [
         f"// {NOTE} Do not edit by hand.\npackage com.ricemath.psychro;\n\n",
+        (
         "import java.lang.foreign.Arena;\nimport java.lang.foreign.FunctionDescriptor;\n"
         "import java.lang.foreign.MemoryLayout;\nimport java.lang.foreign.MemorySegment;\n"
         "import java.lang.foreign.ValueLayout;\nimport java.lang.invoke.MethodHandle;\n\n"
@@ -240,7 +241,8 @@ def java_text(structs: dict, funcs: list[dict]) -> str:
         "    private static RuntimeException fail(Throwable t) {\n"
         "        if (t instanceof RuntimeException r) {\n            return r;\n        }\n"
         "        if (t instannceof_PLACEHOLDER) {\n        }\n"
-        '        return new IllegalStateException("native call failed", t);\n    }\n\n',
+        '        return new IllegalStateException("native call failed", t);\n    }\n\n'
+        ),
     ]
     o[-1] = o[-1].replace(
         "        if (t instannceof_PLACEHOLDER) {\n        }\n",
@@ -314,6 +316,7 @@ def java_text(structs: dict, funcs: list[dict]) -> str:
 def perl_text(structs: dict, funcs: list[dict]) -> str:
     """Return the Perl module."""
     o = [
+        (
         "package Math::RiceMath::Psychro::Comfort;\n\nuse strict;\nuse warnings;\n"
         "use Exporter 'import';\nuse FFI::Platypus::Buffer qw(scalar_to_pointer);\n"
         "use Math::RiceMath::Psychro::Error;\nuse Math::RiceMath::Psychro::FFI;\n\n"
@@ -321,6 +324,7 @@ def perl_text(structs: dict, funcs: list[dict]) -> str:
         f"# {NOTE} Do not edit by hand.\n\n"
         "# Result structs: pack template, field names (the C layout, 8-byte aligned).\n"
         "my %STRUCT = (\n"
+        ),
     ]
     pk = {"double": "d", "int32_t": "l"}
     for name, fields in structs.items():
