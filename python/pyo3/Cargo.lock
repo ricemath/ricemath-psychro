@@ -104,6 +104,7 @@ version = "0.1.2"
 dependencies = [
  "pyo3",
  "ricemath-psychro",
+ "ricemath-psychro-capi",
 ]
 
 [[package]]
@@ -120,6 +121,13 @@ name = "ricemath-psychro"
 version = "0.1.2"
 dependencies = [
  "libm",
+]
+
+[[package]]
+name = "ricemath-psychro-capi"
+version = "0.1.2"
+dependencies = [
+ "ricemath-psychro",
 ]
 
 [[package]]
