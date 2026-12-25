@@ -13,12 +13,12 @@ import platform
 import sys
 import threading
 
-import psychro_table
+import psychro_table  # pyright: ignore[reportMissingImports]
 
 PLATFORMS = ("linux-x86_64", "linux-aarch64", "macos-x86_64", "macos-arm64",
              "windows-x86_64")
 _LOCK = threading.Lock()
-_STATE = {"lib": None, "error": None}
+_STATE: dict = {"lib": None, "error": None}
 
 
 def platform_tag():

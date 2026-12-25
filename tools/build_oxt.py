@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 ricemath contributors
 """Build the LibreOffice extension (.oxt) with fixed times, so two builds have equal bytes.
 
@@ -27,7 +26,7 @@ TARGET = {"generated/psychro_table.py": "psychro_table.py",
 def version() -> str:
     """Return the package version of Cargo.toml."""
     text = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
-    match = re.search(r'^version\s*=\s*"([^"]+)"', text, re.M)
+    match = re.search(r'^version\s*=\s*"([^"]+)"', text, re.MULTILINE)
     if not match:
         raise SystemExit("build_oxt: no version in Cargo.toml")
     return match.group(1)

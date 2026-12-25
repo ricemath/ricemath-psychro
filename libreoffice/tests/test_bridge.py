@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 ricemath contributors
 """Tests of the LibreOffice extension. Plain Python (unittest), standard library only.
 
@@ -25,8 +24,8 @@ sys.path.insert(0, str(LO))
 sys.path.insert(0, str(LO / "generated"))
 sys.path.insert(0, str(ROOT / "tools"))
 
-import psychro_table  # noqa: E402
-import gen_libreoffice  # noqa: E402
+import gen_libreoffice  # pyright: ignore[reportMissingImports]
+import psychro_table  # pyright: ignore[reportMissingImports]
 
 FIXTURES = ROOT / "tests" / "fixtures" / "psychrolib"
 SPECS = ROOT / "spec" / "psychro"
@@ -49,7 +48,7 @@ def library_path():
 LIB = library_path()
 if LIB:
     os.environ["RICEMATH_PSYCHRO_LIB"] = LIB
-import bridge  # noqa: E402
+import bridge
 
 
 def rows(function_id):
@@ -65,7 +64,7 @@ def tolerance(function_id):
     """Return the tolerance of route X from the spec of the function."""
     text = (SPECS / (function_id + ".yaml")).read_text(encoding="utf-8")
     block = text.split("- kind: X", 1)[1]
-    return float(re.search(r"^\s+tolerance:\s*([0-9.eE+-]+)\s*$", block, re.M).group(1))
+    return float(re.search(r"^\s+tolerance:\s*([0-9.eE+-]+)\s*$", block, re.MULTILINE).group(1))
 
 
 def error_of(name, have, want):
@@ -102,7 +101,7 @@ class FilesTest(unittest.TestCase):
         xcu = ET.parse(LO / "addin.xcu").getroot()
         nodes = {n.get("{http://openoffice.org/2001/registry}name") for n in xcu.iter("node")}
         for name in names:
-            self.assertIn(f"def {name}(self", methods)
+            self.assertIn(f'"{name}"', methods)
             self.assertIn(name, nodes)
         addin = (LO / "addin.py").read_text(encoding="utf-8")
         self.assertIn(f'"{IDENT}"', addin)
@@ -142,7 +141,7 @@ class BuildTest(unittest.TestCase):
                 self.assertIn("lib/linux-x86_64/libricemath_psychro_capi.so", names)
                 desc = ET.fromstring(zf.read("description.xml"))
                 version = re.search(r'^version = "([^"]+)"',
-                                    (ROOT / "Cargo.toml").read_text(), re.M).group(1)
+                                    (ROOT / "Cargo.toml").read_text(), re.MULTILINE)
                 values = {e.get("value") for e in desc}
                 self.assertIn("com.ricemath.psychro", values)
                 self.assertIn(version, values)

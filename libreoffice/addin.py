@@ -4,12 +4,12 @@
 import os
 import sys
 
-import unohelper
+import unohelper  # pyright: ignore[reportMissingImports]
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from com.ricemath.psychro import XPsychro  # noqa: E402  (found through the type library)
-from psychro_methods import Methods  # noqa: E402
+from com.ricemath.psychro import XPsychro  # pyright: ignore[reportMissingImports]
+from psychro_methods import Methods  # pyright: ignore[reportMissingImports]
 
 
 class AddIn(unohelper.Base, XPsychro, Methods):
