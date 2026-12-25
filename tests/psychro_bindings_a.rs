@@ -1,6 +1,9 @@
 //! Bindings A: the C header lists the comfort and air process functions; Python (ctypes and
 //! pyo3), C#, Java and Perl each bind every one. The list is read from the header at run time.
 
+mod tool_present;
+use tool_present::tool_present;
+
 use std::fs;
 use std::process::Command;
 
@@ -92,6 +95,9 @@ fn replay_tests_use_reference_rows() {
 
 #[test]
 fn generators_are_stable() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let out = Command::new("python3")
         .args(["-I", "tools/gen_comfort_bindings.py", "--check"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))

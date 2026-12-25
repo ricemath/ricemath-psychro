@@ -2,6 +2,10 @@
 use std::path::Path;
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
+#[cfg(unix)]
 fn check(root: &Path) -> std::process::Output {
     Command::new("bash")
         .arg(concat!(
@@ -13,8 +17,12 @@ fn check(root: &Path) -> std::process::Output {
         .unwrap()
 }
 
+#[cfg(unix)]
 #[test]
 fn given_public_text_when_checked_then_implementer_phrases_are_rejected() {
+    if !tool_present("bash", "--version") {
+        return;
+    }
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("target/user-text-test")
         .join(std::process::id().to_string());
@@ -60,8 +68,12 @@ fn given_public_text_when_checked_then_implementer_phrases_are_rejected() {
     std::fs::remove_dir_all(root).unwrap();
 }
 
+#[cfg(unix)]
 #[test]
 fn given_repository_docs_when_checked_then_public_text_passes() {
+    if !tool_present("bash", "--version") {
+        return;
+    }
     assert!(
         check(Path::new(env!("CARGO_MANIFEST_DIR")))
             .status
