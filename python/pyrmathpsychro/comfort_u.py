@@ -118,13 +118,18 @@ def _measured(out: _Out | _Out32) -> Measured:
 
 def _comfort(name: str, *, single: bool) -> Callable[..., Measured]:
     def call(
-        a: tuple[float, float], b: tuple[float, float], fit_uncertainty: float = 0.0
+        a: tuple[float, float],
+        b: tuple[float, float],
+        fit_uncertainty: float = 0.0,
     ) -> Measured:
         """Call the function with (value, std_dev) pairs."""
         kind, out = (_In32, _Out32()) if single else (_In, _Out())
         suffix = "_f32" if single else ""
         status = getattr(LIB, f"{PREFIX}{name}_u{suffix}")(
-            kind(*a), kind(*b), fit_uncertainty, ctypes.byref(out)
+            kind(*a),
+            kind(*b),
+            fit_uncertainty,
+            ctypes.byref(out),
         )
         if status:
             _raise(status, name + suffix, ARGS[name])
@@ -159,7 +164,9 @@ def mix_streams_u(
     """Mix two streams (SI) with a standard deviation for each output."""
     out = _MixOut()
     status = LIB.rm_psychro_mix_streams_si_u(
-        *(_In(*x) for x in (m1, t1, w1, m2, t2, w2)), pressure, ctypes.byref(out)
+        *(_In(*x) for x in (m1, t1, w1, m2, t2, w2)),
+        pressure,
+        ctypes.byref(out),
     )
     if status:
         _raise(status, "mix_streams_si", MIX_ARGS)
