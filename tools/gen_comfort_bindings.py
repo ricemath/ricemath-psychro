@@ -11,9 +11,11 @@ never stored). Writes:
 With --check, writes nothing and exits 1 when a file would change.
 """
 
+import os
 import re
-import subprocess
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -82,7 +84,9 @@ def python_text(structs: dict, funcs: list[dict]) -> str:
     o = [
         "# Copyright (c) 2026 ricemath contributors\n",
         '"""Comfort indices and air processes over ctypes (generated; do not edit by hand)."""\n\n',
-        'import ctypes\n\nfrom ._call import LIB\nfrom ._errors import ERROR_TYPES, PsychroError\n\nPREFIX = "rm_psychro_"\n\n',
+        "import ctypes\n\nfrom ._call import LIB\n",
+        "from ._errors import ERROR_TYPES, PsychroError\n\n",
+        'PREFIX = "rm_psychro_"\n\n',
     ]
     for name, fields in structs.items():
         cls = pascal(struct_short(name))
@@ -114,7 +118,8 @@ def python_text(structs: dict, funcs: list[dict]) -> str:
         "        fn.restype = ctypes.c_int32\n\n\n"
     )
     o.append(
-        "def _call(name: str, *values: float, out: ctypes.Structure | ctypes.c_double | ctypes.c_float | ctypes.c_int32) -> None:\n"
+        "def _call(name: str, *values: float, out: ctypes.Structure | ctypes.c_double"
+        " | ctypes.c_float | ctypes.c_int32) -> None:\n"
         "    status = getattr(LIB, PREFIX + name)(*values, ctypes.byref(out))\n"
         "    if status:\n"
         '        kind = LIB.rm_psychro_error_kind_name(status).decode("utf-8")\n'
@@ -400,6 +405,19 @@ TARGETS = {
 }
 
 
+def ruff_format(text: str, rel: str) -> str:
+    """Return text formatted by ruff (spawned without a shell)."""
+    exe = shutil.which("ruff") or "ruff"
+    with tempfile.TemporaryDirectory() as tmp:
+        src = Path(tmp) / Path(rel).name
+        src.write_text(text)
+        argv = [exe, "format", "--config", str(ROOT / "tools/lint/ruff.toml"), str(src)]
+        _, status = os.waitpid(os.posix_spawn(exe, argv, os.environ), 0)
+        if status:
+            sys.exit("ruff format failed")
+        return src.read_text()
+
+
 def main() -> int:
     """Write the files, or check them."""
     structs, funcs = parse()
@@ -409,22 +427,7 @@ def main() -> int:
         path = ROOT / rel
         text = fn(structs, funcs)
         if rel.endswith(".py"):
-            text = subprocess.run(
-                [
-                    "ruff",
-                    "format",
-                    "--config",
-                    str(ROOT / "tools/lint/ruff.toml"),
-                    "--stdin-filename",
-                    rel,
-                    "-",
-                ],
-                input=text,
-                capture_output=True,
-                text=True,
-                check=True,
-                cwd=ROOT,
-            ).stdout
+            text = ruff_format(text, rel)
         if check:
             if not path.exists() or path.read_text() != text:
                 print("differs:", rel)
