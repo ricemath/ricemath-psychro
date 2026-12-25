@@ -205,7 +205,9 @@ def java_text(structs: dict, funcs: list[dict]) -> str:
     for name, fields in structs.items():
         pn = pascal(struct_short(name))
         comps = ", ".join(("boolean" if n == "fog" else jt[t]) + " " + camel(n) for t, n in fields)
-        o.append(f"    /** Result struct {name}. */\n    public record {pn}({comps}) {{\n    }}\n\n")
+        pdoc = "".join(f"     * @param {camel(n)} field {n}\n" for _, n in fields)
+        o.append(f"    /**\n     * Result struct {name}.\n     *\n{pdoc}     */\n"
+                 f"    public record {pn}({comps}) {{\n    }}\n\n")
         offs, off = [], 0
         for t, n in fields:
             offs.append((t, n, off))

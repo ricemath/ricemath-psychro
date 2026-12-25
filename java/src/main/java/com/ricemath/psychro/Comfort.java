@@ -33,7 +33,16 @@ public final class Comfort {
         return new IllegalStateException("native call failed", t);
     }
 
-    /** Result struct rm_psychro_mix_result. */
+    /**
+     * Result struct rm_psychro_mix_result.
+     *
+     * @param dryAirFlow field dry_air_flow
+     * @param tDryBulb field t_dry_bulb
+     * @param humRatio field hum_ratio
+     * @param enthalpy field enthalpy
+     * @param relHum field rel_hum
+     * @param fog field fog
+     */
     public record MixResult(double dryAirFlow, double tDryBulb, double humRatio, double enthalpy, double relHum, boolean fog) {
     }
 
@@ -43,7 +52,14 @@ public final class Comfort {
         return new MixResult(s.get(D, 0), s.get(D, 8), s.get(D, 16), s.get(D, 24), s.get(D, 32), s.get(I, 40) != 0);
     }
 
-    /** Result struct rm_psychro_process_state. */
+    /**
+     * Result struct rm_psychro_process_state.
+     *
+     * @param tDryBulb field t_dry_bulb
+     * @param humRatio field hum_ratio
+     * @param enthalpy field enthalpy
+     * @param relHum field rel_hum
+     */
     public record ProcessState(double tDryBulb, double humRatio, double enthalpy, double relHum) {
     }
 
@@ -53,7 +69,15 @@ public final class Comfort {
         return new ProcessState(s.get(D, 0), s.get(D, 8), s.get(D, 16), s.get(D, 24));
     }
 
-    /** Result struct rm_psychro_coil_loads. */
+    /**
+     * Result struct rm_psychro_coil_loads.
+     *
+     * @param condensateFlow field condensate_flow
+     * @param total field total
+     * @param sensible field sensible
+     * @param latent field latent
+     * @param sensibleHeatRatio field sensible_heat_ratio
+     */
     public record CoilLoads(double condensateFlow, double total, double sensible, double latent, double sensibleHeatRatio) {
     }
 
