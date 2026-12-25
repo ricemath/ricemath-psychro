@@ -10,7 +10,6 @@ from __future__ import annotations
 import os
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -226,7 +225,8 @@ def perl_tidy(text: str) -> str:
         out = Path(tmp) / "out.pm"
         src.write_text(text, encoding="utf-8")
         argv = [exe, f"--profile={ROOT / 'perl/.perltidyrc'}", "-o", str(out), str(src)]
-        if subprocess.run(argv, env=env, check=False).returncode:
+        pid = os.posix_spawn(exe, argv, env)
+        if os.waitpid(pid, 0)[1]:
             sys.exit("perltidy failed")
         return out.read_text(encoding="utf-8")
 
