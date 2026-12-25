@@ -244,6 +244,7 @@ step "wasm: npm package @ricemath/psychro from an npm pack tarball, load() with 
 bash wasm/build-npm.sh --offline $J
 node --test wasm/tests/package.mjs
 node --test wasm/tests/readme.mjs
+node --test wasm/tests/comfort_uncertain.mjs
 
 step "native C API generated sources are current"
 python3 -I tools/gen_capi.py --check
