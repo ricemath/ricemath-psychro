@@ -37,11 +37,11 @@ end
 %!test
 %! r = ricemath.psychro.mix_streams_u(1, 0.01, 5, 0.2, 0.004, 0.0002, ...
 %!                                     2, 0.01, 25, 0.2, 0.010, 0.0002, 101325);
-%! assert(r.t_dry_bulb_std_dev > 0);
-%! assert(abs(r.dry_air_flow_std_dev - sqrt(2) * 0.01) < 1e-6);
+%! assert(r.t_dry_bulb.std_dev > 0);
+%! assert(abs(r.dry_air_flow.std_dev - sqrt(2) * 0.01) < 1e-6);
 %! c = ricemath.psychro.coil_loads_u(1, 0.01, 30, 0.2, 0.014, 0.0002, ...
 %!                                   12, 0.2, 0.0085, 0.0002, 12, 0.5);
-%! assert(c.total_std_dev > 0);
+%! assert(c.total.std_dev > 0);
 
 %!test
 %! % Given a negative standard deviation, when a function runs, then it throws the usual error.
