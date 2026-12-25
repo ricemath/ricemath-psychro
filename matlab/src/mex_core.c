@@ -9,6 +9,7 @@
 #include "mex.h"
 #include "ricemath_psychro.h"
 #include "ricemath_psychro_comfort.h"
+#include "ricemath_psychro_uncertain.h"
 #include "ricemath_psychro_mex_table.h"
 #include "ricemath_psychro_mex_u_table.h"
 
