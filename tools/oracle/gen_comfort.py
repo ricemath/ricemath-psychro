@@ -19,7 +19,7 @@ from fractions import Fraction as F
 
 import mpmath as mp
 
-mp.mp.dps = 50
+setattr(mp.mp, "dps", 50)
 N = 200
 
 HI_F = [
@@ -44,7 +44,6 @@ HI_C = [
     (mp.mpf("7.2546e-4"), 1, 2),
     (mp.mpf("-3.582e-6"), 2, 2),
 ]
-MPH = F(1609344, 1000000)
 
 
 def m(x):
@@ -114,85 +113,95 @@ def std(fn, args, us, fit):
     return mp.sqrt(var)
 
 
+def with_grid(first, ta, ra):
+    """Check points first, then a 14 x 15 grid, cut to N points."""
+    return first + [(t, r) for t in grid(*ta) for r in grid(*ra)][: N - len(first)]
+
+
+def point_sets():
+    """The input points of each function."""
+    f1 = F(1)
+    return {
+        "hi_f": with_grid(
+            [(F(90), ex("0.85")), (F(80), ex("0.4")), (F(100), ex("0.5")), (F(80), f1)],
+            (F(80), F(120), 14),
+            (F("0.4"), f1, 15),
+        ),
+        # exact edge 80 F = 26.666... C is not a float, so the grid starts a little above it
+        "hi_c": with_grid(
+            [(F(35), ex("0.6")), (F(27), ex("0.4"))],
+            (F(27), F(50), 14),
+            (F("0.4"), f1, 15),
+        ),
+        # wind chill edges: 50 F, just above 3 mph
+        "wc_f": with_grid(
+            [(F(0), F(15)), (F(30), F(10)), (F(-20), F(30)), (F(50), ex("3.0001"))],
+            (F(-40), F(50), 14),
+            (F("3.01"), F(60), 15),
+        ),
+        "wc_c": with_grid(
+            [(F(-10), F(30)), (F(10), ex("4.83")), (F(-30), F(80))],
+            (F(-40), F(10), 14),
+            (F(5), F(100), 15),
+        ),
+        # humidex: dew point equal to air temperature is the edge
+        "hx": [
+            (t, min(d, t))
+            for t, d in with_grid(
+                [(F(30), F(15)), (F(30), F(25)), (F(25), F(20)), (F(30), F(30))],
+                (F(10), F(45), 14),
+                (F(-10), F(1), 15),
+            )
+        ],
+    }
+
+
+def poly_hi(x, y):
+    """Heat index polynomial on plain mpf numbers, for the derivatives."""
+    return sum(m(c) * x**i * (y * 100) ** j for c, i, j in HI_F)
+
+
+# name, point set, value function, value rows kind, u: (u1, u2, fit, function, sd list)
+VALUE_ROWS = [
+    ("heat_index_f", "hi_f", hi_f),
+    ("heat_index_c", "hi_c", hi_c),
+    ("wind_chill_f", "wc_f", wc_f),
+    ("wind_chill_c", "wc_c", wc_c),
+    ("humidex", "hx", humidex),
+]
+U_ROWS = [
+    ("heat_index_f_u", "hi_f", poly_hi, ("0.5", "0.02"), "0.3"),
+    ("wind_chill_f_u", "wc_f", wc_f, (1, 2), 0),
+    ("wind_chill_c_u", "wc_c", wc_c, ("0.5", 3), "0.4"),
+    ("humidex_u", "hx", humidex, ("0.5", 1), 0),
+]
+
+
+def row(name, args, val):
+    return "\t".join([name] + [str(x) for x in args] + [num(val)])
+
+
+def build_rows():
+    sets = point_sets()
+    rows = [
+        row(name, [float(a), float(b)], fn(a, b))
+        for name, key, fn in VALUE_ROWS
+        for a, b in sets[key]
+    ]
+    for name, key, fn, us, fit in U_ROWS:
+        for a, b in sets[key][:50]:
+            sd = std(fn, [m(a), m(b)], list(us), fit)
+            rows.append(
+                row(name, [float(a), float(b), *map(float, us), float(fit)], sd)
+            )
+    return rows
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     ap.add_argument("--date", required=True)
     a = ap.parse_args()
-    rows = []
-
-    def add(name, args, val):
-        rows.append("\t".join([name] + [str(x) for x in args] + [num(val)]))
-
-    # heat index, Fahrenheit: edges (80 F, 40 %) first, then a grid, plus the task check points
-    pts = [(F(90), ex("0.85")), (F(80), ex("0.4")), (F(100), ex("0.5")), (F(80), F(1))]
-    pts += [(t, r) for t in grid(F(80), F(120), 14) for r in grid(F("0.4"), F(1), 15)][
-        : N - len(pts)
-    ]
-    for t, r in pts:
-        add("heat_index_f", [float(t), float(r)], hi_f(t, r))
-    # Celsius: exact edge 80 F = 26.666... C is not a float, so the grid starts a little above it
-    ptsc = [(F(35), ex("0.6")), (F(27), ex("0.4"))]
-    ptsc += [(t, r) for t in grid(F(27), F(50), 14) for r in grid(F("0.4"), F(1), 15)][
-        : N - len(ptsc)
-    ]
-    for t, r in ptsc:
-        add("heat_index_c", [float(t), float(r)], hi_c(t, r))
-    # wind chill: edges (50 F, just above 3 mph); check points
-    wpts = [(F(0), F(15)), (F(30), F(10)), (F(-20), F(30)), (F(50), ex("3.0001"))]
-    wpts += [
-        (t, v) for t in grid(F(-40), F(50), 14) for v in grid(F("3.01"), F(60), 15)
-    ][: N - len(wpts)]
-    for t, v in wpts:
-        add("wind_chill_f", [float(t), float(v)], wc_f(t, v))
-    cpts = [(F(-10), F(30)), (F(10), ex("4.83")), (F(-30), F(80))]
-    cpts += [(t, v) for t in grid(F(-40), F(10), 14) for v in grid(F(5), F(100), 15)][
-        : N - len(cpts)
-    ]
-    for t, v in cpts:
-        add("wind_chill_c", [float(t), float(v)], wc_c(t, v))
-    # humidex: dew point equal to air temperature is the edge
-    hpts = [(F(30), F(15)), (F(30), F(25)), (F(25), F(20)), (F(30), F(30))]
-    hpts += [(t, d) for t in grid(F(10), F(45), 14) for d in grid(F(-10), F(1), 15)][
-        : N - len(hpts)
-    ]
-    for t, d in hpts:
-        d = min(d, t)
-        add("humidex", [float(t), float(d)], humidex(t, d))
-    # uncertainty rows: inputs, standard deviations, fit, expected standard deviation
-    for t, r in pts[:50]:
-        us = [mp.mpf("0.5"), mp.mpf("0.02")]
-        mt, mr = m(t), m(r)
-
-        # derivative of the exact-fraction form through mpmath on a plain polynomial
-        def poly(x, y):
-            y = y * 100
-            return sum(m(c) * x**i * y**j for c, i, j in HI_F)
-
-        add(
-            "heat_index_f_u",
-            [float(t), float(r), 0.5, 0.02, 0.3],
-            std(poly, [mt, mr], us, "0.3"),
-        )
-    for t, v in wpts[:50]:
-        add(
-            "wind_chill_f_u",
-            [float(t), float(v), 1.0, 2.0, 0.0],
-            std(wc_f, [m(t), m(v)], [1, 2], 0),
-        )
-    for t, v in cpts[:50]:
-        add(
-            "wind_chill_c_u",
-            [float(t), float(v), 0.5, 3.0, 0.4],
-            std(wc_c, [m(t), m(v)], ["0.5", 3], "0.4"),
-        )
-    for t, d in hpts[:50]:
-        d = min(d, t)
-        add(
-            "humidex_u",
-            [float(t), float(d), 0.5, 1.0, 0.0],
-            std(humidex, [m(t), m(d)], ["0.5", 1], 0),
-        )
     header = {
         "date": a.date,
         "generator": "tools/oracle/gen_comfort.py",
@@ -201,7 +210,7 @@ def main():
     }
     with open(a.out, "w", encoding="utf-8") as fh:
         fh.write("# " + json.dumps({"header": header}, sort_keys=True) + "\n")
-        fh.write("\n".join(rows) + "\n")
+        fh.write("\n".join(build_rows()) + "\n")
 
 
 if __name__ == "__main__":
