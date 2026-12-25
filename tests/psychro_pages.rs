@@ -15,6 +15,8 @@ fn read(rel: &str) -> String {
     fs::read_to_string(root().join(rel)).unwrap_or_else(|e| panic!("{rel}: {e}"))
 }
 
+type NameFmt = fn(&str) -> String;
+
 /// Short names (without `rm_psychro_`) of the functions that the header declares.
 fn header_functions() -> Vec<String> {
     let text = read("capi/generated/ricemath_psychro_comfort.h");
@@ -78,7 +80,7 @@ fn functions_md_names_every_function() {
 
 #[test]
 fn user_pages_name_every_function() {
-    let pages: [(&str, fn(&str) -> String); 8] = [
+    let pages: [(&str, NameFmt); 8] = [
         ("python/README.md", |s| {
             format!("pyrmathpsychro.comfort.{s}")
         }),
