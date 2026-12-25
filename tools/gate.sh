@@ -407,6 +407,7 @@ rm -r "$tmp"
 step "Python: generated function table and PsychroLib names are current"
 python3 -I tools/gen_pytable.py --check
 python3 -I tools/gen_psychrolib.py --check
+python3 -I tools/gen_comfort_bindings.py --check
 
 step "Python: ruff check and ruff format --check (python/)"
 # psychrolib.py has the names of PsychroLib; the lint standard (ruff.toml) ignores N802 too.
@@ -732,6 +733,7 @@ java_run() { java --enable-native-access=ALL-UNNAMED -Dricemath.psychro.lib="$PW
 java_run ReplayTest target/gate/capi-replay-table.txt
 java_run BehaviourTest capi/generated/ricemath_psychro.h java/README.md
 java_run UncertainTest tests/data/uncertain_reference.tsv
+java_run ComfortTest .
 javadoc -Xdoclint:all -Werror --release 22 -quiet -d target/java/doc $(find java/src/main/java -name '*.java' | sort)
 
 step "uncertainty guide: every example matches its displayed output"
