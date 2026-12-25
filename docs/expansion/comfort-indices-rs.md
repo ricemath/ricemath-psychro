@@ -36,7 +36,7 @@ The fit error of the Weather Service (1.3 degF) is a possible value of `fit_unce
 * US National Weather Service, https://www.weather.gov/safety/cold-wind-chill-chart: wind-chill equation.
 * Wikipedia, article "Humidex" (Masterton and Richardson 1979): the equation and the bands.
 
-The task text is the only reader of these pages; no locator beyond the page names is claimed. The check values of the task text (for example heat index (90 degF, 85 %) = 117.4700859) are reproduced by the generator. The ASHRAE Handbook is not used.
+The task text is the only reader of these pages; no locator beyond the page names is claimed. The check values of the task text (for example heat index (90 degF, 85 %) = 117.4700859) are reproduced by the generator.
 
 ## Drafts in docs/sverif/proposed
 
