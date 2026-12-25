@@ -97,8 +97,10 @@ func TestComfortOrAirBandAndSingle(t *testing.T) {
 	if HeatIndexInFittedRange(math.NaN(), 0.5) || !HeatIndexInFittedRange(90, 0.5) {
 		t.Fatal("fitted range")
 	}
-	bands := map[float64]HumidexBand{math.NaN(): HumidexUnder20, 19.9: HumidexUnder20, 20: HumidexFrom20To29,
-		30: HumidexFrom30To39, 40: HumidexFrom40To45, 45: HumidexFrom40To45, 45.1: HumidexOver45}
+	bands := map[float64]HumidexBand{
+		math.NaN(): HumidexUnder20, 19.9: HumidexUnder20, 20: HumidexFrom20To29,
+		30: HumidexFrom30To39, 40: HumidexFrom40To45, 45: HumidexFrom40To45, 45.1: HumidexOver45,
+	}
 	for h, want := range bands {
 		if got := HumidexBandOf(h); got != want {
 			t.Fatalf("band(%v) = %v", h, got)
