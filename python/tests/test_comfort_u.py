@@ -1,0 +1,65 @@
+# Copyright (c) 2026 ricemath contributors
+# ruff: noqa: INP001
+"""Replay the uncertain comfort reference rows and the process forms through ctypes."""
+
+import math
+from pathlib import Path
+
+import pytest
+from pyrmathpsychro import comfort, comfort_u
+
+ROOT = Path(__file__).resolve().parents[2]
+ROWS = ROOT / "tests/fixtures/comfort/comfort.tsv"
+REFERENCE = ("heat_index_f", "wind_chill_f", "wind_chill_c", "humidex")
+ROWS_EACH = 50
+REL = 1e-8
+
+
+def test_reference_rows_replay() -> None:
+    """Given a reference row, when the _u function runs, then the deviation agrees to 1e-8."""
+    counts = dict.fromkeys(REFERENCE, 0)
+    for line in ROWS.read_text().splitlines():
+        parts = line.split("\t")
+        if line.startswith("#") or not parts[0].endswith("_u"):
+            continue
+        name = parts[0][:-2]
+        a, b, sa, sb, fit, want = (float(x) for x in parts[1:7])
+        got = getattr(comfort_u, f"{name}_u")((a, sa), (b, sb), fit)
+        assert abs(got.std_dev - want) <= REL * max(abs(want), 1e-3)
+        counts[name] += 1
+    assert all(n == ROWS_EACH for n in counts.values())
+
+
+def test_values_equal_the_plain_functions() -> None:
+    """Given the other functions, when they run, then the value is the plain value."""
+    r = comfort_u.heat_index_c_u((35.0, 0.5), (0.6, 0.03), 0.7)
+    assert r.value == comfort.heat_index_c(35.0, 0.6)
+    assert r.std_dev >= 0.7
+    r = comfort_u.humidex_from_rh_u((30.0, 0.5), (0.6, 0.03))
+    assert r.value == comfort.humidex_from_rh(30.0, 0.6)
+    assert r.std_dev > 0.0
+    f = comfort_u.humidex_u_f32((30.0, 0.5), (15.0, 1.0))
+    assert math.isclose(f.value, comfort.humidex(30.0, 15.0), rel_tol=1e-4)
+
+
+def test_process_forms() -> None:
+    """Given measured streams, when mixed and cooled, then deviations are positive."""
+    mix = comfort_u.mix_streams_u(
+        (1.0, 0.01), (5.0, 0.2), (0.004, 0.0002), (2.0, 0.01), (25.0, 0.2), (0.010, 0.0002), 101325.0
+    )
+    assert mix["t_dry_bulb"].std_dev > 0.0
+    assert math.isclose(mix["dry_air_flow"].std_dev, math.hypot(0.01, 0.01), rel_tol=1e-6)
+    coil = comfort_u.coil_loads_u(
+        (1.0, 0.01), (30.0, 0.2), (0.014, 0.0002), (12.0, 0.2), (0.0085, 0.0002), (12.0, 0.5)
+    )
+    assert coil["total"].std_dev > 0.0
+
+
+def test_invalid_input_raises() -> None:
+    """Given invalid input, when called, then the usual Python error is raised."""
+    with pytest.raises(ValueError, match="t_c"):
+        comfort_u.heat_index_c_u((35.0, -1.0), (0.6, 0.03))
+    with pytest.raises(ValueError, match="m"):
+        comfort_u.coil_loads_u(
+            (0.0, 0.0), (30.0, 0.2), (0.014, 0.0002), (12.0, 0.2), (0.0085, 0.0002), (12.0, 0.5)
+        )
