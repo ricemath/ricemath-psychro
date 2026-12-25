@@ -65,13 +65,12 @@ static void replay_comfort(void)
 static int jnum(const char *start, const char *end, const char *key, double *out)
 {
     char pat[96];
-    const char *p = start;
+    const char *p;
     size_t len;
     snprintf(pat, sizeof pat, "\"%s\": ", key);
     len = strlen(pat);
-    while ((p = strstr(p, pat)) != NULL && p < end) {
-        if (p[-1] == '{' || p[-1] == ' ') { *out = strtod(p + len, NULL); return 1; }
-        p += len;
+    for (p = strstr(start, pat); p != NULL && p < end; p = strstr(p + len, pat)) {
+        if (p > start && (p[-1] == '{' || p[-1] == ' ')) { *out = strtod(p + len, NULL); return 1; }
     }
     return 0;
 }
