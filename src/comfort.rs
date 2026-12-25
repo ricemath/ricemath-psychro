@@ -13,14 +13,13 @@
 //! # Sources
 //!
 //! * US National Weather Service, <https://www.weather.gov/ama/heatindex>, heat-index equation
-//!   in degrees Fahrenheit and the fit error of 1.3 degF (read: via, task
-//!   PSYCHRO-COMFORT-INDICES-RS; read on 2026-12-24).
+//!   in degrees Fahrenheit and the fit error of 1.3 degF (read: via; read on 2026-12-24).
 //! * Article "Heat index", Wikipedia: fitted range and the coefficients for degrees Celsius
-//!   (read: via, task PSYCHRO-COMFORT-INDICES-RS; read on 2026-12-24).
+//!   (read: via; read on 2026-12-24).
 //! * US National Weather Service, <https://www.weather.gov/safety/cold-wind-chill-chart>, wind
-//!   chill equation (read: via, task PSYCHRO-COMFORT-INDICES-RS; read on 2026-12-24).
+//!   chill equation (read: via; read on 2026-12-24).
 //! * Article "Humidex", Wikipedia, after Masterton and Richardson (1979): humidex equation and
-//!   bands (read: via, task PSYCHRO-COMFORT-INDICES-RS; read on 2026-12-24).
+//!   bands (read: via; read on 2026-12-24).
 //! * Not read, so not built: the low- and high-humidity adjustments of the heat index and its
 //!   simple formula under 80 degF (<https://www.wpc.ncep.noaa.gov/html/heatindex_equation.shtml>).
 //!   Open: they need a copy in `docs/sources/`.
