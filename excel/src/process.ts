@@ -12,8 +12,18 @@ import { call, engine } from "./engine.ts";
  * @param pressure Total pressure in psi, above 0.
  * @returns Row: dry_air_flow (lb/s), t_dry_bulb (degF), hum_ratio (kg/kg), enthalpy (Btu/lb), rel_hum (1), fog (1 when liquid water forms, else 0).
  */
-export function mix_streams(m1: number, t1: number, w1: number, m2: number, t2: number, w2: number, pressure: number): number[][] {
-  return call(() => [Array.from(engine().process.ip.mix_streams(m1, t1, w1, m2, t2, w2, pressure) as number[])]);
+export function mix_streams(
+  m1: number,
+  t1: number,
+  w1: number,
+  m2: number,
+  t2: number,
+  w2: number,
+  pressure: number,
+): number[][] {
+  return call(() => [
+    Array.from(engine().process.ip.mix_streams(m1, t1, w1, m2, t2, w2, pressure) as number[]),
+  ]);
 }
 /**
  * Dry-air mass fraction of stream 1 that gives a target dry-bulb temperature. In IP units.
@@ -26,8 +36,17 @@ export function mix_streams(m1: number, t1: number, w1: number, m2: number, t2: 
  * @param pressure Total pressure in psi, above 0.
  * @returns Mass fraction of stream 1, dimensionless (1).
  */
-export function mix_fraction_for_temperature(t1: number, w1: number, t2: number, w2: number, t_target: number, pressure: number): number {
-  return call(() => engine().process.ip.mix_fraction_for_temperature(t1, w1, t2, w2, t_target, pressure));
+export function mix_fraction_for_temperature(
+  t1: number,
+  w1: number,
+  t2: number,
+  w2: number,
+  t_target: number,
+  pressure: number,
+): number {
+  return call(() =>
+    engine().process.ip.mix_fraction_for_temperature(t1, w1, t2, w2, t_target, pressure),
+  );
 }
 /**
  * Dry-air mass fraction of stream 1 that gives a target humidity ratio. In IP units.
@@ -50,7 +69,13 @@ export function mix_fraction_for_humidity(w1: number, w2: number, w_target: numb
  * @param pressure Total pressure in psi, above 0.
  * @returns Sensible heat flow, in Btu/s.
  */
-export function sensible_heat(m: number, t_in: number, t_out: number, w: number, pressure: number): number {
+export function sensible_heat(
+  m: number,
+  t_in: number,
+  t_out: number,
+  w: number,
+  pressure: number,
+): number {
   return call(() => engine().process.ip.sensible_heat(m, t_in, t_out, w, pressure));
 }
 /**
@@ -64,8 +89,19 @@ export function sensible_heat(m: number, t_in: number, t_out: number, w: number,
  * @param t_condensate Condensate temperature, in degF.
  * @returns Row: condensate_flow (lb/s), total, sensible, latent (Btu/s), sensible_heat_ratio (1).
  */
-export function coil_loads(m: number, t_in: number, w_in: number, t_out: number, w_out: number, t_condensate: number): number[][] {
-  return call(() => [Array.from(engine().process.ip.coil_loads(m, t_in, w_in, t_out, w_out, t_condensate) as number[])]);
+export function coil_loads(
+  m: number,
+  t_in: number,
+  w_in: number,
+  t_out: number,
+  w_out: number,
+  t_condensate: number,
+): number[][] {
+  return call(() => [
+    Array.from(
+      engine().process.ip.coil_loads(m, t_in, w_in, t_out, w_out, t_condensate) as number[],
+    ),
+  ]);
 }
 /**
  * State of moist air after steam injection. In IP units.
@@ -78,8 +114,26 @@ export function coil_loads(m: number, t_in: number, w_in: number, t_out: number,
  * @param pressure Total pressure in psi, above 0.
  * @returns Row: t_dry_bulb (degF), hum_ratio (kg/kg), enthalpy (Btu/lb), rel_hum (1).
  */
-export function humidify_steam(m: number, t_in: number, w_in: number, steam_flow: number, steam_enthalpy: number, pressure: number): number[][] {
-  return call(() => [Array.from(engine().process.ip.humidify_steam(m, t_in, w_in, steam_flow, steam_enthalpy, pressure) as number[])]);
+export function humidify_steam(
+  m: number,
+  t_in: number,
+  w_in: number,
+  steam_flow: number,
+  steam_enthalpy: number,
+  pressure: number,
+): number[][] {
+  return call(() => [
+    Array.from(
+      engine().process.ip.humidify_steam(
+        m,
+        t_in,
+        w_in,
+        steam_flow,
+        steam_enthalpy,
+        pressure,
+      ) as number[],
+    ),
+  ]);
 }
 /**
  * State of moist air after adiabatic humidification. In IP units.
@@ -90,8 +144,17 @@ export function humidify_steam(m: number, t_in: number, w_in: number, steam_flow
  * @param pressure Total pressure in psi, above 0.
  * @returns Row: t_dry_bulb (degF), hum_ratio (kg/kg), enthalpy (Btu/lb), rel_hum (1).
  */
-export function humidify_adiabatic(t_in: number, w_in: number, effectiveness: number, pressure: number): number[][] {
-  return call(() => [Array.from(engine().process.ip.humidify_adiabatic(t_in, w_in, effectiveness, pressure) as number[])]);
+export function humidify_adiabatic(
+  t_in: number,
+  w_in: number,
+  effectiveness: number,
+  pressure: number,
+): number[][] {
+  return call(() => [
+    Array.from(
+      engine().process.ip.humidify_adiabatic(t_in, w_in, effectiveness, pressure) as number[],
+    ),
+  ]);
 }
 /**
  * State of moist air that leaves a cooling coil with a bypass factor. In IP units.
@@ -103,8 +166,24 @@ export function humidify_adiabatic(t_in: number, w_in: number, effectiveness: nu
  * @param pressure Total pressure in psi, above 0.
  * @returns Row: t_dry_bulb (degF), hum_ratio (kg/kg), enthalpy (Btu/lb), rel_hum (1).
  */
-export function coil_bypass(t_in: number, w_in: number, t_apparatus_dew_point: number, bypass_factor: number, pressure: number): number[][] {
-  return call(() => [Array.from(engine().process.ip.coil_bypass(t_in, w_in, t_apparatus_dew_point, bypass_factor, pressure) as number[])]);
+export function coil_bypass(
+  t_in: number,
+  w_in: number,
+  t_apparatus_dew_point: number,
+  bypass_factor: number,
+  pressure: number,
+): number[][] {
+  return call(() => [
+    Array.from(
+      engine().process.ip.coil_bypass(
+        t_in,
+        w_in,
+        t_apparatus_dew_point,
+        bypass_factor,
+        pressure,
+      ) as number[],
+    ),
+  ]);
 }
 /**
  * Bypass factor of a coil from three enthalpies. In IP units.
@@ -126,7 +205,12 @@ export function bypass_factor_of(h_in: number, h_out: number, h_adp: number): nu
  * @param pressure Total pressure in psi, above 0.
  * @returns Dry-air mass flow, in lb/s.
  */
-export function dry_air_mass_flow(volume_flow: number, t: number, w: number, pressure: number): number {
+export function dry_air_mass_flow(
+  volume_flow: number,
+  t: number,
+  w: number,
+  pressure: number,
+): number {
   return call(() => engine().process.ip.dry_air_mass_flow(volume_flow, t, w, pressure));
 }
 /**
@@ -141,8 +225,18 @@ export function dry_air_mass_flow(volume_flow: number, t: number, w: number, pre
  * @param pressure Total pressure in Pa, above 0.
  * @returns Row: dry_air_flow (kg/s), t_dry_bulb (degC), hum_ratio (kg/kg), enthalpy (J/kg), rel_hum (1), fog (1 when liquid water forms, else 0).
  */
-export function si_mix_streams(m1: number, t1: number, w1: number, m2: number, t2: number, w2: number, pressure: number): number[][] {
-  return call(() => [Array.from(engine().process.si.mix_streams(m1, t1, w1, m2, t2, w2, pressure) as number[])]);
+export function si_mix_streams(
+  m1: number,
+  t1: number,
+  w1: number,
+  m2: number,
+  t2: number,
+  w2: number,
+  pressure: number,
+): number[][] {
+  return call(() => [
+    Array.from(engine().process.si.mix_streams(m1, t1, w1, m2, t2, w2, pressure) as number[]),
+  ]);
 }
 /**
  * Dry-air mass fraction of stream 1 that gives a target dry-bulb temperature. In SI units.
@@ -155,8 +249,17 @@ export function si_mix_streams(m1: number, t1: number, w1: number, m2: number, t
  * @param pressure Total pressure in Pa, above 0.
  * @returns Mass fraction of stream 1, dimensionless (1).
  */
-export function si_mix_fraction_for_temperature(t1: number, w1: number, t2: number, w2: number, t_target: number, pressure: number): number {
-  return call(() => engine().process.si.mix_fraction_for_temperature(t1, w1, t2, w2, t_target, pressure));
+export function si_mix_fraction_for_temperature(
+  t1: number,
+  w1: number,
+  t2: number,
+  w2: number,
+  t_target: number,
+  pressure: number,
+): number {
+  return call(() =>
+    engine().process.si.mix_fraction_for_temperature(t1, w1, t2, w2, t_target, pressure),
+  );
 }
 /**
  * Dry-air mass fraction of stream 1 that gives a target humidity ratio. In SI units.
@@ -179,7 +282,13 @@ export function si_mix_fraction_for_humidity(w1: number, w2: number, w_target: n
  * @param pressure Total pressure in Pa, above 0.
  * @returns Sensible heat flow, in W.
  */
-export function si_sensible_heat(m: number, t_in: number, t_out: number, w: number, pressure: number): number {
+export function si_sensible_heat(
+  m: number,
+  t_in: number,
+  t_out: number,
+  w: number,
+  pressure: number,
+): number {
   return call(() => engine().process.si.sensible_heat(m, t_in, t_out, w, pressure));
 }
 /**
@@ -193,8 +302,19 @@ export function si_sensible_heat(m: number, t_in: number, t_out: number, w: numb
  * @param t_condensate Condensate temperature, in degC.
  * @returns Row: condensate_flow (kg/s), total, sensible, latent (W), sensible_heat_ratio (1).
  */
-export function si_coil_loads(m: number, t_in: number, w_in: number, t_out: number, w_out: number, t_condensate: number): number[][] {
-  return call(() => [Array.from(engine().process.si.coil_loads(m, t_in, w_in, t_out, w_out, t_condensate) as number[])]);
+export function si_coil_loads(
+  m: number,
+  t_in: number,
+  w_in: number,
+  t_out: number,
+  w_out: number,
+  t_condensate: number,
+): number[][] {
+  return call(() => [
+    Array.from(
+      engine().process.si.coil_loads(m, t_in, w_in, t_out, w_out, t_condensate) as number[],
+    ),
+  ]);
 }
 /**
  * State of moist air after steam injection. In SI units.
@@ -207,8 +327,26 @@ export function si_coil_loads(m: number, t_in: number, w_in: number, t_out: numb
  * @param pressure Total pressure in Pa, above 0.
  * @returns Row: t_dry_bulb (degC), hum_ratio (kg/kg), enthalpy (J/kg), rel_hum (1).
  */
-export function si_humidify_steam(m: number, t_in: number, w_in: number, steam_flow: number, steam_enthalpy: number, pressure: number): number[][] {
-  return call(() => [Array.from(engine().process.si.humidify_steam(m, t_in, w_in, steam_flow, steam_enthalpy, pressure) as number[])]);
+export function si_humidify_steam(
+  m: number,
+  t_in: number,
+  w_in: number,
+  steam_flow: number,
+  steam_enthalpy: number,
+  pressure: number,
+): number[][] {
+  return call(() => [
+    Array.from(
+      engine().process.si.humidify_steam(
+        m,
+        t_in,
+        w_in,
+        steam_flow,
+        steam_enthalpy,
+        pressure,
+      ) as number[],
+    ),
+  ]);
 }
 /**
  * State of moist air after adiabatic humidification. In SI units.
@@ -219,8 +357,17 @@ export function si_humidify_steam(m: number, t_in: number, w_in: number, steam_f
  * @param pressure Total pressure in Pa, above 0.
  * @returns Row: t_dry_bulb (degC), hum_ratio (kg/kg), enthalpy (J/kg), rel_hum (1).
  */
-export function si_humidify_adiabatic(t_in: number, w_in: number, effectiveness: number, pressure: number): number[][] {
-  return call(() => [Array.from(engine().process.si.humidify_adiabatic(t_in, w_in, effectiveness, pressure) as number[])]);
+export function si_humidify_adiabatic(
+  t_in: number,
+  w_in: number,
+  effectiveness: number,
+  pressure: number,
+): number[][] {
+  return call(() => [
+    Array.from(
+      engine().process.si.humidify_adiabatic(t_in, w_in, effectiveness, pressure) as number[],
+    ),
+  ]);
 }
 /**
  * State of moist air that leaves a cooling coil with a bypass factor. In SI units.
@@ -232,8 +379,24 @@ export function si_humidify_adiabatic(t_in: number, w_in: number, effectiveness:
  * @param pressure Total pressure in Pa, above 0.
  * @returns Row: t_dry_bulb (degC), hum_ratio (kg/kg), enthalpy (J/kg), rel_hum (1).
  */
-export function si_coil_bypass(t_in: number, w_in: number, t_apparatus_dew_point: number, bypass_factor: number, pressure: number): number[][] {
-  return call(() => [Array.from(engine().process.si.coil_bypass(t_in, w_in, t_apparatus_dew_point, bypass_factor, pressure) as number[])]);
+export function si_coil_bypass(
+  t_in: number,
+  w_in: number,
+  t_apparatus_dew_point: number,
+  bypass_factor: number,
+  pressure: number,
+): number[][] {
+  return call(() => [
+    Array.from(
+      engine().process.si.coil_bypass(
+        t_in,
+        w_in,
+        t_apparatus_dew_point,
+        bypass_factor,
+        pressure,
+      ) as number[],
+    ),
+  ]);
 }
 /**
  * Bypass factor of a coil from three enthalpies. In SI units.
@@ -255,6 +418,11 @@ export function si_bypass_factor_of(h_in: number, h_out: number, h_adp: number):
  * @param pressure Total pressure in Pa, above 0.
  * @returns Dry-air mass flow, in kg/s.
  */
-export function si_dry_air_mass_flow(volume_flow: number, t: number, w: number, pressure: number): number {
+export function si_dry_air_mass_flow(
+  volume_flow: number,
+  t: number,
+  w: number,
+  pressure: number,
+): number {
   return call(() => engine().process.si.dry_air_mass_flow(volume_flow, t, w, pressure));
 }

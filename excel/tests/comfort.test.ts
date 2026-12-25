@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { load } from "../../wasm/js/psychro.js";
 import { setEngine } from "../src/engine.ts";
 import * as comfort from "../src/comfort.ts";
-import * as process from "../src/process.ts";
+import * as proc from "../src/process.ts";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const wasm = globalThis.process.env.RICEMATH_PSYCHRO_WASM;
 assert.ok(wasm, "RICEMATH_PSYCHRO_WASM must name the wasm module");
@@ -25,7 +25,7 @@ export function missing(header: string, ids: ReadonlySet<string>): string[] {
     .map((m) => m[1] ?? "")
     .filter((name) => !except(name) && !ids.has(excelId(name)));
 }
-const ids = new Set([...Object.keys(comfort), ...Object.keys(process)]);
+const ids = new Set([...Object.keys(comfort), ...Object.keys(proc)]);
 const header = read("capi/generated/ricemath_psychro_comfort.h");
 await test("Given the C header, when excel/ is read, then each function has an Excel function", (): void => {
   assert.deepEqual(missing(header, ids), []);
@@ -34,7 +34,7 @@ await test("Given a copy of excel/ without one function, when the check runs, th
   const copy = new Set(ids);
   copy.delete("si_coil_bypass");
   copy.delete("humidex_band");
-  assert.deepEqual(missing(header, copy), ["humidex_band", "coil_bypass_si"].sort().reverse());
+  assert.deepEqual(missing(header, copy).sort(), ["coil_bypass_si", "humidex_band"]);
 });
 await test("Given comfort.tsv rows, when each Excel function runs, then it agrees to 1e-9", (): void => {
   const bound: Record<string, Fn> = comfort;
@@ -48,13 +48,15 @@ await test("Given comfort.tsv rows, when each Excel function runs, then it agree
     assert.ok(close(fn(a, b) as number, want, 1e-9), line);
     seen.add(p[0] ?? "");
   }
-  const single = Object.keys(comfort).filter((n) => n !== "humidex_band" && n !== "heat_index_in_fitted_range");
+  const single = Object.keys(comfort).filter(
+    (n) => n !== "humidex_band" && n !== "heat_index_in_fitted_range",
+  );
   for (const name of single) assert.ok(seen.has(name), `no fixture row replayed for ${name}`);
   assert.equal(comfort.humidex_band(46), 4);
   assert.equal(comfort.heat_index_in_fitted_range(90, 0.85), 1);
 });
 await test("Given process.jsonl rows, when each SI Excel function runs, then it agrees to 1e-9", (): void => {
-  const bound: Record<string, Fn> = process;
+  const bound: Record<string, Fn> = proc;
   const seen = new Set<string>();
   for (const line of read("tests/fixtures/process/si_process.jsonl").split("\n")) {
     if (!line) continue;
@@ -75,16 +77,16 @@ await test("Given process.jsonl rows, when each SI Excel function runs, then it 
   assert.equal(seen.size, 10);
 });
 await test("Given IP inputs, when an IP Excel function runs, then it gives a finite result", (): void => {
-  const row = process.mix_streams(1, 60, 0.005, 2, 80, 0.01, 14.696);
+  const row = proc.mix_streams(1, 60, 0.005, 2, 80, 0.01, 14.696);
   assert.equal(row.length, 1);
   assert.equal(row[0]?.length, 6);
   assert.ok(row[0]?.every(Number.isFinite));
-  assert.ok(Number.isFinite(process.sensible_heat(1, 60, 80, 0.005, 14.696)));
-  assert.ok(Number.isFinite(process.bypass_factor_of(30, 25, 20)));
+  assert.ok(Number.isFinite(proc.sensible_heat(1, 60, 80, 0.005, 14.696)));
+  assert.ok(Number.isFinite(proc.bypass_factor_of(30, 25, 20)));
 });
 await test("Given an invalid input, when a new function runs, then the caller gets #NUM!", (): void => {
   assert.throws(() => comfort.heat_index_f(70, 0.5), { code: "#NUM!" });
   assert.throws(() => comfort.humidex(Number.NaN, 10), { code: "#NUM!" });
-  assert.throws(() => process.si_sensible_heat(1, 10, 20, Number.NaN, 101325), { code: "#NUM!" });
-  assert.throws(() => process.mix_fraction_for_humidity(0.01, 0.01, 0.02), { code: "#NUM!" });
+  assert.throws(() => proc.si_sensible_heat(1, 10, 20, Number.NaN, 101325), { code: "#NUM!" });
+  assert.throws(() => proc.mix_fraction_for_humidity(0.01, 0.01, 0.02), { code: "#NUM!" });
 });
