@@ -18,6 +18,8 @@ def structs(text: str) -> dict[str, list[tuple[str, str]]]:
     """Return the result structs: name -> [(C type, field)]."""
     found = {}
     for body, name in STRUCT.findall(text):
+        if name.endswith("_u"):
+            continue  # uncertain structs: not read by the scalar generators
         fields = []
         for decl in body.split(";"):
             parts = decl.split(None, 1)
@@ -37,6 +39,8 @@ def parse(text: str | None = None) -> list[dict]:
     known = structs(text)
     found = []
     for desc, name, params in FUNC.findall(text):
+        if name.endswith(("_u", "_u_f32")):
+            continue  # uncertain exports: not read by the scalar generators
         ins, out_type = [], ""
         for param in (p.strip() for p in params.split(",")):
             if "*" in param:
