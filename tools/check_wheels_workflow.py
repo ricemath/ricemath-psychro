@@ -56,6 +56,17 @@ def publish_problems(job: dict, builds: list[str]) -> Iterator[str]:
         yield "publish must check out, download, check the version and the names, then publish"
 
 
+def job_problems(jobs: dict) -> Iterator[str]:
+    """Yield the faults of the extra jobs and of the id-token use outside publish."""
+    for name in ("sdist", "freethreaded"):
+        if name not in jobs or not extra_only(jobs[name]):
+            yield f"job {name} must exist and name its artifacts extra-*"
+    for name, job in jobs.items():
+        text = str(job)
+        if name != "publish" and ("id-token" in text or "pypi-publish" in text):
+            yield f"only publish may have id-token or the publish action: {name}"
+
+
 def problems(text: str) -> Iterator[str]:
     """Yield the faults of the text of wheels.yml."""
     data = yaml.safe_load(text)
@@ -70,12 +81,7 @@ def problems(text: str) -> Iterator[str]:
         yield from publish_problems(jobs["publish"], builds)
     else:
         yield "job publish is missing"
-    for name in ("sdist", "freethreaded"):
-        if name not in jobs or not extra_only(jobs[name]):
-            yield f"job {name} must exist and name its artifacts extra-*"
-    for name in jobs:
-        if name != "publish" and ("id-token" in str(jobs[name]) or "pypi-publish" in str(jobs[name])):
-            yield f"only publish may have id-token or the publish action: {name}"
+    yield from job_problems(jobs)
     if "secrets" in text:
         yield "trusted publishing needs no secret"
     for line in text.splitlines():

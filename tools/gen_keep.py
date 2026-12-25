@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write python/pyo3/src/keep.rs from the C headers, or check that it is current.
 
 Usage: python3 -I tools/gen_keep.py [--check]
@@ -53,7 +52,8 @@ def main() -> int:
     if "--check" in sys.argv[1:]:
         current = TARGET.read_text(encoding="utf-8") if TARGET.is_file() else ""
         if current != text:
-            print("gen_keep: python/pyo3/src/keep.rs is not current; run tools/gen_keep.py", file=sys.stderr)
+            message = "gen_keep: python/pyo3/src/keep.rs is not current; run tools/gen_keep.py"
+            print(message, file=sys.stderr)
             return 1
         return 0
     TARGET.write_text(text, encoding="utf-8")

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the contents of the Python source package.
 
 Usage: python3 -I tools/python/check_sdist.py <package.tar.gz>
