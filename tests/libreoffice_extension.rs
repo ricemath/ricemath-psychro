@@ -1,6 +1,6 @@
-//! Given the LibreOffice extension sources, when the generator and the Python test run, then the
+//! Given the `LibreOffice` extension sources, when the generator and the Python test run, then the
 //! sources are current, the files agree, two builds have equal bytes, and (with the C library
-//! built) the replay through `bridge.py` agrees with the fixtures.
+//! built) the replay through the bridge agrees with the fixtures.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -32,10 +32,14 @@ fn python(args: &[&str], library: Option<&PathBuf>) -> Option<(bool, String)> {
 }
 
 fn built_library() -> Option<PathBuf> {
-    ["libricemath_psychro_capi.so", "libricemath_psychro_capi.dylib", "ricemath_psychro_capi.dll"]
-        .iter()
-        .map(|name| root().join("target/release").join(name))
-        .find(|path| path.is_file())
+    [
+        "libricemath_psychro_capi.so",
+        "libricemath_psychro_capi.dylib",
+        "ricemath_psychro_capi.dll",
+    ]
+    .iter()
+    .map(|name| root().join("target/release").join(name))
+    .find(|path| path.is_file())
 }
 
 #[test]
