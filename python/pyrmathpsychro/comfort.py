@@ -191,7 +191,7 @@ def _call(
         raise ERROR_TYPES.get(kind, PsychroError)(status, kind, field, name, "")
 
 
-def _wrap(name: str, doc: str, kind: str):  # noqa: ANN202
+def _wrap(name: str, doc: str, kind: str):
     """Return the public wrapper of one export; kind names the result type."""
 
     def call(*values: float) -> float | int | dict[str, float | int | bool]:
@@ -199,8 +199,8 @@ def _wrap(name: str, doc: str, kind: str):  # noqa: ANN202
         _call(name, *values, out=out)
         return out.as_dict() if hasattr(out, "as_dict") else out.value
 
-    call.__name__ = name
-    call.__doc__ = doc
+    for attr, val in (("__name__", name), ("__doc__", doc)):
+        setattr(call, attr, val)
     return call
 
 
@@ -423,54 +423,54 @@ dry_air_mass_flow_ip = _wrap(
 )
 
 __all__ = [
-    "heat_index_f",
-    "heat_index_c",
-    "heat_index_f_or_air",
-    "heat_index_c_or_air",
-    "wind_chill_f",
-    "wind_chill_c",
-    "wind_chill_f_or_air",
-    "wind_chill_c_or_air",
-    "humidex",
-    "humidex_from_rh",
-    "heat_index_in_fitted_range",
-    "humidex_band",
-    "heat_index_f_f32",
-    "heat_index_c_f32",
-    "heat_index_f_or_air_f32",
-    "heat_index_c_or_air_f32",
-    "wind_chill_f_f32",
-    "wind_chill_c_f32",
-    "wind_chill_f_or_air_f32",
-    "wind_chill_c_or_air_f32",
-    "humidex_f32",
-    "humidex_from_rh_f32",
-    "heat_index_in_fitted_range_f32",
-    "humidex_band_f32",
-    "mix_streams_si",
-    "mix_fraction_for_temperature_si",
-    "mix_fraction_for_humidity_si",
-    "sensible_heat_si",
-    "coil_loads_si",
-    "humidify_steam_si",
-    "humidify_adiabatic_si",
-    "coil_bypass_si",
-    "bypass_factor_of_si",
-    "dry_air_mass_flow_si",
-    "mix_streams_ip",
-    "mix_fraction_for_temperature_ip",
-    "mix_fraction_for_humidity_ip",
-    "sensible_heat_ip",
-    "coil_loads_ip",
-    "humidify_steam_ip",
-    "humidify_adiabatic_ip",
-    "coil_bypass_ip",
-    "bypass_factor_of_ip",
-    "dry_air_mass_flow_ip",
     "ARGS",
     "NAMES",
     "MixResult",
     "ProcessState",
+    "bypass_factor_of_ip",
+    "bypass_factor_of_si",
+    "coil_bypass_ip",
+    "coil_bypass_si",
+    "coil_loads_ip",
+    "coil_loads_si",
+    "dry_air_mass_flow_ip",
+    "dry_air_mass_flow_si",
+    "heat_index_c",
+    "heat_index_c_f32",
+    "heat_index_c_or_air",
+    "heat_index_c_or_air_f32",
+    "heat_index_f",
+    "heat_index_f_f32",
+    "heat_index_f_or_air",
+    "heat_index_f_or_air_f32",
+    "heat_index_in_fitted_range",
+    "heat_index_in_fitted_range_f32",
+    "humidex",
+    "humidex_band",
+    "humidex_band_f32",
+    "humidex_f32",
+    "humidex_from_rh",
+    "humidex_from_rh_f32",
+    "humidify_adiabatic_ip",
+    "humidify_adiabatic_si",
+    "humidify_steam_ip",
+    "humidify_steam_si",
+    "mix_fraction_for_humidity_ip",
+    "mix_fraction_for_humidity_si",
+    "mix_fraction_for_temperature_ip",
+    "mix_fraction_for_temperature_si",
+    "mix_streams_ip",
+    "mix_streams_si",
+    "sensible_heat_ip",
+    "sensible_heat_si",
+    "wind_chill_c",
+    "wind_chill_c_f32",
+    "wind_chill_c_or_air",
+    "wind_chill_c_or_air_f32",
+    "wind_chill_f",
+    "wind_chill_f_f32",
+    "wind_chill_f_or_air",
+    "wind_chill_f_or_air_f32",
 ]
 
 _declare()

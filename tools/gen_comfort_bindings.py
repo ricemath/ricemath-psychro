@@ -106,9 +106,9 @@ def python_text(structs: dict, funcs: list[dict]) -> str:
         )
     # Declarations of every export.
     o.append("\nNAMES = (\n")
-    o += [f'    "{f["short"]}",\n' for f in funcs]
+    o.extend(f'    "{f["short"]}",\n' for f in funcs)
     o.append(")\nARGS = {\n")
-    o += [f'    "{f["short"]}": {tuple(f["args"])!r},\n' for f in funcs]
+    o.extend(f'    "{f["short"]}": {tuple(f["args"])!r},\n' for f in funcs)
     o.append(
         "}\n\n\n"
         "def _declare() -> None:\n    for name, args in ARGS.items():\n"
@@ -129,13 +129,13 @@ def python_text(structs: dict, funcs: list[dict]) -> str:
         '        raise ERROR_TYPES.get(kind, PsychroError)(status, kind, field, name, "")\n\n\n'
     )
     o.append(
-        "def _wrap(name: str, doc: str, kind: str):  # noqa: ANN202\n"
+        "def _wrap(name: str, doc: str, kind: str):\n"
         '    """Return the public wrapper of one export; kind names the result type."""\n\n'
         "    def call(*values: float) -> float | int | dict[str, float | int | bool]:\n"
         "        out = KINDS[kind]()\n"
         "        _call(name, *values, out=out)\n"
         '        return out.as_dict() if hasattr(out, "as_dict") else out.value\n\n'
-        "    call.__name__ = name\n    call.__doc__ = doc\n    return call\n\n\n"
+        "    for attr, val in ((\"__name__\", name), (\"__doc__\", doc)):\n        setattr(call, attr, val)\n    return call\n\n\n"
     )
     kinds = {"double": "ctypes.c_double", "float": "ctypes.c_float", "int32_t": "ctypes.c_int32"}
     o.append("KINDS = {\n")
@@ -150,10 +150,8 @@ def python_text(structs: dict, funcs: list[dict]) -> str:
             kind = f["out"] if f["out"] == "int32_t" else f["ctype"]
         doc = f'Call {f["c"]}: {f["desc"]}.'.replace('"', "'")
         o.append(f'{n} = _wrap("{n}", "{doc}", "{kind}")\n')
-    o.append("\n__all__ = [\n")
-    o += [f'    "{f["short"]}",\n' for f in funcs]
-    o.append('    "ARGS",\n    "NAMES",\n    "MixResult",\n    "ProcessState",\n]\n\n')
-    o.append("_declare()\n")
+    names = ["ARGS", "NAMES", "MixResult", "ProcessState", *sorted(f["short"] for f in funcs)]
+    o.extend(["\n__all__ = [\n", *(f'    "{n}",\n' for n in names), "]\n\n", "_declare()\n"])
     return "".join(o).rstrip("\n") + "\n"
 
 
