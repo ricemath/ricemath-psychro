@@ -29,6 +29,14 @@ Before version 1.0, a change of the minor number can change the API.
 
 - Go: each function of `System` has a form with `U` at the end of its name (one `Measured` for each input) and a form with `Propagate` (slices and a correlation matrix). They return the value with its standard deviation, gradient, warning or reason when an output is not available. Plain calls do not change.
 
+## Python package 0.1.2 - 2026-12-14
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+- JavaScript and TypeScript (npm) 0.1.2: 2026-12-17
+- Go 0.1.2: 2026-12-17
+- C library archives 0.1.2: 2026-12-24
+
 ## [0.1.2] (Rust crate)
 
 - Version number set to 0.1.2.
