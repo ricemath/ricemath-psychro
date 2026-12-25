@@ -324,18 +324,19 @@ def perl_text(structs: dict, funcs: list[dict]) -> str:
         ),
     ]
     pk = {"double": "d", "int32_t": "l"}
-    o.extend(
+    rows = "".join(
         f"    '{name}' => [ '{pack}', {(size + 7) // 8 * 8}, [qw({' '.join(n for _, n in fields)})] ],\n"
         for name, fields in structs.items()
-        for pack, size in [
+        for pack, size in (
             (
                 "".join(pk[t] for t, _ in fields),
                 sum(8 if t == "double" else 4 for t, _ in fields),
-            )
-        ]
+            ),
+        )
     )
     o.append(
-        ");\n\nour @EXPORT_OK = qw(\n"
+        rows
+        + ");\n\nour @EXPORT_OK = qw(\n"
         + "".join(f"    {f['short']}\n" for f in funcs)
         + ");\n\n"
         + """sub _make {
@@ -365,8 +366,8 @@ def perl_text(structs: dict, funcs: list[dict]) -> str:
 }
 
 my $stash = \\%Math::RiceMath::Psychro::Comfort::;
+for my $row (
 """)
-    o.append("for my $row (\n")
     for f in funcs:
         a = " ".join(f["args"])
         o.append(f"    [ '{f['short']}', '{f['c']}', [qw({a})], '{f['ctype']}', '{f['out']}' ],\n")
