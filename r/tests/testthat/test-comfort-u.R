@@ -8,14 +8,14 @@ test_that("uncertain comfort reference rows replay", {
   skip_if_not(file.exists(tsv), "repository fixtures not present")
   rows <- readLines(tsv)
   rows <- rows[!startsWith(rows, "#")]
-  counts <- c()
+  counts <- c(heat_index_f_u = 0L, wind_chill_f_u = 0L, wind_chill_c_u = 0L, humidex_u = 0L)
   for (line in rows) {
     f <- strsplit(line, "\t", fixed = TRUE)[[1]]
     if (!(f[1] %in% c("heat_index_f_u", "wind_chill_f_u", "wind_chill_c_u", "humidex_u"))) next
     x <- as.numeric(f[2:7])
     got <- get(f[1])(c(x[1], x[3]), c(x[2], x[4]), x[5])
     expect_lt(abs(got[["std_dev"]] - x[6]), 1e-8 * max(abs(x[6]), 1e-3))
-    counts[f[1]] <- if (is.na(counts[f[1]])) 1L else counts[f[1]] + 1L
+    counts[f[1]] <- counts[f[1]] + 1L
   }
   expect_equal(unname(counts), rep(50L, 4L))
 })
