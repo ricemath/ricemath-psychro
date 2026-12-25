@@ -79,6 +79,7 @@ ARGS = {
 MIX_ARGS = ("m1", "t1", "w1", "m2", "t2", "w2", "pressure")
 COIL_ARGS = ("m", "t_in", "w_in", "t_out", "w_out", "t_condensate")
 
+
 def _declare() -> None:
     for name in ARGS:
         for suffix, kind, out in (("", _In, _Out), ("_f32", _In32, _Out32)):
@@ -106,7 +107,9 @@ def _raise(status: int, name: str, inputs: tuple[str, ...]) -> None:
         raise ERROR_TYPES[kind](status, kind, field, name, "")
     if status % 256 == 0:
         raise PsychroError(status, kind, field, name, "")
-    raise ValueError(f"{name}: bad standard deviation of {field or 'an input'} (status {status})")
+    raise ValueError(
+        f"{name}: bad standard deviation of {field or 'an input'} (status {status})"
+    )
 
 
 def _measured(out: _Out | _Out32) -> Measured:
@@ -181,13 +184,20 @@ def coil_loads_u(
     """Loads of a cooling and dehumidifying coil (SI) with a standard deviation for each."""
     out = _CoilOut()
     status = LIB.rm_psychro_coil_loads_si_u(
-        *(_In(*x) for x in (m, t_in, w_in, t_out, w_out, t_condensate)), ctypes.byref(out)
+        *(_In(*x) for x in (m, t_in, w_in, t_out, w_out, t_condensate)),
+        ctypes.byref(out),
     )
     if status:
         _raise(status, "coil_loads_si", COIL_ARGS)
     return {
         f: _measured(getattr(out, f))
-        for f in ("condensate_flow", "total", "sensible", "latent", "sensible_heat_ratio")
+        for f in (
+            "condensate_flow",
+            "total",
+            "sensible",
+            "latent",
+            "sensible_heat_ratio",
+        )
     }
 
 
@@ -195,16 +205,16 @@ __all__ = [
     "Measured",
     "coil_loads_u",
     "heat_index_c_u",
-    "heat_index_f_u",
     "heat_index_c_u_f32",
+    "heat_index_f_u",
     "heat_index_f_u_f32",
-    "humidex_from_rh_u_f32",
-    "humidex_u_f32",
-    "wind_chill_c_u_f32",
-    "wind_chill_f_u_f32",
     "humidex_from_rh_u",
+    "humidex_from_rh_u_f32",
     "humidex_u",
+    "humidex_u_f32",
     "mix_streams_u",
     "wind_chill_c_u",
+    "wind_chill_c_u_f32",
     "wind_chill_f_u",
+    "wind_chill_f_u_f32",
 ]

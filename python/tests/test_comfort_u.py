@@ -2,8 +2,8 @@
 """Replay the uncertain comfort reference rows and the process forms through ctypes."""
 
 import math
-from typing import cast
 from pathlib import Path
+from typing import cast
 
 import pytest
 from pyrmathpsychro import comfort, comfort_u
@@ -39,18 +39,33 @@ def test_values_equal_the_plain_functions() -> None:
     assert r.value == comfort.humidex_from_rh(30.0, 0.6)
     assert r.std_dev > 0.0
     f = comfort_u.humidex_u_f32((30.0, 0.5), (15.0, 1.0))
-    assert math.isclose(f.value, cast("float", comfort.humidex(30.0, 15.0)), rel_tol=1e-4)
+    assert math.isclose(
+        f.value, cast("float", comfort.humidex(30.0, 15.0)), rel_tol=1e-4
+    )
 
 
 def test_process_forms() -> None:
     """Given measured streams, when mixed and cooled, then deviations are positive."""
     mix = comfort_u.mix_streams_u(
-        (1.0, 0.01), (5.0, 0.2), (0.004, 0.0002), (2.0, 0.01), (25.0, 0.2), (0.010, 0.0002), 101325.0
+        (1.0, 0.01),
+        (5.0, 0.2),
+        (0.004, 0.0002),
+        (2.0, 0.01),
+        (25.0, 0.2),
+        (0.010, 0.0002),
+        101325.0,
     )
     assert mix["t_dry_bulb"].std_dev > 0.0
-    assert math.isclose(mix["dry_air_flow"].std_dev, math.hypot(0.01, 0.01), rel_tol=1e-6)
+    assert math.isclose(
+        mix["dry_air_flow"].std_dev, math.hypot(0.01, 0.01), rel_tol=1e-6
+    )
     coil = comfort_u.coil_loads_u(
-        (1.0, 0.01), (30.0, 0.2), (0.014, 0.0002), (12.0, 0.2), (0.0085, 0.0002), (12.0, 0.5)
+        (1.0, 0.01),
+        (30.0, 0.2),
+        (0.014, 0.0002),
+        (12.0, 0.2),
+        (0.0085, 0.0002),
+        (12.0, 0.5),
     )
     assert coil["total"].std_dev > 0.0
 
@@ -61,5 +76,10 @@ def test_invalid_input_raises() -> None:
         comfort_u.heat_index_c_u((35.0, -1.0), (0.6, 0.03))
     with pytest.raises(ValueError, match="m"):
         comfort_u.coil_loads_u(
-            (0.0, 0.0), (30.0, 0.2), (0.014, 0.0002), (12.0, 0.2), (0.0085, 0.0002), (12.0, 0.5)
+            (0.0, 0.0),
+            (30.0, 0.2),
+            (0.014, 0.0002),
+            (12.0, 0.2),
+            (0.0085, 0.0002),
+            (12.0, 0.5),
         )

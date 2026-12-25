@@ -415,8 +415,7 @@ pub struct RmCoilLoads {
     pub sensible_heat_ratio: f64,
 }
 
-""")
-    rs.append("""/// Mixing result with a standard deviation for each output; `fog` is 1 or 0.
+/// Mixing result with a standard deviation for each output; `fog` is 1 or 0.
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct RmMixResultU {
