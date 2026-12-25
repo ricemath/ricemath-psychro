@@ -1,3 +1,4 @@
+with Ricemath_Psychro.Si_Units;
 with Ricemath_Psychro.Math;
 --  Float arithmetic is outside the proofs.
 
@@ -5,6 +6,7 @@ package body Ricemath_Psychro.Comfort
   with SPARK_Mode => Off
 is
    package M is new Ricemath_Psychro.Math (Real);
+   package S is new Ricemath_Psychro.Si_Units (Real);
    --  Constants that Rust builds from an f64 are built from a Long_Float.
    function K (X : Long_Float) return Real
    is (Real (X));
@@ -233,6 +235,57 @@ is
          return Good (T_C + K (0.5555) * (E - 10.0));
       end;
    end Humidex;
+
+   function Humidex_From_Rh (T_C, Rel_Hum : Real) return Value is
+      A : constant Value := Both_Finite ("t_c", T_C, "rel_hum", Rel_Hum);
+   begin
+      if not A.Ok then
+         return A;
+      elsif Rel_Hum < 0.0 or else Rel_Hum > 1.0 then
+         return Fail (Out_Of_Range, "rel_hum");
+      end if;
+      declare
+         Pws_T : constant S.Value := S.Sat_Vap_Pres (T_C);
+      begin
+         if not Pws_T.Ok then
+            return Fail (Pws_T.Failure.Kind, "t_dry_bulb");
+         end if;
+         declare
+            Pw      : constant Real := Rel_Hum * Pws_T.Data;
+            Lo      : Real := K (-100.0);
+            Hi      : Real := K (200.0);
+            Mid     : Real;
+            Dew     : Real := T_C;
+            Done    : Boolean := False;
+            Lowest  : constant Real := S.Sat_Vap_Pres (K (-100.0)).Data;
+            Highest : constant Real := S.Sat_Vap_Pres (K (200.0)).Data;
+         begin
+            if Pw < Lowest or else Pw > Highest then
+               return Fail (Out_Of_Range, "rel_hum");
+            end if;
+            --  The same bisection as the Rust crate: the smallest
+            --  temperature whose saturation pressure is at least Pw.
+            for I in 1 .. 200 loop
+               Mid := 0.5 * (Lo + Hi);
+               if Hi - Lo <= K (1.0e-14) or else Mid <= Lo or else Mid >= Hi
+               then
+                  Dew := Real'Min (Mid, T_C);
+                  Done := True;
+                  exit;
+               end if;
+               if S.Sat_Vap_Pres (Mid).Data >= Pw then
+                  Hi := Mid;
+               else
+                  Lo := Mid;
+               end if;
+            end loop;
+            if not Done then
+               return Fail (No_Convergence, "rel_hum");
+            end if;
+            return Humidex (T_C, Dew);
+         end;
+      end;
+   end Humidex_From_Rh;
 
    function Band (H : Real) return Humidex_Band
    is (if not (H >= 20.0)

@@ -620,4 +620,4 @@ The packages `Ricemath_Psychro.Comfort` and `Ricemath_Psychro.Process` translate
 V : constant Value := Ricemath_Psychro.Comfort.Heat_Index_F (90.0, 0.85); --  117.47 degF
 ```
 
-Not offered in Ada yet: the 32-bit forms, the `_u` forms, `Humidex_From_RH` and the SI process forms. Use the plain functions of the Rust note `docs/expansion/air-processes-rs.md` for the list. `ada/tests/comfort_process_tests.adb` runs the checks.
+`Humidex_From_Rh` finds the dew point with the same bisection as the Rust crate. Not offered in Ada: the `_u` forms, and the SI process forms (`mix_streams_si` and the other `_si` process functions). The reason: the Ada SI package has no enthalpy, wet-bulb or volume function, which these forms need. The IP process forms are in `Ricemath_Psychro.Process` without the `_ip` suffix. The 32-bit forms are the `Float` instance of each generic package. `Humidex_Band` is `Comfort.Band`. Use the plain functions of the Rust note `docs/expansion/air-processes-rs.md` for the list. `ada/tests/comfort_process_tests.adb` runs the checks.
