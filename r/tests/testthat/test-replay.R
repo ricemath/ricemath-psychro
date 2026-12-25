@@ -115,5 +115,8 @@ test_that("every row of the fixture table gives the same result through R", {
   exports <- getNamespaceExports("ricemathpsychro")
   fns <- setdiff(exports, "psychro_version")
   covered <- unique(vapply(strsplit(seen, " "), function(p) paste0(p[1], "_", p[2], if (p[3] == "f32") "_f32" else ""), ""))
+  # the comfort and air process functions are replayed from their own reference rows (test-comfort.R)
+  own <- "^(heat_index|wind_chill|humidex|mix_|sensible_heat|coil_|humidify_|bypass_factor|dry_air_mass_flow)"
+  fns <- fns[!grepl(own, fns)]
   expect_identical(sort(setdiff(fns, covered)), character(0))
 })

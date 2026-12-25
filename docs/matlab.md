@@ -2300,6 +2300,57 @@ The `argument` and `usage` errors always stop the call, also with two outputs.
 
 The functions without `_f32` take and give `double`. The `_f32` functions take and give `single`. You can give scalars or real arrays. A scalar applies to each element of the arrays. All arrays must have the same size.
 
+## Comfort and air process functions
+
+These functions are in the C library. Each has the same two-output error form as the others; the units are in the help text of each function (`help ricemath.psychro.<name>`).
+
+| C export | MATLAB call | Arguments |
+|---|---|---|
+| `rm_psychro_heat_index_f` | `result = ricemath.psychro.heat_index_f(t_f, rel_hum)` | `t_f`, `rel_hum` |
+| `rm_psychro_heat_index_c` | `result = ricemath.psychro.heat_index_c(t_c, rel_hum)` | `t_c`, `rel_hum` |
+| `rm_psychro_heat_index_f_or_air` | `result = ricemath.psychro.heat_index_f_or_air(t_f, rel_hum)` | `t_f`, `rel_hum` |
+| `rm_psychro_heat_index_c_or_air` | `result = ricemath.psychro.heat_index_c_or_air(t_c, rel_hum)` | `t_c`, `rel_hum` |
+| `rm_psychro_wind_chill_f` | `result = ricemath.psychro.wind_chill_f(t_f, v_mph)` | `t_f`, `v_mph` |
+| `rm_psychro_wind_chill_c` | `result = ricemath.psychro.wind_chill_c(t_c, v_kmh)` | `t_c`, `v_kmh` |
+| `rm_psychro_wind_chill_f_or_air` | `result = ricemath.psychro.wind_chill_f_or_air(t_f, v_mph)` | `t_f`, `v_mph` |
+| `rm_psychro_wind_chill_c_or_air` | `result = ricemath.psychro.wind_chill_c_or_air(t_c, v_kmh)` | `t_c`, `v_kmh` |
+| `rm_psychro_humidex` | `result = ricemath.psychro.humidex(t_c, dew_point_c)` | `t_c`, `dew_point_c` |
+| `rm_psychro_humidex_from_rh` | `result = ricemath.psychro.humidex_from_rh(t_c, rel_hum)` | `t_c`, `rel_hum` |
+| `rm_psychro_heat_index_in_fitted_range` | `result = ricemath.psychro.heat_index_in_fitted_range(t_f, rel_hum)` | `t_f`, `rel_hum` |
+| `rm_psychro_humidex_band` | `result = ricemath.psychro.humidex_band(h)` | `h` |
+| `rm_psychro_heat_index_f_f32` | `result = ricemath.psychro.heat_index_f_f32(t_f, rel_hum)` | `t_f`, `rel_hum` |
+| `rm_psychro_heat_index_c_f32` | `result = ricemath.psychro.heat_index_c_f32(t_c, rel_hum)` | `t_c`, `rel_hum` |
+| `rm_psychro_heat_index_f_or_air_f32` | `result = ricemath.psychro.heat_index_f_or_air_f32(t_f, rel_hum)` | `t_f`, `rel_hum` |
+| `rm_psychro_heat_index_c_or_air_f32` | `result = ricemath.psychro.heat_index_c_or_air_f32(t_c, rel_hum)` | `t_c`, `rel_hum` |
+| `rm_psychro_wind_chill_f_f32` | `result = ricemath.psychro.wind_chill_f_f32(t_f, v_mph)` | `t_f`, `v_mph` |
+| `rm_psychro_wind_chill_c_f32` | `result = ricemath.psychro.wind_chill_c_f32(t_c, v_kmh)` | `t_c`, `v_kmh` |
+| `rm_psychro_wind_chill_f_or_air_f32` | `result = ricemath.psychro.wind_chill_f_or_air_f32(t_f, v_mph)` | `t_f`, `v_mph` |
+| `rm_psychro_wind_chill_c_or_air_f32` | `result = ricemath.psychro.wind_chill_c_or_air_f32(t_c, v_kmh)` | `t_c`, `v_kmh` |
+| `rm_psychro_humidex_f32` | `result = ricemath.psychro.humidex_f32(t_c, dew_point_c)` | `t_c`, `dew_point_c` |
+| `rm_psychro_humidex_from_rh_f32` | `result = ricemath.psychro.humidex_from_rh_f32(t_c, rel_hum)` | `t_c`, `rel_hum` |
+| `rm_psychro_heat_index_in_fitted_range_f32` | `result = ricemath.psychro.heat_index_in_fitted_range_f32(t_f, rel_hum)` | `t_f`, `rel_hum` |
+| `rm_psychro_humidex_band_f32` | `result = ricemath.psychro.humidex_band_f32(h)` | `h` |
+| `rm_psychro_mix_streams_si` | `result = ricemath.psychro.mix_streams_si(m1, t1, w1, m2, t2, w2, pressure)` | `m1`, `t1`, `w1`, `m2`, `t2`, `w2`, `pressure` |
+| `rm_psychro_mix_fraction_for_temperature_si` | `result = ricemath.psychro.mix_fraction_for_temperature_si(t1, w1, t2, w2, t_target, pressure)` | `t1`, `w1`, `t2`, `w2`, `t_target`, `pressure` |
+| `rm_psychro_mix_fraction_for_humidity_si` | `result = ricemath.psychro.mix_fraction_for_humidity_si(w1, w2, w_target)` | `w1`, `w2`, `w_target` |
+| `rm_psychro_sensible_heat_si` | `result = ricemath.psychro.sensible_heat_si(m, t_in, t_out, w, pressure)` | `m`, `t_in`, `t_out`, `w`, `pressure` |
+| `rm_psychro_coil_loads_si` | `result = ricemath.psychro.coil_loads_si(m, t_in, w_in, t_out, w_out, t_condensate)` | `m`, `t_in`, `w_in`, `t_out`, `w_out`, `t_condensate` |
+| `rm_psychro_humidify_steam_si` | `result = ricemath.psychro.humidify_steam_si(m, t_in, w_in, steam_flow, steam_enthalpy, pressure)` | `m`, `t_in`, `w_in`, `steam_flow`, `steam_enthalpy`, `pressure` |
+| `rm_psychro_humidify_adiabatic_si` | `result = ricemath.psychro.humidify_adiabatic_si(t_in, w_in, effectiveness, pressure)` | `t_in`, `w_in`, `effectiveness`, `pressure` |
+| `rm_psychro_coil_bypass_si` | `result = ricemath.psychro.coil_bypass_si(t_in, w_in, t_apparatus_dew_point, bypass_factor, pressure)` | `t_in`, `w_in`, `t_apparatus_dew_point`, `bypass_factor`, `pressure` |
+| `rm_psychro_bypass_factor_of_si` | `result = ricemath.psychro.bypass_factor_of_si(h_in, h_out, h_adp)` | `h_in`, `h_out`, `h_adp` |
+| `rm_psychro_dry_air_mass_flow_si` | `result = ricemath.psychro.dry_air_mass_flow_si(volume_flow, t, w, pressure)` | `volume_flow`, `t`, `w`, `pressure` |
+| `rm_psychro_mix_streams_ip` | `result = ricemath.psychro.mix_streams_ip(m1, t1, w1, m2, t2, w2, pressure)` | `m1`, `t1`, `w1`, `m2`, `t2`, `w2`, `pressure` |
+| `rm_psychro_mix_fraction_for_temperature_ip` | `result = ricemath.psychro.mix_fraction_for_temperature_ip(t1, w1, t2, w2, t_target, pressure)` | `t1`, `w1`, `t2`, `w2`, `t_target`, `pressure` |
+| `rm_psychro_mix_fraction_for_humidity_ip` | `result = ricemath.psychro.mix_fraction_for_humidity_ip(w1, w2, w_target)` | `w1`, `w2`, `w_target` |
+| `rm_psychro_sensible_heat_ip` | `result = ricemath.psychro.sensible_heat_ip(m, t_in, t_out, w, pressure)` | `m`, `t_in`, `t_out`, `w`, `pressure` |
+| `rm_psychro_coil_loads_ip` | `result = ricemath.psychro.coil_loads_ip(m, t_in, w_in, t_out, w_out, t_condensate)` | `m`, `t_in`, `w_in`, `t_out`, `w_out`, `t_condensate` |
+| `rm_psychro_humidify_steam_ip` | `result = ricemath.psychro.humidify_steam_ip(m, t_in, w_in, steam_flow, steam_enthalpy, pressure)` | `m`, `t_in`, `w_in`, `steam_flow`, `steam_enthalpy`, `pressure` |
+| `rm_psychro_humidify_adiabatic_ip` | `result = ricemath.psychro.humidify_adiabatic_ip(t_in, w_in, effectiveness, pressure)` | `t_in`, `w_in`, `effectiveness`, `pressure` |
+| `rm_psychro_coil_bypass_ip` | `result = ricemath.psychro.coil_bypass_ip(t_in, w_in, t_apparatus_dew_point, bypass_factor, pressure)` | `t_in`, `w_in`, `t_apparatus_dew_point`, `bypass_factor`, `pressure` |
+| `rm_psychro_bypass_factor_of_ip` | `result = ricemath.psychro.bypass_factor_of_ip(h_in, h_out, h_adp)` | `h_in`, `h_out`, `h_adp` |
+| `rm_psychro_dry_air_mass_flow_ip` | `result = ricemath.psychro.dry_air_mass_flow_ip(volume_flow, t, w, pressure)` | `volume_flow`, `t`, `w`, `pressure` |
+
 ## Accuracy
 
 The C library uses the equations of PsychroLib. A `double` result has the same bits as the result of the Rust library for the same input. A `single` result is the `double` calculation, rounded once to `single`.

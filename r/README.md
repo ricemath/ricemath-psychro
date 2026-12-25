@@ -1002,6 +1002,60 @@ The source folder of this package is at [github.com/ricemath/ricemath-psychro/tr
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-psychro/issues).
 
+<!-- comfort-functions:begin (python3 -I tools/gen_comfort_pages.py) -->
+
+## Comfort and air process functions
+
+This language has the 44 comfort and air process functions of the C library. Each function takes numbers and returns the value, or a list for a process. A name with `_f32` takes 32-bit numbers. A name with `_si` or `_ip` is a process in SI or IP units.
+
+| Function | What it does |
+|---|---|
+| `heat_index_f` | t_f in degF, rel_hum a fraction; result degF. |
+| `heat_index_c` | t_c in degC, rel_hum a fraction; result degC. |
+| `heat_index_f_or_air` | as heat_index_f; the air temperature outside the fit. |
+| `heat_index_c_or_air` | as heat_index_c; the air temperature outside the fit. |
+| `wind_chill_f` | t_f in degF, v_mph in mph; result degF. |
+| `wind_chill_c` | t_c in degC, v_kmh in km/h; result degC. |
+| `wind_chill_f_or_air` | as wind_chill_f; the air temperature outside the range. |
+| `wind_chill_c_or_air` | as wind_chill_c; the air temperature outside the range. |
+| `humidex` | t_c and dew_point_c in degC; result humidex number. |
+| `humidex_from_rh` | t_c in degC, rel_hum a fraction; result humidex number. |
+| `heat_index_in_fitted_range` | 1 inside the fitted range (t_f degF), else 0; NaN gives 0. |
+| `humidex_band` | Humidex band code 0 to 4. |
+| `heat_index_f_f32` | t_f in degF, rel_hum a fraction; result degF. |
+| `heat_index_c_f32` | t_c in degC, rel_hum a fraction; result degC. |
+| `heat_index_f_or_air_f32` | as heat_index_f; the air temperature outside the fit. |
+| `heat_index_c_or_air_f32` | as heat_index_c; the air temperature outside the fit. |
+| `wind_chill_f_f32` | t_f in degF, v_mph in mph; result degF. |
+| `wind_chill_c_f32` | t_c in degC, v_kmh in km/h; result degC. |
+| `wind_chill_f_or_air_f32` | as wind_chill_f; the air temperature outside the range. |
+| `wind_chill_c_or_air_f32` | as wind_chill_c; the air temperature outside the range. |
+| `humidex_f32` | t_c and dew_point_c in degC; result humidex number. |
+| `humidex_from_rh_f32` | t_c in degC, rel_hum a fraction; result humidex number. |
+| `heat_index_in_fitted_range_f32` | 1 inside the fitted range (t_f degF), else 0; NaN gives 0. |
+| `humidex_band_f32` | Humidex band code 0 to 4. |
+| `mix_streams_si` | Mix two streams; flows per dry air. |
+| `mix_fraction_for_temperature_si` | Fraction of stream 1 for a target temperature. |
+| `mix_fraction_for_humidity_si` | Fraction of stream 1 for a target humidity ratio. |
+| `sensible_heat_si` | Sensible heat of a stream with no condensate. |
+| `coil_loads_si` | Loads of a cooling and dehumidifying coil. |
+| `humidify_steam_si` | Add steam to a stream. |
+| `humidify_adiabatic_si` | Spray or pad humidifier. |
+| `coil_bypass_si` | Coil with a bypass factor. |
+| `bypass_factor_of_si` | Bypass factor from enthalpies. |
+| `dry_air_mass_flow_si` | Dry-air mass flow from a volume flow. |
+| `mix_streams_ip` | Mix two streams; flows per dry air. |
+| `mix_fraction_for_temperature_ip` | Fraction of stream 1 for a target temperature. |
+| `mix_fraction_for_humidity_ip` | Fraction of stream 1 for a target humidity ratio. |
+| `sensible_heat_ip` | Sensible heat of a stream with no condensate. |
+| `coil_loads_ip` | Loads of a cooling and dehumidifying coil. |
+| `humidify_steam_ip` | Add steam to a stream. |
+| `humidify_adiabatic_ip` | Spray or pad humidifier. |
+| `coil_bypass_ip` | Coil with a bypass factor. |
+| `bypass_factor_of_ip` | Bypass factor from enthalpies. |
+| `dry_air_mass_flow_ip` | Dry-air mass flow from a volume flow. |
+
+<!-- comfort-functions:end -->
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
