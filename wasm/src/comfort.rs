@@ -1,4 +1,4 @@
-//! Comfort indices for the WebAssembly build. A table of its own, so the 45 PsychroLib
+//! Comfort indices for the WebAssembly build. A table of its own, so the 45 `PsychroLib`
 //! functions keep their indices. No allocation: the values go through the static buffers.
 //! The `_f32` call exists for the 12 functions of `ricemath_psychro::comfort::single`.
 
