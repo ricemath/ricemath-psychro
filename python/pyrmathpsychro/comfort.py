@@ -437,7 +437,7 @@ def humidex_band_f32(h: float) -> int:
     return out.value
 
 
-def mix_streams_si(  # noqa: PLR0913, PLR0917
+def mix_streams_si(
     m1: float,
     t1: float,
     w1: float,
@@ -455,7 +455,7 @@ def mix_streams_si(  # noqa: PLR0913, PLR0917
     return out.as_dict()
 
 
-def mix_fraction_for_temperature_si(  # noqa: PLR0913, PLR0917
+def mix_fraction_for_temperature_si(
     t1: float,
     w1: float,
     t2: float,
@@ -502,7 +502,7 @@ def sensible_heat_si(
     return out.value
 
 
-def coil_loads_si(  # noqa: PLR0913, PLR0917
+def coil_loads_si(
     m: float,
     t_in: float,
     w_in: float,
@@ -519,7 +519,7 @@ def coil_loads_si(  # noqa: PLR0913, PLR0917
     return out.as_dict()
 
 
-def humidify_steam_si(  # noqa: PLR0913, PLR0917
+def humidify_steam_si(
     m: float,
     t_in: float,
     w_in: float,
@@ -596,7 +596,7 @@ def dry_air_mass_flow_si(
     return out.value
 
 
-def mix_streams_ip(  # noqa: PLR0913, PLR0917
+def mix_streams_ip(
     m1: float,
     t1: float,
     w1: float,
@@ -614,7 +614,7 @@ def mix_streams_ip(  # noqa: PLR0913, PLR0917
     return out.as_dict()
 
 
-def mix_fraction_for_temperature_ip(  # noqa: PLR0913, PLR0917
+def mix_fraction_for_temperature_ip(
     t1: float,
     w1: float,
     t2: float,
@@ -661,7 +661,7 @@ def sensible_heat_ip(
     return out.value
 
 
-def coil_loads_ip(  # noqa: PLR0913, PLR0917
+def coil_loads_ip(
     m: float,
     t_in: float,
     w_in: float,
@@ -678,7 +678,7 @@ def coil_loads_ip(  # noqa: PLR0913, PLR0917
     return out.as_dict()
 
 
-def humidify_steam_ip(  # noqa: PLR0913, PLR0917
+def humidify_steam_ip(
     m: float,
     t_in: float,
     w_in: float,

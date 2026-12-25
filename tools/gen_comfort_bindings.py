@@ -127,7 +127,7 @@ def python_text(structs: dict, funcs: list[dict]) -> str:
         n = f["short"]
         py = ", ".join(f"{a}: float" for a in f["args"])
         wide = len(f["args"]) > 5
-        tag = "  # noqa: PLR0913, PLR0917" if wide else ""
+        tag = ""
         long = len(f"def {n}({py}) -> dict[str, float | int | bool]:") > 90
         sig = f"({tag}\n    {py},\n)" if wide or long else f"({py})"
         if f["out"] in structs:
