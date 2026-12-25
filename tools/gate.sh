@@ -738,6 +738,7 @@ java_run ReplayTest target/gate/capi-replay-table.txt
 java_run BehaviourTest capi/generated/ricemath_psychro.h java/README.md
 java_run UncertainTest tests/data/uncertain_reference.tsv
 java_run ComfortTest .
+java_run ComfortUncertainTest .
 javadoc -Xdoclint:all -Werror --release 22 -quiet -d target/java/doc $(find java/src/main/java -name '*.java' | sort)
 
 step "uncertainty guide: every example matches its displayed output"
