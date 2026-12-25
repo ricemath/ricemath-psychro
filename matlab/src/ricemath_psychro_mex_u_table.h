@@ -2,6 +2,7 @@
 #ifndef RICEMATH_PSYCHRO_MEX_U_TABLE_H
 #define RICEMATH_PSYCHRO_MEX_U_TABLE_H
 
+#include <string.h>
 #include "ricemath_psychro_comfort_uncertain.h"
 
 enum { RM_U_MAX_IN = 13, RM_U_MAX_OUT = 16 };
@@ -236,7 +237,8 @@ static int32_t rm_u_call_mix_streams_u(const double *in, double *out)
         m[i].value = in[2 * i];
         m[i].std_dev = in[2 * i + 1];
     }
-    rm_psychro_mix_result_u o = {{0}};
+    rm_psychro_mix_result_u o;
+    (void)memset(&o, 0, sizeof o);
     const int32_t st = rm_psychro_mix_streams_si_u(m[0], m[1], m[2], m[3], m[4], m[5], in[12], &o);
     if (st == 0) {
         out[0] = (double)o.dry_air_flow.value;
@@ -267,7 +269,8 @@ static int32_t rm_u_call_coil_loads_u(const double *in, double *out)
         m[i].value = in[2 * i];
         m[i].std_dev = in[2 * i + 1];
     }
-    rm_psychro_coil_loads_u o = {{0}};
+    rm_psychro_coil_loads_u o;
+    (void)memset(&o, 0, sizeof o);
     const int32_t st = rm_psychro_coil_loads_si_u(m[0], m[1], m[2], m[3], m[4], m[5], &o);
     if (st == 0) {
         out[0] = (double)o.condensate_flow.value;

@@ -60,7 +60,7 @@ def table(items: list[dict]) -> str:
     max_in = max(len(args(s)) for s in items)
     max_out = max(len(fields(s)) for s in items)
     o = [f"/* {MARK} */", "#ifndef RICEMATH_PSYCHRO_MEX_U_TABLE_H", "#define RICEMATH_PSYCHRO_MEX_U_TABLE_H",
-         "", '#include "ricemath_psychro_comfort_uncertain.h"', "",
+         "", "#include <string.h>", '#include "ricemath_psychro_comfort_uncertain.h"', "",
          f"enum {{ RM_U_MAX_IN = {max_in}, RM_U_MAX_OUT = {max_out} }};", "",
          "/* A status of 6 + 256 * position names the measured input; the gateway names the value argument. */",
          "static int32_t rm_u_status(int32_t st)",
@@ -85,11 +85,13 @@ def table(items: list[dict]) -> str:
             o.append(f"    const int32_t st = rm_psychro_{s['c']}(m[0], m[1], in[4], {ptrs});")
             outs = ["o"]
         elif s["kind"] == "mix":
-            o.append("    rm_psychro_mix_result_u o = {{0}};")
+            o.append("    rm_psychro_mix_result_u o;")
+            o.append("    (void)memset(&o, 0, sizeof o);")
             o.append(f"    const int32_t st = rm_psychro_{s['c']}(m[0], m[1], m[2], m[3], m[4], m[5], in[12], {ptrs});")
             outs = [f"o.{x}" for x in s["outs"]]
         else:
-            o.append("    rm_psychro_coil_loads_u o = {{0}};")
+            o.append("    rm_psychro_coil_loads_u o;")
+            o.append("    (void)memset(&o, 0, sizeof o);")
             o.append(f"    const int32_t st = rm_psychro_{s['c']}(m[0], m[1], m[2], m[3], m[4], m[5], {ptrs});")
             outs = [f"o.{x}" for x in s["outs"]]
         o.append("    if (st == 0) {")
