@@ -415,9 +415,9 @@ step "Python: pyrmathpsychro wheel (compiled module and ctypes layer): fmt, clip
 
   (
     export CARGO_TARGET_DIR="$PWD/target/pyo3"
-    cmp LICENSE-MIT python/LICENSE-MIT
-    cmp LICENSE-APACHE python/LICENSE-APACHE
-    cmp NOTICE python/NOTICE
+    cmp LICENSE-MIT python/licenses/LICENSE-MIT
+    cmp LICENSE-APACHE python/licenses/LICENSE-APACHE
+    cmp NOTICE python/licenses/NOTICE
     cargo fmt --manifest-path python/pyo3/Cargo.toml --check
     cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
     cargo test --offline --locked $J --quiet --manifest-path python/pyo3/Cargo.toml
@@ -437,6 +437,15 @@ step "Python: pyrmathpsychro wheel (compiled module and ctypes layer): fmt, clip
     python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
     python3 -m pytest -q -p no:cacheprovider python/tests
   )
+
+step "Python: source package holds the Rust sources and no built library; installs with no C library"
+python3 -I tools/gen_keep.py --check
+python3 -I -c 'import sys; sys.path.insert(0, "tools/python"); import check_sdist as c; assert c.problems(["t/LICENSE-MIT"]) and c.problems(["t/a.so"])'
+rm -rf target/sdist-check
+(cd python && maturin sdist --quiet --out ../target/sdist-check)
+python3 -I tools/python/check_sdist.py target/sdist-check/pyrmathpsychro-*.tar.gz
+bash tools/python/sdist_install_check.sh target/sdist-check target/python/fixture_bits.txt
+(cd python/pyo3 && CARGO_TARGET_DIR="$PWD/../../target/pyo3" cargo check --offline --locked $J --no-default-features --features free-threaded)
 
 step "site examples: every run block of docs/examples gives its output block (and the checker self test)"
 mkdir -p target/examples-check/tmp
