@@ -2,10 +2,10 @@ package psychro
 
 import (
 	"bufio"
+	"bytes"
 	"encoding/json"
 	"errors"
 	"math"
-	"os"
 	"strconv"
 	"strings"
 	"testing"
@@ -13,8 +13,8 @@ import (
 
 // Reference files of the Rust crate, read in place.
 const (
-	comfortFixture = "../tests/fixtures/comfort/comfort.tsv"
-	processFixture = "../tests/fixtures/process/si_process.jsonl"
+	comfortFixture = "tests/fixtures/comfort/comfort.tsv"
+	processFixture = "tests/fixtures/process/si_process.jsonl"
 )
 
 func closeRel(got, want, rel float64) bool {
@@ -23,11 +23,7 @@ func closeRel(got, want, rel float64) bool {
 
 func comfortRows(t *testing.T, name string) [][]float64 {
 	t.Helper()
-	f, err := os.Open(comfortFixture)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { _ = f.Close() })
+	f := bytes.NewReader(repoFile(t, comfortFixture))
 	var rows [][]float64
 	sc := bufio.NewScanner(f)
 	sc.Buffer(make([]byte, 1<<20), 1<<20)
@@ -209,11 +205,7 @@ func runProcessCase2(t *testing.T, fn, id string, i, e map[string]any, chk func(
 }
 
 func TestProcessMatchesReferenceFile(t *testing.T) {
-	f, err := os.Open(processFixture)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { _ = f.Close() })
+	f := bytes.NewReader(repoFile(t, processFixture))
 	sc := bufio.NewScanner(f)
 	sc.Buffer(make([]byte, 1<<20), 1<<20)
 	sc.Scan() // header
