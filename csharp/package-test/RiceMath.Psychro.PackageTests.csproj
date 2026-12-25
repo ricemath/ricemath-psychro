@@ -15,6 +15,7 @@
     <Compile Include="../tests/Program.cs" Link="Program.cs" />
     <Compile Include="../tests/Uncertain.cs" Link="Uncertain.cs" />
     <Compile Include="../tests/Comfort.cs" Link="Comfort.cs" />
+    <Compile Include="../tests/ComfortUncertain.cs" Link="ComfortUncertain.cs" />
     <PackageReference Include="RiceMath.Psychro" Version="$(PackageUnderTest)" />
   </ItemGroup>
 
