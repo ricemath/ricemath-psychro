@@ -6,6 +6,8 @@ set -euo pipefail
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/share/ricemath-js-tools/node_modules/.bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/.local/rlang/bin"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
+# A missing program is an error in the gate, so the tests below cannot skip it silently.
+export RICEMATH_REPO_TESTS=1
 # Linter caches belong to build output, including when the home cache is read-only.
 export STATICCHECK_CACHE="$PWD/target/gate/staticcheck"
 export GOLANGCI_LINT_CACHE="$PWD/target/gate/golangci-lint"
