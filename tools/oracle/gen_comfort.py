@@ -19,7 +19,7 @@ from fractions import Fraction as F
 
 import mpmath as mp
 
-setattr(mp.mp, "dps", 50)
+setattr(mp.mp, "dps", 50)  # noqa: B010
 N = 200
 
 HI_F = [
