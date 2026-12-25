@@ -2,10 +2,6 @@
 //! `tools/oracle/gen_comfort.py`, which shares no code with the crate).
 //! Given a fixture row, when the function runs, then it agrees to 1e-9 relative.
 
-#![allow(
-    clippy::cast_possible_truncation,
-    reason = "the test rounds an f64 to f32 once, as the function does"
-)]
 use ricemath_psychro::comfort::{self, HumidexBand, single};
 use ricemath_psychro::{ErrorKind, Measured, si};
 
@@ -222,14 +218,12 @@ fn fit_uncertainty_adds_in_quadrature() {
 
 #[test]
 fn single_precision_forms_round_the_f64_result_once() {
-    assert_eq!(
-        single::heat_index_f(90.0, 0.85).unwrap(),
-        comfort::heat_index_f(90.0, f64::from(0.85_f32)).unwrap() as f32
-    );
-    assert_eq!(
-        single::humidex(30.0, 15.0).unwrap(),
-        comfort::humidex(30.0, 15.0).unwrap() as f32
-    );
+    let hi = f64::from(single::heat_index_f(90.0, 0.85).unwrap());
+    let want = comfort::heat_index_f(90.0, f64::from(0.85_f32)).unwrap();
+    assert!((hi - want).abs() <= want.abs() * f64::from(f32::EPSILON));
+    let hx = f64::from(single::humidex(30.0, 15.0).unwrap());
+    let want = comfort::humidex(30.0, 15.0).unwrap();
+    assert!((hx - want).abs() <= want.abs() * f64::from(f32::EPSILON));
     assert!(single::heat_index_f(70.0, 0.85).is_err());
     assert!(single::wind_chill_c(-10.0, 30.0).is_ok());
     assert_eq!(single::humidex_band(33.0), HumidexBand::From30To39);

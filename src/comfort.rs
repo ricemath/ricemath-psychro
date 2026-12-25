@@ -862,8 +862,7 @@ pub mod single {
 
     // Callers give f32 values; a value that overflows f32 on the way back is an error.
     fn back(v: f64, input: &'static str) -> Result<f32, Error> {
-        #[expect(clippy::cast_possible_truncation, reason = "one rounding to f32")]
-        let r = v as f32;
+        let r = crate::single_precision::round_to_f32(v);
         if r.is_finite() {
             Ok(r)
         } else {
