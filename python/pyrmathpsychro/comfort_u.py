@@ -151,7 +151,7 @@ humidex_u_f32 = _comfort("humidex", single=True)
 humidex_from_rh_u_f32 = _comfort("humidex_from_rh", single=True)
 
 
-def mix_streams_u(  # noqa: PLR0913, PLR0917
+def mix_streams_u(
     m1: tuple[float, float],
     t1: tuple[float, float],
     w1: tuple[float, float],
@@ -177,7 +177,7 @@ def mix_streams_u(  # noqa: PLR0913, PLR0917
     return result
 
 
-def coil_loads_u(  # noqa: PLR0913, PLR0917
+def coil_loads_u(
     m: tuple[float, float],
     t_in: tuple[float, float],
     w_in: tuple[float, float],
