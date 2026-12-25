@@ -35,7 +35,8 @@ FOOTER = (
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
-         "r/README.md", "cobol/README.md", "java/README.md", "csharp/README.md", "fortran/README.md"]
+         "r/README.md", "cobol/README.md", "java/README.md", "csharp/README.md",
+         "fortran/README.md"]
 PLAIN = "**In plain words:**"
 # Pages that are not full user pages yet: only the comfort and process functions are required.
 EXTRA_ONLY = {"fortran/README.md"}
@@ -56,7 +57,8 @@ def public_names(root: Path, files: tuple = ("src/si.rs", "src/ip.rs")) -> set[s
     for f in files:
         p = root / f
         if p.exists():
-            names |= {n for n in re.findall(r"^pub fn (\w+)", p.read_text(encoding="utf-8"), re.MULTILINE)
+            src = p.read_text(encoding="utf-8")
+            names |= {n for n in re.findall(r"^pub fn (\w+)", src, re.MULTILINE)
                       if not n.endswith("_u")}
     return names
 
@@ -184,16 +186,18 @@ def self_test() -> None:
 
 
 def strict_self_test(good: str, fn: str, plain: str) -> None:
-    """A comfort or process function must be in a section or on the Not-in-this-language line."""
+    """Check that a function has a section or is on the Not-in-this-language line."""
     ref = fn + f"\n### bend_angle\n\n{plain}\n"
     for label, page, count in (
             ("strict missing", good, 1),
             ("strict listed", good + "\nNot in this language: bend_angle\n", 0),
-            ("strict section", good.replace("## Release notes", f"### BendAngle\n\n{plain}\n\n## Release notes"), 0)):
+            ("strict section",
+             good.replace("## Release notes", f"### BendAngle\n\n{plain}\n\n## Release notes"), 0)):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             for rel, body in (("src/si.rs", "pub fn rafter_length(a: f64) {}\n"),
-                              ("src/comfort.rs", "pub fn bend_angle(a: f64) {}\npub fn bend_angle_u(a: f64) {}\n"),
+                              ("src/comfort.rs",
+                               "pub fn bend_angle(a: f64) {}\npub fn bend_angle_u(a: f64) {}\n"),
                               ("docs/pages/functions.md", ref), ("go/README.md", page)):
                 (root / rel).parent.mkdir(parents=True, exist_ok=True)
                 (root / rel).write_text(body, encoding="utf-8")
