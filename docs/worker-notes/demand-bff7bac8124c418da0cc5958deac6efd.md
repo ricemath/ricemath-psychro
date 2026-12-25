@@ -5,3 +5,4 @@ t3: C test tests/c/capi_comfort_u.c passes, gate step added; next languages (pyt
 t4: generators fixed to skip _u. now python comfort_u.py by hand
 t5: separate header comfort_uncertain.h, committed. python comfort_u next
 t6: python done+tested. next docs/CHANGELOG then stop PARTIAL (csharp java perl matlab r fortran cobol xll open)
+t7: docs+changelog done; stopping PARTIAL
