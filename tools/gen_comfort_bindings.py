@@ -147,7 +147,7 @@ def python_text(structs: dict, funcs: list[dict]) -> str:
             kind = pascal(struct_short(f["out"]))
         else:
             kind = f["out"] if f["out"] == "int32_t" else f["ctype"]
-        doc = f'Call {f["c"]}: {f["desc"]}.'.replace('"', "'")
+        doc = f"Call {f['c']}: {f['desc']}.".replace('"', "'")
         o.append(f'{n} = _wrap("{n}", "{doc}", "{kind}")\n')
     names = ["ARGS", "NAMES", "MixResult", "ProcessState", *sorted(f["short"] for f in funcs)]
     o.extend(["\n__all__ = [\n", *(f'    "{n}",\n' for n in names), "]\n\n", "_declare()\n"])
@@ -225,23 +225,23 @@ def java_text(structs: dict, funcs: list[dict]) -> str:
     o = [
         f"// {NOTE} Do not edit by hand.\npackage com.ricemath.psychro;\n\n",
         (
-        "import java.lang.foreign.Arena;\nimport java.lang.foreign.FunctionDescriptor;\n"
-        "import java.lang.foreign.MemoryLayout;\nimport java.lang.foreign.MemorySegment;\n"
-        "import java.lang.foreign.ValueLayout;\nimport java.lang.invoke.MethodHandle;\n\n"
-        "/** Comfort indices and air processes, called through the C library. */\n"
-        "public final class Comfort {\n"
-        "    private static final ValueLayout.OfDouble D = ValueLayout.JAVA_DOUBLE;\n"
-        "    private static final ValueLayout.OfFloat F = ValueLayout.JAVA_FLOAT;\n"
-        "    private static final ValueLayout.OfInt I = ValueLayout.JAVA_INT;\n"
-        "    private static final ValueLayout A = ValueLayout.ADDRESS;\n\n"
-        "    private Comfort() {\n    }\n\n"
-        '    @SuppressWarnings("restricted")\n'
-        "    private static MethodHandle handle(String symbol, FunctionDescriptor fd) {\n"
-        "        return Library.linker().downcallHandle(Library.find(symbol), fd);\n    }\n\n"
-        "    private static RuntimeException fail(Throwable t) {\n"
-        "        if (t instanceof RuntimeException r) {\n            return r;\n        }\n"
-        "        if (t instannceof_PLACEHOLDER) {\n        }\n"
-        '        return new IllegalStateException("native call failed", t);\n    }\n\n'
+            "import java.lang.foreign.Arena;\nimport java.lang.foreign.FunctionDescriptor;\n"
+            "import java.lang.foreign.MemoryLayout;\nimport java.lang.foreign.MemorySegment;\n"
+            "import java.lang.foreign.ValueLayout;\nimport java.lang.invoke.MethodHandle;\n\n"
+            "/** Comfort indices and air processes, called through the C library. */\n"
+            "public final class Comfort {\n"
+            "    private static final ValueLayout.OfDouble D = ValueLayout.JAVA_DOUBLE;\n"
+            "    private static final ValueLayout.OfFloat F = ValueLayout.JAVA_FLOAT;\n"
+            "    private static final ValueLayout.OfInt I = ValueLayout.JAVA_INT;\n"
+            "    private static final ValueLayout A = ValueLayout.ADDRESS;\n\n"
+            "    private Comfort() {\n    }\n\n"
+            '    @SuppressWarnings("restricted")\n'
+            "    private static MethodHandle handle(String symbol, FunctionDescriptor fd) {\n"
+            "        return Library.linker().downcallHandle(Library.find(symbol), fd);\n    }\n\n"
+            "    private static RuntimeException fail(Throwable t) {\n"
+            "        if (t instanceof RuntimeException r) {\n            return r;\n        }\n"
+            "        if (t instannceof_PLACEHOLDER) {\n        }\n"
+            '        return new IllegalStateException("native call failed", t);\n    }\n\n'
         ),
     ]
     o[-1] = o[-1].replace(
@@ -317,13 +317,13 @@ def perl_text(structs: dict, funcs: list[dict]) -> str:
     """Return the Perl module."""
     o = [
         (
-        "package Math::RiceMath::Psychro::Comfort;\n\nuse strict;\nuse warnings;\n"
-        "use Exporter 'import';\nuse FFI::Platypus::Buffer qw(scalar_to_pointer);\n"
-        "use Math::RiceMath::Psychro::Error;\nuse Math::RiceMath::Psychro::FFI;\n\n"
-        "our $VERSION = 'v0.1.2';\n"
-        f"# {NOTE} Do not edit by hand.\n\n"
-        "# Result structs: pack template, field names (the C layout, 8-byte aligned).\n"
-        "my %STRUCT = (\n"
+            "package Math::RiceMath::Psychro::Comfort;\n\nuse strict;\nuse warnings;\n"
+            "use Exporter 'import';\nuse FFI::Platypus::Buffer qw(scalar_to_pointer);\n"
+            "use Math::RiceMath::Psychro::Error;\nuse Math::RiceMath::Psychro::FFI;\n\n"
+            "our $VERSION = 'v0.1.2';\n"
+            f"# {NOTE} Do not edit by hand.\n\n"
+            "# Result structs: pack template, field names (the C layout, 8-byte aligned).\n"
+            "my %STRUCT = (\n"
         ),
     ]
     pk = {"double": "d", "int32_t": "l"}
@@ -371,7 +371,8 @@ def perl_text(structs: dict, funcs: list[dict]) -> str:
 
 my $stash = \\%Math::RiceMath::Psychro::Comfort::;
 for my $row (
-""")
+"""
+    )
     for f in funcs:
         a = " ".join(f["args"])
         o.append(f"    [ '{f['short']}', '{f['c']}', [qw({a})], '{f['ctype']}', '{f['out']}' ],\n")
@@ -415,7 +416,14 @@ def ruff_format(text: str, rel: str) -> str:
         src = Path(tmp) / Path(rel).name
         src.write_text(text)
         argv = [exe, "format", "--config", str(ROOT / "tools/lint/ruff.toml"), str(src)]
-        _, status = os.waitpid(os.posix_spawn(exe, argv, os.environ), 0)
+        env = dict(os.environ)
+        local_lib = Path(exe).resolve().parent.parent / "lib" / "perl5"
+        if local_lib.is_dir() and str(local_lib) not in env.get("PERL5LIB", ""):
+            # A per-user perltidy install keeps Perl::Tidy beside its bin folder.
+            env["PERL5LIB"] = os.pathsep.join(
+                filter(None, [str(local_lib), env.get("PERL5LIB", "")])
+            )
+        _, status = os.waitpid(os.posix_spawn(exe, argv, env), 0)
         if status:
             sys.exit("ruff format failed")
         return src.read_text()
@@ -429,7 +437,14 @@ def perl_tidy(text: str) -> str:
         out = Path(tmp) / "out.pm"
         src.write_text(text)
         argv = [exe, f"--profile={ROOT / 'perl/.perltidyrc'}", "-o", str(out), str(src)]
-        _, status = os.waitpid(os.posix_spawn(exe, argv, os.environ), 0)
+        env = dict(os.environ)
+        local_lib = Path(exe).resolve().parent.parent / "lib" / "perl5"
+        if local_lib.is_dir() and str(local_lib) not in env.get("PERL5LIB", ""):
+            # A per-user perltidy install keeps Perl::Tidy beside its bin folder.
+            env["PERL5LIB"] = os.pathsep.join(
+                filter(None, [str(local_lib), env.get("PERL5LIB", "")])
+            )
+        _, status = os.waitpid(os.posix_spawn(exe, argv, env), 0)
         if status:
             sys.exit("perltidy failed")
         return out.read_text()
