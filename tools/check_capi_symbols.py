@@ -38,7 +38,7 @@ def die(message: str) -> NoReturn:
 
 
 def path_comfort(path: str) -> Path:
-    """The header of the comfort indices and air processes."""
+    """Return the header of the comfort indices and air processes."""
     return Path(path).with_name("ricemath_psychro_comfort.h")
 
 
