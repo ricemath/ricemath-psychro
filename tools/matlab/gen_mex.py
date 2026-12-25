@@ -12,6 +12,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import comfort_header  # pyright: ignore[reportMissingImports]
+
 ROOT = Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi" / "generated" / "ricemath_psychro.h"
 OUT = ROOT / "matlab" / "generated"
@@ -40,6 +43,9 @@ class Export:
                 self.outs.append(words[-1][len("out_") :])
             else:
                 self.ins.append(words[-1])
+        self.struct = None
+        self.field_types = []
+        self.otype = self.ctype
         self.title = doc[0] if doc else name
         self.items = {"Input": {}, "Output": {}}
         for line in doc:
@@ -68,6 +74,20 @@ def parse(text: str) -> list[Export]:
                     and not match.group(1).endswith("_batch")):
                 exports.append(Export(match.group(1), match.group(2), doc))
             doc = []
+    return exports
+
+
+def comfort_exports() -> list[Export]:
+    """Return the comfort and air process exports of capi/generated/ricemath_psychro_comfort.h."""
+    exports = []
+    for rec in comfort_header.parse():
+        exp = Export(rec["short"], ", ".join(f"double {n}" for n in rec["ins"]),
+                     [rec["desc"][:1].upper() + rec["desc"][1:]])
+        exp.outs = [field for _type, field in rec["outs"]]
+        exp.struct = rec["struct"]
+        exp.otype = rec["out_type"]
+        exp.field_types = [ftype for ftype, _field in rec["outs"]]
+        exports.append(exp)
     return exports
 
 
@@ -170,14 +190,27 @@ def table(exports: list[Export]) -> str:
         out.append(f"static const char *const rm_outs_{n}[] = {{{names}}};")
         out += [f"static int32_t rm_call_{n}(const double *in, double *out)", "{"]
         zeros = ", ".join(["0"] * len(e.outs))
-        out.append(f"    {e.ctype} o[{len(e.outs)}] = {{{zeros}}};")
         cast = "(float)" if e.f32 else ""
         args = [f"{cast}in[{i}]" for i in range(len(e.ins))]
-        args += [f"&o[{i}]" for i in range(len(e.outs))]
+        if e.struct:
+            out.append(f"    {e.struct} o = {{0}};")
+            args.append("&o")
+            refs = [f"o.{f}" for f in e.outs]
+        elif e.otype == "int32_t":
+            out.append("    int32_t o = 0;")
+            args.append("&o")
+            refs = ["o"]
+        else:
+            out.append(f"    {e.ctype} o[{len(e.outs)}] = {{{zeros}}};")
+            args += [f"&o[{i}]" for i in range(len(e.outs))]
+            refs = [f"o[{i}]" for i in range(len(e.outs))]
         out.append(f"    const int32_t st = rm_psychro_{n}({', '.join(args)});")
         out.append("    if (st == 0) {")
-        for i in range(len(e.outs)):
-            out.append(f"        out[{i}] = {'(double)' if e.f32 else ''}o[{i}];")
+        for i, ref in enumerate(refs):
+            widen = (e.field_types[i] != "double" if e.struct
+                     else e.f32 or e.otype == "int32_t")
+            conv = "(double)" if widen else ""
+            out.append(f"        out[{i}] = {conv}{ref};")
         out += ["    }", "    return st;", "}", ""]
     out.append("static const rm_entry rm_table[] = {")
     for e in exports:
@@ -191,7 +224,7 @@ def table(exports: list[Export]) -> str:
 
 def generate() -> tuple[list[Export], dict[Path, str]]:
     """Return the exports and the text of every generated file."""
-    exports = parse(HEADER.read_text(encoding="utf-8"))
+    exports = parse(HEADER.read_text(encoding="utf-8")) + comfort_exports()
     files = {
         OUT / "ricemath_psychro_mex_table.h": table(exports),
         OUT / "miss_hit.cfg": "enable: false\n",
