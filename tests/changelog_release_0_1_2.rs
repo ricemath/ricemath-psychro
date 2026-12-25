@@ -14,7 +14,9 @@ fn given_changelog_when_read_then_python_0_1_2_heading_has_its_entries() {
     assert_eq!(text.matches(heading).count(), 1);
     let start = text.find(heading).unwrap();
     let section = &text[start..];
-    let end = section[heading.len()..].find("\n## ").map_or(section.len(), |i| i + heading.len());
+    let end = section[heading.len()..]
+        .find("\n## ")
+        .map_or(section.len(), |i| i + heading.len());
     let body = &section[..end];
     assert!(body.contains("- New pages. Each function has a section in plain words"));
     assert!(body.contains("- No change to the functions or their results."));
