@@ -11,7 +11,7 @@ import (
 func TestComfortUncertainMatchesReferenceFile(t *testing.T) {
 	table := map[string]func(a, b Measured, fit float64) (Result, error){
 		"heat_index_f_u": HeatIndexFU, "wind_chill_f_u": WindChillFU,
-		"wind_chill_c_u": WindChillCU, "humidex_u": HumidexFU,
+		"wind_chill_c_u": WindChillCU, "humidex_u": HumidexU,
 	}
 	for name, f := range table {
 		rows := comfortRows(t, name)
