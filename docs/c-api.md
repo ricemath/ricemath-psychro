@@ -3003,13 +3003,26 @@ Prebuilt C archives are on the releases page: https://github.com/ricemath/ricema
 
 Each archive is named `ricemath-psychro-capi-<version>-<target>.tar.gz`. On Windows, the name ends in `.zip`.
 
-These targets are supported:
+These archives are available. Use the first one unless you know that your processor has a higher level.
+
+| Archive | Processor | Use |
+| --- | --- | --- |
+| `ricemath-psychro-capi-<version>-<target>` | any processor of the target (baseline) | normal, recommended |
+| `ricemath-psychro-capi-<version>-<target>-x86-64-v3` | x86-64-v3 (AVX2) | Linux and Windows on x86-64 only |
+| `ricemath-psychro-capi-<version>-<target>-x86-64-v4` | x86-64-v4 (AVX-512) | Linux and Windows on x86-64 only |
+
+The baseline targets are:
 
 - `x86_64-unknown-linux-gnu`
 - `aarch64-unknown-linux-gnu`
 - `x86_64-apple-darwin`
 - `aarch64-apple-darwin`
 - `x86_64-pc-windows-msvc`
+- `aarch64-pc-windows-msvc`
+
+The level archives have no fused multiply-add, so their results have the same bits as the baseline archive. A level archive is replayed against the baseline results before release. If no runner has the processor level, the release text says that the archive was built and not run.
+
+To see the level of a processor on Linux, run `/lib64/ld-linux-x86-64.so.2 --help`. The list at the end shows `x86-64-v3 (supported, searched)` and similar lines. A program stops on a processor below the level of its archive.
 
 Each archive holds the header in `include/`, the shared and static libraries in `lib/`, and the license files.
 

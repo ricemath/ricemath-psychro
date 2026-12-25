@@ -121,7 +121,7 @@ static void replay(void)
     size_t rows = 0;
     if (file == NULL) { abort(); }
     while (fgets(line, sizeof(line), file) != NULL) {
-        char *unit;
+        const char *unit;
         char *name;
         char *field;
         char *values;
