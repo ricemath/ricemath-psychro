@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check that text a user reads has no internal work names.
 
 Fails, with file and line, on:
@@ -34,28 +33,30 @@ SPEC_KEY_RE = re.compile(r"^(\s*)(?:- )?(" + "|".join(SPEC_KEYS) + r"):")
 YAML_KEY_RE = re.compile(r"^\s*(?:- )?[A-Za-z_]+:")
 
 
-def user_files(root: Path):
-    seen = set()
+def _docs_files(root: Path):
+    for path in sorted((root / "docs").glob("*.md")):
+        if path.relative_to(root).as_posix() not in WORK_NOTES:
+            yield path
 
-    def add(path: Path):
+
+def _tree_files(base: Path):
+    if base.is_dir():
+        for path in sorted(base.rglob("*")):
+            if path.is_file() and path.suffix in {".md", ".html", ".txt", ".rst"}:
+                yield path
+
+
+def user_files(root: Path):
+    candidates = [root / "README.md", root / "CHANGELOG.md"]
+    candidates += sorted(root.glob("*/README.md"))
+    candidates += _docs_files(root)
+    for sub in ("docs/pages", "docs/guide", "docs/validation"):
+        candidates += _tree_files(root / sub)
+    seen = set()
+    for path in candidates:
         if path.is_file() and path not in seen:
             seen.add(path)
             yield path
-
-    for name in ("README.md", "CHANGELOG.md"):
-        yield from add(root / name)
-    for path in sorted(root.glob("*/README.md")):
-        yield from add(path)
-    for sub in ("docs", ):
-        for path in sorted((root / sub).glob("*.md")):
-            if path.relative_to(root).as_posix() not in WORK_NOTES:
-                yield from add(path)
-    for sub in ("docs/pages", "docs/guide", "docs/validation"):
-        base = root / sub
-        if base.is_dir():
-            for path in sorted(base.rglob("*")):
-                if path.is_file() and path.suffix in {".md", ".html", ".txt", ".rst"}:
-                    yield from add(path)
 
 
 def scan_markdown(path: Path, root: Path):
@@ -89,7 +90,7 @@ def scan_spec(path: Path):
 def scan_rust_docs(path: Path):
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         stripped = line.lstrip()
-        if stripped.startswith("///") or stripped.startswith("//!"):
+        if stripped.startswith(("///", "//!")):
             yield path, number, line
 
 
