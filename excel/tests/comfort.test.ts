@@ -109,7 +109,7 @@ await test("Given IP inputs, when an IP Excel function runs, then it gives a fin
   const row = proc.mix_streams(1, 60, 0.005, 2, 80, 0.01, 14.696);
   assert.equal(row.length, 1);
   assert.equal(row[0]?.length, 6);
-  assert.ok(row[0]?.every((v) => Number.isFinite(v)));
+  assert.ok(row[0].every((v) => Number.isFinite(v)));
   assert.ok(Number.isFinite(proc.sensible_heat(1, 60, 80, 0.005, 14.696)));
   assert.ok(Number.isFinite(proc.bypass_factor_of(30, 25, 20)));
 });
