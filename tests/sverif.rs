@@ -1,11 +1,11 @@
 //! Independent fresh oracle probes, evaluated at the actual caller inputs.
 mod common;
 mod tool_present;
-use tool_present::tool_present;
 use common::replay32::{tol32, ulps_of};
 use common::{Args, load_spec};
 use core::fmt::Write as _;
 use std::io::Write;
+use tool_present::tool_present;
 
 const FRESH: &str = include_str!("sverif/generated/fresh_points.tsv");
 
