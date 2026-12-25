@@ -4,8 +4,14 @@
 
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 #[test]
 fn c_sources_compile_without_include_flags() {
+    if !tool_present("cc", "--version") {
+        return;
+    }
     let files = [
         "capi/tests/smoke.c",
         "capi/examples/example.c",

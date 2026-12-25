@@ -1,6 +1,9 @@
 //! Bindings B: the C header lists the comfort and air process functions; MATLAB and Octave, R,
 //! Fortran and COBOL each bind every one. The list is read from the header at run time.
 
+mod tool_present;
+use tool_present::tool_present;
+
 use std::fs;
 use std::process::Command;
 
@@ -25,6 +28,9 @@ fn missing(file: &str, key: impl Fn(&str) -> String) -> Vec<String> {
 }
 
 fn run_generator(args: &[&str]) {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let out = Command::new("python3")
         .arg("-I")
         .args(args)
