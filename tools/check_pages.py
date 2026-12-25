@@ -37,6 +37,10 @@ BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "f
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
          "r/README.md", "cobol/README.md", "java/README.md", "csharp/README.md"]
 PLAIN = "**In plain words:**"
+EXTRA_SRC = ("src/comfort.rs", "src/process.rs")
+# Pages that must list the comfort and process functions too (section or "Not in this language").
+STRICT = {"java/README.md", "csharp/README.md", "fortran/README.md", "go/README.md",
+          "docs/ada.md", "docs/perl.md", "docs/matlab.md"}
 
 
 def norm(name: str) -> str:
@@ -44,13 +48,14 @@ def norm(name: str) -> str:
     return name.replace("_", "").lower()
 
 
-def public_names(root: Path) -> set[str]:
-    """Return the names of the public functions of src/si.rs and src/ip.rs."""
+def public_names(root: Path, files: tuple = ("src/si.rs", "src/ip.rs")) -> set[str]:
+    """Return the names of the public functions of the given source files (no _u names)."""
     names = set()
-    for f in ("src/si.rs", "src/ip.rs"):
+    for f in files:
         p = root / f
         if p.exists():
-            names |= set(re.findall(r"^pub fn (\w+)", p.read_text(encoding="utf-8"), re.MULTILINE))
+            names |= {n for n in re.findall(r"^pub fn (\w+)", p.read_text(encoding="utf-8"), re.MULTILINE)
+                      if not n.endswith("_u")}
     return names
 
 
@@ -80,13 +85,16 @@ def sections(text: str, known: set[str]) -> dict[str, str]:
 def check(root: Path) -> list[str]:
     """Return the faults of all user pages under root."""
     errs, names = [], public_names(root)
-    known = {norm(n) for n in names}
+    extra = {norm(n) for n in public_names(root, EXTRA_SRC)}
+    known = {norm(n) for n in names} | extra
     ref_file = root / "docs/pages/functions.md"
     if not ref_file.exists():
         return ["docs/pages/functions.md: missing"]
     ref = sections(ref_file.read_text(encoding="utf-8"), known)
     errs += [f"docs/pages/functions.md: no '### {n}' header with In plain words"
              for n in sorted(names) if not ref.get(norm(n))]
+    errs += [f"docs/pages/functions.md: no '### {n}' header with In plain words"
+             for n in sorted(extra) if not ref.get(n)]
     pages = PAGES + sorted(str(p.relative_to(root)) for pat in ("docs/*.md", "docs/pages/*.md")
                            for p in root.glob(pat))
     for rel in dict.fromkeys(pages):
@@ -96,11 +104,12 @@ def check(root: Path) -> list[str]:
         text = path.read_text(encoding="utf-8")
         if MARKER not in text.split("\n"):
             continue
-        errs += page_errors(rel, text, known, ref)
+        errs += page_errors(rel, text, known, ref, extra)
     return errs
 
 
-def page_errors(rel: str, text: str, known: set[str], ref: dict[str, str]) -> list[str]:
+def page_errors(rel: str, text: str, known: set[str], ref: dict[str, str],
+                extra: set[str] = frozenset()) -> list[str]:
     """Return the faults of one page."""
     errs = []
     if OWN_LINES.get(rel, LANGUAGES_LINE) not in text:
@@ -113,10 +122,11 @@ def page_errors(rel: str, text: str, known: set[str], ref: dict[str, str]) -> li
     errs += [f"{rel}: banned text '{w}'" for w in BANNED if w in body]
     if rel == UC:
         return errs
-    return errs + coverage_errors(rel, text, known, ref)
+    return errs + coverage_errors(rel, text, known, ref, extra)
 
 
-def coverage_errors(rel: str, text: str, known: set[str], ref: dict[str, str]) -> list[str]:
+def coverage_errors(rel: str, text: str, known: set[str], ref: dict[str, str],
+                    extra: set[str] = frozenset()) -> list[str]:
     """Return the faults in the function sections of one page."""
     errs = []
     mine = sections(text, known)
@@ -126,9 +136,10 @@ def coverage_errors(rel: str, text: str, known: set[str], ref: dict[str, str]) -
     for key, para in mine.items():
         if rel != "docs/pages/functions.md" and para != ref.get(key):
             errs.append(f"{rel}: the In plain words paragraph of '{key}' differs from functions.md")
+    required = known if rel in STRICT else known - extra
     if rel != "docs/pages/functions.md":
         errs += [f"{rel}: no section for '{k}' and no 'Not in this language' line"
-                 for k in sorted(known - set(mine) - skipped)]
+                 for k in sorted(required - set(mine) - skipped)]
     return errs
 
 
