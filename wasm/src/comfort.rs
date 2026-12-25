@@ -64,17 +64,17 @@ pub(crate) static COMFORT: &[Entry] = &[
     Entry {
         name: "humidex_band",
         inputs: &["humidex"],
-        run: |x| Ok(one(band(comfort::humidex_band(x[0])))),
-        run32: |x| Ok(one(band(comfort::single::humidex_band(x[0])) as f32)),
+        run: |x| Ok(one(f64::from(band(comfort::humidex_band(x[0]))))),
+        run32: |x| Ok(one(f32::from(band(comfort::single::humidex_band(x[0]))))),
     },
 ];
 
-fn band(b: comfort::HumidexBand) -> f64 {
+fn band(b: comfort::HumidexBand) -> u8 {
     match b {
-        comfort::HumidexBand::From20To29 => 1.0,
-        comfort::HumidexBand::From30To39 => 2.0,
-        comfort::HumidexBand::From40To45 => 3.0,
-        comfort::HumidexBand::Over45 => 4.0,
-        _ => 0.0,
+        comfort::HumidexBand::From20To29 => 1,
+        comfort::HumidexBand::From30To39 => 2,
+        comfort::HumidexBand::From40To45 => 3,
+        comfort::HumidexBand::Over45 => 4,
+        _ => 0,
     }
 }
