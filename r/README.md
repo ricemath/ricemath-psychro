@@ -1063,3 +1063,7 @@ This language has the 44 comfort and air process functions of the C library. Eac
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-psychro/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-psychro/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Comfort and air process functions with an uncertainty
+
+The package has `heat_index_f_u`, `heat_index_c_u`, `wind_chill_f_u`, `wind_chill_c_u`, `humidex_u`, `humidex_from_rh_u`, `mix_streams_u` and `coil_loads_u`. Each input is a pair `c(value, std_dev)`. The inputs are independent. `fit_uncertainty` is in the unit of the result. A comfort function returns `c(value, std_dev, note)`. `mix_streams_u` returns a list with the matrix `outputs` and the flag `fog`. `coil_loads_u` returns a matrix with one row for each output. A bad input or standard deviation stops the call with an error of the class `ricemath_psychro_error`.
