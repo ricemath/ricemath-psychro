@@ -1,4 +1,3 @@
-# ruff: noqa: INP001
 # Copyright (c) 2026 ricemath contributors
 """Replay the uncertain comfort reference rows and the process forms through ctypes."""
 
@@ -7,8 +6,9 @@ from pathlib import Path
 from typing import cast
 
 import pytest
-from pyrmathpsychro import comfort, comfort_u
 from test_call import check
+
+from pyrmathpsychro import comfort, comfort_u
 
 ROOT = Path(__file__).resolve().parents[2]
 ROWS = ROOT / "tests/fixtures/comfort/comfort.tsv"
