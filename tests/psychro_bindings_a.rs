@@ -35,7 +35,8 @@ fn header_lists_functions() {
 
 #[test]
 fn python_binds_every_function() {
-    assert!(missing("python/pyrmathpsychro/comfort.py", |n| n.to_string()).is_empty());
+    let m = missing("python/pyrmathpsychro/comfort.py", ToString::to_string);
+    assert_eq!(m, Vec::<String>::new());
     let keep = read("python/pyo3/src/keep.rs");
     for n in header_functions() {
         assert!(
