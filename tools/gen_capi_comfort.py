@@ -498,6 +498,7 @@ pub unsafe extern "C" fn {sym}(h: {prec}, out: *mut i32) -> i32 {{
             "#ifndef RICEMATH_PSYCHRO_COMFORT_UNCERTAIN_H\n"
             "#define RICEMATH_PSYCHRO_COMFORT_UNCERTAIN_H\n"
             '#include "ricemath_psychro_uncertain.h"\n'
+            '#include "ricemath_psychro_comfort.h"\n'
             '#ifdef __cplusplus\nextern "C" {\n#endif\n'
             "/* Comfort indices and air processes with a standard deviation for each input.\n"
             " * The inputs are independent: there is no correlation argument. fit_uncertainty\n"

@@ -2,6 +2,7 @@
 #ifndef RICEMATH_PSYCHRO_COMFORT_UNCERTAIN_H
 #define RICEMATH_PSYCHRO_COMFORT_UNCERTAIN_H
 #include "ricemath_psychro_uncertain.h"
+#include "ricemath_psychro_comfort.h"
 #ifdef __cplusplus
 extern "C" {
 #endif
