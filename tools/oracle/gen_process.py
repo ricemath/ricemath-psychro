@@ -15,8 +15,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from mpmath import mp, mpf  # noqa: E402
-from psychro_model import Model  # noqa: E402
+from mpmath import mp
+from psychro_model import Model
 
 P = 101325.0
 M = Model("si")
@@ -60,6 +60,24 @@ def state(t, w):
     return {"t_dry_bulb": t, "hum_ratio": w, "enthalpy": h(t, w), "rel_hum": rh(t, w)}
 
 
+def solve_fraction(t1, w1, t2, w2, tt):
+    """Bisection in binary64 for t(h3(f), w3(f)) = tt."""
+    h1, h2 = h(t1, w1), h(t2, w2)
+
+    def g(f):
+        return t_of(f * h1 + (1 - f) * h2, f * w1 + (1 - f) * w2) - tt
+
+    lo, hi = 0.0, 1.0
+    s_lo = g(lo) > 0
+    for _ in range(80):
+        mid = 0.5 * (lo + hi)
+        if (g(mid) > 0) == s_lo:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
+
+
 def rows():
     n = 0
 
@@ -84,20 +102,7 @@ def rows():
                   {"fraction": (wt - w2) / (w1 - w2)})
     for t1, w1, t2, w2, tt in [(30.0, 0.012, 10.0, 0.004, 20.0), (35.0, 0.0140, 0.0, 0.002, 12.0),
                                 (5.0, 0.003, 26.0, 0.010, 18.0), (28.0, 0.011, 15.0, 0.008, 27.0)]:
-        h1, h2 = h(t1, w1), h(t2, w2)
-
-        def g(f):
-            return t_of(f * h1 + (1 - f) * h2, f * w1 + (1 - f) * w2) - tt
-
-        lo, hi = 0.0, 1.0
-        s_lo = g(lo) > 0
-        for _ in range(80):
-            mid = 0.5 * (lo + hi)
-            if (g(mid) > 0) == s_lo:
-                lo = mid
-            else:
-                hi = mid
-        f = 0.5 * (lo + hi)
+        f = solve_fraction(t1, w1, t2, w2, tt)
         yield row("mix_fraction_for_temperature",
                   {"t1": t1, "w1": w1, "t2": t2, "w2": w2, "t_target": tt, "pressure": P}, {"fraction": f})
     # sensible heat
