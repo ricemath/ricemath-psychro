@@ -6,9 +6,8 @@ from pathlib import Path
 from typing import cast
 
 import pytest
-from test_call import check
-
 from pyrmathpsychro import comfort, comfort_u
+from test_call import check
 
 ROOT = Path(__file__).resolve().parents[2]
 ROWS = ROOT / "tests/fixtures/comfort/comfort.tsv"
