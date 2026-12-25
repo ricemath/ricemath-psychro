@@ -8,7 +8,7 @@
 //!
 //! Every balance is per mass flow of DRY air. The balances are derived for this crate from the
 //! conservation of dry air, water and energy at constant pressure; no handbook was read (the
-//! ASHRAE Handbook was not read: the property functions are cited as by PsychroLib in
+//! ASHRAE Handbook was not read: the property functions are cited as by `PsychroLib` in
 //! `PROVENANCE.md`). The properties come from [`crate::si`] (or [`crate::ip`]); this module has no
 //! second property formula. There is no allocation: the module is `no_std`.
 //!
@@ -152,6 +152,11 @@ pub struct CoilLoadsU {
     pub sensible_heat_ratio: Uncertain<f64>,
 }
 
+/// Equality of two finite numbers (a difference of exactly zero).
+fn same(a: f64, b: f64) -> bool {
+    (a - b).abs() <= 0.0
+}
+
 const fn err(kind: ErrorKind, input: &'static str) -> Error {
     Error::new(kind, input)
 }
@@ -245,7 +250,7 @@ fn fraction_for_humidity(w1: f64, w2: f64, w_target: f64) -> Result<f64, Error> 
     ratio(w1, "w1")?;
     ratio(w2, "w2")?;
     ratio(w_target, "w_target")?;
-    if w1 == w2 {
+    if same(w1, w2) {
         return Err(err(ErrorKind::InconsistentInputs, "w2"));
     }
     let f = (w_target - w2) / (w1 - w2);
@@ -272,13 +277,13 @@ fn fraction_for_temperature(
     if t_target < t1.min(t2) || t_target > t1.max(t2) {
         return Err(err(ErrorKind::OutOfRange, "t_target"));
     }
-    if t1 == t2 {
+    if same(t1, t2) {
         return Err(err(ErrorKind::InconsistentInputs, "t2"));
     }
-    if t_target == t1 {
+    if same(t_target, t1) {
         return Ok(1.0);
     }
-    if t_target == t2 {
+    if same(t_target, t2) {
         return Ok(0.0);
     }
     let h1 = (u.enthalpy)(t1, w1)?;
@@ -304,7 +309,7 @@ fn fraction_for_temperature(
         } else {
             hi = f;
         }
-        f = 0.5 * (lo + hi);
+        f = lo.midpoint(hi);
     }
     Err(err(ErrorKind::NoConvergence, "t_target"))
 }
@@ -428,7 +433,7 @@ fn bypass_factor_core(h_in: f64, h_out: f64, h_adp: f64) -> Result<f64, Error> {
     finite(h_in, "h_in")?;
     finite(h_out, "h_out")?;
     finite(h_adp, "h_adp")?;
-    if h_in == h_adp {
+    if same(h_in, h_adp) {
         return Err(err(ErrorKind::InconsistentInputs, "h_adp"));
     }
     Ok((h_out - h_adp) / (h_in - h_adp))
@@ -837,35 +842,41 @@ pub fn dry_air_mass_flow(volume_flow: f64, t: f64, w: f64, pressure: f64) -> Res
 /// Standard deviations of K outputs from N inputs by central differences of the plain function
 /// (step 1e-6 of the input, at least 1e-8). The other `_u` functions of the crate use exact
 /// derivatives; these functions have 6 inputs, so they use central differences.
-fn propagate<const N: usize, const K: usize>(
+type Moments<const K: usize> = ([f64; K], [f64; K]);
+
+fn propagate<const N: usize, const K: usize, F>(
     x: &[Measured<f64>; N],
-    f: &dyn Fn(&[f64; N]) -> Result<[f64; K], Error>,
-) -> Result<([f64; K], [f64; K]), UncertainError> {
+    f: &F,
+) -> Result<Moments<K>, UncertainError>
+where
+    F: Fn(&[f64; N]) -> Result<[f64; K], Error>,
+{
     let mut v = [0.0; N];
     for (dest, m) in v.iter_mut().zip(x) {
         *dest = m.value();
     }
     let centre = f(&v)?;
     let mut var = [0.0; K];
-    for i in 0..N {
-        let s = x[i].std_dev();
-        if s == 0.0 {
+    for (i, m) in x.iter().enumerate() {
+        let s = m.std_dev();
+        if s <= 0.0 {
             continue;
         }
-        let step = (v[i].abs() * 1.0e-6).max(1.0e-8);
-        let mut up = v;
-        let mut down = v;
-        up[i] += step;
-        down[i] -= step;
+        let step = (m.value().abs() * 1.0e-6).max(1.0e-8);
+        let (mut up, mut down) = (v, v);
+        for (u, d) in up.iter_mut().zip(down.iter_mut()).skip(i).take(1) {
+            *u += step;
+            *d -= step;
+        }
         let (a, b) = (f(&up)?, f(&down)?);
-        for k in 0..K {
-            let d = (a[k] - b[k]) / (2.0 * step) * s;
-            var[k] += d * d;
+        for ((acc, hi), lo) in var.iter_mut().zip(a).zip(b) {
+            let d = (hi - lo) / (2.0 * step) * s;
+            *acc += d * d;
         }
     }
     let mut sd = [0.0; K];
-    for k in 0..K {
-        sd[k] = libm::sqrt(var[k]);
+    for (dest, var) in sd.iter_mut().zip(var) {
+        *dest = libm::sqrt(var);
     }
     Ok((centre, sd))
 }
