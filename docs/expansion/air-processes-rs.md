@@ -70,3 +70,5 @@ not exact derivatives.
 ## Languages that have these functions now (task PSYCHRO-COMFORT-AND-PROCESSES-C-BINDINGS)
 
 C only (`capi/generated/ricemath_psychro_comfort.h`, SI and IP, `f64`; no `_u` forms). Other languages do not have them yet.
+
+C usage (header `capi/generated/ricemath_psychro_comfort.h`, test `tests/c/capi_comfort.c`): each call returns a status code, writes nothing on error, and gives code 5 for a NULL output. Names end in `_si` or `_ip` for processes, `_f32` for single-precision comfort forms. Results with several values are structs owned by the caller (`rm_psychro_mix_result`, `rm_psychro_process_state`, `rm_psychro_coil_loads`). Example: `rm_psychro_heat_index_f(90.0, 0.85, &hi)` gives 117.47 degF.

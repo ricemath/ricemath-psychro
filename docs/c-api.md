@@ -3202,22 +3202,3 @@ variance is the sum of `g[i] * g[j] * std_dev[i] * std_dev[j] * corr[i,j]`.
 
 The method is first order. Near a corner, the larger +/- is given with a `near_limit` warning.
 See [numbers with an uncertainty](https://github.com/ricemath/ricemath-psychro/blob/main/docs/guide/numbers-with-an-uncertainty.md) for the same terms and worked examples in each language.
-
-## Comfort indices and air processes
-
-The header `ricemath_psychro_comfort.h` has the comfort indices and the air-conditioning processes. Each call returns a status code; on error nothing is written. A NULL output pointer gives code 5.
-
-Plain call first:
-
-```c
-double hi;
-int32_t code = rm_psychro_heat_index_f(90.0, 0.85, &hi); /* t_f in degF, rel_hum a fraction */
-/* code == 0, hi is 117.47 degF */
-```
-
-- `heat_index_f`, `heat_index_c`, `wind_chill_f` (`t_f`, `v_mph`), `wind_chill_c` (`t_c`, `v_kmh`), their `_or_air` forms, `humidex`, `humidex_from_rh`: two real inputs, one real result. `_f32` forms exist for each.
-- `heat_index_in_fitted_range` gives 1 or 0. `humidex_band` gives a band code 0 to 4.
-- Processes (`_si`: degC, kg/s, J/kg, Pa; `_ip`: degF, lb/s, Btu/lb, psi): `mix_streams`, `mix_fraction_for_temperature`, `mix_fraction_for_humidity`, `sensible_heat`, `coil_loads`, `humidify_steam`, `humidify_adiabatic`, `coil_bypass`, `bypass_factor_of`, `dry_air_mass_flow`. Several results are written to a struct owned by the caller (`rm_psychro_mix_result`, `rm_psychro_process_state`, `rm_psychro_coil_loads`).
-- Left out: the `_u` forms (uncertainty) of these functions and `f32` process forms (Rust has none).
-
-The gate runs `tests/c/capi_comfort.c`: it replays the reference files of `tests/fixtures/` and tests invalid input.
