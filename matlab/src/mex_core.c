@@ -14,8 +14,8 @@
 #include "ricemath_psychro_mex_u_table.h"
 
 /* Buffers fit the plain table and the table of the functions with a standard deviation. */
-enum { RM_BUF_IN = (int)RM_MAX_IN > (int)RM_U_MAX_IN ? (int)RM_MAX_IN : (int)RM_U_MAX_IN,
-       RM_BUF_OUT = (int)RM_MAX_OUT > (int)RM_U_MAX_OUT ? (int)RM_MAX_OUT : (int)RM_U_MAX_OUT };
+enum { RM_BUF_IN = RM_MAX_IN > RM_U_MAX_IN ? RM_MAX_IN : RM_U_MAX_IN,
+       RM_BUF_OUT = RM_MAX_OUT > RM_U_MAX_OUT ? RM_MAX_OUT : RM_U_MAX_OUT };
 
 #define RM_ID_USAGE "ricemath:psychro:usage"
 #define RM_ID_ARG "ricemath:psychro:argument"

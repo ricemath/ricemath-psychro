@@ -102,7 +102,8 @@ def table(items: list[dict]) -> str:
         i = 0
         for ref in outs:
             for f in ("value", "std_dev", "note"):
-                o.append(f"        out[{i}] = (double){ref}.{f};")
+                cast = "(double)" if f == "note" else ""
+                o.append(f"        out[{i}] = {cast}{ref}.{f};")
                 i += 1
         if s["kind"] == "mix":
             o.append(f"        out[{i}] = (double)o.fog;")

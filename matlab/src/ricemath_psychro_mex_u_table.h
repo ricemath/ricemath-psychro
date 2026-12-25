@@ -24,8 +24,8 @@ static int32_t rm_u_call_heat_index_f_u(const double *in, double *out)
     rm_measured_out o = {0};
     const int32_t st = rm_psychro_heat_index_f_u(m[0], m[1], in[4], &o);
     if (st == 0) {
-        out[0] = (double)o.value;
-        out[1] = (double)o.std_dev;
+        out[0] = o.value;
+        out[1] = o.std_dev;
         out[2] = (double)o.note;
     }
     return rm_u_status(st);
@@ -42,8 +42,8 @@ static int32_t rm_u_call_heat_index_c_u(const double *in, double *out)
     rm_measured_out o = {0};
     const int32_t st = rm_psychro_heat_index_c_u(m[0], m[1], in[4], &o);
     if (st == 0) {
-        out[0] = (double)o.value;
-        out[1] = (double)o.std_dev;
+        out[0] = o.value;
+        out[1] = o.std_dev;
         out[2] = (double)o.note;
     }
     return rm_u_status(st);
@@ -60,8 +60,8 @@ static int32_t rm_u_call_wind_chill_f_u(const double *in, double *out)
     rm_measured_out o = {0};
     const int32_t st = rm_psychro_wind_chill_f_u(m[0], m[1], in[4], &o);
     if (st == 0) {
-        out[0] = (double)o.value;
-        out[1] = (double)o.std_dev;
+        out[0] = o.value;
+        out[1] = o.std_dev;
         out[2] = (double)o.note;
     }
     return rm_u_status(st);
@@ -78,8 +78,8 @@ static int32_t rm_u_call_wind_chill_c_u(const double *in, double *out)
     rm_measured_out o = {0};
     const int32_t st = rm_psychro_wind_chill_c_u(m[0], m[1], in[4], &o);
     if (st == 0) {
-        out[0] = (double)o.value;
-        out[1] = (double)o.std_dev;
+        out[0] = o.value;
+        out[1] = o.std_dev;
         out[2] = (double)o.note;
     }
     return rm_u_status(st);
@@ -96,8 +96,8 @@ static int32_t rm_u_call_humidex_u(const double *in, double *out)
     rm_measured_out o = {0};
     const int32_t st = rm_psychro_humidex_u(m[0], m[1], in[4], &o);
     if (st == 0) {
-        out[0] = (double)o.value;
-        out[1] = (double)o.std_dev;
+        out[0] = o.value;
+        out[1] = o.std_dev;
         out[2] = (double)o.note;
     }
     return rm_u_status(st);
@@ -114,8 +114,8 @@ static int32_t rm_u_call_humidex_from_rh_u(const double *in, double *out)
     rm_measured_out o = {0};
     const int32_t st = rm_psychro_humidex_from_rh_u(m[0], m[1], in[4], &o);
     if (st == 0) {
-        out[0] = (double)o.value;
-        out[1] = (double)o.std_dev;
+        out[0] = o.value;
+        out[1] = o.std_dev;
         out[2] = (double)o.note;
     }
     return rm_u_status(st);
@@ -132,8 +132,8 @@ static int32_t rm_u_call_heat_index_f_u_f32(const double *in, double *out)
     rm_measured_out_f32 o = {0};
     const int32_t st = rm_psychro_heat_index_f_u_f32(m[0], m[1], in[4], &o);
     if (st == 0) {
-        out[0] = (double)o.value;
-        out[1] = (double)o.std_dev;
+        out[0] = o.value;
+        out[1] = o.std_dev;
         out[2] = (double)o.note;
     }
     return rm_u_status(st);
@@ -150,8 +150,8 @@ static int32_t rm_u_call_heat_index_c_u_f32(const double *in, double *out)
     rm_measured_out_f32 o = {0};
     const int32_t st = rm_psychro_heat_index_c_u_f32(m[0], m[1], in[4], &o);
     if (st == 0) {
-        out[0] = (double)o.value;
-        out[1] = (double)o.std_dev;
+        out[0] = o.value;
+        out[1] = o.std_dev;
         out[2] = (double)o.note;
     }
     return rm_u_status(st);
@@ -168,8 +168,8 @@ static int32_t rm_u_call_wind_chill_f_u_f32(const double *in, double *out)
     rm_measured_out_f32 o = {0};
     const int32_t st = rm_psychro_wind_chill_f_u_f32(m[0], m[1], in[4], &o);
     if (st == 0) {
-        out[0] = (double)o.value;
-        out[1] = (double)o.std_dev;
+        out[0] = o.value;
+        out[1] = o.std_dev;
         out[2] = (double)o.note;
     }
     return rm_u_status(st);
@@ -186,8 +186,8 @@ static int32_t rm_u_call_wind_chill_c_u_f32(const double *in, double *out)
     rm_measured_out_f32 o = {0};
     const int32_t st = rm_psychro_wind_chill_c_u_f32(m[0], m[1], in[4], &o);
     if (st == 0) {
-        out[0] = (double)o.value;
-        out[1] = (double)o.std_dev;
+        out[0] = o.value;
+        out[1] = o.std_dev;
         out[2] = (double)o.note;
     }
     return rm_u_status(st);
@@ -204,8 +204,8 @@ static int32_t rm_u_call_humidex_u_f32(const double *in, double *out)
     rm_measured_out_f32 o = {0};
     const int32_t st = rm_psychro_humidex_u_f32(m[0], m[1], in[4], &o);
     if (st == 0) {
-        out[0] = (double)o.value;
-        out[1] = (double)o.std_dev;
+        out[0] = o.value;
+        out[1] = o.std_dev;
         out[2] = (double)o.note;
     }
     return rm_u_status(st);
@@ -222,8 +222,8 @@ static int32_t rm_u_call_humidex_from_rh_u_f32(const double *in, double *out)
     rm_measured_out_f32 o = {0};
     const int32_t st = rm_psychro_humidex_from_rh_u_f32(m[0], m[1], in[4], &o);
     if (st == 0) {
-        out[0] = (double)o.value;
-        out[1] = (double)o.std_dev;
+        out[0] = o.value;
+        out[1] = o.std_dev;
         out[2] = (double)o.note;
     }
     return rm_u_status(st);
@@ -241,20 +241,20 @@ static int32_t rm_u_call_mix_streams_u(const double *in, double *out)
     (void)memset(&o, 0, sizeof o);
     const int32_t st = rm_psychro_mix_streams_si_u(m[0], m[1], m[2], m[3], m[4], m[5], in[12], &o);
     if (st == 0) {
-        out[0] = (double)o.dry_air_flow.value;
-        out[1] = (double)o.dry_air_flow.std_dev;
+        out[0] = o.dry_air_flow.value;
+        out[1] = o.dry_air_flow.std_dev;
         out[2] = (double)o.dry_air_flow.note;
-        out[3] = (double)o.t_dry_bulb.value;
-        out[4] = (double)o.t_dry_bulb.std_dev;
+        out[3] = o.t_dry_bulb.value;
+        out[4] = o.t_dry_bulb.std_dev;
         out[5] = (double)o.t_dry_bulb.note;
-        out[6] = (double)o.hum_ratio.value;
-        out[7] = (double)o.hum_ratio.std_dev;
+        out[6] = o.hum_ratio.value;
+        out[7] = o.hum_ratio.std_dev;
         out[8] = (double)o.hum_ratio.note;
-        out[9] = (double)o.enthalpy.value;
-        out[10] = (double)o.enthalpy.std_dev;
+        out[9] = o.enthalpy.value;
+        out[10] = o.enthalpy.std_dev;
         out[11] = (double)o.enthalpy.note;
-        out[12] = (double)o.rel_hum.value;
-        out[13] = (double)o.rel_hum.std_dev;
+        out[12] = o.rel_hum.value;
+        out[13] = o.rel_hum.std_dev;
         out[14] = (double)o.rel_hum.note;
         out[15] = (double)o.fog;
     }
@@ -273,20 +273,20 @@ static int32_t rm_u_call_coil_loads_u(const double *in, double *out)
     (void)memset(&o, 0, sizeof o);
     const int32_t st = rm_psychro_coil_loads_si_u(m[0], m[1], m[2], m[3], m[4], m[5], &o);
     if (st == 0) {
-        out[0] = (double)o.condensate_flow.value;
-        out[1] = (double)o.condensate_flow.std_dev;
+        out[0] = o.condensate_flow.value;
+        out[1] = o.condensate_flow.std_dev;
         out[2] = (double)o.condensate_flow.note;
-        out[3] = (double)o.total.value;
-        out[4] = (double)o.total.std_dev;
+        out[3] = o.total.value;
+        out[4] = o.total.std_dev;
         out[5] = (double)o.total.note;
-        out[6] = (double)o.sensible.value;
-        out[7] = (double)o.sensible.std_dev;
+        out[6] = o.sensible.value;
+        out[7] = o.sensible.std_dev;
         out[8] = (double)o.sensible.note;
-        out[9] = (double)o.latent.value;
-        out[10] = (double)o.latent.std_dev;
+        out[9] = o.latent.value;
+        out[10] = o.latent.std_dev;
         out[11] = (double)o.latent.note;
-        out[12] = (double)o.sensible_heat_ratio.value;
-        out[13] = (double)o.sensible_heat_ratio.std_dev;
+        out[12] = o.sensible_heat_ratio.value;
+        out[13] = o.sensible_heat_ratio.std_dev;
         out[14] = (double)o.sensible_heat_ratio.note;
     }
     return rm_u_status(st);
