@@ -238,7 +238,7 @@ def java_text(structs: dict, funcs: list[dict]) -> str:
         o.append(f'    private static final MethodHandle {hname} = handle("{f["c"]}",\n'
                  f"            FunctionDescriptor.of(I, {lays}));\n\n"
                  f"    /**\n     * {esc(f['desc'])}.\n     *\n"
-                 "".join(f"     * @param {camel(a)} input {a}\n" for a in f["args"])
+                 + "".join(f"     * @param {camel(a)} input {a}\n" for a in f["args"])
                  + "     * @return the result\n"
                  "     * @throws PsychroException when the C library rejects an input\n     */\n"
                  f"    public static {rtype} {n}({ps}) {{\n"
@@ -249,7 +249,7 @@ def java_text(structs: dict, funcs: list[dict]) -> str:
                  f'                throw PsychroException.of("{f["short"]}", code, '
                  f"new String[] {{{names}}});\n            }}\n"
                  f"            return {read};\n"
-                 "        } catch (Throwable t) {\n            throw fail(t);\n        }\n    }\n\n")
+                 "        } catch (Throwable ex) {\n            throw fail(ex);\n        }\n    }\n\n")
     o.append("}\n")
     return "".join(o).replace("\n\n}\n", "\n}\n")
 

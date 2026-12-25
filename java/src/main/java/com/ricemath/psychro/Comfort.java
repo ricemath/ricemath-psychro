@@ -63,13 +63,13 @@ public final class Comfort {
         return new CoilLoads(s.get(D, 0), s.get(D, 8), s.get(D, 16), s.get(D, 24), s.get(D, 32));
     }
 
-     * @param tF input t_f
     private static final MethodHandle H_HEAT_INDEX_F = handle("rm_psychro_heat_index_f",
             FunctionDescriptor.of(I, D, D, A));
 
     /**
      * t_f in degF, rel_hum a fraction; result degF.
      *
+     * @param tF input t_f
      * @param relHum input rel_hum
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -82,18 +82,18 @@ public final class Comfort {
                 throw PsychroException.of("heat_index_f", code, new String[] {"t_f", "rel_hum"});
             }
             return o.get(D, 0);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
-     * @param tC input t_c
     private static final MethodHandle H_HEAT_INDEX_C = handle("rm_psychro_heat_index_c",
             FunctionDescriptor.of(I, D, D, A));
 
     /**
      * t_c in degC, rel_hum a fraction; result degC.
      *
+     * @param tC input t_c
      * @param relHum input rel_hum
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -106,18 +106,18 @@ public final class Comfort {
                 throw PsychroException.of("heat_index_c", code, new String[] {"t_c", "rel_hum"});
             }
             return o.get(D, 0);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
-     * @param tF input t_f
     private static final MethodHandle H_HEAT_INDEX_F_OR_AIR = handle("rm_psychro_heat_index_f_or_air",
             FunctionDescriptor.of(I, D, D, A));
 
     /**
      * as heat_index_f; the air temperature outside the fit.
      *
+     * @param tF input t_f
      * @param relHum input rel_hum
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -130,18 +130,18 @@ public final class Comfort {
                 throw PsychroException.of("heat_index_f_or_air", code, new String[] {"t_f", "rel_hum"});
             }
             return o.get(D, 0);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
-     * @param tC input t_c
     private static final MethodHandle H_HEAT_INDEX_C_OR_AIR = handle("rm_psychro_heat_index_c_or_air",
             FunctionDescriptor.of(I, D, D, A));
 
     /**
      * as heat_index_c; the air temperature outside the fit.
      *
+     * @param tC input t_c
      * @param relHum input rel_hum
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -154,18 +154,18 @@ public final class Comfort {
                 throw PsychroException.of("heat_index_c_or_air", code, new String[] {"t_c", "rel_hum"});
             }
             return o.get(D, 0);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
-     * @param tF input t_f
     private static final MethodHandle H_WIND_CHILL_F = handle("rm_psychro_wind_chill_f",
             FunctionDescriptor.of(I, D, D, A));
 
     /**
      * t_f in degF, v_mph in mph; result degF.
      *
+     * @param tF input t_f
      * @param vMph input v_mph
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -178,18 +178,18 @@ public final class Comfort {
                 throw PsychroException.of("wind_chill_f", code, new String[] {"t_f", "v_mph"});
             }
             return o.get(D, 0);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
-     * @param tC input t_c
     private static final MethodHandle H_WIND_CHILL_C = handle("rm_psychro_wind_chill_c",
             FunctionDescriptor.of(I, D, D, A));
 
     /**
      * t_c in degC, v_kmh in km/h; result degC.
      *
+     * @param tC input t_c
      * @param vKmh input v_kmh
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -202,18 +202,18 @@ public final class Comfort {
                 throw PsychroException.of("wind_chill_c", code, new String[] {"t_c", "v_kmh"});
             }
             return o.get(D, 0);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
-     * @param tF input t_f
     private static final MethodHandle H_WIND_CHILL_F_OR_AIR = handle("rm_psychro_wind_chill_f_or_air",
             FunctionDescriptor.of(I, D, D, A));
 
     /**
      * as wind_chill_f; the air temperature outside the range.
      *
+     * @param tF input t_f
      * @param vMph input v_mph
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -226,18 +226,18 @@ public final class Comfort {
                 throw PsychroException.of("wind_chill_f_or_air", code, new String[] {"t_f", "v_mph"});
             }
             return o.get(D, 0);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
-     * @param tC input t_c
     private static final MethodHandle H_WIND_CHILL_C_OR_AIR = handle("rm_psychro_wind_chill_c_or_air",
             FunctionDescriptor.of(I, D, D, A));
 
     /**
      * as wind_chill_c; the air temperature outside the range.
      *
+     * @param tC input t_c
      * @param vKmh input v_kmh
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -250,18 +250,18 @@ public final class Comfort {
                 throw PsychroException.of("wind_chill_c_or_air", code, new String[] {"t_c", "v_kmh"});
             }
             return o.get(D, 0);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
-     * @param tC input t_c
     private static final MethodHandle H_HUMIDEX = handle("rm_psychro_humidex",
             FunctionDescriptor.of(I, D, D, A));
 
     /**
      * t_c and dew_point_c in degC; result humidex number.
      *
+     * @param tC input t_c
      * @param dewPointC input dew_point_c
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -274,18 +274,18 @@ public final class Comfort {
                 throw PsychroException.of("humidex", code, new String[] {"t_c", "dew_point_c"});
             }
             return o.get(D, 0);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
-     * @param tC input t_c
     private static final MethodHandle H_HUMIDEX_FROM_RH = handle("rm_psychro_humidex_from_rh",
             FunctionDescriptor.of(I, D, D, A));
 
     /**
      * t_c in degC, rel_hum a fraction; result humidex number.
      *
+     * @param tC input t_c
      * @param relHum input rel_hum
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -298,18 +298,18 @@ public final class Comfort {
                 throw PsychroException.of("humidex_from_rh", code, new String[] {"t_c", "rel_hum"});
             }
             return o.get(D, 0);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
-     * @param tF input t_f
     private static final MethodHandle H_HEAT_INDEX_IN_FITTED_RANGE = handle("rm_psychro_heat_index_in_fitted_range",
             FunctionDescriptor.of(I, D, D, A));
 
     /**
      * 1 inside the fitted range (t_f degF), else 0; NaN gives 0..
      *
+     * @param tF input t_f
      * @param relHum input rel_hum
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -322,11 +322,17 @@ public final class Comfort {
                 throw PsychroException.of("heat_index_in_fitted_range", code, new String[] {"t_f", "rel_hum"});
             }
             return o.get(I, 0);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
+    private static final MethodHandle H_HUMIDEX_BAND = handle("rm_psychro_humidex_band",
+            FunctionDescriptor.of(I, D, A));
+
+    /**
+     * Humidex band code 0 to 4..
+     *
      * @param h input h
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -339,18 +345,18 @@ public final class Comfort {
                 throw PsychroException.of("humidex_band", code, new String[] {"h"});
             }
             return o.get(I, 0);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
-     * @param tF input t_f
     private static final MethodHandle H_HEAT_INDEX_F_F32 = handle("rm_psychro_heat_index_f_f32",
             FunctionDescriptor.of(I, F, F, A));
 
     /**
      * t_f in degF, rel_hum a fraction; result degF.
      *
+     * @param tF input t_f
      * @param relHum input rel_hum
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -363,18 +369,18 @@ public final class Comfort {
                 throw PsychroException.of("heat_index_f_f32", code, new String[] {"t_f", "rel_hum"});
             }
             return o.get(F, 0);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
-     * @param tC input t_c
     private static final MethodHandle H_HEAT_INDEX_C_F32 = handle("rm_psychro_heat_index_c_f32",
             FunctionDescriptor.of(I, F, F, A));
 
     /**
      * t_c in degC, rel_hum a fraction; result degC.
      *
+     * @param tC input t_c
      * @param relHum input rel_hum
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -387,18 +393,18 @@ public final class Comfort {
                 throw PsychroException.of("heat_index_c_f32", code, new String[] {"t_c", "rel_hum"});
             }
             return o.get(F, 0);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
-     * @param tF input t_f
     private static final MethodHandle H_HEAT_INDEX_F_OR_AIR_F32 = handle("rm_psychro_heat_index_f_or_air_f32",
             FunctionDescriptor.of(I, F, F, A));
 
     /**
      * as heat_index_f; the air temperature outside the fit.
      *
+     * @param tF input t_f
      * @param relHum input rel_hum
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -411,18 +417,18 @@ public final class Comfort {
                 throw PsychroException.of("heat_index_f_or_air_f32", code, new String[] {"t_f", "rel_hum"});
             }
             return o.get(F, 0);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
-     * @param tC input t_c
     private static final MethodHandle H_HEAT_INDEX_C_OR_AIR_F32 = handle("rm_psychro_heat_index_c_or_air_f32",
             FunctionDescriptor.of(I, F, F, A));
 
     /**
      * as heat_index_c; the air temperature outside the fit.
      *
+     * @param tC input t_c
      * @param relHum input rel_hum
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -435,18 +441,18 @@ public final class Comfort {
                 throw PsychroException.of("heat_index_c_or_air_f32", code, new String[] {"t_c", "rel_hum"});
             }
             return o.get(F, 0);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
-     * @param tF input t_f
     private static final MethodHandle H_WIND_CHILL_F_F32 = handle("rm_psychro_wind_chill_f_f32",
             FunctionDescriptor.of(I, F, F, A));
 
     /**
      * t_f in degF, v_mph in mph; result degF.
      *
+     * @param tF input t_f
      * @param vMph input v_mph
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -459,18 +465,18 @@ public final class Comfort {
                 throw PsychroException.of("wind_chill_f_f32", code, new String[] {"t_f", "v_mph"});
             }
             return o.get(F, 0);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
-     * @param tC input t_c
     private static final MethodHandle H_WIND_CHILL_C_F32 = handle("rm_psychro_wind_chill_c_f32",
             FunctionDescriptor.of(I, F, F, A));
 
     /**
      * t_c in degC, v_kmh in km/h; result degC.
      *
+     * @param tC input t_c
      * @param vKmh input v_kmh
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -483,18 +489,18 @@ public final class Comfort {
                 throw PsychroException.of("wind_chill_c_f32", code, new String[] {"t_c", "v_kmh"});
             }
             return o.get(F, 0);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
-     * @param tF input t_f
     private static final MethodHandle H_WIND_CHILL_F_OR_AIR_F32 = handle("rm_psychro_wind_chill_f_or_air_f32",
             FunctionDescriptor.of(I, F, F, A));
 
     /**
      * as wind_chill_f; the air temperature outside the range.
      *
+     * @param tF input t_f
      * @param vMph input v_mph
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -507,18 +513,18 @@ public final class Comfort {
                 throw PsychroException.of("wind_chill_f_or_air_f32", code, new String[] {"t_f", "v_mph"});
             }
             return o.get(F, 0);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
-     * @param tC input t_c
     private static final MethodHandle H_WIND_CHILL_C_OR_AIR_F32 = handle("rm_psychro_wind_chill_c_or_air_f32",
             FunctionDescriptor.of(I, F, F, A));
 
     /**
      * as wind_chill_c; the air temperature outside the range.
      *
+     * @param tC input t_c
      * @param vKmh input v_kmh
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -531,18 +537,18 @@ public final class Comfort {
                 throw PsychroException.of("wind_chill_c_or_air_f32", code, new String[] {"t_c", "v_kmh"});
             }
             return o.get(F, 0);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
-     * @param tC input t_c
     private static final MethodHandle H_HUMIDEX_F32 = handle("rm_psychro_humidex_f32",
             FunctionDescriptor.of(I, F, F, A));
 
     /**
      * t_c and dew_point_c in degC; result humidex number.
      *
+     * @param tC input t_c
      * @param dewPointC input dew_point_c
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -555,18 +561,18 @@ public final class Comfort {
                 throw PsychroException.of("humidex_f32", code, new String[] {"t_c", "dew_point_c"});
             }
             return o.get(F, 0);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
-     * @param tC input t_c
     private static final MethodHandle H_HUMIDEX_FROM_RH_F32 = handle("rm_psychro_humidex_from_rh_f32",
             FunctionDescriptor.of(I, F, F, A));
 
     /**
      * t_c in degC, rel_hum a fraction; result humidex number.
      *
+     * @param tC input t_c
      * @param relHum input rel_hum
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -579,18 +585,18 @@ public final class Comfort {
                 throw PsychroException.of("humidex_from_rh_f32", code, new String[] {"t_c", "rel_hum"});
             }
             return o.get(F, 0);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
-     * @param tF input t_f
     private static final MethodHandle H_HEAT_INDEX_IN_FITTED_RANGE_F32 = handle("rm_psychro_heat_index_in_fitted_range_f32",
             FunctionDescriptor.of(I, F, F, A));
 
     /**
      * 1 inside the fitted range (t_f degF), else 0; NaN gives 0..
      *
+     * @param tF input t_f
      * @param relHum input rel_hum
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -603,11 +609,17 @@ public final class Comfort {
                 throw PsychroException.of("heat_index_in_fitted_range_f32", code, new String[] {"t_f", "rel_hum"});
             }
             return o.get(I, 0);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
+    private static final MethodHandle H_HUMIDEX_BAND_F32 = handle("rm_psychro_humidex_band_f32",
+            FunctionDescriptor.of(I, F, A));
+
+    /**
+     * Humidex band code 0 to 4..
+     *
      * @param h input h
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -620,53 +632,23 @@ public final class Comfort {
                 throw PsychroException.of("humidex_band_f32", code, new String[] {"h"});
             }
             return o.get(I, 0);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
+    private static final MethodHandle H_MIX_STREAMS_SI = handle("rm_psychro_mix_streams_si",
+            FunctionDescriptor.of(I, D, D, D, D, D, D, D, A));
+
+    /**
+     * Mix two streams; flows per dry air..
+     *
      * @param m1 input m1
-    private static final MethodHandle H_MIX_STREAMS_SI = handle("rm_psychro_mix_streams_si",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, D, A));
-
-    /**
-     * Mix two streams; flows per dry air..
-     *
      * @param t1 input t1
-    private static final MethodHandle H_MIX_STREAMS_SI = handle("rm_psychro_mix_streams_si",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, D, A));
-
-    /**
-     * Mix two streams; flows per dry air..
-     *
      * @param w1 input w1
-    private static final MethodHandle H_MIX_STREAMS_SI = handle("rm_psychro_mix_streams_si",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, D, A));
-
-    /**
-     * Mix two streams; flows per dry air..
-     *
      * @param m2 input m2
-    private static final MethodHandle H_MIX_STREAMS_SI = handle("rm_psychro_mix_streams_si",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, D, A));
-
-    /**
-     * Mix two streams; flows per dry air..
-     *
      * @param t2 input t2
-    private static final MethodHandle H_MIX_STREAMS_SI = handle("rm_psychro_mix_streams_si",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, D, A));
-
-    /**
-     * Mix two streams; flows per dry air..
-     *
      * @param w2 input w2
-    private static final MethodHandle H_MIX_STREAMS_SI = handle("rm_psychro_mix_streams_si",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, D, A));
-
-    /**
-     * Mix two streams; flows per dry air..
-     *
      * @param pressure input pressure
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -679,46 +661,22 @@ public final class Comfort {
                 throw PsychroException.of("mix_streams_si", code, new String[] {"m1", "t1", "w1", "m2", "t2", "w2", "pressure"});
             }
             return readMixResult(o);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
+    private static final MethodHandle H_MIX_FRACTION_FOR_TEMPERATURE_SI = handle("rm_psychro_mix_fraction_for_temperature_si",
+            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
+
+    /**
+     * Fraction of stream 1 for a target temperature..
+     *
      * @param t1 input t1
-    private static final MethodHandle H_MIX_FRACTION_FOR_TEMPERATURE_SI = handle("rm_psychro_mix_fraction_for_temperature_si",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
-
-    /**
-     * Fraction of stream 1 for a target temperature..
-     *
      * @param w1 input w1
-    private static final MethodHandle H_MIX_FRACTION_FOR_TEMPERATURE_SI = handle("rm_psychro_mix_fraction_for_temperature_si",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
-
-    /**
-     * Fraction of stream 1 for a target temperature..
-     *
      * @param t2 input t2
-    private static final MethodHandle H_MIX_FRACTION_FOR_TEMPERATURE_SI = handle("rm_psychro_mix_fraction_for_temperature_si",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
-
-    /**
-     * Fraction of stream 1 for a target temperature..
-     *
      * @param w2 input w2
-    private static final MethodHandle H_MIX_FRACTION_FOR_TEMPERATURE_SI = handle("rm_psychro_mix_fraction_for_temperature_si",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
-
-    /**
-     * Fraction of stream 1 for a target temperature..
-     *
      * @param tTarget input t_target
-    private static final MethodHandle H_MIX_FRACTION_FOR_TEMPERATURE_SI = handle("rm_psychro_mix_fraction_for_temperature_si",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
-
-    /**
-     * Fraction of stream 1 for a target temperature..
-     *
      * @param pressure input pressure
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -731,25 +689,19 @@ public final class Comfort {
                 throw PsychroException.of("mix_fraction_for_temperature_si", code, new String[] {"t1", "w1", "t2", "w2", "t_target", "pressure"});
             }
             return o.get(D, 0);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
+    private static final MethodHandle H_MIX_FRACTION_FOR_HUMIDITY_SI = handle("rm_psychro_mix_fraction_for_humidity_si",
+            FunctionDescriptor.of(I, D, D, D, A));
+
+    /**
+     * Fraction of stream 1 for a target humidity ratio..
+     *
      * @param w1 input w1
-    private static final MethodHandle H_MIX_FRACTION_FOR_HUMIDITY_SI = handle("rm_psychro_mix_fraction_for_humidity_si",
-            FunctionDescriptor.of(I, D, D, D, A));
-
-    /**
-     * Fraction of stream 1 for a target humidity ratio..
-     *
      * @param w2 input w2
-    private static final MethodHandle H_MIX_FRACTION_FOR_HUMIDITY_SI = handle("rm_psychro_mix_fraction_for_humidity_si",
-            FunctionDescriptor.of(I, D, D, D, A));
-
-    /**
-     * Fraction of stream 1 for a target humidity ratio..
-     *
      * @param wTarget input w_target
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -762,39 +714,21 @@ public final class Comfort {
                 throw PsychroException.of("mix_fraction_for_humidity_si", code, new String[] {"w1", "w2", "w_target"});
             }
             return o.get(D, 0);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
+    private static final MethodHandle H_SENSIBLE_HEAT_SI = handle("rm_psychro_sensible_heat_si",
+            FunctionDescriptor.of(I, D, D, D, D, D, A));
+
+    /**
+     * Sensible heat of a stream with no condensate..
+     *
      * @param m input m
-    private static final MethodHandle H_SENSIBLE_HEAT_SI = handle("rm_psychro_sensible_heat_si",
-            FunctionDescriptor.of(I, D, D, D, D, D, A));
-
-    /**
-     * Sensible heat of a stream with no condensate..
-     *
      * @param tIn input t_in
-    private static final MethodHandle H_SENSIBLE_HEAT_SI = handle("rm_psychro_sensible_heat_si",
-            FunctionDescriptor.of(I, D, D, D, D, D, A));
-
-    /**
-     * Sensible heat of a stream with no condensate..
-     *
      * @param tOut input t_out
-    private static final MethodHandle H_SENSIBLE_HEAT_SI = handle("rm_psychro_sensible_heat_si",
-            FunctionDescriptor.of(I, D, D, D, D, D, A));
-
-    /**
-     * Sensible heat of a stream with no condensate..
-     *
      * @param w input w
-    private static final MethodHandle H_SENSIBLE_HEAT_SI = handle("rm_psychro_sensible_heat_si",
-            FunctionDescriptor.of(I, D, D, D, D, D, A));
-
-    /**
-     * Sensible heat of a stream with no condensate..
-     *
      * @param pressure input pressure
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -807,46 +741,22 @@ public final class Comfort {
                 throw PsychroException.of("sensible_heat_si", code, new String[] {"m", "t_in", "t_out", "w", "pressure"});
             }
             return o.get(D, 0);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
+    private static final MethodHandle H_COIL_LOADS_SI = handle("rm_psychro_coil_loads_si",
+            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
+
+    /**
+     * Loads of a cooling and dehumidifying coil..
+     *
      * @param m input m
-    private static final MethodHandle H_COIL_LOADS_SI = handle("rm_psychro_coil_loads_si",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
-
-    /**
-     * Loads of a cooling and dehumidifying coil..
-     *
      * @param tIn input t_in
-    private static final MethodHandle H_COIL_LOADS_SI = handle("rm_psychro_coil_loads_si",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
-
-    /**
-     * Loads of a cooling and dehumidifying coil..
-     *
      * @param wIn input w_in
-    private static final MethodHandle H_COIL_LOADS_SI = handle("rm_psychro_coil_loads_si",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
-
-    /**
-     * Loads of a cooling and dehumidifying coil..
-     *
      * @param tOut input t_out
-    private static final MethodHandle H_COIL_LOADS_SI = handle("rm_psychro_coil_loads_si",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
-
-    /**
-     * Loads of a cooling and dehumidifying coil..
-     *
      * @param wOut input w_out
-    private static final MethodHandle H_COIL_LOADS_SI = handle("rm_psychro_coil_loads_si",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
-
-    /**
-     * Loads of a cooling and dehumidifying coil..
-     *
      * @param tCondensate input t_condensate
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -859,46 +769,22 @@ public final class Comfort {
                 throw PsychroException.of("coil_loads_si", code, new String[] {"m", "t_in", "w_in", "t_out", "w_out", "t_condensate"});
             }
             return readCoilLoads(o);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
+    private static final MethodHandle H_HUMIDIFY_STEAM_SI = handle("rm_psychro_humidify_steam_si",
+            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
+
+    /**
+     * Add steam to a stream..
+     *
      * @param m input m
-    private static final MethodHandle H_HUMIDIFY_STEAM_SI = handle("rm_psychro_humidify_steam_si",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
-
-    /**
-     * Add steam to a stream..
-     *
      * @param tIn input t_in
-    private static final MethodHandle H_HUMIDIFY_STEAM_SI = handle("rm_psychro_humidify_steam_si",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
-
-    /**
-     * Add steam to a stream..
-     *
      * @param wIn input w_in
-    private static final MethodHandle H_HUMIDIFY_STEAM_SI = handle("rm_psychro_humidify_steam_si",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
-
-    /**
-     * Add steam to a stream..
-     *
      * @param steamFlow input steam_flow
-    private static final MethodHandle H_HUMIDIFY_STEAM_SI = handle("rm_psychro_humidify_steam_si",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
-
-    /**
-     * Add steam to a stream..
-     *
      * @param steamEnthalpy input steam_enthalpy
-    private static final MethodHandle H_HUMIDIFY_STEAM_SI = handle("rm_psychro_humidify_steam_si",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
-
-    /**
-     * Add steam to a stream..
-     *
      * @param pressure input pressure
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -911,32 +797,20 @@ public final class Comfort {
                 throw PsychroException.of("humidify_steam_si", code, new String[] {"m", "t_in", "w_in", "steam_flow", "steam_enthalpy", "pressure"});
             }
             return readProcessState(o);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
+    private static final MethodHandle H_HUMIDIFY_ADIABATIC_SI = handle("rm_psychro_humidify_adiabatic_si",
+            FunctionDescriptor.of(I, D, D, D, D, A));
+
+    /**
+     * Spray or pad humidifier..
+     *
      * @param tIn input t_in
-    private static final MethodHandle H_HUMIDIFY_ADIABATIC_SI = handle("rm_psychro_humidify_adiabatic_si",
-            FunctionDescriptor.of(I, D, D, D, D, A));
-
-    /**
-     * Spray or pad humidifier..
-     *
      * @param wIn input w_in
-    private static final MethodHandle H_HUMIDIFY_ADIABATIC_SI = handle("rm_psychro_humidify_adiabatic_si",
-            FunctionDescriptor.of(I, D, D, D, D, A));
-
-    /**
-     * Spray or pad humidifier..
-     *
      * @param effectiveness input effectiveness
-    private static final MethodHandle H_HUMIDIFY_ADIABATIC_SI = handle("rm_psychro_humidify_adiabatic_si",
-            FunctionDescriptor.of(I, D, D, D, D, A));
-
-    /**
-     * Spray or pad humidifier..
-     *
      * @param pressure input pressure
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -949,39 +823,21 @@ public final class Comfort {
                 throw PsychroException.of("humidify_adiabatic_si", code, new String[] {"t_in", "w_in", "effectiveness", "pressure"});
             }
             return readProcessState(o);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
+    private static final MethodHandle H_COIL_BYPASS_SI = handle("rm_psychro_coil_bypass_si",
+            FunctionDescriptor.of(I, D, D, D, D, D, A));
+
+    /**
+     * Coil with a bypass factor..
+     *
      * @param tIn input t_in
-    private static final MethodHandle H_COIL_BYPASS_SI = handle("rm_psychro_coil_bypass_si",
-            FunctionDescriptor.of(I, D, D, D, D, D, A));
-
-    /**
-     * Coil with a bypass factor..
-     *
      * @param wIn input w_in
-    private static final MethodHandle H_COIL_BYPASS_SI = handle("rm_psychro_coil_bypass_si",
-            FunctionDescriptor.of(I, D, D, D, D, D, A));
-
-    /**
-     * Coil with a bypass factor..
-     *
      * @param tApparatusDewPoint input t_apparatus_dew_point
-    private static final MethodHandle H_COIL_BYPASS_SI = handle("rm_psychro_coil_bypass_si",
-            FunctionDescriptor.of(I, D, D, D, D, D, A));
-
-    /**
-     * Coil with a bypass factor..
-     *
      * @param bypassFactor input bypass_factor
-    private static final MethodHandle H_COIL_BYPASS_SI = handle("rm_psychro_coil_bypass_si",
-            FunctionDescriptor.of(I, D, D, D, D, D, A));
-
-    /**
-     * Coil with a bypass factor..
-     *
      * @param pressure input pressure
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -994,25 +850,19 @@ public final class Comfort {
                 throw PsychroException.of("coil_bypass_si", code, new String[] {"t_in", "w_in", "t_apparatus_dew_point", "bypass_factor", "pressure"});
             }
             return readProcessState(o);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
+    private static final MethodHandle H_BYPASS_FACTOR_OF_SI = handle("rm_psychro_bypass_factor_of_si",
+            FunctionDescriptor.of(I, D, D, D, A));
+
+    /**
+     * Bypass factor from enthalpies..
+     *
      * @param hIn input h_in
-    private static final MethodHandle H_BYPASS_FACTOR_OF_SI = handle("rm_psychro_bypass_factor_of_si",
-            FunctionDescriptor.of(I, D, D, D, A));
-
-    /**
-     * Bypass factor from enthalpies..
-     *
      * @param hOut input h_out
-    private static final MethodHandle H_BYPASS_FACTOR_OF_SI = handle("rm_psychro_bypass_factor_of_si",
-            FunctionDescriptor.of(I, D, D, D, A));
-
-    /**
-     * Bypass factor from enthalpies..
-     *
      * @param hAdp input h_adp
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -1025,32 +875,20 @@ public final class Comfort {
                 throw PsychroException.of("bypass_factor_of_si", code, new String[] {"h_in", "h_out", "h_adp"});
             }
             return o.get(D, 0);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
+    private static final MethodHandle H_DRY_AIR_MASS_FLOW_SI = handle("rm_psychro_dry_air_mass_flow_si",
+            FunctionDescriptor.of(I, D, D, D, D, A));
+
+    /**
+     * Dry-air mass flow from a volume flow..
+     *
      * @param volumeFlow input volume_flow
-    private static final MethodHandle H_DRY_AIR_MASS_FLOW_SI = handle("rm_psychro_dry_air_mass_flow_si",
-            FunctionDescriptor.of(I, D, D, D, D, A));
-
-    /**
-     * Dry-air mass flow from a volume flow..
-     *
      * @param t input t
-    private static final MethodHandle H_DRY_AIR_MASS_FLOW_SI = handle("rm_psychro_dry_air_mass_flow_si",
-            FunctionDescriptor.of(I, D, D, D, D, A));
-
-    /**
-     * Dry-air mass flow from a volume flow..
-     *
      * @param w input w
-    private static final MethodHandle H_DRY_AIR_MASS_FLOW_SI = handle("rm_psychro_dry_air_mass_flow_si",
-            FunctionDescriptor.of(I, D, D, D, D, A));
-
-    /**
-     * Dry-air mass flow from a volume flow..
-     *
      * @param pressure input pressure
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -1063,53 +901,23 @@ public final class Comfort {
                 throw PsychroException.of("dry_air_mass_flow_si", code, new String[] {"volume_flow", "t", "w", "pressure"});
             }
             return o.get(D, 0);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
+    private static final MethodHandle H_MIX_STREAMS_IP = handle("rm_psychro_mix_streams_ip",
+            FunctionDescriptor.of(I, D, D, D, D, D, D, D, A));
+
+    /**
+     * Mix two streams; flows per dry air..
+     *
      * @param m1 input m1
-    private static final MethodHandle H_MIX_STREAMS_IP = handle("rm_psychro_mix_streams_ip",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, D, A));
-
-    /**
-     * Mix two streams; flows per dry air..
-     *
      * @param t1 input t1
-    private static final MethodHandle H_MIX_STREAMS_IP = handle("rm_psychro_mix_streams_ip",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, D, A));
-
-    /**
-     * Mix two streams; flows per dry air..
-     *
      * @param w1 input w1
-    private static final MethodHandle H_MIX_STREAMS_IP = handle("rm_psychro_mix_streams_ip",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, D, A));
-
-    /**
-     * Mix two streams; flows per dry air..
-     *
      * @param m2 input m2
-    private static final MethodHandle H_MIX_STREAMS_IP = handle("rm_psychro_mix_streams_ip",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, D, A));
-
-    /**
-     * Mix two streams; flows per dry air..
-     *
      * @param t2 input t2
-    private static final MethodHandle H_MIX_STREAMS_IP = handle("rm_psychro_mix_streams_ip",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, D, A));
-
-    /**
-     * Mix two streams; flows per dry air..
-     *
      * @param w2 input w2
-    private static final MethodHandle H_MIX_STREAMS_IP = handle("rm_psychro_mix_streams_ip",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, D, A));
-
-    /**
-     * Mix two streams; flows per dry air..
-     *
      * @param pressure input pressure
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -1122,46 +930,22 @@ public final class Comfort {
                 throw PsychroException.of("mix_streams_ip", code, new String[] {"m1", "t1", "w1", "m2", "t2", "w2", "pressure"});
             }
             return readMixResult(o);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
+    private static final MethodHandle H_MIX_FRACTION_FOR_TEMPERATURE_IP = handle("rm_psychro_mix_fraction_for_temperature_ip",
+            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
+
+    /**
+     * Fraction of stream 1 for a target temperature..
+     *
      * @param t1 input t1
-    private static final MethodHandle H_MIX_FRACTION_FOR_TEMPERATURE_IP = handle("rm_psychro_mix_fraction_for_temperature_ip",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
-
-    /**
-     * Fraction of stream 1 for a target temperature..
-     *
      * @param w1 input w1
-    private static final MethodHandle H_MIX_FRACTION_FOR_TEMPERATURE_IP = handle("rm_psychro_mix_fraction_for_temperature_ip",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
-
-    /**
-     * Fraction of stream 1 for a target temperature..
-     *
      * @param t2 input t2
-    private static final MethodHandle H_MIX_FRACTION_FOR_TEMPERATURE_IP = handle("rm_psychro_mix_fraction_for_temperature_ip",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
-
-    /**
-     * Fraction of stream 1 for a target temperature..
-     *
      * @param w2 input w2
-    private static final MethodHandle H_MIX_FRACTION_FOR_TEMPERATURE_IP = handle("rm_psychro_mix_fraction_for_temperature_ip",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
-
-    /**
-     * Fraction of stream 1 for a target temperature..
-     *
      * @param tTarget input t_target
-    private static final MethodHandle H_MIX_FRACTION_FOR_TEMPERATURE_IP = handle("rm_psychro_mix_fraction_for_temperature_ip",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
-
-    /**
-     * Fraction of stream 1 for a target temperature..
-     *
      * @param pressure input pressure
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -1174,25 +958,19 @@ public final class Comfort {
                 throw PsychroException.of("mix_fraction_for_temperature_ip", code, new String[] {"t1", "w1", "t2", "w2", "t_target", "pressure"});
             }
             return o.get(D, 0);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
+    private static final MethodHandle H_MIX_FRACTION_FOR_HUMIDITY_IP = handle("rm_psychro_mix_fraction_for_humidity_ip",
+            FunctionDescriptor.of(I, D, D, D, A));
+
+    /**
+     * Fraction of stream 1 for a target humidity ratio..
+     *
      * @param w1 input w1
-    private static final MethodHandle H_MIX_FRACTION_FOR_HUMIDITY_IP = handle("rm_psychro_mix_fraction_for_humidity_ip",
-            FunctionDescriptor.of(I, D, D, D, A));
-
-    /**
-     * Fraction of stream 1 for a target humidity ratio..
-     *
      * @param w2 input w2
-    private static final MethodHandle H_MIX_FRACTION_FOR_HUMIDITY_IP = handle("rm_psychro_mix_fraction_for_humidity_ip",
-            FunctionDescriptor.of(I, D, D, D, A));
-
-    /**
-     * Fraction of stream 1 for a target humidity ratio..
-     *
      * @param wTarget input w_target
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -1205,39 +983,21 @@ public final class Comfort {
                 throw PsychroException.of("mix_fraction_for_humidity_ip", code, new String[] {"w1", "w2", "w_target"});
             }
             return o.get(D, 0);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
+    private static final MethodHandle H_SENSIBLE_HEAT_IP = handle("rm_psychro_sensible_heat_ip",
+            FunctionDescriptor.of(I, D, D, D, D, D, A));
+
+    /**
+     * Sensible heat of a stream with no condensate..
+     *
      * @param m input m
-    private static final MethodHandle H_SENSIBLE_HEAT_IP = handle("rm_psychro_sensible_heat_ip",
-            FunctionDescriptor.of(I, D, D, D, D, D, A));
-
-    /**
-     * Sensible heat of a stream with no condensate..
-     *
      * @param tIn input t_in
-    private static final MethodHandle H_SENSIBLE_HEAT_IP = handle("rm_psychro_sensible_heat_ip",
-            FunctionDescriptor.of(I, D, D, D, D, D, A));
-
-    /**
-     * Sensible heat of a stream with no condensate..
-     *
      * @param tOut input t_out
-    private static final MethodHandle H_SENSIBLE_HEAT_IP = handle("rm_psychro_sensible_heat_ip",
-            FunctionDescriptor.of(I, D, D, D, D, D, A));
-
-    /**
-     * Sensible heat of a stream with no condensate..
-     *
      * @param w input w
-    private static final MethodHandle H_SENSIBLE_HEAT_IP = handle("rm_psychro_sensible_heat_ip",
-            FunctionDescriptor.of(I, D, D, D, D, D, A));
-
-    /**
-     * Sensible heat of a stream with no condensate..
-     *
      * @param pressure input pressure
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -1250,46 +1010,22 @@ public final class Comfort {
                 throw PsychroException.of("sensible_heat_ip", code, new String[] {"m", "t_in", "t_out", "w", "pressure"});
             }
             return o.get(D, 0);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
+    private static final MethodHandle H_COIL_LOADS_IP = handle("rm_psychro_coil_loads_ip",
+            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
+
+    /**
+     * Loads of a cooling and dehumidifying coil..
+     *
      * @param m input m
-    private static final MethodHandle H_COIL_LOADS_IP = handle("rm_psychro_coil_loads_ip",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
-
-    /**
-     * Loads of a cooling and dehumidifying coil..
-     *
      * @param tIn input t_in
-    private static final MethodHandle H_COIL_LOADS_IP = handle("rm_psychro_coil_loads_ip",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
-
-    /**
-     * Loads of a cooling and dehumidifying coil..
-     *
      * @param wIn input w_in
-    private static final MethodHandle H_COIL_LOADS_IP = handle("rm_psychro_coil_loads_ip",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
-
-    /**
-     * Loads of a cooling and dehumidifying coil..
-     *
      * @param tOut input t_out
-    private static final MethodHandle H_COIL_LOADS_IP = handle("rm_psychro_coil_loads_ip",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
-
-    /**
-     * Loads of a cooling and dehumidifying coil..
-     *
      * @param wOut input w_out
-    private static final MethodHandle H_COIL_LOADS_IP = handle("rm_psychro_coil_loads_ip",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
-
-    /**
-     * Loads of a cooling and dehumidifying coil..
-     *
      * @param tCondensate input t_condensate
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -1302,46 +1038,22 @@ public final class Comfort {
                 throw PsychroException.of("coil_loads_ip", code, new String[] {"m", "t_in", "w_in", "t_out", "w_out", "t_condensate"});
             }
             return readCoilLoads(o);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
+    private static final MethodHandle H_HUMIDIFY_STEAM_IP = handle("rm_psychro_humidify_steam_ip",
+            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
+
+    /**
+     * Add steam to a stream..
+     *
      * @param m input m
-    private static final MethodHandle H_HUMIDIFY_STEAM_IP = handle("rm_psychro_humidify_steam_ip",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
-
-    /**
-     * Add steam to a stream..
-     *
      * @param tIn input t_in
-    private static final MethodHandle H_HUMIDIFY_STEAM_IP = handle("rm_psychro_humidify_steam_ip",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
-
-    /**
-     * Add steam to a stream..
-     *
      * @param wIn input w_in
-    private static final MethodHandle H_HUMIDIFY_STEAM_IP = handle("rm_psychro_humidify_steam_ip",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
-
-    /**
-     * Add steam to a stream..
-     *
      * @param steamFlow input steam_flow
-    private static final MethodHandle H_HUMIDIFY_STEAM_IP = handle("rm_psychro_humidify_steam_ip",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
-
-    /**
-     * Add steam to a stream..
-     *
      * @param steamEnthalpy input steam_enthalpy
-    private static final MethodHandle H_HUMIDIFY_STEAM_IP = handle("rm_psychro_humidify_steam_ip",
-            FunctionDescriptor.of(I, D, D, D, D, D, D, A));
-
-    /**
-     * Add steam to a stream..
-     *
      * @param pressure input pressure
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -1354,32 +1066,20 @@ public final class Comfort {
                 throw PsychroException.of("humidify_steam_ip", code, new String[] {"m", "t_in", "w_in", "steam_flow", "steam_enthalpy", "pressure"});
             }
             return readProcessState(o);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
+    private static final MethodHandle H_HUMIDIFY_ADIABATIC_IP = handle("rm_psychro_humidify_adiabatic_ip",
+            FunctionDescriptor.of(I, D, D, D, D, A));
+
+    /**
+     * Spray or pad humidifier..
+     *
      * @param tIn input t_in
-    private static final MethodHandle H_HUMIDIFY_ADIABATIC_IP = handle("rm_psychro_humidify_adiabatic_ip",
-            FunctionDescriptor.of(I, D, D, D, D, A));
-
-    /**
-     * Spray or pad humidifier..
-     *
      * @param wIn input w_in
-    private static final MethodHandle H_HUMIDIFY_ADIABATIC_IP = handle("rm_psychro_humidify_adiabatic_ip",
-            FunctionDescriptor.of(I, D, D, D, D, A));
-
-    /**
-     * Spray or pad humidifier..
-     *
      * @param effectiveness input effectiveness
-    private static final MethodHandle H_HUMIDIFY_ADIABATIC_IP = handle("rm_psychro_humidify_adiabatic_ip",
-            FunctionDescriptor.of(I, D, D, D, D, A));
-
-    /**
-     * Spray or pad humidifier..
-     *
      * @param pressure input pressure
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -1392,39 +1092,21 @@ public final class Comfort {
                 throw PsychroException.of("humidify_adiabatic_ip", code, new String[] {"t_in", "w_in", "effectiveness", "pressure"});
             }
             return readProcessState(o);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
+    private static final MethodHandle H_COIL_BYPASS_IP = handle("rm_psychro_coil_bypass_ip",
+            FunctionDescriptor.of(I, D, D, D, D, D, A));
+
+    /**
+     * Coil with a bypass factor..
+     *
      * @param tIn input t_in
-    private static final MethodHandle H_COIL_BYPASS_IP = handle("rm_psychro_coil_bypass_ip",
-            FunctionDescriptor.of(I, D, D, D, D, D, A));
-
-    /**
-     * Coil with a bypass factor..
-     *
      * @param wIn input w_in
-    private static final MethodHandle H_COIL_BYPASS_IP = handle("rm_psychro_coil_bypass_ip",
-            FunctionDescriptor.of(I, D, D, D, D, D, A));
-
-    /**
-     * Coil with a bypass factor..
-     *
      * @param tApparatusDewPoint input t_apparatus_dew_point
-    private static final MethodHandle H_COIL_BYPASS_IP = handle("rm_psychro_coil_bypass_ip",
-            FunctionDescriptor.of(I, D, D, D, D, D, A));
-
-    /**
-     * Coil with a bypass factor..
-     *
      * @param bypassFactor input bypass_factor
-    private static final MethodHandle H_COIL_BYPASS_IP = handle("rm_psychro_coil_bypass_ip",
-            FunctionDescriptor.of(I, D, D, D, D, D, A));
-
-    /**
-     * Coil with a bypass factor..
-     *
      * @param pressure input pressure
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -1437,25 +1119,19 @@ public final class Comfort {
                 throw PsychroException.of("coil_bypass_ip", code, new String[] {"t_in", "w_in", "t_apparatus_dew_point", "bypass_factor", "pressure"});
             }
             return readProcessState(o);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
+    private static final MethodHandle H_BYPASS_FACTOR_OF_IP = handle("rm_psychro_bypass_factor_of_ip",
+            FunctionDescriptor.of(I, D, D, D, A));
+
+    /**
+     * Bypass factor from enthalpies..
+     *
      * @param hIn input h_in
-    private static final MethodHandle H_BYPASS_FACTOR_OF_IP = handle("rm_psychro_bypass_factor_of_ip",
-            FunctionDescriptor.of(I, D, D, D, A));
-
-    /**
-     * Bypass factor from enthalpies..
-     *
      * @param hOut input h_out
-    private static final MethodHandle H_BYPASS_FACTOR_OF_IP = handle("rm_psychro_bypass_factor_of_ip",
-            FunctionDescriptor.of(I, D, D, D, A));
-
-    /**
-     * Bypass factor from enthalpies..
-     *
      * @param hAdp input h_adp
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -1468,32 +1144,20 @@ public final class Comfort {
                 throw PsychroException.of("bypass_factor_of_ip", code, new String[] {"h_in", "h_out", "h_adp"});
             }
             return o.get(D, 0);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 
+    private static final MethodHandle H_DRY_AIR_MASS_FLOW_IP = handle("rm_psychro_dry_air_mass_flow_ip",
+            FunctionDescriptor.of(I, D, D, D, D, A));
+
+    /**
+     * Dry-air mass flow from a volume flow..
+     *
      * @param volumeFlow input volume_flow
-    private static final MethodHandle H_DRY_AIR_MASS_FLOW_IP = handle("rm_psychro_dry_air_mass_flow_ip",
-            FunctionDescriptor.of(I, D, D, D, D, A));
-
-    /**
-     * Dry-air mass flow from a volume flow..
-     *
      * @param t input t
-    private static final MethodHandle H_DRY_AIR_MASS_FLOW_IP = handle("rm_psychro_dry_air_mass_flow_ip",
-            FunctionDescriptor.of(I, D, D, D, D, A));
-
-    /**
-     * Dry-air mass flow from a volume flow..
-     *
      * @param w input w
-    private static final MethodHandle H_DRY_AIR_MASS_FLOW_IP = handle("rm_psychro_dry_air_mass_flow_ip",
-            FunctionDescriptor.of(I, D, D, D, D, A));
-
-    /**
-     * Dry-air mass flow from a volume flow..
-     *
      * @param pressure input pressure
      * @return the result
      * @throws PsychroException when the C library rejects an input
@@ -1506,8 +1170,8 @@ public final class Comfort {
                 throw PsychroException.of("dry_air_mass_flow_ip", code, new String[] {"volume_flow", "t", "w", "pressure"});
             }
             return o.get(D, 0);
-        } catch (Throwable t) {
-            throw fail(t);
+        } catch (Throwable ex) {
+            throw fail(ex);
         }
     }
 }
