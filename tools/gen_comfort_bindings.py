@@ -60,7 +60,7 @@ def parse() -> tuple[dict[str, list[tuple[str, str]]], list[dict]]:
 
 def pascal(s: str) -> str:
     """Return the PascalCase form of a snake_case name."""
-    return "".join(x[:1].upper() + x[1:] for x in s.split("_"))
+    return s.title().replace("_", "")
 
 
 def camel(s: str) -> str:
@@ -128,33 +128,31 @@ def python_text(structs: dict, funcs: list[dict]) -> str:
         '        field = names[index] if 0 <= index < len(names) else ""\n'
         '        raise ERROR_TYPES.get(kind, PsychroError)(status, kind, field, name, "")\n\n\n'
     )
+    o.append(
+        "def _wrap(name: str, doc: str, kind: str):  # noqa: ANN202\n"
+        '    """Return the public wrapper of one export; kind names the result type."""\n\n'
+        "    def call(*values: float) -> float | int | dict[str, float | int | bool]:\n"
+        "        out = KINDS[kind]()\n"
+        "        _call(name, *values, out=out)\n"
+        '        return out.as_dict() if hasattr(out, "as_dict") else out.value\n\n'
+        "    call.__name__ = name\n    call.__doc__ = doc\n    return call\n\n\n"
+    )
+    kinds = {"double": "ctypes.c_double", "float": "ctypes.c_float", "int32_t": "ctypes.c_int32"}
+    o.append("KINDS = {\n")
+    o += [f'    "{cls}": {cls},\n' for cls in sorted({pascal(struct_short(k)) for k in structs})]
+    o += [f'    "{k}": {v},\n' for k, v in kinds.items()]
+    o.append("}\n\n")
     for f in funcs:
         n = f["short"]
-        py = ", ".join(f"{a}: float" for a in f["args"])
-        wide = len(f["args"]) > 5
-        tag = ""
-        long = len(f"def {n}({py}) -> dict[str, float | int | bool]:") > 90
-        sig = f"({tag}\n    {py},\n)" if wide or long else f"({py})"
         if f["out"] in structs:
-            cls = pascal(struct_short(f["out"]))
-            o.append(
-                f"def {n}{sig} -> dict[str, float | int | bool]:\n"
-                f'    """Call {f["c"]}.\n\n    {f["desc"]}; returns the fields of {cls}.\n    """\n'
-                f'    out = {cls}()\n    _call("{n}", {", ".join(f["args"])}, out=out)\n'
-                "    return out.as_dict()\n\n\n"
-            )
+            kind = pascal(struct_short(f["out"]))
         else:
-            ct = (
-                "ctypes.c_int32"
-                if f["out"] == "int32_t"
-                else ("ctypes.c_float" if f["ctype"] == "float" else "ctypes.c_double")
-            )
-            rt = "int" if f["out"] == "int32_t" else "float"
-            o.append(
-                f'def {n}{sig} -> {rt}:\n    """Call {f["c"]}.\n\n    {f["desc"]}.\n    """\n'
-                f'    out = {ct}()\n    _call("{n}", {", ".join(f["args"])}, out=out)\n'
-                "    return out.value\n\n\n"
-            )
+            kind = f["out"] if f["out"] == "int32_t" else f["ctype"]
+        doc = f'Call {f["c"]}: {f["desc"]}.'.replace('"', "'")
+        o.append(f'{n} = _wrap("{n}", "{doc}", "{kind}")\n')
+    o.append("\n__all__ = [\n")
+    o += [f'    "{f["short"]}",\n' for f in funcs]
+    o.append('    "ARGS",\n    "NAMES",\n    "MixResult",\n    "ProcessState",\n]\n\n')
     o.append("_declare()\n")
     return "".join(o).rstrip("\n") + "\n"
 
