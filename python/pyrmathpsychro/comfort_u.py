@@ -1,4 +1,5 @@
 # Copyright (c) 2026 ricemath contributors
+# ruff: noqa: PLR0913, PLR0917, RUF100
 """Comfort indices and air processes for numbers with an uncertainty (ctypes over the C library).
 
 Each function takes `(value, std_dev)` pairs and returns a `Measured` with `value`, `std_dev` and
@@ -107,9 +108,7 @@ def _raise(status: int, name: str, inputs: tuple[str, ...]) -> None:
         raise ERROR_TYPES[kind](status, kind, field, name, "")
     if status % 256 == 0:
         raise PsychroError(status, kind, field, name, "")
-    message = (
-        f"{name}: bad standard deviation of {field or 'an input'} (status {status})"
-    )
+    message = f"{name}: bad standard deviation of {field or 'an input'} (status {status})"
     raise ValueError(message)
 
 

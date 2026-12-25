@@ -1,4 +1,5 @@
 # Copyright (c) 2026 ricemath contributors
+# ruff: noqa: INP001, RUF100
 """Replay the uncertain comfort reference rows and the process forms through ctypes."""
 
 import math
