@@ -67,6 +67,7 @@ static int jnum(const char *start, const char *end, const char *key, double *out
     char pat[96];
     const char *p;
     size_t len;
+    if (start == NULL || end == NULL) return 0;
     snprintf(pat, sizeof pat, "\"%s\": ", key);
     len = strlen(pat);
     for (p = strstr(start, pat); p != NULL && p < end; p = strstr(p + len, pat)) {
