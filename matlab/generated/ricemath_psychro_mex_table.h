@@ -4,7 +4,7 @@
 
 #include <stdint.h>
 
-enum { RM_MAX_IN = 3, RM_MAX_OUT = 7 };
+enum { RM_MAX_IN = 7, RM_MAX_OUT = 7 };
 
 typedef int32_t (*rm_call_fn)(const double *in, double *out);
 
@@ -1981,6 +1981,526 @@ static int32_t rm_call_vapor_pressure_deficit_ip_f32(const double *in, double *o
     return st;
 }
 
+static const char *const rm_outs_heat_index_f[] = {"result"};
+static int32_t rm_call_heat_index_f(const double *in, double *out)
+{
+    double o[1] = {0};
+    const int32_t st = rm_psychro_heat_index_f(in[0], in[1], &o[0]);
+    if (st == 0) {
+        out[0] = o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_heat_index_c[] = {"result"};
+static int32_t rm_call_heat_index_c(const double *in, double *out)
+{
+    double o[1] = {0};
+    const int32_t st = rm_psychro_heat_index_c(in[0], in[1], &o[0]);
+    if (st == 0) {
+        out[0] = o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_heat_index_f_or_air[] = {"result"};
+static int32_t rm_call_heat_index_f_or_air(const double *in, double *out)
+{
+    double o[1] = {0};
+    const int32_t st = rm_psychro_heat_index_f_or_air(in[0], in[1], &o[0]);
+    if (st == 0) {
+        out[0] = o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_heat_index_c_or_air[] = {"result"};
+static int32_t rm_call_heat_index_c_or_air(const double *in, double *out)
+{
+    double o[1] = {0};
+    const int32_t st = rm_psychro_heat_index_c_or_air(in[0], in[1], &o[0]);
+    if (st == 0) {
+        out[0] = o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_wind_chill_f[] = {"result"};
+static int32_t rm_call_wind_chill_f(const double *in, double *out)
+{
+    double o[1] = {0};
+    const int32_t st = rm_psychro_wind_chill_f(in[0], in[1], &o[0]);
+    if (st == 0) {
+        out[0] = o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_wind_chill_c[] = {"result"};
+static int32_t rm_call_wind_chill_c(const double *in, double *out)
+{
+    double o[1] = {0};
+    const int32_t st = rm_psychro_wind_chill_c(in[0], in[1], &o[0]);
+    if (st == 0) {
+        out[0] = o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_wind_chill_f_or_air[] = {"result"};
+static int32_t rm_call_wind_chill_f_or_air(const double *in, double *out)
+{
+    double o[1] = {0};
+    const int32_t st = rm_psychro_wind_chill_f_or_air(in[0], in[1], &o[0]);
+    if (st == 0) {
+        out[0] = o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_wind_chill_c_or_air[] = {"result"};
+static int32_t rm_call_wind_chill_c_or_air(const double *in, double *out)
+{
+    double o[1] = {0};
+    const int32_t st = rm_psychro_wind_chill_c_or_air(in[0], in[1], &o[0]);
+    if (st == 0) {
+        out[0] = o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_humidex[] = {"result"};
+static int32_t rm_call_humidex(const double *in, double *out)
+{
+    double o[1] = {0};
+    const int32_t st = rm_psychro_humidex(in[0], in[1], &o[0]);
+    if (st == 0) {
+        out[0] = o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_humidex_from_rh[] = {"result"};
+static int32_t rm_call_humidex_from_rh(const double *in, double *out)
+{
+    double o[1] = {0};
+    const int32_t st = rm_psychro_humidex_from_rh(in[0], in[1], &o[0]);
+    if (st == 0) {
+        out[0] = o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_heat_index_in_fitted_range[] = {"result"};
+static int32_t rm_call_heat_index_in_fitted_range(const double *in, double *out)
+{
+    int32_t o = 0;
+    const int32_t st = rm_psychro_heat_index_in_fitted_range(in[0], in[1], &o);
+    if (st == 0) {
+        out[0] = (double)o;
+    }
+    return st;
+}
+
+static const char *const rm_outs_humidex_band[] = {"result"};
+static int32_t rm_call_humidex_band(const double *in, double *out)
+{
+    int32_t o = 0;
+    const int32_t st = rm_psychro_humidex_band(in[0], &o);
+    if (st == 0) {
+        out[0] = (double)o;
+    }
+    return st;
+}
+
+static const char *const rm_outs_heat_index_f_f32[] = {"result"};
+static int32_t rm_call_heat_index_f_f32(const double *in, double *out)
+{
+    float o[1] = {0};
+    const int32_t st = rm_psychro_heat_index_f_f32((float)in[0], (float)in[1], &o[0]);
+    if (st == 0) {
+        out[0] = (double)o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_heat_index_c_f32[] = {"result"};
+static int32_t rm_call_heat_index_c_f32(const double *in, double *out)
+{
+    float o[1] = {0};
+    const int32_t st = rm_psychro_heat_index_c_f32((float)in[0], (float)in[1], &o[0]);
+    if (st == 0) {
+        out[0] = (double)o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_heat_index_f_or_air_f32[] = {"result"};
+static int32_t rm_call_heat_index_f_or_air_f32(const double *in, double *out)
+{
+    float o[1] = {0};
+    const int32_t st = rm_psychro_heat_index_f_or_air_f32((float)in[0], (float)in[1], &o[0]);
+    if (st == 0) {
+        out[0] = (double)o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_heat_index_c_or_air_f32[] = {"result"};
+static int32_t rm_call_heat_index_c_or_air_f32(const double *in, double *out)
+{
+    float o[1] = {0};
+    const int32_t st = rm_psychro_heat_index_c_or_air_f32((float)in[0], (float)in[1], &o[0]);
+    if (st == 0) {
+        out[0] = (double)o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_wind_chill_f_f32[] = {"result"};
+static int32_t rm_call_wind_chill_f_f32(const double *in, double *out)
+{
+    float o[1] = {0};
+    const int32_t st = rm_psychro_wind_chill_f_f32((float)in[0], (float)in[1], &o[0]);
+    if (st == 0) {
+        out[0] = (double)o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_wind_chill_c_f32[] = {"result"};
+static int32_t rm_call_wind_chill_c_f32(const double *in, double *out)
+{
+    float o[1] = {0};
+    const int32_t st = rm_psychro_wind_chill_c_f32((float)in[0], (float)in[1], &o[0]);
+    if (st == 0) {
+        out[0] = (double)o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_wind_chill_f_or_air_f32[] = {"result"};
+static int32_t rm_call_wind_chill_f_or_air_f32(const double *in, double *out)
+{
+    float o[1] = {0};
+    const int32_t st = rm_psychro_wind_chill_f_or_air_f32((float)in[0], (float)in[1], &o[0]);
+    if (st == 0) {
+        out[0] = (double)o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_wind_chill_c_or_air_f32[] = {"result"};
+static int32_t rm_call_wind_chill_c_or_air_f32(const double *in, double *out)
+{
+    float o[1] = {0};
+    const int32_t st = rm_psychro_wind_chill_c_or_air_f32((float)in[0], (float)in[1], &o[0]);
+    if (st == 0) {
+        out[0] = (double)o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_humidex_f32[] = {"result"};
+static int32_t rm_call_humidex_f32(const double *in, double *out)
+{
+    float o[1] = {0};
+    const int32_t st = rm_psychro_humidex_f32((float)in[0], (float)in[1], &o[0]);
+    if (st == 0) {
+        out[0] = (double)o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_humidex_from_rh_f32[] = {"result"};
+static int32_t rm_call_humidex_from_rh_f32(const double *in, double *out)
+{
+    float o[1] = {0};
+    const int32_t st = rm_psychro_humidex_from_rh_f32((float)in[0], (float)in[1], &o[0]);
+    if (st == 0) {
+        out[0] = (double)o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_heat_index_in_fitted_range_f32[] = {"result"};
+static int32_t rm_call_heat_index_in_fitted_range_f32(const double *in, double *out)
+{
+    int32_t o = 0;
+    const int32_t st = rm_psychro_heat_index_in_fitted_range_f32((float)in[0], (float)in[1], &o);
+    if (st == 0) {
+        out[0] = (double)o;
+    }
+    return st;
+}
+
+static const char *const rm_outs_humidex_band_f32[] = {"result"};
+static int32_t rm_call_humidex_band_f32(const double *in, double *out)
+{
+    int32_t o = 0;
+    const int32_t st = rm_psychro_humidex_band_f32((float)in[0], &o);
+    if (st == 0) {
+        out[0] = (double)o;
+    }
+    return st;
+}
+
+static const char *const rm_outs_mix_streams_si[] = {"dry_air_flow", "t_dry_bulb", "hum_ratio", "enthalpy", "rel_hum", "fog"};
+static int32_t rm_call_mix_streams_si(const double *in, double *out)
+{
+    rm_psychro_mix_result o = {0};
+    const int32_t st = rm_psychro_mix_streams_si(in[0], in[1], in[2], in[3], in[4], in[5], in[6], &o);
+    if (st == 0) {
+        out[0] = (double)o.dry_air_flow;
+        out[1] = (double)o.t_dry_bulb;
+        out[2] = (double)o.hum_ratio;
+        out[3] = (double)o.enthalpy;
+        out[4] = (double)o.rel_hum;
+        out[5] = (double)o.fog;
+    }
+    return st;
+}
+
+static const char *const rm_outs_mix_fraction_for_temperature_si[] = {"result"};
+static int32_t rm_call_mix_fraction_for_temperature_si(const double *in, double *out)
+{
+    double o[1] = {0};
+    const int32_t st = rm_psychro_mix_fraction_for_temperature_si(in[0], in[1], in[2], in[3], in[4], in[5], &o[0]);
+    if (st == 0) {
+        out[0] = o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_mix_fraction_for_humidity_si[] = {"result"};
+static int32_t rm_call_mix_fraction_for_humidity_si(const double *in, double *out)
+{
+    double o[1] = {0};
+    const int32_t st = rm_psychro_mix_fraction_for_humidity_si(in[0], in[1], in[2], &o[0]);
+    if (st == 0) {
+        out[0] = o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_sensible_heat_si[] = {"result"};
+static int32_t rm_call_sensible_heat_si(const double *in, double *out)
+{
+    double o[1] = {0};
+    const int32_t st = rm_psychro_sensible_heat_si(in[0], in[1], in[2], in[3], in[4], &o[0]);
+    if (st == 0) {
+        out[0] = o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_coil_loads_si[] = {"condensate_flow", "total", "sensible", "latent", "sensible_heat_ratio"};
+static int32_t rm_call_coil_loads_si(const double *in, double *out)
+{
+    rm_psychro_coil_loads o = {0};
+    const int32_t st = rm_psychro_coil_loads_si(in[0], in[1], in[2], in[3], in[4], in[5], &o);
+    if (st == 0) {
+        out[0] = (double)o.condensate_flow;
+        out[1] = (double)o.total;
+        out[2] = (double)o.sensible;
+        out[3] = (double)o.latent;
+        out[4] = (double)o.sensible_heat_ratio;
+    }
+    return st;
+}
+
+static const char *const rm_outs_humidify_steam_si[] = {"t_dry_bulb", "hum_ratio", "enthalpy", "rel_hum"};
+static int32_t rm_call_humidify_steam_si(const double *in, double *out)
+{
+    rm_psychro_process_state o = {0};
+    const int32_t st = rm_psychro_humidify_steam_si(in[0], in[1], in[2], in[3], in[4], in[5], &o);
+    if (st == 0) {
+        out[0] = (double)o.t_dry_bulb;
+        out[1] = (double)o.hum_ratio;
+        out[2] = (double)o.enthalpy;
+        out[3] = (double)o.rel_hum;
+    }
+    return st;
+}
+
+static const char *const rm_outs_humidify_adiabatic_si[] = {"t_dry_bulb", "hum_ratio", "enthalpy", "rel_hum"};
+static int32_t rm_call_humidify_adiabatic_si(const double *in, double *out)
+{
+    rm_psychro_process_state o = {0};
+    const int32_t st = rm_psychro_humidify_adiabatic_si(in[0], in[1], in[2], in[3], &o);
+    if (st == 0) {
+        out[0] = (double)o.t_dry_bulb;
+        out[1] = (double)o.hum_ratio;
+        out[2] = (double)o.enthalpy;
+        out[3] = (double)o.rel_hum;
+    }
+    return st;
+}
+
+static const char *const rm_outs_coil_bypass_si[] = {"t_dry_bulb", "hum_ratio", "enthalpy", "rel_hum"};
+static int32_t rm_call_coil_bypass_si(const double *in, double *out)
+{
+    rm_psychro_process_state o = {0};
+    const int32_t st = rm_psychro_coil_bypass_si(in[0], in[1], in[2], in[3], in[4], &o);
+    if (st == 0) {
+        out[0] = (double)o.t_dry_bulb;
+        out[1] = (double)o.hum_ratio;
+        out[2] = (double)o.enthalpy;
+        out[3] = (double)o.rel_hum;
+    }
+    return st;
+}
+
+static const char *const rm_outs_bypass_factor_of_si[] = {"result"};
+static int32_t rm_call_bypass_factor_of_si(const double *in, double *out)
+{
+    double o[1] = {0};
+    const int32_t st = rm_psychro_bypass_factor_of_si(in[0], in[1], in[2], &o[0]);
+    if (st == 0) {
+        out[0] = o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_dry_air_mass_flow_si[] = {"result"};
+static int32_t rm_call_dry_air_mass_flow_si(const double *in, double *out)
+{
+    double o[1] = {0};
+    const int32_t st = rm_psychro_dry_air_mass_flow_si(in[0], in[1], in[2], in[3], &o[0]);
+    if (st == 0) {
+        out[0] = o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_mix_streams_ip[] = {"dry_air_flow", "t_dry_bulb", "hum_ratio", "enthalpy", "rel_hum", "fog"};
+static int32_t rm_call_mix_streams_ip(const double *in, double *out)
+{
+    rm_psychro_mix_result o = {0};
+    const int32_t st = rm_psychro_mix_streams_ip(in[0], in[1], in[2], in[3], in[4], in[5], in[6], &o);
+    if (st == 0) {
+        out[0] = (double)o.dry_air_flow;
+        out[1] = (double)o.t_dry_bulb;
+        out[2] = (double)o.hum_ratio;
+        out[3] = (double)o.enthalpy;
+        out[4] = (double)o.rel_hum;
+        out[5] = (double)o.fog;
+    }
+    return st;
+}
+
+static const char *const rm_outs_mix_fraction_for_temperature_ip[] = {"result"};
+static int32_t rm_call_mix_fraction_for_temperature_ip(const double *in, double *out)
+{
+    double o[1] = {0};
+    const int32_t st = rm_psychro_mix_fraction_for_temperature_ip(in[0], in[1], in[2], in[3], in[4], in[5], &o[0]);
+    if (st == 0) {
+        out[0] = o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_mix_fraction_for_humidity_ip[] = {"result"};
+static int32_t rm_call_mix_fraction_for_humidity_ip(const double *in, double *out)
+{
+    double o[1] = {0};
+    const int32_t st = rm_psychro_mix_fraction_for_humidity_ip(in[0], in[1], in[2], &o[0]);
+    if (st == 0) {
+        out[0] = o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_sensible_heat_ip[] = {"result"};
+static int32_t rm_call_sensible_heat_ip(const double *in, double *out)
+{
+    double o[1] = {0};
+    const int32_t st = rm_psychro_sensible_heat_ip(in[0], in[1], in[2], in[3], in[4], &o[0]);
+    if (st == 0) {
+        out[0] = o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_coil_loads_ip[] = {"condensate_flow", "total", "sensible", "latent", "sensible_heat_ratio"};
+static int32_t rm_call_coil_loads_ip(const double *in, double *out)
+{
+    rm_psychro_coil_loads o = {0};
+    const int32_t st = rm_psychro_coil_loads_ip(in[0], in[1], in[2], in[3], in[4], in[5], &o);
+    if (st == 0) {
+        out[0] = (double)o.condensate_flow;
+        out[1] = (double)o.total;
+        out[2] = (double)o.sensible;
+        out[3] = (double)o.latent;
+        out[4] = (double)o.sensible_heat_ratio;
+    }
+    return st;
+}
+
+static const char *const rm_outs_humidify_steam_ip[] = {"t_dry_bulb", "hum_ratio", "enthalpy", "rel_hum"};
+static int32_t rm_call_humidify_steam_ip(const double *in, double *out)
+{
+    rm_psychro_process_state o = {0};
+    const int32_t st = rm_psychro_humidify_steam_ip(in[0], in[1], in[2], in[3], in[4], in[5], &o);
+    if (st == 0) {
+        out[0] = (double)o.t_dry_bulb;
+        out[1] = (double)o.hum_ratio;
+        out[2] = (double)o.enthalpy;
+        out[3] = (double)o.rel_hum;
+    }
+    return st;
+}
+
+static const char *const rm_outs_humidify_adiabatic_ip[] = {"t_dry_bulb", "hum_ratio", "enthalpy", "rel_hum"};
+static int32_t rm_call_humidify_adiabatic_ip(const double *in, double *out)
+{
+    rm_psychro_process_state o = {0};
+    const int32_t st = rm_psychro_humidify_adiabatic_ip(in[0], in[1], in[2], in[3], &o);
+    if (st == 0) {
+        out[0] = (double)o.t_dry_bulb;
+        out[1] = (double)o.hum_ratio;
+        out[2] = (double)o.enthalpy;
+        out[3] = (double)o.rel_hum;
+    }
+    return st;
+}
+
+static const char *const rm_outs_coil_bypass_ip[] = {"t_dry_bulb", "hum_ratio", "enthalpy", "rel_hum"};
+static int32_t rm_call_coil_bypass_ip(const double *in, double *out)
+{
+    rm_psychro_process_state o = {0};
+    const int32_t st = rm_psychro_coil_bypass_ip(in[0], in[1], in[2], in[3], in[4], &o);
+    if (st == 0) {
+        out[0] = (double)o.t_dry_bulb;
+        out[1] = (double)o.hum_ratio;
+        out[2] = (double)o.enthalpy;
+        out[3] = (double)o.rel_hum;
+    }
+    return st;
+}
+
+static const char *const rm_outs_bypass_factor_of_ip[] = {"result"};
+static int32_t rm_call_bypass_factor_of_ip(const double *in, double *out)
+{
+    double o[1] = {0};
+    const int32_t st = rm_psychro_bypass_factor_of_ip(in[0], in[1], in[2], &o[0]);
+    if (st == 0) {
+        out[0] = o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_dry_air_mass_flow_ip[] = {"result"};
+static int32_t rm_call_dry_air_mass_flow_ip(const double *in, double *out)
+{
+    double o[1] = {0};
+    const int32_t st = rm_psychro_dry_air_mass_flow_ip(in[0], in[1], in[2], in[3], &o[0]);
+    if (st == 0) {
+        out[0] = o[0];
+    }
+    return st;
+}
+
 static const rm_entry rm_table[] = {
     {"calc_from_rel_hum_si", 3, 7, 0, rm_call_calc_from_rel_hum_si, rm_outs_calc_from_rel_hum_si},
     {"calc_from_rel_hum_si_f32", 3, 7, 1, rm_call_calc_from_rel_hum_si_f32, rm_outs_calc_from_rel_hum_si_f32},
@@ -2154,6 +2674,50 @@ static const rm_entry rm_table[] = {
     {"vapor_pressure_deficit_si_f32", 3, 1, 1, rm_call_vapor_pressure_deficit_si_f32, rm_outs_vapor_pressure_deficit_si_f32},
     {"vapor_pressure_deficit_ip", 3, 1, 0, rm_call_vapor_pressure_deficit_ip, rm_outs_vapor_pressure_deficit_ip},
     {"vapor_pressure_deficit_ip_f32", 3, 1, 1, rm_call_vapor_pressure_deficit_ip_f32, rm_outs_vapor_pressure_deficit_ip_f32},
+    {"heat_index_f", 2, 1, 0, rm_call_heat_index_f, rm_outs_heat_index_f},
+    {"heat_index_c", 2, 1, 0, rm_call_heat_index_c, rm_outs_heat_index_c},
+    {"heat_index_f_or_air", 2, 1, 0, rm_call_heat_index_f_or_air, rm_outs_heat_index_f_or_air},
+    {"heat_index_c_or_air", 2, 1, 0, rm_call_heat_index_c_or_air, rm_outs_heat_index_c_or_air},
+    {"wind_chill_f", 2, 1, 0, rm_call_wind_chill_f, rm_outs_wind_chill_f},
+    {"wind_chill_c", 2, 1, 0, rm_call_wind_chill_c, rm_outs_wind_chill_c},
+    {"wind_chill_f_or_air", 2, 1, 0, rm_call_wind_chill_f_or_air, rm_outs_wind_chill_f_or_air},
+    {"wind_chill_c_or_air", 2, 1, 0, rm_call_wind_chill_c_or_air, rm_outs_wind_chill_c_or_air},
+    {"humidex", 2, 1, 0, rm_call_humidex, rm_outs_humidex},
+    {"humidex_from_rh", 2, 1, 0, rm_call_humidex_from_rh, rm_outs_humidex_from_rh},
+    {"heat_index_in_fitted_range", 2, 1, 0, rm_call_heat_index_in_fitted_range, rm_outs_heat_index_in_fitted_range},
+    {"humidex_band", 1, 1, 0, rm_call_humidex_band, rm_outs_humidex_band},
+    {"heat_index_f_f32", 2, 1, 1, rm_call_heat_index_f_f32, rm_outs_heat_index_f_f32},
+    {"heat_index_c_f32", 2, 1, 1, rm_call_heat_index_c_f32, rm_outs_heat_index_c_f32},
+    {"heat_index_f_or_air_f32", 2, 1, 1, rm_call_heat_index_f_or_air_f32, rm_outs_heat_index_f_or_air_f32},
+    {"heat_index_c_or_air_f32", 2, 1, 1, rm_call_heat_index_c_or_air_f32, rm_outs_heat_index_c_or_air_f32},
+    {"wind_chill_f_f32", 2, 1, 1, rm_call_wind_chill_f_f32, rm_outs_wind_chill_f_f32},
+    {"wind_chill_c_f32", 2, 1, 1, rm_call_wind_chill_c_f32, rm_outs_wind_chill_c_f32},
+    {"wind_chill_f_or_air_f32", 2, 1, 1, rm_call_wind_chill_f_or_air_f32, rm_outs_wind_chill_f_or_air_f32},
+    {"wind_chill_c_or_air_f32", 2, 1, 1, rm_call_wind_chill_c_or_air_f32, rm_outs_wind_chill_c_or_air_f32},
+    {"humidex_f32", 2, 1, 1, rm_call_humidex_f32, rm_outs_humidex_f32},
+    {"humidex_from_rh_f32", 2, 1, 1, rm_call_humidex_from_rh_f32, rm_outs_humidex_from_rh_f32},
+    {"heat_index_in_fitted_range_f32", 2, 1, 1, rm_call_heat_index_in_fitted_range_f32, rm_outs_heat_index_in_fitted_range_f32},
+    {"humidex_band_f32", 1, 1, 1, rm_call_humidex_band_f32, rm_outs_humidex_band_f32},
+    {"mix_streams_si", 7, 6, 0, rm_call_mix_streams_si, rm_outs_mix_streams_si},
+    {"mix_fraction_for_temperature_si", 6, 1, 0, rm_call_mix_fraction_for_temperature_si, rm_outs_mix_fraction_for_temperature_si},
+    {"mix_fraction_for_humidity_si", 3, 1, 0, rm_call_mix_fraction_for_humidity_si, rm_outs_mix_fraction_for_humidity_si},
+    {"sensible_heat_si", 5, 1, 0, rm_call_sensible_heat_si, rm_outs_sensible_heat_si},
+    {"coil_loads_si", 6, 5, 0, rm_call_coil_loads_si, rm_outs_coil_loads_si},
+    {"humidify_steam_si", 6, 4, 0, rm_call_humidify_steam_si, rm_outs_humidify_steam_si},
+    {"humidify_adiabatic_si", 4, 4, 0, rm_call_humidify_adiabatic_si, rm_outs_humidify_adiabatic_si},
+    {"coil_bypass_si", 5, 4, 0, rm_call_coil_bypass_si, rm_outs_coil_bypass_si},
+    {"bypass_factor_of_si", 3, 1, 0, rm_call_bypass_factor_of_si, rm_outs_bypass_factor_of_si},
+    {"dry_air_mass_flow_si", 4, 1, 0, rm_call_dry_air_mass_flow_si, rm_outs_dry_air_mass_flow_si},
+    {"mix_streams_ip", 7, 6, 0, rm_call_mix_streams_ip, rm_outs_mix_streams_ip},
+    {"mix_fraction_for_temperature_ip", 6, 1, 0, rm_call_mix_fraction_for_temperature_ip, rm_outs_mix_fraction_for_temperature_ip},
+    {"mix_fraction_for_humidity_ip", 3, 1, 0, rm_call_mix_fraction_for_humidity_ip, rm_outs_mix_fraction_for_humidity_ip},
+    {"sensible_heat_ip", 5, 1, 0, rm_call_sensible_heat_ip, rm_outs_sensible_heat_ip},
+    {"coil_loads_ip", 6, 5, 0, rm_call_coil_loads_ip, rm_outs_coil_loads_ip},
+    {"humidify_steam_ip", 6, 4, 0, rm_call_humidify_steam_ip, rm_outs_humidify_steam_ip},
+    {"humidify_adiabatic_ip", 4, 4, 0, rm_call_humidify_adiabatic_ip, rm_outs_humidify_adiabatic_ip},
+    {"coil_bypass_ip", 5, 4, 0, rm_call_coil_bypass_ip, rm_outs_coil_bypass_ip},
+    {"bypass_factor_of_ip", 3, 1, 0, rm_call_bypass_factor_of_ip, rm_outs_bypass_factor_of_ip},
+    {"dry_air_mass_flow_ip", 4, 1, 0, rm_call_dry_air_mass_flow_ip, rm_outs_dry_air_mass_flow_ip},
 };
 
 #endif
