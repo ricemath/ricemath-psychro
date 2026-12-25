@@ -87,17 +87,18 @@ is
          return To_Mix (H2);
       end if;
       declare
-         M3  : constant Real := M1 + M2;
-         W3  : constant Real := (M1 * W1 + M2 * W2) / M3;
-         H3  : constant Real := (M1 * H1.Data + M2 * H2.Data) / M3;
-         T3  : constant Value :=
+         M3 : constant Real := M1 + M2;
+         W3 : constant Real := (M1 * W1 + M2 * W2) / M3;
+         H3 : constant Real := (M1 * H1.Data + M2 * H2.Data) / M3;
+         T3 : constant Value :=
            Of_Ip (Ip.T_Dry_Bulb_From_Enthalpy_And_Hum_Ratio (H3, W3));
       begin
          if not T3.Ok then
             return To_Mix (T3);
          end if;
          declare
-            Ws : constant Value := Of_Ip (Ip.Sat_Hum_Ratio (T3.Data, Pressure));
+            Ws : constant Value :=
+              Of_Ip (Ip.Sat_Hum_Ratio (T3.Data, Pressure));
             Rh : constant Value :=
               Of_Ip (Ip.Rel_Hum_From_Hum_Ratio (T3.Data, W3, Pressure));
          begin
@@ -138,8 +139,7 @@ is
       return Mix_Core (M1, T1, W1, M2, T2, W2, Pressure);
    end Mix_Streams;
 
-   function Mix_Fraction_For_Humidity (W1, W2, W_Target : Real) return Value
-   is
+   function Mix_Fraction_For_Humidity (W1, W2, W_Target : Real) return Value is
       C : constant Value :=
         First
           ([Check_Ratio (W1, "w1"),
@@ -229,9 +229,7 @@ is
       end;
    end Mix_Fraction_For_Temperature;
 
-   function State_Of
-     (T, W, Pressure : Real) return State_Result
-   is
+   function State_Of (T, W, Pressure : Real) return State_Result is
       H  : constant Value := Of_Ip (Ip.Moist_Air_Enthalpy (T, W));
       Rh : constant Value :=
         Of_Ip (Ip.Rel_Hum_From_Hum_Ratio (T, W, Pressure));
@@ -250,9 +248,7 @@ is
             Rel_Hum    => Rh.Data));
    end State_Of;
 
-   function Sensible_Heat
-     (M, T_In, T_Out, W, Pressure : Real) return Value
-   is
+   function Sensible_Heat (M, T_In, T_Out, W, Pressure : Real) return Value is
       C : constant Value :=
         First
           ([Check_Finite (M, "m"),
@@ -296,8 +292,7 @@ is
          H_In  : constant Value := Of_Ip (Ip.Moist_Air_Enthalpy (T_In, W_In));
          H_Out : constant Value :=
            Of_Ip (Ip.Moist_Air_Enthalpy (T_Out, W_Out));
-         H_Mid : constant Value :=
-           Of_Ip (Ip.Moist_Air_Enthalpy (T_In, W_Out));
+         H_Mid : constant Value := Of_Ip (Ip.Moist_Air_Enthalpy (T_In, W_Out));
       begin
          if not H_In.Ok then
             return To_Coil (H_In);
@@ -463,8 +458,7 @@ is
       return Good ((H_Out - H_Adp) / (H_In - H_Adp));
    end Bypass_Factor_Of;
 
-   function Dry_Air_Mass_Flow
-     (Volume_Flow, T, W, Pressure : Real) return Value
+   function Dry_Air_Mass_Flow (Volume_Flow, T, W, Pressure : Real) return Value
    is
       C : constant Value :=
         First

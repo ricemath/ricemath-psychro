@@ -31,8 +31,8 @@ is
    is (X = X and then abs X <= Real'Last);
 
    --  Both inputs must be finite. Returns the failure, or Good (0.0).
-   function Both_Finite (N1 : String; V1 : Real; N2 : String; V2 : Real)
-      return Value
+   function Both_Finite
+     (N1 : String; V1 : Real; N2 : String; V2 : Real) return Value
    is (if not Finite (V1)
        then Fail (Non_Finite, N1)
        elsif not Finite (V2)
@@ -99,8 +99,12 @@ is
       A : constant Value := Hi_Args ("t_f", T_F, Rel_Hum);
       B : constant Value := Range_Error ("t_f", T_F, Rel_Hum);
    begin
-      return (if not A.Ok then A elsif not B.Ok then B
-              else Good (Hi_F_Raw (T_F, Rel_Hum)));
+      return
+        (if not A.Ok
+         then A
+         elsif not B.Ok
+         then B
+         else Good (Hi_F_Raw (T_F, Rel_Hum)));
    end Heat_Index_F;
 
    function Heat_Index_C (T_C, Rel_Hum : Real) return Value is
@@ -119,9 +123,12 @@ is
    function Heat_Index_F_Or_Air (T_F, Rel_Hum : Real) return Value is
       A : constant Value := Hi_Args ("t_f", T_F, Rel_Hum);
    begin
-      return (if not A.Ok then A
-              elsif In_Range (T_F, Rel_Hum) then Good (Hi_F_Raw (T_F, Rel_Hum))
-              else Good (T_F));
+      return
+        (if not A.Ok
+         then A
+         elsif In_Range (T_F, Rel_Hum)
+         then Good (Hi_F_Raw (T_F, Rel_Hum))
+         else Good (T_F));
    end Heat_Index_F_Or_Air;
 
    function Heat_Index_C_Or_Air (T_C, Rel_Hum : Real) return Value is
@@ -166,9 +173,12 @@ is
    function Wind_Chill_F_Or_Air (T_F, V_Mph : Real) return Value is
       A : constant Value := Both_Finite ("t_f", T_F, "v_mph", V_Mph);
    begin
-      return (if not A.Ok then A
-              elsif Wc_In_Range (T_F, V_Mph) then Good (Wc_Raw (T_F, V_Mph))
-              else Good (T_F));
+      return
+        (if not A.Ok
+         then A
+         elsif Wc_In_Range (T_F, V_Mph)
+         then Good (Wc_Raw (T_F, V_Mph))
+         else Good (T_F));
    end Wind_Chill_F_Or_Air;
 
    function Wind_Chill_C (T_C, V_Kmh : Real) return Value is
@@ -205,7 +215,8 @@ is
    end Wind_Chill_C_Or_Air;
 
    function Humidex (T_C, Dew_Point_C : Real) return Value is
-      A : constant Value := Both_Finite ("t_c", T_C, "dew_point_c", Dew_Point_C);
+      A : constant Value :=
+        Both_Finite ("t_c", T_C, "dew_point_c", Dew_Point_C);
    begin
       if not A.Ok then
          return A;

@@ -91,8 +91,7 @@ package Ricemath_Psychro.Process with SPARK_Mode => Off is
    --  non_finite, out_of_range (w_target outside), inconsistent_inputs.
    function Mix_Fraction_For_Humidity (W1, W2, W_Target : Real) return Value;
    --  M (h(t_out, w) - h(t_in, w)), Btu/s. Errors: non_finite, out_of_range.
-   function Sensible_Heat
-     (M, T_In, T_Out, W, Pressure : Real) return Value;
+   function Sensible_Heat (M, T_In, T_Out, W, Pressure : Real) return Value;
    --  Loads of a cooling coil. Errors: non_finite, out_of_range,
    --  inconsistent_inputs (w_out above w_in, or a total load of 0).
    function Coil_Loads
