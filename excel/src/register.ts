@@ -1,10 +1,11 @@
 import { load } from "../../wasm/js/psychro.js";
 import { setEngine, setErrorFactory, type ExcelErrorCode } from "./engine.ts";
 import * as comfort from "./comfort.ts";
+import * as comfortU from "./comfort_uncertain.ts";
 import * as plain from "./functions.ts";
 import * as proc from "./process.ts";
 import * as uncertain from "./uncertain.ts";
-const functions = { ...plain, ...uncertain, ...comfort, ...proc };
+const functions = { ...plain, ...uncertain, ...comfort, ...comfortU, ...proc };
 
 // The few Office.js names this page uses; no typings package is needed.
 type ErrorCode = "invalidNumber" | "notAvailable" | "invalidValue";
