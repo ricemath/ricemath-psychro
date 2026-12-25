@@ -38,6 +38,8 @@ PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
          "r/README.md", "cobol/README.md", "java/README.md", "csharp/README.md",
          "fortran/README.md"]
 PLAIN = "**In plain words:**"
+_IP_UNITS = re.compile(r"\b(degF|psi|lb/lb|ft|Btu)\b")
+_SI_UNITS = re.compile(r"\b(degC|Pa|kg/kg|m|J)\b")
 # Pages that are not full user pages yet: only the comfort and process functions are required.
 EXTRA_ONLY = {"fortran/README.md"}
 EXTRA_SRC = ("src/comfort.rs", "src/process.rs")
@@ -130,7 +132,23 @@ def page_errors(rel: str, text: str, known: set[str], ref: dict[str, str],
     errs += [f"{rel}: banned text '{w}'" for w in BANNED if w in body]
     if rel == UC:
         return errs
+    errs += unit_form_errors(rel, text)
     return errs + coverage_errors(rel, text, known, ref, extra)
+
+
+def unit_form_errors(rel: str, text: str) -> list[str]:
+    """Return faults where a line pairs an IP unit with 'SI form' or an SI unit with 'IP form'."""
+    errs = []
+    for i, line in enumerate(text.splitlines(), 1):
+        has_si_form = "SI form" in line
+        has_ip_form = bool(re.search(r"IP form(?!:)", line))
+        if has_si_form and has_ip_form:
+            continue
+        if has_si_form and _IP_UNITS.search(line):
+            errs.append(f"{rel}:{i}: IP unit next to 'SI form'")
+        if has_ip_form and _SI_UNITS.search(line):
+            errs.append(f"{rel}:{i}: SI unit next to 'IP form'")
+    return errs
 
 
 def coverage_errors(rel: str, text: str, known: set[str], ref: dict[str, str],
@@ -169,6 +187,10 @@ def self_test() -> None:
         "banned text": (good.replace("None.", "See PLAN.md."), 1, "banned"),
         "not in language": (good.replace("### RafterLength", "### Other")
                             + "\nNot in this language: rafterLength\n", 0, ""),
+        "wrong unit form": (good.replace("**Inputs:** x", "- `t`: in degF (SI form).")
+                            if "**Inputs:** x" in good
+                            else good.replace(plain, f"{plain}\n\n- `t`: in degF (SI form)."),
+                            1, "SI form"),
     }
     for label, (page, count, word) in cases.items():
         with tempfile.TemporaryDirectory() as d:
