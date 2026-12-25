@@ -15,3 +15,8 @@ pub(crate) fn ln(value: f64) -> f64 {
 pub(crate) fn pow(base: f64, exponent: f64) -> f64 {
     libm::pow(base, exponent)
 }
+
+#[inline]
+pub(crate) fn sqrt(value: f64) -> f64 {
+    libm::sqrt(value)
+}
