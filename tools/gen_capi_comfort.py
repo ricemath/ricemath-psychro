@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write the C exports of the comfort indices and the air processes.
 
 Usage: python3 -I tools/gen_capi_comfort.py [--check]
@@ -6,6 +5,7 @@ Usage: python3 -I tools/gen_capi_comfort.py [--check]
 Writes capi/generated/comfort.rs and capi/generated/ricemath_psychro_comfort.h.
 Rust names come from docs/expansion/comfort-indices-rs.md and air-processes-rs.md.
 """
+
 import re
 import sys
 from pathlib import Path
@@ -15,34 +15,131 @@ T = {"f64": "double", "f32": "float"}
 
 # (name, args, unit doc) of the comfort functions that return one real number.
 COMFORT = [
-    ("heat_index_f", ["t_f", "rel_hum"], "t_f in degF, rel_hum a fraction; result degF"),
-    ("heat_index_c", ["t_c", "rel_hum"], "t_c in degC, rel_hum a fraction; result degC"),
-    ("heat_index_f_or_air", ["t_f", "rel_hum"], "as heat_index_f; the air temperature outside the fit"),
-    ("heat_index_c_or_air", ["t_c", "rel_hum"], "as heat_index_c; the air temperature outside the fit"),
+    (
+        "heat_index_f",
+        ["t_f", "rel_hum"],
+        "t_f in degF, rel_hum a fraction; result degF",
+    ),
+    (
+        "heat_index_c",
+        ["t_c", "rel_hum"],
+        "t_c in degC, rel_hum a fraction; result degC",
+    ),
+    (
+        "heat_index_f_or_air",
+        ["t_f", "rel_hum"],
+        "as heat_index_f; the air temperature outside the fit",
+    ),
+    (
+        "heat_index_c_or_air",
+        ["t_c", "rel_hum"],
+        "as heat_index_c; the air temperature outside the fit",
+    ),
     ("wind_chill_f", ["t_f", "v_mph"], "t_f in degF, v_mph in mph; result degF"),
     ("wind_chill_c", ["t_c", "v_kmh"], "t_c in degC, v_kmh in km/h; result degC"),
-    ("wind_chill_f_or_air", ["t_f", "v_mph"], "as wind_chill_f; the air temperature outside the range"),
-    ("wind_chill_c_or_air", ["t_c", "v_kmh"], "as wind_chill_c; the air temperature outside the range"),
-    ("humidex", ["t_c", "dew_point_c"], "t_c and dew_point_c in degC; result humidex number"),
-    ("humidex_from_rh", ["t_c", "rel_hum"], "t_c in degC, rel_hum a fraction; result humidex number"),
+    (
+        "wind_chill_f_or_air",
+        ["t_f", "v_mph"],
+        "as wind_chill_f; the air temperature outside the range",
+    ),
+    (
+        "wind_chill_c_or_air",
+        ["t_c", "v_kmh"],
+        "as wind_chill_c; the air temperature outside the range",
+    ),
+    (
+        "humidex",
+        ["t_c", "dew_point_c"],
+        "t_c and dew_point_c in degC; result humidex number",
+    ),
+    (
+        "humidex_from_rh",
+        ["t_c", "rel_hum"],
+        "t_c in degC, rel_hum a fraction; result humidex number",
+    ),
 ]
 # Process functions: (name, args, result kind, doc). Result kind: real, mix, state, coil.
 PROCESS = [
-    ("mix_streams", ["m1", "t1", "w1", "m2", "t2", "w2", "pressure"], "mix", "Mix two streams; flows per dry air."),
-    ("mix_fraction_for_temperature", ["t1", "w1", "t2", "w2", "t_target", "pressure"], "real", "Fraction of stream 1 for a target temperature."),
-    ("mix_fraction_for_humidity", ["w1", "w2", "w_target"], "real", "Fraction of stream 1 for a target humidity ratio."),
-    ("sensible_heat", ["m", "t_in", "t_out", "w", "pressure"], "real", "Sensible heat of a stream with no condensate."),
-    ("coil_loads", ["m", "t_in", "w_in", "t_out", "w_out", "t_condensate"], "coil", "Loads of a cooling and dehumidifying coil."),
-    ("humidify_steam", ["m", "t_in", "w_in", "steam_flow", "steam_enthalpy", "pressure"], "state", "Add steam to a stream."),
-    ("humidify_adiabatic", ["t_in", "w_in", "effectiveness", "pressure"], "state", "Spray or pad humidifier."),
-    ("coil_bypass", ["t_in", "w_in", "t_apparatus_dew_point", "bypass_factor", "pressure"], "state", "Coil with a bypass factor."),
-    ("bypass_factor_of", ["h_in", "h_out", "h_adp"], "real", "Bypass factor from enthalpies."),
-    ("dry_air_mass_flow", ["volume_flow", "t", "w", "pressure"], "real", "Dry-air mass flow from a volume flow."),
+    (
+        "mix_streams",
+        ["m1", "t1", "w1", "m2", "t2", "w2", "pressure"],
+        "mix",
+        "Mix two streams; flows per dry air.",
+    ),
+    (
+        "mix_fraction_for_temperature",
+        ["t1", "w1", "t2", "w2", "t_target", "pressure"],
+        "real",
+        "Fraction of stream 1 for a target temperature.",
+    ),
+    (
+        "mix_fraction_for_humidity",
+        ["w1", "w2", "w_target"],
+        "real",
+        "Fraction of stream 1 for a target humidity ratio.",
+    ),
+    (
+        "sensible_heat",
+        ["m", "t_in", "t_out", "w", "pressure"],
+        "real",
+        "Sensible heat of a stream with no condensate.",
+    ),
+    (
+        "coil_loads",
+        ["m", "t_in", "w_in", "t_out", "w_out", "t_condensate"],
+        "coil",
+        "Loads of a cooling and dehumidifying coil.",
+    ),
+    (
+        "humidify_steam",
+        ["m", "t_in", "w_in", "steam_flow", "steam_enthalpy", "pressure"],
+        "state",
+        "Add steam to a stream.",
+    ),
+    (
+        "humidify_adiabatic",
+        ["t_in", "w_in", "effectiveness", "pressure"],
+        "state",
+        "Spray or pad humidifier.",
+    ),
+    (
+        "coil_bypass",
+        ["t_in", "w_in", "t_apparatus_dew_point", "bypass_factor", "pressure"],
+        "state",
+        "Coil with a bypass factor.",
+    ),
+    (
+        "bypass_factor_of",
+        ["h_in", "h_out", "h_adp"],
+        "real",
+        "Bypass factor from enthalpies.",
+    ),
+    (
+        "dry_air_mass_flow",
+        ["volume_flow", "t", "w", "pressure"],
+        "real",
+        "Dry-air mass flow from a volume flow.",
+    ),
 ]
 STRUCTS = {
-    "mix": ("RmMixResult", "rm_psychro_mix_result", ["dry_air_flow", "t_dry_bulb", "hum_ratio", "enthalpy", "rel_hum"], "fog"),
-    "state": ("RmProcessState", "rm_psychro_process_state", ["t_dry_bulb", "hum_ratio", "enthalpy", "rel_hum"], None),
-    "coil": ("RmCoilLoads", "rm_psychro_coil_loads", ["condensate_flow", "total", "sensible", "latent", "sensible_heat_ratio"], None),
+    "mix": (
+        "RmMixResult",
+        "rm_psychro_mix_result",
+        ["dry_air_flow", "t_dry_bulb", "hum_ratio", "enthalpy", "rel_hum"],
+        "fog",
+    ),
+    "state": (
+        "RmProcessState",
+        "rm_psychro_process_state",
+        ["t_dry_bulb", "hum_ratio", "enthalpy", "rel_hum"],
+        None,
+    ),
+    "coil": (
+        "RmCoilLoads",
+        "rm_psychro_coil_loads",
+        ["condensate_flow", "total", "sensible", "latent", "sensible_heat_ratio"],
+        None,
+    ),
 }
 
 
@@ -79,21 +176,25 @@ def c_decl(sym, args, cty, out_ty, doc):
 
 
 def build():
-    rs = ["// Generated by python3 -I tools/gen_capi_comfort.py. Do not edit by hand.\n\n"]
+    rs = [
+        "// Generated by python3 -I tools/gen_capi_comfort.py. Do not edit by hand.\n\n"
+    ]
     hd = [
-        "/* Generated by python3 -I tools/gen_capi_comfort.py. Do not edit by hand. */\n"
-        "#ifndef RICEMATH_PSYCHRO_COMFORT_H\n#define RICEMATH_PSYCHRO_COMFORT_H\n"
-        '#include "ricemath_psychro.h"\n#ifdef __cplusplus\nextern "C" {\n#endif\n'
-        "/* Comfort indices and air processes. Status codes as ricemath_psychro.h.\n"
-        " * On error nothing is written. The output pointer is required (code 5 if NULL).\n"
-        " * Units are in the argument names: t_f degF, t_c degC, v_mph mph, v_kmh km/h.\n"
-        " * Relative humidity is a fraction. SI process forms use degC, kg/s, J/kg, Pa;\n"
-        " * IP forms (_ip) use degF, lb/s, Btu/lb, psi. Humidity ratio is kg/kg (lb/lb).\n"
-        " * Result structs belong to the caller. fog is 1 when the mixture is over saturation.\n"
-        " * Humidex band codes: 0 under 20, 1 20-29, 2 30-39, 3 40-45, 4 over 45. */\n"
-        "typedef struct { double dry_air_flow, t_dry_bulb, hum_ratio, enthalpy, rel_hum; int32_t fog; } rm_psychro_mix_result;\n"
-        "typedef struct { double t_dry_bulb, hum_ratio, enthalpy, rel_hum; } rm_psychro_process_state;\n"
-        "typedef struct { double condensate_flow, total, sensible, latent, sensible_heat_ratio; } rm_psychro_coil_loads;\n\n"
+        (
+            "/* Generated by python3 -I tools/gen_capi_comfort.py. Do not edit by hand. */\n"
+            "#ifndef RICEMATH_PSYCHRO_COMFORT_H\n#define RICEMATH_PSYCHRO_COMFORT_H\n"
+            '#include "ricemath_psychro.h"\n#ifdef __cplusplus\nextern "C" {\n#endif\n'
+            "/* Comfort indices and air processes. Status codes as ricemath_psychro.h.\n"
+            " * On error nothing is written. The output pointer is required (code 5 if NULL).\n"
+            " * Units are in the argument names: t_f degF, t_c degC, v_mph mph, v_kmh km/h.\n"
+            " * Relative humidity is a fraction. SI process forms use degC, kg/s, J/kg, Pa;\n"
+            " * IP forms (_ip) use degF, lb/s, Btu/lb, psi. Humidity ratio is kg/kg (lb/lb).\n"
+            " * Result structs belong to the caller. fog is 1 when the mixture is over saturation.\n"
+            " * Humidex band codes: 0 under 20, 1 20-29, 2 30-39, 3 40-45, 4 over 45. */\n"
+            "typedef struct { double dry_air_flow, t_dry_bulb, hum_ratio, enthalpy, rel_hum; int32_t fog; } rm_psychro_mix_result;\n"
+            "typedef struct { double t_dry_bulb, hum_ratio, enthalpy, rel_hum; } rm_psychro_process_state;\n"
+            "typedef struct { double condensate_flow, total, sensible, latent, sensible_heat_ratio; } rm_psychro_coil_loads;\n\n"
+        )
     ]
     rs.append("""use ricemath_psychro::comfort::{self, HumidexBand};
 use ricemath_psychro::process;
@@ -182,7 +283,15 @@ pub unsafe extern "C" fn {sym}({params}, out: *mut i32) -> i32 {{
 }}
 
 """)
-        hd.append(c_decl(sym, a, T[prec], "int32_t", "1 inside the fitted range (t_f degF), else 0; NaN gives 0."))
+        hd.append(
+            c_decl(
+                sym,
+                a,
+                T[prec],
+                "int32_t",
+                "1 inside the fitted range (t_f degF), else 0; NaN gives 0.",
+            )
+        )
         sym = f"rm_psychro_humidex_band{suf}"
         rs.append(f"""/// Writes the humidex band code 0 to 4. NaN gives 0.
 ///
@@ -221,7 +330,10 @@ pub unsafe extern "C" fn {sym}(h: {prec}, out: *mut i32) -> i32 {{
 
 def main():
     rs, hd = build()
-    files = {ROOT / "capi/generated/comfort.rs": rs, ROOT / "capi/generated/ricemath_psychro_comfort.h": hd}
+    files = {
+        ROOT / "capi/generated/comfort.rs": rs,
+        ROOT / "capi/generated/ricemath_psychro_comfort.h": hd,
+    }
     for p, text in files.items():
         if "--check" in sys.argv:
             if not p.exists() or p.read_text() != text:
