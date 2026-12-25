@@ -7,3 +7,4 @@ start: fix gen_comfort.py pyright return type, vulture dps, gate lint (allow/noq
 - 2026-12-25T01:28:39Z launcher: no commit for 60 s; 393 s elapsed. Files changed so far: docs/worker-notes/demand-765bb43d9e4544fba91becd2eedc114b.md, src/comfort.rs, tests/comfort.rs, tools/oracle/gen_comfort.py.
 - 2026-12-25T01:29:40Z launcher: no commit for 60 s; 454 s elapsed. Files changed so far: docs/worker-notes/demand-765bb43d9e4544fba91becd2eedc114b.md, src/comfort.rs, tests/comfort.rs, tools/oracle/gen_comfort.py.
 - 2026-12-25T01:30:41Z launcher: no commit for 60 s; 515 s elapsed. Files changed so far: docs/worker-notes/demand-765bb43d9e4544fba91becd2eedc114b.md, src/comfort.rs, tests/comfort.rs, tools/oracle/gen_comfort.py.
+done: gen_comfort.py fixed (str() return, dps via workdps); fixture identical; gate green
