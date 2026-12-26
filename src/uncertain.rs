@@ -45,7 +45,9 @@ mod sealed {
 
 /// A number type of the uncertain API: `f32` or `f64`. The `f32` forms calculate in `f64` and
 /// round once at the end.
-pub trait Real: Copy + fmt::Display + fmt::Debug + PartialEq + sealed::Sealed {
+pub trait Real:
+    Copy + fmt::Display + fmt::Debug + PartialEq + sealed::Sealed + num_core::measured::MeasuredFloat
+{
     /// Widen to `f64`.
     fn to_f64(self) -> f64;
     /// Round once from `f64`.
@@ -68,174 +70,10 @@ impl Real for f32 {
     }
 }
 
-/// A measured number: a value and its standard deviation (same unit; for a temperature the
-/// standard deviation is a difference).
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Measured<T> {
-    value: T,
-    std_dev: T,
-}
-
-impl<T: Real> Measured<T> {
-    /// A measured number. The standard deviation must be finite and not negative.
-    ///
-    /// # Usage
-    ///
-    /// Use it for each input of a `_u` function: the value and its standard deviation.
-    ///
-    /// # Errors
-    ///
-    /// [`crate::UncertainError::BadStdDev`] when `std_dev` is negative, infinite or NaN.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_psychro::Measured;
-    /// let t = Measured::new(25.0, 0.2)?;
-    /// assert_eq!(t.value(), 25.0);
-    /// assert!(Measured::new(25.0, -1.0).is_err());
-    /// # Ok::<(), ricemath_psychro::UncertainError>(())
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// - [`Measured::exact`]: an input without uncertainty.
-    pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
-        check_std_dev("", std_dev.to_f64())?;
-        Ok(Self { value, std_dev })
-    }
-
-    /// An exact number (standard deviation 0).
-    ///
-    /// # Usage
-    ///
-    /// Use it for an input that has no uncertainty, such as a fixed pressure.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_psychro::Measured;
-    /// assert_eq!(Measured::exact(101_325.0).std_dev(), 0.0);
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// - [`Measured::new`]: a number with a standard deviation.
-    #[must_use]
-    pub fn exact(value: T) -> Self {
-        Self {
-            value,
-            std_dev: T::from_f64(0.0),
-        }
-    }
-
-    /// The nominal value.
-    ///
-    /// # Usage
-    ///
-    /// Read the value that was given to [`Measured::new`].
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_psychro::Measured;
-    /// assert_eq!(Measured::exact(1.5).value(), 1.5);
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// - [`Measured::std_dev`]: the standard deviation.
-    #[must_use]
-    pub fn value(&self) -> T {
-        self.value
-    }
-
-    /// The standard deviation.
-    ///
-    /// # Usage
-    ///
-    /// Read the standard deviation that was given to [`Measured::new`].
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_psychro::Measured;
-    /// assert_eq!(Measured::exact(1.5).std_dev(), 0.0);
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// - [`Measured::value`]: the nominal value.
-    #[must_use]
-    pub fn std_dev(&self) -> T {
-        self.std_dev
-    }
-}
-
-/// What a warning is about.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum WarningKind {
-    /// Nominal +/- 2 standard deviations of an input leaves its range, or the nominal point is
-    /// within 2 standard deviations of a seam (a corner).
-    NearLimit,
-}
-
-/// A warning on a result. It names the input, or the seam, that is near.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Warning {
-    /// The kind of the warning.
-    pub kind: WarningKind,
-    /// The name of the input (or of the seam) that is near its limit.
-    pub input: &'static str,
-}
-
-impl fmt::Display for Warning {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "near_limit: {}", self.input)
-    }
-}
-
-/// A result with an uncertainty.
-#[must_use]
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Uncertain<T> {
-    /// The value; its bits are those of the plain function.
-    pub value: T,
-    /// The standard deviation, in the unit of the value.
-    pub std_dev: T,
-    /// The `near_limit` warning, when there is one. It is never silent.
-    pub warning: Option<Warning>,
-}
-
-impl<T: Real> fmt::Display for Uncertain<T> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} +/- {}", self.value, self.std_dev)?;
-        if let Some(w) = self.warning {
-            write!(f, " (warning: {w})")?;
-        }
-        Ok(())
-    }
-}
-
-/// An output that is not available, with the reason.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Unavailable {
-    /// Why the output is not available.
-    pub reason: &'static str,
-}
-
-impl fmt::Display for Unavailable {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "unavailable: {}", self.reason)
-    }
-}
-
-#[cfg(feature = "std")]
-impl core::error::Error for Unavailable {}
-
-/// One output of a function with more outputs: available, or unavailable with a reason.
-pub type Field<T> = Result<Uncertain<T>, Unavailable>;
+/// The shared types of the ricemath libraries: a measured number, a warning, a result with an
+/// uncertainty and an output that is not available. Every ricemath library uses the same types.
+pub use num_core::Fraction;
+pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
 
 /// The state of moist air with an uncertainty for each field (see [`crate::MoistAir`]).
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -295,6 +133,19 @@ impl fmt::Display for UncertainError {
 
 #[cfg(feature = "std")]
 impl core::error::Error for UncertainError {}
+
+impl From<num_core::measured::UncertainError> for UncertainError {
+    fn from(e: num_core::measured::UncertainError) -> Self {
+        use num_core::measured::UncertainError as Core;
+        match e {
+            Core::BadStdDev { input } => Self::BadStdDev { input },
+            Core::BadCorrelation { reason } => Self::BadCorrelation { reason },
+            Core::Unavailable(u) => Self::Unavailable(u),
+            // The shared enum is non-exhaustive: any later kind is a bad standard deviation.
+            _ => Self::BadStdDev { input: "" },
+        }
+    }
+}
 
 impl From<Error> for UncertainError {
     fn from(e: Error) -> Self {

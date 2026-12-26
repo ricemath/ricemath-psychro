@@ -84,6 +84,6 @@ pub use error::{Error, ErrorKind};
 pub use single_precision::MoistAir32;
 pub use system::MoistAir;
 pub use uncertain::{
-    Field, Measured, MoistAirPropagated, MoistAirU, Propagated, Real, Unavailable, Uncertain,
-    UncertainError, Warning, WarningKind,
+    Field, Fraction, Measured, MoistAirPropagated, MoistAirU, Propagated, Real, Unavailable,
+    Uncertain, UncertainError, Warning, WarningKind,
 };

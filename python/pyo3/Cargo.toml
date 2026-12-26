@@ -20,6 +20,8 @@ ricemath-psychro = { path = "../.." }
 ricemath-psychro-capi = { path = "../../capi" }
 # src/call.rs reads wasm/src/table.rs by path; this dependency puts the crate folder in the source package.
 ricemath-psychro-wasm = { path = "../../wasm" }
+# Puts the checked copy of the shared number crate in the source package: maturin does not follow a patch path.
+ricemath-core = { path = "../../vendor/generated/num-core" }
 pyo3 = { version = "=0.30.1", features = ["extension-module"] }
 [lints.rust]
 unsafe_code = "forbid"
@@ -53,3 +55,7 @@ undocumented_unsafe_blocks = "deny"
 unimplemented = "deny"
 unreachable = "deny"
 unwrap_used = "deny"
+
+# The shared number crate: the checked copy, until version 0.1.3 is published.
+[patch.crates-io]
+ricemath-core = { path = "../../vendor/generated/num-core" }
