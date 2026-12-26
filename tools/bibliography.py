@@ -11,6 +11,7 @@ file differs from what --write gives.
 """
 import re
 import sys
+import textwrap
 import tomllib
 from pathlib import Path
 
@@ -193,7 +194,9 @@ def cite(works: dict, key: str) -> str:
     """Return a one-line citation of a work."""
     w = works.get(key, {})
     au = w.get("authors", [])
-    who = au[0] if len(au) == 1 else (f"{au[0]} et al." if au else "no author")
+    if not au:
+        return str(w.get("title", key))
+    who = au[0] if len(au) == 1 else (f"{au[0]} et al." if len(au) > 2 else " and ".join(au))
     return f"{who} ({w.get('year', 'n.d.')}), {w.get('title', key)}"
 
 
@@ -251,7 +254,9 @@ def references_block(name: str, e: dict, works: dict, indent: str) -> list:
     if "method" in e:
         out.append(f"{indent}/// * Method: `{e['method']}`.")
     for r in e.get("refs", []):
-        out.append(f"{indent}/// * {ref_line(r, works)}.")
+        out += textwrap.wrap(f"* {ref_line(r, works)}.", 96 - len(indent), initial_indent=f"{indent}/// ",
+                             subsequent_indent=f"{indent}///   ", break_on_hyphens=False,
+                             break_long_words=False)
     return out
 
 
@@ -318,7 +323,7 @@ def render(root: Path) -> dict:
             sec = [x for x in lines[s:t] if not x.startswith("**Sources:**")]
             while sec and not sec[-1].strip():
                 sec.pop()
-            text = "; ".join([f"method `{e['method']}`"] if "method" in e else []
+            text = "; ".join(([f"method `{e['method']}`"] if "method" in e else [])
                              + [ref_line(r, works) for r in e.get("refs", [])])
             if e.get("kind") == "same-as":
                 text = f"same method as `{e.get('of')}`"
