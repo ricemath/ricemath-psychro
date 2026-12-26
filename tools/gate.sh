@@ -494,14 +494,22 @@ rm -r "$tmp"
 step "Python: generated function table and PsychroLib names are current"
 python3 -I tools/gen_pytable.py --check
 python3 -I tools/gen_psychrolib.py --check
+python3 -I tools/gen_help.py --check
 python3 -I tools/gen_comfort_bindings.py --check
 python3 -I tools/gen_perl_uncertain.py --check
 python3 -I tools/gen_comfort_pages.py --check
 
 step "Python: ruff check and ruff format --check (python/)"
 # psychrolib.py has the names of PsychroLib; the lint standard (ruff.toml) ignores N802 too.
-ruff check --config tools/lint/ruff.toml --select ALL --extend-per-file-ignores 'python/pyrmathpsychro/psychrolib.py:N802' python
-ruff format --config tools/lint/ruff.toml --check python
+ruff check --config tools/lint/ruff.toml --select ALL --extend-per-file-ignores 'python/pyrmathpsychro/psychrolib.py:N802' \
+  --extend-per-file-ignores 'python/pyrmathpsychro/generated/help.py:E501' \
+  --extend-per-file-ignores 'python/pyrmathpsychro/generated/help.py:INP001' \
+  --extend-per-file-ignores 'python/pyrmathpsychro/psychrolib.pyi:E501' \
+  --extend-per-file-ignores 'python/pyrmathpsychro/psychrolib.pyi:N802' \
+  --extend-per-file-ignores 'python/pyrmathpsychro/psychrolib.pyi:D413' \
+  --extend-per-file-ignores 'python/pyrmathpsychro/psychrolib.pyi:PYI021' python
+# The two generated files are checked byte for byte by tools/gen_help.py --check.
+ruff format --config tools/lint/ruff.toml --check --extend-exclude 'python/pyrmathpsychro/generated,python/pyrmathpsychro/psychrolib.pyi' python
 
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python

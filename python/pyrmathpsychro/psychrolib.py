@@ -24,6 +24,7 @@ functions return a tuple in the order of PsychroLib.
 from enum import Enum
 
 from . import call, functions
+from .generated.help import HELP
 
 __all__ = (
     "IP",
@@ -522,3 +523,12 @@ def GetVaporPressureDeficit(t_dry_bulb: float, hum_ratio: float, pressure: float
     Units: SI degC, kg/kg, Pa -> Pa; IP degF, lb/lb, psi -> psi.
     """
     return _value("vapor_pressure_deficit", t_dry_bulb, hum_ratio, pressure)
+
+
+def _attach_help() -> None:
+    """Give each function the help text of the generated table (tools/gen_help.py)."""
+    for name, text in HELP.items():
+        globals()[name].__doc__ = text
+
+
+_attach_help()
