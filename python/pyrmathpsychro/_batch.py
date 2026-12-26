@@ -5,15 +5,18 @@ from __future__ import annotations
 
 import ctypes
 from math import nan
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from ._call import LIB, call, call32, check_keys, find
+from . import _stats
 from ._errors import LengthMismatchError, PsychroError
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
 
     from typing_extensions import Buffer
+
+    from ._stats import BulkStatistics
 
 PILOT = frozenset(
     (
@@ -120,10 +123,28 @@ def call_batch(
     variant: str,
     inputs: Mapping[str, Buffer],
     out: Mapping[str, Buffer],
-    out_status: Buffer,
-) -> None:
-    """Evaluate a function over equal-length binary64 buffers."""
-    _batch(call, "d", (name, variant), (inputs, out), out_status)
+    out_status: Buffer | None = None,
+    **statistics: Any,
+) -> BulkStatistics | None:
+    """Evaluate a function over equal-length binary64 buffers.
+
+    Statistics (calculated in the library): `summary=True`, `limits=[...]`,
+    `histogram=(low, high, bins)`, `groups=<group number of each row>`, `first_row=<number>`
+    and `values=False` (statistics only: `out` and `out_status` are not used and may be None).
+    With one of them the call returns a `BulkStatistics`; with none it returns None as before.
+    The statistics describe the results of the formula, not the uncertainty of the inputs; a
+    failed row is counted and left out; a percentile from a histogram is a range between two
+    bin edges.
+    """
+    if not _stats.options(statistics):
+        _batch(call, "d", (name, variant), (inputs, out), out_status)
+        return None
+    info = find(name, variant)
+    store = None
+    if statistics.get("values", True):
+        check_keys(out, info.outputs, "outputs")
+        store = (out[info.outputs[0]], out_status)
+    return _stats.run(name, variant, {k: inputs[k] for k in info.inputs}, store, statistics)
 
 
 def call32_batch(
