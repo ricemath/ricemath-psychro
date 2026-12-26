@@ -111,10 +111,10 @@ def air_state(
     second = float(values[kind])  # type: ignore[arg-type]
     out = _CAirState()
     status = LIB.rm_psychro_air_state_si(
-        float(t_dry_bulb),
+        t_dry_bulb,
         _KINDS.index(kind),
         second,
-        float(pressure),
+        pressure,
         ctypes.byref(out),
     )
     if status:
