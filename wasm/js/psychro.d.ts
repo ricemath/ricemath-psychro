@@ -186,11 +186,11 @@ export type AirStateInput = {
 );
 
 export interface Psychro {
-  /** The whole state of moist air in one call. Throws `PsychroError` for a value out of range and `TypeError` when not exactly one second value is given. */
-  air_state(input: AirStateInput): AirState;
   readonly f64: F64Engine;
   readonly comfort: ComfortFunctions;
   readonly process: { readonly si: ProcessFunctions; readonly ip: ProcessFunctions };
+  /** The whole state of moist air in one call. Throws `PsychroError` for a value out of range and `TypeError` when not exactly one second value is given. */
+  air_state(input: AirStateInput): AirState;
   readonly uncertain: ComfortUncertainFunctions & ProcessUncertainFunctions;
   readonly exports: WebAssembly.Exports;
   readonly names: readonly FunctionName[];
