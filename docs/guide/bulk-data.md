@@ -1,3 +1,47 @@
+# Calculate a whole column of air states, with statistics
+
+Use the bulk calls when you have thousands of rows, for example the hours of a year from a weather file. Six functions have a bulk call: `moist_air_enthalpy`, `t_dry_bulb_from_enthalpy_and_hum_ratio`, `moist_air_volume`, `moist_air_density`, `dry_air_density` and `hum_ratio_from_vap_pres`. Rust, C and Python have the statistics. Measured times are in [bulk-facts.json](../bulk-facts.json).
+
+## One column
+
+Give one slice for each input and one slice for the results. Row `k` of the results uses row `k` of each input. The results have the same bits as the scalar function gives for that row. Rust names: `batch::moist_air_enthalpy_values` and the other five. C names end in `_batch`. Python: `call_array` for arrays and `call_batch` for buffers.
+
+## Failed rows
+
+A row with an input that the scalar function refuses (for example NaN) does not stop the call. Its result is NaN and its status code is not zero. The other rows stay correct. A failed row is counted and left out of every statistic. The count of failed rows is in the summary.
+
+## Chunks
+
+A file that does not fit in memory is read in chunks. Call the bulk function once for each chunk with `first_row`, the row number of the first row of the chunk in the whole file, and give the same statistics object to each call. The statistics then continue over the chunks. The row of the largest value is the row in the whole file, not in the chunk.
+
+## Threads
+
+Give each thread its own statistics object and its own part of the rows. When the threads are done, join the objects with the `merge` method (Rust `bulk` types, C `rm_psychro_stats_merge`, Python `BulkStatistics.merge`). The counts, the smallest and the largest values and their rows are the same as for one call. The mean and the standard deviation can differ in the last bits, because the sums are added in another order.
+
+## Statistics
+
+The call can give, in the same pass over the rows:
+
+- a summary: count, failed rows, mean, standard deviation, smallest and largest value with their rows;
+- counts below and at or above each limit;
+- a histogram with equal bins between a low and a high value;
+- a summary for each group, when you give a group number for each row.
+
+The result column is optional. With no column (Rust `Store::default()`, Python `values=False`) the call stores nothing and the Rust call allocates nothing. Python parameters: `summary=True`, `limits=[...]`, `histogram=(low, high, bins)`, `groups=...`, `first_row=`, `values=False`.
+
+Three things to know:
+
+- The statistics describe the results of the formula, not the uncertainty of the inputs. For the uncertainty of an input, see [numbers with an uncertainty](numbers-with-an-uncertainty.md).
+- A failed row is counted and left out.
+- A percentile from a histogram is a range between two bin edges, not one number.
+
+Sources of the methods: the update of the mean and of the sum of squares is the method of Welford (1962); the merge of two parts is the method of Chan, Golub and LeVeque (1983). Neither text was read for this repository; see the Sources line in [the function pages](../pages/functions.md).
+
+## Example: hours above an enthalpy limit
+
+One week of hourly air states, with one lost reading. The program counts the hours with an enthalpy at or above 50 000 J/kg dry air and gives the median as a range. The gate runs this program and compares its output with the output below.
+
+```rust
 use core::fmt::Write;
 use ricemath_psychro::batch::bulk::{BulkStatistics, Histogram, LimitCount, RunningSummary};
 use ricemath_psychro::batch::{Store, Units, moist_air_enthalpy_values_stats};
