@@ -30,9 +30,9 @@ const order = [
   "## Prebuilt archives",
   "## Release notes",
   "## Help",
-  "## Technical notes",
   "## Numbers with an uncertainty",
   "## Comfort indices and air processes with an uncertainty",
+  "## Technical notes",
   "## Whole-task functions",
 ];
 
