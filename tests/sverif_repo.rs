@@ -1,8 +1,8 @@
 //! Oracle probe tests that read repository files or start other programs; the package leaves them out.
 #![cfg(test)]
-mod common;
 #[path = "common/all_used.rs"]
 mod all_used;
+mod common;
 mod tool_present;
 use common::load_spec;
 use core::fmt::Write as _;
