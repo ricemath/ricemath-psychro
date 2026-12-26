@@ -59,7 +59,7 @@ def call_array(
     name: str,
     variant: str,
     inputs: Mapping[str, Any],
-    **statistics: Any,  # noqa: ANN401
+    **statistics: Any,
 ) -> tuple[dict[str, Any], Any] | tuple[Any, Any, BulkStatistics]:
     """Evaluate a function over array-likes; return float64 value arrays and int32 status.
 

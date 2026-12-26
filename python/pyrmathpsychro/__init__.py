@@ -34,13 +34,13 @@ moist_air32 = getattr(_native_pyo3, "moist_air32", _state.moist_air32)
 _plain_call_batch = getattr(_native_pyo3, "call_batch", None)
 
 
-def _native_call_batch(  # noqa: ANN202
-    name,  # noqa: ANN001
-    variant,  # noqa: ANN001
-    inputs,  # noqa: ANN001
-    out=None,  # noqa: ANN001
-    out_status=None,  # noqa: ANN001
-    **statistics,  # noqa: ANN003
+def _native_call_batch(
+    name,
+    variant,
+    inputs,
+    out=None,
+    out_status=None,
+    **statistics,
 ):
     """Evaluate over binary64 buffers; statistics go to the C library (see _batch.call_batch)."""
     if statistics or _plain_call_batch is None:
