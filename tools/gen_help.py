@@ -16,6 +16,7 @@ import json
 import os
 import re
 import sys
+import textwrap
 from pathlib import Path
 
 import yaml
@@ -78,6 +79,7 @@ def describe(spec: dict) -> dict:
     """Return the parts of the help text of one function."""
     variants = spec["variants"]
     first = next(iter(variants))
+
     def find(vs: dict, side: str, item: dict) -> dict:
         return next(i for i in vs[side] if i["name"] == item["name"])
 
@@ -134,12 +136,21 @@ def python_text(name: str, spec: dict) -> str:
         else "(" + ", ".join(number(result[n]) for n in outputs) + ")"
     )
     args = ", ".join(number(v) for v in inputs.values())
+    call = f"    >>> psychrolib.{upstream}({args})"
+    if len(call) > 80:
+        call = "\n".join(
+            [
+                f"    >>> psychrolib.{upstream}(",
+                *(f"    ...     {v}," for v in args.split(", ")),
+                "    ... )",
+            ]
+        )
     lines += [
         "",
         "Example:",
         f"    >>> psychrolib.SetUnitSystem(psychrolib.{info['variant'].upper()})",
-        f"    >>> psychrolib.{upstream}({args})",
-        f"    {shown}",
+        *call.split("\n"),
+        *wrap(shown, "    "),
         "",
         f"More: {url(name)}",
         f"[{MARK}]",
@@ -169,10 +180,14 @@ def js_text(name: str, spec: dict) -> list[str]:
 
 def table_source(specs: dict[str, dict]) -> str:
     """Return the text of generated/help.py."""
-    rows = "".join(
-        f"    {json.dumps(spec['upstream']['name'])}: {json.dumps(python_text(name, spec))},\n"
-        for name, spec in specs.items()
-    )
+    rows = ""
+    for name, spec in specs.items():
+        text = python_text(name, spec).split("\n")
+        body = "".join(
+            f"        {json.dumps(line + ('' if i == len(text) - 1 else chr(10)))}\n"
+            for i, line in enumerate(text)
+        )
+        rows += f"    {json.dumps(spec['upstream']['name'])}: (\n{body}    ),\n"
     return (
         "# Copyright (c) 2026 ricemath contributors\n"
         f'"""{MARK}. Do not edit by hand.\n\n'
@@ -184,26 +199,33 @@ def table_source(specs: dict[str, dict]) -> str:
 
 
 def stub_source(specs: dict[str, dict]) -> str:
-    """Return the text of psychrolib.pyi."""
+    """Return the text of psychrolib.pyi (the help text as attribute docstrings)."""
     head = (
         "# Copyright (c) 2026 ricemath contributors\n"
         f"# {MARK}. Do not edit by hand.\n\n"
-        "from enum import Enum\n\n"
+        "from collections.abc import Callable\n"
+        "from enum import Enum\nfrom typing import TypeAlias\n\n"
         "class UnitSystem(Enum):\n    IP = 1\n    SI = 2\n\n"
         "IP: UnitSystem\nSI: UnitSystem\n\n"
-        "def SetUnitSystem(system: UnitSystem, /) -> None: ...\n"
-        "def GetUnitSystem() -> UnitSystem: ...\n"
-        "def isIP() -> bool: ...\n"
+        "_Seven: TypeAlias = tuple[float, float, float, float, float, float, float]\n\n"
+        "SetUnitSystem: Callable[[UnitSystem], None]\n"
+        "GetUnitSystem: Callable[[], UnitSystem]\n"
+        "def __getattr__(name: str) -> Callable[..., object]: ...\n"
     )
     parts = [head]
     for name, spec in specs.items():
         first = next(iter(spec["variants"].values()))
-        params = ", ".join([*(f"{i['name']}: float" for i in first["inputs"]), "/"])
+        params = ", ".join("float" for _ in first["inputs"])
         count = len(first["outputs"])
-        result = f"tuple[{', '.join(['float'] * count)}]" if count > 1 else "float"
-        doc = "\n".join(("    " + line).rstrip() for line in python_text(name, spec).splitlines())
+        if count == 1:
+            result = "float"
+        else:
+            result = "_Seven" if count == 7 else f"tuple[{', '.join(['float'] * count)}]"
+        doc = "\n".join(
+            ("" if not line else "    " + line) for line in python_text(name, spec).splitlines()
+        )
         upstream = spec["upstream"]["name"]
-        parts.append(f'def {upstream}({params}) -> {result}:\n    """{doc.lstrip()}\n    """\n')
+        parts.append(f'{upstream}: Callable[[{params}], {result}]\n"""{doc}\n"""\n')
     return "\n".join(parts)
 
 
