@@ -1,0 +1,26 @@
+# Hand-written spec of the `_values_stats` functions (not generated; spec/psychro is the generated folder).
+id: thermo.psychro.bulk_values_stats
+summary: Bulk calls that give statistics of the results (summary, limits, histogram, groups) in the same pass.
+functions:
+- moist_air_enthalpy_values_stats
+- moist_air_volume_values_stats
+- hum_ratio_from_vap_pres_values_stats
+- t_dry_bulb_from_enthalpy_and_hum_ratio_values_stats
+- moist_air_density_values_stats
+- dry_air_density_values_stats
+behaviour:
+  statistics_scope: The statistics describe the results of the formula, not the uncertainty of the inputs.
+  failed_rows: A failed row is counted and left out of the statistics.
+  histogram_percentile: A percentile from a histogram is a range between two bin edges.
+  merge: Statistics from different threads are merged with the code of the shared number crate (ricemath_core::bulk). This repository has no second copy.
+citations:
+- source: 'Welford, B. P. (1962). Note on a Method for Calculating Corrected Sums of Squares and Products. Technometrics 4(3), 419-420'
+  doi: 10.1080/00401706.1962.10490022
+  locator: missing
+  read: none
+  note: Method used for the update of the mean and the sum of squares. Publication data checked in Crossref on 2026-12-25; the text was not read.
+- source: 'Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983). Algorithms for Computing the Sample Variance: Analysis and Recommendations. The American Statistician 37(3), 242-247'
+  doi: 10.1080/00031305.1983.10483115
+  locator: missing
+  read: none
+  note: Method used for the merge of two partial results. Publication data checked in Crossref on 2026-12-25; the text was not read.
