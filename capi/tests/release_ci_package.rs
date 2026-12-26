@@ -11,28 +11,23 @@ fn read(rel: &str) -> Result<String, String> {
 /// The text of one job: from its header line to the next header at the same depth.
 fn job<'a>(text: &'a str, name: &str) -> Result<&'a str, String> {
     let head = format!("\n  {name}:\n");
-    let start = text.find(&head).ok_or_else(|| format!("no job {name}"))?;
-    let rest = &text[start + 1..];
-    let end = rest[head.len() - 1..].find("\n  ").map_or(rest.len(), |_| {
-        rest[head.len() - 1..]
-            .lines()
-            .skip(1)
-            .scan(head.len() - 1, |pos, line| {
-                let at = *pos;
-                *pos += line.len() + 1;
-                Some((at, line))
-            })
-            .find(|(_, l)| l.starts_with("  ") && !l.starts_with("   ") && l.ends_with(':'))
-            .map_or(rest.len(), |(at, _)| at + head.len() - 1)
-    });
-    Ok(&rest[..end.min(rest.len())])
+    let start = text.find(&head).ok_or_else(|| format!("no job {name}"))? + 1;
+    let mut end = text.len();
+    let mut pos = start;
+    for (i, line) in text[start..].lines().enumerate() {
+        let is_header = line.starts_with("  ") && !line.starts_with("   ") && line.ends_with(':');
+        if i > 0 && is_header {
+            end = pos;
+            break;
+        }
+        pos += line.len() + 1;
+    }
+    Ok(&text[start..end])
 }
 
 fn need(ok: bool, msg: &str) -> Result<(), String> {
     if ok { Ok(()) } else { Err(msg.to_string()) }
 }
-
-const PATCH: &str = "patch.crates-io.ricemath-core.path=\\\"vendor/generated/num-core\\\"";
 
 fn check_common(name: &str, text: &str) -> Result<(), String> {
     let plain = text.replace("\\\"", "\"");
@@ -64,7 +59,6 @@ fn check_common(name: &str, text: &str) -> Result<(), String> {
 
 #[test]
 fn native_alpine_and_emulated_jobs_test_the_unpacked_package() -> Result<(), String> {
-    let _ = PATCH;
     let text = read(".github/workflows/release-ci.yml")?;
     let native = job(&text, "native")?;
     check_common("native", native)?;
