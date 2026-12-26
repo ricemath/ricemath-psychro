@@ -48,9 +48,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ```rust run
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    use ricemath_psychro::{si, Measured};
-    let t = Measured::new(25.0, 0.1)?;
-    let rh = Measured::new(0.5, 0.01)?;
+    use ricemath_psychro::{si, Measured, UncertainError};
+    let t = Measured::new(25.0, 0.1).map_err(UncertainError::from)?;
+    let rh = Measured::new(0.5, 0.01).map_err(UncertainError::from)?;
     let pressure = si::sat_vap_pres_u(t)?;
     let state = si::calc_from_rel_hum_u(t, rh, Measured::exact(101_325.0))?;
     let humidity = state.hum_ratio?;
@@ -639,12 +639,12 @@ or a call with no output left, returns an error.
 
 ```rust run
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    use ricemath_psychro::{si, Measured};
-    let corner = si::sat_vap_pres_u(Measured::new(0.01, 0.1)?)?;
+    use ricemath_psychro::{si, Measured, UncertainError};
+    let corner = si::sat_vap_pres_u(Measured::new(0.01, 0.1).map_err(UncertainError::from)?)?;
     let warning = corner.warning.ok_or("missing corner warning")?;
     println!("{:?}: {}", warning.kind, warning.input);
     let state = si::calc_from_rel_hum_u(
-        Measured::new(2.0, 0.05)?, Measured::new(0.69, 0.01)?,
+        Measured::new(2.0, 0.05).map_err(UncertainError::from)?, Measured::new(0.69, 0.01).map_err(UncertainError::from)?,
         Measured::exact(101_325.0))?;
     println!("humidity available: {}; wet bulb unavailable: {}",
         state.hum_ratio.is_ok(), state.t_wet_bulb.is_err());
