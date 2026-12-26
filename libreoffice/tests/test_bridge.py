@@ -242,6 +242,7 @@ class LibreOfficeTest(unittest.TestCase):
         self.assertEqual(len(table), len(cases))
         for (fid, _, _, want), got in zip(cases, table):
             for i, value in enumerate(want):
+                self.assertNotRegex(got[i], r"^(Err|#)", f"{fid}[{i}] {got[i]}")
                 have = float(got[i])
                 self.assertLessEqual(abs(have - value), 1e-4 * (abs(value) + 1e-3), f"{fid}[{i}]")
 
