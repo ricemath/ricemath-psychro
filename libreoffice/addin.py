@@ -4,7 +4,6 @@
 import os
 import sys
 
-import uno  # pyright: ignore[reportMissingImports]
 import unohelper  # pyright: ignore[reportMissingImports]
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -24,11 +23,15 @@ class AddIn(unohelper.Base, XPsychro):
 
 # The methods go on the class itself, not through a base class: Calc finds them by name there.
 def _typed(method):
-    """Wrap a method so a range result is a typed UNO sequence of sequences that Calc reads."""
+    """Wrap a method so that it returns a sequence of rows, the form Calc reads.
+
+    The IDL declares the result as sequence< sequence< any > >: Calc reads a range result only
+    from that type, and shows a one-cell result as its single value.
+    """
     def call(self, *args):
         result = method(self, *args)
-        if isinstance(result, tuple):
-            return uno.Any("[][]any", result)
+        if not isinstance(result, tuple):
+            return ((result,),)
         return result
 
     return call

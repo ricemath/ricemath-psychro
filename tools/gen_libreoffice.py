@@ -80,7 +80,7 @@ def idl(offered: list[dict]) -> str:
     lines = ["module com { module ricemath { module psychro {", "  interface XPsychro {"]
     for fn in offered:
         args = ", ".join(f"[in] any {camel(p)}" for p in fn["inputs"])
-        lines.append(f"    any {fn['method']}( {args} );")
+        lines.append(f"    sequence< sequence< any > > {fn['method']}( {args} );")
     lines += ["  };", "}; }; };", ""]
     return "\n".join(lines)
 

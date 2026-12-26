@@ -97,7 +97,7 @@ class FilesTest(unittest.TestCase):
 
     def test_each_idl_method_has_a_python_method_and_an_xcu_node(self):
         idl = (LO / "XAddIn.idl").read_text(encoding="utf-8")
-        names = re.findall(r"any (\w+)\(", idl)
+        names = re.findall(r"any > > (\w+)\(", idl)
         self.assertEqual(len(names), len(psychro_table.FUNCTIONS))
         methods = (LO / "generated" / "psychro_methods.py").read_text(encoding="utf-8")
         xcu = ET.parse(LO / "addin.xcu").getroot()
