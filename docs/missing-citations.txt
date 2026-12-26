@@ -1,7 +1,3 @@
-Measured::exact	next part
-Measured::new	next part
-Measured::std_dev	next part
-Measured::value	next part
 bypass_factor_of	next part
 calc_from_rel_hum	next part
 calc_from_t_dew_point	next part

@@ -2533,7 +2533,7 @@ The [validation report](https://github.com/ricemath/ricemath-psychro/blob/main/v
 The counts for routes T and M are report rows. They do not show general coverage of the model.
 
 <!-- bibliography:begin -->
-Sources: 20 of 83 public functions show a complete source and method; 63 are still open. See [the list of sources](docs/pages/bibliography.md).
+Sources: 20 of 79 public functions show a complete source and method; 59 are still open. See [the list of sources](docs/pages/bibliography.md).
 <!-- bibliography:end -->
 
 ---
