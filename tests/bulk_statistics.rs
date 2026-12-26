@@ -206,7 +206,11 @@ fn summary_for_each_group() {
         assert_eq!(s.count(), u(rows.len()));
         assert_eq!(
             s.failed(),
-            (0..ROWS).filter(|i| i % 3 == g && status[*i] != 0).count()
+            (0..ROWS)
+                .filter(|i| i % 3 == g && status[*i] != 0)
+                .count()
+                .try_into()
+                .unwrap()
         );
         assert!(close(
             s.mean().unwrap(),
