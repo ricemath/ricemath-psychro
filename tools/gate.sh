@@ -47,6 +47,10 @@ esac
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
+step "shared number crate copy matches its SNAPSHOT (self-test first)"
+python3 -I tools/check_core_snapshot.py --self-test
+python3 -I tools/check_core_snapshot.py
+
 step "public text describes user-visible behavior"
 bash tools/lint/check_user_text.sh
 python3 -I tools/check_user_text.py --self-test

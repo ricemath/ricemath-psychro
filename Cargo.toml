@@ -41,6 +41,12 @@ simd = []
 # Owner decision 2026-11-28: pin the portable math backend for reproducible bits.
 [dependencies]
 libm = { version = "=0.2.16", default-features = false, features = ["force-soft-floats"] }
+# Owner exception 2026-12-25: the shared number crate, the checked copy in vendor/generated/num-core/.
+num_core = { package = "ricemath-core", version = "0.1.3" }
+
+# Until version 0.1.3 is published, the checked copy is the source.
+[patch.crates-io]
+ricemath-core = { path = "vendor/generated/num-core" }
 
 # Tests only: they read the fixture (JSON lines) and the spec (YAML) files. Not a dependency of
 # the library.

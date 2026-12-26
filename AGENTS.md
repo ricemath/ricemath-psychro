@@ -12,7 +12,7 @@
 2. Code sources you may read are those in `PROVENANCE.md` only (today: PsychroLib at the commit
    named there, MIT). To add one: check its licence, then add a row to `PROVENANCE.md` first.
 3. Allowed licences for code you read or port from: MIT, BSD, Apache-2.0, Boost, ISC, public
-   domain. Dependencies of the library: none (a dependency needs the owner's approval).
+   domain. Dependencies of the library: none (a dependency needs the owner's approval). Owner exception 2026-12-25: the library may also depend on the shared number crate (alias `num_core`): the checked copy in `vendor/generated/num-core/`, written only by the factory import step, with `[patch.crates-io]` until version 0.1.3 is published, then its registry version. No other dependency.
 4. Code and comments name no build box and no development branch.
 5. Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.
 
