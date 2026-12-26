@@ -465,7 +465,7 @@ pub struct RmAirState {
 /// The whole state of moist air in one call (SI units).
 ///
 /// `kind` is 0 for relative humidity, 1 for dew point (degC), 2 for wet bulb (degC).
-/// An unknown `kind` gives code 1 with the position of `kind`. On error nothing is written.
+/// An unknown `kind` gives code 1 + 256 * 2. On error nothing is written.
 ///
 /// # Safety
 /// `out` must be null or aligned and writable for one value.
@@ -481,10 +481,10 @@ pub unsafe extern "C" fn rm_psychro_air_state_si(
     if out.is_null() {
         return 5;
     }
-    let input = match kind {
-        0 => AirInput::RelativeHumidity(second),
-        1 => AirInput::DewPoint(second),
-        2 => AirInput::WetBulb(second),
+    let (input, name) = match kind {
+        0 => (AirInput::RelativeHumidity(second), "rel_hum"),
+        1 => (AirInput::DewPoint(second), "t_dew_point"),
+        2 => (AirInput::WetBulb(second), "t_wet_bulb"),
         _ => return 1 + 256 * 2,
     };
     match air_state(t_dry_bulb, input, pressure) {
@@ -509,7 +509,7 @@ pub unsafe extern "C" fn rm_psychro_air_state_si(
             }
             0
         }
-        Err(e) => error_code(e, &["t_dry_bulb", "kind", "second", "pressure"]),
+        Err(e) => error_code(e, &["t_dry_bulb", name, "pressure"]),
     }
 }
 
