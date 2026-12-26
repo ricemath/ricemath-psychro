@@ -90,7 +90,10 @@ def test_each_function_follows_the_unit_system() -> None:
         outputs = [value["name"] for value in spec["outputs"]]
         want = tuple(result[key] for key in outputs)
         check(function(*args), want if name in STATE_NAMES else want[0])
-    check(set(counts), {(n, v) for n, info in psy.functions.items() for v in info.variants})
+    check(
+        set(counts),
+        {(n, v) for n, info in psy.functions.items() for v in info.variants},
+    )
 
 
 def test_temperature_conversions_ignore_the_unit_system() -> None:
@@ -111,7 +114,12 @@ def test_state_tuple_order() -> None:
         "si",
         {"t_dry_bulb": 25.0, "rel_hum": 0.5, "pressure": 101325.0},
     )
-    tail = (air.vap_pres, air.moist_air_enthalpy, air.moist_air_volume, air.degree_of_saturation)
+    tail = (
+        air.vap_pres,
+        air.moist_air_enthalpy,
+        air.moist_air_volume,
+        air.degree_of_saturation,
+    )
     check(
         psychrolib.CalcPsychrometricsFromRelHum(25.0, 0.5, 101325.0),
         (air.hum_ratio, air.t_wet_bulb, air.t_dew_point, *tail),

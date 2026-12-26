@@ -21,7 +21,12 @@ ROOT = Path(__file__).resolve().parents[2]
 
 @pytest.mark.parametrize(
     "name",
-    ["moist_air_enthalpy", "sat_vap_pres", "t_wet_bulb_from_rel_hum", "calc_from_rel_hum"],
+    [
+        "moist_air_enthalpy",
+        "sat_vap_pres",
+        "t_wet_bulb_from_rel_hum",
+        "calc_from_rel_hum",
+    ],
 )
 @pytest.mark.parametrize("variant", ["si", "ip"])
 def test_fixture_bits(name: str, variant: str) -> None:
@@ -67,7 +72,10 @@ def test_failures() -> None:
     for inputs in ({}, {"t_dry_bulb": 20, "extra": 1}):
         with pytest.raises(TypeError, match=r"t_dry_bulb|extra"):
             psy.call("sat_vap_pres", "si", inputs)
-    for value, error in ((500, psy.OutOfRangeError), (float("nan"), psy.NonFiniteError)):
+    for value, error in (
+        (500, psy.OutOfRangeError),
+        (float("nan"), psy.NonFiniteError),
+    ):
         with pytest.raises(error) as caught:
             psy.call("sat_vap_pres", "si", {"t_dry_bulb": value})
         check(caught.value.input, "t_dry_bulb")
@@ -88,7 +96,13 @@ def test_contract(tmp_path: Path) -> None:
         obj = getattr(psy, name)
         if inspect.isfunction(obj):
             expected = [arg.arg for arg in nodes[name].args.args]
-            check(list(inspect.signature(obj).parameters), expected)
+            # The stub lists positional names; `**statistics` is a catch-all, so it is left out.
+            named = [
+                key
+                for key, par in inspect.signature(obj).parameters.items()
+                if par.kind is not inspect.Parameter.VAR_KEYWORD
+            ]
+            check(named, expected)
         if name == "FunctionInfo":
             expected = [
                 n.target.id

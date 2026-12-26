@@ -57,6 +57,6 @@ def test_state_errors_and_equality(suffix: str) -> None:
     with pytest.raises(psy.UnknownVariantError):
         state("calc_from_rel_hum", "bad", inputs)
     with pytest.raises(psy.OutOfRangeError):
-        state("calc_from_rel_hum", "si", {**inputs, "rel_hum": 2.0})
+        state("calc_from_rel_hum", "si", inputs | {"rel_hum": 2.0})
     with pytest.raises(TypeError):
         state("calc_from_rel_hum", "si", {"t_dry_bulb": 25.0})

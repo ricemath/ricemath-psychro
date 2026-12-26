@@ -67,7 +67,9 @@ def bits(value: float) -> bytes:
 
 
 @pytest.mark.parametrize("invoke", [psy.call, _call.call])
-def test_reference_gradients(invoke: Callable[[str, str, Mapping[str, Any]], Any]) -> None:
+def test_reference_gradients(
+    invoke: Callable[[str, str, Mapping[str, Any]], Any],
+) -> None:
     """Given reference rows, when measured inputs run, then bits and gradients agree."""
     source = Path(__file__).resolve().parents[2] / "tests/data/uncertain_reference.tsv"
     for line in source.read_text().splitlines():
@@ -147,7 +149,9 @@ def test_batch_rejects_measured() -> None:
 
 
 @pytest.mark.parametrize("invoke", [psy.call, _call.call, psy.call32, _call.call32])
-def test_correlated_corner(invoke: Callable[[str, str, Mapping[str, Any]], Any]) -> None:
+def test_correlated_corner(
+    invoke: Callable[[str, str, Mapping[str, Any]], Any],
+) -> None:
     """Given linked branch inputs, when propagated, then the full covariance is used."""
     x = Measured(20, 0.2)
     result = invoke("rel_hum_from_t_dew_point", "si", {"t_dry_bulb": x, "t_dew_point": x + 0})
@@ -161,7 +165,11 @@ def test_correlated_corner(invoke: Callable[[str, str, Mapping[str, Any]], Any])
 )
 def test_partial_state(invoke: Callable[[str, str, Mapping[str, Any]], Any]) -> None:
     """Given a jump in one field, when a state runs, then others and reasons survive."""
-    inputs = {"t_dry_bulb": Measured(2, 0.05), "rel_hum": Measured(0.69, 0.01), "pressure": 101325}
+    inputs = {
+        "t_dry_bulb": Measured(2, 0.05),
+        "rel_hum": Measured(0.69, 0.01),
+        "pressure": 101325,
+    }
     result = invoke("calc_from_rel_hum", "si", inputs)
     check(result.t_wet_bulb is None, expected=True)
     check("jump" in result.unavailable["t_wet_bulb"], expected=True)

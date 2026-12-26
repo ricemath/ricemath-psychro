@@ -531,6 +531,8 @@ pub unsafe extern "C" fn rm_psychro_dry_air_density_si(t_dry_bulb: f64, pressure
 
 batch_api!(rm_psychro_dry_air_density_si_batch, dry_air_density_values, Si, f64, t_dry_bulb, pressure);
 
+stats_batch_api!(rm_psychro_dry_air_density_si_batch_stats, dry_air_density_values_stats, Si, t_dry_bulb, pressure);
+
 #[doc = "Density of dry air from dry-bulb temperature and pressure."]
 ///
 /// # Safety
@@ -572,6 +574,8 @@ pub unsafe extern "C" fn rm_psychro_dry_air_density_ip(t_dry_bulb: f64, pressure
 }
 
 batch_api!(rm_psychro_dry_air_density_ip_batch, dry_air_density_values, Ip, f64, t_dry_bulb, pressure);
+
+stats_batch_api!(rm_psychro_dry_air_density_ip_batch_stats, dry_air_density_values_stats, Ip, t_dry_bulb, pressure);
 
 #[doc = "Density of dry air from dry-bulb temperature and pressure."]
 ///
@@ -1147,6 +1151,8 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_vap_pres_si(vap_pres: f64, pr
 
 batch_api!(rm_psychro_hum_ratio_from_vap_pres_si_batch, hum_ratio_from_vap_pres_values, Si, f64, vap_pres, pressure);
 
+stats_batch_api!(rm_psychro_hum_ratio_from_vap_pres_si_batch_stats, hum_ratio_from_vap_pres_values_stats, Si, vap_pres, pressure);
+
 #[doc = "Humidity ratio from vapour pressure and total pressure."]
 ///
 /// # Safety
@@ -1188,6 +1194,8 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_vap_pres_ip(vap_pres: f64, pr
 }
 
 batch_api!(rm_psychro_hum_ratio_from_vap_pres_ip_batch, hum_ratio_from_vap_pres_values, Ip, f64, vap_pres, pressure);
+
+stats_batch_api!(rm_psychro_hum_ratio_from_vap_pres_ip_batch_stats, hum_ratio_from_vap_pres_values_stats, Ip, vap_pres, pressure);
 
 #[doc = "Humidity ratio from vapour pressure and total pressure."]
 ///
@@ -1231,6 +1239,8 @@ pub unsafe extern "C" fn rm_psychro_moist_air_density_si(t_dry_bulb: f64, hum_ra
 
 batch_api!(rm_psychro_moist_air_density_si_batch, moist_air_density_values, Si, f64, t_dry_bulb, hum_ratio, pressure);
 
+stats_batch_api!(rm_psychro_moist_air_density_si_batch_stats, moist_air_density_values_stats, Si, t_dry_bulb, hum_ratio, pressure);
+
 #[doc = "Density of moist air: mass of dry air plus water per volume."]
 ///
 /// # Safety
@@ -1272,6 +1282,8 @@ pub unsafe extern "C" fn rm_psychro_moist_air_density_ip(t_dry_bulb: f64, hum_ra
 }
 
 batch_api!(rm_psychro_moist_air_density_ip_batch, moist_air_density_values, Ip, f64, t_dry_bulb, hum_ratio, pressure);
+
+stats_batch_api!(rm_psychro_moist_air_density_ip_batch_stats, moist_air_density_values_stats, Ip, t_dry_bulb, hum_ratio, pressure);
 
 #[doc = "Density of moist air: mass of dry air plus water per volume."]
 ///
@@ -1315,6 +1327,8 @@ pub unsafe extern "C" fn rm_psychro_moist_air_enthalpy_si(t_dry_bulb: f64, hum_r
 
 batch_api!(rm_psychro_moist_air_enthalpy_si_batch, moist_air_enthalpy_values, Si, f64, t_dry_bulb, hum_ratio);
 
+stats_batch_api!(rm_psychro_moist_air_enthalpy_si_batch_stats, moist_air_enthalpy_values_stats, Si, t_dry_bulb, hum_ratio);
+
 #[doc = "Enthalpy of moist air per mass of dry air."]
 ///
 /// # Safety
@@ -1356,6 +1370,8 @@ pub unsafe extern "C" fn rm_psychro_moist_air_enthalpy_ip(t_dry_bulb: f64, hum_r
 }
 
 batch_api!(rm_psychro_moist_air_enthalpy_ip_batch, moist_air_enthalpy_values, Ip, f64, t_dry_bulb, hum_ratio);
+
+stats_batch_api!(rm_psychro_moist_air_enthalpy_ip_batch_stats, moist_air_enthalpy_values_stats, Ip, t_dry_bulb, hum_ratio);
 
 #[doc = "Enthalpy of moist air per mass of dry air."]
 ///
@@ -1399,6 +1415,8 @@ pub unsafe extern "C" fn rm_psychro_moist_air_volume_si(t_dry_bulb: f64, hum_rat
 
 batch_api!(rm_psychro_moist_air_volume_si_batch, moist_air_volume_values, Si, f64, t_dry_bulb, hum_ratio, pressure);
 
+stats_batch_api!(rm_psychro_moist_air_volume_si_batch_stats, moist_air_volume_values_stats, Si, t_dry_bulb, hum_ratio, pressure);
+
 #[doc = "Specific volume of moist air per mass of dry air."]
 ///
 /// # Safety
@@ -1440,6 +1458,8 @@ pub unsafe extern "C" fn rm_psychro_moist_air_volume_ip(t_dry_bulb: f64, hum_rat
 }
 
 batch_api!(rm_psychro_moist_air_volume_ip_batch, moist_air_volume_values, Ip, f64, t_dry_bulb, hum_ratio, pressure);
+
+stats_batch_api!(rm_psychro_moist_air_volume_ip_batch_stats, moist_air_volume_values_stats, Ip, t_dry_bulb, hum_ratio, pressure);
 
 #[doc = "Specific volume of moist air per mass of dry air."]
 ///
@@ -2737,6 +2757,8 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si(en
 
 batch_api!(rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_batch, t_dry_bulb_from_enthalpy_and_hum_ratio_values, Si, f64, enthalpy, hum_ratio);
 
+stats_batch_api!(rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_batch_stats, t_dry_bulb_from_enthalpy_and_hum_ratio_values_stats, Si, enthalpy, hum_ratio);
+
 #[doc = "Dry-bulb temperature from moist-air enthalpy and humidity ratio."]
 ///
 /// # Safety
@@ -2778,6 +2800,8 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip(en
 }
 
 batch_api!(rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_batch, t_dry_bulb_from_enthalpy_and_hum_ratio_values, Ip, f64, enthalpy, hum_ratio);
+
+stats_batch_api!(rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_batch_stats, t_dry_bulb_from_enthalpy_and_hum_ratio_values_stats, Ip, enthalpy, hum_ratio);
 
 #[doc = "Dry-bulb temperature from moist-air enthalpy and humidity ratio."]
 ///
