@@ -283,7 +283,7 @@ def counts(root: Path):
 
 def tick(text: str) -> str:
     """Put backticks round code-like words (clippy doc_markdown): PsychroLib, paths, CamelCase names."""
-    return re.sub(r"(?<![`\w/])(PsychroLib|[\w.]+(?:/[\w.]+)+|[A-Z][a-z]+(?:[A-Z][a-z0-9]+)+)(?![`\w/])",
+    return re.sub(r"(?<![`\w/])(PsychroLib|[\w.]+(?:/[\w.]+)+|[A-Z][a-z]+(?:[A-Z][A-Za-z0-9]*)+)(?![`\w/])",
                   lambda m: f"`{m.group(1)}`", text)
 
 

@@ -148,8 +148,8 @@ pub fn calc_from_rel_hum(
 /// * Method: `docs/methods/si-ip.md#calc_from_t_dew_point`.
 /// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
 ///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
-///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function CalcPsychrometricsFromTDewPoint
-///   and its docstring; read directly.
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function
+///   `CalcPsychrometricsFromTDewPoint` and its docstring; read directly.
 /// * Meyer, D. and Thevenard, D. (2019), `PsychroLib`: a library of psychrometric functions to
 ///   calculate thermodynamic properties of air; Summary (`paper/paper.md` of the `PsychroLib`
 ///   repository at the same commit); read directly.
@@ -223,7 +223,7 @@ pub fn calc_from_t_dew_point(
 /// * Method: `docs/methods/si-ip.md#calc_from_t_wet_bulb`.
 /// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
 ///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
-///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function CalcPsychrometricsFromTWetBulb
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `CalcPsychrometricsFromTWetBulb`
 ///   and its docstring; read directly.
 /// * Meyer, D. and Thevenard, D. (2019), `PsychroLib`: a library of psychrometric functions to
 ///   calculate thermodynamic properties of air; Summary (`paper/paper.md` of the `PsychroLib`
@@ -532,7 +532,7 @@ pub fn dry_air_volume(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
 /// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
 ///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
 ///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function
-///   GetHumRatioFromEnthalpyAndTDryBulb and its docstring; read directly.
+///   `GetHumRatioFromEnthalpyAndTDryBulb` and its docstring; read directly.
 pub fn hum_ratio_from_enthalpy_and_t_dry_bulb(
     enthalpy: f32,
     t_dry_bulb: f32,
@@ -718,8 +718,8 @@ pub fn hum_ratio_from_specific_hum(specific_hum: f32) -> Result<f32, Error> {
 /// * Method: `docs/methods/si-ip.md#hum_ratio_from_t_dew_point`.
 /// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
 ///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
-///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromTDewPoint and its
-///   docstring; read directly.
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetHumRatioFromTDewPoint` and
+///   its docstring; read directly.
 pub fn hum_ratio_from_t_dew_point(t_dew_point: f32, pressure: f32) -> Result<f32, Error> {
     ip::hum_ratio_from_t_dew_point(f64::from(t_dew_point), f64::from(pressure))
         .map(crate::single_precision::round_to_f32)
@@ -782,8 +782,8 @@ pub fn hum_ratio_from_t_dew_point(t_dew_point: f32, pressure: f32) -> Result<f32
 /// * Method: `docs/methods/si-ip.md#hum_ratio_from_t_wet_bulb`.
 /// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
 ///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
-///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromTWetBulb and its
-///   docstring; read directly.
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetHumRatioFromTWetBulb` and
+///   its docstring; read directly.
 pub fn hum_ratio_from_t_wet_bulb(
     t_dry_bulb: f32,
     t_wet_bulb: f32,
@@ -1158,7 +1158,7 @@ pub fn rel_hum_from_hum_ratio(
 /// * Method: `docs/methods/si-ip.md#rel_hum_from_t_dew_point`.
 /// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
 ///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
-///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromTDewPoint and its
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetRelHumFromTDewPoint` and its
 ///   docstring; read directly.
 pub fn rel_hum_from_t_dew_point(t_dry_bulb: f32, t_dew_point: f32) -> Result<f32, Error> {
     ip::rel_hum_from_t_dew_point(f64::from(t_dry_bulb), f64::from(t_dew_point))
@@ -1218,7 +1218,7 @@ pub fn rel_hum_from_t_dew_point(t_dry_bulb: f32, t_dew_point: f32) -> Result<f32
 /// * Method: `docs/methods/si-ip.md#rel_hum_from_t_wet_bulb`.
 /// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
 ///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
-///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromTWetBulb and its
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetRelHumFromTWetBulb` and its
 ///   docstring; read directly.
 pub fn rel_hum_from_t_wet_bulb(
     t_dry_bulb: f32,
@@ -1821,8 +1821,8 @@ pub fn station_pressure(
 /// * Method: `docs/methods/si-ip.md#t_dew_point_from_hum_ratio`.
 /// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
 ///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
-///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromHumRatio and its
-///   docstring; read directly.
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTDewPointFromHumRatio` and
+///   its docstring; read directly.
 pub fn t_dew_point_from_hum_ratio(
     t_dry_bulb: f32,
     hum_ratio: f32,
@@ -1888,7 +1888,7 @@ pub fn t_dew_point_from_hum_ratio(
 /// * Method: `docs/methods/si-ip.md#t_dew_point_from_rel_hum`.
 /// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
 ///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
-///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromRelHum and its
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTDewPointFromRelHum` and its
 ///   docstring; read directly.
 pub fn t_dew_point_from_rel_hum(t_dry_bulb: f32, rel_hum: f32) -> Result<f32, Error> {
     ip::t_dew_point_from_rel_hum(f64::from(t_dry_bulb), f64::from(rel_hum))
@@ -1948,8 +1948,8 @@ pub fn t_dew_point_from_rel_hum(t_dry_bulb: f32, rel_hum: f32) -> Result<f32, Er
 /// * Method: `docs/methods/si-ip.md#t_dew_point_from_t_wet_bulb`.
 /// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
 ///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
-///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromTWetBulb and its
-///   docstring; read directly.
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTDewPointFromTWetBulb` and
+///   its docstring; read directly.
 pub fn t_dew_point_from_t_wet_bulb(
     t_dry_bulb: f32,
     t_wet_bulb: f32,
@@ -2015,8 +2015,8 @@ pub fn t_dew_point_from_t_wet_bulb(
 /// * Method: `docs/methods/si-ip.md#t_dew_point_from_vap_pres`.
 /// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
 ///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
-///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromVapPres and its
-///   docstring; read directly.
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTDewPointFromVapPres` and
+///   its docstring; read directly.
 pub fn t_dew_point_from_vap_pres(t_dry_bulb: f32, vap_pres: f32) -> Result<f32, Error> {
     ip::t_dew_point_from_vap_pres(f64::from(t_dry_bulb), f64::from(vap_pres))
         .map(crate::single_precision::round_to_f32)
@@ -2071,7 +2071,7 @@ pub fn t_dew_point_from_vap_pres(t_dry_bulb: f32, vap_pres: f32) -> Result<f32, 
 /// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
 ///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
 ///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function
-///   GetTDryBulbFromEnthalpyAndHumRatio and its docstring; read directly.
+///   `GetTDryBulbFromEnthalpyAndHumRatio` and its docstring; read directly.
 pub fn t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy: f32, hum_ratio: f32) -> Result<f32, Error> {
     ip::t_dry_bulb_from_enthalpy_and_hum_ratio(f64::from(enthalpy), f64::from(hum_ratio))
         .map(crate::single_precision::round_to_f32)
@@ -2125,7 +2125,7 @@ pub fn t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy: f32, hum_ratio: f32) -> 
 /// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
 ///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
 ///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function
-///   GetTDryBulbFromMoistAirVolumeAndHumRatio and its docstring; read directly.
+///   `GetTDryBulbFromMoistAirVolumeAndHumRatio` and its docstring; read directly.
 pub fn t_dry_bulb_from_moist_air_volume_and_hum_ratio(
     volume: f32,
     hum_ratio: f32,
@@ -2184,7 +2184,7 @@ pub fn t_dry_bulb_from_moist_air_volume_and_hum_ratio(
 /// * Method: `docs/methods/si-ip.md#t_fahrenheit_from_t_rankine`.
 /// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
 ///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
-///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTFahrenheitFromTRankine and
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTFahrenheitFromTRankine` and
 ///   its docstring; read directly.
 pub fn t_fahrenheit_from_t_rankine(t_rankine: f32) -> Result<f32, Error> {
     ip::t_fahrenheit_from_t_rankine(f64::from(t_rankine)).map(crate::single_precision::round_to_f32)
@@ -2235,7 +2235,7 @@ pub fn t_fahrenheit_from_t_rankine(t_rankine: f32) -> Result<f32, Error> {
 /// * Method: `docs/methods/si-ip.md#t_rankine_from_t_fahrenheit`.
 /// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
 ///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
-///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTRankineFromTFahrenheit and
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTRankineFromTFahrenheit` and
 ///   its docstring; read directly.
 pub fn t_rankine_from_t_fahrenheit(t_fahrenheit: f32) -> Result<f32, Error> {
     ip::t_rankine_from_t_fahrenheit(f64::from(t_fahrenheit))
@@ -2295,8 +2295,8 @@ pub fn t_rankine_from_t_fahrenheit(t_fahrenheit: f32) -> Result<f32, Error> {
 /// * Method: `docs/methods/si-ip.md#t_wet_bulb_from_hum_ratio`.
 /// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
 ///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
-///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromHumRatio and its
-///   docstring; read directly.
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTWetBulbFromHumRatio` and
+///   its docstring; read directly.
 pub fn t_wet_bulb_from_hum_ratio(
     t_dry_bulb: f32,
     hum_ratio: f32,
@@ -2364,7 +2364,7 @@ pub fn t_wet_bulb_from_hum_ratio(
 /// * Method: `docs/methods/si-ip.md#t_wet_bulb_from_rel_hum`.
 /// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
 ///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
-///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromRelHum and its
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTWetBulbFromRelHum` and its
 ///   docstring; read directly.
 pub fn t_wet_bulb_from_rel_hum(t_dry_bulb: f32, rel_hum: f32, pressure: f32) -> Result<f32, Error> {
     ip::t_wet_bulb_from_rel_hum(
@@ -2428,8 +2428,8 @@ pub fn t_wet_bulb_from_rel_hum(t_dry_bulb: f32, rel_hum: f32, pressure: f32) -> 
 /// * Method: `docs/methods/si-ip.md#t_wet_bulb_from_t_dew_point`.
 /// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
 ///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
-///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromTDewPoint and its
-///   docstring; read directly.
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTWetBulbFromTDewPoint` and
+///   its docstring; read directly.
 pub fn t_wet_bulb_from_t_dew_point(
     t_dry_bulb: f32,
     t_dew_point: f32,
@@ -2606,8 +2606,8 @@ pub fn vap_pres_from_rel_hum(t_dry_bulb: f32, rel_hum: f32) -> Result<f32, Error
 /// * Method: `docs/methods/si-ip.md#vap_pres_from_t_dew_point`.
 /// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
 ///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
-///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetVapPresFromTDewPoint and its
-///   docstring; read directly.
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetVapPresFromTDewPoint` and
+///   its docstring; read directly.
 pub fn vap_pres_from_t_dew_point(t_dew_point: f32) -> Result<f32, Error> {
     ip::vap_pres_from_t_dew_point(f64::from(t_dew_point)).map(crate::single_precision::round_to_f32)
 }
