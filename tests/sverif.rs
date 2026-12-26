@@ -3,7 +3,6 @@ mod common;
 mod tool_present;
 use common::replay32::{tol32, ulps_of};
 use common::{Args, load_spec};
-use core::fmt::Write as _;
 use std::io::Write;
 use tool_present::tool_present;
 
