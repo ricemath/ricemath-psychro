@@ -1,7 +1,7 @@
 """Make notebooks/first_steps.ipynb from notebooks/first_steps.md (standard library only).
 
 Run: python3 -I tools/gen_notebook.py            (write the notebook)
-     python3 -I tools/gen_notebook.py --check    (fail if the notebook is not what the generator makes)
+     python3 -I tools/gen_notebook.py --check    (fail if the notebook differs from the generator)
 
 The .md file has ordinary paragraphs, headings and ```python blocks. Paragraphs and headings
 become markdown cells; each ```python block becomes a code cell. The code cells run one after
@@ -9,6 +9,7 @@ the other in one namespace. The printed text and the value of the last expressio
 as outputs. Lines that start with % (IPython magics) are not run, but stay in the notebook.
 The same input gives the same bytes: cell ids come from a hash, and the JSON is sorted.
 """
+
 import ast
 import contextlib
 import hashlib
@@ -20,13 +21,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "notebooks" / "first_steps.md"
 TARGET = ROOT / "notebooks" / "first_steps.ipynb"
+UNCLOSED = "unclosed ```python block in first_steps.md"
 
 
-def parse_markdown(text):
+def parse_markdown(text: str) -> list[tuple[str, str]]:
     """Split the .md text into ("markdown", text) and ("code", text) cells."""
-    cells = []
-    prose = []
-    code = None
+    cells: list[tuple[str, str]] = []
+    prose: list[str] = []
+    code: list[str] | None = None
     for line in text.splitlines():
         if code is not None:
             if line.strip() == "```":
@@ -44,18 +46,18 @@ def parse_markdown(text):
         elif line.strip() != "":
             prose.append(line)
     if code is not None:
-        raise ValueError("unclosed ```python block in first_steps.md")
+        raise ValueError(UNCLOSED)
     if prose:
         cells.append(("markdown", "\n".join(prose).strip() + "\n"))
     return cells
 
 
-def runnable(code):
+def runnable(code: str) -> str:
     """Return the code with IPython magic lines (starting with %) left out."""
     return "\n".join(line for line in code.splitlines() if not line.startswith("%")) + "\n"
 
 
-def run_code(code, namespace):
+def run_code(code: str, namespace: dict) -> tuple[str, str | None]:
     """Run one code cell; return (printed text, repr of last expression or None)."""
     tree = ast.parse(runnable(code))
     last = None
@@ -64,38 +66,34 @@ def run_code(code, namespace):
     out = io.StringIO()
     value = None
     with contextlib.redirect_stdout(out):
-        exec(compile(tree, "<cell>", "exec"), namespace)
+        # The notebook is code by design: its cells run here, in one namespace.
+        exec(compile(tree, "<cell>", "exec"), namespace)  # noqa: S102
         if last is not None:
-            result = eval(compile(last, "<cell>", "eval"), namespace)
+            result = eval(compile(last, "<cell>", "eval"), namespace)  # noqa: S307
             if result is not None:
                 value = repr(result)
     return out.getvalue(), value
 
 
-def run_cells(cells):
+def run_cells(cells: list[tuple[str, str]]) -> list[tuple[str, str | None]]:
     """Run the code cells in order in one namespace; return one (text, value) per code cell."""
-    namespace = {"__name__": "__notebook__"}
-    results = []
-    for kind, text in cells:
-        if kind == "code":
-            results.append(run_code(text, namespace))
-    return results
+    namespace: dict = {"__name__": "__notebook__"}
+    return [run_code(text, namespace) for kind, text in cells if kind == "code"]
 
 
-def cell_id(index, kind, text):
+def cell_id(index: int, kind: str, text: str) -> str:
     """Return a stable 8-digit hex id for a cell."""
-    digest = hashlib.sha256(f"{index}:{kind}:{text}".encode("utf-8")).hexdigest()
-    return digest[:8]
+    return hashlib.sha256(f"{index}:{kind}:{text}".encode()).hexdigest()[:8]
 
 
-def lines_of(text):
+def lines_of(text: str) -> list[str]:
     """Split text into notebook source lines, each keeping its newline."""
     return text.splitlines(keepends=True)
 
 
-def build(cells):
+def build(cells: list[tuple[str, str]]) -> dict:
     """Return the notebook as a dict in nbformat 4.5."""
-    out_cells = []
+    out_cells: list[dict] = []
     results = iter(run_cells(cells))
     count = 0
     for index, (kind, text) in enumerate(cells):
@@ -106,7 +104,7 @@ def build(cells):
             continue
         count += 1
         printed, value = next(results)
-        outputs = []
+        outputs: list[dict] = []
         if printed:
             outputs.append({"output_type": "stream", "name": "stdout",
                             "text": lines_of(printed)})
@@ -127,12 +125,13 @@ def build(cells):
     }
 
 
-def render(cells):
+def render(cells: list[tuple[str, str]]) -> str:
     """Return the notebook file text."""
     return json.dumps(build(cells), indent=1, sort_keys=True, ensure_ascii=False) + "\n"
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Write the notebook, or with --check compare it with what the generator makes."""
     # The cells import the package from the checkout; -I ignores PYTHONPATH, so add it here.
     sys.path.insert(0, str(ROOT / "python"))
     cells = parse_markdown(SOURCE.read_text(encoding="utf-8"))
