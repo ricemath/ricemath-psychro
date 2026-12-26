@@ -4,6 +4,7 @@
 import os
 import sys
 
+import uno  # pyright: ignore[reportMissingImports]
 import unohelper  # pyright: ignore[reportMissingImports]
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -22,8 +23,19 @@ class AddIn(unohelper.Base, XPsychro):
 
 
 # The methods go on the class itself, not through a base class: Calc finds them by name there.
+def _typed(method):
+    """Wrap a method so a range result is a typed UNO sequence of sequences that Calc reads."""
+    def call(self, *args):
+        result = method(self, *args)
+        if isinstance(result, tuple):
+            return uno.Any("[][]any", result)
+        return result
+
+    return call
+
+
 for _name, _id in METHODS:
-    setattr(AddIn, _name, Methods.__dict__[_name])
+    setattr(AddIn, _name, _typed(Methods.__dict__[_name]))
 
 
 g_ImplementationHelper = unohelper.ImplementationHelper()
