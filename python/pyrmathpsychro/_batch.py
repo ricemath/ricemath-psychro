@@ -124,7 +124,7 @@ def call_batch(
     inputs: Mapping[str, Buffer],
     out: Mapping[str, Buffer] | None = None,
     out_status: Buffer | None = None,
-    **statistics: Any,
+    **statistics: object,
 ) -> BulkStatistics | None:
     """Evaluate a function over equal-length binary64 buffers.
 

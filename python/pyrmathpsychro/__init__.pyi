@@ -139,8 +139,8 @@ def call_batch(
     inputs: Mapping[str, Buffer],
     out: Mapping[str, Buffer] | None = None,
     out_status: Buffer | None = None,
-    **statistics: Any,
-) -> Any: ...
+    **statistics: object,
+) -> object: ...
 def call32_batch(
     name: str,
     variant: str,
@@ -152,7 +152,7 @@ def call_array(
     name: str,
     variant: str,
     inputs: Mapping[str, Any],
-    **statistics: Any,
+    **statistics: object,
 ) -> tuple[Any, ...]: ...
 def call32_array(
     name: str,

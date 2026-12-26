@@ -2,7 +2,7 @@
 """Psychrometric functions with a Rust core: the compiled module when present, else ctypes."""
 
 import importlib
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from typing import Any
 
 from . import _array, _batch, _call, _state
@@ -35,13 +35,13 @@ _plain_call_batch = getattr(_native_pyo3, "call_batch", None)
 
 
 def _native_call_batch(
-    name,
-    variant,
-    inputs,
-    out=None,
-    out_status=None,
-    **statistics,
-):
+    name: str,
+    variant: str,
+    inputs: Mapping[str, object],
+    out: Mapping[str, object] | None = None,
+    out_status: object = None,
+    **statistics: object,
+) -> object:
     """Evaluate over binary64 buffers; statistics go to the C library (see _batch.call_batch)."""
     if statistics or _plain_call_batch is None:
         return _batch.call_batch(name, variant, inputs, out, out_status, **statistics)
