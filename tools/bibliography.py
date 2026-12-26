@@ -281,6 +281,9 @@ def counts(root: Path):
     return names, done, [n for n in names if n not in done]
 
 
+PAID = ("ashrae", "hess", "stull", "boundary layer climates", "oke (1987)")
+
+
 def tick(text: str) -> str:
     """Put backticks round code-like words (clippy doc_markdown): PsychroLib, paths, CamelCase names."""
     return re.sub(r"(?<![`\w/])(PsychroLib|[\w.]+(?:/[\w.]+)+|[A-Z][a-z]+(?:[A-Z][A-Za-z0-9]*)+)(?![`\w/])",
@@ -295,7 +298,8 @@ def references_block(name: str, e: dict, works: dict, indent: str) -> list:
     if "method" in e:
         out.append(f"{indent}/// * Method: `{e['method']}`.")
     for r in e.get("refs", []):
-        out += textwrap.wrap(tick(f"* {ref_line(r, works)}."), 96 - len(indent), initial_indent=f"{indent}/// ",
+        paid = any(n in ref_line(r, works).lower() for n in PAID)
+        out += textwrap.wrap(tick(f"* {'See also: ' if paid else ''}{ref_line(r, works)}."), 96 - len(indent), initial_indent=f"{indent}/// ",
                              subsequent_indent=f"{indent}///   ", break_on_hyphens=False,
                              break_long_words=False)
     return out

@@ -358,7 +358,8 @@ pub fn calc_from_t_wet_bulb(
 ///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
 ///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetDegreeOfSaturation` and its
 ///   docstring; read directly.
-/// * ASHRAE (2009), ASHRAE Handbook - Fundamentals, chapter 1 (2009); missing; not read.
+/// * See also: ASHRAE (2009), ASHRAE Handbook - Fundamentals, chapter 1 (2009); missing; not
+///   read.
 pub fn degree_of_saturation(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error> {
     SYSTEM.degree_of_saturation(t_dry_bulb, hum_ratio, pressure)
 }
@@ -1861,7 +1862,8 @@ pub fn sat_hum_ratio(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
 /// * Meyer, D. and Thevenard, D. (2019), `PsychroLib`: a library of psychrometric functions to
 ///   calculate thermodynamic properties of air; Summary (`paper/paper.md` of the `PsychroLib`
 ///   repository at the same commit); read directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+/// * See also: ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not
+///   read.
 pub fn sat_vap_pres(t_dry_bulb: f64) -> Result<f64, Error> {
     SYSTEM.sat_vap_pres(t_dry_bulb)
 }
@@ -1944,8 +1946,8 @@ pub fn sat_vap_pres(t_dry_bulb: f64) -> Result<f64, Error> {
 ///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
 ///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetSeaLevelPressure` and its
 ///   docstring; read directly.
-/// * Hess (1959), Introduction to Theoretical Meteorology; missing; not read.
-/// * Stull (2000), Meteorology for Scientists and Engineers; missing; not read.
+/// * See also: Hess (1959), Introduction to Theoretical Meteorology; missing; not read.
+/// * See also: Stull (2000), Meteorology for Scientists and Engineers; missing; not read.
 pub fn sea_level_pressure(
     station_pressure: f64,
     altitude: f64,
@@ -3555,7 +3557,7 @@ pub fn vap_pres_from_t_dew_point(t_dew_point: f64) -> Result<f64, Error> {
 ///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
 ///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetVaporPressureDeficit` and
 ///   its docstring; read directly.
-/// * Oke, T. R. (1987), Boundary Layer Climates; missing; not read.
+/// * See also: Oke, T. R. (1987), Boundary Layer Climates; missing; not read.
 pub fn vapor_pressure_deficit(
     t_dry_bulb: f64,
     hum_ratio: f64,
