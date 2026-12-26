@@ -100,7 +100,7 @@ def _state(name: str, *args: float) -> tuple[float, ...]:
 FOOT = '''def _attach_help() -> None:
     """Give each function the help text of the generated table (tools/gen_help.py)."""
     for name, text in HELP.items():
-        globals()[name].__doc__ = text
+        setattr(globals()[name], "__doc__", text)
 
 
 _attach_help()
