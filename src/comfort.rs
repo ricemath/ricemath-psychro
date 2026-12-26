@@ -174,6 +174,11 @@ fn hi_range_err(in_range: bool, t_name: &'static str, t_ok: bool) -> Result<(), 
 /// * [`heat_index_c`]: Celsius coefficients.
 /// * [`heat_index_f_or_air`]: no error outside the range.
 /// * [`single::heat_index_f`]: the `f32` form.
+///
+/// # References
+///
+/// * Method: `docs/methods/comfort.md#heat_index_f`.
+/// * US National Weather Service (n.d.), NWS heat index page; heat-index equation in degF and the fit error of 1.3 degF; known through no author (n.d.), The copy of a web page that was read in place of the page itself (src/comfort.rs does not name it).
 pub fn heat_index_f(t_f: f64, rel_hum: f64) -> Result<f64, Error> {
     hi_args(t_f, rel_hum, "t_f")?;
     hi_range_err(in_range_f(t_f, rel_hum), "t_f", t_f >= HI_MIN_T_F)?;
@@ -207,6 +212,11 @@ pub fn heat_index_f(t_f: f64, rel_hum: f64) -> Result<f64, Error> {
 /// * [`heat_index_f`]: Fahrenheit form.
 /// * [`heat_index_c_or_air`]: no error outside the range.
 /// * [`single::heat_index_c`]: the `f32` form.
+///
+/// # References
+///
+/// * Method: `docs/methods/comfort.md#heat_index_c`.
+/// * Wikipedia contributors (n.d.), Heat index; fitted range and the coefficients for degrees Celsius; known through no author (n.d.), The copy of a web page that was read in place of the page itself (src/comfort.rs does not name it).
 pub fn heat_index_c(t_c: f64, rel_hum: f64) -> Result<f64, Error> {
     hi_args(t_c, rel_hum, "t_c")?;
     hi_range_err(
@@ -239,6 +249,10 @@ pub fn heat_index_c(t_c: f64, rel_hum: f64) -> Result<f64, Error> {
 /// # See also
 ///
 /// * [`heat_index_f`]: the error form.
+///
+/// # References
+///
+/// * Method: `docs/methods/comfort.md#heat_index_f_or_air`.
 pub fn heat_index_f_or_air(t_f: f64, rel_hum: f64) -> Result<f64, Error> {
     hi_args(t_f, rel_hum, "t_f")?;
     Ok(if in_range_f(t_f, rel_hum) {
@@ -269,6 +283,10 @@ pub fn heat_index_f_or_air(t_f: f64, rel_hum: f64) -> Result<f64, Error> {
 /// # See also
 ///
 /// * [`heat_index_c`]: the error form.
+///
+/// # References
+///
+/// * Method: `docs/methods/comfort.md#heat_index_c_or_air`.
 pub fn heat_index_c_or_air(t_c: f64, rel_hum: f64) -> Result<f64, Error> {
     hi_args(t_c, rel_hum, "t_c")?;
     Ok(if in_range_f(c_to_f(t_c), rel_hum) {
@@ -295,6 +313,10 @@ pub fn heat_index_c_or_air(t_c: f64, rel_hum: f64) -> Result<f64, Error> {
 /// # See also
 ///
 /// * [`heat_index_f`]: the function that has this range.
+///
+/// # References
+///
+/// * Method: `docs/methods/comfort.md#heat_index_in_fitted_range`.
 #[must_use]
 pub fn heat_index_in_fitted_range(t_f: f64, rel_hum: f64) -> bool {
     in_range_f(t_f, rel_hum)
@@ -351,6 +373,11 @@ fn wc_range_err(t_f: f64, v_mph: f64, tn: &'static str, vn: &'static str) -> Res
 /// * [`wind_chill_c`]: metric units.
 /// * [`wind_chill_f_or_air`]: no error outside the range.
 /// * [`single::wind_chill_f`]: the `f32` form.
+///
+/// # References
+///
+/// * Method: `docs/methods/comfort.md#wind_chill_f`.
+/// * US National Weather Service (n.d.), NWS wind chill chart page; wind chill equation; known through no author (n.d.), The copy of a web page that was read in place of the page itself (src/comfort.rs does not name it).
 pub fn wind_chill_f(t_f: f64, v_mph: f64) -> Result<f64, Error> {
     wc_args(t_f, v_mph, "t_f", "v_mph")?;
     wc_range_err(t_f, v_mph, "t_f", "v_mph")?;
@@ -378,6 +405,10 @@ pub fn wind_chill_f(t_f: f64, v_mph: f64) -> Result<f64, Error> {
 /// # See also
 ///
 /// * [`wind_chill_f`]: the error form.
+///
+/// # References
+///
+/// * Method: `docs/methods/comfort.md#wind_chill_f_or_air`.
 pub fn wind_chill_f_or_air(t_f: f64, v_mph: f64) -> Result<f64, Error> {
     wc_args(t_f, v_mph, "t_f", "v_mph")?;
     Ok(if wc_in_range(t_f, v_mph) {
@@ -412,6 +443,11 @@ pub fn wind_chill_f_or_air(t_f: f64, v_mph: f64) -> Result<f64, Error> {
 /// * [`wind_chill_f`]: Fahrenheit form.
 /// * [`wind_chill_c_or_air`]: no error outside the range.
 /// * [`single::wind_chill_c`]: the `f32` form.
+///
+/// # References
+///
+/// * Method: `docs/methods/comfort.md#wind_chill_c`.
+/// * US National Weather Service (n.d.), NWS wind chill chart page; wind chill equation; known through no author (n.d.), The copy of a web page that was read in place of the page itself (src/comfort.rs does not name it).
 pub fn wind_chill_c(t_c: f64, v_kmh: f64) -> Result<f64, Error> {
     wc_args(t_c, v_kmh, "t_c", "v_kmh")?;
     let (t_f, v) = (c_to_f(t_c), v_kmh / MPH_IN_KMH);
@@ -440,6 +476,10 @@ pub fn wind_chill_c(t_c: f64, v_kmh: f64) -> Result<f64, Error> {
 /// # See also
 ///
 /// * [`wind_chill_c`]: the error form.
+///
+/// # References
+///
+/// * Method: `docs/methods/comfort.md#wind_chill_c_or_air`.
 pub fn wind_chill_c_or_air(t_c: f64, v_kmh: f64) -> Result<f64, Error> {
     wc_args(t_c, v_kmh, "t_c", "v_kmh")?;
     let (t_f, v) = (c_to_f(t_c), v_kmh / MPH_IN_KMH);
@@ -494,6 +534,12 @@ fn humidex_args(t_c: f64, dew_c: f64) -> Result<(), Error> {
 /// * [`humidex_from_rh`]: from relative humidity.
 /// * [`humidex_band`]: the band of a value.
 /// * [`single::humidex`]: the `f32` form.
+///
+/// # References
+///
+/// * Method: `docs/methods/comfort.md#humidex`.
+/// * Wikipedia contributors (n.d.), Humidex; humidex equation; known through no author (n.d.), The copy of a web page that was read in place of the page itself (src/comfort.rs does not name it).
+/// * Masterton et al. (1979), Title not recorded here; the work is named only by the Wikipedia article Humidex; missing; not read.
 pub fn humidex(t_c: f64, dew_point_c: f64) -> Result<f64, Error> {
     humidex_args(t_c, dew_point_c)?;
     Ok(t_c + 0.5555 * (humidex_e(dew_point_c).0 - 10.0))
@@ -523,6 +569,10 @@ pub fn humidex(t_c: f64, dew_point_c: f64) -> Result<f64, Error> {
 ///
 /// * [`humidex`]: from the dew point.
 /// * [`single::humidex_from_rh`]: the `f32` form.
+///
+/// # References
+///
+/// * Method: `docs/methods/comfort.md#humidex_from_rh`.
 pub fn humidex_from_rh(t_c: f64, rel_hum: f64) -> Result<f64, Error> {
     let dew = si::t_dew_point_from_rel_hum(t_c, rel_hum)?;
     // The dew point of the crate can exceed t_c by rounding at rh = 1.
@@ -548,6 +598,11 @@ pub fn humidex_from_rh(t_c: f64, rel_hum: f64) -> Result<f64, Error> {
 /// # See also
 ///
 /// * [`humidex`]: the value.
+///
+/// # References
+///
+/// * Method: `docs/methods/comfort.md#humidex_band`.
+/// * Wikipedia contributors (n.d.), Humidex; humidex bands; known through no author (n.d.), The copy of a web page that was read in place of the page itself (src/comfort.rs does not name it).
 #[must_use]
 pub fn humidex_band(h: f64) -> HumidexBand {
     if h >= 20.0 {
@@ -614,6 +669,10 @@ fn pack<T: Real>(value: f64, parts: &[(f64, f64)], fit: f64) -> Uncertain<T> {
 /// # See also
 ///
 /// * [`heat_index_f`]: the plain function.
+///
+/// # References
+///
+/// * Same method as `heat_index_f`.
 pub fn heat_index_f_u<T: Real>(
     t_f: Measured<T>,
     rel_hum: Measured<T>,
@@ -655,6 +714,10 @@ pub fn heat_index_f_u<T: Real>(
 /// # See also
 ///
 /// * [`heat_index_c`]: the plain function.
+///
+/// # References
+///
+/// * Same method as `heat_index_c`.
 pub fn heat_index_c_u<T: Real>(
     t_c: Measured<T>,
     rel_hum: Measured<T>,
@@ -697,6 +760,10 @@ pub fn heat_index_c_u<T: Real>(
 /// # See also
 ///
 /// * [`wind_chill_f`]: the plain function.
+///
+/// # References
+///
+/// * Same method as `wind_chill_f`.
 pub fn wind_chill_f_u<T: Real>(
     t_f: Measured<T>,
     v_mph: Measured<T>,
@@ -736,6 +803,10 @@ pub fn wind_chill_f_u<T: Real>(
 /// # See also
 ///
 /// * [`wind_chill_c`]: the plain function.
+///
+/// # References
+///
+/// * Same method as `wind_chill_c`.
 pub fn wind_chill_c_u<T: Real>(
     t_c: Measured<T>,
     v_kmh: Measured<T>,
@@ -778,6 +849,10 @@ pub fn wind_chill_c_u<T: Real>(
 /// # See also
 ///
 /// * [`humidex`]: the plain function.
+///
+/// # References
+///
+/// * Same method as `humidex`.
 pub fn humidex_u<T: Real>(
     t_c: Measured<T>,
     dew_point_c: Measured<T>,
@@ -824,6 +899,10 @@ pub fn humidex_u<T: Real>(
 /// # See also
 ///
 /// * [`humidex_from_rh`]: the plain function.
+///
+/// # References
+///
+/// * Same method as `humidex_from_rh`.
 pub fn humidex_from_rh_u<T: Real>(
     t_c: Measured<T>,
     rel_hum: Measured<T>,

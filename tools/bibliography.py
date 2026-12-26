@@ -348,6 +348,15 @@ def main(argv: list) -> int:
     root = Path(__file__).resolve().parent.parent
     if "--root" in argv:
         root = Path(argv[argv.index("--root") + 1])
+    if "--bootstrap" in argv:
+        # One-time start of the two gap lists: gaps = "name<TAB>reason", first = the names.
+        _, funcs, _, _ = load(root)
+        for n in sorted(public_fns(root)):
+            if not is_complete(root, funcs, n):
+                e = entry_for(funcs, n) or {}
+                reason = e.get("gap") or (f"same as {e.get('of')}, which is open" if e else "next part")
+                print(f"{n}\t{reason}" if argv[argv.index("--bootstrap") + 1] == "gaps" else n)
+        return 0
     if "--write" in argv:
         for rel, text in render(root).items():
             (root / rel).parent.mkdir(parents=True, exist_ok=True)

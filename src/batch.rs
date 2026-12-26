@@ -97,6 +97,10 @@ impl core::error::Error for BatchError {}
 /// # See also
 /// - [`moist_air_enthalpy`]: compute enthalpy lanes using the active kernel.
 /// - [`crate::si::moist_air_enthalpy`]: compute enthalpy for one state in SI units.
+///
+/// # References
+///
+/// * Method: `docs/methods/batch.md#batch_kernel`.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]

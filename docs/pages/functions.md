@@ -1277,6 +1277,8 @@ These functions are in the module `comfort`. Relative humidity is a fraction fro
 
 **How it fits:** See also [heat_index_c](#heat_index_c), [heat_index_f_or_air](#heat_index_f_or_air).
 
+**Sources:** method `docs/methods/comfort.md#heat_index_f`.
+
 ### heat_index_c
 
 **In plain words:** The same 'feels like' heat value, with the temperature in degC.
@@ -1299,6 +1301,8 @@ These functions are in the module `comfort`. Relative humidity is a fraction fro
 
 **How it fits:** See also [heat_index_f](#heat_index_f), [heat_index_c_or_air](#heat_index_c_or_air).
 
+**Sources:** method `docs/methods/comfort.md#heat_index_c`.
+
 ### heat_index_f_or_air
 
 **In plain words:** Gives the heat index in degF, or the air temperature when the heat index does not apply.
@@ -1319,6 +1323,8 @@ These functions are in the module `comfort`. Relative humidity is a fraction fro
 **Example:** `heat_index_f_or_air(t_f, rel_hum)`: `heat_index_f_or_air(70.0, 0.85)` gives 70.0.
 
 **How it fits:** See also [heat_index_f](#heat_index_f), [heat_index_in_fitted_range](#heat_index_in_fitted_range).
+
+**Sources:** method `docs/methods/comfort.md#heat_index_f_or_air`.
 
 ### heat_index_c_or_air
 
@@ -1341,6 +1347,8 @@ These functions are in the module `comfort`. Relative humidity is a fraction fro
 
 **How it fits:** See also [heat_index_c](#heat_index_c), [heat_index_in_fitted_range](#heat_index_in_fitted_range).
 
+**Sources:** method `docs/methods/comfort.md#heat_index_c_or_air`.
+
 ### heat_index_in_fitted_range
 
 **In plain words:** Tells you whether the heat index formula applies to a temperature and humidity.
@@ -1361,6 +1369,8 @@ These functions are in the module `comfort`. Relative humidity is a fraction fro
 **Example:** `heat_index_in_fitted_range(t_f, rel_hum)`: `heat_index_in_fitted_range(80.0, 0.4)` gives `true`.
 
 **How it fits:** See also [heat_index_f](#heat_index_f).
+
+**Sources:** method `docs/methods/comfort.md#heat_index_in_fitted_range`.
 
 ### wind_chill_f
 
@@ -1384,6 +1394,8 @@ These functions are in the module `comfort`. Relative humidity is a fraction fro
 
 **How it fits:** See also [wind_chill_c](#wind_chill_c), [wind_chill_f_or_air](#wind_chill_f_or_air).
 
+**Sources:** method `docs/methods/comfort.md#wind_chill_f`.
+
 ### wind_chill_f_or_air
 
 **In plain words:** Gives the wind chill in degF, or the air temperature when the wind chill does not apply.
@@ -1404,6 +1416,8 @@ These functions are in the module `comfort`. Relative humidity is a fraction fro
 **Example:** `wind_chill_f_or_air(t_f, v_mph)`: `wind_chill_f_or_air(60.0, 15.0)` gives 60.0.
 
 **How it fits:** See also [wind_chill_f](#wind_chill_f).
+
+**Sources:** method `docs/methods/comfort.md#wind_chill_f_or_air`.
 
 ### wind_chill_c
 
@@ -1427,6 +1441,8 @@ These functions are in the module `comfort`. Relative humidity is a fraction fro
 
 **How it fits:** See also [wind_chill_f](#wind_chill_f), [wind_chill_c_or_air](#wind_chill_c_or_air).
 
+**Sources:** method `docs/methods/comfort.md#wind_chill_c`.
+
 ### wind_chill_c_or_air
 
 **In plain words:** Gives the wind chill in degC, or the air temperature when the wind chill does not apply.
@@ -1447,6 +1463,8 @@ These functions are in the module `comfort`. Relative humidity is a fraction fro
 **Example:** `wind_chill_c_or_air(t_c, v_kmh)`: `wind_chill_c_or_air(20.0, 30.0)` gives 20.0.
 
 **How it fits:** See also [wind_chill_c](#wind_chill_c).
+
+**Sources:** method `docs/methods/comfort.md#wind_chill_c_or_air`.
 
 ### humidex
 
@@ -1471,6 +1489,8 @@ These functions are in the module `comfort`. Relative humidity is a fraction fro
 
 **How it fits:** See also [humidex_from_rh](#humidex_from_rh), [humidex_band](#humidex_band).
 
+**Sources:** method `docs/methods/comfort.md#humidex`.
+
 ### humidex_from_rh
 
 **In plain words:** The humidex from a temperature and a relative humidity.
@@ -1492,6 +1512,8 @@ These functions are in the module `comfort`. Relative humidity is a fraction fro
 
 **How it fits:** See also [humidex](#humidex), [t_dew_point_from_rel_hum](#t_dew_point_from_rel_hum).
 
+**Sources:** method `docs/methods/comfort.md#humidex_from_rh`. Open: uses si::t_dew_point_from_rel_hum, whose source and method are in the next part.
+
 ### humidex_band
 
 **In plain words:** Puts a humidex value into one of five ranges.
@@ -1512,6 +1534,7 @@ These functions are in the module `comfort`. Relative humidity is a fraction fro
 
 **How it fits:** See also [humidex](#humidex).
 
+**Sources:** method `docs/methods/comfort.md#humidex_band`.
 
 ## Air-conditioning processes
 
