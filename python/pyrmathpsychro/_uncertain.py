@@ -73,7 +73,9 @@ def _inputs(inputs: Mapping, names: tuple[str, ...]) -> tuple:
             value = float(x)
         except (TypeError, ValueError):
             if not hasattr(x, "nominal") or not hasattr(x, "std_dev"):
-                message = f"{key} must be a number or have nominal and std_dev attributes"
+                message = (
+                    f"{key} must be a number or have nominal and std_dev attributes"
+                )
                 raise TypeError(message) from None
             values.append(float(x.nominal))
             deviations.append(float(x.std_dev))
@@ -88,7 +90,9 @@ def _inputs(inputs: Mapping, names: tuple[str, ...]) -> tuple:
     return objects, values, deviations, measured
 
 
-def propagate(name: str, variant: str, inputs: Mapping, *, single: bool = False) -> dict:
+def propagate(
+    name: str, variant: str, inputs: Mapping, *, single: bool = False
+) -> dict:
     """Call the propagation ABI after ordinary number conversion has failed."""
     # Imported only on the optional path to avoid a cycle with the plain dispatcher.
     binding = importlib.import_module(f"{__package__}._call")
@@ -104,7 +108,12 @@ def propagate(name: str, variant: str, inputs: Mapping, *, single: bool = False)
     scalar = ctypes.c_float if single else ctypes.c_double
     n, m = len(values), len(keys)
     vector, output = scalar * n, scalar * m
-    out, sd, notes, gradient = output(), output(), (ctypes.c_int32 * m)(), (scalar * (m * n))()
+    out, sd, notes, gradient = (
+        output(),
+        output(),
+        (ctypes.c_int32 * m)(),
+        (scalar * (m * n))(),
+    )
     corr = (scalar * (n * n))(*_correlation(objects, deviations))
     suffix = "_f32" if single else ""
     fn = getattr(lib, f"rm_psychro_{name}_{variant}{suffix}_propagate")
@@ -119,12 +128,16 @@ def propagate(name: str, variant: str, inputs: Mapping, *, single: bool = False)
         note = notes[k]
         if note % 256 == NOTE_UNAVAILABLE:
             result[key] = None
-            result.unavailable[key] = "jump at a formula seam within 2 standard deviations"
+            result.unavailable[key] = (
+                "jump at a formula seam within 2 standard deviations"
+            )
             continue
         if note % 256 == 1:
             index = note // 256 - 1
             source = info.inputs[index] if 0 <= index < n else ", ".join(info.inputs)
-            warnings.warn(f"near_limit: {source} ({key})", NearLimitWarning, stacklevel=3)
+            warnings.warn(
+                f"near_limit: {source} ({key})", NearLimitWarning, stacklevel=3
+            )
         result[key] = _compose(out[k], gradient[k * n : (k + 1) * n], measured)
     if supplied is not None:
         index = info.inputs.index(supplied)
@@ -153,7 +166,11 @@ def _failure(status: int, name: str, variant: str, inputs: tuple, keys: list) ->
 
 def _compose(value: float, slopes: list[float], measured: list) -> object:
     """Retain all caller source identities, including exact measured inputs."""
-    delta = sum(g * (x - x.nominal) for g, x in zip(slopes, measured, strict=True) if x is not None)
+    delta = sum(
+        g * (x - x.nominal)
+        for g, x in zip(slopes, measured, strict=True)
+        if x is not None
+    )
     if value == 0 and copysign(1, value) < 0:
         return -1 * (0 + -1 * delta)
     return value + delta

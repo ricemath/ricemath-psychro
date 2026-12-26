@@ -190,7 +190,9 @@ class BulkStatistics:
         r = self._raw
         if self._counts is None:
             return None
-        return Histogram(r.low, r.high, tuple(self._counts or ()), r.hist_below, r.hist_above)
+        return Histogram(
+            r.low, r.high, tuple(self._counts or ()), r.hist_below, r.hist_above
+        )
 
     @property
     def groups(self) -> list[Summary] | None:
