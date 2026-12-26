@@ -1,0 +1,49 @@
+# Register of the works that the functions cite. See docs/bibliography/README.md.
+# Only what src/ and the docs of this repository state is written here. No page, equation number
+# or DOI was added that nobody read.
+
+[unnamed-copy]
+kind = "web"
+authors = []
+title = "The copy of a web page that was read in place of the page itself (src/comfort.rs does not name it)"
+year = "n.d."
+checked = "no"
+
+[nws-heat-index]
+kind = "web"
+authors = ["US National Weather Service"]
+title = "NWS heat index page"
+year = "n.d."
+url = "https://www.weather.gov/ama/heatindex"
+checked = "no (src/comfort.rs says it was read via another copy on 2026-12-24)"
+
+[nws-wind-chill]
+kind = "web"
+authors = ["US National Weather Service"]
+title = "NWS wind chill chart page"
+year = "n.d."
+url = "https://www.weather.gov/safety/cold-wind-chill-chart"
+checked = "no (src/comfort.rs says it was read via another copy on 2026-12-24)"
+
+[wikipedia-heat-index]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Heat index"
+year = "n.d."
+container = "Wikipedia, the free encyclopedia"
+checked = "no (src/comfort.rs says it was read via another copy on 2026-12-24)"
+
+[wikipedia-humidex]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Humidex"
+year = "n.d."
+container = "Wikipedia, the free encyclopedia"
+checked = "no (src/comfort.rs says it was read via another copy on 2026-12-24)"
+
+[masterton1979]
+kind = "report"
+authors = ["Masterton", "Richardson"]
+title = "Title not recorded here; the work is named only by the Wikipedia article Humidex"
+year = 1979
+checked = "no"
