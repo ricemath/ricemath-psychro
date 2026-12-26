@@ -72,7 +72,7 @@ class _Stats(ctypes.Structure):
 class Summary(NamedTuple):
     """Count of good rows, failed rows, mean, standard deviation, and extremes with their rows."""
 
-    count: int
+    count: int  # pyright: ignore[reportIncompatibleMethodOverride]
     failed: int
     mean: float
     std_dev: float
@@ -97,7 +97,7 @@ class Histogram(NamedTuple):
     high: float
     counts: tuple[int, ...]
     below: int
-    above: int
+    above: int  # noqa: V107
 
 
 def _summary(s: _Summary) -> Summary:
@@ -126,7 +126,8 @@ class BulkStatistics:
         if status:
             message = f"statistics structure refused, status {status}"
             raise RuntimeError(message)
-        self._ids = self._counts = self._groups = None
+        self._keep: list[Any] = []  # keeps the group numbers alive for the C call
+        self._counts = self._groups = None
         flags = SUMMARY if summary else 0
         if limits:
             if len(limits) > MAX_LIMITS:
@@ -135,7 +136,7 @@ class BulkStatistics:
             flags |= LIMITS
             self._raw.n_limits = len(limits)
             for k, limit in enumerate(limits):
-                self._raw.limit[k] = float(limit)
+                self._raw.limit[k] = limit
         if histogram is not None:
             low, high, bins = histogram
             if not 0 < bins <= MAX_BINS:
@@ -145,10 +146,10 @@ class BulkStatistics:
             self._counts = (_U64 * bins)()
             self._raw.bins, self._raw.low, self._raw.high = (
                 bins,
-                float(low),
-                float(high),
+                low,
+                high,
             )
-            self._raw.counts = self._counts
+            self._raw.counts = self._counts  # noqa: V107
         if groups is not None:
             ids = (ctypes.c_uint32 * len(groups))(*groups)
             n = (
@@ -160,13 +161,14 @@ class BulkStatistics:
                 message = f"at most {MAX_GROUPS} groups"
                 raise ValueError(message)
             flags |= GROUPS
-            self._ids, self._groups = ids, (_Summary * n)()
+            self._keep.append(ids)
+            self._groups = (_Summary * n)()
             fresh = _Stats()
             LIB.rm_psychro_stats_init(ctypes.byref(fresh), ctypes.sizeof(_Stats))
             for k in range(n):
                 self._groups[k] = fresh.summary
-            self._raw.n_groups, self._raw.group_ids = n, ids
-            self._raw.n_group_ids, self._raw.groups = len(ids), self._groups
+            self._raw.n_groups, self._raw.group_ids = n, ids  # noqa: V107
+            self._raw.n_group_ids, self._raw.groups = len(ids), self._groups  # noqa: V107
         self._raw.flags = flags
 
     @property
@@ -188,7 +190,7 @@ class BulkStatistics:
         r = self._raw
         if self._counts is None:
             return None
-        return Histogram(r.low, r.high, tuple(self._counts), r.hist_below, r.hist_above)
+        return Histogram(r.low, r.high, tuple(self._counts or ()), r.hist_below, r.hist_above)
 
     @property
     def groups(self) -> list[Summary] | None:
@@ -250,7 +252,8 @@ def run(
         ctypes.POINTER(_Stats),
     ]
     fn.restype = ctypes.c_int32
-    values = status = None
+    values: Any = None
+    status: Any = None
     if out is not None:
         values = (ctypes.c_double * count)()
         status = (ctypes.c_int32 * count)()

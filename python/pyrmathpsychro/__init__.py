@@ -2,6 +2,8 @@
 """Psychrometric functions with a Rust core: the compiled module when present, else ctypes."""
 
 import importlib
+from collections.abc import Callable
+from typing import Any
 
 from . import _array, _batch, _call, _state
 from ._call import FunctionInfo, __version__, functions, has, names
@@ -29,12 +31,13 @@ call = getattr(_native_pyo3, "call", _call.call)
 call32 = getattr(_native_pyo3, "call32", _call.call32)
 moist_air = getattr(_native_pyo3, "moist_air", _state.moist_air)
 moist_air32 = getattr(_native_pyo3, "moist_air32", _state.moist_air32)
+call_batch: Callable[..., Any]
 _plain_call_batch = getattr(_native_pyo3, "call_batch", None)
 if _plain_call_batch is None:
     call_batch = _batch.call_batch
 else:
 
-    def call_batch(name, variant, inputs, out=None, out_status=None, **statistics):  # type: ignore[no-untyped-def]
+    def call_batch(name, variant, inputs, out=None, out_status=None, **statistics):  # type: ignore[no-untyped-def,misc]
         """Evaluate over binary64 buffers; statistics parameters go to the C library (see _batch.call_batch)."""
         if statistics:
             return _batch.call_batch(

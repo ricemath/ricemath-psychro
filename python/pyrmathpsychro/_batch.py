@@ -122,7 +122,7 @@ def call_batch(
     name: str,
     variant: str,
     inputs: Mapping[str, Buffer],
-    out: Mapping[str, Buffer],
+    out: Mapping[str, Buffer] | None = None,
     out_status: Buffer | None = None,
     **statistics: Any,
 ) -> BulkStatistics | None:
@@ -137,11 +137,14 @@ def call_batch(
     bin edges.
     """
     if not _stats.options(statistics):
+        if out is None or out_status is None:
+            message = "`out` and `out_status` are needed without statistics"
+            raise TypeError(message)
         _batch(call, "d", (name, variant), (inputs, out), out_status)
         return None
     info = find(name, variant)
     store = None
-    if statistics.get("values", True):
+    if statistics.get("values", True) and out is not None:
         check_keys(out, info.outputs, "outputs")
         store = (out[info.outputs[0]], out_status)
     return _stats.run(

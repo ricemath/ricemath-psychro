@@ -2,6 +2,7 @@
 """Bulk statistics of call_array and call_batch against a second pass over the stored results."""
 
 import math
+from typing import Any
 from array import array
 
 import pyrmathpsychro as psy
@@ -12,7 +13,7 @@ N = 700
 NAME = ("moist_air_enthalpy", "si")
 
 
-def inputs() -> dict[str, "np.ndarray"]:
+def inputs() -> dict[str, Any]:
     """Columns made by a counter; every seventh dry-bulb value is NaN and fails."""
     idx = np.arange(N)
     return {
@@ -21,7 +22,7 @@ def inputs() -> dict[str, "np.ndarray"]:
     }
 
 
-def stored() -> tuple["np.ndarray", "np.ndarray"]:
+def stored() -> tuple[Any, Any]:
     """The results and statuses stored by the plain call."""
     values, status = psy.call_array(*NAME, inputs())
     return values["moist_air_enthalpy"], status
