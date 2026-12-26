@@ -62,14 +62,15 @@ def run_code(code: str, namespace: dict) -> tuple[str, str | None]:
     tree = ast.parse(runnable(code))
     last = None
     if tree.body and isinstance(tree.body[-1], ast.Expr):
-        last = ast.Expression(tree.body.pop().value)
+        last_stmt = tree.body.pop()
+        last = ast.Expression(last_stmt.value)
     out = io.StringIO()
     value = None
     with contextlib.redirect_stdout(out):
         # The notebook is code by design: its cells run here, in one namespace.
         exec(compile(tree, "<cell>", "exec"), namespace)  # noqa: S102
         if last is not None:
-            result = eval(compile(last, "<cell>", "eval"), namespace)  # noqa: S307
+            result = eval(compile(last, "<cell>", "eval"), namespace)
             if result is not None:
                 value = repr(result)
     return out.getvalue(), value

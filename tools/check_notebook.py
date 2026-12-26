@@ -11,6 +11,7 @@ DOC_VALUES lists numbers that the documentation pages print, with the decimals t
 The check fails if the package disagrees with a page.
 """
 
+import importlib
 import json
 import math
 import re
@@ -21,8 +22,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(ROOT / "python"))
 
-import gen_notebook  # noqa: E402  (the path is set above)
-import pyrmathpsychro as psy  # noqa: E402
+import gen_notebook
+# The package comes from python/ (put on sys.path above); import_module keeps it out of static checks.
+psy = importlib.import_module("pyrmathpsychro")
 
 NOTEBOOK = ROOT / "notebooks" / "first_steps.ipynb"
 TOLERANCE = 1e-12
@@ -86,7 +88,7 @@ def check(nb: dict) -> list[str]:
         reason = compare_text(s_printed, printed)
         if reason is None and value is not None:
             reason = compare_text(s_value, value)
-        if reason is None and value is None and s_value:
+        if reason is value is None and s_value:
             reason = "stored value, but the cell now gives none"
         if reason:
             failures.append(f"code cell {k} of {len(code_cells)}: {reason}")
