@@ -34,8 +34,8 @@ public final class BehaviourTest {
         while (m.find()) {
             String c = m.group(1);
             n++;
-            if (c.contains("_batch")) {
-                // The batch form is for Rust, the C library and Python only; Java has no wrapper.
+            if (c.contains("_batch") || c.startsWith("rm_psychro_stats_")) {
+                // The batch form and its statistics structure are for Rust, the C library and Python only; Java has no wrapper.
                 continue;
             }
             if (EXCEPTIONS.contains(c)) {
