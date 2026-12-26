@@ -14,10 +14,7 @@ fn header_has_no_reader_or_session_text() {
     let header = std::fs::read_to_string(root().join("capi/generated/ricemath_psychro.h"))
         .expect("read ricemath_psychro.h");
     for bad in ["Read: direct", "agent session", "row PSY"] {
-        assert!(
-            !header.contains(bad),
-            "header still contains {bad:?}"
-        );
+        assert!(!header.contains(bad), "header still contains {bad:?}");
     }
 }
 
