@@ -90,6 +90,10 @@ Rust also offers a `_values_stats` form of each `_values` function. It gives a s
 
 Sources: Welford, B. P. (1962), Technometrics 4(3), 419-420, doi:10.1080/00401706.1962.10490022 (update of the mean and the sum of squares); Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983), The American Statistician 37(3), 242-247, doi:10.1080/00031305.1983.10483115 (merge of two parts). Locator: missing; read: none. The code is in the shared number crate (`ricemath_core::bulk`).
 
+C offers a `_batch_stats` form of the six functions (SI and IP, binary64), for example `rm_psychro_moist_air_enthalpy_si_batch_stats`. It takes `first_row` and a pointer to an `RmBatchStats` structure; its first field is its own size, so that it can grow. NULL means no statistics. `rm_psychro_stats_init` makes an empty structure and `rm_psychro_stats_merge` joins two. A structure size that the library does not support gives status 10 and nothing is written. Python `call_array` and `call_batch` take `summary=True`, `limits=[...]`, `histogram=(low, high, bins)`, `groups=...`, `first_row=` and `values=False`, and give a `BulkStatistics` object with named fields and `merge`. The statistics are calculated in the library, never in a Python loop. The statistics describe the results of the formula, not the uncertainty of the inputs. A failed row is counted and left out. A percentile from a histogram is a range between two bin edges. In this version Python needs the C library for the statistics (the compiled module alone does not give them).
+
+Sources (C and Python): the same as above (Welford 1962; Chan, Golub and LeVeque 1983). Locator: missing; read: none. The bindings add no method of their own.
+
 For example, `moist_air_enthalpy_values` with SI temperatures `[20.0, NaN]`
 and humidity ratios `[0.01, 0.01]` gives the first enthalpy as `45502.00 J/kg`
 (to two decimal places) and statuses `[0, 260]`. The second enthalpy is NaN.
