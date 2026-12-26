@@ -16,6 +16,7 @@ import hashlib
 import io
 import json
 import sys
+from code import InteractiveInterpreter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -80,11 +81,13 @@ def run_code(code: str, namespace: dict) -> tuple[str, str | None]:
     return out.getvalue(), value
 
 
-class _CellRunner(code.InteractiveInterpreter):
+class _CellRunner(InteractiveInterpreter):
     """Interpreter that re-raises cell errors instead of printing them."""
 
-    def showtraceback(self, *args: object, **kwargs: object) -> None:
-        raise
+    def showtraceback(self, *_args: object, **_kwargs: object) -> None:
+        error = sys.exc_info()[1]
+        if error is not None:
+            raise error
 
 
 def run_cells(cells: list[tuple[str, str]]) -> list[tuple[str, str | None]]:
