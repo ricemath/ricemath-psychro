@@ -1,0 +1,3 @@
+- Plan: drop reader/date/session text from cite_text in tools/spec_read.py, regenerate capi/generated via tools/gen_capi.py, run tests/header_no_reader_notes.rs.
+- Only comments change in ricemath_psychro.h; declarations stay.
+- Checked: header test 2 pass, gen_capi no diff, check_lints ok, ruff ok on changed files. Committing notes.
