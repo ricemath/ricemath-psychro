@@ -47,3 +47,60 @@ authors = ["Masterton", "Richardson"]
 title = "Title not recorded here; the work is named only by the Wikipedia article Humidex"
 year = 1979
 checked = "no"
+
+[psychrolib]
+kind = "code"
+authors = ["The PsychroLib Contributors"]
+title = "PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence)"
+year = 2023
+url = "https://github.com/psychrometrics/psychrolib"
+checked = "no (read as source code at commit 3066345dc8cf91bf59134147cf917f982c1fce13, dated 2023-01-06; see PROVENANCE.md)"
+
+[meyer2019]
+kind = "paper"
+authors = ["Meyer, D.", "Thevenard, D."]
+title = "PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air"
+year = 2019
+container = "Journal of Open Source Software"
+volume = "4"
+issue = "33"
+pages = "1137"
+doi = "10.21105/joss.01137"
+checked = "Crossref register, 2026-12-25 (publication data only; the Summary was read as paper/paper.md of the PsychroLib repository)"
+
+[ashrae-handbook-2017]
+kind = "book"
+authors = ["ASHRAE"]
+title = "ASHRAE Handbook - Fundamentals, chapter 1 (2017)"
+year = 2017
+checked = "no (a paid book; nobody here has read it; named by the doc comments of the functions)"
+
+[ashrae-handbook-2009]
+kind = "book"
+authors = ["ASHRAE"]
+title = "ASHRAE Handbook - Fundamentals, chapter 1 (2009)"
+year = 2009
+checked = "no (a paid book; nobody here has read it; named by the doc comment of degree_of_saturation)"
+
+[hess1959]
+kind = "book"
+authors = ["Hess"]
+title = "Introduction to Theoretical Meteorology"
+year = 1959
+checked = "no (named by the doc comments of sea_level_pressure and station_pressure; not read)"
+
+[stull2000]
+kind = "book"
+authors = ["Stull"]
+title = "Meteorology for Scientists and Engineers"
+year = 2000
+edition = "2nd"
+checked = "no (named by the doc comments of sea_level_pressure and station_pressure; not read)"
+
+[oke1987]
+kind = "book"
+authors = ["Oke, T. R."]
+title = "Boundary Layer Climates"
+year = 1987
+checked = "no (named by the doc comment of vapor_pressure_deficit; not read)"
+

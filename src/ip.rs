@@ -83,6 +83,17 @@ use crate::system::{IP as SYSTEM, MoistAir};
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
 ///   thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary (read:
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#calc_from_rel_hum`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function CalcPsychrometricsFromRelHum and its
+///   docstring; read directly.
+/// * Meyer, D. and Thevenard, D. (2019), PsychroLib: a library of psychrometric functions to
+///   calculate thermodynamic properties of air; Summary (paper/paper.md of the PsychroLib
+///   repository at the same commit); read directly.
 pub fn calc_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> Result<MoistAir, Error> {
     SYSTEM.calc_from_rel_hum(t_dry_bulb, rel_hum, pressure)
 }
@@ -159,6 +170,17 @@ pub fn calc_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> Result
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
 ///   thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary (read:
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#calc_from_t_dew_point`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function CalcPsychrometricsFromTDewPoint and its
+///   docstring; read directly.
+/// * Meyer, D. and Thevenard, D. (2019), PsychroLib: a library of psychrometric functions to
+///   calculate thermodynamic properties of air; Summary (paper/paper.md of the PsychroLib
+///   repository at the same commit); read directly.
 pub fn calc_from_t_dew_point(
     t_dry_bulb: f64,
     t_dew_point: f64,
@@ -239,6 +261,17 @@ pub fn calc_from_t_dew_point(
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
 ///   thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary (read:
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#calc_from_t_wet_bulb`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function CalcPsychrometricsFromTWetBulb and its
+///   docstring; read directly.
+/// * Meyer, D. and Thevenard, D. (2019), PsychroLib: a library of psychrometric functions to
+///   calculate thermodynamic properties of air; Summary (paper/paper.md of the PsychroLib
+///   repository at the same commit); read directly.
 pub fn calc_from_t_wet_bulb(
     t_dry_bulb: f64,
     t_wet_bulb: f64,
@@ -317,6 +350,15 @@ pub fn calc_from_t_wet_bulb(
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2009), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#degree_of_saturation`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetDegreeOfSaturation and its
+///   docstring; read directly.
+/// * ASHRAE (2009), ASHRAE Handbook - Fundamentals, chapter 1 (2009); missing; not read.
 pub fn degree_of_saturation(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error> {
     SYSTEM.degree_of_saturation(t_dry_bulb, hum_ratio, pressure)
 }
@@ -384,6 +426,15 @@ pub fn degree_of_saturation(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> R
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#dry_air_density`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetDryAirDensity and its docstring;
+///   read directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn dry_air_density(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
     SYSTEM.dry_air_density(t_dry_bulb, pressure)
 }
@@ -446,6 +497,15 @@ pub fn dry_air_density(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#dry_air_enthalpy`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetDryAirEnthalpy and its docstring;
+///   read directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn dry_air_enthalpy(t_dry_bulb: f64) -> Result<f64, Error> {
     SYSTEM.dry_air_enthalpy(t_dry_bulb)
 }
@@ -512,6 +572,15 @@ pub fn dry_air_enthalpy(t_dry_bulb: f64) -> Result<f64, Error> {
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#dry_air_volume`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetDryAirVolume and its docstring; read
+///   directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn dry_air_volume(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
     SYSTEM.dry_air_volume(t_dry_bulb, pressure)
 }
@@ -581,6 +650,15 @@ pub fn dry_air_volume(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#hum_ratio_from_enthalpy_and_t_dry_bulb`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromEnthalpyAndTDryBulb and
+///   its docstring; read directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn hum_ratio_from_enthalpy_and_t_dry_bulb(
     enthalpy: f64,
     t_dry_bulb: f64,
@@ -656,6 +734,15 @@ pub fn hum_ratio_from_enthalpy_and_t_dry_bulb(
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#hum_ratio_from_rel_hum`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromRelHum and its
+///   docstring; read directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn hum_ratio_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> Result<f64, Error> {
     SYSTEM.hum_ratio_from_rel_hum(t_dry_bulb, rel_hum, pressure)
 }
@@ -721,6 +808,15 @@ pub fn hum_ratio_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> R
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#hum_ratio_from_specific_hum`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromSpecificHum and its
+///   docstring; read directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn hum_ratio_from_specific_hum(specific_hum: f64) -> Result<f64, Error> {
     crate::system::System::hum_ratio_from_specific_hum(specific_hum)
 }
@@ -791,6 +887,15 @@ pub fn hum_ratio_from_specific_hum(specific_hum: f64) -> Result<f64, Error> {
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#hum_ratio_from_t_dew_point`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromTDewPoint and its
+///   docstring; read directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn hum_ratio_from_t_dew_point(t_dew_point: f64, pressure: f64) -> Result<f64, Error> {
     SYSTEM.hum_ratio_from_t_dew_point(t_dew_point, pressure)
 }
@@ -867,6 +972,15 @@ pub fn hum_ratio_from_t_dew_point(t_dew_point: f64, pressure: f64) -> Result<f64
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#hum_ratio_from_t_wet_bulb`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromTWetBulb and its
+///   docstring; read directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn hum_ratio_from_t_wet_bulb(
     t_dry_bulb: f64,
     t_wet_bulb: f64,
@@ -942,6 +1056,15 @@ pub fn hum_ratio_from_t_wet_bulb(
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#hum_ratio_from_vap_pres`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromVapPres and its
+///   docstring; read directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn hum_ratio_from_vap_pres(vap_pres: f64, pressure: f64) -> Result<f64, Error> {
     crate::system::System::hum_ratio_from_vap_pres(vap_pres, pressure)
 }
@@ -1012,6 +1135,15 @@ pub fn hum_ratio_from_vap_pres(vap_pres: f64, pressure: f64) -> Result<f64, Erro
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#moist_air_density`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetMoistAirDensity and its docstring;
+///   read directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn moist_air_density(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error> {
     SYSTEM.moist_air_density(t_dry_bulb, hum_ratio, pressure)
 }
@@ -1084,6 +1216,15 @@ pub fn moist_air_density(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Resu
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#moist_air_enthalpy`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetMoistAirEnthalpy and its docstring;
+///   read directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn moist_air_enthalpy(t_dry_bulb: f64, hum_ratio: f64) -> Result<f64, Error> {
     SYSTEM.moist_air_enthalpy(t_dry_bulb, hum_ratio)
 }
@@ -1160,6 +1301,15 @@ pub fn moist_air_enthalpy(t_dry_bulb: f64, hum_ratio: f64) -> Result<f64, Error>
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#moist_air_volume`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetMoistAirVolume and its docstring;
+///   read directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn moist_air_volume(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error> {
     SYSTEM.moist_air_volume(t_dry_bulb, hum_ratio, pressure)
 }
@@ -1232,6 +1382,15 @@ pub fn moist_air_volume(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Resul
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#rel_hum_from_hum_ratio`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromHumRatio and its
+///   docstring; read directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn rel_hum_from_hum_ratio(
     t_dry_bulb: f64,
     hum_ratio: f64,
@@ -1303,6 +1462,15 @@ pub fn rel_hum_from_hum_ratio(
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#rel_hum_from_t_dew_point`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromTDewPoint and its
+///   docstring; read directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn rel_hum_from_t_dew_point(t_dry_bulb: f64, t_dew_point: f64) -> Result<f64, Error> {
     SYSTEM.rel_hum_from_t_dew_point(t_dry_bulb, t_dew_point)
 }
@@ -1378,6 +1546,15 @@ pub fn rel_hum_from_t_dew_point(t_dry_bulb: f64, t_dew_point: f64) -> Result<f64
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#rel_hum_from_t_wet_bulb`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromTWetBulb and its
+///   docstring; read directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn rel_hum_from_t_wet_bulb(
     t_dry_bulb: f64,
     t_wet_bulb: f64,
@@ -1450,6 +1627,15 @@ pub fn rel_hum_from_t_wet_bulb(
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#rel_hum_from_vap_pres`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromVapPres and its docstring;
+///   read directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn rel_hum_from_vap_pres(t_dry_bulb: f64, vap_pres: f64) -> Result<f64, Error> {
     SYSTEM.rel_hum_from_vap_pres(t_dry_bulb, vap_pres)
 }
@@ -1523,6 +1709,15 @@ pub fn rel_hum_from_vap_pres(t_dry_bulb: f64, vap_pres: f64) -> Result<f64, Erro
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#sat_air_enthalpy`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetSatAirEnthalpy and its docstring;
+///   read directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn sat_air_enthalpy(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
     SYSTEM.sat_air_enthalpy(t_dry_bulb, pressure)
 }
@@ -1596,6 +1791,15 @@ pub fn sat_air_enthalpy(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#sat_hum_ratio`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetSatHumRatio and its docstring; read
+///   directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn sat_hum_ratio(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
     SYSTEM.sat_hum_ratio(t_dry_bulb, pressure)
 }
@@ -1664,6 +1868,18 @@ pub fn sat_hum_ratio(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#sat_vap_pres`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetSatVapPres and its docstring; read
+///   directly.
+/// * Meyer, D. and Thevenard, D. (2019), PsychroLib: a library of psychrometric functions to
+///   calculate thermodynamic properties of air; Summary (paper/paper.md of the PsychroLib
+///   repository at the same commit); read directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn sat_vap_pres(t_dry_bulb: f64) -> Result<f64, Error> {
     SYSTEM.sat_vap_pres(t_dry_bulb)
 }
@@ -1738,6 +1954,16 @@ pub fn sat_vap_pres(t_dry_bulb: f64) -> Result<f64, Error> {
 ///
 /// See also: Hess, Introduction to Theoretical Meteorology (1959). Further reading only.
 /// See also: Stull, Meteorology for Scientists and Engineers, 2nd edition (2000). Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#sea_level_pressure`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetSeaLevelPressure and its docstring;
+///   read directly.
+/// * Hess (1959), Introduction to Theoretical Meteorology; missing; not read.
+/// * Stull (2000), Meteorology for Scientists and Engineers; missing; not read.
 pub fn sea_level_pressure(
     station_pressure: f64,
     altitude: f64,
@@ -1809,6 +2035,15 @@ pub fn sea_level_pressure(
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#specific_hum_from_hum_ratio`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetSpecificHumFromHumRatio and its
+///   docstring; read directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn specific_hum_from_hum_ratio(hum_ratio: f64) -> Result<f64, Error> {
     crate::system::System::specific_hum_from_hum_ratio(hum_ratio)
 }
@@ -1877,6 +2112,15 @@ pub fn specific_hum_from_hum_ratio(hum_ratio: f64) -> Result<f64, Error> {
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#standard_atm_pressure`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetStandardAtmPressure and its
+///   docstring; read directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn standard_atm_pressure(altitude: f64) -> Result<f64, Error> {
     SYSTEM.standard_atm_pressure(altitude)
 }
@@ -1942,6 +2186,15 @@ pub fn standard_atm_pressure(altitude: f64) -> Result<f64, Error> {
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#standard_atm_temperature`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetStandardAtmTemperature and its
+///   docstring; read directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn standard_atm_temperature(altitude: f64) -> Result<f64, Error> {
     SYSTEM.standard_atm_temperature(altitude)
 }
@@ -2016,6 +2269,16 @@ pub fn standard_atm_temperature(altitude: f64) -> Result<f64, Error> {
 ///
 /// See also: Hess, Introduction to Theoretical Meteorology (1959). Further reading only.
 /// See also: Stull, Meteorology for Scientists and Engineers, 2nd edition (2000). Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#station_pressure`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetStationPressure and its docstring;
+///   read directly.
+/// * Hess (1959), Introduction to Theoretical Meteorology; missing; not read.
+/// * Stull (2000), Meteorology for Scientists and Engineers; missing; not read.
 pub fn station_pressure(
     sea_level_pressure: f64,
     altitude: f64,
@@ -2100,6 +2363,15 @@ pub fn station_pressure(
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#t_dew_point_from_hum_ratio`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromHumRatio and its
+///   docstring; read directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn t_dew_point_from_hum_ratio(
     t_dry_bulb: f64,
     hum_ratio: f64,
@@ -2178,6 +2450,15 @@ pub fn t_dew_point_from_hum_ratio(
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#t_dew_point_from_rel_hum`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromRelHum and its
+///   docstring; read directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn t_dew_point_from_rel_hum(t_dry_bulb: f64, rel_hum: f64) -> Result<f64, Error> {
     SYSTEM.t_dew_point_from_rel_hum(t_dry_bulb, rel_hum)
 }
@@ -2261,6 +2542,15 @@ pub fn t_dew_point_from_rel_hum(t_dry_bulb: f64, rel_hum: f64) -> Result<f64, Er
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#t_dew_point_from_t_wet_bulb`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromTWetBulb and its
+///   docstring; read directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn t_dew_point_from_t_wet_bulb(
     t_dry_bulb: f64,
     t_wet_bulb: f64,
@@ -2343,6 +2633,15 @@ pub fn t_dew_point_from_t_wet_bulb(
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#t_dew_point_from_vap_pres`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromVapPres and its
+///   docstring; read directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn t_dew_point_from_vap_pres(t_dry_bulb: f64, vap_pres: f64) -> Result<f64, Error> {
     SYSTEM.t_dew_point_from_vap_pres(t_dry_bulb, vap_pres)
 }
@@ -2418,6 +2717,15 @@ pub fn t_dew_point_from_vap_pres(t_dry_bulb: f64, vap_pres: f64) -> Result<f64, 
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#t_dry_bulb_from_enthalpy_and_hum_ratio`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDryBulbFromEnthalpyAndHumRatio and
+///   its docstring; read directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy: f64, hum_ratio: f64) -> Result<f64, Error> {
     SYSTEM.t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy, hum_ratio)
 }
@@ -2495,6 +2803,15 @@ pub fn t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy: f64, hum_ratio: f64) -> 
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#t_dry_bulb_from_moist_air_volume_and_hum_ratio`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function
+///   GetTDryBulbFromMoistAirVolumeAndHumRatio and its docstring; read directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn t_dry_bulb_from_moist_air_volume_and_hum_ratio(
     volume: f64,
     hum_ratio: f64,
@@ -2568,6 +2885,15 @@ pub fn t_dry_bulb_from_moist_air_volume_and_hum_ratio(
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#t_fahrenheit_from_t_rankine`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetTFahrenheitFromTRankine and its
+///   docstring; read directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn t_fahrenheit_from_t_rankine(t_rankine: f64) -> Result<f64, Error> {
     crate::system::shift("t_rankine", t_rankine, -459.67)
 }
@@ -2637,6 +2963,15 @@ pub fn t_fahrenheit_from_t_rankine(t_rankine: f64) -> Result<f64, Error> {
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#t_rankine_from_t_fahrenheit`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetTRankineFromTFahrenheit and its
+///   docstring; read directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn t_rankine_from_t_fahrenheit(t_fahrenheit: f64) -> Result<f64, Error> {
     crate::system::shift("t_fahrenheit", t_fahrenheit, 459.67)
 }
@@ -2722,6 +3057,15 @@ pub fn t_rankine_from_t_fahrenheit(t_fahrenheit: f64) -> Result<f64, Error> {
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#t_wet_bulb_from_hum_ratio`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromHumRatio and its
+///   docstring; read directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn t_wet_bulb_from_hum_ratio(
     t_dry_bulb: f64,
     hum_ratio: f64,
@@ -2810,6 +3154,15 @@ pub fn t_wet_bulb_from_hum_ratio(
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#t_wet_bulb_from_rel_hum`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromRelHum and its
+///   docstring; read directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn t_wet_bulb_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> Result<f64, Error> {
     SYSTEM.t_wet_bulb_from_rel_hum(t_dry_bulb, rel_hum, pressure)
 }
@@ -2894,6 +3247,15 @@ pub fn t_wet_bulb_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> 
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#t_wet_bulb_from_t_dew_point`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromTDewPoint and its
+///   docstring; read directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn t_wet_bulb_from_t_dew_point(
     t_dry_bulb: f64,
     t_dew_point: f64,
@@ -2974,6 +3336,15 @@ pub fn t_wet_bulb_from_t_dew_point(
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#vap_pres_from_hum_ratio`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetVapPresFromHumRatio and its
+///   docstring; read directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn vap_pres_from_hum_ratio(hum_ratio: f64, pressure: f64) -> Result<f64, Error> {
     crate::system::System::vap_pres_from_hum_ratio(hum_ratio, pressure)
 }
@@ -3046,6 +3417,15 @@ pub fn vap_pres_from_hum_ratio(hum_ratio: f64, pressure: f64) -> Result<f64, Err
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#vap_pres_from_rel_hum`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetVapPresFromRelHum and its docstring;
+///   read directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn vap_pres_from_rel_hum(t_dry_bulb: f64, rel_hum: f64) -> Result<f64, Error> {
     SYSTEM.vap_pres_from_rel_hum(t_dry_bulb, rel_hum)
 }
@@ -3115,6 +3495,15 @@ pub fn vap_pres_from_rel_hum(t_dry_bulb: f64, rel_hum: f64) -> Result<f64, Error
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#vap_pres_from_t_dew_point`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetVapPresFromTDewPoint and its
+///   docstring; read directly.
+/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn vap_pres_from_t_dew_point(t_dew_point: f64) -> Result<f64, Error> {
     SYSTEM.vap_pres_from_t_dew_point(t_dew_point)
 }
@@ -3195,6 +3584,15 @@ pub fn vap_pres_from_t_dew_point(t_dew_point: f64) -> Result<f64, Error> {
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: Oke, T. R., Boundary Layer Climates (1987). Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#vapor_pressure_deficit`.
+/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
+///   (MIT licence); src/python/psychrolib/__init__.py at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetVaporPressureDeficit and its
+///   docstring; read directly.
+/// * Oke, T. R. (1987), Boundary Layer Climates; missing; not read.
 pub fn vapor_pressure_deficit(
     t_dry_bulb: f64,
     hum_ratio: f64,

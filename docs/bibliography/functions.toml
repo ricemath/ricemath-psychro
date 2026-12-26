@@ -1,5 +1,9 @@
-# One table for each public function of the parts that are done. See docs/bibliography/README.md.
+# One table for each public function. See docs/bibliography/README.md.
 # `gap` is the reason that `tools/bibliography.py --bootstrap gaps` writes for an open function.
+# Differences between the given facts and the code (part 2):
+# - src/uncertain.rs has no public function that the tool counts (the `_u` forms are made by macros);
+#   the task text says 4. mix_streams_u and coil_loads_u of src/process.rs are the open `_u` names.
+# - The PsychroLib docs of si and ip cite Meyer and Thevenard (2019) (Summary, read directly) for all functions; the register gives it on sat_vap_pres and the calc_from_* functions only, to keep the doc comments short.
 # Differences between the given facts and the code:
 # - The module doc of src/comfort.rs says "read: via" for each web source but does not name the
 #   copy that was read. The via key is `unnamed-copy`; the locator is the part that the doc names.
@@ -85,9 +89,9 @@ refs = [
 ]
 
 ["humidex_from_rh"]
-kind = "algorithm"
+kind = "definition"
 method = "docs/methods/comfort.md#humidex_from_rh"
-gap = "uses si::t_dew_point_from_rel_hum, whose source and method are in the next part"
+note = "A composition of si::t_dew_point_from_rel_hum and humidex; the dew point function has its own entry."
 
 ["humidex_band"]
 kind = "definition"
@@ -125,3 +129,427 @@ note = "Adds the exact partial derivatives and the fit_uncertainty term in quadr
 kind = "same-as"
 of = "humidex_from_rh"
 note = "Adds the exact partial derivatives and the fit_uncertainty term in quadrature."
+
+# ---- src/si.rs and src/ip.rs ----------------------------------------------------------------
+
+["sat_vap_pres"]
+kind = "published"
+method = "docs/methods/si-ip.md#sat_vap_pres"
+note = "The formula is read in the PsychroLib code. Its original source is the ASHRAE Handbook (see-also, not read)."
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSatVapPres and its docstring", read = "direct", role = "formula" },
+  { work = "meyer2019", locator = "Summary (paper/paper.md of the PsychroLib repository at the same commit)", read = "direct", role = "see-also" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["vap_pres_from_rel_hum"]
+kind = "definition"
+method = "docs/methods/si-ip.md#vap_pres_from_rel_hum"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetVapPresFromRelHum and its docstring", read = "direct", role = "formula" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["rel_hum_from_vap_pres"]
+kind = "definition"
+method = "docs/methods/si-ip.md#rel_hum_from_vap_pres"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromVapPres and its docstring", read = "direct", role = "formula" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["vap_pres_from_t_dew_point"]
+kind = "definition"
+method = "docs/methods/si-ip.md#vap_pres_from_t_dew_point"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetVapPresFromTDewPoint and its docstring", read = "direct", role = "formula" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["t_dew_point_from_vap_pres"]
+kind = "algorithm"
+method = "docs/methods/si-ip.md#t_dew_point_from_vap_pres"
+note = "src/system.rs says that PsychroLib iterates from the dry bulb; this crate uses bisection, so the result is the root within the solver tolerance, not the same bits as an iteration."
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromVapPres and its docstring", read = "direct", role = "algorithm" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["rel_hum_from_t_dew_point"]
+kind = "definition"
+method = "docs/methods/si-ip.md#rel_hum_from_t_dew_point"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromTDewPoint and its docstring", read = "direct", role = "formula" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["t_dew_point_from_rel_hum"]
+kind = "algorithm"
+method = "docs/methods/si-ip.md#t_dew_point_from_rel_hum"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromRelHum and its docstring", read = "direct", role = "algorithm" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["hum_ratio_from_vap_pres"]
+kind = "published"
+method = "docs/methods/si-ip.md#hum_ratio_from_vap_pres"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromVapPres and its docstring", read = "direct", role = "formula" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["vap_pres_from_hum_ratio"]
+kind = "published"
+method = "docs/methods/si-ip.md#vap_pres_from_hum_ratio"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetVapPresFromHumRatio and its docstring", read = "direct", role = "formula" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["hum_ratio_from_rel_hum"]
+kind = "published"
+method = "docs/methods/si-ip.md#hum_ratio_from_rel_hum"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromRelHum and its docstring", read = "direct", role = "formula" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["rel_hum_from_hum_ratio"]
+kind = "published"
+method = "docs/methods/si-ip.md#rel_hum_from_hum_ratio"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromHumRatio and its docstring", read = "direct", role = "formula" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["hum_ratio_from_t_dew_point"]
+kind = "published"
+method = "docs/methods/si-ip.md#hum_ratio_from_t_dew_point"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromTDewPoint and its docstring", read = "direct", role = "formula" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["t_dew_point_from_hum_ratio"]
+kind = "algorithm"
+method = "docs/methods/si-ip.md#t_dew_point_from_hum_ratio"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromHumRatio and its docstring", read = "direct", role = "algorithm" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["specific_hum_from_hum_ratio"]
+kind = "definition"
+method = "docs/methods/si-ip.md#specific_hum_from_hum_ratio"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSpecificHumFromHumRatio and its docstring", read = "direct", role = "formula" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["hum_ratio_from_specific_hum"]
+kind = "definition"
+method = "docs/methods/si-ip.md#hum_ratio_from_specific_hum"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromSpecificHum and its docstring", read = "direct", role = "formula" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["hum_ratio_from_t_wet_bulb"]
+kind = "published"
+method = "docs/methods/si-ip.md#hum_ratio_from_t_wet_bulb"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromTWetBulb and its docstring", read = "direct", role = "formula" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["t_wet_bulb_from_hum_ratio"]
+kind = "algorithm"
+method = "docs/methods/si-ip.md#t_wet_bulb_from_hum_ratio"
+note = "This crate solves by bisection; the iteration of PsychroLib was not compared step by step here."
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromHumRatio and its docstring", read = "direct", role = "algorithm" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["t_wet_bulb_from_t_dew_point"]
+kind = "algorithm"
+method = "docs/methods/si-ip.md#t_wet_bulb_from_t_dew_point"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromTDewPoint and its docstring", read = "direct", role = "algorithm" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["t_wet_bulb_from_rel_hum"]
+kind = "algorithm"
+method = "docs/methods/si-ip.md#t_wet_bulb_from_rel_hum"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromRelHum and its docstring", read = "direct", role = "algorithm" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["rel_hum_from_t_wet_bulb"]
+kind = "algorithm"
+method = "docs/methods/si-ip.md#rel_hum_from_t_wet_bulb"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromTWetBulb and its docstring", read = "direct", role = "algorithm" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["t_dew_point_from_t_wet_bulb"]
+kind = "algorithm"
+method = "docs/methods/si-ip.md#t_dew_point_from_t_wet_bulb"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromTWetBulb and its docstring", read = "direct", role = "algorithm" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["sat_hum_ratio"]
+kind = "published"
+method = "docs/methods/si-ip.md#sat_hum_ratio"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSatHumRatio and its docstring", read = "direct", role = "formula" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["sat_air_enthalpy"]
+kind = "published"
+method = "docs/methods/si-ip.md#sat_air_enthalpy"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSatAirEnthalpy and its docstring", read = "direct", role = "formula" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["degree_of_saturation"]
+kind = "definition"
+method = "docs/methods/si-ip.md#degree_of_saturation"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetDegreeOfSaturation and its docstring", read = "direct", role = "formula" },
+  { work = "ashrae-handbook-2009", locator = "missing", read = "none", role = "see-also" },
+]
+
+["vapor_pressure_deficit"]
+kind = "definition"
+method = "docs/methods/si-ip.md#vapor_pressure_deficit"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetVaporPressureDeficit and its docstring", read = "direct", role = "formula" },
+  { work = "oke1987", locator = "missing", read = "none", role = "see-also" },
+]
+
+["dry_air_enthalpy"]
+kind = "published"
+method = "docs/methods/si-ip.md#dry_air_enthalpy"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetDryAirEnthalpy and its docstring", read = "direct", role = "formula" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["dry_air_volume"]
+kind = "published"
+method = "docs/methods/si-ip.md#dry_air_volume"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetDryAirVolume and its docstring", read = "direct", role = "formula" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["dry_air_density"]
+kind = "published"
+method = "docs/methods/si-ip.md#dry_air_density"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetDryAirDensity and its docstring", read = "direct", role = "formula" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["moist_air_enthalpy"]
+kind = "published"
+method = "docs/methods/si-ip.md#moist_air_enthalpy"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetMoistAirEnthalpy and its docstring", read = "direct", role = "formula" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["t_dry_bulb_from_enthalpy_and_hum_ratio"]
+kind = "published"
+method = "docs/methods/si-ip.md#t_dry_bulb_from_enthalpy_and_hum_ratio"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDryBulbFromEnthalpyAndHumRatio and its docstring", read = "direct", role = "formula" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["hum_ratio_from_enthalpy_and_t_dry_bulb"]
+kind = "published"
+method = "docs/methods/si-ip.md#hum_ratio_from_enthalpy_and_t_dry_bulb"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromEnthalpyAndTDryBulb and its docstring", read = "direct", role = "formula" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["moist_air_volume"]
+kind = "published"
+method = "docs/methods/si-ip.md#moist_air_volume"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetMoistAirVolume and its docstring", read = "direct", role = "formula" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["t_dry_bulb_from_moist_air_volume_and_hum_ratio"]
+kind = "published"
+method = "docs/methods/si-ip.md#t_dry_bulb_from_moist_air_volume_and_hum_ratio"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDryBulbFromMoistAirVolumeAndHumRatio and its docstring", read = "direct", role = "formula" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["moist_air_density"]
+kind = "published"
+method = "docs/methods/si-ip.md#moist_air_density"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetMoistAirDensity and its docstring", read = "direct", role = "formula" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["standard_atm_pressure"]
+kind = "published"
+method = "docs/methods/si-ip.md#standard_atm_pressure"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetStandardAtmPressure and its docstring", read = "direct", role = "formula" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["standard_atm_temperature"]
+kind = "published"
+method = "docs/methods/si-ip.md#standard_atm_temperature"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetStandardAtmTemperature and its docstring", read = "direct", role = "formula" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["sea_level_pressure"]
+kind = "published"
+method = "docs/methods/si-ip.md#sea_level_pressure"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSeaLevelPressure and its docstring", read = "direct", role = "formula" },
+  { work = "hess1959", locator = "missing", read = "none", role = "see-also" },
+  { work = "stull2000", locator = "missing", read = "none", role = "see-also" },
+]
+
+["station_pressure"]
+kind = "published"
+method = "docs/methods/si-ip.md#station_pressure"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetStationPressure and its docstring", read = "direct", role = "formula" },
+  { work = "hess1959", locator = "missing", read = "none", role = "see-also" },
+  { work = "stull2000", locator = "missing", read = "none", role = "see-also" },
+]
+
+["t_celsius_from_t_kelvin"]
+kind = "definition"
+method = "docs/methods/si-ip.md#t_celsius_from_t_kelvin"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTCelsiusFromTKelvin and its docstring", read = "direct", role = "formula" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["t_kelvin_from_t_celsius"]
+kind = "definition"
+method = "docs/methods/si-ip.md#t_kelvin_from_t_celsius"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTKelvinFromTCelsius and its docstring", read = "direct", role = "formula" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["t_fahrenheit_from_t_rankine"]
+kind = "definition"
+method = "docs/methods/si-ip.md#t_fahrenheit_from_t_rankine"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTFahrenheitFromTRankine and its docstring", read = "direct", role = "formula" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["t_rankine_from_t_fahrenheit"]
+kind = "definition"
+method = "docs/methods/si-ip.md#t_rankine_from_t_fahrenheit"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTRankineFromTFahrenheit and its docstring", read = "direct", role = "formula" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+]
+
+["calc_from_rel_hum"]
+kind = "algorithm"
+method = "docs/methods/si-ip.md#calc_from_rel_hum"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function CalcPsychrometricsFromRelHum and its docstring", read = "direct", role = "algorithm" },
+  { work = "meyer2019", locator = "Summary (paper/paper.md of the PsychroLib repository at the same commit)", read = "direct", role = "see-also" },
+]
+
+["calc_from_t_dew_point"]
+kind = "algorithm"
+method = "docs/methods/si-ip.md#calc_from_t_dew_point"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function CalcPsychrometricsFromTDewPoint and its docstring", read = "direct", role = "algorithm" },
+  { work = "meyer2019", locator = "Summary (paper/paper.md of the PsychroLib repository at the same commit)", read = "direct", role = "see-also" },
+]
+
+["calc_from_t_wet_bulb"]
+kind = "algorithm"
+method = "docs/methods/si-ip.md#calc_from_t_wet_bulb"
+refs = [
+  { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function CalcPsychrometricsFromTWetBulb and its docstring", read = "direct", role = "algorithm" },
+  { work = "meyer2019", locator = "Summary (paper/paper.md of the PsychroLib repository at the same commit)", read = "direct", role = "see-also" },
+]
+
+# ---- src/process.rs -----------------------------------------------------------------------
+
+["mix_streams"]
+kind = "derived"
+method = "docs/methods/process.md#mix_streams"
+
+["mix_fraction_for_temperature"]
+kind = "derived"
+method = "docs/methods/process.md#mix_fraction_for_temperature"
+
+["mix_fraction_for_humidity"]
+kind = "derived"
+method = "docs/methods/process.md#mix_fraction_for_humidity"
+
+["sensible_heat"]
+kind = "derived"
+method = "docs/methods/process.md#sensible_heat"
+
+["coil_loads"]
+kind = "derived"
+method = "docs/methods/process.md#coil_loads"
+note = "The liquid-water heat capacity is a round value that was not taken from a source that was read."
+
+["humidify_steam"]
+kind = "derived"
+method = "docs/methods/process.md#humidify_steam"
+
+["humidify_adiabatic"]
+kind = "derived"
+method = "docs/methods/process.md#humidify_adiabatic"
+note = "The constant wet-bulb temperature is the model of this crate, stated as the starting assumption of the derivation."
+
+["coil_bypass"]
+kind = "derived"
+method = "docs/methods/process.md#coil_bypass"
+note = "Enthalpy form of the bypass factor; textbook forms with temperatures differ a little."
+
+["bypass_factor_of"]
+kind = "definition"
+method = "docs/methods/process.md#bypass_factor_of"
+
+["dry_air_mass_flow"]
+kind = "definition"
+method = "docs/methods/process.md#dry_air_mass_flow"
+
+["mix_streams_u"]
+kind = "same-as"
+of = "mix_streams"
+note = "Adds first-order standard deviations from central differences of the plain function (step 1e-6 of the input, at least 1e-8); the values have the bits of the plain function."
+
+["coil_loads_u"]
+kind = "same-as"
+of = "coil_loads"
+note = "Adds first-order standard deviations from central differences of the plain function (step 1e-6 of the input, at least 1e-8); the values have the bits of the plain function."
+
