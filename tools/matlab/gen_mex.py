@@ -313,8 +313,8 @@ def table(exports: list[Export]) -> str:
             out.append(f"    {e.ctype} o[{len(e.outs)}] = {{{zeros}}};")
             args += [f"&o[{i}]" for i in range(len(e.outs))]
             refs = [f"o[{i}]" for i in range(len(e.outs))]
-        out.append(f"    const int32_t st = rm_psychro_{n}({', '.join(args)});")
-        out.append("    if (st == 0) {")
+        out.extend((f"    const int32_t st = rm_psychro_{n}({', '.join(args)});",
+                    "    if (st == 0) {"))
         for i, ref in enumerate(refs):
             widen = (e.field_types[i] != "double" if e.struct
                      else e.f32 or e.otype == "int32_t")
