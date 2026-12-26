@@ -167,9 +167,9 @@ class BulkStatistics:
             LIB.rm_psychro_stats_init(ctypes.byref(fresh), ctypes.sizeof(_Stats))
             for k in range(n):
                 self._groups[k] = fresh.summary
-            self.raw.n_groups = n  # noqa
-            self.raw.group_ids = ids  # noqa
-            self.raw.n_group_ids = len(ids)  # noqa
+            self.raw.n_groups = n
+            self.raw.group_ids = ids
+            self.raw.n_group_ids = len(ids)
             self.raw.groups = self._groups
         self.raw.flags = flags
 
