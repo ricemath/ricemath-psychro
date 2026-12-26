@@ -103,16 +103,30 @@ def url(name: str) -> str:
     return f"{SITE}fn/{name}.html"
 
 
+def wrap(text: str, indent: str = "") -> list[str]:
+    """Return the text as lines of at most 80 columns; a continuation is indented 4 more."""
+    return textwrap.wrap(
+        text,
+        width=80,
+        initial_indent=indent,
+        subsequent_indent=indent + "    ",
+        break_long_words=False,
+        break_on_hyphens=False,
+    )
+
+
 def python_text(name: str, spec: dict) -> str:
     """Return the help text of the Python function."""
     info = describe(spec)
     inputs, result = example(name, info["variant"])
     inputs = {n: inputs[n] for n, _, _ in info["inputs"]}
     upstream = spec["upstream"]["name"]
-    lines = [info["summary"], "", "Inputs:"]
-    lines += [f"    {n}: {d} ({u})." for n, d, u in info["inputs"]]
+    lines = [*wrap(info["summary"]), "", "Inputs:"]
+    for n, d, u in info["inputs"]:
+        lines += wrap(f"{n}: {d} ({u}).", "    ")
     lines += ["", "Result:"]
-    lines += [f"    {n}: {d} ({u})." for n, d, u in info["outputs"]]
+    for n, d, u in info["outputs"]:
+        lines += wrap(f"{n}: {d} ({u}).", "    ")
     outputs = [n for n, _, _ in info["outputs"] if n in result]
     shown = (
         number(result[outputs[0]])
