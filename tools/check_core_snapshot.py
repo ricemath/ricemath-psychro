@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check a vendored copy against its SNAPSHOT file (standard library only).
 
 Each `file <sha256> <path>` line of SNAPSHOT must match one regular file of the folder.
