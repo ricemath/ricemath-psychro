@@ -12,12 +12,11 @@ from com.ricemath.psychro import XPsychro  # pyright: ignore[reportMissingImport
 from psychro_methods import METHODS, Methods  # pyright: ignore[reportMissingImports]
 
 
-class AddIn(unohelper.Base, XPsychro, Methods):
+class AddIn(unohelper.Base, XPsychro):
     """Implementation of com.ricemath.psychro.XPsychro."""
 
 
-# The methods go on the class itself: the pyuno interface class XPsychro comes first in the
-# method resolution order and would hide the ones that Methods holds.
+# The methods go on the class itself, not through a base class: Calc finds them by name there.
 for _name, _id in METHODS:
     setattr(AddIn, _name, Methods.__dict__[_name])
 
