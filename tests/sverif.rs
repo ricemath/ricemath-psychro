@@ -507,7 +507,7 @@ fn every_public_item_has_doc_and_f32_functions_have_examples() {
             }
         }
     }
-    assert_eq!(audited, 4 + 2 + 1 + 1 + 4 * 43);
+    assert_eq!(audited, 4 + 2 + 1 + 1 + 1 + 4 * 43);
 }
 
 /// Rows of the markdown table that follows `heading` in docs/sverif/report.md, keyed by first cell.

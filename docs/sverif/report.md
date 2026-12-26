@@ -103,6 +103,7 @@ The eight other public items (also checked by the same test, from their doc comm
 | batch::BATCH_CHUNK | const | Maximum number of lanes processed together on the stack, in elements. |
 | batch::BatchError | enum | A batch shape error; no output is written when this error is returned. |
 | batch::batch_kernel | fn | Name of the active lane kernel. |
+| batch::Store | struct | The optional stored columns of a call with statistics. Default stores nothing: the call then |
 | error::ErrorKind | enum | The reason a function did not return a value. |
 | error::Error | struct | The error returned by every function of the crate. |
 | single_precision::MoistAir32 | struct | A moist-air state returned by the single-precision bundle functions. |
