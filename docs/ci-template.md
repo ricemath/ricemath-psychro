@@ -34,6 +34,16 @@ Change its package name and URL by hand.
 - Do not use `macos-13` or `macos-14`.
 - Line ends stay LF: the `GIT_CONFIG_*` values in `env` set `core.autocrlf` and `core.eol` before the checkout.
 
+## Package test
+
+The jobs `native`, `musl` and `emulated` of `release-ci.yml` run `cargo package --no-verify --allow-dirty --locked`
+with `--config 'patch.crates-io.ricemath-core.path="vendor/generated/num-core"'`, check that there is exactly one
+`.crate` file, unpack it in a new folder, copy `vendor/generated/num-core` into it (for this test only; the core
+is not on crates.io yet) and run `cargo test --release` there. The other crates keep their tests
+(`--workspace --exclude "$LIB_CRATE"`). On Windows the folder goes through `cygpath -u`. The emulated jobs use
+`cross test --release --target <target>` with `CROSS_CONFIG` set to the full path of `.github/cross.toml`.
+`capi/tests/release_ci_package.rs` checks this text.
+
 ## Wheel replay
 
 Build the C library before the wheel. Put it in `pyrmathpsychro/_lib/`.
