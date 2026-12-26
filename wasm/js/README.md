@@ -157,6 +157,18 @@ Words to know:
 - **NaN**: "not a number". It is a value that a computer gives for a sum that has no answer.
 - **Bisection**: a search method. It halves an interval again and again until it finds the answer.
 
+### `air_state`
+
+**In plain words:** Gives the whole state of the air in one call: `psy.air_state({ t_dry_bulb, pressure, rel_hum })`, with `t_dew_point` or `t_wet_bulb` in place of `rel_hum`.
+
+**Inputs:** one object. `t_dry_bulb` in degC, `pressure` in Pa, and exactly one of `rel_hum` (a fraction), `t_dew_point` (degC) or `t_wet_bulb` (degC). All are plain numbers: a caller with measured inputs uses the uncertain forms of `calc_from_rel_hum`, `calc_from_t_dew_point` and `calc_from_t_wet_bulb`.
+
+**Result:** a frozen plain object with the 13 fields `t_dry_bulb`, `pressure`, `rel_hum`, `hum_ratio`, `specific_hum`, `t_wet_bulb`, `t_dew_point`, `vap_pres`, `vapor_pressure_deficit`, `enthalpy`, `volume`, `density` and `degree_of_saturation`. No field is absent.
+
+**It fails when:** an input is not finite or out of range (a `PsychroError` whose `input` names the argument), or when not exactly one of the three second values is given (`TypeError`).
+
+**Method:** It calls the Rust function `air_state` in the module.
+
 ### `calc_from_rel_hum`
 
 **In plain words:** Gives you the whole moist-air state in one call, when you know the temperature, the relative humidity and the pressure. Use it when you need many properties at once.
