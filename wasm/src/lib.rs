@@ -22,6 +22,7 @@ mod process;
 mod table;
 #[macro_use]
 mod uncertain;
+mod whole;
 
 use core::cell::UnsafeCell;
 
@@ -56,6 +57,7 @@ struct Buffers {
     input: &'static str,
     std: [f64; 8],
     uout: uncertain::UOut,
+    air: [f64; whole::FIELDS],
 }
 
 struct Shared(UnsafeCell<Buffers>);
@@ -71,6 +73,7 @@ static BUF: Shared = Shared(UnsafeCell::new(Buffers {
     input: "",
     std: [0.0; 8],
     uout: uncertain::UOut::new(),
+    air: [0.0; whole::FIELDS],
 }));
 
 fn buf() -> &'static mut Buffers {
@@ -614,4 +617,57 @@ pub extern "C" fn psy_cu_call(i: u32) -> i32 {
     let b = buf();
     let (args, std) = (b.args, b.std);
     u_finish(b, (e.run)(&args, &std))
+}
+
+// Whole-task function `air_state` (see `whole.rs`): inputs `t_dry_bulb`, `second`, `pressure` at
+// `psy_args_ptr()`; the 13 results at `psy_air_state_ptr()`.
+
+/// Address of the 13 f64 results of `psy_air_state_call`.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_air_state_ptr() -> u32 {
+    address(buf().air.as_ptr())
+}
+
+/// Number of results of `psy_air_state_call`.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_air_state_count() -> u32 {
+    u32::try_from(whole::FIELDS).unwrap_or(0)
+}
+
+/// Address of the name of result `k` of `psy_air_state_call`.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_air_state_name(k: u32) -> u32 {
+    whole::NAMES.get(k as usize).map_or(0, |s| text(s, false))
+}
+
+/// Length of that name.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_air_state_name_len(k: u32) -> u32 {
+    whole::NAMES.get(k as usize).map_or(0, |s| text(s, true))
+}
+
+/// The state of moist air. `kind` is 0 (relative humidity), 1 (dew point) or 2 (wet bulb); the
+/// inputs are `t_dry_bulb`, the second value and `pressure` at `psy_args_ptr()`.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_air_state_call(kind: u32) -> i32 {
+    let b = buf();
+    let [t, second, pressure, ..] = b.args;
+    match whole::run(t, kind, second, pressure) {
+        Ok(v) => {
+            b.air = v;
+            b.kind = "";
+            b.input = "";
+            Code::Ok as i32
+        }
+        Err(err) => {
+            b.kind = err.kind().as_str();
+            b.input = err.input();
+            match err.kind().as_str() {
+                "out_of_range" => Code::OutOfRange as i32,
+                "inconsistent_inputs" => Code::InconsistentInputs as i32,
+                "no_convergence" => Code::NoConvergence as i32,
+                _ => Code::NonFinite as i32,
+            }
+        }
+    }
 }
