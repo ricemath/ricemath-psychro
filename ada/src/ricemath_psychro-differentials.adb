@@ -236,10 +236,7 @@ package body Ricemath_Psychro.Differentials is
        / (C (Pf) * P));
    type Output_Array is array (Positive range 1 .. 8) of Dual;
    procedure Group_1
-     (Name     : String;
-      A, B, P  : Dual;
-      R, W : in out Dual;
-      Found    : out Boolean)
+     (Name : String; A, B, P : Dual; R, W : in out Dual; Found : out Boolean)
    is
    begin
       Found := True;
@@ -270,11 +267,7 @@ package body Ricemath_Psychro.Differentials is
       end if;
    end Group_1;
    procedure Group_2
-     (Name     : String;
-      A, B, P  : Dual;
-      R : in out Dual;
-      Found    : out Boolean)
-   is
+     (Name : String; A, B, P : Dual; R : in out Dual; Found : out Boolean) is
    begin
       Found := True;
       if Name = "hum_ratio_from_specific_hum" then
@@ -302,10 +295,7 @@ package body Ricemath_Psychro.Differentials is
       end if;
    end Group_2;
    procedure Group_3
-     (Name     : String;
-      A, B, P  : Dual;
-      R, W : in out Dual;
-      Found    : out Boolean)
+     (Name : String; A, B, P : Dual; R, W : in out Dual; Found : out Boolean)
    is
    begin
       Found := True;
@@ -339,8 +329,7 @@ package body Ricemath_Psychro.Differentials is
      (Name     : String;
       A, B, P  : Dual;
       R, W, Sh : in out Dual;
-      Found    : out Boolean)
-   is
+      Found    : out Boolean) is
    begin
       Found := True;
       if Name = "moist_air_density" then
@@ -419,13 +408,13 @@ package body Ricemath_Psychro.Differentials is
       Outputs (8) := Floor_Hum (W) / Ws;
    end Calc;
    function Evaluate (Name : String; X : Vector) return Matrix is
-      A                : constant Dual := Variable (X (1), 1);
-      B                : constant Dual := Variable (X (2), 2);
-      P                : constant Dual := Variable (X (3), 3);
-      W, R, Sh : Dual := C (0.0);
-      Outputs          : Output_Array := [others => C (0.0)];
-      Found            : Boolean;
-      Gradients        : Matrix;
+      A         : constant Dual := Variable (X (1), 1);
+      B         : constant Dual := Variable (X (2), 2);
+      P         : constant Dual := Variable (X (3), 3);
+      W, R, Sh  : Dual := C (0.0);
+      Outputs   : Output_Array := [others => C (0.0)];
+      Found     : Boolean;
+      Gradients : Matrix;
    begin
       Group_1 (Name, A, B, P, R, W, Found);
       if not Found then
