@@ -32,13 +32,12 @@ is
    is (not Finite (X) or else X < 0.0);
 
    function Pack
-     (Plain : C.Value;
-      D1, D2 : Real;
-      A, B : Measured;
-      Fit : Real) return Result
+     (Plain : C.Value; D1, D2 : Real; A, B : Measured; Fit : Real)
+      return Result
    is
       Var : constant Real :=
-        Fit * Fit
+        Fit
+        * Fit
         + D1 * D1 * A.Std_Dev * A.Std_Dev
         + D2 * D2 * B.Std_Dev * B.Std_Dev;
    begin
@@ -66,12 +65,16 @@ is
       R  : constant Real := Rh * K (100.0);
       Dr : Real;
    begin
-      Dt := K (2.049_015_23) - K (0.224_755_41) * R
+      Dt :=
+        K (2.049_015_23)
+        - K (0.224_755_41) * R
         - K (2.0) * K (0.006_837_83) * T;
       Dt := Dt + K (2.0) * K (0.001_228_74) * T * R;
       Dt := Dt + K (0.000_852_82) * R * R;
       Dt := Dt - K (2.0) * K (0.000_001_99) * T * R * R;
-      Dr := K (10.143_331_27) - K (0.224_755_41) * T
+      Dr :=
+        K (10.143_331_27)
+        - K (0.224_755_41) * T
         - K (2.0) * K (0.054_817_17) * R;
       Dr := Dr + K (0.001_228_74) * T * T;
       Dr := Dr + K (2.0) * K (0.000_852_82) * T * R;
@@ -82,7 +85,7 @@ is
    function Heat_Index_F_U
      (T_F, Rel_Hum : Measured; Fit_Uncertainty : Real) return Result
    is
-      Chk : constant Result :=
+      Chk    : constant Result :=
         Checked ("t_f", T_F, "rel_hum", Rel_Hum, Fit_Uncertainty);
       Dt, Dh : Real;
    begin
@@ -92,7 +95,11 @@ is
       Hi_F_Grad (T_F.Value, Rel_Hum.Value, Dt, Dh);
       return
         Pack
-          (C.Heat_Index_F (T_F.Value, Rel_Hum.Value), Dt, Dh, T_F, Rel_Hum,
+          (C.Heat_Index_F (T_F.Value, Rel_Hum.Value),
+           Dt,
+           Dh,
+           T_F,
+           Rel_Hum,
            Fit_Uncertainty);
    end Heat_Index_F_U;
 
@@ -123,8 +130,12 @@ is
       Dr := Dr + K (2.0) * C9 * T * T * R;
       return
         Pack
-          (C.Heat_Index_C (T, Rel_Hum.Value), Dt, Dr * K (100.0), T_C,
-           Rel_Hum, Fit_Uncertainty);
+          (C.Heat_Index_C (T, Rel_Hum.Value),
+           Dt,
+           Dr * K (100.0),
+           T_C,
+           Rel_Hum,
+           Fit_Uncertainty);
    end Heat_Index_C_U;
 
    --  Partial derivatives of the degF wind chill formula.
@@ -138,7 +149,7 @@ is
    function Wind_Chill_F_U
      (T_F, V_Mph : Measured; Fit_Uncertainty : Real) return Result
    is
-      Chk : constant Result :=
+      Chk    : constant Result :=
         Checked ("t_f", T_F, "v_mph", V_Mph, Fit_Uncertainty);
       Dt, Dv : Real := 0.0;
    begin
@@ -150,14 +161,18 @@ is
       end if;
       return
         Pack
-          (C.Wind_Chill_F (T_F.Value, V_Mph.Value), Dt, Dv, T_F, V_Mph,
+          (C.Wind_Chill_F (T_F.Value, V_Mph.Value),
+           Dt,
+           Dv,
+           T_F,
+           V_Mph,
            Fit_Uncertainty);
    end Wind_Chill_F_U;
 
    function Wind_Chill_C_U
      (T_C, V_Kmh : Measured; Fit_Uncertainty : Real) return Result
    is
-      Chk : constant Result :=
+      Chk    : constant Result :=
         Checked ("t_c", T_C, "v_kmh", V_Kmh, Fit_Uncertainty);
       Dt, Dv : Real := 0.0;
    begin
@@ -171,7 +186,11 @@ is
       end if;
       return
         Pack
-          (C.Wind_Chill_C (T_C.Value, V_Kmh.Value), Dt, Dv, T_C, V_Kmh,
+          (C.Wind_Chill_C (T_C.Value, V_Kmh.Value),
+           Dt,
+           Dv,
+           T_C,
+           V_Kmh,
            Fit_Uncertainty);
    end Wind_Chill_C_U;
 
@@ -187,7 +206,7 @@ is
    function Humidex_U
      (T_C, Dew_Point_C : Measured; Fit_Uncertainty : Real) return Result
    is
-      Chk : constant Result :=
+      Chk   : constant Result :=
         Checked ("t_c", T_C, "dew_point_c", Dew_Point_C, Fit_Uncertainty);
       Plain : constant C.Value := C.Humidex (T_C.Value, Dew_Point_C.Value);
       Dd    : Real := 0.0;
@@ -203,9 +222,9 @@ is
 
    --  Dew point in degC by bisection of the SI saturation pressure.
    function Dew_Of (T, Rh : Real) return Real is
-      Pw : constant Real := Rh * S.Sat_Vap_Pres (T).Data;
-      Lo : Real := K (-100.0);
-      Hi : Real := K (200.0);
+      Pw  : constant Real := Rh * S.Sat_Vap_Pres (T).Data;
+      Lo  : Real := K (-100.0);
+      Hi  : Real := K (200.0);
       Mid : Real;
    begin
       for Count in 1 .. 200 loop
@@ -231,7 +250,7 @@ is
    function Humidex_From_Rh_U
      (T_C, Rel_Hum : Measured; Fit_Uncertainty : Real) return Result
    is
-      Chk : constant Result :=
+      Chk   : constant Result :=
         Checked ("t_c", T_C, "rel_hum", Rel_Hum, Fit_Uncertainty);
       Plain : constant C.Value := C.Humidex_From_Rh (T_C.Value, Rel_Hum.Value);
       D1    : Real := 1.0;
@@ -242,11 +261,11 @@ is
       end if;
       if Plain.Ok then
          declare
-            Dew    : constant Real := Dew_Of (T_C.Value, Rel_Hum.Value);
-            P_T    : constant Real := Pws_Slope (T_C.Value);
-            P_Dew  : constant Real := Pws_Slope (Dew);
-            Pws_T  : constant Real := S.Sat_Vap_Pres (T_C.Value).Data;
-            De     : constant Real := K (0.5555) * Vapour_Slope (Dew);
+            Dew   : constant Real := Dew_Of (T_C.Value, Rel_Hum.Value);
+            P_T   : constant Real := Pws_Slope (T_C.Value);
+            P_Dew : constant Real := Pws_Slope (Dew);
+            Pws_T : constant Real := S.Sat_Vap_Pres (T_C.Value).Data;
+            De    : constant Real := K (0.5555) * Vapour_Slope (Dew);
          begin
             D1 := 1.0 + De * Rel_Hum.Value * P_T / P_Dew;
             D2 := De * Pws_T / P_Dew;
@@ -261,14 +280,16 @@ is
    type Kind_Of is (Mixing, Coiling);
 
    function Eval
-     (Kind : Kind_Of; V : Vec6; Pressure : Real; Out_V : out Vec5;
-      Fog : out Boolean) return Result
-   is
+     (Kind     : Kind_Of;
+      V        : Vec6;
+      Pressure : Real;
+      Out_V    : out Vec5;
+      Fog      : out Boolean) return Result is
    begin
       Out_V := [others => 0.0];
       Fog := False;
       case Kind is
-         when Mixing =>
+         when Mixing  =>
             declare
                R : constant P.Mix_Result :=
                  P.Mix_Streams
@@ -278,8 +299,11 @@ is
                   return (Ok => False, Failure => R.Failure);
                end if;
                Out_V :=
-                 [R.Data.Dry_Air_Flow, R.Data.T_Dry_Bulb, R.Data.Hum_Ratio,
-                  R.Data.Enthalpy, R.Data.Rel_Hum];
+                 [R.Data.Dry_Air_Flow,
+                  R.Data.T_Dry_Bulb,
+                  R.Data.Hum_Ratio,
+                  R.Data.Enthalpy,
+                  R.Data.Rel_Hum];
                Fog := R.Data.Fog;
             end;
 
@@ -292,8 +316,11 @@ is
                   return (Ok => False, Failure => R.Failure);
                end if;
                Out_V :=
-                 [R.Data.Condensate_Flow, R.Data.Total, R.Data.Sensible,
-                  R.Data.Latent, R.Data.Sensible_Heat_Ratio];
+                 [R.Data.Condensate_Flow,
+                  R.Data.Total,
+                  R.Data.Sensible,
+                  R.Data.Latent,
+                  R.Data.Sensible_Heat_Ratio];
             end;
       end case;
       return (Ok => True, Data => (Value => 0.0, Std_Dev => 0.0));
@@ -304,23 +331,35 @@ is
    type Names is array (1 .. 6) of String (1 .. 12);
 
    function Propagate
-     (Kind : Kind_Of; X : Inputs; Pressure : Real; Out_E : out Estimates;
-      Fog : out Boolean) return Result
+     (Kind     : Kind_Of;
+      X        : Inputs;
+      Pressure : Real;
+      Out_E    : out Estimates;
+      Fog      : out Boolean) return Result
    is
       Mix_Names  : constant Names :=
-        ["m1          ", "t1          ", "w1          ", "m2          ",
-         "t2          ", "w2          "];
+        ["m1          ",
+         "t1          ",
+         "w1          ",
+         "m2          ",
+         "t2          ",
+         "w2          "];
       Coil_Names : constant Names :=
-        ["m           ", "t_in        ", "w_in        ", "t_out       ",
-         "w_out       ", "t_condensate"];
-      Names_Of : constant Names :=
+        ["m           ",
+         "t_in        ",
+         "w_in        ",
+         "t_out       ",
+         "w_out       ",
+         "t_condensate"];
+      Names_Of   : constant Names :=
         (if Kind = Mixing then Mix_Names else Coil_Names);
-      Floor : constant Real := Real'Max (K (1.0e-8), Real'Model_Epsilon * 100.0);
-      V      : Vec6;
-      Centre : Vec5;
-      Var    : Vec5 := [others => 0.0];
-      Status : Result;
-      Ignore : Boolean;
+      Floor      : constant Real :=
+        Real'Max (K (1.0e-8), Real'Model_Epsilon * 100.0);
+      V          : Vec6;
+      Centre     : Vec5;
+      Var        : Vec5 := [others => 0.0];
+      Status     : Result;
+      Ignore     : Boolean;
    begin
       Out_E := [others => (Value => 0.0, Std_Dev => 0.0)];
       Fog := False;
@@ -328,8 +367,7 @@ is
          if Bad_Sd (X (I).Std_Dev) then
             return
               Fail
-                (Out_Of_Range,
-                 Names_Of (I) (1 .. Natural'Min (12, Max_Name)));
+                (Out_Of_Range, Names_Of (I) (1 .. Natural'Min (12, Max_Name)));
          end if;
          V (I) := X (I).Value;
       end loop;
@@ -340,10 +378,10 @@ is
       for I in X'Range loop
          if X (I).Std_Dev > 0.0 then
             declare
-               Step : constant Real :=
+               Step     : constant Real :=
                  Real'Max (abs X (I).Value * K (1.0e-6), Floor);
                Up, Down : Vec6 := V;
-               A, B : Vec5;
+               A, B     : Vec5;
             begin
                Up (I) := Up (I) + Step;
                Down (I) := Down (I) - Step;
@@ -367,7 +405,8 @@ is
          end if;
       end loop;
       for J in Var'Range loop
-         Out_E (J) := (Value => Centre (J), Std_Dev => M.Pow (Var (J), K (0.5)));
+         Out_E (J) :=
+           (Value => Centre (J), Std_Dev => M.Pow (Var (J), K (0.5)));
       end loop;
       return (Ok => True, Data => (Value => 0.0, Std_Dev => 0.0));
    end Propagate;
