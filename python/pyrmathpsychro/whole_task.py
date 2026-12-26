@@ -123,7 +123,21 @@ def air_state(
         index = status // 256 - 1
         field = names[index] if 0 <= index < len(names) else ""
         raise ERROR_TYPES.get(name, PsychroError)(status, name, field, _NAME, "si")
-    return AirState(**{f: getattr(out, f) for f in _FIELDS})
+    return AirState(
+        t_dry_bulb=out.t_dry_bulb,
+        pressure=out.pressure,
+        rel_hum=out.rel_hum,
+        hum_ratio=out.hum_ratio,
+        specific_hum=out.specific_hum,
+        t_wet_bulb=out.t_wet_bulb,
+        t_dew_point=out.t_dew_point,
+        vap_pres=out.vap_pres,
+        vapor_pressure_deficit=out.vapor_pressure_deficit,
+        enthalpy=out.enthalpy,
+        volume=out.volume,
+        density=out.density,
+        degree_of_saturation=out.degree_of_saturation,
+    )
 
 
 __all__ = ("AirState", "air_state")
