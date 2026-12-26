@@ -58,16 +58,16 @@ await test("Given functions.json, when compared, then the document names every i
 
 await test("Given the document, when read, then it has its sections and no TODO", (): void => {
   for (const name of [
-    "Status",
+    "Install",
     "Functions",
     "Errors",
     "How it works",
-    "Build and sideload",
-    "Lint and tests",
     "Example",
+    "Technical notes",
   ]) {
     assert.ok(doc.includes(`\n## ${name}\n`), `section ${name}`);
   }
-  assert.ok(doc.includes("owner steps"), "sideload steps are marked as owner steps");
+  assert.ok(doc.includes("\n### Lint and tests\n"), "section Lint and tests");
+  assert.ok(!doc.includes("owner step"), "no owner words in the page");
   assert.ok(!doc.includes("TODO"), "no TODO");
 });
