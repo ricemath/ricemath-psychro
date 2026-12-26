@@ -95,9 +95,9 @@ internal static class Program
 
         foreach (string n in names)
         {
-            if (n.Contains("_batch", StringComparison.Ordinal))
+            if (n.Contains("_batch", StringComparison.Ordinal) || n.StartsWith("rm_psychro_stats_", StringComparison.Ordinal))
             {
-                // The batch form is for Rust, the C library and Python only; C# has no wrapper.
+                // The batch form and its statistics structure are for Rust, the C library and Python only; C# has no wrapper.
                 continue;
             }
 
