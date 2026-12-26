@@ -77,7 +77,8 @@ def headings(root: Path, rel: str):
     p = root / rel
     if not p.exists():
         return None
-    return {slug(m.group(1)) for m in re.finditer(r"^#{1,6}\s+(.+)$", p.read_text(), re.M)}
+    pattern = re.compile(r"^#{1,6}\s+(.+)$", re.MULTILINE)
+    return {slug(m.group(1)) for m in pattern.finditer(p.read_text())}
 
 
 def split_method(method: str):

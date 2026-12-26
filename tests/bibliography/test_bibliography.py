@@ -29,7 +29,10 @@ def run(root: Path, flag: str) -> subprocess.CompletedProcess:
                           capture_output=True, text=True, check=False)
 
 
-class Sample(unittest.TestCase):  # noqa
+__all__ = ["Sample"]
+
+
+class Sample(unittest.TestCase):
     """A sample tree that is green, changed by each test."""
 
     def setUp(self) -> None:
