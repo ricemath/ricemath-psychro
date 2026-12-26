@@ -1,0 +1,8 @@
+PSYCHRO-FOOTER-IS-THE-END-OF-EACH-LANGUAGE-PAGE: footer is the last text of each language page
+
+Move the sections that came after the footer above it, or into a Technical notes
+section that is the last section before the footer. Only the comment marker follows
+the footer now. No words are changed. The order test in capi/tests/doc_examples.mjs
+is updated to match.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
