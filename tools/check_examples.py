@@ -281,7 +281,10 @@ def rust_crate(blocks: list[tuple[Block, str]]) -> dict[int, tuple[int, str, str
     (crate / "Cargo.toml").write_text(
         '[package]\nname = "examples-check"\nversion = "0.0.0"\nedition = "2021"\n'
         "publish = false\n\n[dependencies]\n"
-        f'ricemath-psychro = {{ path = "{ROOT.as_posix()}" }}\n\n[workspace]\n',
+        f'ricemath-psychro = {{ path = "{ROOT.as_posix()}" }}\n\n'
+        # The patch of the library is no patch of this crate: repeat it (the checked copy of the shared crate).
+        f'[patch.crates-io]\nricemath-core = {{ path = "{(ROOT / "vendor/generated/num-core").as_posix()}" }}\n\n'
+        "[workspace]\n",
         encoding="utf-8",
     )
     for n, (_, code) in enumerate(blocks):
