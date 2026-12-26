@@ -234,15 +234,12 @@ package body Ricemath_Psychro.Differentials is
        * (T + C (Offset))
        * (C (1.0) + C (1.607858) * W)
        / (C (Pf) * P));
-   function Evaluate (Name : String; X : Vector) return Matrix is
-      A                : constant Dual := Variable (X (1), 1);
-      B                : constant Dual := Variable (X (2), 2);
-      P                : constant Dual := Variable (X (3), 3);
-      W, Pw, Ws, R, Sh : Dual := C (0.0);
-      Outputs          : array (Positive range 1 .. 8) of Dual :=
-        [others => C (0.0)];
-      Gradients        : Matrix;
+   type Output_Array is array (Positive range 1 .. 8) of Dual;
+   procedure Group_1
+     (Name : String; A, B, P : Dual; R, W : in out Dual; Found : out Boolean)
+   is
    begin
+      Found := True;
       if Name = "sat_vap_pres" or else Name = "vap_pres_from_t_dew_point" then
          R := Pws (A);
       elsif Name = "vap_pres_from_rel_hum" then
@@ -265,7 +262,15 @@ package body Ricemath_Psychro.Differentials is
       elsif Name = "specific_hum_from_hum_ratio" then
          W := Floor_Hum (A);
          R := W / (C (1.0) + W);
-      elsif Name = "hum_ratio_from_specific_hum" then
+      else
+         Found := False;
+      end if;
+   end Group_1;
+   procedure Group_2
+     (Name : String; A, B, P : Dual; R : in out Dual; Found : out Boolean) is
+   begin
+      Found := True;
+      if Name = "hum_ratio_from_specific_hum" then
          R := Floor_Hum (A / (C (1.0) - A));
       elsif Name = "t_dew_point_from_vap_pres" then
          R := Dew (A, B);
@@ -285,7 +290,16 @@ package body Ricemath_Psychro.Differentials is
          R := Vap (Wet_Hum (A, B, P), P) / Pws (A);
       elsif Name = "t_dew_point_from_t_wet_bulb" then
          R := Dew (A, Vap (Wet_Hum (A, B, P), P));
-      elsif Name = "sat_air_enthalpy" then
+      else
+         Found := False;
+      end if;
+   end Group_2;
+   procedure Group_3
+     (Name : String; A, B, P : Dual; R, W : in out Dual; Found : out Boolean)
+   is
+   begin
+      Found := True;
+      if Name = "sat_air_enthalpy" then
          R := Enthalpy (A, Hum (Pws (A), B));
       elsif Name = "degree_of_saturation" then
          R := Floor_Hum (B) / Hum (Pws (A), P);
@@ -307,7 +321,18 @@ package body Ricemath_Psychro.Differentials is
            Floor_Hum ((A / C (Hf) - C (Cp) * B) / (C (Latent) + C (Cv) * B));
       elsif Name = "moist_air_volume" then
          R := Volume (A, Floor_Hum (B), P);
-      elsif Name = "moist_air_density" then
+      else
+         Found := False;
+      end if;
+   end Group_3;
+   procedure Group_4
+     (Name     : String;
+      A, B, P  : Dual;
+      R, W, Sh : in out Dual;
+      Found    : out Boolean) is
+   begin
+      Found := True;
+      if Name = "moist_air_density" then
          W := Floor_Hum (B);
          R := (C (1.0) + W) / Volume (A, W, P);
       elsif Name = "t_dry_bulb_from_moist_air_volume_and_hum_ratio" then
@@ -347,29 +372,62 @@ package body Ricemath_Psychro.Differentials is
       then
          R := A - C (Offset);
       else
-         if Name = "calc_from_rel_hum" then
-            W := Hum (B * Pws (A), P);
-            Outputs (2) := Wet (A, W, P);
-            Outputs (3) := Dew (A, Vap (W, P));
-            Outputs (4) := B;
-         elsif Name = "calc_from_t_dew_point" then
-            W := Hum (Pws (B), P);
-            Outputs (2) := Wet (A, W, P);
-            Outputs (3) := B;
-            Outputs (4) := Vap (W, P) / Pws (A);
-         else
-            W := Wet_Hum (A, B, P);
-            Outputs (2) := B;
-            Outputs (3) := Dew (A, Vap (W, P));
-            Outputs (4) := Vap (W, P) / Pws (A);
-         end if;
-         Pw := Vap (W, P);
-         Ws := Hum (Pws (A), P);
-         Outputs (1) := W;
-         Outputs (5) := Pw;
-         Outputs (6) := Enthalpy (A, Floor_Hum (W));
-         Outputs (7) := Volume (A, Floor_Hum (W), P);
-         Outputs (8) := Floor_Hum (W) / Ws;
+         Found := False;
+      end if;
+   end Group_4;
+   procedure Calc
+     (Name    : String;
+      A, B, P : Dual;
+      W       : in out Dual;
+      Outputs : in out Output_Array)
+   is
+      Pw, Ws : Dual;
+   begin
+      if Name = "calc_from_rel_hum" then
+         W := Hum (B * Pws (A), P);
+         Outputs (2) := Wet (A, W, P);
+         Outputs (3) := Dew (A, Vap (W, P));
+         Outputs (4) := B;
+      elsif Name = "calc_from_t_dew_point" then
+         W := Hum (Pws (B), P);
+         Outputs (2) := Wet (A, W, P);
+         Outputs (3) := B;
+         Outputs (4) := Vap (W, P) / Pws (A);
+      else
+         W := Wet_Hum (A, B, P);
+         Outputs (2) := B;
+         Outputs (3) := Dew (A, Vap (W, P));
+         Outputs (4) := Vap (W, P) / Pws (A);
+      end if;
+      Pw := Vap (W, P);
+      Ws := Hum (Pws (A), P);
+      Outputs (1) := W;
+      Outputs (5) := Pw;
+      Outputs (6) := Enthalpy (A, Floor_Hum (W));
+      Outputs (7) := Volume (A, Floor_Hum (W), P);
+      Outputs (8) := Floor_Hum (W) / Ws;
+   end Calc;
+   function Evaluate (Name : String; X : Vector) return Matrix is
+      A         : constant Dual := Variable (X (1), 1);
+      B         : constant Dual := Variable (X (2), 2);
+      P         : constant Dual := Variable (X (3), 3);
+      W, R, Sh  : Dual := C (0.0);
+      Outputs   : Output_Array := [others => C (0.0)];
+      Found     : Boolean;
+      Gradients : Matrix;
+   begin
+      Group_1 (Name, A, B, P, R, W, Found);
+      if not Found then
+         Group_2 (Name, A, B, P, R, Found);
+      end if;
+      if not Found then
+         Group_3 (Name, A, B, P, R, W, Found);
+      end if;
+      if not Found then
+         Group_4 (Name, A, B, P, R, W, Sh, Found);
+      end if;
+      if not Found then
+         Calc (Name, A, B, P, W, Outputs);
       end if;
       if Name'Length < 10
         or else Name (Name'First .. Name'First + 9) /= "calc_from_"

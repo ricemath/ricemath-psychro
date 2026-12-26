@@ -37,6 +37,16 @@ package body Ricemath_Psychro.Uncertainty is
       end if;
       return Interfaces.C.Strings.Value (Note_Text (Output.Note));
    end Image;
+   function Failure_Text (Kind : Interfaces.C.int) return String
+   is (if Kind = 6
+       then "bad_std_dev: std_dev"
+       elsif Kind = 7
+       then "bad_correlation"
+       elsif Kind = 8
+       then "unavailable: jump at formula seam"
+       else Interfaces.C.Strings.Value (Kind_Text (Kind)));
+   function Identity (J, K : Positive) return Long_Float
+   is (if J = K then 1.0 else 0.0);
    function Apply
      (Call    : Handler;
       Name    : String;
@@ -109,15 +119,7 @@ package body Ricemath_Psychro.Uncertainty is
            G'Address);
       if Code /= 0 then
          declare
-            Kind : constant Interfaces.C.int := Code mod 256;
-            Text : constant String :=
-              (if Kind = 6
-               then "bad_std_dev: std_dev"
-               elsif Kind = 7
-               then "bad_correlation"
-               elsif Kind = 8
-               then "unavailable: jump at formula seam"
-               else Interfaces.C.Strings.Value (Kind_Text (Kind)));
+            Text : constant String := Failure_Text (Code mod 256);
          begin
             Fail (Text & " " & Input_Name (Input_Names, Natural (Code / 256)));
          end;
@@ -164,7 +166,7 @@ package body Ricemath_Psychro.Uncertainty is
                          * Long_Float (S (J))
                          * Long_Float (S (K))
                          * (if Links'Length (1) = 0
-                            then (if J = K then 1.0 else 0.0)
+                            then Identity (J, K)
                             else Long_Float (R ((J - 1) * N + K)));
                   end loop;
                end loop;

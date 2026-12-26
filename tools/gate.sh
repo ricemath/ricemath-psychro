@@ -572,6 +572,10 @@ tar -xzf "$perl_tmp/src/Math-RiceMath-Psychro-v0.1.2.tar.gz" -C "$perl_tmp/out"
 rm -r "$perl_tmp"
 
 ada_obj="$PWD/target/ada"
+# The gnatcheck tool may sit in a folder that is not on the default PATH.
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+fi
 ada_skip() { printf 'SKIPPED: %s\n' "$1"; }
 
 step "Ada: build with warnings as errors (ada/)"
@@ -594,10 +598,10 @@ fi
 step "Ada: gnatcheck with ada/gnatcheck.rules"
 if command -v gnatcheck >/dev/null 2>&1; then
   # Delete an old findings file first, so that this run cannot print findings of an earlier run.
-  gc_findings="$ada_obj/gnatcheck.out"
+  gc_findings="$ada_obj/lib/gnatcheck.out"
   rm -f -- "$gc_findings"
   if ! gc_out=$(RICEMATH_ADA_OBJ="$ada_obj" gnatcheck -q -P ada/ricemath_psychro.gpr \
-      -rules -from=ada/gnatcheck.rules 2>&1); then
+      -rules -from="$PWD/ada/gnatcheck.rules" 2>&1); then
     # gnatcheck -q prints nothing for a finding; the findings are in the file gnatcheck.out.
     printf '%s\n' "$gc_out"
     gc_hits=$(grep -E '^[^[:space:]:]+:[0-9]+:[0-9]+:' "$gc_findings" 2>/dev/null || true)
