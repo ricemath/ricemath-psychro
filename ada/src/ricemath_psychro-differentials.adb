@@ -422,7 +422,7 @@ package body Ricemath_Psychro.Differentials is
       A                : constant Dual := Variable (X (1), 1);
       B                : constant Dual := Variable (X (2), 2);
       P                : constant Dual := Variable (X (3), 3);
-      W, Pw, Ws, R, Sh : Dual := C (0.0);
+      W, R, Sh : Dual := C (0.0);
       Outputs          : Output_Array := [others => C (0.0)];
       Found            : Boolean;
       Gradients        : Matrix;
