@@ -260,6 +260,9 @@ def bibtex(key: str, w: dict) -> str:
          "edition": w.get("edition"), "doi": w.get("doi"), "url": w.get("url")}
     if typ == "misc" and w.get("container"):
         f["howpublished"] = w["container"]
+    if is_paid(f"{key} {w.get('title', '')} {' '.join(w.get('authors', []))}"):
+        f["note"] = "See also: further reading only, not read"
+        return f"@{typ}{{{key}, " + ", ".join(f"{k} = {{{v}}}" for k, v in f.items() if v not in (None, "")) + "}\n"
     body = ",\n".join(f"  {k} = {{{v}}}" for k, v in f.items() if v not in (None, ""))
     return f"@{typ}{{{key},\n{body}\n}}\n"
 
@@ -281,6 +284,26 @@ def counts(root: Path):
     return names, done, [n for n in names if n not in done]
 
 
+PAID = ("ashrae", "hess", "stull", "boundary layer climates", "oke (1987)")
+
+
+def is_paid(text: str) -> bool:
+    """Return True when the text names a paid work."""
+    return any(n in text.lower() for n in PAID)
+
+
+def mark_paid(text: str) -> str:
+    """End each line that names a paid work, and has no See also, with a See also note."""
+    return "\n".join(f"{x} (See also: further reading only)" if is_paid(x) and "See also:" not in x else x
+                      for x in text.split("\n"))
+
+
+def tick(text: str) -> str:
+    """Put backticks round code-like words (clippy doc_markdown): PsychroLib, paths, CamelCase names."""
+    return re.sub(r"(?<![`\w/])(PsychroLib|[\w.]+(?:/[\w.]+)+|[A-Z][a-z]+(?:[A-Z][A-Za-z0-9]*)+)(?![`\w/])",
+                  lambda m: f"`{m.group(1)}`", text)
+
+
 def references_block(name: str, e: dict, works: dict, indent: str) -> list:
     """Return the `# References` rustdoc lines of a function."""
     out = [f"{indent}/// # References", f"{indent}///"]
@@ -289,7 +312,8 @@ def references_block(name: str, e: dict, works: dict, indent: str) -> list:
     if "method" in e:
         out.append(f"{indent}/// * Method: `{e['method']}`.")
     for r in e.get("refs", []):
-        out += textwrap.wrap(f"* {ref_line(r, works)}.", 96 - len(indent), initial_indent=f"{indent}/// ",
+        paid = any(n in ref_line(r, works).lower() for n in PAID)
+        out += textwrap.wrap(tick(f"* {'See also: ' if paid else ''}{ref_line(r, works)}."), 96 - len(indent), initial_indent=f"{indent}/// ",
                              subsequent_indent=f"{indent}///   ", break_on_hyphens=False,
                              break_long_words=False)
     return out
@@ -407,10 +431,10 @@ def render(root: Path) -> dict:
     """Return {relative path: text} of every file that `--write` makes."""
     works, funcs, gaps, _ = load(root)
     out = {"docs/bibliography/works.bib": "\n".join(bibtex(k, works[k]) for k in sorted(works)),
-           "docs/pages/bibliography.md": bib_page(works, funcs)}
+           "docs/pages/bibliography.md": mark_paid(bib_page(works, funcs))}
     out.update(rustdoc_files(root, works, funcs))
     if (root / "docs/pages/functions.md").exists():
-        out["docs/pages/functions.md"] = functions_page(root, works, funcs, gaps)
+        out["docs/pages/functions.md"] = mark_paid(functions_page(root, works, funcs, gaps))
     if (root / "README.md").exists():
         out["README.md"] = readme_text(root)
     return out

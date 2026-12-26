@@ -213,6 +213,53 @@ if [ "$pkg_bytes" -gt 5000000 ]; then
 fi
 printf 'crate package list: %s files, archive %s bytes\n' "$pkg_files" "$pkg_bytes"
 
+step "crate package as the user gets it: unpack it in a new folder, run cargo test there with no python3, node or git"
+pkg_work=$(mktemp -d)
+rm -rf target/package-test-crates
+# The core crate is not on crates.io yet and cargo ignores [patch.crates-io] of a package, so the
+# command line sets the patch; the copy of the core in the unpacked folder is for this test only.
+pkg_cfg='patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
+cargo package --no-verify --allow-dirty --offline --config "$pkg_cfg" --target-dir "$PWD/target/package-test-crates" >/dev/null 2>"$pkg_work/package.err" \
+    || { cat "$pkg_work/package.err" >&2; fail "cargo package --no-verify failed"; }
+shopt -s nullglob
+pkg_crates=(target/package-test-crates/package/ricemath-psychro-*.crate)
+shopt -u nullglob
+[ "${#pkg_crates[@]}" -eq 1 ] || fail "expected exactly one ricemath-psychro .crate file, found ${#pkg_crates[@]}"
+mkdir -p "$pkg_work/unpacked" "$pkg_work/bin"
+python3 -I -c '
+import sys, tarfile
+with tarfile.open(sys.argv[1]) as t:
+    t.extractall(sys.argv[2], filter="data")
+' "${pkg_crates[0]}" "$pkg_work/unpacked"
+for prog in cargo rustc cc gcc ld as ar; do
+    prog_path=$(command -v "$prog") || fail "required tool '$prog' is not on PATH"
+    ln -s "$prog_path" "$pkg_work/bin/$prog"
+done
+for prog in python3 node git; do
+    printf '#!/bin/sh\necho "%s is not available in the package test" >&2\nexit 127\n' "$prog" > "$pkg_work/bin/$prog"
+    chmod +x "$pkg_work/bin/$prog"
+done
+pkg_dirs=("$pkg_work"/unpacked/ricemath-psychro-*)
+[ "${#pkg_dirs[@]}" -eq 1 ] || fail "expected one unpacked folder"
+mkdir -p "${pkg_dirs[0]}/vendor/generated"
+cp -R vendor/generated/num-core "${pkg_dirs[0]}/vendor/generated/num-core"
+pkg_log="$pkg_work/test.log"
+if ! (cd "${pkg_dirs[0]}" && env PATH="$pkg_work/bin" HOME="$HOME" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" \
+        CARGO_TARGET_DIR="$OLDPWD/target/package-test" cargo test --offline --config "$pkg_cfg") >"$pkg_log" 2>&1; then
+    cat "$pkg_log" >&2
+    rm -rf "$pkg_work"
+    fail "cargo test failed in the unpacked crate package"
+fi
+pkg_passed=0
+while IFS= read -r pkg_line; do
+    pkg_n=${pkg_line#*test result: ok. }
+    pkg_n=${pkg_n%% passed*}
+    pkg_passed=$((pkg_passed + pkg_n))
+done < <(grep -E '^test result: ok\. [0-9]+ passed' "$pkg_log" || true)
+rm -rf "$pkg_work"
+printf 'unpacked crate package: %s tests passed\n' "$pkg_passed"
+[ "$pkg_passed" -gt 0 ] || fail "no test ran in the unpacked crate package"
+
 step "validation-report.json and the replay config match a fresh run"
 mkdir -p target/gate
 cargo run --offline $J --quiet --example validation_report -- target/gate/validation-report.json target/gate/replay-config.json
@@ -318,7 +365,7 @@ cargo run --offline $J --quiet -p ricemath-psychro-capi --example fixture_table 
 
 step "native C API: every fixture row replayed in C99 at f32 and f64, bits equal to the Rust API"
 RICEMATH_SVERIF_C_REPLAY=1 cargo test --offline --locked $J -p ricemath-psychro \
-  --test sverif c_replay_compares_every_fixture_row_at_f32 -- --nocapture
+  --test sverif_repo c_replay_compares_every_fixture_row_at_f32 -- --nocapture
 
 step "Ada, Fortran and COBOL: measured calls and unchanged plain programs"
 bash tools/test_native_uncertain.sh
