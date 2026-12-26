@@ -3,7 +3,7 @@
 //! a formula of the row number; no fixture value is typed.
 use ricemath_psychro::batch::bulk::{BulkStatistics, Groups, Histogram, LimitCount, RunningSummary};
 use ricemath_psychro::batch::{
-    self, BatchError, Store, Units, moist_air_enthalpy_values, moist_air_enthalpy_values_stats,
+    BatchError, Store, Units, moist_air_enthalpy_values, moist_air_enthalpy_values_stats,
 };
 
 const ROWS: usize = 500;
@@ -214,7 +214,7 @@ fn bad_options_are_refused_before_any_row() {
     assert!(matches!(e, BatchError::Statistics(_)));
     assert_eq!(out, [7.0; 4]);
     let mut short = BulkStatistics { groups: Some(Groups { ids: &[0, 1], summaries: &mut sums }), ..Default::default() };
-    let e = batch::moist_air_enthalpy_values_stats(Units::Si, &t, &w, Store::default(), 0, &mut short).unwrap_err();
+    let e = moist_air_enthalpy_values_stats(Units::Si, &t, &w, Store::default(), 0, &mut short).unwrap_err();
     assert!(matches!(e, BatchError::Statistics(_)));
     let mut none = BulkStatistics::default();
     let mut small = [0.0; 3];
