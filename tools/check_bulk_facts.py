@@ -30,14 +30,14 @@ FORBIDDEN_KEYS = {"machine", "host", "hostname", "cpu"}
 def code_facts(root: Path = ROOT) -> dict:
     """Calculate the facts from the code in `root`."""
     batch = (root / "src/batch.rs").read_text()
-    names = re.findall(r"^stats_api!\(\w+ => (\w+)_values,", batch, re.M)
+    names = re.findall(r"^stats_api!\(\w+ => (\w+)_values,", batch, re.MULTILINE)
     header = (root / "capi/generated/ricemath_psychro.h").read_text()
     in_c = sorted({n for n in names for u in ("si", "ip") if f"rm_psychro_{n}_{u}_batch_stats" in header})
     core = (root / "vendor/generated/num-core/src/bulk.rs").read_text()
-    body = re.search(r"pub struct BulkStatistics<[^>]*> \{(.*?)\n\}", core, re.S)
-    fields = sorted(re.findall(r"^\s*pub (\w+):", body.group(1), re.M)) if body else []
+    body = re.search(r"pub struct BulkStatistics<[^>]*> \{(.*?)\n\}", core, re.DOTALL)
+    fields = sorted(re.findall(r"^\s*pub (\w+):", body.group(1), re.MULTILINE)) if body else []
     py = (root / "python/pyrmathpsychro/_stats.py").read_text()
-    in_py = [f for f in fields if re.search(rf"^\s*{f}\b\s*:", py, re.M)]
+    in_py = [f for f in fields if re.search(rf"^\s*{f}\b\s*:", py, re.MULTILINE)]
     languages = []
     if names:
         languages.append("rust")
@@ -51,6 +51,24 @@ def code_facts(root: Path = ROOT) -> dict:
 def positive(value: object) -> bool:
     """True for a real number above zero (a bool is not one)."""
     return isinstance(value, (int, float)) and not isinstance(value, bool) and value > 0
+
+
+def check_entry(k: int, entry: dict, code: dict) -> list[str]:
+    """Return one message for each difference in one measured entry."""
+    problems: list[str] = []
+    if set(entry) & FORBIDDEN_KEYS:
+        problems.append(f"measured[{k}]: a machine name field: found {sorted(set(entry) & FORBIDDEN_KEYS)}")
+    if set(entry) != MEASURED_KEYS:
+        problems.append(f"measured[{k}]: expected keys {sorted(MEASURED_KEYS)}, found {sorted(entry)}")
+        return problems
+    if entry["function"] not in code["functions"]:
+        problems.append(f"measured[{k}]: function expected one of {code['functions']}, found {entry['function']}")
+    if not (isinstance(entry["rows"], int) and entry["rows"] > 0):
+        problems.append(f"measured[{k}]: rows expected a positive integer, found {entry['rows']}")
+    for key in ("loop_ns_per_row", "bulk_ns_per_row"):
+        if not positive(entry[key]):
+            problems.append(f"measured[{k}]: {key} expected above 0, found {entry[key]}")
+    return problems
 
 
 def check(facts: dict, code: dict) -> list[str]:
@@ -67,18 +85,7 @@ def check(facts: dict, code: dict) -> list[str]:
     if sorted(facts.get("statistics", [])) != code["statistics"]:
         problems.append(f"statistics: expected {code['statistics']}, found {facts.get('statistics')}")
     for k, entry in enumerate(facts.get("measured", [])):
-        if set(entry) & FORBIDDEN_KEYS:
-            problems.append(f"measured[{k}]: a machine name field: found {sorted(set(entry) & FORBIDDEN_KEYS)}")
-        if set(entry) != MEASURED_KEYS:
-            problems.append(f"measured[{k}]: expected keys {sorted(MEASURED_KEYS)}, found {sorted(entry)}")
-            continue
-        if entry["function"] not in code["functions"]:
-            problems.append(f"measured[{k}]: function expected one of {code['functions']}, found {entry['function']}")
-        if not (isinstance(entry["rows"], int) and entry["rows"] > 0):
-            problems.append(f"measured[{k}]: rows expected a positive integer, found {entry['rows']}")
-        for key in ("loop_ns_per_row", "bulk_ns_per_row"):
-            if not positive(entry[key]):
-                problems.append(f"measured[{k}]: {key} expected above 0, found {entry[key]}")
+        problems += check_entry(k, entry, code)
     if not facts.get("measured"):
         problems.append("measured: expected at least one entry, found none")
     return problems

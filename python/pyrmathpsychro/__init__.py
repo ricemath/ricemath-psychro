@@ -25,8 +25,7 @@ from ._uncertain import NearLimitWarning, UncertainResult
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
 
-    from typing_extensions import Buffer
-
+    from ._batch import Buffer
     from ._stats import BulkStatistics
 
 try:
