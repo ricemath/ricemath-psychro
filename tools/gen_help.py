@@ -164,7 +164,7 @@ def table_source(specs: dict[str, dict]) -> str:
         f'"""{MARK}. Do not edit by hand.\n\n'
         "The help text of each PsychroLib-named function: units, ranges, one example from the\n"
         'oracle fixtures and the page of the function.\n"""\n\n'
-        f"SITE = {SITE!r}\n\n"
+        f"SITE = {json.dumps(SITE)}\n\n"
         f"HELP: dict[str, str] = {{\n{rows}}}\n"
     )
 
