@@ -428,11 +428,12 @@ fn run_stats(
     )?;
     stats.check().map_err(BatchError::Statistics)?;
     let rows = u64::try_from(a.len()).unwrap_or(u64::MAX);
-    let last = first_row
-        .checked_add(rows)
-        .ok_or(BatchError::Statistics(BulkError::RowOutOfRange {
-            row: first_row,
-        }))?;
+    let last =
+        first_row
+            .checked_add(rows)
+            .ok_or(BatchError::Statistics(BulkError::RowOutOfRange {
+                row: first_row,
+            }))?;
     if let Some(g) = &stats.groups
         && u64::try_from(g.ids.len()).unwrap_or(0) < last
     {
