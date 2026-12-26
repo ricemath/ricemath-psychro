@@ -322,6 +322,10 @@ bash tools/test_native_uncertain.sh
 step "native C API: thread test (4 threads, 3 functions, results bit-equal to one thread)"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -pthread -I capi/generated capi/tests/threads.c \
   target/release/libricemath_psychro_capi.a -ldl -lm -o target/gate/capi-threads
+step "native C API: batch statistics (second pass, chunks, four threads with merge, groups, wrong size)"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -pthread -I capi/generated capi/tests/stats.c \
+  target/release/libricemath_psychro_capi.a -ldl -lm -o target/gate/capi-stats
+target/gate/capi-stats
 target/gate/capi-threads
 
 step "native C API: example of docs/c-api.md, static and shared library, output as in the document"

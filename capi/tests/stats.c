@@ -15,7 +15,7 @@ static int32_t st[N];
 
 static void make(void) {
     for (int i = 0; i < N; i++) {
-        t[i] = (i % 7 == 3) ? 500.0 : (double)(i % 45);
+        t[i] = (i % 7 == 3) ? NAN : (double)(i % 45);
         w[i] = 0.002 + 0.00001 * (double)(i % 100);
     }
 }
@@ -144,7 +144,7 @@ int main(void) {
     RmBatchStats z; rm_psychro_stats_init(&z, sizeof z); z.flags = 1;
     CHECK(rm_psychro_moist_air_enthalpy_si_batch_stats(0, NULL, NULL, NULL, NULL, 0, &z) == 0);
     CHECK(z.summary.count == 0 && z.summary.failed == 0);
-    static double badt[8]; for (int i = 0; i < 8; i++) badt[i] = 500.0;
+    static double badt[8]; for (int i = 0; i < 8; i++) badt[i] = NAN;
     CHECK(rm_psychro_moist_air_enthalpy_si_batch_stats(8, badt, w, NULL, NULL, 0, &z) == 0);
     CHECK(z.summary.count == 0 && z.summary.failed == 8 && isnan(z.summary.mean));
     puts("ok");
