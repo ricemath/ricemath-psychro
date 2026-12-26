@@ -46,6 +46,7 @@ def test_statistics_equal_second_pass() -> None:
     assert stats.limits[0].below == int((good < 50000.0).sum())
     ref = np.histogram(good, bins=10, range=(0.0, hi))[0]
     assert list(stats.histogram.counts) == ref.tolist()
+    assert stats.histogram.outside() == stats.histogram.below + stats.histogram.above
 
 
 def test_values_false_and_unchanged_return() -> None:

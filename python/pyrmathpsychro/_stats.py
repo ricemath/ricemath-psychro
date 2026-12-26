@@ -97,7 +97,11 @@ class Histogram(NamedTuple):
     high: float
     counts: tuple[int, ...]
     below: int
-    above: int  # noqa: vulture field read by callers
+    above: int
+
+    def outside(self) -> int:
+        """Good results below `low` or at or above `high`."""
+        return self.below + self.above
 
 
 def _summary(s: _Summary) -> Summary:
