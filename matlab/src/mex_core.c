@@ -11,6 +11,11 @@
 #include "ricemath_psychro_comfort.h"
 #include "ricemath_psychro_uncertain.h"
 #include "ricemath_psychro_mex_table.h"
+#include "ricemath_psychro_mex_u_table.h"
+
+/* Buffers fit the plain table and the table of the functions with a standard deviation. */
+enum { RM_BUF_IN = RM_MAX_IN + 0 > RM_U_MAX_IN + 0 ? RM_MAX_IN : RM_U_MAX_IN,
+       RM_BUF_OUT = RM_MAX_OUT + 0 > RM_U_MAX_OUT + 0 ? RM_MAX_OUT : RM_U_MAX_OUT };
 
 #define RM_ID_USAGE "ricemath:psychro:usage"
 #define RM_ID_ARG "ricemath:psychro:argument"
@@ -21,6 +26,12 @@ static const rm_entry *find_entry(const char *name)
     for (size_t i = 0; i < count; i++) {
         if (strcmp(name, rm_table[i].name) == 0) {
             return &rm_table[i];
+        }
+    }
+    const size_t count_u = sizeof(rm_u_table) / sizeof(rm_u_table[0]);
+    for (size_t i = 0; i < count_u; i++) {
+        if (strcmp(name, rm_u_table[i].name) == 0) {
+            return &rm_u_table[i];
         }
     }
     return NULL;
@@ -71,15 +82,15 @@ static void run_call(const rm_entry *entry, mxArray *plhs[], int nrhs, const mxA
     const mwSize nd = mxGetNumberOfDimensions(prhs[shape]);
     const mwSize *dims = mxGetDimensions(prhs[shape]);
     const size_t count = mxGetNumberOfElements(prhs[shape]);
-    mxArray *outs[RM_MAX_OUT] = {NULL};
-    double *dst[RM_MAX_OUT] = {NULL};
+    mxArray *outs[RM_BUF_OUT] = {NULL};
+    double *dst[RM_BUF_OUT] = {NULL};
     for (int q = 0; q < entry->nout; q++) {
         outs[q] = mxCreateNumericArray(nd, dims, mxDOUBLE_CLASS, mxREAL);
         dst[q] = mxGetPr(outs[q]);
     }
     for (size_t k = 0; k < count; k++) {
-        double in[RM_MAX_IN] = {0.0};
-        double out[RM_MAX_OUT] = {0.0};
+        double in[RM_BUF_IN] = {0.0};
+        double out[RM_BUF_OUT] = {0.0};
         for (int j = 0; j < entry->nin; j++) {
             const double *src = mxGetPr(prhs[j + 1]);
             in[j] = (mxGetNumberOfElements(prhs[j + 1]) == 1U) ? src[0] : src[k];
@@ -96,7 +107,7 @@ static void run_call(const rm_entry *entry, mxArray *plhs[], int nrhs, const mxA
         plhs[0] = outs[0];
         return;
     }
-    const char *names[RM_MAX_OUT] = {NULL};
+    const char *names[RM_BUF_OUT] = {NULL};
     for (int q = 0; q < entry->nout; q++) {
         names[q] = entry->outs[q];
     }
@@ -109,9 +120,13 @@ static void run_call(const rm_entry *entry, mxArray *plhs[], int nrhs, const mxA
 static void list_functions(mxArray *plhs[])
 {
     const size_t count = sizeof(rm_table) / sizeof(rm_table[0]);
-    plhs[0] = mxCreateCellMatrix((mwSize)count, 1);
+    const size_t count_u = sizeof(rm_u_table) / sizeof(rm_u_table[0]);
+    plhs[0] = mxCreateCellMatrix((mwSize)(count + count_u), 1);
     for (size_t i = 0; i < count; i++) {
         mxSetCell(plhs[0], (mwIndex)i, mxCreateString(rm_table[i].name));
+    }
+    for (size_t i = 0; i < count_u; i++) {
+        mxSetCell(plhs[0], (mwIndex)(count + i), mxCreateString(rm_u_table[i].name));
     }
 }
 

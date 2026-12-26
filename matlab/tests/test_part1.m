@@ -98,5 +98,9 @@ end
 %! assert(numel(names) > 0);
 %! pkg = fullfile(pwd, 'matlab', 'generated', '+ricemath', '+psychro');
 %! for k = 1:numel(names)
-%!   assert(exist(fullfile(pkg, [names{k} '.m']), 'file'), 2);
+%!   % The comfort and process uncertain wrappers are in matlab/src (tools/matlab/gen_mex_u.py).
+%!   alt = fullfile(pwd, 'matlab', 'src', '+ricemath', '+psychro');
+%!   found = exist(fullfile(pkg, [names{k} '.m']), 'file') + ...
+%!           exist(fullfile(alt, [names{k} '.m']), 'file');
+%!   assert(found, 2);
 %! end

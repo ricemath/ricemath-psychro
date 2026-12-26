@@ -3202,3 +3202,13 @@ variance is the sum of `g[i] * g[j] * std_dev[i] * std_dev[j] * corr[i,j]`.
 
 The method is first order. Near a corner, the larger +/- is given with a `near_limit` warning.
 See [numbers with an uncertainty](https://github.com/ricemath/ricemath-psychro/blob/main/docs/guide/numbers-with-an-uncertainty.md) for the same terms and worked examples in each language.
+
+## Comfort indices and air processes with an uncertainty
+
+The header `ricemath_psychro_comfort_uncertain.h` has 14 functions. Each takes one `rm_measured` (value and standard deviation) for each input and writes `rm_measured_out` results.
+
+- `rm_psychro_heat_index_f_u`, `rm_psychro_heat_index_c_u`, `rm_psychro_wind_chill_f_u`, `rm_psychro_wind_chill_c_u`, `rm_psychro_humidex_u` and `rm_psychro_humidex_from_rh_u` take two measured inputs, `double fit_uncertainty` (in the unit of the result) and one output. The `_f32` form takes `rm_measured_f32` and writes `rm_measured_out_f32`.
+- `rm_psychro_mix_streams_si_u` and `rm_psychro_coil_loads_si_u` write `rm_psychro_mix_result_u` and `rm_psychro_coil_loads_u`. `mix_streams` takes `double pressure`. The IP forms have no uncertainty form.
+- The inputs are independent. These functions have no correlation argument and no `_propagate` form, because the Rust functions have none.
+- A NULL output gives code 5. A negative or non-finite standard deviation gives `6 + 256 * position`. Other errors have the code of the plain function. On error nothing is written.
+

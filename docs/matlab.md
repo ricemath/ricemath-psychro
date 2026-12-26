@@ -2965,3 +2965,7 @@ Write a lint exception only as `%| pragma Justify(mh_metric, "<metric>", "<reaso
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-psychro/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-psychro/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Comfort and air process functions with an uncertainty
+
+The package `ricemath.psychro` has `heat_index_f_u`, `heat_index_c_u`, `wind_chill_f_u`, `wind_chill_c_u`, `humidex_u`, `humidex_from_rh_u`, `mix_streams_u` and `coil_loads_u`. The first six also have an `_f32` form. Each measured input is two arguments: the value and `NAME_std_dev`. The inputs are independent. `fit_uncertainty` is in the unit of the result. The result is a struct. Each output has the fields `OUTPUT_value`, `OUTPUT_std_dev` and `OUTPUT_note`. `mix_streams_u` also has the field `fog`. A bad standard deviation throws `ricemath:psychro:bad_std_dev`. The files are written by `python3 -I tools/matlab/gen_mex_u.py`.

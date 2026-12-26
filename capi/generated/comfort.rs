@@ -61,6 +61,40 @@ pub struct RmCoilLoads {
     pub sensible_heat_ratio: f64,
 }
 
+/// Mixing result with a standard deviation for each output; `fog` is 1 or 0.
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+pub struct RmMixResultU {
+    /// Dry-air flow.
+    pub dry_air_flow: RmMeasuredOut,
+    /// Dry-bulb temperature.
+    pub t_dry_bulb: RmMeasuredOut,
+    /// Humidity ratio.
+    pub hum_ratio: RmMeasuredOut,
+    /// Enthalpy.
+    pub enthalpy: RmMeasuredOut,
+    /// Relative humidity.
+    pub rel_hum: RmMeasuredOut,
+    /// Fog flag of the central values.
+    pub fog: i32,
+}
+
+/// Coil loads with a standard deviation for each output.
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+pub struct RmCoilLoadsU {
+    /// Condensate flow.
+    pub condensate_flow: RmMeasuredOut,
+    /// Total heat removed.
+    pub total: RmMeasuredOut,
+    /// Sensible part.
+    pub sensible: RmMeasuredOut,
+    /// Latent part.
+    pub latent: RmMeasuredOut,
+    /// Sensible heat ratio.
+    pub sensible_heat_ratio: RmMeasuredOut,
+}
+
 /// `t_f` in degF, `rel_hum` a fraction; result degF
 ///
 /// # Safety
@@ -874,6 +908,442 @@ pub unsafe extern "C" fn rm_psychro_dry_air_mass_flow_ip(volume_flow: f64, t: f6
             0
         }
         Err(e) => error_code(e, &["volume_flow", "t", "w", "pressure"]),
+    }
+}
+
+/// `heat_index_f` with a standard deviation. `fit_uncertainty` is in the unit of the result.
+///
+/// # Safety
+/// `out` must be null or aligned and writable for one value.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_psychro_heat_index_f_u(t_f: RmMeasured, rel_hum: RmMeasured, fit_uncertainty: f64, out: *mut RmMeasuredOut) -> i32 {
+    if out.is_null() {
+        return 5;
+    }
+    let names = ["t_f", "rel_hum"];
+    let t_f_m = match u_checked(t_f.value, t_f.std_dev, 0) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    let rel_hum_m = match u_checked(rel_hum.value, rel_hum.std_dev, 1) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    match comfort::heat_index_f_u::<f64>(t_f_m, rel_hum_m, fit_uncertainty) {
+        Ok(r) => {
+            let (value, std_dev, note) = u_field(r, &names);
+            // SAFETY: checked non-null; the caller guarantees alignment and writable storage.
+            unsafe { out.write(RmMeasuredOut { value, std_dev, note }) };
+            0
+        }
+        Err(e) => u_error_code(e, &names),
+    }
+}
+
+/// `heat_index_c` with a standard deviation. `fit_uncertainty` is in the unit of the result.
+///
+/// # Safety
+/// `out` must be null or aligned and writable for one value.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_psychro_heat_index_c_u(t_c: RmMeasured, rel_hum: RmMeasured, fit_uncertainty: f64, out: *mut RmMeasuredOut) -> i32 {
+    if out.is_null() {
+        return 5;
+    }
+    let names = ["t_c", "rel_hum"];
+    let t_c_m = match u_checked(t_c.value, t_c.std_dev, 0) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    let rel_hum_m = match u_checked(rel_hum.value, rel_hum.std_dev, 1) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    match comfort::heat_index_c_u::<f64>(t_c_m, rel_hum_m, fit_uncertainty) {
+        Ok(r) => {
+            let (value, std_dev, note) = u_field(r, &names);
+            // SAFETY: checked non-null; the caller guarantees alignment and writable storage.
+            unsafe { out.write(RmMeasuredOut { value, std_dev, note }) };
+            0
+        }
+        Err(e) => u_error_code(e, &names),
+    }
+}
+
+/// `wind_chill_f` with a standard deviation. `fit_uncertainty` is in the unit of the result.
+///
+/// # Safety
+/// `out` must be null or aligned and writable for one value.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_psychro_wind_chill_f_u(t_f: RmMeasured, v_mph: RmMeasured, fit_uncertainty: f64, out: *mut RmMeasuredOut) -> i32 {
+    if out.is_null() {
+        return 5;
+    }
+    let names = ["t_f", "v_mph"];
+    let t_f_m = match u_checked(t_f.value, t_f.std_dev, 0) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    let v_mph_m = match u_checked(v_mph.value, v_mph.std_dev, 1) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    match comfort::wind_chill_f_u::<f64>(t_f_m, v_mph_m, fit_uncertainty) {
+        Ok(r) => {
+            let (value, std_dev, note) = u_field(r, &names);
+            // SAFETY: checked non-null; the caller guarantees alignment and writable storage.
+            unsafe { out.write(RmMeasuredOut { value, std_dev, note }) };
+            0
+        }
+        Err(e) => u_error_code(e, &names),
+    }
+}
+
+/// `wind_chill_c` with a standard deviation. `fit_uncertainty` is in the unit of the result.
+///
+/// # Safety
+/// `out` must be null or aligned and writable for one value.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_psychro_wind_chill_c_u(t_c: RmMeasured, v_kmh: RmMeasured, fit_uncertainty: f64, out: *mut RmMeasuredOut) -> i32 {
+    if out.is_null() {
+        return 5;
+    }
+    let names = ["t_c", "v_kmh"];
+    let t_c_m = match u_checked(t_c.value, t_c.std_dev, 0) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    let v_kmh_m = match u_checked(v_kmh.value, v_kmh.std_dev, 1) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    match comfort::wind_chill_c_u::<f64>(t_c_m, v_kmh_m, fit_uncertainty) {
+        Ok(r) => {
+            let (value, std_dev, note) = u_field(r, &names);
+            // SAFETY: checked non-null; the caller guarantees alignment and writable storage.
+            unsafe { out.write(RmMeasuredOut { value, std_dev, note }) };
+            0
+        }
+        Err(e) => u_error_code(e, &names),
+    }
+}
+
+/// `humidex` with a standard deviation. `fit_uncertainty` is in the unit of the result.
+///
+/// # Safety
+/// `out` must be null or aligned and writable for one value.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_psychro_humidex_u(t_c: RmMeasured, dew_point_c: RmMeasured, fit_uncertainty: f64, out: *mut RmMeasuredOut) -> i32 {
+    if out.is_null() {
+        return 5;
+    }
+    let names = ["t_c", "dew_point_c"];
+    let t_c_m = match u_checked(t_c.value, t_c.std_dev, 0) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    let dew_point_c_m = match u_checked(dew_point_c.value, dew_point_c.std_dev, 1) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    match comfort::humidex_u::<f64>(t_c_m, dew_point_c_m, fit_uncertainty) {
+        Ok(r) => {
+            let (value, std_dev, note) = u_field(r, &names);
+            // SAFETY: checked non-null; the caller guarantees alignment and writable storage.
+            unsafe { out.write(RmMeasuredOut { value, std_dev, note }) };
+            0
+        }
+        Err(e) => u_error_code(e, &names),
+    }
+}
+
+/// `humidex_from_rh` with a standard deviation. `fit_uncertainty` is in the unit of the result.
+///
+/// # Safety
+/// `out` must be null or aligned and writable for one value.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_psychro_humidex_from_rh_u(t_c: RmMeasured, rel_hum: RmMeasured, fit_uncertainty: f64, out: *mut RmMeasuredOut) -> i32 {
+    if out.is_null() {
+        return 5;
+    }
+    let names = ["t_c", "rel_hum"];
+    let t_c_m = match u_checked(t_c.value, t_c.std_dev, 0) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    let rel_hum_m = match u_checked(rel_hum.value, rel_hum.std_dev, 1) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    match comfort::humidex_from_rh_u::<f64>(t_c_m, rel_hum_m, fit_uncertainty) {
+        Ok(r) => {
+            let (value, std_dev, note) = u_field(r, &names);
+            // SAFETY: checked non-null; the caller guarantees alignment and writable storage.
+            unsafe { out.write(RmMeasuredOut { value, std_dev, note }) };
+            0
+        }
+        Err(e) => u_error_code(e, &names),
+    }
+}
+
+/// `heat_index_f` with a standard deviation. `fit_uncertainty` is in the unit of the result.
+///
+/// # Safety
+/// `out` must be null or aligned and writable for one value.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_psychro_heat_index_f_u_f32(t_f: RmMeasured32, rel_hum: RmMeasured32, fit_uncertainty: f64, out: *mut RmMeasuredOut32) -> i32 {
+    if out.is_null() {
+        return 5;
+    }
+    let names = ["t_f", "rel_hum"];
+    let t_f_m = match u_checked(t_f.value, t_f.std_dev, 0) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    let rel_hum_m = match u_checked(rel_hum.value, rel_hum.std_dev, 1) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    match comfort::heat_index_f_u::<f32>(t_f_m, rel_hum_m, fit_uncertainty) {
+        Ok(r) => {
+            let (value, std_dev, note) = u_field(r, &names);
+            // SAFETY: checked non-null; the caller guarantees alignment and writable storage.
+            unsafe { out.write(RmMeasuredOut32 { value, std_dev, note }) };
+            0
+        }
+        Err(e) => u_error_code(e, &names),
+    }
+}
+
+/// `heat_index_c` with a standard deviation. `fit_uncertainty` is in the unit of the result.
+///
+/// # Safety
+/// `out` must be null or aligned and writable for one value.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_psychro_heat_index_c_u_f32(t_c: RmMeasured32, rel_hum: RmMeasured32, fit_uncertainty: f64, out: *mut RmMeasuredOut32) -> i32 {
+    if out.is_null() {
+        return 5;
+    }
+    let names = ["t_c", "rel_hum"];
+    let t_c_m = match u_checked(t_c.value, t_c.std_dev, 0) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    let rel_hum_m = match u_checked(rel_hum.value, rel_hum.std_dev, 1) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    match comfort::heat_index_c_u::<f32>(t_c_m, rel_hum_m, fit_uncertainty) {
+        Ok(r) => {
+            let (value, std_dev, note) = u_field(r, &names);
+            // SAFETY: checked non-null; the caller guarantees alignment and writable storage.
+            unsafe { out.write(RmMeasuredOut32 { value, std_dev, note }) };
+            0
+        }
+        Err(e) => u_error_code(e, &names),
+    }
+}
+
+/// `wind_chill_f` with a standard deviation. `fit_uncertainty` is in the unit of the result.
+///
+/// # Safety
+/// `out` must be null or aligned and writable for one value.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_psychro_wind_chill_f_u_f32(t_f: RmMeasured32, v_mph: RmMeasured32, fit_uncertainty: f64, out: *mut RmMeasuredOut32) -> i32 {
+    if out.is_null() {
+        return 5;
+    }
+    let names = ["t_f", "v_mph"];
+    let t_f_m = match u_checked(t_f.value, t_f.std_dev, 0) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    let v_mph_m = match u_checked(v_mph.value, v_mph.std_dev, 1) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    match comfort::wind_chill_f_u::<f32>(t_f_m, v_mph_m, fit_uncertainty) {
+        Ok(r) => {
+            let (value, std_dev, note) = u_field(r, &names);
+            // SAFETY: checked non-null; the caller guarantees alignment and writable storage.
+            unsafe { out.write(RmMeasuredOut32 { value, std_dev, note }) };
+            0
+        }
+        Err(e) => u_error_code(e, &names),
+    }
+}
+
+/// `wind_chill_c` with a standard deviation. `fit_uncertainty` is in the unit of the result.
+///
+/// # Safety
+/// `out` must be null or aligned and writable for one value.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_psychro_wind_chill_c_u_f32(t_c: RmMeasured32, v_kmh: RmMeasured32, fit_uncertainty: f64, out: *mut RmMeasuredOut32) -> i32 {
+    if out.is_null() {
+        return 5;
+    }
+    let names = ["t_c", "v_kmh"];
+    let t_c_m = match u_checked(t_c.value, t_c.std_dev, 0) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    let v_kmh_m = match u_checked(v_kmh.value, v_kmh.std_dev, 1) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    match comfort::wind_chill_c_u::<f32>(t_c_m, v_kmh_m, fit_uncertainty) {
+        Ok(r) => {
+            let (value, std_dev, note) = u_field(r, &names);
+            // SAFETY: checked non-null; the caller guarantees alignment and writable storage.
+            unsafe { out.write(RmMeasuredOut32 { value, std_dev, note }) };
+            0
+        }
+        Err(e) => u_error_code(e, &names),
+    }
+}
+
+/// `humidex` with a standard deviation. `fit_uncertainty` is in the unit of the result.
+///
+/// # Safety
+/// `out` must be null or aligned and writable for one value.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_psychro_humidex_u_f32(t_c: RmMeasured32, dew_point_c: RmMeasured32, fit_uncertainty: f64, out: *mut RmMeasuredOut32) -> i32 {
+    if out.is_null() {
+        return 5;
+    }
+    let names = ["t_c", "dew_point_c"];
+    let t_c_m = match u_checked(t_c.value, t_c.std_dev, 0) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    let dew_point_c_m = match u_checked(dew_point_c.value, dew_point_c.std_dev, 1) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    match comfort::humidex_u::<f32>(t_c_m, dew_point_c_m, fit_uncertainty) {
+        Ok(r) => {
+            let (value, std_dev, note) = u_field(r, &names);
+            // SAFETY: checked non-null; the caller guarantees alignment and writable storage.
+            unsafe { out.write(RmMeasuredOut32 { value, std_dev, note }) };
+            0
+        }
+        Err(e) => u_error_code(e, &names),
+    }
+}
+
+/// `humidex_from_rh` with a standard deviation. `fit_uncertainty` is in the unit of the result.
+///
+/// # Safety
+/// `out` must be null or aligned and writable for one value.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_psychro_humidex_from_rh_u_f32(t_c: RmMeasured32, rel_hum: RmMeasured32, fit_uncertainty: f64, out: *mut RmMeasuredOut32) -> i32 {
+    if out.is_null() {
+        return 5;
+    }
+    let names = ["t_c", "rel_hum"];
+    let t_c_m = match u_checked(t_c.value, t_c.std_dev, 0) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    let rel_hum_m = match u_checked(rel_hum.value, rel_hum.std_dev, 1) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    match comfort::humidex_from_rh_u::<f32>(t_c_m, rel_hum_m, fit_uncertainty) {
+        Ok(r) => {
+            let (value, std_dev, note) = u_field(r, &names);
+            // SAFETY: checked non-null; the caller guarantees alignment and writable storage.
+            unsafe { out.write(RmMeasuredOut32 { value, std_dev, note }) };
+            0
+        }
+        Err(e) => u_error_code(e, &names),
+    }
+}
+
+/// `mix_streams` with a standard deviation for each output.
+///
+/// # Safety
+/// `out` must be null or aligned and writable for one value.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_psychro_mix_streams_si_u(m1: RmMeasured, t1: RmMeasured, w1: RmMeasured, m2: RmMeasured, t2: RmMeasured, w2: RmMeasured, pressure: f64, out: *mut RmMixResultU) -> i32 {
+    if out.is_null() {
+        return 5;
+    }
+    let names = ["m1", "t1", "w1", "m2", "t2", "w2", "pressure"];
+    let m1_m = match u_checked(m1.value, m1.std_dev, 0) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    let t1_m = match u_checked(t1.value, t1.std_dev, 1) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    let w1_m = match u_checked(w1.value, w1.std_dev, 2) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    let m2_m = match u_checked(m2.value, m2.std_dev, 3) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    let t2_m = match u_checked(t2.value, t2.std_dev, 4) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    let w2_m = match u_checked(w2.value, w2.std_dev, 5) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    match process::mix_streams_u(m1_m, t1_m, w1_m, m2_m, t2_m, w2_m, pressure) {
+        Ok(r) => {
+            // SAFETY: checked non-null; the caller guarantees alignment and writable storage.
+            unsafe { out.write(RmMixResultU { dry_air_flow: { let (value, std_dev, note) = u_field(r.dry_air_flow, &names); RmMeasuredOut { value, std_dev, note } }, t_dry_bulb: { let (value, std_dev, note) = u_field(r.t_dry_bulb, &names); RmMeasuredOut { value, std_dev, note } }, hum_ratio: { let (value, std_dev, note) = u_field(r.hum_ratio, &names); RmMeasuredOut { value, std_dev, note } }, enthalpy: { let (value, std_dev, note) = u_field(r.enthalpy, &names); RmMeasuredOut { value, std_dev, note } }, rel_hum: { let (value, std_dev, note) = u_field(r.rel_hum, &names); RmMeasuredOut { value, std_dev, note } }, fog: i32::from(r.fog) }) };
+            0
+        }
+        Err(e) => u_error_code(e, &names),
+    }
+}
+
+/// `coil_loads` with a standard deviation for each output.
+///
+/// # Safety
+/// `out` must be null or aligned and writable for one value.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_psychro_coil_loads_si_u(m: RmMeasured, t_in: RmMeasured, w_in: RmMeasured, t_out: RmMeasured, w_out: RmMeasured, t_condensate: RmMeasured, out: *mut RmCoilLoadsU) -> i32 {
+    if out.is_null() {
+        return 5;
+    }
+    let names = ["m", "t_in", "w_in", "t_out", "w_out", "t_condensate"];
+    let m_m = match u_checked(m.value, m.std_dev, 0) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    let t_in_m = match u_checked(t_in.value, t_in.std_dev, 1) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    let w_in_m = match u_checked(w_in.value, w_in.std_dev, 2) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    let t_out_m = match u_checked(t_out.value, t_out.std_dev, 3) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    let w_out_m = match u_checked(w_out.value, w_out.std_dev, 4) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    let t_condensate_m = match u_checked(t_condensate.value, t_condensate.std_dev, 5) {
+        Ok(m) => m,
+        Err(code) => return code,
+    };
+    match process::coil_loads_u(m_m, t_in_m, w_in_m, t_out_m, w_out_m, t_condensate_m) {
+        Ok(r) => {
+            // SAFETY: checked non-null; the caller guarantees alignment and writable storage.
+            unsafe { out.write(RmCoilLoadsU { condensate_flow: { let (value, std_dev, note) = u_field(r.condensate_flow, &names); RmMeasuredOut { value, std_dev, note } }, total: { let (value, std_dev, note) = u_field(r.total, &names); RmMeasuredOut { value, std_dev, note } }, sensible: { let (value, std_dev, note) = u_field(r.sensible, &names); RmMeasuredOut { value, std_dev, note } }, latent: { let (value, std_dev, note) = u_field(r.latent, &names); RmMeasuredOut { value, std_dev, note } }, sensible_heat_ratio: { let (value, std_dev, note) = u_field(r.sensible_heat_ratio, &names); RmMeasuredOut { value, std_dev, note } } }) };
+            0
+        }
+        Err(e) => u_error_code(e, &names),
     }
 }
 
