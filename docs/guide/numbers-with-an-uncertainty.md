@@ -683,3 +683,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 ```text output
 0.009881 kg/kg
 ```
+
+## Shared with the other ricemath libraries (Rust)
+
+In Rust, `Measured`, `Uncertain`, `Warning` and `Field` are the shared types of the ricemath
+libraries (`ricemath_core::measured`). A `Measured` value made for one ricemath library goes into a
+`_u` function of this library with no conversion. `Measured::from_fraction` makes an input with no
+uncertainty from an exact `Fraction`.
