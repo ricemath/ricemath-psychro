@@ -528,7 +528,7 @@ def GetVaporPressureDeficit(t_dry_bulb: float, hum_ratio: float, pressure: float
 def _attach_help() -> None:
     """Give each function the help text of the generated table (tools/gen_help.py)."""
     for name, text in HELP.items():
-        setattr(globals()[name], "__doc__", text)
+        globals()[name].__doc__ = text
 
 
 _attach_help()
