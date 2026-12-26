@@ -69,25 +69,29 @@ def span(item: dict) -> str:
     low, high = bounds.get("min"), bounds.get("max")
     if low is None and high is None:
         return "no range stated"
-    return f"{number(low) if low is not None else '-inf'} to {number(high) if high is not None else 'inf'}"
+    low_text = number(low) if low is not None else "-inf"
+    high_text = number(high) if high is not None else "inf"
+    return f"{low_text} to {high_text}"
 
 
 def describe(spec: dict) -> dict:
     """Return the parts of the help text of one function."""
     variants = spec["variants"]
     first = next(iter(variants))
+    def find(vs: dict, side: str, item: dict) -> dict:
+        return next(i for i in vs[side] if i["name"] == item["name"])
+
     inputs = []
     for item in variants[first]["inputs"]:
-        per = [
-            f"{v.upper()} {unit_name(next(i for i in vs['inputs'] if i['name'] == item['name'])['unit'])}, "
-            f"{span(next(i for i in vs['inputs'] if i['name'] == item['name']))}"
-            for v, vs in variants.items()
-        ]
+        per = []
+        for v, vs in variants.items():
+            mine = find(vs, "inputs", item)
+            per.append(f"{v.upper()} {unit_name(mine['unit'])}, {span(mine)}")
         inputs.append((item["name"], item["description"], "; ".join(per)))
     outputs = []
     for item in variants[first]["outputs"]:
         per = [
-            f"{v.upper()} {unit_name(next(o for o in vs['outputs'] if o['name'] == item['name'])['unit'])}"
+            f"{v.upper()} {unit_name(find(vs, 'outputs', item)['unit'])}"
             for v, vs in variants.items()
         ]
         outputs.append((item["name"], item["description"], "; ".join(per)))
@@ -184,9 +188,8 @@ def stub_source(specs: dict[str, dict]) -> str:
         count = len(first["outputs"])
         result = f"tuple[{', '.join(['float'] * count)}]" if count > 1 else "float"
         doc = "\n".join(("    " + line).rstrip() for line in python_text(name, spec).splitlines())
-        parts.append(
-            f'def {spec["upstream"]["name"]}({params}) -> {result}:\n    """{doc.lstrip()}\n    """\n'
-        )
+        upstream = spec["upstream"]["name"]
+        parts.append(f'def {upstream}({params}) -> {result}:\n    """{doc.lstrip()}\n    """\n')
     return "\n".join(parts)
 
 
