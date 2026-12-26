@@ -134,6 +134,8 @@ def render(cells):
 
 
 def main(argv):
+    # The cells import the package from the checkout; -I ignores PYTHONPATH, so add it here.
+    sys.path.insert(0, str(ROOT / "python"))
     cells = parse_markdown(SOURCE.read_text(encoding="utf-8"))
     text = render(cells)
     if "--check" in argv:
