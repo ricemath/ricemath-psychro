@@ -28,7 +28,6 @@ FIXTURES = ROOT / "tests/fixtures/oracle"
 PY_TABLE = ROOT / "python/pyrmathpsychro/generated/help.py"
 PY_STUB = ROOT / "python/pyrmathpsychro/psychrolib.pyi"
 DTS = ROOT / "wasm/js/psychro.d.ts"
-FIRST_FOUR = ("SI", "IP")
 
 
 def number(value: float) -> str:
@@ -57,7 +56,10 @@ def example(name: str, variant: str) -> tuple[dict[str, float], dict[str, float]
 
 def span(item: dict) -> str:
     """Return the range of an input as text."""
-    low, high = (item.get("range") or {}).get("min"), (item.get("range") or {}).get("max")
+    bounds = item.get("range")
+    if not isinstance(bounds, dict):
+        return "no range stated"
+    low, high = bounds.get("min"), bounds.get("max")
     if low is None and high is None:
         return "no range stated"
     return f"{number(low) if low is not None else '-inf'} to {number(high) if high is not None else 'inf'}"
@@ -125,15 +127,15 @@ def js_text(name: str, spec: dict) -> list[str]:
     inputs, result = example(name, info["variant"])
     args = ", ".join(f"{k}: {number(v)}" for k, v in inputs.items())
     shown = ", ".join(f"{k}: {number(v)}" for k, v in result.items())
-    lines = [f"/** Generated: {info['summary']}", "   *", "   * Inputs:"]
-    lines += [f"   * - {n}: {d} ({u})." for n, d, u in info["inputs"]]
-    lines += ["   * Result:"]
-    lines += [f"   * - {n}: {d} ({u})." for n, d, u in info["outputs"]]
+    lines = [f"/** Generated: {info['summary']}", " *", " * Inputs:"]
+    lines += [f" * - {n}: {d} ({u})." for n, d, u in info["inputs"]]
+    lines += [" * Result:"]
+    lines += [f" * - {n}: {d} ({u})." for n, d, u in info["outputs"]]
     lines += [
-        f"   * @example psychro.call(\"{name}\", \"{info['variant']}\", {{ {args} }}) // {{ {shown} }}",
-        f"   * @see {url(name)}",
-        f"   * {MARK}.",
-        "   */",
+        f" * @example psychro.call(\"{name}\", \"{info['variant']}\", {{ {args} }}) // {{ {shown} }}",
+        f" * @see {url(name)}",
+        f" * {MARK}.",
+        " */",
     ]
     return lines
 
@@ -188,12 +190,13 @@ def dts_source(specs: dict[str, dict], text: str) -> str:
     """Return the d.ts text with a generated block before each FunctionName member."""
     text = BLOCK.sub("", text)
     for name, spec in specs.items():
-        member = f'  | "{name}"\n'
-        if text.count(member) != 1:
+        found = list(re.finditer(rf'^  \| "{name}";?\n', text, re.MULTILINE))
+        if len(found) != 1:
             message = f"{DTS} must have one FunctionName member {name!r}"
             raise SystemExit(message)
         block = "".join(f"  {line}\n" for line in js_text(name, spec))
-        text = text.replace(member, block + member)
+        at = found[0].start()
+        text = text[:at] + block + text[at:]
     return text
 
 
