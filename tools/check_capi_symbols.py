@@ -54,6 +54,7 @@ def header_names(path: str) -> tuple[list[str], bool]:
     text += path_comfort(path).read_text(encoding="utf-8")
     comfort_u = path_comfort(path).with_name("ricemath_psychro_comfort_uncertain.h")
     text += comfort_u.read_text(encoding="utf-8")
+    text += path_comfort(path).with_name("ricemath_psychro_whole_task.h").read_text(encoding="utf-8")
     names = HEADER_DECL.findall(text)
     seen: set[str] = set()
     repeats: list[str] = []

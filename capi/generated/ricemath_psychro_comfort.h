@@ -22,18 +22,6 @@ typedef struct {
 typedef struct {
     double condensate_flow, total, sensible, latent, sensible_heat_ratio;
 } rm_psychro_coil_loads;
-/* Kind of the second value of air_state. */
-enum {
-    RM_PSYCHRO_AIR_INPUT_REL_HUM = 0,
-    RM_PSYCHRO_AIR_INPUT_T_DEW_POINT = 1,
-    RM_PSYCHRO_AIR_INPUT_T_WET_BULB = 2
-};
-/* The state of moist air, SI units: degC, Pa, kg, m, J. Every field is set. */
-typedef struct {
-    double t_dry_bulb, pressure, rel_hum, hum_ratio, specific_hum, t_wet_bulb,
-        t_dew_point, vap_pres, vapor_pressure_deficit, enthalpy, volume, density,
-        degree_of_saturation;
-} rm_psychro_air_state;
 
 /* t_f in degF, rel_hum a fraction; result degF */
 int32_t rm_psychro_heat_index_f(double t_f, double rel_hum, double *out);
@@ -166,11 +154,6 @@ int32_t rm_psychro_bypass_factor_of_ip(double h_in, double h_out, double h_adp, 
 
 /* Dry-air mass flow from a volume flow. */
 int32_t rm_psychro_dry_air_mass_flow_ip(double volume_flow, double t, double w, double pressure, double *out);
-
-/* Whole state of moist air; kind is RM_PSYCHRO_AIR_INPUT_*, second is a fraction
- * (rel_hum) or degC (dew point, wet bulb), pressure in Pa. An unknown kind gives
- * code 1 + 256 * 2. For measured inputs use the uncertain calc_from_* forms. */
-int32_t rm_psychro_air_state_si(double t_dry_bulb, int32_t kind, double second, double pressure, rm_psychro_air_state *out);
 
 #ifdef __cplusplus
 }
