@@ -37,6 +37,7 @@ include = [
     "!/tests/release_text.rs",
     "!/tests/user_facing_text.rs",
     "!/tests/citations.rs",
+    "!/tests/help_text.rs",
     "/examples/**",
     "/benches/**",
     "/spec/psychro/**",

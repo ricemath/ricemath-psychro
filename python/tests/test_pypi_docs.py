@@ -26,7 +26,7 @@ def read(name: str) -> str:
 def test_document(name: str) -> None:
     """Given a document, when read, then it has a title, good links and no internal words."""
     text = read(name)
-    check(bool(text.startswith("# ")), expected=True)
+    check(text.startswith("# "), expected=True)
     for link in re.findall(r"\]\(([^)\s]+)\)", text):
         target = link.split("#")[0]
         if target and "://" not in target:
@@ -45,7 +45,7 @@ def test_urls_and_readme() -> None:
     for key in ("Documentation", "Changelog"):
         check(bool(f"({urls[key]})" in readme), expected=True)
     check(bool(urls["Changelog"] == f"{BASE}CHANGELOG.md"), expected=True)
-    check(bool((ROOT / "CHANGELOG.md").is_file()), expected=True)
+    check((ROOT / "CHANGELOG.md").is_file(), expected=True)
 
 
 @pytest.mark.parametrize("name", EXAMPLES)

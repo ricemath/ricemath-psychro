@@ -108,6 +108,16 @@ Each good lane has status 0. Each failed lane has NaN and the scalar error code;
 other lanes stay correct. The call returns 0 after writing all lanes, even when
 some lanes fail. It returns 5 for a null pointer or 9 for an excessive count,
 before writing. A zero count succeeds with null pointers.
+
+Append `_batch_stats` (binary64 only) to give statistics of the results in the same pass:
+`rm_psychro_moist_air_enthalpy_si_batch_stats(count, inputs..., out, status, first_row, stats)`.
+`out` and `status` may be NULL. `stats` points to an `RmBatchStats` made by
+`rm_psychro_stats_init(&s, sizeof s)`; NULL gives the plain call. Set `flags` (1 summary,
+2 limits, 4 histogram, 8 groups). `rm_psychro_stats_merge` joins two structures (for example
+one for each thread). A size that is not supported gives status 10 and no write; refused
+options give 11. The statistics describe the results of the formula, not the uncertainty of the
+inputs. A failed row is counted and left out. A percentile from a histogram is a range between
+two bin edges.
 For a nonzero count, all pointers must be aligned and valid for that count.
 Output storage must be disjoint from inputs and from the other output.
 Build the C crate with `--features simd` to select SIMD kernels where available.

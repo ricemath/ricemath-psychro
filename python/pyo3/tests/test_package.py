@@ -21,7 +21,11 @@ def test_package() -> None:
     for node in tree.body:
         if isinstance(node, ast.FunctionDef):
             verify(
-                list(inspect.signature(getattr(psy, node.name)).parameters)
+                [
+                    key
+                    for key, par in inspect.signature(getattr(psy, node.name)).parameters.items()
+                    if par.kind is not inspect.Parameter.VAR_KEYWORD
+                ]
                 == [arg.arg for arg in node.args.args],
             )
     verify(inspect.signature(psy.call) == inspect.signature(psy.call32))
@@ -46,8 +50,10 @@ def test_package() -> None:
     ):
         verify(cls is getattr(public, cls.__name__))
         verify(issubclass(cls, psy.PsychroError))
-    for name in ("call", "call32", "moist_air", "moist_air32", "call_batch", "call32_batch"):
+    for name in ("call", "call32", "moist_air", "moist_air32", "call32_batch"):
         verify(getattr(public, name) is getattr(psy, name))
+    # The public call_batch wraps the compiled one, so statistics can go to the C library.
+    verify(callable(public.call_batch) and public.call_batch is not psy.call_batch)
     verify(public.batch_kernel is psy.batch_kernel)
 
 
