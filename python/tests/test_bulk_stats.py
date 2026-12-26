@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 ricemath contributors
 """Bulk statistics of call_array and call_batch against a second pass over the stored results."""
 

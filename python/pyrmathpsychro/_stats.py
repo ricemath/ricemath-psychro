@@ -34,7 +34,7 @@ _U64, _DBL = ctypes.c_uint64, ctypes.c_double
 
 
 class _Summary(ctypes.Structure):
-    _fields_ = (  # noqa: RUF012
+    _fields_ = (
         ("count", _U64),
         ("failed", _U64),
         ("mean", _DBL),
@@ -48,7 +48,7 @@ class _Summary(ctypes.Structure):
 
 
 class _Stats(ctypes.Structure):
-    _fields_ = (  # noqa: RUF012
+    _fields_ = (
         ("size", ctypes.c_size_t),
         ("flags", ctypes.c_uint32),
         ("n_limits", ctypes.c_uint32),
@@ -183,7 +183,7 @@ class BulkStatistics:
 
     def merge(self, other: BulkStatistics) -> BulkStatistics:
         """Add the statistics of another part (same options); returns self."""
-        status = LIB.rm_psychro_stats_merge(ctypes.byref(self._raw), ctypes.byref(other._raw))  # noqa: SLF001
+        status = LIB.rm_psychro_stats_merge(ctypes.byref(self._raw), ctypes.byref(other._raw))
         if status:
             message = f"the statistics do not have the same options (status {status})"
             raise ValueError(message)
@@ -197,7 +197,7 @@ def options(kwargs: Mapping[str, Any]) -> bool:
     )
 
 
-def run(  # noqa: PLR0913
+def run(
     name: str,
     variant: str,
     inputs: Mapping[str, Any],
@@ -227,7 +227,7 @@ def run(  # noqa: PLR0913
     if out is not None:
         values = (ctypes.c_double * count)()
         status = (ctypes.c_int32 * count)()
-    code = fn(count, *cols, values, status, first_row, ctypes.byref(stats._raw))  # noqa: SLF001
+    code = fn(count, *cols, values, status, first_row, ctypes.byref(stats._raw))
     if code:
         message = f"batch call with statistics failed with status {code}"
         raise ValueError(message)

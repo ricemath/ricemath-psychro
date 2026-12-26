@@ -6,8 +6,8 @@ from __future__ import annotations
 import importlib
 from typing import TYPE_CHECKING, Any
 
-from ._call import find
 from . import _stats
+from ._call import find
 from ._errors import LengthMismatchError
 from ._stats import BulkStatistics
 

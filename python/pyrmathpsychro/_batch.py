@@ -7,8 +7,8 @@ import ctypes
 from math import nan
 from typing import TYPE_CHECKING, Any
 
-from ._call import LIB, call, call32, check_keys, find
 from . import _stats
+from ._call import LIB, call, call32, check_keys, find
 from ._errors import LengthMismatchError, PsychroError
 
 if TYPE_CHECKING:

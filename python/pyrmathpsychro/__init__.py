@@ -34,7 +34,7 @@ if _plain_call_batch is None:
     call_batch = _batch.call_batch
 else:
 
-    def call_batch(name, variant, inputs, out=None, out_status=None, **statistics):  # type: ignore[no-untyped-def]  # noqa: ANN001, ANN202
+    def call_batch(name, variant, inputs, out=None, out_status=None, **statistics):  # type: ignore[no-untyped-def]
         """Evaluate over binary64 buffers; statistics parameters go to the C library (see _batch.call_batch)."""
         if statistics:
             return _batch.call_batch(name, variant, inputs, out, out_status, **statistics)
