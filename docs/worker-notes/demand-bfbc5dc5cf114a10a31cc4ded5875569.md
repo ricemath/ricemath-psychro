@@ -1,2 +1,0 @@
-- start: gate red at tests/psychro_bindings_a.rs; investigating
-- restored comfort.py to base (generator output); generators_are_stable check
