@@ -626,8 +626,32 @@ fn eval_thermal(sys: &System, name: &str, [a, b, c]: [D; 3], ctx: &mut Ctx) -> R
         "calc_from_rel_hum" | "calc_from_t_dew_point" | "calc_from_t_wet_bulb" => {
             calc(sys, name, a, b, c, ctx)?
         }
+        "air_extra_rel_hum" | "air_extra_t_dew_point" | "air_extra_t_wet_bulb" => {
+            air_extra(sys, name, a, b, c, ctx)
+        }
         _ => return Err(Error::new(crate::ErrorKind::OutOfRange, "function")),
     })
+}
+
+/// The three outputs of `air_state` that `calc_from_*` has not: specific humidity, vapour
+/// pressure deficit and density. They use the same humidity ratio and the same inputs as `calc`.
+fn air_extra(sys: &System, name: &str, t: D, m: D, p: D, ctx: &mut Ctx) -> Out {
+    let pws_t = pws_d(sys, t, ctx);
+    let w = match name {
+        "air_extra_rel_hum" => w_from_pw(m * pws_t, p, ctx),
+        "air_extra_t_dew_point" => {
+            let pd = pws_d(sys, m, ctx);
+            w_from_pw(pd, p, ctx)
+        }
+        _ => wb_forward(sys, t, m, p, ctx),
+    };
+    let pw = pw_from_w(w, p, ctx);
+    let wf = floor_plain(w);
+    let mut o = [Err("not an output"); 8];
+    o[0] = Ok(wf / (1.0 + wf));
+    o[1] = Ok(pws_t * (1.0 - pw / pws_t));
+    o[2] = Ok((1.0 + wf) / volume(sys, t, wf, p));
+    o
 }
 
 /// The three `calc_from_*` functions. Each saturation pressure is used once, so that both sides
@@ -669,6 +693,18 @@ fn calc(sys: &System, name: &str, t: D, m: D, p: D, ctx: &mut Ctx) -> Result<Out
     o[6] = Ok(volume(sys, t, wf, p));
     o[7] = Ok(wf / ws);
     Ok(o)
+}
+
+/// The uncertainty of the specific humidity, the vapour pressure deficit and the density of
+/// `air_state`, from the three original inputs (`name` is `air_extra_` and the input kind).
+pub(crate) fn analyze_air_extra(
+    name: &'static str,
+    names: &[&'static str; 3],
+    values: &[f64; 3],
+    sd: &[f64; 3],
+) -> Result<[Result<Outcome, &'static str>; 3], UncertainError> {
+    let a = analyze(&crate::system::SI, name, names, values, sd, None)?;
+    Ok([a[0], a[1], a[2]])
 }
 
 // ---- analysis ----------------------------------------------------------------------------------

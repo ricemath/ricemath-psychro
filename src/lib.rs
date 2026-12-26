@@ -79,6 +79,7 @@ mod simd;
 mod single_precision;
 mod system;
 pub mod uncertain;
+pub mod whole_task;
 
 pub use error::{Error, ErrorKind};
 pub use single_precision::MoistAir32;
