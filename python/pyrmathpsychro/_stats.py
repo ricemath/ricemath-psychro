@@ -138,39 +138,41 @@ class BulkStatistics:
             for k, limit in enumerate(limits):
                 self.raw.limit[k] = limit
         if histogram is not None:
-            low, high, bins = histogram
-            if not 0 < bins <= MAX_BINS:
-                message = f"histogram bins must be from 1 to {MAX_BINS}"
-                raise ValueError(message)
+            self._set_histogram(histogram)
             flags |= HISTOGRAM
-            self._counts = (_U64 * bins)()
-            self.raw.bins, self.raw.low, self.raw.high = (
-                bins,
-                low,
-                high,
-            )
-            self.raw.counts = self._counts
         if groups is not None:
-            ids = (ctypes.c_uint32 * len(groups))(*groups)
-            n = group_count if group_count is not None else (max(groups) + 1 if len(groups) else 0)
-            if n > MAX_GROUPS:
-                message = f"at most {MAX_GROUPS} groups"
-                raise ValueError(message)
+            self._set_groups(groups, group_count)
             flags |= GROUPS
-            self._keep.append(ids)
-            self._groups = (_Summary * n)()
-            fresh = _Stats()
-            LIB.rm_psychro_stats_init(ctypes.byref(fresh), ctypes.sizeof(_Stats))
-            for k in range(n):
-                self._groups[k] = fresh.summary
-            for field, value in (
-                ("n_groups", n),
-                ("group_ids", ids),
-                ("n_group_ids", len(ids)),
-                ("groups", self._groups),
-            ):
-                setattr(self.raw, field, value)
         self.raw.flags = flags
+
+    def _set_histogram(self, histogram: tuple[float, float, int]) -> None:
+        low, high, bins = histogram
+        if not 0 < bins <= MAX_BINS:
+            message = f"histogram bins must be from 1 to {MAX_BINS}"
+            raise ValueError(message)
+        self._counts = (_U64 * bins)()
+        self.raw.bins, self.raw.low, self.raw.high = (bins, low, high)
+        self.raw.counts = self._counts
+
+    def _set_groups(self, groups: Sequence[int], group_count: int | None) -> None:
+        ids = (ctypes.c_uint32 * len(groups))(*groups)
+        n = group_count if group_count is not None else (max(groups) + 1 if len(groups) else 0)
+        if n > MAX_GROUPS:
+            message = f"at most {MAX_GROUPS} groups"
+            raise ValueError(message)
+        self._keep.append(ids)
+        self._groups = (_Summary * n)()
+        fresh = _Stats()
+        LIB.rm_psychro_stats_init(ctypes.byref(fresh), ctypes.sizeof(_Stats))
+        for k in range(n):
+            self._groups[k] = fresh.summary
+        for field, value in (
+            ("n_groups", n),
+            ("group_ids", ids),
+            ("n_group_ids", len(ids)),
+            ("groups", self._groups),
+        ):
+            setattr(self.raw, field, value)
 
     @property
     def summary(self) -> Summary | None:
