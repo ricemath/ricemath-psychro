@@ -1,0 +1,3 @@
+- started: resolve CHANGELOG.md and tools/lint/ruff-baseline.toml conflicts, keep both sides
+- resolved both files by keeping both sides; verifying
+- committing resolution; ruff check printed nothing (not verified)

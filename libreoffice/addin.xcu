@@ -1,0 +1,737 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<oor:component-data xmlns:oor="http://openoffice.org/2001/registry" xmlns:xs="http://www.w3.org/2001/XMLSchema" oor:name="CalcAddIns" oor:package="org.openoffice.Office">
+ <node oor:name="AddInInfo">
+  <node oor:name="com.ricemath.psychro.AddIn" oor:op="replace">
+   <node oor:name="AddInFunctions">
+    <node oor:name="calcFromRelHum" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_CALC_FROM_REL_HUM</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">All IP moist-air properties from relative humidity.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_CALC_FROM_REL_HUM</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="tDryBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dry_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dry-bulb temperature in degF, -148 to 392.</value></prop>
+      </node>
+      <node oor:name="relHum" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">rel_hum</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Relative humidity fraction, 0 to 1.</value></prop>
+      </node>
+      <node oor:name="pressure" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">pressure</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Total pressure in psi, above 0.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="calcFromTDewPoint" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_CALC_FROM_T_DEW_POINT</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">All IP moist-air properties from dew-point temperature.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_CALC_FROM_T_DEW_POINT</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="tDryBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dry_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dry-bulb temperature in degF, -148 to 392.</value></prop>
+      </node>
+      <node oor:name="tDewPoint" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dew_point</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dew-point temperature in degF, -148 to 392, at most the dry bulb.</value></prop>
+      </node>
+      <node oor:name="pressure" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">pressure</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Total pressure in psi, above 0.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="calcFromTWetBulb" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_CALC_FROM_T_WET_BULB</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">All IP moist-air properties from wet-bulb temperature.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_CALC_FROM_T_WET_BULB</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="tDryBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dry_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dry-bulb temperature in degF, -148 to 392.</value></prop>
+      </node>
+      <node oor:name="tWetBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_wet_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Wet-bulb temperature in degF, -148 to 392, at most the dry bulb.</value></prop>
+      </node>
+      <node oor:name="pressure" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">pressure</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Total pressure in psi, above 0.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="degreeOfSaturation" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_DEGREE_OF_SATURATION</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">IP humidity ratio divided by saturated humidity ratio.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_DEGREE_OF_SATURATION</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="tDryBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dry_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dry-bulb temperature in degF, -148 to 392.</value></prop>
+      </node>
+      <node oor:name="humRatio" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">hum_ratio</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Humidity ratio in lb/lb, 0 or more; floored at 1e-7.</value></prop>
+      </node>
+      <node oor:name="pressure" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">pressure</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Total pressure in psi, above 0.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="dryAirDensity" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_DRY_AIR_DENSITY</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Density of dry air from dry-bulb temperature and pressure.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_DRY_AIR_DENSITY</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="tDryBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dry_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dry-bulb temperature, in degF. The source states no range. Tested from -148 to 392.</value></prop>
+      </node>
+      <node oor:name="pressure" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">pressure</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Total pressure in psi, above 0.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="dryAirEnthalpy" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_DRY_AIR_ENTHALPY</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Enthalpy of dry air from dry-bulb temperature.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_DRY_AIR_ENTHALPY</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="tDryBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dry_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dry-bulb temperature, in degF. The source states no range. Tested from -148 to 392.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="dryAirVolume" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_DRY_AIR_VOLUME</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Specific volume of dry air from dry-bulb temperature and pressure.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_DRY_AIR_VOLUME</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="tDryBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dry_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dry-bulb temperature, in degF. The source states no range. Tested from -148 to 392.</value></prop>
+      </node>
+      <node oor:name="pressure" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">pressure</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Total pressure in psi, above 0.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="humRatioFromEnthalpyAndTDryBulb" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Humidity ratio from moist-air enthalpy and dry-bulb temperature.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_HUM_RATIO_FROM_ENTHALPY_AND_T_DRY_BULB</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="enthalpy" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">enthalpy</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Enthalpy of moist air per mass of dry air, in Btu/lb. The source states no range. Tested from -15 to 1010.</value></prop>
+      </node>
+      <node oor:name="tDryBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dry_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dry-bulb temperature, in degF. The source states no range. Tested from -148 to 392.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="humRatioFromRelHum" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_HUM_RATIO_FROM_REL_HUM</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Humidity ratio from dry-bulb temperature, relative humidity and pressure.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_HUM_RATIO_FROM_REL_HUM</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="tDryBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dry_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dry-bulb temperature, in degF. Valid from -148 to 392.</value></prop>
+      </node>
+      <node oor:name="relHum" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">rel_hum</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Relative humidity, fraction, in 1. Valid from 0 to 1.</value></prop>
+      </node>
+      <node oor:name="pressure" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">pressure</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Total pressure in psi, above 0.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="humRatioFromSpecificHum" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_HUM_RATIO_FROM_SPECIFIC_HUM</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Humidity ratio from specific humidity.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_HUM_RATIO_FROM_SPECIFIC_HUM</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="specificHum" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">specific_hum</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Specific humidity, mass of water per mass of moist air, in lb/lb. Valid from 0 to 1 (the upper limit is excluded).</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="humRatioFromTDewPoint" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_HUM_RATIO_FROM_T_DEW_POINT</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Humidity ratio from dew-point temperature and pressure.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_HUM_RATIO_FROM_T_DEW_POINT</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="tDewPoint" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dew_point</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dew-point temperature, in degF. Valid from -148 to 392.</value></prop>
+      </node>
+      <node oor:name="pressure" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">pressure</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Total pressure in psi, above 0.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="humRatioFromTWetBulb" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_HUM_RATIO_FROM_T_WET_BULB</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Humidity ratio from dry-bulb and wet-bulb temperatures and pressure.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_HUM_RATIO_FROM_T_WET_BULB</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="tDryBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dry_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dry-bulb temperature, in degF. The source states no range. Tested from -148 to 392.</value></prop>
+      </node>
+      <node oor:name="tWetBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_wet_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Wet-bulb temperature, in degF. Valid from -148 to 392.</value></prop>
+      </node>
+      <node oor:name="pressure" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">pressure</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Total pressure in psi, above 0.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="humRatioFromVapPres" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_HUM_RATIO_FROM_VAP_PRES</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Humidity ratio from vapour pressure and total pressure.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_HUM_RATIO_FROM_VAP_PRES</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="vapPres" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">vap_pres</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Partial pressure of water vapour in moist air, in psi. Valid from 0 upward.</value></prop>
+      </node>
+      <node oor:name="pressure" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">pressure</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Total pressure in psi, above 0.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="moistAirDensity" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_MOIST_AIR_DENSITY</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Density of moist air: mass of dry air plus water per volume.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_MOIST_AIR_DENSITY</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="tDryBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dry_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dry-bulb temperature, in degF. The source states no range. Tested from -148 to 392.</value></prop>
+      </node>
+      <node oor:name="humRatio" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">hum_ratio</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Humidity ratio, mass of water per mass of dry air, in lb/lb. Valid from 0 upward.</value></prop>
+      </node>
+      <node oor:name="pressure" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">pressure</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Total pressure in psi, above 0.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="moistAirEnthalpy" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_MOIST_AIR_ENTHALPY</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Enthalpy of moist air per mass of dry air.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_MOIST_AIR_ENTHALPY</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="tDryBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dry_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dry-bulb temperature, in degF. The source states no range. Tested from -148 to 392.</value></prop>
+      </node>
+      <node oor:name="humRatio" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">hum_ratio</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Humidity ratio, mass of water per mass of dry air, in lb/lb. Valid from 0 upward.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="moistAirVolume" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_MOIST_AIR_VOLUME</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Specific volume of moist air per mass of dry air.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_MOIST_AIR_VOLUME</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="tDryBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dry_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dry-bulb temperature, in degF. The source states no range. Tested from -148 to 392.</value></prop>
+      </node>
+      <node oor:name="humRatio" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">hum_ratio</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Humidity ratio, mass of water per mass of dry air, in lb/lb. Valid from 0 upward.</value></prop>
+      </node>
+      <node oor:name="pressure" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">pressure</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Total pressure in psi, above 0.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="relHumFromHumRatio" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_REL_HUM_FROM_HUM_RATIO</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Relative humidity from dry-bulb temperature, humidity ratio and pressure.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_REL_HUM_FROM_HUM_RATIO</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="tDryBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dry_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dry-bulb temperature, in degF. Valid from -148 to 392.</value></prop>
+      </node>
+      <node oor:name="humRatio" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">hum_ratio</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Humidity ratio, mass of water per mass of dry air, in lb/lb. Valid from 0 upward.</value></prop>
+      </node>
+      <node oor:name="pressure" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">pressure</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Total pressure in psi, above 0.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="relHumFromTDewPoint" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_REL_HUM_FROM_T_DEW_POINT</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Relative humidity from dry-bulb and dew-point temperatures.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_REL_HUM_FROM_T_DEW_POINT</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="tDryBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dry_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dry-bulb temperature, in degF. Valid from -148 to 392.</value></prop>
+      </node>
+      <node oor:name="tDewPoint" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dew_point</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dew-point temperature, in degF. Valid from -148 to 392.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="relHumFromTWetBulb" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_REL_HUM_FROM_T_WET_BULB</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Relative humidity from dry-bulb and wet-bulb temperatures and pressure.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_REL_HUM_FROM_T_WET_BULB</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="tDryBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dry_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dry-bulb temperature, in degF. Valid from -148 to 392.</value></prop>
+      </node>
+      <node oor:name="tWetBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_wet_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Wet-bulb temperature, in degF. Valid from -148 to 392.</value></prop>
+      </node>
+      <node oor:name="pressure" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">pressure</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Total pressure in psi, above 0.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="relHumFromVapPres" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_REL_HUM_FROM_VAP_PRES</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Relative humidity from dry-bulb temperature and vapour pressure.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_REL_HUM_FROM_VAP_PRES</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="tDryBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dry_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dry-bulb temperature, in degF. Valid from -148 to 392.</value></prop>
+      </node>
+      <node oor:name="vapPres" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">vap_pres</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Partial pressure of water vapour in moist air, in psi. Valid from 0 upward.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="satAirEnthalpy" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_SAT_AIR_ENTHALPY</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Enthalpy of saturated air from dry-bulb temperature and pressure.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_SAT_AIR_ENTHALPY</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="tDryBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dry_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dry-bulb temperature, in degF. Valid from -148 to 392.</value></prop>
+      </node>
+      <node oor:name="pressure" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">pressure</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Total pressure in psi, above 0.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="satHumRatio" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_SAT_HUM_RATIO</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Humidity ratio of saturated air from dry-bulb temperature and pressure.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_SAT_HUM_RATIO</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="tDryBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dry_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dry-bulb temperature, in degF. Valid from -148 to 392.</value></prop>
+      </node>
+      <node oor:name="pressure" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">pressure</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Total pressure in psi, above 0.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="satVapPres" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_SAT_VAP_PRES</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Saturation vapour pressure of water over ice or liquid water, from dry-bulb temperature.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_SAT_VAP_PRES</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="tDryBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dry_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dry-bulb temperature, in degF. Valid from -148 to 392.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="seaLevelPressure" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_SEA_LEVEL_PRESSURE</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Sea-level pressure from station pressure, altitude and dry-bulb temperature.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_SEA_LEVEL_PRESSURE</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="stationPressure" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">station_pressure</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Observed pressure at the station altitude, in psi. The source states no range. Tested from 4.4 to 16.</value></prop>
+      </node>
+      <node oor:name="altitude" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">altitude</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Altitude above sea level, in ft. The source states no range. Tested from -1000 to 30000.</value></prop>
+      </node>
+      <node oor:name="tDryBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dry_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dry-bulb temperature, in degF. The source states no range. Tested from -148 to 392.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="specificHumFromHumRatio" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_SPECIFIC_HUM_FROM_HUM_RATIO</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Specific humidity (water per mass of moist air) from humidity ratio.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_SPECIFIC_HUM_FROM_HUM_RATIO</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="humRatio" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">hum_ratio</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Humidity ratio, mass of water per mass of dry air, in lb/lb. Valid from 0 upward.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="standardAtmPressure" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_STANDARD_ATM_PRESSURE</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Pressure of the standard atmosphere at an altitude.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_STANDARD_ATM_PRESSURE</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="altitude" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">altitude</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Altitude above sea level, in ft. The source states no range. Tested from -1000 to 30000.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="standardAtmTemperature" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_STANDARD_ATM_TEMPERATURE</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Temperature of the standard atmosphere at an altitude.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_STANDARD_ATM_TEMPERATURE</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="altitude" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">altitude</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Altitude above sea level, in ft. The source states no range. Tested from -1000 to 30000.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="stationPressure" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_STATION_PRESSURE</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Station pressure from sea-level pressure, altitude and dry-bulb temperature (inverse of `sea_level_pressure`).</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_STATION_PRESSURE</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="seaLevelPressure" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">sea_level_pressure</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Pressure reduced to sea level, in psi. The source states no range. Tested from 4.4 to 16.</value></prop>
+      </node>
+      <node oor:name="altitude" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">altitude</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Altitude above sea level, in ft. The source states no range. Tested from -1000 to 30000.</value></prop>
+      </node>
+      <node oor:name="tDryBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dry_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dry-bulb temperature, in degF. The source states no range. Tested from -148 to 392.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="tDewPointFromHumRatio" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_T_DEW_POINT_FROM_HUM_RATIO</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dew-point temperature from dry-bulb temperature, humidity ratio and pressure.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_T_DEW_POINT_FROM_HUM_RATIO</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="tDryBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dry_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dry-bulb temperature, in degF. Valid from -148 to 392.</value></prop>
+      </node>
+      <node oor:name="humRatio" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">hum_ratio</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Humidity ratio, mass of water per mass of dry air, in lb/lb. Valid from 0 upward.</value></prop>
+      </node>
+      <node oor:name="pressure" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">pressure</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Total pressure in psi, above 0.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="tDewPointFromRelHum" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_T_DEW_POINT_FROM_REL_HUM</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dew-point temperature from dry-bulb temperature and relative humidity.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_T_DEW_POINT_FROM_REL_HUM</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="tDryBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dry_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dry-bulb temperature, in degF. Valid from -148 to 392.</value></prop>
+      </node>
+      <node oor:name="relHum" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">rel_hum</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Relative humidity, fraction, in 1. Valid from 0 to 1.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="tDewPointFromTWetBulb" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_T_DEW_POINT_FROM_T_WET_BULB</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dew-point temperature from dry-bulb and wet-bulb temperatures and pressure.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_T_DEW_POINT_FROM_T_WET_BULB</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="tDryBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dry_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dry-bulb temperature, in degF. Valid from -148 to 392.</value></prop>
+      </node>
+      <node oor:name="tWetBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_wet_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Wet-bulb temperature, in degF. Valid from -148 to 392.</value></prop>
+      </node>
+      <node oor:name="pressure" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">pressure</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Total pressure in psi, above 0.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="tDewPointFromVapPres" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_T_DEW_POINT_FROM_VAP_PRES</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dew-point temperature from vapour pressure, by inverting `PsychroLib` `GetSatVapPres`.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_T_DEW_POINT_FROM_VAP_PRES</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="tDryBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dry_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dry-bulb temperature, in degF. Valid from -148 to 392.</value></prop>
+      </node>
+      <node oor:name="vapPres" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">vap_pres</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Partial pressure of water vapour in moist air, in psi. Valid from 2.03793e-07 to 225.544.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="tDryBulbFromEnthalpyAndHumRatio" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dry-bulb temperature from moist-air enthalpy and humidity ratio.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_T_DRY_BULB_FROM_ENTHALPY_AND_HUM_RATIO</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="enthalpy" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">enthalpy</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Enthalpy in Btu/lb; no stated range (tested -15 to 1010).</value></prop>
+      </node>
+      <node oor:name="humRatio" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">hum_ratio</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Humidity ratio in lb/lb, 0 or more; floored at 1e-7.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="tDryBulbFromMoistAirVolumeAndHumRatio" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dry-bulb temperature from moist-air specific volume, humidity ratio and pressure.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_T_DRY_BULB_FROM_MOIST_AIR_VOLUME_AND_HUM_RATIO</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="volume" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">volume</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Specific volume in ft3/lb; no stated range (tested 8 to 25).</value></prop>
+      </node>
+      <node oor:name="humRatio" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">hum_ratio</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Humidity ratio in lb/lb, 0 or more; floored at 1e-7.</value></prop>
+      </node>
+      <node oor:name="pressure" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">pressure</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Total pressure in psi, above 0.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="tFahrenheitFromTRankine" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_T_FAHRENHEIT_FROM_T_RANKINE</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Convert a temperature from degrees Rankine to degrees Fahrenheit.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_T_FAHRENHEIT_FROM_T_RANKINE</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="tRankine" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_rankine</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Rankine in degR; no stated range (tested 311.67 to 851.67).</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="tRankineFromTFahrenheit" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_T_RANKINE_FROM_T_FAHRENHEIT</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Convert a temperature from degrees Fahrenheit to degrees Rankine.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_T_RANKINE_FROM_T_FAHRENHEIT</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="tFahrenheit" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_fahrenheit</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Fahrenheit in degF; no stated range (tested -148 to 392).</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="tWetBulbFromHumRatio" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_T_WET_BULB_FROM_HUM_RATIO</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Wet-bulb temperature from dry-bulb temperature, humidity ratio and pressure.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_T_WET_BULB_FROM_HUM_RATIO</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="tDryBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dry_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dry bulb in degF; -148 to 392.</value></prop>
+      </node>
+      <node oor:name="humRatio" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">hum_ratio</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Humidity ratio in lb/lb, 0 or more; floored at 1e-7.</value></prop>
+      </node>
+      <node oor:name="pressure" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">pressure</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Total pressure in psi, above 0.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="tWetBulbFromRelHum" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_T_WET_BULB_FROM_REL_HUM</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Wet-bulb temperature from dry-bulb temperature, relative humidity and pressure.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_T_WET_BULB_FROM_REL_HUM</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="tDryBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dry_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dry bulb in degF; -148 to 392.</value></prop>
+      </node>
+      <node oor:name="relHum" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">rel_hum</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Relative humidity fraction (1), 0 to 1.</value></prop>
+      </node>
+      <node oor:name="pressure" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">pressure</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Total pressure in psi, above 0.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="tWetBulbFromTDewPoint" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_T_WET_BULB_FROM_T_DEW_POINT</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Wet-bulb temperature from dry-bulb and dew-point temperatures and pressure.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_T_WET_BULB_FROM_T_DEW_POINT</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="tDryBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dry_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dry bulb in degF; -148 to 392.</value></prop>
+      </node>
+      <node oor:name="tDewPoint" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dew_point</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dew point in degF; -148 to 392.</value></prop>
+      </node>
+      <node oor:name="pressure" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">pressure</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Total pressure in psi, above 0.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="vapPresFromHumRatio" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_VAP_PRES_FROM_HUM_RATIO</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Vapour pressure from humidity ratio and total pressure.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_VAP_PRES_FROM_HUM_RATIO</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="humRatio" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">hum_ratio</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Humidity ratio in lb/lb, 0 or more; floored at 1e-7.</value></prop>
+      </node>
+      <node oor:name="pressure" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">pressure</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Total pressure in psi, above 0.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="vapPresFromRelHum" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_VAP_PRES_FROM_REL_HUM</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Partial pressure of water vapour from dry-bulb temperature and relative humidity.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_VAP_PRES_FROM_REL_HUM</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="tDryBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dry_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dry bulb in degF; -148 to 392.</value></prop>
+      </node>
+      <node oor:name="relHum" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">rel_hum</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Relative humidity fraction (1), 0 to 1.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="vapPresFromTDewPoint" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_VAP_PRES_FROM_T_DEW_POINT</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Vapour pressure from dew-point temperature (the saturation pressure at the dew point).</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_VAP_PRES_FROM_T_DEW_POINT</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="tDewPoint" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dew_point</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dew point in degF; -148 to 392.</value></prop>
+      </node>
+     </node>
+    </node>
+    <node oor:name="vaporPressureDeficit" oor:op="replace">
+     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_VAPOR_PRESSURE_DEFICIT</value></prop>
+     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Vapour pressure deficit: saturation pressure minus actual vapour pressure.</value></prop>
+     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>
+     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">PSYCHRO_VAPOR_PRESSURE_DEFICIT</value></prop>
+     <node oor:name="Parameters">
+      <node oor:name="tDryBulb" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">t_dry_bulb</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Dry bulb in degF; -148 to 392.</value></prop>
+      </node>
+      <node oor:name="humRatio" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">hum_ratio</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Humidity ratio in lb/lb, 0 or more; floored at 1e-7.</value></prop>
+      </node>
+      <node oor:name="pressure" oor:op="replace">
+       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">pressure</value></prop>
+       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">Total pressure in psi, above 0.</value></prop>
+      </node>
+     </node>
+    </node>
+   </node>
+  </node>
+ </node>
+</oor:component-data>

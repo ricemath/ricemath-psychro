@@ -1,0 +1,254 @@
+# Copyright (c) 2026 ricemath contributors
+"""Tests of the LibreOffice extension. Plain Python (unittest), standard library only.
+
+Run: RICEMATH_PSYCHRO_LIB=<library> python3 -I libreoffice/tests/test_bridge.py
+Without RICEMATH_PSYCHRO_LIB the library of target/release is used when it exists.
+"""
+
+import csv
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+LO = ROOT / "libreoffice"
+sys.path.insert(0, str(LO))
+sys.path.insert(0, str(LO / "generated"))
+sys.path.insert(0, str(ROOT / "tools"))
+
+import gen_libreoffice  # pyright: ignore[reportMissingImports]
+import psychro_table  # pyright: ignore[reportMissingImports]
+
+FIXTURES = ROOT / "tests" / "fixtures" / "psychrolib"
+SPECS = ROOT / "spec" / "psychro"
+IDENT = "com.ricemath.psychro.AddIn"
+
+
+def library_path():
+    """Return the library file for the tests, or None."""
+    value = os.environ.get("RICEMATH_PSYCHRO_LIB")
+    if value:
+        return value
+    for name in ("libricemath_psychro_capi.so", "libricemath_psychro_capi.dylib",
+                 "ricemath_psychro_capi.dll"):
+        path = ROOT / "target" / "release" / name
+        if path.is_file():
+            return str(path)
+    return None
+
+
+LIB = library_path()
+if LIB:
+    os.environ["RICEMATH_PSYCHRO_LIB"] = LIB
+import bridge
+
+
+def rows(function_id):
+    """Yield the ip rows of the fixture file of a function."""
+    path = FIXTURES / (function_id + ".jsonl")
+    for line in path.read_text(encoding="utf-8").splitlines()[1:]:
+        row = json.loads(line)
+        if row["variant"] == "ip" and row["expected"]:
+            yield row
+
+
+def tolerance(function_id):
+    """Return the tolerance of route X from the spec of the function."""
+    text = (SPECS / (function_id + ".yaml")).read_text(encoding="utf-8")
+    block = text.split("- kind: X", 1)[1]
+    found = re.search(r"^\s+tolerance:\s*([0-9.eE+-]+)\s*$", block, re.MULTILINE)
+    assert found, function_id
+    return float(found[1])
+
+
+def error_of(name, have, want):
+    """Return the error: kelvin for temperatures (IP differences times 5/9), else relative."""
+    if name.startswith("t_"):
+        return abs(have - want) * 5.0 / 9.0
+    return abs(have - want) / (abs(want) + 1.0)
+
+
+class FilesTest(unittest.TestCase):
+    """The files of the extension are well formed and agree with each other."""
+
+    def test_generated_files_are_current(self):
+        self.assertEqual(gen_libreoffice.main(["--check"]), 0)
+
+    def test_each_excel_function_is_offered_or_has_a_reason(self):
+        listed = json.loads((ROOT / "excel/generated/functions.json").read_text())["functions"]
+        offered = {k.upper() for k in psychro_table.FUNCTIONS}
+        for fn in listed:
+            self.assertTrue(fn["id"] in offered or psychro_table.SKIPPED.get(fn["id"]),
+                            fn["id"])
+        self.assertLessEqual(len(offered), 50)
+        self.assertEqual(len(offered) + len(psychro_table.SKIPPED), len(listed))
+
+    def test_xml_is_well_formed(self):
+        for name in ("addin.xcu", "META-INF/manifest.xml"):
+            ET.parse(LO / name)
+
+    def test_each_idl_method_has_a_python_method_and_an_xcu_node(self):
+        idl = (LO / "XAddIn.idl").read_text(encoding="utf-8")
+        names = re.findall(r"any > > (\w+)\(", idl)
+        self.assertEqual(len(names), len(psychro_table.FUNCTIONS))
+        methods = (LO / "generated" / "psychro_methods.py").read_text(encoding="utf-8")
+        xcu = ET.parse(LO / "addin.xcu").getroot()
+        nodes = {n.get("{http://openoffice.org/2001/registry}name") for n in xcu.iter("node")}
+        for name in names:
+            self.assertIn(f"('{name}', '", methods)
+            self.assertIn(name, nodes)
+        addin = (LO / "addin.py").read_text(encoding="utf-8")
+        self.assertIn(f'"{IDENT}"', addin)
+        self.assertIn("com.sun.star.sheet.AddIn", addin)
+
+    def test_manifest_has_the_three_entries(self):
+        root = ET.parse(LO / "META-INF/manifest.xml").getroot()
+        types = {e.attrib[k] for e in root for k in e.attrib if k.endswith("media-type")}
+        self.assertEqual(types, {"application/vnd.sun.star.uno-typelibrary;type=RDB",
+                                 "application/vnd.sun.star.uno-component;type=Python",
+                                 "application/vnd.sun.star.configuration-data"})
+
+
+class BuildTest(unittest.TestCase):
+    """Two builds from the same files have the same bytes."""
+
+    def build(self, directory, name, libs):
+        out = Path(directory) / name
+        args = [sys.executable, "-I", str(ROOT / "tools/build_oxt.py"), "--out", str(out)]
+        for tag, path in libs.items():
+            args += ["--lib", f"{tag}={path}"]
+        done = subprocess.run(args, capture_output=True, text=True, check=True)
+        return out, done.stderr
+
+    def test_two_builds_are_equal_and_missing_platforms_are_named(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            lib = Path(tmp) / "libricemath_psychro_capi.so"
+            lib.write_bytes(b"not a real library")
+            a, err = self.build(tmp, "a.oxt", {"linux-x86_64": lib})
+            b, _ = self.build(tmp, "b.oxt", {"linux-x86_64": lib})
+            self.assertEqual(a.read_bytes(), b.read_bytes())
+            self.assertIn("windows-x86_64", err)
+            self.assertNotIn("linux-x86_64,", err)
+            with zipfile.ZipFile(a) as zf:
+                names = zf.namelist()
+                self.assertEqual(names, sorted(names))
+                self.assertIn("lib/linux-x86_64/libricemath_psychro_capi.so", names)
+                desc = ET.fromstring(zf.read("description.xml"))
+                found = re.search(r'^version = "([^"]+)"',
+                                  (ROOT / "Cargo.toml").read_text(), re.MULTILINE)
+                version = found[1] if found else None
+                values = {e.get("value") for e in desc}
+                self.assertIn("com.ricemath.psychro", values)
+                self.assertIn(version, values)
+                self.assertTrue(all(i.date_time == (1980, 1, 1, 0, 0, 0) for i in zf.infolist()))
+
+
+@unittest.skipUnless(LIB, "no C library: set RICEMATH_PSYCHRO_LIB")
+class ReplayTest(unittest.TestCase):
+    """Fixture rows through bridge.py."""
+
+    def test_every_ip_fixture_row_agrees_at_the_spec_tolerance(self):
+        count = 0
+        for fid, entry in psychro_table.FUNCTIONS.items():
+            tol = tolerance(fid)
+            for row in rows(fid):
+                args = tuple(float(row["inputs"][n]) for n in entry["inputs"])
+                got = bridge.call(fid, args)
+                self.assertNotIsInstance(got, str, f"{row['id']}: {got}")
+                got = got[0] if isinstance(got, tuple) else got
+                got = got if isinstance(got, tuple) else (got,)
+                have = dict(zip(entry["outputs"], got))
+                for name, want in row["expected"].items():
+                    if name not in have:
+                        continue
+                    self.assertLessEqual(error_of(name, have[name], float(want)), tol,
+                                         f"{row['id']} {name}")
+                count += 1
+        self.assertGreater(count, 1000)
+
+    def test_errors_are_text_naming_the_argument(self):
+        got = bridge.call("sat_vap_pres", (1.0e6,))
+        self.assertEqual(got, "#OUT_OF_RANGE: t_dry_bulb")
+        self.assertEqual(bridge.call("sat_vap_pres", (None,)), "#MISSING: t_dry_bulb")
+
+    def test_range_in_gives_range_out_and_library_loads_once(self):
+        rng = ((20.0, 30.0), (40.0, 50.0))
+        got = bridge.call("sat_vap_pres", (rng,))
+        assert isinstance(got, tuple)
+        self.assertEqual(len(got), 2)
+        self.assertEqual(got[0][1], bridge.call("sat_vap_pres", (30.0,)))
+        self.assertIs(bridge.load(), bridge.load())
+
+
+def fods_for(functions):
+    """Return a flat ODS text: one row for each function, formula cells then nothing else."""
+    ns = ('xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" '
+          'xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" '
+          'xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" '
+          'xmlns:of="urn:oasis:names:tc:opendocument:xmlns:of:1.2"')
+    body = []
+    for fid, args, count in functions:
+        method = psychro_table.FUNCTIONS[fid]["method"].upper()
+        formula = f"of:=COM.RICEMATH.PSYCHRO.ADDIN.{method}({';'.join(repr(a) for a in args)})"
+        if count > 1:
+            first = (f'<table:table-cell table:formula="{formula}" office:value-type="float" '
+                     f'office:value="0" table:number-matrix-columns-spanned="{count}" '
+                     'table:number-matrix-rows-spanned="1"/>')
+            first += '<table:covered-table-cell office:value-type="float" office:value="0"/>' * (count - 1)
+        else:
+            first = f'<table:table-cell table:formula="{formula}" office:value-type="float" office:value="0"/>'
+        body.append(f"<table:table-row>{first}</table:table-row>")
+    return (f'<?xml version="1.0" encoding="UTF-8"?><office:document {ns} '
+            'office:version="1.3" office:mimetype="application/vnd.oasis.opendocument.spreadsheet">'
+            f'<office:body><office:spreadsheet><table:table table:name="T">{"".join(body)}'
+            '</table:table></office:spreadsheet></office:body></office:document>')
+
+
+@unittest.skipUnless(shutil.which("soffice") and shutil.which("unopkg") and LIB,
+                     "LibreOffice test not run: soffice is not installed")
+class LibreOfficeTest(unittest.TestCase):
+    """The extension inside a headless LibreOffice."""
+
+    def test_each_function_gives_the_expected_cells(self):
+        cases = []
+        for fid, entry in psychro_table.FUNCTIONS.items():
+            row = next(rows(fid))
+            args = [float(row["inputs"][n]) for n in entry["inputs"]]
+            want = [float(row["expected"][n]) for n in entry["outputs"] if n in row["expected"]]
+            if len(want) == len(entry["outputs"]):
+                cases.append((fid, args, len(entry["outputs"]), want))
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            oxt = tmp / "psychro.oxt"
+            subprocess.run([sys.executable, "-I", str(ROOT / "tools/build_oxt.py"), "--out",
+                            str(oxt), "--lib", f"{bridge.platform_tag()}={LIB}"],
+                           check=True, capture_output=True)
+            profile = f"-env:UserInstallation={(tmp / 'profile').as_uri()}"
+            subprocess.run(["unopkg", "add", "-f", "-s", profile, str(oxt)], check=True,
+                           capture_output=True, timeout=300)
+            doc = tmp / "cells.fods"
+            doc.write_text(fods_for([(f, a, n) for f, a, n, _ in cases]), encoding="utf-8")
+            subprocess.run(["soffice", profile, "--headless", "--convert-to", "csv",
+                            "--outdir", str(tmp), str(doc)], check=True, capture_output=True,
+                           timeout=300)
+            table = list(csv.reader((tmp / "cells.csv").read_text(encoding="utf-8").splitlines()))
+        self.assertEqual(len(table), len(cases))
+        for (fid, _, _, want), got in zip(cases, table):
+            for i, value in enumerate(want):
+                self.assertNotRegex(got[i], r"^(Err|#)", f"{fid}[{i}] {got[i]}")
+                have = float(got[i])
+                self.assertLessEqual(abs(have - value), 1e-4 * (abs(value) + 1e-3), f"{fid}[{i}]")
+
+
+if __name__ == "__main__":
+    if not shutil.which("soffice"):
+        print("LibreOffice test not run: soffice is not installed")
+    unittest.main()
