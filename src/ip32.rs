@@ -31,7 +31,7 @@ use crate::{Error, MoistAir32, ip};
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::NonFinite`] if any input is `NaN` or infinite.
 /// * [`crate::ErrorKind::OutOfRange`] for temperature outside -148 to 392 °F,
 ///   `rel_hum` outside 0 to 1, nonpositive pressure, or derived vapour pressure
 ///   outside the saturation-pressure range for -148 to 392 °F.
@@ -71,12 +71,12 @@ use crate::{Error, MoistAir32, ip};
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#calc_from_rel_hum`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function CalcPsychrometricsFromRelHum and its
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `CalcPsychrometricsFromRelHum` and its
 ///   docstring; read directly.
-/// * Meyer, D. and Thevenard, D. (2019), PsychroLib: a library of psychrometric functions to
-///   calculate thermodynamic properties of air; Summary (paper/paper.md of the PsychroLib
+/// * Meyer, D. and Thevenard, D. (2019), `PsychroLib`: a library of psychrometric functions to
+///   calculate thermodynamic properties of air; Summary (paper/paper.md of the `PsychroLib`
 ///   repository at the same commit); read directly.
 pub fn calc_from_rel_hum(
     t_dry_bulb: f32,
@@ -108,7 +108,7 @@ pub fn calc_from_rel_hum(
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::NonFinite`] if any input is `NaN` or infinite.
 /// * [`crate::ErrorKind::OutOfRange`] for either temperature outside -148 to 392 °F,
 ///   nonpositive pressure, or derived vapour pressure outside the saturation-pressure
 ///   range for -148 to 392 °F after the humidity-ratio floor is applied.
@@ -146,12 +146,12 @@ pub fn calc_from_rel_hum(
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#calc_from_t_dew_point`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function CalcPsychrometricsFromTDewPoint and its
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `CalcPsychrometricsFromTDewPoint` and its
 ///   docstring; read directly.
-/// * Meyer, D. and Thevenard, D. (2019), PsychroLib: a library of psychrometric functions to
-///   calculate thermodynamic properties of air; Summary (paper/paper.md of the PsychroLib
+/// * Meyer, D. and Thevenard, D. (2019), `PsychroLib`: a library of psychrometric functions to
+///   calculate thermodynamic properties of air; Summary (paper/paper.md of the `PsychroLib`
 ///   repository at the same commit); read directly.
 pub fn calc_from_t_dew_point(
     t_dry_bulb: f32,
@@ -183,7 +183,7 @@ pub fn calc_from_t_dew_point(
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::NonFinite`] if any input is `NaN` or infinite.
 /// * [`crate::ErrorKind::OutOfRange`] for either temperature outside -148 to 392 °F,
 ///   nonpositive pressure, or derived vapour pressure outside the saturation-pressure
 ///   range for -148 to 392 °F.
@@ -221,12 +221,12 @@ pub fn calc_from_t_dew_point(
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#calc_from_t_wet_bulb`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function CalcPsychrometricsFromTWetBulb and its
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `CalcPsychrometricsFromTWetBulb` and its
 ///   docstring; read directly.
-/// * Meyer, D. and Thevenard, D. (2019), PsychroLib: a library of psychrometric functions to
-///   calculate thermodynamic properties of air; Summary (paper/paper.md of the PsychroLib
+/// * Meyer, D. and Thevenard, D. (2019), `PsychroLib`: a library of psychrometric functions to
+///   calculate thermodynamic properties of air; Summary (paper/paper.md of the `PsychroLib`
 ///   repository at the same commit); read directly.
 pub fn calc_from_t_wet_bulb(
     t_dry_bulb: f32,
@@ -258,7 +258,7 @@ pub fn calc_from_t_wet_bulb(
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::NonFinite`] if any input is `NaN` or infinite.
 /// * [`crate::ErrorKind::OutOfRange`] for temperature outside -148 to 392 °F,
 ///   negative humidity ratio, or nonpositive pressure.
 /// * [`crate::ErrorKind::InconsistentInputs`] if dry-bulb saturation pressure is
@@ -295,9 +295,9 @@ pub fn calc_from_t_wet_bulb(
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#degree_of_saturation`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetDegreeOfSaturation and its
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetDegreeOfSaturation` and its
 ///   docstring; read directly.
 /// * ASHRAE (2009), ASHRAE Handbook - Fundamentals, chapter 1 (2009); missing; not read.
 pub fn degree_of_saturation(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> Result<f32, Error> {
@@ -325,7 +325,7 @@ pub fn degree_of_saturation(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> R
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::NonFinite`] if any input is `NaN` or infinite.
 /// * [`crate::ErrorKind::OutOfRange`] for nonpositive pressure or temperature
 ///   at or below absolute zero (-459.67 °F).
 ///
@@ -358,9 +358,9 @@ pub fn degree_of_saturation(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> R
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#dry_air_density`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetDryAirDensity and its docstring;
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetDryAirDensity` and its docstring;
 ///   read directly.
 pub fn dry_air_density(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
     ip::dry_air_density(f64::from(t_dry_bulb), f64::from(pressure))
@@ -382,7 +382,7 @@ pub fn dry_air_density(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::NonFinite`] if any input is `NaN` or infinite.
 ///
 /// # Examples
 ///
@@ -412,9 +412,9 @@ pub fn dry_air_density(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#dry_air_enthalpy`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetDryAirEnthalpy and its docstring;
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetDryAirEnthalpy` and its docstring;
 ///   read directly.
 pub fn dry_air_enthalpy(t_dry_bulb: f32) -> Result<f32, Error> {
     ip::dry_air_enthalpy(f64::from(t_dry_bulb)).map(crate::single_precision::round_to_f32)
@@ -436,7 +436,7 @@ pub fn dry_air_enthalpy(t_dry_bulb: f32) -> Result<f32, Error> {
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::NonFinite`] if any input is `NaN` or infinite.
 /// * [`crate::ErrorKind::OutOfRange`] for nonpositive pressure or temperature
 ///   at or below absolute zero (-459.67 °F).
 ///
@@ -471,9 +471,9 @@ pub fn dry_air_enthalpy(t_dry_bulb: f32) -> Result<f32, Error> {
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#dry_air_volume`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetDryAirVolume and its docstring; read
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetDryAirVolume` and its docstring; read
 ///   directly.
 pub fn dry_air_volume(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
     ip::dry_air_volume(f64::from(t_dry_bulb), f64::from(pressure))
@@ -497,7 +497,7 @@ pub fn dry_air_volume(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::NonFinite`] if any input is `NaN` or infinite.
 /// * [`crate::ErrorKind::OutOfRange`] if `1061 + 0.444 * t_dry_bulb` is
 ///   nonpositive (about -2390 °F or below).
 ///
@@ -529,9 +529,9 @@ pub fn dry_air_volume(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#hum_ratio_from_enthalpy_and_t_dry_bulb`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromEnthalpyAndTDryBulb and
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetHumRatioFromEnthalpyAndTDryBulb` and
 ///   its docstring; read directly.
 pub fn hum_ratio_from_enthalpy_and_t_dry_bulb(
     enthalpy: f32,
@@ -558,7 +558,7 @@ pub fn hum_ratio_from_enthalpy_and_t_dry_bulb(
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::NonFinite`] if any input is `NaN` or infinite.
 /// * [`crate::ErrorKind::OutOfRange`] for temperature outside -148 to 392 °F,
 ///   `rel_hum` outside 0 to 1, or nonpositive pressure.
 /// * [`crate::ErrorKind::InconsistentInputs`] if `rel_hum` times dry-bulb
@@ -594,9 +594,9 @@ pub fn hum_ratio_from_enthalpy_and_t_dry_bulb(
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#hum_ratio_from_rel_hum`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromRelHum and its
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetHumRatioFromRelHum` and its
 ///   docstring; read directly.
 pub fn hum_ratio_from_rel_hum(t_dry_bulb: f32, rel_hum: f32, pressure: f32) -> Result<f32, Error> {
     ip::hum_ratio_from_rel_hum(
@@ -623,7 +623,7 @@ pub fn hum_ratio_from_rel_hum(t_dry_bulb: f32, rel_hum: f32, pressure: f32) -> R
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::NonFinite`] if any input is `NaN` or infinite.
 /// * [`crate::ErrorKind::OutOfRange`] if `specific_hum` is negative or at least 1.
 ///
 /// # Examples
@@ -655,9 +655,9 @@ pub fn hum_ratio_from_rel_hum(t_dry_bulb: f32, rel_hum: f32, pressure: f32) -> R
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#hum_ratio_from_specific_hum`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromSpecificHum and its
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetHumRatioFromSpecificHum` and its
 ///   docstring; read directly.
 pub fn hum_ratio_from_specific_hum(specific_hum: f32) -> Result<f32, Error> {
     ip::hum_ratio_from_specific_hum(f64::from(specific_hum))
@@ -680,7 +680,7 @@ pub fn hum_ratio_from_specific_hum(specific_hum: f32) -> Result<f32, Error> {
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::NonFinite`] if any input is `NaN` or infinite.
 /// * [`crate::ErrorKind::OutOfRange`] for dew point outside -148 to 392 °F
 ///   or nonpositive pressure.
 /// * [`crate::ErrorKind::InconsistentInputs`] if dew-point saturation pressure
@@ -716,9 +716,9 @@ pub fn hum_ratio_from_specific_hum(specific_hum: f32) -> Result<f32, Error> {
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#hum_ratio_from_t_dew_point`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromTDewPoint and its
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetHumRatioFromTDewPoint` and its
 ///   docstring; read directly.
 pub fn hum_ratio_from_t_dew_point(t_dew_point: f32, pressure: f32) -> Result<f32, Error> {
     ip::hum_ratio_from_t_dew_point(f64::from(t_dew_point), f64::from(pressure))
@@ -742,7 +742,7 @@ pub fn hum_ratio_from_t_dew_point(t_dew_point: f32, pressure: f32) -> Result<f32
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::NonFinite`] if any input is `NaN` or infinite.
 /// * [`crate::ErrorKind::OutOfRange`] for wet bulb outside -148 to 392 °F,
 ///   nonpositive pressure, or a nonpositive wet-bulb equation denominator.
 /// * [`crate::ErrorKind::InconsistentInputs`] if wet bulb exceeds dry bulb,
@@ -780,9 +780,9 @@ pub fn hum_ratio_from_t_dew_point(t_dew_point: f32, pressure: f32) -> Result<f32
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#hum_ratio_from_t_wet_bulb`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromTWetBulb and its
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetHumRatioFromTWetBulb` and its
 ///   docstring; read directly.
 pub fn hum_ratio_from_t_wet_bulb(
     t_dry_bulb: f32,
@@ -813,7 +813,7 @@ pub fn hum_ratio_from_t_wet_bulb(
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::NonFinite`] if any input is `NaN` or infinite.
 /// * [`crate::ErrorKind::OutOfRange`] for negative vapour pressure or
 ///   nonpositive total pressure.
 /// * [`crate::ErrorKind::InconsistentInputs`] if `vap_pres >= pressure`.
@@ -849,9 +849,9 @@ pub fn hum_ratio_from_t_wet_bulb(
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#hum_ratio_from_vap_pres`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromVapPres and its
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetHumRatioFromVapPres` and its
 ///   docstring; read directly.
 pub fn hum_ratio_from_vap_pres(vap_pres: f32, pressure: f32) -> Result<f32, Error> {
     ip::hum_ratio_from_vap_pres(f64::from(vap_pres), f64::from(pressure))
@@ -875,7 +875,7 @@ pub fn hum_ratio_from_vap_pres(vap_pres: f32, pressure: f32) -> Result<f32, Erro
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::NonFinite`] if any input is `NaN` or infinite.
 /// * [`crate::ErrorKind::OutOfRange`] for negative humidity ratio, nonpositive
 ///   pressure, or temperature at or below absolute zero (-459.67 °F).
 ///
@@ -907,9 +907,9 @@ pub fn hum_ratio_from_vap_pres(vap_pres: f32, pressure: f32) -> Result<f32, Erro
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#moist_air_density`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetMoistAirDensity and its docstring;
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetMoistAirDensity` and its docstring;
 ///   read directly.
 pub fn moist_air_density(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> Result<f32, Error> {
     ip::moist_air_density(
@@ -936,7 +936,7 @@ pub fn moist_air_density(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> Resu
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::NonFinite`] if any input is `NaN` or infinite.
 /// * [`crate::ErrorKind::OutOfRange`] for negative humidity ratio.
 ///
 /// Rounding overflow returns `Ok` with signed infinity, not an error.
@@ -973,9 +973,9 @@ pub fn moist_air_density(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> Resu
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#moist_air_enthalpy`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetMoistAirEnthalpy and its docstring;
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetMoistAirEnthalpy` and its docstring;
 ///   read directly.
 pub fn moist_air_enthalpy(t_dry_bulb: f32, hum_ratio: f32) -> Result<f32, Error> {
     ip::moist_air_enthalpy(f64::from(t_dry_bulb), f64::from(hum_ratio))
@@ -998,7 +998,7 @@ pub fn moist_air_enthalpy(t_dry_bulb: f32, hum_ratio: f32) -> Result<f32, Error>
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::NonFinite`] if any input is `NaN` or infinite.
 /// * [`crate::ErrorKind::OutOfRange`] for negative `hum_ratio`, nonpositive
 ///   `pressure`, temperature at/below absolute zero, or a nonfinite f64 calculation.
 ///
@@ -1031,9 +1031,9 @@ pub fn moist_air_enthalpy(t_dry_bulb: f32, hum_ratio: f32) -> Result<f32, Error>
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#moist_air_volume`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetMoistAirVolume and its docstring;
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetMoistAirVolume` and its docstring;
 ///   read directly.
 pub fn moist_air_volume(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> Result<f32, Error> {
     ip::moist_air_volume(
@@ -1061,7 +1061,7 @@ pub fn moist_air_volume(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> Resul
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::NonFinite`] if any input is `NaN` or infinite.
 /// * [`crate::ErrorKind::OutOfRange`] for temperature outside -148 to 392 °F,
 ///   negative `hum_ratio`, nonpositive `pressure`, or a nonfinite f64 calculation.
 ///
@@ -1092,9 +1092,9 @@ pub fn moist_air_volume(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> Resul
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#rel_hum_from_hum_ratio`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromHumRatio and its
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetRelHumFromHumRatio` and its
 ///   docstring; read directly.
 pub fn rel_hum_from_hum_ratio(
     t_dry_bulb: f32,
@@ -1125,7 +1125,7 @@ pub fn rel_hum_from_hum_ratio(
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::NonFinite`] if any input is `NaN` or infinite.
 /// * [`crate::ErrorKind::OutOfRange`] if either temperature is outside -148 to 392 °F.
 /// * [`crate::ErrorKind::InconsistentInputs`] if dew point exceeds dry bulb.
 ///
@@ -1156,9 +1156,9 @@ pub fn rel_hum_from_hum_ratio(
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#rel_hum_from_t_dew_point`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromTDewPoint and its
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetRelHumFromTDewPoint` and its
 ///   docstring; read directly.
 pub fn rel_hum_from_t_dew_point(t_dry_bulb: f32, t_dew_point: f32) -> Result<f32, Error> {
     ip::rel_hum_from_t_dew_point(f64::from(t_dry_bulb), f64::from(t_dew_point))
@@ -1182,7 +1182,7 @@ pub fn rel_hum_from_t_dew_point(t_dry_bulb: f32, t_dew_point: f32) -> Result<f32
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::NonFinite`] if any input is `NaN` or infinite.
 /// * [`crate::ErrorKind::OutOfRange`] for temperature outside -148 to 392 °F,
 ///   nonpositive `pressure`, a nonpositive wet-bulb equation denominator,
 ///   or a nonfinite f64 calculation.
@@ -1216,9 +1216,9 @@ pub fn rel_hum_from_t_dew_point(t_dry_bulb: f32, t_dew_point: f32) -> Result<f32
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#rel_hum_from_t_wet_bulb`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromTWetBulb and its
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetRelHumFromTWetBulb` and its
 ///   docstring; read directly.
 pub fn rel_hum_from_t_wet_bulb(
     t_dry_bulb: f32,
@@ -1249,7 +1249,7 @@ pub fn rel_hum_from_t_wet_bulb(
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::NonFinite`] if any input is `NaN` or infinite.
 /// * [`crate::ErrorKind::OutOfRange`] for temperature outside -148 to 392 °F,
 ///   negative `vap_pres`, or a nonfinite f64 calculation.
 ///
@@ -1281,9 +1281,9 @@ pub fn rel_hum_from_t_wet_bulb(
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#rel_hum_from_vap_pres`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromVapPres and its docstring;
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetRelHumFromVapPres` and its docstring;
 ///   read directly.
 pub fn rel_hum_from_vap_pres(t_dry_bulb: f32, vap_pres: f32) -> Result<f32, Error> {
     ip::rel_hum_from_vap_pres(f64::from(t_dry_bulb), f64::from(vap_pres))
@@ -1307,7 +1307,7 @@ pub fn rel_hum_from_vap_pres(t_dry_bulb: f32, vap_pres: f32) -> Result<f32, Erro
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::NonFinite`] if any input is `NaN` or infinite.
 /// * [`crate::ErrorKind::OutOfRange`] for temperature outside -148 to 392 °F,
 ///   nonpositive `pressure`, or a nonfinite f64 calculation.
 /// * [`crate::ErrorKind::InconsistentInputs`] if saturation pressure is at least `pressure`.
@@ -1340,9 +1340,9 @@ pub fn rel_hum_from_vap_pres(t_dry_bulb: f32, vap_pres: f32) -> Result<f32, Erro
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#sat_air_enthalpy`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetSatAirEnthalpy and its docstring;
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetSatAirEnthalpy` and its docstring;
 ///   read directly.
 pub fn sat_air_enthalpy(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
     ip::sat_air_enthalpy(f64::from(t_dry_bulb), f64::from(pressure))
@@ -1366,7 +1366,7 @@ pub fn sat_air_enthalpy(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::NonFinite`] if any input is `NaN` or infinite.
 /// * [`crate::ErrorKind::OutOfRange`] for temperature outside -148 to 392 °F,
 ///   nonpositive `pressure`, or a nonfinite f64 calculation.
 /// * [`crate::ErrorKind::InconsistentInputs`] if saturation pressure is at least `pressure`.
@@ -1397,9 +1397,9 @@ pub fn sat_air_enthalpy(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#sat_hum_ratio`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetSatHumRatio and its docstring; read
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetSatHumRatio` and its docstring; read
 ///   directly.
 pub fn sat_hum_ratio(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
     ip::sat_hum_ratio(f64::from(t_dry_bulb), f64::from(pressure))
@@ -1421,7 +1421,7 @@ pub fn sat_hum_ratio(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::NonFinite`] if any input is `NaN` or infinite.
 /// * [`crate::ErrorKind::OutOfRange`] if `t_dry_bulb` is outside -148 to 392 °F.
 ///
 /// # Examples
@@ -1452,12 +1452,12 @@ pub fn sat_hum_ratio(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#sat_vap_pres`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetSatVapPres and its docstring; read
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetSatVapPres` and its docstring; read
 ///   directly.
-/// * Meyer, D. and Thevenard, D. (2019), PsychroLib: a library of psychrometric functions to
-///   calculate thermodynamic properties of air; Summary (paper/paper.md of the PsychroLib
+/// * Meyer, D. and Thevenard, D. (2019), `PsychroLib`: a library of psychrometric functions to
+///   calculate thermodynamic properties of air; Summary (paper/paper.md of the `PsychroLib`
 ///   repository at the same commit); read directly.
 /// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn sat_vap_pres(t_dry_bulb: f32) -> Result<f32, Error> {
@@ -1482,7 +1482,7 @@ pub fn sat_vap_pres(t_dry_bulb: f32) -> Result<f32, Error> {
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::NonFinite`] if any input is `NaN` or infinite.
 /// * [`crate::ErrorKind::OutOfRange`] if the mean air-column temperature is at/below
 ///   absolute zero, or the f64 pressure calculation is nonfinite.
 ///
@@ -1514,9 +1514,9 @@ pub fn sat_vap_pres(t_dry_bulb: f32) -> Result<f32, Error> {
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#sea_level_pressure`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetSeaLevelPressure and its docstring;
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetSeaLevelPressure` and its docstring;
 ///   read directly.
 /// * Hess (1959), Introduction to Theoretical Meteorology; missing; not read.
 /// * Stull (2000), Meteorology for Scientists and Engineers; missing; not read.
@@ -1549,7 +1549,7 @@ pub fn sea_level_pressure(
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::NonFinite`] if any input is `NaN` or infinite.
 /// * [`crate::ErrorKind::OutOfRange`] if `hum_ratio` is negative.
 ///
 /// # Examples
@@ -1581,9 +1581,9 @@ pub fn sea_level_pressure(
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#specific_hum_from_hum_ratio`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetSpecificHumFromHumRatio and its
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetSpecificHumFromHumRatio` and its
 ///   docstring; read directly.
 pub fn specific_hum_from_hum_ratio(hum_ratio: f32) -> Result<f32, Error> {
     ip::specific_hum_from_hum_ratio(f64::from(hum_ratio)).map(crate::single_precision::round_to_f32)
@@ -1606,7 +1606,7 @@ pub fn specific_hum_from_hum_ratio(hum_ratio: f32) -> Result<f32, Error> {
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::NonFinite`] if any input is `NaN` or infinite.
 /// * [`crate::ErrorKind::OutOfRange`] if the power-law base is negative,
 ///   or the f64 pressure calculation is nonfinite.
 ///
@@ -1638,9 +1638,9 @@ pub fn specific_hum_from_hum_ratio(hum_ratio: f32) -> Result<f32, Error> {
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#standard_atm_pressure`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetStandardAtmPressure and its
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetStandardAtmPressure` and its
 ///   docstring; read directly.
 pub fn standard_atm_pressure(altitude: f32) -> Result<f32, Error> {
     ip::standard_atm_pressure(f64::from(altitude)).map(crate::single_precision::round_to_f32)
@@ -1662,7 +1662,7 @@ pub fn standard_atm_pressure(altitude: f32) -> Result<f32, Error> {
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::NonFinite`] if any input is `NaN` or infinite.
 /// * [`crate::ErrorKind::OutOfRange`] if the f64 temperature calculation is nonfinite.
 ///
 /// # Examples
@@ -1692,9 +1692,9 @@ pub fn standard_atm_pressure(altitude: f32) -> Result<f32, Error> {
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#standard_atm_temperature`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetStandardAtmTemperature and its
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetStandardAtmTemperature` and its
 ///   docstring; read directly.
 pub fn standard_atm_temperature(altitude: f32) -> Result<f32, Error> {
     ip::standard_atm_temperature(f64::from(altitude)).map(crate::single_precision::round_to_f32)
@@ -1718,7 +1718,7 @@ pub fn standard_atm_temperature(altitude: f32) -> Result<f32, Error> {
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::NonFinite`] if any input is `NaN` or infinite.
 /// * [`crate::ErrorKind::OutOfRange`] if the mean air-column temperature is at/below
 ///   absolute zero, or the f64 pressure calculation is nonfinite.
 ///
@@ -1750,9 +1750,9 @@ pub fn standard_atm_temperature(altitude: f32) -> Result<f32, Error> {
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#station_pressure`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetStationPressure and its docstring;
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetStationPressure` and its docstring;
 ///   read directly.
 pub fn station_pressure(
     sea_level_pressure: f32,
@@ -1785,7 +1785,7 @@ pub fn station_pressure(
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::NonFinite`] if any input is `NaN` or infinite.
 /// * [`crate::ErrorKind::OutOfRange`] for dry bulb outside -148 to 392 °F,
 ///   negative `hum_ratio`, nonpositive `pressure`, or derived vapour pressure
 ///   outside the saturation-pressure range at -148 to 392 °F.
@@ -1819,9 +1819,9 @@ pub fn station_pressure(
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#t_dew_point_from_hum_ratio`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromHumRatio and its
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTDewPointFromHumRatio` and its
 ///   docstring; read directly.
 pub fn t_dew_point_from_hum_ratio(
     t_dry_bulb: f32,
@@ -1852,7 +1852,7 @@ pub fn t_dew_point_from_hum_ratio(
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] if any input is NaN or infinite.
+/// * [`crate::ErrorKind::NonFinite`] if any input is `NaN` or infinite.
 /// * [`crate::ErrorKind::OutOfRange`] for dry bulb outside -148 to 392 °F,
 ///   `rel_hum` outside 0 to 1, or humidity too low for a dew point at/above -148 °F
 ///   (including zero humidity).
@@ -1886,9 +1886,9 @@ pub fn t_dew_point_from_hum_ratio(
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#t_dew_point_from_rel_hum`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromRelHum and its
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTDewPointFromRelHum` and its
 ///   docstring; read directly.
 pub fn t_dew_point_from_rel_hum(t_dry_bulb: f32, rel_hum: f32) -> Result<f32, Error> {
     ip::t_dew_point_from_rel_hum(f64::from(t_dry_bulb), f64::from(rel_hum))
@@ -1911,7 +1911,7 @@ pub fn t_dew_point_from_rel_hum(t_dry_bulb: f32, rel_hum: f32) -> Result<f32, Er
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] for any NaN or infinite input.
+/// * [`crate::ErrorKind::NonFinite`] for any `NaN` or infinite input.
 /// * [`crate::ErrorKind::OutOfRange`] for temperatures outside the stated range,
 ///   pressure at or below zero, or derived vapour pressure outside the saturation
 ///   pressures at -148 and 392 degF.
@@ -1946,9 +1946,9 @@ pub fn t_dew_point_from_rel_hum(t_dry_bulb: f32, rel_hum: f32) -> Result<f32, Er
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#t_dew_point_from_t_wet_bulb`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromTWetBulb and its
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTDewPointFromTWetBulb` and its
 ///   docstring; read directly.
 pub fn t_dew_point_from_t_wet_bulb(
     t_dry_bulb: f32,
@@ -1980,7 +1980,7 @@ pub fn t_dew_point_from_t_wet_bulb(
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] for any NaN or infinite input.
+/// * [`crate::ErrorKind::NonFinite`] for any `NaN` or infinite input.
 /// * [`crate::ErrorKind::OutOfRange`] for dry bulb outside -148..=392 degF
 ///   or vapour pressure outside the saturation-pressure endpoints above.
 /// * [`crate::ErrorKind::NoConvergence`] if the capped solver misses its tolerance.
@@ -2013,9 +2013,9 @@ pub fn t_dew_point_from_t_wet_bulb(
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#t_dew_point_from_vap_pres`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromVapPres and its
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTDewPointFromVapPres` and its
 ///   docstring; read directly.
 pub fn t_dew_point_from_vap_pres(t_dry_bulb: f32, vap_pres: f32) -> Result<f32, Error> {
     ip::t_dew_point_from_vap_pres(f64::from(t_dry_bulb), f64::from(vap_pres))
@@ -2038,7 +2038,7 @@ pub fn t_dew_point_from_vap_pres(t_dry_bulb: f32, vap_pres: f32) -> Result<f32, 
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] for any NaN or infinite input.
+/// * [`crate::ErrorKind::NonFinite`] for any `NaN` or infinite input.
 /// * [`crate::ErrorKind::OutOfRange`] for negative humidity ratio or
 ///   a non-finite f64 calculation result (reported against `enthalpy`).
 ///
@@ -2068,9 +2068,9 @@ pub fn t_dew_point_from_vap_pres(t_dry_bulb: f32, vap_pres: f32) -> Result<f32, 
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#t_dry_bulb_from_enthalpy_and_hum_ratio`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDryBulbFromEnthalpyAndHumRatio and
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTDryBulbFromEnthalpyAndHumRatio` and
 ///   its docstring; read directly.
 pub fn t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy: f32, hum_ratio: f32) -> Result<f32, Error> {
     ip::t_dry_bulb_from_enthalpy_and_hum_ratio(f64::from(enthalpy), f64::from(hum_ratio))
@@ -2093,7 +2093,7 @@ pub fn t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy: f32, hum_ratio: f32) -> 
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] for any NaN or infinite input.
+/// * [`crate::ErrorKind::NonFinite`] for any `NaN` or infinite input.
 /// * [`crate::ErrorKind::OutOfRange`] for negative humidity ratio, pressure
 ///   at or below zero, or a non-finite f64 result (reported against `volume`).
 ///
@@ -2122,10 +2122,10 @@ pub fn t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy: f32, hum_ratio: f32) -> 
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#t_dry_bulb_from_moist_air_volume_and_hum_ratio`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function
-///   GetTDryBulbFromMoistAirVolumeAndHumRatio and its docstring; read directly.
+///   `GetTDryBulbFromMoistAirVolumeAndHumRatio` and its docstring; read directly.
 pub fn t_dry_bulb_from_moist_air_volume_and_hum_ratio(
     volume: f32,
     hum_ratio: f32,
@@ -2154,7 +2154,7 @@ pub fn t_dry_bulb_from_moist_air_volume_and_hum_ratio(
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] for any NaN or infinite input.
+/// * [`crate::ErrorKind::NonFinite`] for any `NaN` or infinite input.
 ///
 /// # Examples
 ///
@@ -2182,9 +2182,9 @@ pub fn t_dry_bulb_from_moist_air_volume_and_hum_ratio(
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#t_fahrenheit_from_t_rankine`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetTFahrenheitFromTRankine and its
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTFahrenheitFromTRankine` and its
 ///   docstring; read directly.
 pub fn t_fahrenheit_from_t_rankine(t_rankine: f32) -> Result<f32, Error> {
     ip::t_fahrenheit_from_t_rankine(f64::from(t_rankine)).map(crate::single_precision::round_to_f32)
@@ -2205,7 +2205,7 @@ pub fn t_fahrenheit_from_t_rankine(t_rankine: f32) -> Result<f32, Error> {
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] for any NaN or infinite input.
+/// * [`crate::ErrorKind::NonFinite`] for any `NaN` or infinite input.
 ///
 /// # Examples
 ///
@@ -2233,9 +2233,9 @@ pub fn t_fahrenheit_from_t_rankine(t_rankine: f32) -> Result<f32, Error> {
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#t_rankine_from_t_fahrenheit`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetTRankineFromTFahrenheit and its
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTRankineFromTFahrenheit` and its
 ///   docstring; read directly.
 pub fn t_rankine_from_t_fahrenheit(t_fahrenheit: f32) -> Result<f32, Error> {
     ip::t_rankine_from_t_fahrenheit(f64::from(t_fahrenheit))
@@ -2259,7 +2259,7 @@ pub fn t_rankine_from_t_fahrenheit(t_fahrenheit: f32) -> Result<f32, Error> {
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] for any NaN or infinite input.
+/// * [`crate::ErrorKind::NonFinite`] for any `NaN` or infinite input.
 /// * [`crate::ErrorKind::OutOfRange`] for dry bulb outside -148..=392 degF,
 ///   negative humidity ratio, pressure at or below zero, or derived vapour
 ///   pressure outside saturation pressures at -148 and 392 degF.
@@ -2293,9 +2293,9 @@ pub fn t_rankine_from_t_fahrenheit(t_fahrenheit: f32) -> Result<f32, Error> {
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#t_wet_bulb_from_hum_ratio`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromHumRatio and its
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTWetBulbFromHumRatio` and its
 ///   docstring; read directly.
 pub fn t_wet_bulb_from_hum_ratio(
     t_dry_bulb: f32,
@@ -2327,7 +2327,7 @@ pub fn t_wet_bulb_from_hum_ratio(
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] for any NaN or infinite input.
+/// * [`crate::ErrorKind::NonFinite`] for any `NaN` or infinite input.
 /// * [`crate::ErrorKind::OutOfRange`] for dry bulb or relative humidity outside
 ///   the stated ranges, pressure at or below zero, or derived vapour pressure
 ///   outside saturation pressures at -148 and 392 degF after flooring.
@@ -2362,9 +2362,9 @@ pub fn t_wet_bulb_from_hum_ratio(
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#t_wet_bulb_from_rel_hum`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromRelHum and its
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTWetBulbFromRelHum` and its
 ///   docstring; read directly.
 pub fn t_wet_bulb_from_rel_hum(t_dry_bulb: f32, rel_hum: f32, pressure: f32) -> Result<f32, Error> {
     ip::t_wet_bulb_from_rel_hum(
@@ -2391,7 +2391,7 @@ pub fn t_wet_bulb_from_rel_hum(t_dry_bulb: f32, rel_hum: f32, pressure: f32) -> 
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] for any NaN or infinite input.
+/// * [`crate::ErrorKind::NonFinite`] for any `NaN` or infinite input.
 /// * [`crate::ErrorKind::OutOfRange`] for temperatures outside the stated range,
 ///   pressure at or below zero, or derived vapour pressure outside saturation
 ///   pressures at -148 and 392 degF after flooring.
@@ -2426,9 +2426,9 @@ pub fn t_wet_bulb_from_rel_hum(t_dry_bulb: f32, rel_hum: f32, pressure: f32) -> 
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#t_wet_bulb_from_t_dew_point`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromTDewPoint and its
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTWetBulbFromTDewPoint` and its
 ///   docstring; read directly.
 pub fn t_wet_bulb_from_t_dew_point(
     t_dry_bulb: f32,
@@ -2460,7 +2460,7 @@ pub fn t_wet_bulb_from_t_dew_point(
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] for any NaN or infinite input.
+/// * [`crate::ErrorKind::NonFinite`] for any `NaN` or infinite input.
 /// * [`crate::ErrorKind::OutOfRange`] for negative humidity ratio or pressure
 ///   at or below zero.
 ///
@@ -2491,9 +2491,9 @@ pub fn t_wet_bulb_from_t_dew_point(
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#vap_pres_from_hum_ratio`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetVapPresFromHumRatio and its
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetVapPresFromHumRatio` and its
 ///   docstring; read directly.
 pub fn vap_pres_from_hum_ratio(hum_ratio: f32, pressure: f32) -> Result<f32, Error> {
     ip::vap_pres_from_hum_ratio(f64::from(hum_ratio), f64::from(pressure))
@@ -2516,7 +2516,7 @@ pub fn vap_pres_from_hum_ratio(hum_ratio: f32, pressure: f32) -> Result<f32, Err
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] for any NaN or infinite input.
+/// * [`crate::ErrorKind::NonFinite`] for any `NaN` or infinite input.
 /// * [`crate::ErrorKind::OutOfRange`] for dry bulb outside -148..=392 degF
 ///   or relative humidity outside 0..=1.
 ///
@@ -2548,9 +2548,9 @@ pub fn vap_pres_from_hum_ratio(hum_ratio: f32, pressure: f32) -> Result<f32, Err
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#vap_pres_from_rel_hum`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetVapPresFromRelHum and its docstring;
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetVapPresFromRelHum` and its docstring;
 ///   read directly.
 pub fn vap_pres_from_rel_hum(t_dry_bulb: f32, rel_hum: f32) -> Result<f32, Error> {
     ip::vap_pres_from_rel_hum(f64::from(t_dry_bulb), f64::from(rel_hum))
@@ -2573,7 +2573,7 @@ pub fn vap_pres_from_rel_hum(t_dry_bulb: f32, rel_hum: f32) -> Result<f32, Error
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] for any NaN or infinite input.
+/// * [`crate::ErrorKind::NonFinite`] for any `NaN` or infinite input.
 /// * [`crate::ErrorKind::OutOfRange`] for dew point outside -148..=392 degF.
 ///
 /// # Examples
@@ -2604,9 +2604,9 @@ pub fn vap_pres_from_rel_hum(t_dry_bulb: f32, rel_hum: f32) -> Result<f32, Error
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#vap_pres_from_t_dew_point`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetVapPresFromTDewPoint and its
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetVapPresFromTDewPoint` and its
 ///   docstring; read directly.
 pub fn vap_pres_from_t_dew_point(t_dew_point: f32) -> Result<f32, Error> {
     ip::vap_pres_from_t_dew_point(f64::from(t_dew_point)).map(crate::single_precision::round_to_f32)
@@ -2629,7 +2629,7 @@ pub fn vap_pres_from_t_dew_point(t_dew_point: f32) -> Result<f32, Error> {
 ///
 /// # Errors
 ///
-/// * [`crate::ErrorKind::NonFinite`] for any NaN or infinite input.
+/// * [`crate::ErrorKind::NonFinite`] for any `NaN` or infinite input.
 /// * [`crate::ErrorKind::OutOfRange`] for dry bulb outside -148..=392 degF,
 ///   negative humidity ratio, pressure at or below zero, or a non-finite f64
 ///   intermediate or result (reported against `pressure`).
@@ -2666,9 +2666,9 @@ pub fn vap_pres_from_t_dew_point(t_dew_point: f32) -> Result<f32, Error> {
 /// # References
 ///
 /// * Method: `docs/methods/si-ip.md#vapor_pressure_deficit`.
-/// * The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py
-///   (MIT licence); src/python/psychrolib/__init__.py at commit
-///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetVaporPressureDeficit and its
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0, `src/python/psychrolib/__init__.py`
+///   (MIT licence); `src/python/psychrolib/__init__.py` at commit
+///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetVaporPressureDeficit` and its
 ///   docstring; read directly.
 /// * Oke, T. R. (1987), Boundary Layer Climates; missing; not read.
 pub fn vapor_pressure_deficit(
