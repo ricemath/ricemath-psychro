@@ -79,7 +79,7 @@ The formulas were read in the code of PsychroLib (see `PROVENANCE.md`). The ASHR
 
 **Range and errors:** `NonFinite`; `OutOfRange`; `NoConvergence` (not reached in practice: bisection needs about 60 halvings).
 
-**Source:** PsychroLib function `GetTDewPointFromVapPres` and its docstring (work `psychrolib`, read directly). PsychroLib uses a Newton iteration; this crate uses bisection, so the result agrees within the solver tolerance (1e-9 K or better), not bit for bit.
+**Source:** PsychroLib function `GetTDewPointFromVapPres` and its docstring (work `psychrolib`, read directly). src/system.rs says that PsychroLib iterates from the dry bulb; this crate uses bisection, so the result is the root within the solver tolerance, not the same bits as an iteration.
 
 ## rel_hum_from_t_dew_point
 
@@ -119,7 +119,7 @@ The formulas were read in the code of PsychroLib (see `PROVENANCE.md`). The ASHR
 **Steps in the code:**
 1. Check both inputs are finite; `vap_pres` not negative; `pressure` above 0.
 2. `vap_pres >= pressure` is `InconsistentInputs` on `pressure`.
-3. Compute W; a non-finite result is `OutOfRange` on `pressure`; then raise W to 1e-7 if it is lower (the floor of the crate; PsychroLib does the same).
+3. Compute W; a non-finite result is `OutOfRange` on `pressure`; then raise W to 1e-7 if it is lower (the floor of the crate).
 
 **Range and errors:** `NonFinite`; `OutOfRange`; `InconsistentInputs`.
 
@@ -249,11 +249,11 @@ The formulas were read in the code of PsychroLib (see `PROVENANCE.md`). The ASHR
 **Steps in the code:**
 1. Check inputs finite, `hum_ratio` not negative, `pressure` above 0; floor W at 1e-7.
 2. Compute the dew point with `t_dew_point_from_hum_ratio` (its errors pass through).
-3. Bisection between the dew point and `t_dry_bulb`, at most 200 halvings, stop at 1e-14 width: each probe asks whether the wet-bulb equation at the probe gives a humidity ratio above the target. A probe whose p_ws is above the pressure counts as the floor (not above), as in PsychroLib; equal pressures count as above; `NoConvergence` after the cap.
+3. Bisection between the dew point and `t_dry_bulb`, at most 200 halvings, stop at 1e-14 width: each probe asks whether the wet-bulb equation at the probe gives a humidity ratio above the target. A probe whose p_ws is above the pressure counts as the floor (not above) (the comment in src/system.rs says PsychroLib floors it); equal pressures count as above; `NoConvergence` after the cap.
 
 **Range and errors:** `NonFinite`; `OutOfRange`; `NoConvergence`.
 
-**Source:** PsychroLib function `GetTWetBulbFromHumRatio` and its docstring (work `psychrolib`, read directly). PsychroLib uses a Newton iteration; this crate uses bisection (agreement within the solver tolerance, not bit for bit).
+**Source:** PsychroLib function `GetTWetBulbFromHumRatio` and its docstring (work `psychrolib`, read directly). This crate solves by bisection; the iteration of PsychroLib was not compared step by step here.
 
 ## t_wet_bulb_from_t_dew_point
 
