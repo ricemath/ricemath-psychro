@@ -135,7 +135,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `t_kelvin_from_t_celsius_u` (or `t_kelvin_from_t_celsius_propagate` for correlated inputs). Limits: no finite input limits for this conversion; nominal inputs must be finite. Corners: none. Jumps: none.
 
-**Sources:** method `docs/methods/si-ip.md#t_kelvin_from_t_celsius`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTKelvinFromTCelsius and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#t_kelvin_from_t_celsius`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTKelvinFromTCelsius and its docstring; read directly.
 
 ### t_celsius_from_t_kelvin
 
@@ -159,7 +159,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `t_celsius_from_t_kelvin_u` (or `t_celsius_from_t_kelvin_propagate` for correlated inputs). Limits: no finite input limits for this conversion; nominal inputs must be finite. Corners: none. Jumps: none.
 
-**Sources:** method `docs/methods/si-ip.md#t_celsius_from_t_kelvin`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTCelsiusFromTKelvin and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#t_celsius_from_t_kelvin`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTCelsiusFromTKelvin and its docstring; read directly.
 
 ### t_rankine_from_t_fahrenheit
 
@@ -184,7 +184,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `t_rankine_from_t_fahrenheit_u` (or `t_rankine_from_t_fahrenheit_propagate` for correlated inputs). Limits: no finite input limits for this conversion; nominal inputs must be finite. Corners: none. Jumps: none.
 
-**Sources:** method `docs/methods/si-ip.md#t_rankine_from_t_fahrenheit`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTRankineFromTFahrenheit and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#t_rankine_from_t_fahrenheit`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTRankineFromTFahrenheit and its docstring; read directly.
 
 ### t_fahrenheit_from_t_rankine
 
@@ -209,7 +209,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `t_fahrenheit_from_t_rankine_u` (or `t_fahrenheit_from_t_rankine_propagate` for correlated inputs). Limits: no finite input limits for this conversion; nominal inputs must be finite. Corners: none. Jumps: none.
 
-**Sources:** method `docs/methods/si-ip.md#t_fahrenheit_from_t_rankine`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTFahrenheitFromTRankine and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#t_fahrenheit_from_t_rankine`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTFahrenheitFromTRankine and its docstring; read directly.
 
 ## Saturation and vapour pressure
 
@@ -262,7 +262,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `vap_pres_from_rel_hum_u` (or `vap_pres_from_rel_hum_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF) give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
-**Sources:** method `docs/methods/si-ip.md#vap_pres_from_rel_hum`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetVapPresFromRelHum and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#vap_pres_from_rel_hum`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetVapPresFromRelHum and its docstring; read directly.
 
 ### rel_hum_from_vap_pres
 
@@ -288,7 +288,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `rel_hum_from_vap_pres_u` (or `rel_hum_from_vap_pres_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF) give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
-**Sources:** method `docs/methods/si-ip.md#rel_hum_from_vap_pres`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromVapPres and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#rel_hum_from_vap_pres`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromVapPres and its docstring; read directly.
 
 ### vap_pres_from_t_dew_point
 
@@ -313,7 +313,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `vap_pres_from_t_dew_point_u` (or `vap_pres_from_t_dew_point_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF) give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
-**Sources:** method `docs/methods/si-ip.md#vap_pres_from_t_dew_point`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetVapPresFromTDewPoint and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#vap_pres_from_t_dew_point`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetVapPresFromTDewPoint and its docstring; read directly.
 
 ### vap_pres_from_hum_ratio
 
@@ -339,7 +339,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `vap_pres_from_hum_ratio_u` (or `vap_pres_from_hum_ratio_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
 
-**Sources:** method `docs/methods/si-ip.md#vap_pres_from_hum_ratio`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetVapPresFromHumRatio and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#vap_pres_from_hum_ratio`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetVapPresFromHumRatio and its docstring; read directly.
 
 ### vapor_pressure_deficit
 
@@ -395,7 +395,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `hum_ratio_from_vap_pres_u` (or `hum_ratio_from_vap_pres_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
 
-**Sources:** method `docs/methods/si-ip.md#hum_ratio_from_vap_pres`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromVapPres and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#hum_ratio_from_vap_pres`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromVapPres and its docstring; read directly.
 
 ### hum_ratio_from_rel_hum
 
@@ -423,7 +423,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `hum_ratio_from_rel_hum_u` (or `hum_ratio_from_rel_hum_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
-**Sources:** method `docs/methods/si-ip.md#hum_ratio_from_rel_hum`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromRelHum and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#hum_ratio_from_rel_hum`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromRelHum and its docstring; read directly.
 
 ### rel_hum_from_hum_ratio
 
@@ -450,7 +450,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `rel_hum_from_hum_ratio_u` (or `rel_hum_from_hum_ratio_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
-**Sources:** method `docs/methods/si-ip.md#rel_hum_from_hum_ratio`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromHumRatio and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#rel_hum_from_hum_ratio`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromHumRatio and its docstring; read directly.
 
 ### hum_ratio_from_t_dew_point
 
@@ -477,7 +477,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `hum_ratio_from_t_dew_point_u` (or `hum_ratio_from_t_dew_point_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
-**Sources:** method `docs/methods/si-ip.md#hum_ratio_from_t_dew_point`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromTDewPoint and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#hum_ratio_from_t_dew_point`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromTDewPoint and its docstring; read directly.
 
 ### hum_ratio_from_t_wet_bulb
 
@@ -505,7 +505,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `hum_ratio_from_t_wet_bulb_u` (or `hum_ratio_from_t_wet_bulb_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
 
-**Sources:** method `docs/methods/si-ip.md#hum_ratio_from_t_wet_bulb`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromTWetBulb and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#hum_ratio_from_t_wet_bulb`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromTWetBulb and its docstring; read directly.
 
 ### specific_hum_from_hum_ratio
 
@@ -530,7 +530,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `specific_hum_from_hum_ratio_u` (or `specific_hum_from_hum_ratio_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
 
-**Sources:** method `docs/methods/si-ip.md#specific_hum_from_hum_ratio`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSpecificHumFromHumRatio and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#specific_hum_from_hum_ratio`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSpecificHumFromHumRatio and its docstring; read directly.
 
 ### hum_ratio_from_specific_hum
 
@@ -555,7 +555,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `hum_ratio_from_specific_hum_u` (or `hum_ratio_from_specific_hum_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
 
-**Sources:** method `docs/methods/si-ip.md#hum_ratio_from_specific_hum`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromSpecificHum and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#hum_ratio_from_specific_hum`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromSpecificHum and its docstring; read directly.
 
 ### sat_hum_ratio
 
@@ -582,7 +582,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `sat_hum_ratio_u` (or `sat_hum_ratio_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
-**Sources:** method `docs/methods/si-ip.md#sat_hum_ratio`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSatHumRatio and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#sat_hum_ratio`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSatHumRatio and its docstring; read directly.
 
 ### degree_of_saturation
 
@@ -639,7 +639,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `t_dew_point_from_rel_hum_u` (or `t_dew_point_from_rel_hum_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), dew point limited to dry bulb give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
-**Sources:** method `docs/methods/si-ip.md#t_dew_point_from_rel_hum`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromRelHum and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#t_dew_point_from_rel_hum`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromRelHum and its docstring; read directly.
 
 ### t_dew_point_from_vap_pres
 
@@ -666,7 +666,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `t_dew_point_from_vap_pres_u` (or `t_dew_point_from_vap_pres_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), dew point limited to dry bulb give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
-**Sources:** method `docs/methods/si-ip.md#t_dew_point_from_vap_pres`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromVapPres and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#t_dew_point_from_vap_pres`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromVapPres and its docstring; read directly.
 
 ### t_dew_point_from_hum_ratio
 
@@ -694,7 +694,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `t_dew_point_from_hum_ratio_u` (or `t_dew_point_from_hum_ratio_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7, dew point limited to dry bulb give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
-**Sources:** method `docs/methods/si-ip.md#t_dew_point_from_hum_ratio`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromHumRatio and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#t_dew_point_from_hum_ratio`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromHumRatio and its docstring; read directly.
 
 ### t_dew_point_from_t_wet_bulb
 
@@ -723,7 +723,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `t_dew_point_from_t_wet_bulb_u` (or `t_dew_point_from_t_wet_bulb_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7, dew point limited to dry bulb give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
 
-**Sources:** method `docs/methods/si-ip.md#t_dew_point_from_t_wet_bulb`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromTWetBulb and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#t_dew_point_from_t_wet_bulb`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromTWetBulb and its docstring; read directly.
 
 ## Wet bulb
 
@@ -754,7 +754,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `t_wet_bulb_from_rel_hum_u` (or `t_wet_bulb_from_rel_hum_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
 
-**Sources:** method `docs/methods/si-ip.md#t_wet_bulb_from_rel_hum`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromRelHum and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#t_wet_bulb_from_rel_hum`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromRelHum and its docstring; read directly.
 
 ### t_wet_bulb_from_hum_ratio
 
@@ -782,7 +782,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `t_wet_bulb_from_hum_ratio_u` (or `t_wet_bulb_from_hum_ratio_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
 
-**Sources:** method `docs/methods/si-ip.md#t_wet_bulb_from_hum_ratio`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromHumRatio and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#t_wet_bulb_from_hum_ratio`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromHumRatio and its docstring; read directly.
 
 ### t_wet_bulb_from_t_dew_point
 
@@ -811,7 +811,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `t_wet_bulb_from_t_dew_point_u` (or `t_wet_bulb_from_t_dew_point_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
 
-**Sources:** method `docs/methods/si-ip.md#t_wet_bulb_from_t_dew_point`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromTDewPoint and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#t_wet_bulb_from_t_dew_point`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromTDewPoint and its docstring; read directly.
 
 ## Relative humidity
 
@@ -840,7 +840,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `rel_hum_from_t_dew_point_u` (or `rel_hum_from_t_dew_point_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF) give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
-**Sources:** method `docs/methods/si-ip.md#rel_hum_from_t_dew_point`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromTDewPoint and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#rel_hum_from_t_dew_point`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromTDewPoint and its docstring; read directly.
 
 ### rel_hum_from_t_wet_bulb
 
@@ -868,7 +868,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `rel_hum_from_t_wet_bulb_u` (or `rel_hum_from_t_wet_bulb_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
 
-**Sources:** method `docs/methods/si-ip.md#rel_hum_from_t_wet_bulb`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromTWetBulb and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#rel_hum_from_t_wet_bulb`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromTWetBulb and its docstring; read directly.
 
 ## Moist-air properties
 
@@ -895,7 +895,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `dry_air_enthalpy_u` (or `dry_air_enthalpy_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: none. Jumps: none.
 
-**Sources:** method `docs/methods/si-ip.md#dry_air_enthalpy`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetDryAirEnthalpy and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#dry_air_enthalpy`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetDryAirEnthalpy and its docstring; read directly.
 
 ### dry_air_volume
 
@@ -921,7 +921,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `dry_air_volume_u` (or `dry_air_volume_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: none. Jumps: none.
 
-**Sources:** method `docs/methods/si-ip.md#dry_air_volume`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetDryAirVolume and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#dry_air_volume`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetDryAirVolume and its docstring; read directly.
 
 ### dry_air_density
 
@@ -947,7 +947,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `dry_air_density_u` (or `dry_air_density_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: none. Jumps: none.
 
-**Sources:** method `docs/methods/si-ip.md#dry_air_density`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetDryAirDensity and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#dry_air_density`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetDryAirDensity and its docstring; read directly.
 
 ### moist_air_enthalpy
 
@@ -973,7 +973,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `moist_air_enthalpy_u` (or `moist_air_enthalpy_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
 
-**Sources:** method `docs/methods/si-ip.md#moist_air_enthalpy`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetMoistAirEnthalpy and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#moist_air_enthalpy`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetMoistAirEnthalpy and its docstring; read directly.
 
 ### t_dry_bulb_from_enthalpy_and_hum_ratio
 
@@ -999,7 +999,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `t_dry_bulb_from_enthalpy_and_hum_ratio_u` (or `t_dry_bulb_from_enthalpy_and_hum_ratio_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
 
-**Sources:** method `docs/methods/si-ip.md#t_dry_bulb_from_enthalpy_and_hum_ratio`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDryBulbFromEnthalpyAndHumRatio and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#t_dry_bulb_from_enthalpy_and_hum_ratio`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDryBulbFromEnthalpyAndHumRatio and its docstring; read directly.
 
 ### hum_ratio_from_enthalpy_and_t_dry_bulb
 
@@ -1025,7 +1025,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `hum_ratio_from_enthalpy_and_t_dry_bulb_u` (or `hum_ratio_from_enthalpy_and_t_dry_bulb_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
 
-**Sources:** method `docs/methods/si-ip.md#hum_ratio_from_enthalpy_and_t_dry_bulb`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromEnthalpyAndTDryBulb and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#hum_ratio_from_enthalpy_and_t_dry_bulb`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromEnthalpyAndTDryBulb and its docstring; read directly.
 
 ### moist_air_volume
 
@@ -1052,7 +1052,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `moist_air_volume_u` (or `moist_air_volume_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
 
-**Sources:** method `docs/methods/si-ip.md#moist_air_volume`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetMoistAirVolume and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#moist_air_volume`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetMoistAirVolume and its docstring; read directly.
 
 ### t_dry_bulb_from_moist_air_volume_and_hum_ratio
 
@@ -1079,7 +1079,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `t_dry_bulb_from_moist_air_volume_and_hum_ratio_u` (or `t_dry_bulb_from_moist_air_volume_and_hum_ratio_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
 
-**Sources:** method `docs/methods/si-ip.md#t_dry_bulb_from_moist_air_volume_and_hum_ratio`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDryBulbFromMoistAirVolumeAndHumRatio and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#t_dry_bulb_from_moist_air_volume_and_hum_ratio`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDryBulbFromMoistAirVolumeAndHumRatio and its docstring; read directly.
 
 ### moist_air_density
 
@@ -1106,7 +1106,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `moist_air_density_u` (or `moist_air_density_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
 
-**Sources:** method `docs/methods/si-ip.md#moist_air_density`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetMoistAirDensity and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#moist_air_density`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetMoistAirDensity and its docstring; read directly.
 
 ### sat_air_enthalpy
 
@@ -1133,7 +1133,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `sat_air_enthalpy_u` (or `sat_air_enthalpy_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
-**Sources:** method `docs/methods/si-ip.md#sat_air_enthalpy`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSatAirEnthalpy and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#sat_air_enthalpy`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSatAirEnthalpy and its docstring; read directly.
 
 ## Atmosphere and station pressure
 
@@ -1160,7 +1160,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `standard_atm_pressure_u` (or `standard_atm_pressure_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: none. Jumps: none.
 
-**Sources:** method `docs/methods/si-ip.md#standard_atm_pressure`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetStandardAtmPressure and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#standard_atm_pressure`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetStandardAtmPressure and its docstring; read directly.
 
 ### standard_atm_temperature
 
@@ -1184,7 +1184,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `standard_atm_temperature_u` (or `standard_atm_temperature_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: none. Jumps: none.
 
-**Sources:** method `docs/methods/si-ip.md#standard_atm_temperature`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetStandardAtmTemperature and its docstring; read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#standard_atm_temperature`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetStandardAtmTemperature and its docstring; read directly.
 
 ### station_pressure
 
@@ -1211,7 +1211,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `station_pressure_u` (or `station_pressure_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: none. Jumps: none.
 
-**Sources:** method `docs/methods/si-ip.md#station_pressure`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetStationPressure and its docstring; read directly; Hess (1959), Introduction to Theoretical Meteorology; missing; not read; Stull (2000), Meteorology for Scientists and Engineers; missing; not read.
+**Sources:** method `docs/methods/si-ip.md#station_pressure`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetStationPressure and its docstring; read directly.
 
 ### sea_level_pressure
 

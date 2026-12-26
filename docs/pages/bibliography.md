@@ -15,44 +15,7 @@ A work with the state "not read" is a gap: its functions stay in the open list.
 - Key: `ashrae-handbook-2017` (book, 2017)
 - Authors: ASHRAE
 - Checked: no (a paid book; nobody here has read it; named by the doc comments of the functions)
-- Used by `dry_air_density`: see-also; missing; not read
-- Used by `dry_air_enthalpy`: see-also; missing; not read
-- Used by `dry_air_volume`: see-also; missing; not read
-- Used by `hum_ratio_from_enthalpy_and_t_dry_bulb`: see-also; missing; not read
-- Used by `hum_ratio_from_rel_hum`: see-also; missing; not read
-- Used by `hum_ratio_from_specific_hum`: see-also; missing; not read
-- Used by `hum_ratio_from_t_dew_point`: see-also; missing; not read
-- Used by `hum_ratio_from_t_wet_bulb`: see-also; missing; not read
-- Used by `hum_ratio_from_vap_pres`: see-also; missing; not read
-- Used by `moist_air_density`: see-also; missing; not read
-- Used by `moist_air_enthalpy`: see-also; missing; not read
-- Used by `moist_air_volume`: see-also; missing; not read
-- Used by `rel_hum_from_hum_ratio`: see-also; missing; not read
-- Used by `rel_hum_from_t_dew_point`: see-also; missing; not read
-- Used by `rel_hum_from_t_wet_bulb`: see-also; missing; not read
-- Used by `rel_hum_from_vap_pres`: see-also; missing; not read
-- Used by `sat_air_enthalpy`: see-also; missing; not read
-- Used by `sat_hum_ratio`: see-also; missing; not read
 - Used by `sat_vap_pres`: see-also; missing; not read
-- Used by `specific_hum_from_hum_ratio`: see-also; missing; not read
-- Used by `standard_atm_pressure`: see-also; missing; not read
-- Used by `standard_atm_temperature`: see-also; missing; not read
-- Used by `t_celsius_from_t_kelvin`: see-also; missing; not read
-- Used by `t_dew_point_from_hum_ratio`: see-also; missing; not read
-- Used by `t_dew_point_from_rel_hum`: see-also; missing; not read
-- Used by `t_dew_point_from_t_wet_bulb`: see-also; missing; not read
-- Used by `t_dew_point_from_vap_pres`: see-also; missing; not read
-- Used by `t_dry_bulb_from_enthalpy_and_hum_ratio`: see-also; missing; not read
-- Used by `t_dry_bulb_from_moist_air_volume_and_hum_ratio`: see-also; missing; not read
-- Used by `t_fahrenheit_from_t_rankine`: see-also; missing; not read
-- Used by `t_kelvin_from_t_celsius`: see-also; missing; not read
-- Used by `t_rankine_from_t_fahrenheit`: see-also; missing; not read
-- Used by `t_wet_bulb_from_hum_ratio`: see-also; missing; not read
-- Used by `t_wet_bulb_from_rel_hum`: see-also; missing; not read
-- Used by `t_wet_bulb_from_t_dew_point`: see-also; missing; not read
-- Used by `vap_pres_from_hum_ratio`: see-also; missing; not read
-- Used by `vap_pres_from_rel_hum`: see-also; missing; not read
-- Used by `vap_pres_from_t_dew_point`: see-also; missing; not read
 
 ## Introduction to Theoretical Meteorology
 
@@ -60,7 +23,6 @@ A work with the state "not read" is a gap: its functions stay in the open list.
 - Authors: Hess
 - Checked: no (named by the doc comments of sea_level_pressure and station_pressure; not read)
 - Used by `sea_level_pressure`: see-also; missing; not read
-- Used by `station_pressure`: see-also; missing; not read
 
 ## Title not recorded here; the work is named only by the Wikipedia article Humidex
 
@@ -167,7 +129,6 @@ A work with the state "not read" is a gap: its functions stay in the open list.
 - Edition: 2nd
 - Checked: no (named by the doc comments of sea_level_pressure and station_pressure; not read)
 - Used by `sea_level_pressure`: see-also; missing; not read
-- Used by `station_pressure`: see-also; missing; not read
 
 ## an unnamed copy of the page (src/comfort.rs does not name it)
 

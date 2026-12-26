@@ -325,7 +325,6 @@ pub fn degree_of_saturation(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> R
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetDryAirDensity and its docstring;
 ///   read directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn dry_air_density(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
     si::dry_air_density(f64::from(t_dry_bulb), f64::from(pressure))
         .map(crate::single_precision::round_to_f32)
@@ -376,7 +375,6 @@ pub fn dry_air_density(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetDryAirEnthalpy and its docstring;
 ///   read directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn dry_air_enthalpy(t_dry_bulb: f32) -> Result<f32, Error> {
     si::dry_air_enthalpy(f64::from(t_dry_bulb)).map(crate::single_precision::round_to_f32)
 }
@@ -430,7 +428,6 @@ pub fn dry_air_enthalpy(t_dry_bulb: f32) -> Result<f32, Error> {
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetDryAirVolume and its docstring; read
 ///   directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn dry_air_volume(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
     si::dry_air_volume(f64::from(t_dry_bulb), f64::from(pressure))
         .map(crate::single_precision::round_to_f32)
@@ -483,7 +480,6 @@ pub fn dry_air_volume(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromEnthalpyAndTDryBulb and
 ///   its docstring; read directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn hum_ratio_from_enthalpy_and_t_dry_bulb(
     enthalpy: f32,
     t_dry_bulb: f32,
@@ -544,7 +540,6 @@ pub fn hum_ratio_from_enthalpy_and_t_dry_bulb(
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromRelHum and its
 ///   docstring; read directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn hum_ratio_from_rel_hum(t_dry_bulb: f32, rel_hum: f32, pressure: f32) -> Result<f32, Error> {
     si::hum_ratio_from_rel_hum(
         f64::from(t_dry_bulb),
@@ -601,7 +596,6 @@ pub fn hum_ratio_from_rel_hum(t_dry_bulb: f32, rel_hum: f32, pressure: f32) -> R
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromSpecificHum and its
 ///   docstring; read directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn hum_ratio_from_specific_hum(specific_hum: f32) -> Result<f32, Error> {
     si::hum_ratio_from_specific_hum(f64::from(specific_hum))
         .map(crate::single_precision::round_to_f32)
@@ -657,7 +651,6 @@ pub fn hum_ratio_from_specific_hum(specific_hum: f32) -> Result<f32, Error> {
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromTDewPoint and its
 ///   docstring; read directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn hum_ratio_from_t_dew_point(t_dew_point: f32, pressure: f32) -> Result<f32, Error> {
     si::hum_ratio_from_t_dew_point(f64::from(t_dew_point), f64::from(pressure))
         .map(crate::single_precision::round_to_f32)
@@ -719,7 +712,6 @@ pub fn hum_ratio_from_t_dew_point(t_dew_point: f32, pressure: f32) -> Result<f32
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromTWetBulb and its
 ///   docstring; read directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn hum_ratio_from_t_wet_bulb(
     t_dry_bulb: f32,
     t_wet_bulb: f32,
@@ -785,7 +777,6 @@ pub fn hum_ratio_from_t_wet_bulb(
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromVapPres and its
 ///   docstring; read directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn hum_ratio_from_vap_pres(vap_pres: f32, pressure: f32) -> Result<f32, Error> {
     si::hum_ratio_from_vap_pres(f64::from(vap_pres), f64::from(pressure))
         .map(crate::single_precision::round_to_f32)
@@ -840,7 +831,6 @@ pub fn hum_ratio_from_vap_pres(vap_pres: f32, pressure: f32) -> Result<f32, Erro
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetMoistAirDensity and its docstring;
 ///   read directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn moist_air_density(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> Result<f32, Error> {
     si::moist_air_density(
         f64::from(t_dry_bulb),
@@ -902,7 +892,6 @@ pub fn moist_air_density(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> Resu
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetMoistAirEnthalpy and its docstring;
 ///   read directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn moist_air_enthalpy(t_dry_bulb: f32, hum_ratio: f32) -> Result<f32, Error> {
     si::moist_air_enthalpy(f64::from(t_dry_bulb), f64::from(hum_ratio))
         .map(crate::single_precision::round_to_f32)
@@ -960,7 +949,6 @@ pub fn moist_air_enthalpy(t_dry_bulb: f32, hum_ratio: f32) -> Result<f32, Error>
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetMoistAirVolume and its docstring;
 ///   read directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn moist_air_volume(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> Result<f32, Error> {
     si::moist_air_volume(
         f64::from(t_dry_bulb),
@@ -1020,7 +1008,6 @@ pub fn moist_air_volume(t_dry_bulb: f32, hum_ratio: f32, pressure: f32) -> Resul
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromHumRatio and its
 ///   docstring; read directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn rel_hum_from_hum_ratio(
     t_dry_bulb: f32,
     hum_ratio: f32,
@@ -1085,7 +1072,6 @@ pub fn rel_hum_from_hum_ratio(
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromTDewPoint and its
 ///   docstring; read directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn rel_hum_from_t_dew_point(t_dry_bulb: f32, t_dew_point: f32) -> Result<f32, Error> {
     si::rel_hum_from_t_dew_point(f64::from(t_dry_bulb), f64::from(t_dew_point))
         .map(crate::single_precision::round_to_f32)
@@ -1143,7 +1129,6 @@ pub fn rel_hum_from_t_dew_point(t_dry_bulb: f32, t_dew_point: f32) -> Result<f32
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromTWetBulb and its
 ///   docstring; read directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn rel_hum_from_t_wet_bulb(
     t_dry_bulb: f32,
     t_wet_bulb: f32,
@@ -1208,7 +1193,6 @@ pub fn rel_hum_from_t_wet_bulb(
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromVapPres and its docstring;
 ///   read directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn rel_hum_from_vap_pres(t_dry_bulb: f32, vap_pres: f32) -> Result<f32, Error> {
     si::rel_hum_from_vap_pres(f64::from(t_dry_bulb), f64::from(vap_pres))
         .map(crate::single_precision::round_to_f32)
@@ -1265,7 +1249,6 @@ pub fn rel_hum_from_vap_pres(t_dry_bulb: f32, vap_pres: f32) -> Result<f32, Erro
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetSatAirEnthalpy and its docstring;
 ///   read directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn sat_air_enthalpy(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
     si::sat_air_enthalpy(f64::from(t_dry_bulb), f64::from(pressure))
         .map(crate::single_precision::round_to_f32)
@@ -1321,7 +1304,6 @@ pub fn sat_air_enthalpy(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetSatHumRatio and its docstring; read
 ///   directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn sat_hum_ratio(t_dry_bulb: f32, pressure: f32) -> Result<f32, Error> {
     si::sat_hum_ratio(f64::from(t_dry_bulb), f64::from(pressure))
         .map(crate::single_precision::round_to_f32)
@@ -1498,7 +1480,6 @@ pub fn sea_level_pressure(
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetSpecificHumFromHumRatio and its
 ///   docstring; read directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn specific_hum_from_hum_ratio(hum_ratio: f32) -> Result<f32, Error> {
     si::specific_hum_from_hum_ratio(f64::from(hum_ratio)).map(crate::single_precision::round_to_f32)
 }
@@ -1553,7 +1534,6 @@ pub fn specific_hum_from_hum_ratio(hum_ratio: f32) -> Result<f32, Error> {
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetStandardAtmPressure and its
 ///   docstring; read directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn standard_atm_pressure(altitude: f32) -> Result<f32, Error> {
     si::standard_atm_pressure(f64::from(altitude)).map(crate::single_precision::round_to_f32)
 }
@@ -1603,7 +1583,6 @@ pub fn standard_atm_pressure(altitude: f32) -> Result<f32, Error> {
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetStandardAtmTemperature and its
 ///   docstring; read directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn standard_atm_temperature(altitude: f32) -> Result<f32, Error> {
     si::standard_atm_temperature(f64::from(altitude)).map(crate::single_precision::round_to_f32)
 }
@@ -1659,8 +1638,6 @@ pub fn standard_atm_temperature(altitude: f32) -> Result<f32, Error> {
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetStationPressure and its docstring;
 ///   read directly.
-/// * Hess (1959), Introduction to Theoretical Meteorology; missing; not read.
-/// * Stull (2000), Meteorology for Scientists and Engineers; missing; not read.
 pub fn station_pressure(
     sea_level_pressure: f32,
     altitude: f32,
@@ -1720,7 +1697,6 @@ pub fn station_pressure(
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetTCelsiusFromTKelvin and its
 ///   docstring; read directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn t_celsius_from_t_kelvin(t_kelvin: f32) -> Result<f32, Error> {
     si::t_celsius_from_t_kelvin(f64::from(t_kelvin)).map(crate::single_precision::round_to_f32)
 }
@@ -1778,7 +1754,6 @@ pub fn t_celsius_from_t_kelvin(t_kelvin: f32) -> Result<f32, Error> {
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromHumRatio and its
 ///   docstring; read directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn t_dew_point_from_hum_ratio(
     t_dry_bulb: f32,
     hum_ratio: f32,
@@ -1845,7 +1820,6 @@ pub fn t_dew_point_from_hum_ratio(
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromRelHum and its
 ///   docstring; read directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn t_dew_point_from_rel_hum(t_dry_bulb: f32, rel_hum: f32) -> Result<f32, Error> {
     si::t_dew_point_from_rel_hum(f64::from(t_dry_bulb), f64::from(rel_hum))
         .map(crate::single_precision::round_to_f32)
@@ -1905,7 +1879,6 @@ pub fn t_dew_point_from_rel_hum(t_dry_bulb: f32, rel_hum: f32) -> Result<f32, Er
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromTWetBulb and its
 ///   docstring; read directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn t_dew_point_from_t_wet_bulb(
     t_dry_bulb: f32,
     t_wet_bulb: f32,
@@ -1972,7 +1945,6 @@ pub fn t_dew_point_from_t_wet_bulb(
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromVapPres and its
 ///   docstring; read directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn t_dew_point_from_vap_pres(t_dry_bulb: f32, vap_pres: f32) -> Result<f32, Error> {
     si::t_dew_point_from_vap_pres(f64::from(t_dry_bulb), f64::from(vap_pres))
         .map(crate::single_precision::round_to_f32)
@@ -2026,7 +1998,6 @@ pub fn t_dew_point_from_vap_pres(t_dry_bulb: f32, vap_pres: f32) -> Result<f32, 
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDryBulbFromEnthalpyAndHumRatio and
 ///   its docstring; read directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy: f32, hum_ratio: f32) -> Result<f32, Error> {
     si::t_dry_bulb_from_enthalpy_and_hum_ratio(f64::from(enthalpy), f64::from(hum_ratio))
         .map(crate::single_precision::round_to_f32)
@@ -2081,7 +2052,6 @@ pub fn t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy: f32, hum_ratio: f32) -> 
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function
 ///   GetTDryBulbFromMoistAirVolumeAndHumRatio and its docstring; read directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn t_dry_bulb_from_moist_air_volume_and_hum_ratio(
     volume: f32,
     hum_ratio: f32,
@@ -2142,7 +2112,6 @@ pub fn t_dry_bulb_from_moist_air_volume_and_hum_ratio(
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetTKelvinFromTCelsius and its
 ///   docstring; read directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn t_kelvin_from_t_celsius(t_celsius: f32) -> Result<f32, Error> {
     si::t_kelvin_from_t_celsius(f64::from(t_celsius)).map(crate::single_precision::round_to_f32)
 }
@@ -2202,7 +2171,6 @@ pub fn t_kelvin_from_t_celsius(t_celsius: f32) -> Result<f32, Error> {
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromHumRatio and its
 ///   docstring; read directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn t_wet_bulb_from_hum_ratio(
     t_dry_bulb: f32,
     hum_ratio: f32,
@@ -2270,7 +2238,6 @@ pub fn t_wet_bulb_from_hum_ratio(
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromRelHum and its
 ///   docstring; read directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn t_wet_bulb_from_rel_hum(t_dry_bulb: f32, rel_hum: f32, pressure: f32) -> Result<f32, Error> {
     si::t_wet_bulb_from_rel_hum(
         f64::from(t_dry_bulb),
@@ -2335,7 +2302,6 @@ pub fn t_wet_bulb_from_rel_hum(t_dry_bulb: f32, rel_hum: f32, pressure: f32) -> 
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromTDewPoint and its
 ///   docstring; read directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn t_wet_bulb_from_t_dew_point(
     t_dry_bulb: f32,
     t_dew_point: f32,
@@ -2398,7 +2364,6 @@ pub fn t_wet_bulb_from_t_dew_point(
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetVapPresFromHumRatio and its
 ///   docstring; read directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn vap_pres_from_hum_ratio(hum_ratio: f32, pressure: f32) -> Result<f32, Error> {
     si::vap_pres_from_hum_ratio(f64::from(hum_ratio), f64::from(pressure))
         .map(crate::single_precision::round_to_f32)
@@ -2455,7 +2420,6 @@ pub fn vap_pres_from_hum_ratio(hum_ratio: f32, pressure: f32) -> Result<f32, Err
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetVapPresFromRelHum and its docstring;
 ///   read directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn vap_pres_from_rel_hum(t_dry_bulb: f32, rel_hum: f32) -> Result<f32, Error> {
     si::vap_pres_from_rel_hum(f64::from(t_dry_bulb), f64::from(rel_hum))
         .map(crate::single_precision::round_to_f32)
@@ -2512,7 +2476,6 @@ pub fn vap_pres_from_rel_hum(t_dry_bulb: f32, rel_hum: f32) -> Result<f32, Error
 ///   (MIT licence); src/python/psychrolib/__init__.py at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function GetVapPresFromTDewPoint and its
 ///   docstring; read directly.
-/// * ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
 pub fn vap_pres_from_t_dew_point(t_dew_point: f32) -> Result<f32, Error> {
     si::vap_pres_from_t_dew_point(f64::from(t_dew_point)).map(crate::single_precision::round_to_f32)
 }
