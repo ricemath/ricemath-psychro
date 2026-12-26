@@ -50,6 +50,10 @@ impl ErrorKind {
     /// # See also
     ///
     /// * [`Error::kind`]: the kind of an error.
+    ///
+    /// # References
+    ///
+    /// * Method: `docs/methods/error.md#errorkindas_str`.
     #[must_use]
     pub const fn as_str(self) -> &'static str {
         match self {
