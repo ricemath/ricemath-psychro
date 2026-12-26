@@ -95,7 +95,7 @@ def test_contract(tmp_path: Path) -> None:
         check(name in nodes or name in classes or name in variables, expected=True)
         obj = getattr(psy, name)
         if inspect.isfunction(obj):
-            expected = [arg.arg for arg in nodes[name].args.args]
+            expected = [arg.arg for arg in nodes[name].args.args + nodes[name].args.kwonlyargs]
             # The stub lists positional names; `**statistics` is a catch-all, so it is left out.
             named = [
                 key

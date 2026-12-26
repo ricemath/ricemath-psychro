@@ -10,6 +10,10 @@ Find Rust functions for dew point, wet bulb, humidity, moist-air properties and 
 - [Compute moist-air enthalpy, density and volume](moist-air-enthalpy-density-volume.md): Calculate mass-based air properties or recover dry-bulb temperature from enthalpy or specific volume.
 - [Compute a complete moist-air state](moist-air-state.md): Calculate the state from dry bulb, pressure and relative humidity, dew point or wet bulb.
 
+## Calculate a whole column
+
+- [Calculate a column of air states, with statistics](bulk-data.md): Use the bulk calls for one column, failed rows, chunks, threads and statistics.
+
 ## Compute atmospheric pressure
 
 - [Compute standard-atmosphere and station pressure](standard-atmosphere-and-station-pressure.md): Calculate reference pressure and temperature at altitude, or convert between station and sea-level pressure.

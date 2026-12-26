@@ -3,7 +3,7 @@ r"""Header declarations against the exported symbols of C static libraries.
 
 Usage: python3 -I tools/check_capi_symbols.py <header> <archive.a> [<archive.a> ...]
 
-The header must declare exactly 616 names across the plain, optional, comfort and
+The header must declare exactly 617 names across the plain, optional, comfort and
 comfort uncertainty headers, each matching
 ``^(?:int32_t |const char \*)(rm_psychro_\w+)\(`` at the start of a line,
 with no repeated name. Each archive is GNU ar (``!<arch>\n``). The
@@ -24,9 +24,9 @@ from pathlib import Path
 from typing import NoReturn
 
 # 4 helpers, 172 plain functions, 24 batches, 12 batches with statistics, 2 statistics helpers,
-# 344 optional uncertainty functions and 44 comfort and process functions and 14 comfort and
-# process functions with an uncertainty.
-EXPECTED = 616
+# 344 optional uncertainty functions, 44 comfort and process functions, 1 whole-task function
+# and 14 comfort and process functions with an uncertainty.
+EXPECTED = 617
 HEADER_DECL = re.compile(r"^(?:int32_t |const char \*)(rm_psychro_\w+)\(", re.MULTILINE)
 AR_MAGIC = b"!<arch>\n"
 HEADER_LEN = 60
@@ -55,6 +55,8 @@ def header_names(path: str) -> tuple[list[str], bool]:
     text += path_comfort(path).read_text(encoding="utf-8")
     comfort_u = path_comfort(path).with_name("ricemath_psychro_comfort_uncertain.h")
     text += comfort_u.read_text(encoding="utf-8")
+    whole = path_comfort(path).with_name("ricemath_psychro_whole_task.h")
+    text += whole.read_text(encoding="utf-8")
     names = HEADER_DECL.findall(text)
     seen: set[str] = set()
     repeats: list[str] = []

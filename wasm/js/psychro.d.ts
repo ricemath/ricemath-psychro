@@ -691,11 +691,40 @@ export interface ProcessUncertainFunctions {
   ): Readonly<Record<"condensate_flow" | "total" | "sensible" | "latent" | "sensible_heat_ratio", UncertainValue>>;
 }
 
+/** The state of moist air from `air_state`. SI units: degC, Pa, kg, m3 and J. */
+export interface AirState {
+  readonly t_dry_bulb: number;
+  readonly pressure: number;
+  readonly rel_hum: number;
+  readonly hum_ratio: number;
+  readonly specific_hum: number;
+  readonly t_wet_bulb: number;
+  readonly t_dew_point: number;
+  readonly vap_pres: number;
+  readonly vapor_pressure_deficit: number;
+  readonly enthalpy: number;
+  readonly volume: number;
+  readonly density: number;
+  readonly degree_of_saturation: number;
+}
+
+/** The input of `air_state`: exactly one of `rel_hum` (fraction), `t_dew_point` or `t_wet_bulb` (degC). */
+export type AirStateInput = {
+  readonly t_dry_bulb: number;
+  readonly pressure: number;
+} & (
+  | { readonly rel_hum: number; readonly t_dew_point?: never; readonly t_wet_bulb?: never }
+  | { readonly t_dew_point: number; readonly rel_hum?: never; readonly t_wet_bulb?: never }
+  | { readonly t_wet_bulb: number; readonly rel_hum?: never; readonly t_dew_point?: never }
+);
+
 /** The loaded module: the function tables, the call helpers and the raw wasm exports. */
 export interface Psychro {
   readonly f64: F64Engine;
   readonly comfort: ComfortFunctions;
   readonly process: { readonly si: ProcessFunctions; readonly ip: ProcessFunctions };
+  /** The whole state of moist air in one call. Throws `PsychroError` for a value out of range and `TypeError` when not exactly one second value is given. */
+  air_state(input: AirStateInput): AirState;
   readonly uncertain: ComfortUncertainFunctions & ProcessUncertainFunctions;
   readonly exports: WebAssembly.Exports;
   readonly names: readonly FunctionName[];

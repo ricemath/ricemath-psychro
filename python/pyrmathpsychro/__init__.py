@@ -21,12 +21,12 @@ from ._errors import (
 )
 from ._state import MoistAir, MoistAir32, UncertainMoistAir
 from ._uncertain import NearLimitWarning, UncertainResult
+from .whole_task import AirState, air_state
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
 
-    from typing_extensions import Buffer
-
+    from ._batch import Buffer
     from ._stats import BulkStatistics
 
 try:
@@ -65,6 +65,7 @@ call32_array = _array.call32_array
 batch_kernel = getattr(_native_pyo3, "batch_kernel", _batch.batch_kernel)
 
 __all__ = (
+    "AirState",
     "FunctionInfo",
     "InconsistentInputsError",
     "LengthMismatchError",
@@ -81,6 +82,7 @@ __all__ = (
     "UnknownFunctionError",
     "UnknownVariantError",
     "__version__",
+    "air_state",
     "batch_kernel",
     "call",
     "call32",
