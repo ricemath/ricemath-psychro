@@ -1,5 +1,5 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 ricemath contributors
+# ruff: noqa: INP001, RUF100
 """Bulk statistics of call_array and call_batch against a second pass over the stored results."""
 
 import math
@@ -45,7 +45,11 @@ def test_statistics_equal_second_pass() -> None:
     good = vals[status == 0]
     hi = float(good.max()) + 1.0
     _, _, stats = psy.call_array(
-        *NAME, inputs(), summary=True, limits=[LIMIT], histogram=(0.0, hi, 10),
+        *NAME,
+        inputs(),
+        summary=True,
+        limits=[LIMIT],
+        histogram=(0.0, hi, 10),
     )
     s = stats.summary
     ok((s.count, s.failed) == (len(good), int((status != 0).sum())))

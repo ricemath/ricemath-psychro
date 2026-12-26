@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import ctypes
 from math import nan
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from . import _stats
 from ._call import LIB, call, call32, check_keys, find
