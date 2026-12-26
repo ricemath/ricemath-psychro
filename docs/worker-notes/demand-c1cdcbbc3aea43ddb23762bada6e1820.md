@@ -2,3 +2,4 @@
 - checks pass so far: bulk_statistics_docs, check_bulk_facts, check_pages, check_user_text, fmt, clippy(psychro), lints, fn_docs, bibliography. Next: docsgen check-wording, notebook, workspace tests touching docs.
 - 2026-12-26T21:31:51Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-c1cdcbbc3aea43ddb23762bada6e1820.md.
 - 2026-12-26T21:32:52Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-c1cdcbbc3aea43ddb23762bada6e1820.md.
+- cause found: tests/bulk_statistics_docs.rs needs docs/ + python3 but is packaged; the unpacked-crate test fails. Fix: rename to bulk_statistics_docs_repo.rs, exclude in Cargo.toml include list, update gate.sh/refs.
