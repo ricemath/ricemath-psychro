@@ -17,6 +17,9 @@ repository = "https://github.com/ricemath/ricemath-psychro"
 include = [
     "/src/**",
     "/tests/**",
+    "!/tests/refactory_fixture_bits.rs",
+    "!/tests/f32_api_repo.rs",
+    "!/tests/sverif_repo.rs",
     "/examples/**",
     "/benches/**",
     "/spec/psychro/**",

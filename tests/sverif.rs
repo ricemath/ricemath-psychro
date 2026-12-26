@@ -218,7 +218,6 @@ fn nonfinite_arguments_name_the_public_input() {
     }
 }
 
-
 fn table() -> Vec<Vec<&'static str>> {
     include_str!("sverif/generated/fresh_points.tsv")
         .lines()
@@ -371,7 +370,6 @@ fn every_public_item_has_doc_and_f32_functions_have_examples() {
     }
     assert_eq!(audited, 4 + 2 + 1 + 1 + 1 + 4 * 43);
 }
-
 
 #[test]
 fn bounded_sweep_finds_no_public_convergence_failure() {
@@ -641,7 +639,6 @@ fn fresh_vapor_pressure_deficit_balances_saturation_pressure() {
     }
     assert_eq!(cells.len(), 4);
 }
-
 
 /// Given the recorded table, when X cells are read, then each is a number or an explicit reason.
 #[test]

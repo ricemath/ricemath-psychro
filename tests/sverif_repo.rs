@@ -6,7 +6,6 @@ use common::load_spec;
 use core::fmt::Write as _;
 use tool_present::tool_present;
 
-
 type Table = std::collections::BTreeMap<String, Vec<Vec<String>>>;
 
 /// Checks one exclusion against its exclusion map row and returns its substitute text.
@@ -472,7 +471,6 @@ fn upstream_inventory_set_difference() {
     let excluded: Vec<_> = upstream.difference(&mapped).collect();
     eprintln!("upstream public functions not mapped to a spec: {excluded:?}");
 }
-
 
 #[path = "../wasm/src/table.rs"]
 mod table;
