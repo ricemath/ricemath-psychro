@@ -21,7 +21,11 @@ def test_package() -> None:
     for node in tree.body:
         if isinstance(node, ast.FunctionDef):
             verify(
-                list(inspect.signature(getattr(psy, node.name)).parameters)
+                [
+                    key
+                    for key, par in inspect.signature(getattr(psy, node.name)).parameters.items()
+                    if par.kind is not inspect.Parameter.VAR_KEYWORD
+                ]
                 == [arg.arg for arg in node.args.args],
             )
     verify(inspect.signature(psy.call) == inspect.signature(psy.call32))
