@@ -577,3 +577,5 @@ Units: IP is degF, lb/s, Btu/lb, psi. SI is degC, kg/s, J/kg, Pa.
 | `PSYCHRO.SI_COIL_BYPASS` | `t_in`: Inlet dry-bulb temperature, in degC.<br>`w_in`: Inlet humidity ratio, in kg/kg.<br>`t_apparatus_dew_point`: Apparatus dew-point temperature, in degC.<br>`bypass_factor`: Bypass factor, 0 to 1.<br>`pressure`: Total pressure in Pa, above 0. | `rm_psychro_coil_bypass_si` |
 | `PSYCHRO.SI_BYPASS_FACTOR_OF` | `h_in`: Inlet enthalpy, in J/kg.<br>`h_out`: Outlet enthalpy, in J/kg.<br>`h_adp`: Enthalpy at the apparatus dew point, in J/kg. | `rm_psychro_bypass_factor_of_si` |
 | `PSYCHRO.SI_DRY_AIR_MASS_FLOW` | `volume_flow`: Volume flow, in m3/s.<br>`t`: Dry-bulb temperature, in degC.<br>`w`: Humidity ratio, in kg/kg.<br>`pressure`: Total pressure in Pa, above 0. | `rm_psychro_dry_air_mass_flow_si` |
+
+The functions `heat_index_f_u`, `heat_index_c_u`, `wind_chill_f_u`, `wind_chill_c_u`, `humidex_u`, `humidex_from_rh_u`, `mix_streams_u` and `coil_loads_u` are not in the add-in or in the XLL. The add-in has the plain functions only. Use the C library for the uncertainty forms.
