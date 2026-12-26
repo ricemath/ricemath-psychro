@@ -43,24 +43,18 @@ def same(left: float, right: float, code: str) -> bool:
 def sample() -> dict[tuple[str, str, str], list[list[float]]]:
     """Read the first fixture-bits inputs of each function and variant."""
     found: dict[tuple[str, str, str], list[list[float]]] = {}
-    for line in (
-        Path(os.environ["RICEMATH_PSYCHRO_FIXTURE_BITS"]).read_text().splitlines()
-    ):
+    for line in Path(os.environ["RICEMATH_PSYCHRO_FIXTURE_BITS"]).read_text().splitlines():
         if not line.startswith(("F64 ", "F32 ")):
             continue
         precision, name, variant, text, *_ = line.split()
         rows = found.setdefault((precision, name, variant), [])
         if len(rows) < LINES:
             code = ">d" if precision == "F64" else ">f"
-            rows.append(
-                [struct.unpack(code, bytes.fromhex(x))[0] for x in text.split(",")]
-            )
+            rows.append([struct.unpack(code, bytes.fromhex(x))[0] for x in text.split(",")])
     return found
 
 
-def run(
-    precision: str, name: str, variant: str, rows: list[list[float]], wrap: Wrap
-) -> None:
+def run(precision: str, name: str, variant: str, rows: list[list[float]], wrap: Wrap) -> None:
     """Run one batch and compare each lane with the scalar call."""
     wide = precision == "F64"
     code = "d" if wide else "f"
@@ -128,9 +122,7 @@ def test_batch_errors() -> None:
     verify((caught.value.expected, caught.value.found) == (2, 1))
     verify(short["sat_vap_pres"].tolist() == [-1.0])
     with pytest.raises(BufferError):
-        psy.call_batch(
-            "sat_vap_pres", "si", inputs, {"sat_vap_pres": bytes(16)}, status
-        )
+        psy.call_batch("sat_vap_pres", "si", inputs, {"sat_vap_pres": bytes(16)}, status)
     readonly = memoryview(out["sat_vap_pres"]).toreadonly()
     with pytest.raises(BufferError):
         psy.call_batch("sat_vap_pres", "si", inputs, {"sat_vap_pres": readonly}, status)

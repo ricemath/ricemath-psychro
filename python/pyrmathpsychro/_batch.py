@@ -147,9 +147,7 @@ def call_batch(
     if statistics.get("values", True) and out is not None:
         check_keys(out, info.outputs, "outputs")
         store = (out[info.outputs[0]], out_status)
-    return _stats.run(
-        name, variant, {k: inputs[k] for k in info.inputs}, store, statistics
-    )
+    return _stats.run(name, variant, {k: inputs[k] for k in info.inputs}, store, statistics)
 
 
 def call32_batch(

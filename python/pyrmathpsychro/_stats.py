@@ -105,9 +105,7 @@ class Histogram(NamedTuple):
 
 
 def _summary(s: _Summary) -> Summary:
-    return Summary(
-        s.count, s.failed, s.mean, s.std_dev, s.min, s.min_row, s.max, s.max_row
-    )
+    return Summary(s.count, s.failed, s.mean, s.std_dev, s.min, s.min_row, s.max, s.max_row)
 
 
 class BulkStatistics:
@@ -124,9 +122,7 @@ class BulkStatistics:
     ) -> None:
         """Make empty statistics for the parts that are asked for."""
         self.raw = _Stats()
-        status = LIB.rm_psychro_stats_init(
-            ctypes.byref(self.raw), ctypes.sizeof(_Stats)
-        )
+        status = LIB.rm_psychro_stats_init(ctypes.byref(self.raw), ctypes.sizeof(_Stats))
         if status:
             message = f"statistics structure refused, status {status}"
             raise RuntimeError(message)
@@ -156,11 +152,7 @@ class BulkStatistics:
             self.raw.counts = self._counts
         if groups is not None:
             ids = (ctypes.c_uint32 * len(groups))(*groups)
-            n = (
-                group_count
-                if group_count is not None
-                else (max(groups) + 1 if len(groups) else 0)
-            )
+            n = group_count if group_count is not None else (max(groups) + 1 if len(groups) else 0)
             if n > MAX_GROUPS:
                 message = f"at most {MAX_GROUPS} groups"
                 raise ValueError(message)
@@ -186,9 +178,7 @@ class BulkStatistics:
     def limits(self) -> list[Limit]:
         """Good results below and at or above each limit."""
         r = self.raw
-        return [
-            Limit(r.limit[k], r.below[k], r.at_or_above[k]) for k in range(r.n_limits)
-        ]
+        return [Limit(r.limit[k], r.below[k], r.at_or_above[k]) for k in range(r.n_limits)]
 
     @property
     def histogram(self) -> Histogram | None:
@@ -196,9 +186,7 @@ class BulkStatistics:
         r = self.raw
         if self._counts is None:
             return None
-        return Histogram(
-            r.low, r.high, tuple(self._counts or ()), r.hist_below, r.hist_above
-        )
+        return Histogram(r.low, r.high, tuple(self._counts or ()), r.hist_below, r.hist_above)
 
     @property
     def groups(self) -> list[Summary] | None:
@@ -207,9 +195,7 @@ class BulkStatistics:
 
     def merge(self, other: BulkStatistics) -> BulkStatistics:
         """Add the statistics of another part (same options); returns self."""
-        status = LIB.rm_psychro_stats_merge(
-            ctypes.byref(self.raw), ctypes.byref(other.raw)
-        )
+        status = LIB.rm_psychro_stats_merge(ctypes.byref(self.raw), ctypes.byref(other.raw))
         if status:
             message = f"the statistics do not have the same options (status {status})"
             raise ValueError(message)
@@ -219,8 +205,7 @@ class BulkStatistics:
 def options(kwargs: Mapping[str, Any]) -> bool:
     """Return True when a statistics parameter is present."""
     return any(
-        kwargs.get(k) not in (None, False, ())
-        for k in ("summary", "limits", "histogram", "groups")
+        kwargs.get(k) not in (None, False, ()) for k in ("summary", "limits", "histogram", "groups")
     ) or (kwargs.get("values") is False)
 
 
@@ -270,10 +255,6 @@ def run(
         message = f"batch call with statistics failed with status {code}"
         raise ValueError(message)
     if out is not None:
-        memoryview(out[0]).cast("B").cast("d")[:] = (
-            memoryview(values).cast("B").cast("d")
-        )
-        memoryview(out[1]).cast("B").cast("i")[:] = (
-            memoryview(status).cast("B").cast("i")
-        )
+        memoryview(out[0]).cast("B").cast("d")[:] = memoryview(values).cast("B").cast("d")
+        memoryview(out[1]).cast("B").cast("i")[:] = memoryview(status).cast("B").cast("i")
     return stats

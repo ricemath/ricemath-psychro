@@ -33,22 +33,16 @@ def test_lanes_equal_scalar_calls(precision: str) -> None:
     check({name for name, _ in groups}, set(psy.names))
     for (name, variant), lanes in groups.items():
         info = psy.functions[name]
-        inputs = {
-            k: array(code, [v[i] for v in lanes]) for i, k in enumerate(info.inputs)
-        }
+        inputs = {k: array(code, [v[i] for v in lanes]) for i, k in enumerate(info.inputs)}
         out = {k: array(code, [0.0] * len(lanes)) for k in info.outputs}
         status = array("i", [-1] * len(lanes))
         batch(name, variant, inputs, out, status)
         for lane, values in enumerate(lanes):
             try:
-                want = scalar(
-                    name, variant, dict(zip(info.inputs, values, strict=True))
-                )
+                want = scalar(name, variant, dict(zip(info.inputs, values, strict=True)))
             except psy.PsychroError as error:
                 check(status[lane], error.status)
-                check(
-                    all(math.isnan(out[k][lane]) for k in info.outputs), expected=True
-                )
+                check(all(math.isnan(out[k][lane]) for k in info.outputs), expected=True)
             else:
                 check(status[lane], 0)
                 got = {k: struct.pack(code, out[k][lane]) for k in info.outputs}
@@ -82,9 +76,7 @@ def test_invalid_buffers_write_nothing(fault: str) -> None:
     statuses: object = status
     error: type[Exception] = BufferError
     if fault in {"missing", "extra"}:
-        inputs = (
-            {} if fault == "missing" else inputs | {"extra": array("d", [0.0, 0.0])}
-        )
+        inputs = {} if fault == "missing" else inputs | {"extra": array("d", [0.0, 0.0])}
         error = TypeError
     elif fault == "input_length":
         inputs["t_dry_bulb"], error = array("d", [20.0]), psy.LengthMismatchError
@@ -163,9 +155,7 @@ def test_pilot_one_c_call_with_overlapping_readonly_input(
             )
 
 
-def test_documented_pilot_example(
-    capsys: pytest.CaptureFixture[str], tmp_path: Path
-) -> None:
+def test_documented_pilot_example(capsys: pytest.CaptureFixture[str], tmp_path: Path) -> None:
     """Given the Python guide example, when run, then its output equals the printed block."""
     document = (Path(__file__).resolve().parents[2] / "docs/python.md").read_text()
     example = document.split("For `moist_air_enthalpy`,", 1)[1]

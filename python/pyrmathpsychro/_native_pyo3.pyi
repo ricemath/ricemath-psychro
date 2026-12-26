@@ -29,9 +29,7 @@ __version__: str
 
 def has(name: str, variant: str) -> bool: ...
 @overload
-def call(
-    name: str, variant: str, inputs: Mapping[str, SupportsFloat]
-) -> dict[str, float]: ...
+def call(name: str, variant: str, inputs: Mapping[str, SupportsFloat]) -> dict[str, float]: ...
 @overload
 def call(
     name: str,
@@ -39,9 +37,7 @@ def call(
     inputs: Mapping[str, SupportsFloat | _U],
 ) -> dict[str, float] | UncertainResult[_U]: ...
 @overload
-def call32(
-    name: str, variant: str, inputs: Mapping[str, SupportsFloat]
-) -> dict[str, float]: ...
+def call32(name: str, variant: str, inputs: Mapping[str, SupportsFloat]) -> dict[str, float]: ...
 @overload
 def call32(
     name: str,
@@ -49,9 +45,7 @@ def call32(
     inputs: Mapping[str, SupportsFloat | _U],
 ) -> dict[str, float] | UncertainResult[_U]: ...
 @overload
-def moist_air(
-    name: str, variant: str, inputs: Mapping[str, SupportsFloat]
-) -> MoistAir: ...
+def moist_air(name: str, variant: str, inputs: Mapping[str, SupportsFloat]) -> MoistAir: ...
 @overload
 def moist_air(
     name: str,
@@ -59,9 +53,7 @@ def moist_air(
     inputs: Mapping[str, SupportsFloat | _U],
 ) -> MoistAir | UncertainMoistAir[_U]: ...
 @overload
-def moist_air32(
-    name: str, variant: str, inputs: Mapping[str, SupportsFloat]
-) -> MoistAir32: ...
+def moist_air32(name: str, variant: str, inputs: Mapping[str, SupportsFloat]) -> MoistAir32: ...
 @overload
 def moist_air32(
     name: str,

@@ -36,9 +36,7 @@ class Measured:
         slopes = self.slopes.copy()
         for key, value in other.slopes.items():
             slopes[key] = slopes.get(key, 0) + value
-        return Measured(
-            self.nominal + other.nominal, math.hypot(*slopes.values()), slopes
-        )
+        return Measured(self.nominal + other.nominal, math.hypot(*slopes.values()), slopes)
 
     __radd__ = __add__
 
@@ -60,9 +58,7 @@ class Measured:
         """Return the covariance of two expressions of the shared sources."""
         if not isinstance(other, Measured):
             return 0.0
-        return sum(
-            value * other.slopes.get(key, 0) for key, value in self.slopes.items()
-        )
+        return sum(value * other.slopes.get(key, 0) for key, value in self.slopes.items())
 
 
 def bits(value: float) -> bytes:
@@ -114,9 +110,7 @@ def test_shared_source(invoke: Callable[[str, str, Mapping[str, Any]], Any]) -> 
 
 @pytest.mark.parametrize("invoke", [psy.call, psy.call32, _call.call, _call.call32])
 @pytest.mark.parametrize("sd", [-1, -1e-50, math.inf, math.nan])
-def test_bad_deviation(
-    invoke: Callable[[str, str, Mapping[str, Any]], Any], sd: float
-) -> None:
+def test_bad_deviation(invoke: Callable[[str, str, Mapping[str, Any]], Any], sd: float) -> None:
     """Given a bad std_dev, when dispatched, then the binding error names it."""
     with pytest.raises(psy.PsychroError, match="t_dry_bulb std_dev"):
         invoke("sat_vap_pres", "si", {"t_dry_bulb": Measured(25, sd)})
@@ -160,9 +154,7 @@ def test_correlated_corner(
 ) -> None:
     """Given linked branch inputs, when propagated, then the full covariance is used."""
     x = Measured(20, 0.2)
-    result = invoke(
-        "rel_hum_from_t_dew_point", "si", {"t_dry_bulb": x, "t_dew_point": x + 0}
-    )
+    result = invoke("rel_hum_from_t_dew_point", "si", {"t_dry_bulb": x, "t_dew_point": x + 0})
     check(result["rel_hum"].std_dev, pytest.approx(0, abs=1e-12))
     check(result["rel_hum"].nominal, 1)
 
