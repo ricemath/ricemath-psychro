@@ -84,7 +84,8 @@ def parse(text: str) -> list[Export]:
         else:
             match = PROTO.match(line)
             if (match and match.group(1) not in SKIP and "(void)" not in line
-                    and not match.group(1).endswith("_batch")):
+                    and not match.group(1).endswith(("_batch", "_batch_stats"))
+                    and match.group(1) != "stats_merge"):
                 exports.append(Export(match.group(1), match.group(2), doc))
             doc = []
     return exports
