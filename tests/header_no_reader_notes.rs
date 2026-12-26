@@ -1,6 +1,6 @@
-// Checks that the public C header carries no note about who read a source or when.
-// Offline: reads the generated header and runs the cite_text function of tools/spec_read.py
-// through python3 -I (a fixed argument list, no shell).
+//! Checks that the public C header carries no note about who read a source or when.
+//! Offline: reads the generated header and runs the cite_text function of tools/spec_read.py
+//! through python3 -I (a fixed argument list, no shell).
 
 use std::path::PathBuf;
 use std::process::Command;
