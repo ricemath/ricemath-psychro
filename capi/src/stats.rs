@@ -191,9 +191,8 @@ pub unsafe extern "C" fn rm_psychro_stats_merge(
         return 5;
     }
     // SAFETY: non-null; the size field is read first.
-    if unsafe { size_field(dst) } != size_of::<RmBatchStats>()
-        || unsafe { size_field(src) } != size_of::<RmBatchStats>()
-    {
+    let (size_d, size_s) = (unsafe { size_field(dst) }, unsafe { size_field(src) });
+    if size_d != size_of::<RmBatchStats>() || size_s != size_of::<RmBatchStats>() {
         return BAD_SIZE;
     }
     // SAFETY: the sizes match, so both are whole structures.
@@ -256,6 +255,53 @@ fn hist_counts(hist: Option<&Histogram<'_>>) -> [u64; MAX_BINS] {
     a
 }
 
+/// Copies the group states from the caller array.
+///
+/// # Safety
+/// `st.groups` must be valid for `st.n_groups` reads.
+unsafe fn load_groups(st: &RmBatchStats, out: &mut [RunningSummary]) {
+    // SAFETY: by the caller.
+    let given = unsafe { core::slice::from_raw_parts(st.groups, st.n_groups) };
+    for (slot, g) in out.iter_mut().zip(given) {
+        *slot = g.state;
+    }
+}
+
+/// Writes the group summaries to the caller array.
+///
+/// # Safety
+/// `st.groups` must be valid for `st.n_groups` writes.
+unsafe fn store_groups(st: &RmBatchStats, from: &[RunningSummary]) {
+    // SAFETY: by the caller.
+    let given = unsafe { core::slice::from_raw_parts_mut(st.groups, st.n_groups) };
+    for (g, s) in given.iter_mut().zip(from) {
+        g.set(*s);
+    }
+}
+
+/// Adds the counts of one call to the limits of the structure.
+fn store_limits(st: &mut RmBatchStats, limits: &[LimitCount], n: usize) {
+    let mut b = [0_u64; MAX_LIMITS];
+    let mut a = [0_u64; MAX_LIMITS];
+    for ((x, y), l) in b.iter_mut().zip(a.iter_mut()).zip(limits) {
+        (*x, *y) = (l.below, l.at_or_above);
+    }
+    add_counts(&mut st.below, &b, n);
+    add_counts(&mut st.at_or_above, &a, n);
+}
+
+/// Adds the histogram counts of one call to the caller array.
+///
+/// # Safety
+/// `st.counts` must be valid for `st.bins` writes.
+unsafe fn store_hist(st: &mut RmBatchStats, added: &[u64], outside: (u64, u64)) {
+    // SAFETY: by the caller.
+    let counts = unsafe { core::slice::from_raw_parts_mut(st.counts, st.bins) };
+    add_counts(counts, added, st.bins);
+    st.hist_below = st.hist_below.saturating_add(outside.0);
+    st.hist_above = st.hist_above.saturating_add(outside.1);
+}
+
 /// Runs `call` with the statistics asked for in `stats`, and writes them back on success.
 ///
 /// # Safety
@@ -316,10 +362,7 @@ pub(crate) unsafe fn run(
     };
     if use_grp {
         // SAFETY: non-null above; the caller guarantees `n_groups` readable summaries.
-        let given = unsafe { core::slice::from_raw_parts(st.groups, n_grp) };
-        for (slot, g) in summaries.iter_mut().zip(given) {
-            *slot = g.state;
-        }
+        unsafe { load_groups(st, &mut summaries) };
     }
     let mut bulk = BulkStatistics {
         summary: use_sum.then_some(&mut summary),
@@ -343,27 +386,15 @@ pub(crate) unsafe fn run(
         st.summary.set(summary);
     }
     if use_lim {
-        let mut b = [0_u64; MAX_LIMITS];
-        let mut a = [0_u64; MAX_LIMITS];
-        for ((x, y), l) in b.iter_mut().zip(a.iter_mut()).zip(&limits) {
-            (*x, *y) = (l.below, l.at_or_above);
-        }
-        add_counts(&mut st.below, &b, n_lim);
-        add_counts(&mut st.at_or_above, &a, n_lim);
+        store_limits(st, &limits, n_lim);
     }
     if use_hist {
         // SAFETY: non-null above; the caller guarantees `bins` writable counts.
-        let counts = unsafe { core::slice::from_raw_parts_mut(st.counts, bins) };
-        add_counts(counts, &added, bins);
-        st.hist_below = st.hist_below.saturating_add(h_below);
-        st.hist_above = st.hist_above.saturating_add(h_above);
+        unsafe { store_hist(st, &added, (h_below, h_above)) };
     }
     if use_grp {
         // SAFETY: non-null above; the caller guarantees `n_groups` writable summaries.
-        let given = unsafe { core::slice::from_raw_parts_mut(st.groups, n_grp) };
-        for (g, s) in given.iter_mut().zip(&summaries) {
-            g.set(*s);
-        }
+        unsafe { store_groups(st, &summaries) };
     }
     0
 }
