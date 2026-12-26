@@ -77,9 +77,10 @@ test("package.json repository.url is git+ and the root Cargo.toml repository wit
   assert.equal(pkg.repository?.directory, "wasm/js", "field repository.directory must be wasm/js");
 });
 
-test("package.json homepage and bugs.url start with the root Cargo.toml repository", () => {
+test("package.json homepage starts with the ricemath.com site and bugs.url with the root Cargo.toml repository", () => {
   const repo = rootCargoField("repository");
-  assert.ok(typeof pkg.homepage === "string" && pkg.homepage.startsWith(repo), "field homepage must start with " + repo);
+  const site = "https://ricemath.com/psychro/";
+  assert.ok(typeof pkg.homepage === "string" && pkg.homepage.startsWith(site), "field homepage must start with " + site);
   assert.ok(typeof pkg.bugs?.url === "string" && pkg.bugs.url.startsWith(repo), "field bugs.url must start with " + repo);
 });
 
