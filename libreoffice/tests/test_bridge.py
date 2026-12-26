@@ -192,7 +192,8 @@ def fods_for(functions):
     """Return a flat ODS text: one row for each function, formula cells then nothing else."""
     ns = ('xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" '
           'xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" '
-          'xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"')
+          'xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" '
+          'xmlns:of="urn:oasis:names:tc:opendocument:xmlns:of:1.2"')
     body = []
     for fid, args, count in functions:
         method = psychro_table.FUNCTIONS[fid]["method"].upper()
